@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 #include "game/gameplay.h"
@@ -47,8 +48,8 @@ int menu_list_update_pal(MenuList *list)
             entry = (MenuTextItem *)(i * sizeof(MenuTextItem) + (int)list->items);
             entry->fade_timer = incrementTimer(entry->fade_timer);
         } else {
-            if ((short)list->items[i].fade_timer > ((s32)g_label_default_color * 5 + 2) / 6)
-                list->items[i].fade_timer = ((s32)g_label_default_color * 5 + 2) / 6;
+            if ((short)list->items[i].fade_timer > PAL_FRAMES(g_label_default_color))
+                list->items[i].fade_timer = PAL_FRAMES(g_label_default_color);
             entry = (MenuTextItem *)(i * sizeof(MenuTextItem) + (int)list->items);
             entry->fade_timer = decrementTimer(entry->fade_timer);
         }

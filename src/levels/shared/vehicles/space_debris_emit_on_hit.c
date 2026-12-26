@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -34,21 +35,21 @@ int space_debris_emit_on_hit(Moby *moby)
     if (hit_record) {
         unsigned short id = (u16)moby->oclass;
 
-        if ((unsigned char)(hit_record->kind) != 1 || (short)id != 0x956) {
+        if ((unsigned char)hit_record->kind != 1 || (short)id != 0x956) {
             kind_index = moby_class_id_to_table_index((short)id);
             {
                 int piece_class = g_burst_kind_table[kind_index];
 
                 spread_radius = g_shot_reach_table[kind_index] * 0.5f;
-                piece_speed = g_burst_speed_size * 0.01666666753590107f;
-                if ((unsigned char)(hit_record->kind) == 0)
+                piece_speed = g_burst_speed_size * PER_SEC(1);
+                if ((unsigned char)hit_record->kind == 0)
                     piece_speed *= 3.0f;
                 vec_scale_to_length(base_velocity, hit_record->push, piece_speed);
-                if ((unsigned char)(hit_record->kind) != 0 && math_random_int_below(4) == 0) {
+                if ((unsigned char)hit_record->kind != 0 && math_random_int_below(4) == 0) {
                     FastVecSub(deflection, moby->position, g_camera_l05_position);
                     FastVecCross(offset_vector, deflection, g_camera_l05_position + 0x250);
                     math_apply_axis_rotation_to_quat(deflection, offset_vector, deflection, math_random_angle());
-                    vec_scale_to_length(deflection, deflection, g_burst_offset_length * 0.01666666753590107f);
+                    vec_scale_to_length(deflection, deflection, g_burst_offset_length * PER_SEC(1));
                     FastVecAdd(base_velocity, base_velocity, deflection);
                 }
                 for (i = 0; i < g_burst_outer_count_table[kind_index]; i++) {
@@ -62,7 +63,7 @@ int space_debris_emit_on_hit(Moby *moby)
                     particle = space_debris_spawn_piece(moby, spawn_position, piece_class);
                     if (particle) {
                         particle_data = particle->pvars;
-                        scatter_speed = g_burst_speed_size * 0.008333333767950535f;
+                        scatter_speed = g_burst_speed_size * PER_SEC_SQ(30);
                         angle_a = math_random_angle();
                         angle_b = math_random_angle();
                         vec_build_spherical_offset(offset_vector, scatter_speed, angle_a, angle_b);
@@ -74,7 +75,7 @@ int space_debris_emit_on_hit(Moby *moby)
             {
                 int piece_class = 0x955;
 
-                scatter_speed = g_burst_speed_size * 0.008333333767950535f;
+                scatter_speed = g_burst_speed_size * PER_SEC_SQ(30);
                 if (moby->oclass == 0x956) {
                     scatter_speed += scatter_speed;
                     piece_class = 0x971;
@@ -101,18 +102,18 @@ int space_debris_emit_on_hit(Moby *moby)
                 }
             }
             spark_size = g_shot_reach_table[kind_index] * g_burst_spread_scale;
-            spark_speed = g_burst_angle_rate * 0.01666666753590107f;
+            spark_speed = g_burst_angle_rate * PER_SEC(1);
             spark_count = (float)g_burst_particle_count_table[kind_index];
             qcopy(offset_vector, moby->position);
-            if ((unsigned char)(hit_record->kind) == 0) {
+            if ((unsigned char)hit_record->kind == 0) {
                 vec_scale_to_length(base_velocity, g_camera_l05_position + 0x230, piece_speed * 0.5f);
                 vec_scale_to_length(spark_velocity, g_camera_l05_position + 0x230, 0.5f);
                 FastVecAdd(offset_vector, offset_vector, spark_velocity);
-                spark_speed = 0.05000000447034836f;
+                spark_speed = PER_SEC(3);
                 if (moby->oclass == 0x955) {
                     spark_count = 40.0f;
                     spread_radius = 0.1f;
-                    spark_speed = 0.03333333507180214f;
+                    spark_speed = PER_SEC(2);
                     spark_size *= 3.0f;
                 }
             } else

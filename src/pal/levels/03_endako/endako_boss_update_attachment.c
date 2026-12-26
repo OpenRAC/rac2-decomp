@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/endako_boss.h"
@@ -25,8 +26,8 @@ void endako_boss_update_attachment_pal(Moby *entity) {
         }
         return;
     }
-    *(VecQuad *)obj->position = *(VecQuad *)entity->position;
-    *(VecQuad *)obj->rot = *(VecQuad *)entity->rot;
+    vec_copy(obj->position, entity->position);
+    vec_copy(obj->rot, entity->rot);
     if (entity->flags & MOBY_HIDDEN) {
         obj->flags |= MOBY_HIDDEN;
         (((char *)state->eased_child))[0x31] = 0;
@@ -39,7 +40,7 @@ void endako_boss_update_attachment_pal(Moby *entity) {
             fast_arc_tan(g_hero.motion.pos[0] - *(float *)(cur + 0x10),
                           g_hero.motion.pos[1] - *(float *)(cur + 0x14)),
             entity->rot[2]);
-        joint_turn_update(state->eased_child, &state->child_turn, 0, 0.0432f, 0.43200004f);
+        joint_turn_update(state->eased_child, &state->child_turn, 0, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
         value_set_and_smooth_pal(state->eased_child, &state->child_turn, 0, 1, 2.5f);
     }
     {

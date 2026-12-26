@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -25,10 +26,10 @@ void part_spawn_splash_burst(void *unused, void *position)
 
     for (i = DROP_COUNT - 1; i >= 0; --i) {
         angle = math_random_angle();
-        speed = math_random_float_range(0.0f, 0.050000004f);
+        speed = math_random_float_range(0.0f, PER_SEC(3));
         vector[0] = FastCos(angle) * speed;
         vector[1] = FastSin(angle) * speed;
-        vector[2] = math_random_float_range(0.050000004f, 0.10833334f);
+        vector[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
         frames = math_random_int_range(90, 120);
         mode = math_random_int_below(2);
         part_spawn_water_drop(position, vector, mode, frames);

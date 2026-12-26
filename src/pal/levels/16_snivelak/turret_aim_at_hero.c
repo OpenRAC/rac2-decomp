@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -38,12 +39,12 @@ void turret_l16_aim_at_hero_pal(Moby *moby)
         moby_transform_joint_to_world(moby, 1, joint_pos);
         FastVecSub(joint_pos, target, joint_pos);
         value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(joint_pos), joint_pos[2]), moby->rot[1]);
-        if (value > 0.523598849773407f) value = 0.523598849773407f;
-        else if (value < -0.523598849773407f) value = -0.523598849773407f;
+        if (value > DEG(30)) value = DEG(30);
+        else if (value < -DEG(30)) value = -DEG(30);
         state->joint1_turn.goal[1] = value;
         scale = 0.5f;
     } else {
-        state->joint0_turn.goal[2] = FastAddRotations(state->joint0_turn.rot[2], 0.523598849773407f);
+        state->joint0_turn.goal[2] = FastAddRotations(state->joint0_turn.rot[2], DEG(30));
         scale = 0.085f;
     }
     rate = scale * 1.44f;

@@ -35,8 +35,8 @@ char *spider_bot_create(char *position, char *velocity)
         v = 0xFF;
         obj->draw_dist = v;
         obj->update_dist = v;
-        *(VecQuad *)obj->position = *(VecQuad *)position;
-        *(VecQuad *)rec = *(VecQuad *)velocity;
+        vec_copy(obj->position, position);
+        vec_copy(rec, velocity);
 
         obj->scale = obj->scale * 0.25f;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
@@ -56,7 +56,7 @@ char *spider_bot_create(char *position, char *velocity)
 
         vec_clear_128(rec + 0x10);
         *(float *)(rec + 0x10) = 1.0f;
-        *(VecQuad *)(rec + 0x20) = *(VecQuad *)(rec + 0x10);
+        vec_copy(rec + 0x20, rec + 0x10);
 
         g_object_effect_slot = part_alloc_effect_slot(obj, 0, 1.0f, 1.0f, 1.0f);
         *(float *)(rec + 0x7C) = 1.75f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/projectile5.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -30,7 +31,7 @@ void projectile_l16_update(Moby *object)
 {
     ProjectileWorkspace local;
     Projectile5Vars *state=object->pvars;
-    (state->frames)++;
+    state->frames++;
     if (state->frames>240) {
         coll_sweep_from_object(object, object->position, 0.6f, 0x10003, state->speed, 0.0f, 0, 1, 0);
         moby_set_state((unsigned char *)object,1,-1);
@@ -79,7 +80,7 @@ void projectile_l16_update(Moby *object)
         DeleteMoby(object);
         return;
     }
-    math_apply_axis_rotation_to_quat(object->rot_rows[2],object->rot_rows[2],object->rot_rows[1],g_projectile_spin_degrees*0.017453294f);
-    math_apply_axis_rotation_to_quat(object->rot_rows,object->rot_rows,object->rot_rows[1],g_projectile_spin_degrees*0.017453294f);
+    math_apply_axis_rotation_to_quat(object->rot_rows[2],object->rot_rows[2],object->rot_rows[1],g_projectile_spin_degrees*DEG(1));
+    math_apply_axis_rotation_to_quat(object->rot_rows,object->rot_rows,object->rot_rows[1],g_projectile_spin_degrees*DEG(1));
     ref_L16_004051A8_01(ref_L16_004051A8_00,object);
 }

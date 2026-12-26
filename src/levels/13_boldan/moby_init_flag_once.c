@@ -27,8 +27,8 @@
 
 /* Sets a flag on the object the first time it runs, then does nothing. */
 void moby_init_flag_once(Moby *moby) {
-    if ((moby->state) == 0) {
-        (moby->state) = 1;
-        (moby->flags) = (u16) ((moby->flags) | 0x800);
+    if (moby->state == 0) {
+        moby->state = 1;
+        moby->flags = (u16) (moby->flags | 0x800);
     }
 }

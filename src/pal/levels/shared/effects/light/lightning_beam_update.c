@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -224,11 +226,11 @@ void lightning_l00_beam_update_pal(Moby *moby)
         }
     }
     if (fast_dec_word_timer(&g_lightning_spark_cooldown)) {
-        g_lightning_spark_cooldown = ((s32)(g_lightning_beam_flag_value) * 5 + 2) / 6;
+        g_lightning_spark_cooldown = PAL_FRAMES(g_lightning_beam_flag_value);
         for (k = 0; k < 3; k++) {
             if (g_lightning_spark_active[k] == 0) {
                 g_lightning_spark_active[k] = 1;
-                g_lightning_spark_timers[k] = ((s32)(g_lightning_spark_lifetime) * 5 + 2) / 6;
+                g_lightning_spark_timers[k] = PAL_FRAMES(g_lightning_spark_lifetime);
                 g_lightning_spark_ages[k] = 0;
                 g_lightning_spark_sizes[k] = g_lightning_spark_size_start;
                 g_lightning_spark_alphas[k] = IntToFloat(g_lightning_spark_alpha);
@@ -248,7 +250,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
                 float step, u, rem, inv;
                 float tmp_c[4];
                 if (g_lightning_spark_timers[kk] < g_lightning_spark_fade_time) g_lightning_spark_alphas[kk] -= g_lightning_spark_fade_rate;
-                step = g_lightning_step_speed * 0.020000001f;
+                step = g_lightning_step_speed * PAL_SPEED(PER_SEC(1));
                 g_lightning_spark_ages[kk] += step;
                 u = g_lightning_spark_ages[kk] / g_aim_target_range;
                 if (u > 1.0f) u = 1.0f;

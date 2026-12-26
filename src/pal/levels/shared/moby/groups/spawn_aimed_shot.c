@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -54,7 +55,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
         object->parent = owner;
         object->state = 0;
         state = object->pvars;
-        speed = (&g_weapon_l00_table[((unsigned char *)g_projectile_weapon_info)[0x16]])->shot_speed * 0.020000001f;
+        speed = (&g_weapon_l00_table[((unsigned char *)g_projectile_weapon_info)[0x16]])->shot_speed * PAL_SPEED(PER_SEC(1));
         if (g_hero.item_near_wall == 1) {
             vec_scale_to_length(state->velocity, owner->rot_rows[1], -speed);
             *(VecQuad *)object->position = *origin;
@@ -72,7 +73,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
                 FastVecSub(state->velocity, &position, origin);
                 vec_scale_to_length(state->velocity, state->velocity, speed);
             } else if (g_hero.item_mode) {
-                math_compute_aim_direction(state->velocity, origin, speed, 30.0f, 0.3490658998f);
+                math_compute_aim_direction(state->velocity, origin, speed, 30.0f, DEG(20));
             } else {
                 vec_scale_to_length(state->velocity, g_hero.facing, speed);
             }
@@ -108,7 +109,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
         if ((int)g_shot_trail_slot_index > 15)
             g_shot_trail_slot_index = 0;
         position = *(VecQuad *)object->position;
-        *(VecQuad *)object->position = *(VecQuad *)&g_hero.motion;
+        vec_copy(object->position, &g_hero.motion);
         state->handle = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
         *(VecQuad *)object->position = position;
         ref_L00_0041EB38_00(shot_update_and_draw_trail_pal, object);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -51,7 +52,7 @@ void target_update_moving_on_path(Moby *moby) {
     float range = (float)*path;
     float step = vars->unk_14;
     int seg = vars->seg;
-    float rate = g_target_spin_rate * 0.00029088825f;
+    float rate = g_target_spin_rate * DEG_PER_SEC(1);
     unsigned short *q;
     Moby *target;
     unsigned char *targetVars;
@@ -90,7 +91,7 @@ void target_update_moving_on_path(Moby *moby) {
                 part_explode_object_into_pieces(target, g_explode_piece_params_a, g_explode_piece_params_b, g_explode_piece_params_c, 0x3F, 2,
                                   g_explode_color, 0, 0xFFFF, 0xFF, 0);
                 dir.q = 0;
-                dir.f[2] = 0.05000000447f;
+                dir.f[2] = PER_SEC(3);
                 moby_compute_local_point((char *)target, pos, 0.0f, 0.0f, 0.0f);
                 if (target->oclass == 0x1290 /* moby class 4752 */)
                     PlayMobySound(0, 0, target);
@@ -107,10 +108,10 @@ void target_update_moving_on_path(Moby *moby) {
         if (target->in_view != 0) {
             if ((target->flags ^ 1) & 1) {
                 h = -fast_subtract_rotations(target->rot[2], prev) * 50.0f;
-                if (0.78539824f < h)
-                    h = 0.78539824f;
-                if (h < -0.78539824f)
-                    h = -0.78539824f;
+                if (DEG(45) < h)
+                    h = DEG(45);
+                if (h < -DEG(45))
+                    h = -DEG(45);
                 ApproachValue(target->rot, h, rate);
                 if (*(short *)(targetVars + 0x72) != 0)
                     UpdateLampGlowEffects(target);

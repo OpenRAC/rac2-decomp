@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/megaturret.h"
@@ -38,7 +39,7 @@ void megaturret_fire_shot(Moby *moby)
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
-                speed = weapon_def->shot_speed * 0.016666668f;
+                speed = weapon_def->shot_speed * PER_SEC(1);
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
                 snd_play_from_class_bank(0, 0, moby, MOBY_CLASS_MEGATURRET);
@@ -49,7 +50,7 @@ void megaturret_fire_shot(Moby *moby)
                 vars->unk_44 = 6;
                 if (--vars->shot_delay <= 0)
                     moby->state = 8;
-                vars->recoil = 0.6666667f;
+                vars->recoil = PER_SEC(40);
             }
         }
     }

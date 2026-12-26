@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "pvars/rotating_trigger_burst.h"
 #include "structs/moby.h"
@@ -26,7 +27,7 @@ void rotating_trigger_burst_update(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        mat_apply_offset_to_object(obj, 0.0f, 0.0f, 0.017453296f);
+        mat_apply_offset_to_object(obj, 0.0f, 0.0f, PER_SEC(DEG(60)));
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit != 0) {
             hit_moby = hit->source;
@@ -40,9 +41,9 @@ void rotating_trigger_burst_update(Moby *obj)
     case 2:
         *(VecQuad *)offset = 0;
         if (vars->state_id != 0) {
-            offset[0] = -0.16666667f;
+            offset[0] = -PER_SEC(10);
         } else {
-            offset[0] = 0.16666667f;
+            offset[0] = PER_SEC(10);
         }
         matrix_mul_vec3(offset, offset, obj->rot_rows);
         part_spawn_masked_debris((char *)obj, 7, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);

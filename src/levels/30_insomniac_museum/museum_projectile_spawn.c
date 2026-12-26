@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -25,7 +26,7 @@ char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int 
         *(float *)(vars + 0x14) = scale;
         *(float *)(vars + 0x20) = 0.15f;
         moby->flags |= 0x208;
-        moby->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707964897155762f);
+        moby->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));
         moby->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         angle = math_random_angle();
         math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], angle);

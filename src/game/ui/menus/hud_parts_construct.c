@@ -7,6 +7,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
+#include "structs/movie.h"
 
 extern char *func_L00_0042BCF8_1(void *p);
 
@@ -468,72 +469,96 @@ void proceedAudio(void) {
     mpeg_update_audio_if_active((int *)(g_movie_player_state[0] + 0xD9100));
 }
 
+
 /* Resets the movie sound transfer and reports success. */
-s32 mpeg_reset_audio_dma(void) {
-    snd_close_movie_sound();
+/* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
+int mpeg_reset_audio_dma(VideoDec *dec, int type, int number, int (*callback)(void *, void *, void *), void *arg) {
+    snd_close_movie_sound(dec, type, number, (int)callback, (int)arg);
     return 1;
 }
 
+
 /* Starts playing the movie sound. */
-void mpeg_start_audio_playback(u8 *decoder) {
-    snd_StartMovieSound(*(s32 *)(decoder+0x48), *(s32 *)(decoder+0x4c) / 1024 * 1024,
-                *(s32 *)(decoder+0x5c), *(s32 *)(decoder+0x14), *(s32 *)(decoder+0x18));
-    *(s32 *)decoder = 2;
+/* rac1-decomp src/game/movie/audiodec.c: audioDecStart() */
+void mpeg_start_audio_playback(AudioDec *audio) {
+    snd_StartMovieSound(audio->iop_data, audio->iop_size / AUDIO_BLOCK * AUDIO_BLOCK, audio->unk_5C, audio->header.rate,
+                        audio->header.channels);
+    audio->state = AUDIO_PLAYS;
 }
 
 /* Stops the movie sound and clears its counters. */
-void mpeg_stop_audio_playback(u8 *decoder) {
+/* rac1-decomp src/game/movie/audiodec.c: audioDecReset() */
+void mpeg_stop_audio_playback(volatile AudioDec *audio) {
     snd_ResetMovieSound();
-    *(volatile s32 *)(decoder + 0x5c) = 0;
-    *(volatile s32 *)(decoder + 0x00) = 0;
-    *(volatile s32 *)(decoder + 0x30) = 0;
-    *(volatile s32 *)(decoder + 0x38) = 0;
-    *(volatile s32 *)(decoder + 0x3c) = 0;
-    *(volatile s32 *)(decoder + 0x44) = 0;
-    *(volatile s32 *)(decoder + 0x50) = 0;
-    *(volatile s32 *)(decoder + 0x58) = 0;
+    audio->unk_5C = 0;
+    audio->state = AUDIO_WAITS_FOR_HEADER;
+    audio->header_bytes = 0;
+    audio->put = 0;
+    audio->count = 0;
+    audio->total_bytes = 0;
+    audio->sent_bytes = 0;
+    audio->unk_58 = 0;
 }
+
 
 /* Returns the two regions (address and length) where new movie sound data can be written: the
    rest of the header while it is incomplete, then the free space of the ring buffer. */
-void mpeg_get_audio_write_pointers(s32 *decoder,s32 *first_address,s32 *first_length,s32 *second_address,s32 *second_length) {
- s32 put_position,free_bytes;
- if(decoder[0]==0) {
-  if(decoder[1]!=4) {
-   *first_address=(s32)((u8 *)decoder+(decoder[12]+8));
-   *first_length=0x28-decoder[12]; *second_address=decoder[13]; *second_length=decoder[16];
-   return;
-  }
-  *first_address=decoder[13]; *first_length=decoder[16];
-  clear: *second_address=0; *second_length=0; return;
- }
- free_bytes=decoder[16]-decoder[15];put_position=decoder[14];
- if(decoder[16]-put_position>=free_bytes) {
-  *first_address=decoder[13]+put_position; *first_length=free_bytes; goto clear;
- }
- *first_address=decoder[13]+put_position;
- *first_length=decoder[16]-decoder[14]; *second_address=decoder[13];
- *second_length=free_bytes-(decoder[16]-decoder[14]);
+/* rac1-decomp src/overlays/shared/audio_buffer_spans.c: SplitAudioBufferSpans() */
+void mpeg_get_audio_write_pointers(AudioDec *audio, unsigned char **first, int *first_size, unsigned char **second,
+                           int *second_size) {
+    if (audio->state == AUDIO_WAITS_FOR_HEADER) {
+        if (audio->mode != AUDIO_HAS_NO_HEADER) {
+            *first = (unsigned char *)audio + (audio->header_bytes + (int)&((AudioDec *)0)->header);
+            *first_size = sizeof(SoundStreamHeader) - audio->header_bytes;
+            *second = audio->data;
+            *second_size = audio->size;
+        } else {
+            *first = audio->data;
+            *first_size = audio->size;
+            *second = 0;
+            *second_size = 0;
+        }
+    } else {
+        int free = audio->size - audio->count;
+        int put = audio->put;
+        if (audio->size - put >= free) {
+            *first = audio->data + put;
+            *first_size = free;
+            *second = 0;
+            *second_size = 0;
+        } else {
+            *first = audio->data + put;
+            *first_size = audio->size - audio->put;
+            *second = audio->data;
+            *second_size = free - (audio->size - audio->put);
+        }
+    }
 }
 
 /* Records that bytes were written to the movie sound decoder: completes the 40-byte header
    first, then advances the ring buffer. Returns the total number of ring buffer bytes written. */
-int audioDecEndPut(s32 *decoder,s32 byte_count) {
-    if(decoder[0]==0) {
-        if(decoder[1]!=4) {
-            s32 header_room=40-decoder[12];
-            s32 header_bytes=byte_count;
-            if(header_room<byte_count) header_bytes=header_room;
-            decoder[12]+=header_bytes;
-            if(decoder[12]>39) decoder[0]=1;
-            byte_count-=header_bytes;
-        } else decoder[0]=1;
+/* rac1-decomp src/game/movie/audiodec.c: audioDecEndPut() */
+void audioDecEndPut(AudioDec *audio, int bytes) {
+    if (audio->state == AUDIO_WAITS_FOR_HEADER) {
+        if (audio->mode != AUDIO_HAS_NO_HEADER) {
+            int used;
+            {
+                int missing = sizeof(SoundStreamHeader) - audio->header_bytes;
+                missing = missing < bytes ? missing : bytes;
+                used = missing;
+            }
+            audio->header_bytes += used;
+            if (audio->header_bytes >= (int)sizeof(SoundStreamHeader))
+                audio->state = AUDIO_FILLS;
+            bytes -= used;
+        } else {
+            audio->state = AUDIO_FILLS;
+        }
     }
-    decoder[16]=decoder[16]/1024*1024;
-    decoder[14]=(decoder[14]+byte_count)%decoder[16];
-    decoder[15]+=byte_count;
-    decoder[17]+=byte_count;
-    return decoder[17];
+    audio->size = audio->size / AUDIO_BLOCK * AUDIO_BLOCK;
+    audio->put = (audio->put + bytes) % audio->size;
+    audio->count += bytes;
+    audio->total_bytes += bytes;
 }
 
 /* Tells whether at least 0x1000 bytes of sound have been sent to the sound chip. */
@@ -547,14 +572,29 @@ void mpeg_update_audio_if_active(int *object) {
         mpeg_send_audio_blocks(object);
 }
 
+/* What sce_sif_set_dma takes. */
+typedef struct SifTransfer {
+    int src;
+    int dst;
+    int size;
+    int mode;
+} SifTransfer;
+
 /* Sends one block of sound data to the sound chip and waits until it is done. */
-void mpeg_send_audio_block_to_spu(u8 *decoder, s32 data, s32 size, s32 spu_offset) {
-    s32 transfer[4], dma_id;
-    ((void (*)(s32))FlushCache)(0);
-    transfer[0] = data; transfer[1] = *(s32 *)(decoder+0x48); transfer[2] = size; transfer[3] = 0;
-    do { dma_id = sceSifSetDma(transfer,1); } while (dma_id == 0);
-    while (sceSifDmaStat(dma_id) >= 0) {}
-    snd_UpdateMovieADPCM(size,spu_offset);
+/* rac1-decomp src/game/movie/audiodec.c: sendToSPU() */
+void mpeg_send_audio_block_to_spu(AudioDec *audio, unsigned char *data, int size, int place) {
+    SifTransfer transfer;
+    unsigned int id;
+    FlushCache(0);
+    transfer.src = (int)data;
+    transfer.dst = audio->iop_data;
+    transfer.size = size;
+    transfer.mode = 0;
+    while ((id = sceSifSetDma(&transfer, 1)) == 0) {
+    }
+    while (sceSifDmaStat(id) >= 0) {
+    }
+    snd_UpdateMovieADPCM(size, place);
 }
 
 /* sendADPCM(_AudioDec *) */
@@ -656,12 +696,14 @@ int mpeg_copy_packet_to_audio_buffer(void *unused, int *packet, char *read_buffe
     return copied > 0;
 }
 
+
 /* Sets up an empty read buffer. */
-void readBufCreate(u8 *ring) {
- ring+=0x50000;
- *(s32 *)(ring+8)=0x50000;
- *(s32 *)ring=0;
- *(s32 *)(ring+4)=0;
+/* rac1-decomp src/game/movie/readbuf.c: readBufCreate() */
+void readBufCreate(char *buffer) {
+    ReadBufState *state = &((ReadBuf *)buffer)->state;
+    state->size = READ_BUF_SIZE;
+    state->put = 0;
+    state->count = 0;
 }
 
 /* Does nothing. */
@@ -671,44 +713,52 @@ void mpeg_noop_read_buffer_hook(void)
 
 /* Returns the number of free bytes in the read buffer and, if there are any, stores the address
    to write at. */
-s32 readBufBeginPut(u8 *buffer,u8 **out_address) {
- s32 *ring=(s32 *)(buffer+0x50000);
- s32 free_bytes=ring[2]-ring[1];
- if(free_bytes!=0) *out_address=buffer+ring[0];
- return free_bytes;
+/* rac1-decomp src/game/movie/readbuf.c: readBufBeginPut() */
+int readBufBeginPut(char *buffer, char **out) {
+    ReadBufState *state = &((ReadBuf *)buffer)->state;
+    int free = state->size - state->count;
+    if (free)
+        *out = buffer + state->put;
+    return free;
 }
 
 /* Records that the given number of bytes was written to the read buffer, limited to the free
    space. */
-void readBufEndPut(char *buffer, int byte_count) {
-    Ring *r = (Ring *)(buffer + 0x50000);
-    int accepted = r->size - r->used;
-    if (byte_count < accepted) accepted = byte_count;
-    r->pos = (r->pos + accepted) % r->size;
-    r->used += accepted;
+/* rac1-decomp src/game/movie/readbuf.c: readBufEndPut() */
+int readBufEndPut(char *buffer, int bytes) {
+    ReadBufState *state = &((ReadBuf *)buffer)->state;
+    int size = state->size;
+    int count = state->count;
+    int put = state->put;
+    int added = size - count;
+    if (bytes < added)
+        added = bytes;
+    state->put = (put + added) % size;
+    state->count = count + added;
+    return added;
 }
 
 /* Returns the number of bytes waiting in the read buffer and, if there are any, stores the
    address of the oldest one. */
-s32 readBufBeginGet(u8 *buffer,s32 *out_address) {
-    u8 *ring=buffer+0x50000;
-    s32 used_bytes=*(s32 *)(ring+4);
-    if(used_bytes!=0) {
-        s32 size=*(s32 *)(ring+8);
-        *out_address=(s32)buffer+((*(s32 *)ring-used_bytes)+size)%size;
-    }
-    return *(s32 *)(ring+4);
+/* rac1-decomp src/game/movie/readbuf.c: readBufBeginGet() */
+int readBufBeginGet(char *buffer, char **out) {
+    ReadBufState *state = &((ReadBuf *)buffer)->state;
+    if (state->count)
+        *out = buffer + ((state->put - state->count + state->size) % state->size);
+    return state->count;
 }
 
 /* Removes up to the given number of bytes from the read buffer and returns how many were
    removed. */
-s32 readBufEndGet(u8 *ring,s32 byte_count) {
- s32 used_bytes,removed;
- ring+=0x50000;
- removed=*(s32 *)(ring+4);used_bytes=removed;
- if(byte_count<removed) removed=byte_count;
- *(s32 *)(ring+4)=used_bytes-removed;
- return removed;
+/* rac1-decomp src/game/movie/readbuf.c: readBufEndGet() */
+int readBufEndGet(char *buffer, int bytes) {
+    ReadBufState *state = &((ReadBuf *)buffer)->state;
+    int used = state->count;
+    int count = used;
+    if (used > bytes)
+        used = bytes;
+    state->count = count - used;
+    return used;
 }
 
 /* Sets the movie stream's start (probably a disc sector) at +4 and its length in bytes at +0.

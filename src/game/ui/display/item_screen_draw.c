@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/ui.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -225,7 +227,7 @@ void weapon_screen_update_marks(UiWeaponScreen *menu)
     float x, y, x2, y2;
     u8 *item_flags;
     int flag_4;
-    int item_id = g_menu_item_table_first[menu->column + menu->row * 4].unk_006;
+    int item_id = g_menu_item_table_first[menu->column + menu->row * 4].item;
 
     if (g_item_owned_flags[item_id] == 0)
         return;
@@ -239,11 +241,11 @@ void weapon_screen_update_marks(UiWeaponScreen *menu)
         int flag_16 = item_flags[0] & 0x10;
         widget_set_visible(second_label, flag_16 != 0);
     }
-    x = (menu->position)[0] + widget_get_position(first_label)[0] + (float)label_offset.x;
-    y = (menu->position)[1] + widget_get_position(first_label)[1] + (float)label_offset.y;
+    x = menu->position[0] + widget_get_position(first_label)[0] + (float)label_offset.x;
+    y = menu->position[1] + widget_get_position(first_label)[1] + (float)label_offset.y;
     widget_set_position(first_label, x, y, 0.0f, 0.0f);
-    x2 = (menu->position)[0] + widget_get_position(second_label)[0] + (float)label_offset.x;
-    y2 = (menu->position)[1] + widget_get_position(second_label)[1] + (float)label_offset.y;
+    x2 = menu->position[0] + widget_get_position(second_label)[0] + (float)label_offset.x;
+    y2 = menu->position[1] + widget_get_position(second_label)[1] + (float)label_offset.y;
     widget_set_position(second_label, x2, y2, 0.0f, 0.0f);
 }
 
@@ -308,8 +310,8 @@ void option_list_set_marks_selected(UiOptionList *menu, unsigned int value)
 
 /* Sets the first two numbers of the menu's position and clears the other two. */
 void option_list_set_position(UiOptionList *menu,f32 posX,f32 posY) {
- (menu->position)[0]=posX;
- (menu->position)[1]=posY;
+ menu->position[0]=posX;
+ menu->position[1]=posY;
  ((s32 *)menu->position)[2]=0;
  ((s32 *)menu->position)[3]=0;
 }
@@ -521,7 +523,7 @@ void morph_init(UiMorph *effect)
     effect->color_start_tangent = 1.0f;
     effect->color_end_tangent = 1.0f;
     effect->time = 0.0f;
-    effect->speed = 6.6665999591350555419922e-02f;
+    effect->speed = 0.066666f;
     effect->running = 0;
     effect->color = 0;
     *(int *)effect->cells = 0;
@@ -686,19 +688,19 @@ void meter_update(UiMeter *meter)
 
     {
         float x = g_meter_first_label_offset_x;
-        float px = (meter->position)[0];
+        float px = meter->position[0];
         float y = g_meter_first_label_offset_y;
         labelPos[0] = x + px;
-        labelPos[1] = y + (meter->position)[1];
+        labelPos[1] = y + meter->position[1];
     }
 
     labelPos = widget_get_position(&meter->frame);
     {
         float x = g_meter_second_label_offset_x;
-        float px = (meter->position)[0];
+        float px = meter->position[0];
         float y = g_meter_second_label_offset_y;
         labelPos[0] = x + px;
-        labelPos[1] = y + (meter->position)[1];
+        labelPos[1] = y + meter->position[1];
     }
 
     meter_update_experience(meter);
@@ -880,16 +882,15 @@ void hud_show_ring(UiHud *screen, int value)
         F01bd4546_FUN_00349630(fade4, 1);
         F01bd4546_FUN_00349630(fade5, 1);
         F01bd4546_FUN_00349630(fade6, 1);
-        F01bd4546_FUN_00349678(fade1, *(s32 *)0x1A7B90 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(fade2, *(s32 *)0x1A7B90 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(fade3, *(s32 *)0x1A7B90 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(fade4, *(s32 *)0x1A7B90 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(fade5, *(s32 *)0x1A7B90 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(fade6, *(s32 *)0x1A7B90 ? 0.14f : 0.116666675f);
+        F01bd4546_FUN_00349678(fade1, *(s32 *)0x1A7B90 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(fade2, *(s32 *)0x1A7B90 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(fade3, *(s32 *)0x1A7B90 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(fade4, *(s32 *)0x1A7B90 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(fade5, *(s32 *)0x1A7B90 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(fade6, *(s32 *)0x1A7B90 ? 0.14f : PER_SEC(7));
     }
 }
 
-extern int g_menu_input_flags;
 
 extern float *sprite_get_frame(void *);
 extern void widget_set_visible(void *, int);
@@ -898,7 +899,7 @@ void hud_select_ring_slot(UiHud *screen, int text, float value)
 {
     int *color;
     UiSprite *label;
-    if (g_menu_input_flags & 0xF000)
+    if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
     label = &screen->ring_cursor;
     color = (int *)widget_get_colors((unsigned char *)label);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/path_walker.h"
 #include "game/math.h"
 
@@ -28,9 +29,9 @@ void flyer_tick_timers_pal(Moby *object)
     gfx_update_color_fade_pal(object, (char *)data + 0x50);
     FastDecTimer(&data->call_delay);
     if (FastDecTimer(&data->idle_frames)) {
-        moby_bob(object, 0.1f, 0.10471977f, &data->bob_phase, -1.0f, &data->bob_offset);
-        moby_wobble(0.13962635397911071777f, 0.031415932f, object, &data->wobble_phase, 0.031415932f, &data->wobble_turn);
+        moby_bob(object, 0.1f, PAL_SPEED(DEG(5)), &data->bob_phase, -1.0f, &data->bob_offset);
+        moby_wobble(DEG(8), PAL_SPEED(PER_SEC(DEG(90))), object, &data->wobble_phase, PAL_SPEED(PER_SEC(DEG(90))), &data->wobble_turn);
     }
     if (object->state_time <= 65534)
-        (object->state_time)++;
+        object->state_time++;
 }

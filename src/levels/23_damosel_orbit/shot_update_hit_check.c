@@ -62,7 +62,7 @@ void shot_update_hit_check(Moby *moby, void *origin) {
         }
         part_start_random_scale_effect(moby->position, 0xA, 1);
     } else {
-        *(VecQuad *)&dir = *(VecQuad *)moby->position;
+        vec_copy(&dir, moby->position);
         part_start_random_scale_effect(&dir, 0xF, 0);
     }
     moby->state = 2;

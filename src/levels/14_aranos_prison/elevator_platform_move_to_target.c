@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/elevator_platform.h"
@@ -23,7 +24,7 @@ void elevator_platform_move_to_target(Moby *self) {
     else
         target = vars->original_height;
     math_step_value_toward_target(&self->position[2], &vars->speed, target,
-                 0.0011111111f, 0.0022222222f, 1.0f);
+                 PER_SEC_SQ(4), PER_SEC_SQ(8), 1.0f);
     scratch.rotation.q = 0;
     scratch.rotation.f[2] = vars->speed;
     scratch.argument.q = (VecQuad)scratch.rotation.q;

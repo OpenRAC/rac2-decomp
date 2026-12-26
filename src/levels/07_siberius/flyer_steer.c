@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -49,7 +50,7 @@ void flyer_steer(Moby *moby)
     vars->turn_side+=math_random_int_range(0,60);
    }
    if(needs_new_heading) {
-    turn_step=math_random_float_range(10.0f,40.0f)*0.017453294f;
+    turn_step=math_random_float_range(10.0f,40.0f)*DEG(1);
     angle=fast_arc_tan(moby->position[0]-g_camera_l07_state.pos[0],moby->position[1]-g_camera_l07_state.pos[1]);
     if(fast_subtract_rotations(angle,g_camera_l07_state.rot[2])*turn_step>0.0f) turn_step=-turn_step;
     angle=FastAddRotations(g_camera_l07_state.rot[2],turn_step);
@@ -59,8 +60,8 @@ void flyer_steer(Moby *moby)
     FastVecAdd(vars->move_goal,vars->move_goal,vars->aim.position);
    }
   }
-  vars->hover_phase=FastAddRotations(vars->hover_phase,g_flyer_turn_rate*0.000290888245f);
+  vars->hover_phase=FastAddRotations(vars->hover_phase,g_flyer_turn_rate*DEG_PER_SEC(1));
   angle=FastSin(vars->hover_phase);
-  vars->move_goal[2]=g_shooter_mount_table[vars->mount_index].unk_038+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
+  vars->move_goal[2]=g_shooter_mount_table[vars->mount_index].z+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
  }
 }

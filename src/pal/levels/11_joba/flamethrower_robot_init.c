@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -34,8 +35,8 @@ void flamethrower_robot_init_pal(Moby *object, int mode, int active) {
     state->unk_2D2 = 1;
     state->health = state->unk_24;
     state->active = active;
-    moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f,
-                  0.0016755164f, 0.12566373f);
+    moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+                  PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     if (object->next_seq != 2)
         anim_start_blended_pal(object, 2, 0, 0);
     object->unk_7F = 0;
@@ -82,7 +83,7 @@ void flamethrower_robot_deactivate_pal(Moby *object) {
         SpawnExplosion_pal(object->position, 0, 5, 5, 25, 20, 10, 1,
                      0.5f, 0.0f, 1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
-        vec_random_direction(direction, 0.10000001f, 0.14000002f);
+        vec_random_direction(direction, PAL_SPEED(PER_SEC(5)), PAL_SPEED(PER_SEC(7)));
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris_pal(object, 0xFF0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
@@ -38,9 +39,9 @@ void spark_l20_burst_update(Moby *object)
         if ((unsigned int)(g_yeedil_state_prefix.state - 171) < 149) {
             moby_transform_joint_to_world(g_yeedil_state_prefix.first, 0, position);
             position[2] += 0.03f;
-            speed = math_random_float_range(0.028333336114883423f, 0.05000000447034836f);
+            speed = math_random_float_range(0.028333336f, PER_SEC(3));
             heading = math_random_angle();
-            tilt = math_random_float_range(0.523598849773407f, 2.6179940700531006f);
+            tilt = math_random_float_range(DEG(30), DEG(150));
             vec_build_spherical_offset(velocity, speed, heading, tilt);
             if (math_random_int_below(2))
                 part_spawn_white_flash(position, velocity, 0, math_random_float_range(1470.0f, 7350.0f));
@@ -66,7 +67,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
     moby->pclass = g_class_info_table[moby->class_slot];
     update_moby_animation_state(moby);
     type_data = (unsigned char *)moby->pclass;
-    moby->lod_dist = (type_data->lod_dist);
+    moby->lod_dist = type_data->lod_dist;
     moby->scale = type_data->scale;
     moby->collision = type_data->collision;
     moby->bounds_frame = 0xFF;
@@ -77,7 +78,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
             moby->glow_color = type_data->glow_color;
         }
         type_data2 = (unsigned char *)moby->pclass;
-        if ((type_data2->has_shadow)) {
+        if (type_data2->has_shadow) {
             moby->shadow_range = 0x18;
             moby->flags |= 0x400;
             moby->height_min = 0;
@@ -85,7 +86,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
             moby->shadow_light = 0;
         }
         type_data3 = (unsigned char *volatile)moby->pclass;
-        if ((type_data3->metal_part_count)) {
+        if (type_data3->metal_part_count) {
             moby->metal_dist = 0x18;
         }
     }
@@ -122,7 +123,7 @@ void cutscene_start_scene(void)
 }
 
 /* Creates the glowing effect object (moby class 4802) on an owner at a given spot and hands back the new object. */
-char *glow_effect_create(void *owner, void *position, int param1, int param2)
+char *glow_effect_create(Moby *owner, void *position, int param1, int param2)
 {
     Moby *effect;
     int pos_addr;
@@ -135,7 +136,7 @@ char *glow_effect_create(void *owner, void *position, int param1, int param2)
         effect->update_dist = 0xFF;
         pos_addr = (int)(char *)effect + 0x10;
         qcopy((void *)pos_addr, position);
-        *(int *)(owner + 0x98) = 0;
+        owner->collision = 0;
         effect->position[2] = effect->position[2] + 2.0f;
         effect->position[2] = coll_probe_ground_height_below((void *)pos_addr, 0, 0.5f);
         owner_ref = effect->parent;

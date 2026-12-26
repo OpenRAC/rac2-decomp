@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -44,18 +45,18 @@ void boss_update_damage_phases_pal(Moby *object) {
     float scale;
     cursor.state = *(PartState **)(g_mothership_boss_moby + 0x68);
     if (g_player_stats[0xFD]) {
-        if (object->state_time > (((int)(g_boss_phase_timer_base + 60) * 5 + 2) / 6)) {
+        if (object->state_time > PAL_FRAMES(g_boss_phase_timer_base + 60)) {
             SetDeathBits_pal(object, 0, 3);
             mothership_destroy_parts_pal();
             return;
         }
     } else {
-        if (object->state_time > (((int)(g_boss_phase_timer_base + 200) * 5 + 2) / 6) && !game_is_either_mode_two()) {
+        if (object->state_time > PAL_FRAMES(g_boss_phase_timer_base + 200) && !game_is_either_mode_two()) {
             SetDeathBits_pal(object, 0, 3);
             mothership_destroy_parts_pal();
             return;
         }
-        if (!g_player_stats[0xFD] && object->state_time > (((int)(g_boss_phase_timer_base + 60) * 5 + 2) / 6)) {
+        if (!g_player_stats[0xFD] && object->state_time > PAL_FRAMES(g_boss_phase_timer_base + 60)) {
             char *entry_state;
             if (!g_mothership_moby) return;
             entry_state = *(char **)(g_mothership_moby + 0x68);
@@ -94,7 +95,7 @@ void boss_update_damage_phases_pal(Moby *object) {
         return;
     }
     timer = object->state_time;
-    if ((((int)((g_boss_phase_timer_base << 1) / 3) * 5 + 2) / 6) < timer) {
+    if (PAL_FRAMES((g_boss_phase_timer_base << 1) / 3) < timer) {
         int i;
         cursor.parts = cursor.state->parts;
         SpawnExplosion_pal(object->position, 1, 45, 30, 40, 25, 85, 1, 4.5f, 20.0f, 1, 1, 1, 0);
@@ -122,7 +123,7 @@ void boss_update_damage_phases_pal(Moby *object) {
         }
         return;
     }
-    if ((((int)(g_boss_phase_timer_base / 3) * 5 + 2) / 6) < timer) {
+    if (PAL_FRAMES(g_boss_phase_timer_base / 3) < timer) {
         if (timer & 15) return;
         {
             int index = math_random_int_below(5);

@@ -3,6 +3,7 @@
    hero_l20_set_move_state_pal; 120 becomes 100; 0.016666668f becomes 0.020000001f; hero_update_landing_slide
    becomes hero_update_landing_slide_pal; hero_record_play_counters becomes hero_record_play_counters_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -79,32 +80,32 @@ void hero_l20_update_timers_pal(void) {
 
     if (!(g_pad_state.held&PAD_L1)) g_hero.unk_20C = 0;
     if (g_hero.glow_quads_timer) hero_queue_glow_draw_routine();
-    if (g_hero.item_anim_active) (g_hero.item_anim_frames)++;
+    if (g_hero.item_anim_active) g_hero.item_anim_frames++;
     else g_hero.item_anim_frames = 0;
     if (g_pad_state.no_direction) {
         g_hero.stick_held_frames = 0;
-        (g_hero.stick_idle_frames)++;
+        g_hero.stick_idle_frames++;
     }
     else {
         g_hero.stick_idle_frames = 0;
-        (g_hero.stick_held_frames)++;
+        g_hero.stick_held_frames++;
     }
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.002f && g_hero.motion.platform_speed<0.002f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
-    else (g_hero.not_locked_on_frames)++;
-    if (g_hero.health.hp && !g_hero_vehicle_mode_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
+    else g_hero.not_locked_on_frames++;
+    if (g_hero.health.hp && !g_hero_vehicle_mode_abs && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
-        hero_l20_set_move_state_pal(HERO_STATE_DEATH_145, 1);
+        hero_l20_set_move_state_pal(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
     if (!g_hero_vehicle_mode_abs) {
-        if (g_hero_timer_trigger_a>0) (g_hero.black_fade_frames)++;
+        if (g_hero_timer_trigger_a>0) g_hero.black_fade_frames++;
         else g_hero.black_fade_frames = 0;
         if (g_hero.black_fade_frames>100) {
             g_hero_timer_trigger_a = 0;
             g_hero.black_fade_frames = 0;
         }
-        if (g_hero_timer_trigger_b>0) (g_hero.white_fade_frames)++;
+        if (g_hero_timer_trigger_b>0) g_hero.white_fade_frames++;
         else g_hero.white_fade_frames = 0;
         if (g_hero.white_fade_frames>100) {
             g_hero.white_fade_frames = 0;
@@ -141,8 +142,8 @@ void hero_l20_update_timers_pal(void) {
             FastVecAdd(sum, sum, delta);
         }
         FastVecScale(sum, sum, 1.0f/(float)count);
-        if (FastVecLength(sum)<0.020000001f) {
-            (g_hero.still_frames)++;
+        if (FastVecLength(sum)<PAL_SPEED(PER_SEC(1))) {
+            g_hero.still_frames++;
             goto history_done;
         }
     }
@@ -153,7 +154,7 @@ history_done:
     case HERO_AS_CLANK:
         hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.4f);
         break;
-    case 4:
+    case HERO_AS_RECEIVER_BOT:
         hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.4f);
         break;
     default:
@@ -166,7 +167,7 @@ history_done:
             g_hero.reach_distance = 2.125f;
             g_hero.reach_height = 1.25f;
             break;
-        case 4:
+        case HERO_AS_RECEIVER_BOT:
             g_hero.reach_distance = 2.125f;
             g_hero.reach_height = 1.25f;
             break;

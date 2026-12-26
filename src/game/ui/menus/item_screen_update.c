@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/vector.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
@@ -14,9 +15,8 @@ extern int g_selected_item_material __attribute__((sda));
    comes out $gp-relative in the call's delay slot */
 extern short g_player_state_shorts[4];
 extern unsigned char g_item_owned_flags[];
-/* incomplete arrays and a 16-byte struct are not small data: g_menu_input_flags stays a lui/lw pair on two registers and
+/* incomplete arrays and a 16-byte struct are not small data: g_pad_state.pressed_unmasked stays a lui/lw pair on two registers and
    the copy sources g_grid_menu_quad_template/g_grid_menu_offsets are reached through a lui/addiu address, as in retail */
-extern int g_menu_input_flags[];
 extern quad g_grid_menu_quad_template;
 extern Vec2f g_grid_menu_offsets[];
 extern float g_grid_menu_cursor_x_offset __attribute__((sda));
@@ -89,7 +89,7 @@ int item_screen_update(UiItemScreen *menu, unsigned int buttons)
         widget_set_position(&menu->cursor, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, 0.0f, 0.0f);
         widget_set_position(&menu->cursor_frame, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, 0.0f, 0.0f);
     }
-    if (g_menu_input_flags[0] & 0xF000)
+    if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
     *widget_get_colors(&menu->cursor_frame) = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
     item_screen_place_widgets(menu);

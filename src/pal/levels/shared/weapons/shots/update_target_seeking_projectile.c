@@ -3,6 +3,8 @@
  * -frac2-hazard-labels (the fast/slow arms' cross-jump lands on the mtc1 hazard nop). */
 
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -241,7 +243,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         else
             hit = CollLine(&saved, &self->pos, 0x10, self, 0) != 0;
         if (hit) {
-            if (g_hit_l00_result != 0 && (g_hit_l00_result->oclass == 0x1366 || g_hit_l00_result->oclass == 0x1367))
+            if (g_hit_l00_result != 0 && (g_hit_l00_result->oclass == MOBY_CLASS_MINITURRET || g_hit_l00_result->oclass == MOBY_CLASS_MEGATURRET))
                 hit = 0;
             if (hit) {
                 int n = coll_process_hit(1.0f, &self->pos, 0, self, 0);
@@ -264,8 +266,8 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         }
 
         vec_scale_to_length(&vars->vel, &vars->vel,
-                      (vars->max_speed < vars->speed ? vars->max_speed : vars->speed) * 0.020000001f);
-        vars->speed = vars->speed + ((vars->accel) * 1.44f);
+                      (vars->max_speed < vars->speed ? vars->max_speed : vars->speed) * PAL_SPEED(PER_SEC(1)));
+        vars->speed = vars->speed + (vars->accel * 1.44f);
 
         if (vars->target != 0) {
             float *health = ((float *)moby_get_target_info(vars->target));
@@ -299,9 +301,9 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
                 info.v.b.z += (FastSin(vars->wobble_z) + 1.0f) * (dist * 0.5f < 0.5f ? dist * 0.5f : 0.5f);
             }
             if (vars->fast != 0)
-                vec_turn_toward_target(&self->pos, vars, &info.v.b, &vars->f54, &info, 0, 0.036000002f, 0.24000001f, 0.0f, 1.0f);
+                vec_turn_toward_target(&self->pos, vars, &info.v.b, &vars->f54, &info, 0, PAL_SPEED(0.03f), PAL_SPEED(0.2f), 0.0f, 1.0f);
             else
-                vec_turn_toward_target(&self->pos, vars, &info.v.b, &vars->f54, &info, 0, 0.036000002f, 0.24000001f, 0.0f, 0.25f);
+                vec_turn_toward_target(&self->pos, vars, &info.v.b, &vars->f54, &info, 0, PAL_SPEED(0.03f), PAL_SPEED(0.2f), 0.0f, 0.25f);
         }
 
         travelled = fast_vec_dist(&self->pos, &saved);
@@ -341,8 +343,8 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
     }
 
     if (self != 0) {
-        if (self->state != 0xFE) {
-            if (self->state != 0xFD) {
+        if (self->state != MOBY_FREE) {
+            if (self->state != MOBY_DELETED) {
                 vec_transform_or_copy(&self->pos, &self->pos);
                 shop_trigger_current_state_effect(vars, vars);
                 part_steer_effect_direction(vars->effect, vars, 0);

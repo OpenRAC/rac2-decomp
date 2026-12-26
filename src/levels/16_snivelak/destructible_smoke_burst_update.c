@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/destructible_smoke_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,8 +27,8 @@ void destructible_smoke_burst_update(Moby *object)
     *(VecQuad *)velocity=0;
     ((float *)position)[0]=13.0f;
     ((float *)position)[2]=15.0f;
-    ((float *)velocity)[0]=0.1666666716f;
-    ((float *)velocity)[2]=0.1166666746f;
+    ((float *)velocity)[0]=PER_SEC(10);
+    ((float *)velocity)[2]=PER_SEC(7);
     switch(object->state) {
     case 0:
         moby_set_state((unsigned char *)object,1,-1);
@@ -40,7 +41,7 @@ void destructible_smoke_burst_update(Moby *object)
         break;
     case 2:
         part_explode_object_into_pieces(object,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
-        part_l00_spawn_spark_burst(object,position,0.2f,velocity,0.1166666746f,40,1,1.0f,5.0f,1.0f);
+        part_l00_spawn_spark_burst(object,position,0.2f,velocity,PER_SEC(7),40,1,1.0f,5.0f,1.0f);
         *(VecQuad *)zero=0;
         vec_local_offset_to_world(object,(char *)position,13.0f,0.0f,14.0f);
         SpawnExplosionEffects(object, zero, position, 0.0f, 0.0f, 10, 3, 5, 0.0f, 1.0f, 9.0f, 0.75f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
@@ -55,13 +56,13 @@ void destructible_smoke_burst_update(Moby *object)
     case 3:
         if(state->burst_delay>80) {
             FastVecScale(velocity,velocity,0.5f);
-            part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,4,1,1.0f,5.0f,1.0f);
+            part_l00_spawn_spark_burst(object,position,0.0f,velocity,PER_SEC(3),4,1,1.0f,5.0f,1.0f);
         }
         if(fast_dec_word_timer((int *)&state->burst_delay)!=0) {
-            FastVecScale(velocity,velocity,0.3333333433f);
-            ((float *)velocity)[2]*=0.3333333433f;
-            part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,math_random_int_range(3,6),1,0.5f,15.0f,1.0f);
-            part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,math_random_int_range(3,6),0,0.5f,15.0f,1.0f);
+            FastVecScale(velocity,velocity,PER_SEC(20));
+            ((float *)velocity)[2]*=PER_SEC(20);
+            part_l00_spawn_spark_burst(object,position,0.0f,velocity,PER_SEC(3),math_random_int_range(3,6),1,0.5f,15.0f,1.0f);
+            part_l00_spawn_spark_burst(object,position,0.0f,velocity,PER_SEC(3),math_random_int_range(3,6),0,0.5f,15.0f,1.0f);
             state->burst_delay=math_random_int_range(30,80);
         }
         break;

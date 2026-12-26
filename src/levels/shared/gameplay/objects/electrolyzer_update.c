@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/electrolyzer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -42,14 +43,14 @@ void electrolyzer_update(Moby *object)
         qcopy(&position,&g_camera_l00_position.position);
         qcopy(&angles,&g_camera_l00_position.angles);
         euler_rotation_basis(matrix,angles.f);
-        if((unsigned int)g_pad_state.held&PAD_TRIANGLE)ApproachValue(state,-0.6666667f,0.0019444445f);
-        else if((unsigned int)g_pad_state.held&PAD_CROSS)ApproachValue(state,0.6666667f,0.0019444445f);
+        if((unsigned int)g_pad_state.held&PAD_TRIANGLE)ApproachValue(state,-PER_SEC(40),PER_SEC_SQ(7));
+        else if((unsigned int)g_pad_state.held&PAD_CROSS)ApproachValue(state,PER_SEC(40),PER_SEC_SQ(7));
         vec_scale_to_length(&movement,matrix,state->speed);
         FastVecAdd(&position,&position,&movement);
-        step=g_electrolyzer_turn_step*0.0000048481375f;
+        step=g_electrolyzer_turn_step*DEG_PER_SEC_SQ(1);
         if(g_hero.stick_magnitude>0.1f)step*=g_hero.stick_magnitude;
-        ApproachValue(&state->turn,-g_hero.stick_x*0.052359886f,step);
-        ApproachValue(&state->pitch,-g_hero.stick_y*0.052359886f,step);
+        ApproachValue(&state->turn,-g_hero.stick_x*PER_SEC(DEG(180)),step);
+        ApproachValue(&state->pitch,-g_hero.stick_y*PER_SEC(DEG(180)),step);
         gravity_get_up_direction(&position,&forward,1);
         FastVecCross(&cross,matrix,&forward);
         pitch=state->pitch;

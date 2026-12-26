@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/hero_state.h"
+#include "structs/pad.h"
 #include "pvars/flashing_ring.h"
 #include "pvars/megacorp_vendor.h"
 #include "pvars/spiderbot_glove.h"
@@ -32,7 +35,7 @@ void megacorp_vendor_logo_update(Moby *moby)
         AttachManipulator(moby, 1, moby_vars);
         break;
     case 1: {
-        float spin_step = g_vendor_logo_spin_speed * 0.000290888245f;
+        float spin_step = g_vendor_logo_spin_speed * DEG_PER_SEC(1);
 
         moby->rot[2] = FastAddRotations(moby->rot[2], spin_step);
         moby_vars->angle = FastAddRotations(moby_vars->angle, spin_step * -2.0f);
@@ -95,13 +98,13 @@ void moby_position_carried_objects(Moby *moby)
             qcopy_nc((Vec4f *)list[i]->position, src);
             list[i]->position[2] = list[i]->position[2] + g_carried_object_lift_height;
             rot = (Vec4f *)list[i]->rot;
-            rot->y = g_carried_object_rot_y_degrees * 0.017453294f;
+            rot->y = g_carried_object_rot_y_degrees * DEG(1);
             pitch = moby_vars->swing * 2.4f - 1.2f;
             euler_rotation_basis((Vec4f *)list[i]->rot_rows[0], (Vec4f *)list[i]->rot);
             vec_scale_to_length(&v, (Vec4f *)list[i]->rot_rows[0], pitch);
             FastVecAdd((Vec4f *)list[i]->position, (Vec4f *)list[i]->position, &v);
             rot = (Vec4f *)list[i]->rot;
-            rot->y = moby_vars->t * -1.0471977f - 0.3490659f;
+            rot->y = moby_vars->t * -DEG(60) - DEG(20);
             euler_rotation_basis((Vec4f *)list[i]->rot_rows[0], (Vec4f *)list[i]->rot);
             refresh_moby_spatial_bounds(list[i]);
         }
@@ -144,12 +147,12 @@ void part_spawn_sparkle_drift(Moby *moby)
         moby_transform_joint_to_world(moby, 0, &spark_pos);
     }
     i = 2;
-    vec_random_direction(&drift_a, g_sparkle_drift_a_min * 0.016666668f, g_sparkle_drift_a_max * 0.016666668f);
+    vec_random_direction(&drift_a, g_sparkle_drift_a_min * PER_SEC(1), g_sparkle_drift_a_max * PER_SEC(1));
     alpha = g_sparkle_l01_alpha_2;
     part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_a, g_sparkle_scale_a, alpha, math_random_int_below(255), 0);
     do {
         i--;
-        vec_random_direction(&drift_b, g_sparkle_drift_b_min * 0.016666668f, g_sparkle_drift_b_max * 0.016666668f);
+        vec_random_direction(&drift_b, g_sparkle_drift_b_min * PER_SEC(1), g_sparkle_drift_b_max * PER_SEC(1));
         FastVecAdd(&drift_a, &drift_a, &drift_b);
         alpha = g_sparkle_l01_alpha_2;
         part_spawn_hero_relative(&spark_pos, &drift_a, g_sparkle_particle_type_b, g_sparkle_scale_b, alpha, math_random_int_below(255), 0);
@@ -181,12 +184,12 @@ void part_spawn_sparkle_trail_above_ground(Moby *moby)
         if (((float *)&spark_pos)[2] < g_hero.motion.body_center[2]) return;
     }
     i = 2;
-    vec_random_direction(&drift_a, g_ground_sparkle_drift_a_min * 0.016666668f, g_ground_sparkle_drift_a_max * 0.016666668f);
+    vec_random_direction(&drift_a, g_ground_sparkle_drift_a_min * PER_SEC(1), g_ground_sparkle_drift_a_max * PER_SEC(1));
     alpha = g_ground_sparkle_alpha;
     part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_a, g_ground_sparkle_scale_a, alpha, math_random_int_below(255), 0);
     do {
         i--;
-        vec_random_direction(&drift_b, g_ground_sparkle_drift_b_min * 0.016666668f, g_ground_sparkle_drift_b_max * 0.016666668f);
+        vec_random_direction(&drift_b, g_ground_sparkle_drift_b_min * PER_SEC(1), g_ground_sparkle_drift_b_max * PER_SEC(1));
         FastVecAdd(&drift_a, &drift_a, &drift_b);
         alpha = g_ground_sparkle_alpha;
         part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_b, g_ground_sparkle_scale_b, alpha, math_random_int_below(255), 0);
@@ -236,7 +239,7 @@ void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
     int blue;
     int count;
     if (manager == 0 || manager->oclass != 0xC41 /* moby class 3137 */ ||
-        manager->state == 0xFE || manager->state == 0xFD) {
+        manager->state == MOBY_FREE || manager->state == MOBY_DELETED) {
         Moby *new_manager = CreateMoby(0xC41 /* moby class 3137 */);
         g_glow_manager_moby = new_manager;
         new_manager->update_dist = 0xFF;
@@ -344,13 +347,12 @@ extern char *g_spiderbot_glove_target __attribute__((sda));
 extern int g_hero_l01_control_mode MACRO_ADDR;
 extern int g_hero_aux_mode MACRO_ADDR;
 extern int g_hero_input_lock_alt MACRO_ADDR;
-extern int g_pad_held_flags NOT_SDA;
 
 /* Updates the Spiderbot Glove pickup: checks that the hero may use it, lets the hero grab it with the button, and plays its use effect. */
 void spiderbot_glove_update(Moby *moby) {
     float pos[4], sweep_storage[4], normal[4];
     float *sweep;
-    char *hit;
+    Moby *hit;
     int aux;
     SpiderbotGloveVars *moby_vars = moby->pvars;
     int result, state, ready;
@@ -363,24 +365,24 @@ void spiderbot_glove_update(Moby *moby) {
     moby_vars->is_shown = 0;
     sweep = sweep_storage;
     height = (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
-    CalculateAimedLaunchVelocity(sweep, pos, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f, 0);
-    moby_vars->has_hit = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, 0.003055555745959282f);
+    CalculateAimedLaunchVelocity(sweep, pos, 0, 1.6f, height, PER_SEC(8), PER_SEC_SQ(11), 0);
+    moby_vars->has_hit = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, PER_SEC_SQ(11));
     result = weapon_get_group(aux);
     if (g_hero_l01_control_mode || g_hero_aux_mode != -2)
         moby_vars->is_shown = 1;
-    if (g_hero_input_lock_alt && moby_vars->hero_distance < 462.42999267578125f)
+    if (g_hero_input_lock_alt && moby_vars->hero_distance < 462.43f)
         moby_vars->is_shown = 1;
     if (result || !moby_vars->has_hit || !moby_vars->is_valid)
         goto blocked;
 
     state = g_hero.state.current;
-    if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6 ||
-        state == 116 || state == 129)
+    if (state == HERO_STATE_GRIND_JUMP || state == HERO_STATE_GRIND_HURT || state == HERO_STATE_GRIND || state == HERO_STATE_GRIND_RAIL_TRANSFER || state == HERO_STATE_GRIND_ATTACK || state == HERO_STATE_FALL ||
+        state == HERO_STATE_FATAL_FALL || state == HERO_STATE_BOUNCE_JUMP)
         goto blocked;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TAXI ||
                                   g_hero.ground_moby->oclass == 0xB21 /* moby class 2849 */))
         goto blocked;
-    if (hit && (*(short *)(hit + 0xAA) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 0xAA) == 0xB5B /* moby class 2907 */))
+    if (hit && (hit->oclass == 0xB21 /* moby class 2849 */ || hit->oclass == 0xB5B /* moby class 2907 */))
         goto blocked;
     moby_get_facing_direction(moby_vars, normal);
     if (!(FastVecDot(moby_vars->normal, normal) < 0.75f))
@@ -404,7 +406,7 @@ timer:
         /* falls through */
     case 1: {
 
-        if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked &&
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked &&
             !moby_vars->is_shown && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_hero.move_lock_timer = 120;
@@ -421,10 +423,10 @@ timer:
     }
     case 2:
         if (fast_dec_word_timer(&moby_vars->timer)) {
-            char *effect_moby = spider_bot_spawn(pos, sweep);
+            Moby *effect_moby = spider_bot_spawn(pos, sweep);
 
             if (effect_moby)
-                *(char **)(effect_moby + 0xB8) = moby;
+                effect_moby->parent = moby;
             PlayMobySound(1, 0, moby);
             cancel_hero_item_animation();
             moby->state = 3;

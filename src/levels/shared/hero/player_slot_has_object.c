@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
 #include "pvars/barrier_pieces.h"
@@ -138,9 +139,9 @@ void sway_start(Moby *moby) {
 
     FastVecSub(to_point, g_sway_heading_target_pos, moby->position);
     vec_transform_by_object_or_given(moby, to_point, to_point, 0);
-    pvars->angle = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
+    pvars->angle = math_random_int_below(2) ? (PI / 2) : -(PI / 2);
     pvars->angle = FastAddRotations(pvars->angle, fast_arc_tan(to_point[0], to_point[1]));
-    pvars->turn_speed = g_sway_speed_degrees * 0.000290888245f;
+    pvars->turn_speed = g_sway_speed_degrees * DEG_PER_SEC(1);
     pvars->amplitude = g_sway_start_amplitude;
     pvars->phase = 0.0f;
 }
@@ -163,7 +164,7 @@ void sway_update_decaying(Moby *moby) {
     if (pvars->amplitude == 0.0f) {
         if (pvars->turn_speed == 0.0f)
             return;
-        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)pvars->up;
+        vec_copy(moby->rot_rows[2], pvars->up);
         pvars->turn_speed = 0.0f;
         return;
     }

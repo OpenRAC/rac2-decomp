@@ -4,7 +4,7 @@
 
 /* The record of g_homing_rocket_colors_a, g_homing_rocket_colors_b: HomingUpdateColors. */
 typedef struct HomingRocketColorsA {
-    /* 0x000 */ u32 unk_000[6];
+    /* 0x000 */ u32 colors[6];
 } HomingRocketColorsA;
 
 #endif

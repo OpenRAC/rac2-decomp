@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -23,9 +24,9 @@ void UpdateBeamTrailParticles(Moby *object)
     char *effect, *detail;
     int kind;
 
-    if (g_current_map_index == 5 || g_current_map_index == 25) {
+    if (g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_WUPASH_NEBULA) {
         other_vars = ((Moby *)((char *)g_feltzin_target_mobys + (*(int *)(state + 0xA4) << 8)))->pvars;
-        if (g_current_map_index == 25 ||
+        if (g_current_map_index == LEVEL_WUPASH_NEBULA ||
             (!coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 4)) &&
              !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 8)) &&
              !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 0xC)) &&

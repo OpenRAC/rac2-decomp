@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/returning_waypoint_mover.h"
 #include "structs/moby.h"
@@ -23,9 +24,9 @@ void parts_turn_to_target_angles(Moby *moby)
     ReturningWaypointMoverVars *vars = moby->pvars;
 
     moby_bob(moby, (f32 *)(&vars->wobble_phase), (f32 *)(&vars->wobble_turn), g_part_pitch_speed,
-                g_part_pitch_limit * 0.000290888245f, -1.0f);
+                g_part_pitch_limit * DEG_PER_SEC(1), -1.0f);
     moby_wobble(moby, (f32 *)(&vars->bob_phase), (f32 *)(&vars->bob_offset), g_part_yaw_speed,
-                g_part_yaw_limit_min * 0.000290888245f, g_part_yaw_limit_max * 0.000290888245f);
+                g_part_yaw_limit_min * DEG_PER_SEC(1), g_part_yaw_limit_max * DEG_PER_SEC(1));
 }
 
 extern int g_current_map_index __attribute__((sda));
@@ -54,7 +55,7 @@ void floor_l09_switch_update(Moby *obj)
         break;
     case 1:
         /* Pulse the colour: the angle advances 6 degrees per update. */
-        s->angle = FastAddRotations(s->angle, 0.10471977f);
+        s->angle = FastAddRotations(s->angle, PER_SEC(DEG(360)));
         shade = FloatToInt((FastSin(s->angle) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;

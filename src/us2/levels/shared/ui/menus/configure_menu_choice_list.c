@@ -76,7 +76,7 @@ void ConfigureMenuChoiceList_l00_us2(void)
         choice_list_set_images((((UiChoiceList *)&g_ui[0]->choice_list)), ref_US2_L00_00345740_01);
         { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list));
         p->row_places = ref_US2_L00_00345740_11;
-        if (g_hero.vehicle_mode == 1) {
+        if (g_hero.vehicle_mode == HERO_AS_CLANK) {
             menu_set_indexed_word_488_us2(p, 0, 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 1, 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 2, 0);
@@ -96,7 +96,7 @@ void ConfigureMenuChoiceList_l00_us2(void)
             menu_set_word_4b8_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 6, 0);
         }
-        if (g_hero.vehicle_mode == 1) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
+        if (g_hero.vehicle_mode == HERO_AS_CLANK) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
         else { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 0; }
     }
     menu_choice_list_update_widgets_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);

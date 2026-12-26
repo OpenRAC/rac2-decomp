@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
     base[1] = -1.0f;
     base[3] = 1.0f;
     qcopy(origin, position);
-    math_apply_axis_rotation_to_quat(base, *(Vector *)g_hero.basis, *(Vector *)g_hero.basis[1], 0.349065899848938f);
+    math_apply_axis_rotation_to_quat(base, *(Vector *)g_hero.basis, *(Vector *)g_hero.basis[1], DEG(20));
     qcopy(direction, base);
     /* This clear precedes every read of drift; surrounding objects do not alias it. */
     qzero_nc(drift);
@@ -41,15 +42,15 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         ContactParticle *particle;
         float size;
         int spin;
-        angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186078f));
-        FastVecScale(velocity, direction, math_random_float_range(0.24000001f, 0.32000002f));
+        angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
+        FastVecScale(velocity, direction, math_random_float_range(0.24000001f, PAL_SPEED(PER_SEC(16))));
         FastVecAdd(velocity, velocity, drift);
         jitter[0] = origin[0] + math_random_signed_float_range(0.0f, 0.3f);
         jitter[1] = origin[1] + math_random_signed_float_range(0.0f, 0.3f);
         jitter[2] = origin[2] + math_random_signed_float_range(0.0f, 0.3f);
         spin = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.2f, 0.75f) * 210000.0f;
-        particle = part_spawn_spinning_spark_pal(jitter, 0.0f, 1.0f, 1.00999999f, spin,
+        particle = part_spawn_spinning_spark_pal(jitter, 0.0f, 1.0f, 1.01f, spin,
                                  *(Vector *)g_hero.motion.displacement, size, 0x7F202020, 0);
         if (particle) {
             char *tail = (u8 *)particle + 0x20;
@@ -79,7 +80,7 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         float scale = 0.5f;
         FastVecScale(base, *(Vector *)g_hero.basis, speed * (0.020000001f));
         for (streak_count = 1; streak_count >= 0; streak_count--) {
-            float cone = math_random_float_range(0.2617994249f, 1.396263599395752f);
+            float cone = math_random_float_range(DEG_PER_SEC(900), DEG(80));
             float heading = math_random_angle();
             float length = math_random_float_range(7.0f, 10.5f);
             int first_color, second_color, life;

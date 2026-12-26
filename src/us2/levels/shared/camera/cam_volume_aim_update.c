@@ -1,9 +1,11 @@
 #include "common.h"
+#include "units.h"
 #include "game/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* cam_volume_aim_update_us2, the USA v2.00 copy of UpdateVolumeAimCamera: the same C, with g_frame_l00_counter and
    Giant Clank mode (*(unsigned char *)g_hero.vehicle_mode == 2) added to the guard. */
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -20,7 +22,6 @@ typedef struct Row {
 extern char *g_camera_def_table __attribute__((section(".sdata")));
 extern char *g_follow_camera_object;
 extern int cam_test_trigger_volumes(char *);
-extern int g_pad_pressed_flags;
 extern int g_frame_l00_counter __attribute__((section(".sdata")));
 extern void follow_camera_set_view_offset(float, float, float);
 
@@ -46,7 +47,7 @@ void cam_volume_aim_update_us2(Camera *camera)
             *(int *)(params + 0x20) = 0;
             return;
         }
-        if (!(g_pad_pressed_flags&4) || g_hero.vehicle_mode==HERO_AS_GIANT_CLANK) goto run;
+        if (!(g_pad_state.held&PAD_L1) || g_hero.vehicle_mode==HERO_AS_GIANT_CLANK) goto run;
     }
     if (*(int *)(params + 0x20)) *(short *)(params + 0x26) = 1;
     *(int *)(params + 0x20) = 0;
@@ -62,7 +63,7 @@ run:
         yaw = fast_arc_tan(
             g_hero.motion.pos[0] - ((Row *)g_camera_def_table)[camera->def_index].position[0],
             g_hero.motion.pos[1] - ((Row *)g_camera_def_table)[camera->def_index].position[1]);
-        if (FastDiffRots(*(float *)(params + 0x30), yaw)>0.03490658849477768f)
+        if (FastDiffRots(*(float *)(params + 0x30), yaw)>DEG(2))
             *(float *)(params + 0x44) = fast_subtract_rotations(*(float *)(params + 0x30), yaw);
         position[0] = ((Row *)g_camera_def_table)[camera->def_index].position[0];
         position[1] = ((Row *)g_camera_def_table)[camera->def_index].position[1];
@@ -75,7 +76,7 @@ run:
         *(float *)(params + 0x38) = FastVecLength(horizontal);
         *(float *)(params + 0x3C) =  - height;
         pitch = *(float *)(params + 0x2C);
-        if (math_fabs(pitch)==1.5707964897155762f) *(float *)(params + 0x40) = 0.0f;
+        if (math_fabs(pitch)==DEG(90)) *(float *)(params + 0x40) = 0.0f;
         else {
             tangent = FastSin(pitch);
             tangent/=FastCos(pitch);
@@ -126,7 +127,7 @@ run:
     }
     if (*(float *)(params + 0x3C)!=0.0f) follow_camera_set_height(*(float *)(params + 0x3C), 0.003f);
     if (*(float *)(params + 0x40)!=0.0f) follow_camera_set_look_height(0, *(float *)(params + 0x40), 0.005f);
-    if (*(float *)(params + 0x28)!=0.0f) follow_camera_set_auto_pitch(*(float *)(params + 0x28)*0.01745329424738884f);
+    if (*(float *)(params + 0x28)!=0.0f) follow_camera_set_auto_pitch(*(float *)(params + 0x28)*DEG(1));
     if (*(short *)(params + 0x24)==0) set_follow_camera_orbit_clamp_mode(0);
     if (*(float *)(params + 0x44)!=0.0f) follow_camera_set_view_offset(*(float *)(params + 0x44), 60.0f, 60.0f);
 }

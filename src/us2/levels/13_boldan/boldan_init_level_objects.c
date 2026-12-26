@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
@@ -24,10 +26,10 @@ void boldan_init_level_objects_us2(void) {
             int wanted = 0xFA0;
 
             if (mob->oclass == wanted && g_current_map_index != 0x33 && (unsigned int)mob->pvars != 0)
-                math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+                math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
-    if (g_current_map_index == 0xD) {
+    if (g_current_map_index == LEVEL_BOLDAN) {
         switch (ref_L13_00306F38_00.mode) {
         case 0:
             (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;

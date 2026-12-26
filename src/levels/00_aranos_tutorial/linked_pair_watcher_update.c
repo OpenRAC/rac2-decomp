@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/aranos_linked_pair.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,7 +34,7 @@ void linked_pair_watcher_update(Moby *obj) {
         return;
     case 2:
         words.q = 0;
-        words.f[1] = 0.10000001f;
+        words.f[1] = PER_SEC(6);
         part_spawn_masked_debris(obj, 1, &words, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(0, 0, obj);
         DeleteMoby(obj);

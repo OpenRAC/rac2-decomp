@@ -1,10 +1,11 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
 /* moby_move_along_path_pal, the PAL copy of moby_move_along_path: the same C, where 1.0f / 60.0f becomes
-   0.020000001f; 0.00027777778450399637f becomes 0.00040000002f; 0.000004848137291264255f becomes
-   6.981318e - 06f; 0.20943954586982727f becomes 0.25132746f; 0.0002908882452175021f becomes
+   0.020000001f; 0.00027777778f becomes 0.00040000002f; 4.8481375e-6f becomes
+   6.981318e - 06f; 0.20943955f becomes 0.25132746f; 0.00029088825f becomes
    0.0003490659f. */
 #include "pvars/taxi.h"
 #include "structs/voice.h"
@@ -48,27 +49,27 @@ int moby_move_along_path_pal(Moby *moby, int path, int *sound)
     }
     limit = fast_vec_dist(moby->position, *route + *(int *)*route * 16);
     math_step_value_toward_target(&height, &vars->speed, limit,
-        g_path_speed_scale * 0.00040000002f,
-        g_path_speed_scale * 0.00040000002f,
+        g_path_speed_scale * PAL_ACCEL(PER_SEC_SQ(1)),
+        g_path_speed_scale * PAL_ACCEL(PER_SEC_SQ(1)),
         g_path_wait_seconds * (0.020000001f));
     vec_scale_to_length(&delta, &delta, vars->speed);
     FastVecAdd(moby->position, &delta, moby->position);
     angle = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
-    if (angle > 0.2617994248867035f) angle = 0.2617994248867035f;
-    else if (angle < -0.2617994248867035f) angle = -0.2617994248867035f;
+    if (angle > DEG_PER_SEC(900)) angle = DEG_PER_SEC(900);
+    else if (angle < -DEG_PER_SEC(900)) angle = -DEG_PER_SEC(900);
     yaw = &moby->rot[2];
     math_approach_target_with_direction_mode(&moby->rot[1], &vars->pitch_velocity, 0, angle,
-        g_path_turn_rate * 6.981318e-06f,
-        g_path_turn_rate * 6.981318e-06f, 0.25132746f);
+        g_path_turn_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+        g_path_turn_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)), PAL_SPEED(PER_SEC(DEG(720))));
     angle = fast_arc_tan(target.f[0] - moby->position[0], target.f[1] - moby->position[1]);
     math_approach_target_with_direction_mode(yaw, &vars->turn_speed, 0, angle,
-        g_path_pitch_rate * 6.981318e-06f,
-        g_path_pitch_rate * 6.981318e-06f,
-        g_path_yaw_rate * 0.0003490659f);
+        g_path_pitch_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+        g_path_pitch_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+        g_path_yaw_rate * PAL_SPEED(DEG_PER_SEC(1)));
     math_approach_target_with_direction_mode(moby->rot, &vars->roll_velocity, 0,
         vars->turn_speed * vars->speed * g_path_speed_factor,
-        g_path_roll_rate * 6.981318e-06f,
-        g_path_roll_rate * 6.981318e-06f, 0.25132746f);
+        g_path_roll_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+        g_path_roll_rate * PAL_ACCEL(DEG_PER_SEC_SQ(1)), PAL_SPEED(PER_SEC(DEG(720))));
     if (!done) {
         if (!snd_is_voice_playing_for_owner(moby, *sound) && g_sound_flag_bytes[0] != 0xFF)
             *sound = snd_play_from_class_bank(0, 4, moby, 0x330);

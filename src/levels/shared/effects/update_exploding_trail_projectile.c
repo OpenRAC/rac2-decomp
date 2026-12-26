@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/exploding_trail_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -49,7 +50,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         vec_transform_or_copy(arg->position,arg->position);
         shop_trigger_current_state_effect(ctx,ctx);
         part_steer_effect_direction(ctx->effect_slot,(int *)ctx,0);
-        vec_add_object_direction_scaled(arg->position,ctx,0.00083333335f);
+        vec_add_object_direction_scaled(arg->position,ctx,PER_SEC_SQ(3));
         shot_handle_impact(arg,old);
         if (arg->position[0]<2.0f || arg->position[0]>1021.0f ||
             arg->position[1]<2.0f || arg->position[1]>1021.0f ||
@@ -76,7 +77,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
                     boosted=*(int *)power && (unsigned char)power[4]==3;
                     if(boosted) force=20.0f;
                     make_hit_descriptor(hit,arg,force,0x810000,delta);
-                    *(VecQuad *)(hit)=*(VecQuad *)(delta);
+                    vec_copy((hit), (delta));
                     *(float *)(hit+0xC)=HIT_PUSH_MARK;
                     hit[25]=3; *(int *)(hit+0x20)=1; hit[24]=5;
                     *(unsigned short *)(hit+0x1A)=(u16)obj->oclass;
@@ -95,7 +96,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,arg);
-    *(VecQuad *)(delta)=*(VecQuad *)arg->position;
+    vec_copy((delta), arg->position);
     part_spawn_spark_trail_between_points(arg,delta,old);
     FastVecAdd((char *)delta,arg->position,ctx->velocity);
     FastVecAdd(hit,(char *)old,ctx->velocity);

@@ -1,5 +1,6 @@
 /* lightning_update_arcs: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "common.h"
+#include "units.h"
 #include "pvars/blitz_cannon.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,8 +34,8 @@ void lightning_update_arcs(Moby *object)
             g_lightning_arc_alphas[i] = 0;
             if (i < 4) {
                 g_lightning_arc_timers[i] = g_lightning_arc_periods[i];
-                turn = math_random_signed_float_range(0.3490659f, 1.3962636f);
-                angle = math_random_float_range(-1.0471977f, 0.17453295f);
+                turn = math_random_signed_float_range(DEG(20), DEG(80));
+                angle = math_random_float_range(-DEG(60), DEG(10));
                 FastVecScale(&local, &direction, scale);
                 math_apply_axis_rotation_to_quat(&local, &local, g_arc_axis_table, angle);
                 math_apply_axis_rotation_to_quat(&local, &local, g_arc_axis_table + 1, turn);
@@ -43,7 +44,7 @@ void lightning_update_arcs(Moby *object)
                 sign = 1.0f;
                 for (j = 2; j < 5; j++) {
                     FastVecSub(&eye, &D_L00_00247310_1[i][j - 1], g_camera_l00_position);
-                    angle = math_random_float_range(0.17453295f, 0.9599312f) * sign;
+                    angle = math_random_float_range(DEG(10), DEG(55)) * sign;
                     sign = -sign;
                     math_apply_axis_rotation_to_quat(&local, &local, &eye, angle);
                     FastVecAdd(&g_lightning_arc_points[i][j], &D_L00_00247310_1[i][j - 1], &local);

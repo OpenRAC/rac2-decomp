@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ void hero_fire_effect_from_facing_us2(char *position, char *owner) {
     void *target;
 
     weapon = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-    angle = weapon->shot_speed * 0.01666666753590107f;
+    angle = weapon->shot_speed * PER_SEC(1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         vec_scale_to_length(velocity, g_cam_follow_matrix, angle);
     } else if (g_hero.item_near_wall == 1) {

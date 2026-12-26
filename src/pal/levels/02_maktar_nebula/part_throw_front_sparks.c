@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -30,15 +32,15 @@ void part_throw_front_sparks_pal(u8 *moby) {
     front[2] = 1.5f;
     matrix_mul_vec3(front, front, moby + 0xC0);
     FastVecAdd(front, front, moby + 0x10);
-    vec_random_direction(velocity, range.f[0] * 0.020000001f, range.f[1] * 0.020000001f);
+    vec_random_direction(velocity, range.f[0] * PAL_SPEED(PER_SEC(1)), range.f[1] * PAL_SPEED(PER_SEC(1)));
     part_spawn_hero_relative(front, velocity, colours.i[0],
-                  (u8)(((s32)math_random_int_range(kinds.b[0], kinds.b[1]) * 5 + 2) / 6),
+                  (u8)(PAL_FRAMES(math_random_int_range(kinds.b[0], kinds.b[1]))),
                   (u8)math_random_int_below(0xFF), 0, sizes.f[0]);
     vec_clear_128(velocity);
     vec_random_direction(spot, 0.0f, 1.5f);
     FastVecAdd(spot, spot, front);
-    velocity[2] = -(math_random_float_range(range.f[2], range.f[3]) * 0.020000001f);
+    velocity[2] = -(math_random_float_range(range.f[2], range.f[3]) * PAL_SPEED(PER_SEC(1)));
     part_spawn_hero_relative(spot, velocity, colours.i[1],
-                  (u8)(((s32)math_random_int_range(kinds.b[2], kinds.b[3]) * 5 + 2) / 6),
+                  (u8)(PAL_FRAMES(math_random_int_range(kinds.b[2], kinds.b[3]))),
                   (u8)math_random_int_below(0xFF), 0, sizes.f[1]);
 }

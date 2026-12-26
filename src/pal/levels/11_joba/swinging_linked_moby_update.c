@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -37,48 +38,48 @@ void swinging_linked_moby_update_pal(u8 *moby) {
             moby_set_state(swing, 2, -1);
         }
         if (g_moby_group_flags[g_current_map_index[0]][swing->mission] & 0x80) {
-            swing->rot[0] = fast_subtract_rotations(swing->rot[0], 1.5707965f);
+            swing->rot[0] = fast_subtract_rotations(swing->rot[0], DEG(90));
             moby_set_state(swing, 6, -1);
         }
         break;
     case 2:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -1.5707965f, 0.000767945f,
+        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(90), 0.000767945f,
                       251.32744f, 349.06592f);
-        if (swing->rot[0] <= -1.5707965f) {
+        if (swing->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
             moby_set_state(swing, 3, -1);
             PlayMobySound(1, 0, swing);
         }
         break;
     case 3:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -1.308997f, 0.025132746f,
-                      0.00062831864f, 1.0471977f);
-        if (swing->rot[0] >= -1.308997f) {
+        math_step_value_toward_target(swing->rot, &vars->velocity, -PAL_TO_USA_SPEED(DEG(90)), PAL_ACCEL(DEG(1)),
+                      PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_SPEED(DEG_PER_SEC(3000)));
+        if (swing->rot[0] >= -PAL_TO_USA_SPEED(DEG(90))) {
             vars->velocity = 0;
             moby_set_state(swing, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -1.5707965f, 0.00062831864f,
-                      0.25132746f, 3.4906592f);
-        if (swing->rot[0] <= -1.5707965f) {
+        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)),
+                      PAL_ACCEL(DEG(10)), PAL_SPEED(PER_SEC(DEG(10000))));
+        if (swing->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
             moby_set_state(swing, 5, -1);
             PlayMobySound(1, 0, swing);
         }
         break;
     case 5:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -1.48353f, 0.025132746f,
-                      0.00062831864f, 1.0471977f);
-        if (swing->rot[0] >= -1.48353f) {
+        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(85), PAL_ACCEL(DEG(1)),
+                      PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_SPEED(DEG_PER_SEC(3000)));
+        if (swing->rot[0] >= -DEG(85)) {
             vars->velocity = 0;
             moby_set_state(swing, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target(swing->rot, &vars->velocity, -1.5707965f, 0.00062831864f,
-                      0.25132746f, 3.4906592f);
-        if (swing->rot[0] <= -1.5707965f) {
+        math_step_value_toward_target(swing->rot, &vars->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)),
+                      PAL_ACCEL(DEG(10)), PAL_SPEED(PER_SEC(DEG(10000))));
+        if (swing->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
             moby_set_state(swing, 7, -1);
             PlayMobySound(1, 0, swing);

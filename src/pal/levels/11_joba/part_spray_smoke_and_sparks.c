@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -39,7 +40,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
         sign = math_random_int_below(2);
         if (!sign)
             --sign;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(vel, axis, up, angle);
         speed = math_random_float_range(g_smoke_spray_speed_min, g_smoke_spray_speed_max) * 0.020000001f;
         vec_scale_to_length((char *)vel, vel, speed);
@@ -62,7 +63,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_a, size * 2.05f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
-                effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_b, size * 1.4350000619888306f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
+                effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_b, size * 1.4350001f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             }
         } else {
             if (!(rand() & 1)) {
@@ -85,7 +86,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
             effect->draw_range = FloatToInt(4.0f) + 112;
     }
     for (j = 1; j >= 0; j--) {
-        angle = math_random_float_range(-0.9599312f, -1.3962636f);
+        angle = math_random_float_range(-DEG(55), -DEG(80));
         azimuth = math_random_angle();
         vec_build_spherical_offset(to_hero, math_random_float_range(0, 0.5f) * 0.020000001f, azimuth, angle);
         FastVecSub(step, g_camera_l11_position, origin);

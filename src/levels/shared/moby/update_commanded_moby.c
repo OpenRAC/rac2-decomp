@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -140,14 +141,14 @@ void UpdateCommandedMoby(Moby *object)
         }
         vars->movement_limit = 0.5f;
         vars->movement_acceleration = 0.5f;
-        vars->turn_scale = 1.5882498f;
-        vars->turn_limit = 0.523598849773407f;
+        vars->turn_scale = DEG(91);
+        vars->turn_limit = DEG(30);
         vars->movement_data = state + 0x240;
         vars->path_data = state + 0x2C0;
-        vars->turn_step = 0.0055555557f;
+        vars->turn_step = PER_SEC_SQ(20);
         moby_set_state(object, 1, 0);
         if (object->next_seq)
-            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 0);
+            anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 0);
         if (object->oclass == MOBY_CLASS_BRIDGEBOT) {
             for (i = 0; i < 8; i++) {
                 u16 *ids;
@@ -250,7 +251,7 @@ void UpdateCommandedMoby(Moby *object)
         } else {
             moby_set_state(object, 4, 1);
             if (object->next_seq == 0) return;
-            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 10);
+            anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 10);
         }
         break;
     case 3:
@@ -263,13 +264,13 @@ void UpdateCommandedMoby(Moby *object)
         } else {
             moby_set_state(object, 11, 2);
             if (object->next_seq != 0)
-                anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 10);
+                anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 10);
         }
         break;
     case 2:
         if (object->behavior != 0) {
             moby_set_state(object, 2, 0);
-            if (object->next_seq) anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 10);
+            if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 10);
             vars->tilt_timer = math_random_int_range(60, 120);
             vars->tilt_pitch = 0;
             vars->tilt_yaw = 0;

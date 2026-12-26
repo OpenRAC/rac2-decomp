@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -82,7 +83,7 @@ typedef struct {
     unsigned char pad28[8];
 } MotionEntry;
 
-extern void DrawNativeQuads (char *object, float a, float b, int flags, float d, float *local);
+extern void DrawNativeQuads (Moby *object, float a, float b, int flags, float d, float *local);
 
 extern float F213135aa_FUN_002A7878(float a, float b);
 
@@ -98,13 +99,13 @@ extern void F213135aa_FUN_002AB668(char *a, char *b, float f);
 
 extern int F6eb4f363_FUN_002A77E0(int mode);
 
-extern float F6eb4f363_FUN_002A90F8(char *object, char *local);
+extern float F6eb4f363_FUN_002A90F8(Moby *object, char *local);
 
 extern void F6eb4f363_FUN_00282D30(char *local, int value, float scale);
 
 extern float F6eb4f363_FUN_002A7878(float low, float high);
 
-extern void *F6eb4f363_FUN_002BF728(char *object, char *local, float amount, float base);
+extern void *F6eb4f363_FUN_002BF728(Moby *object, char *local, float amount, float base);
 
 extern float F9e2cd219_FUN_002A7798(float value);
 
@@ -257,13 +258,13 @@ void anim_build_bone_pose(NativeSpawnHeader *anim, char *bones, float frame)
 
 /* Draws an object's quads at (x, y) with a uniform scale times the object's own scale. Nothing
    is drawn when the alpha byte of `color` is zero. */
-void gfx_draw_scaled_object (char *object, int color, float x, float y, float scale, float frame)
+void gfx_draw_scaled_object (Moby *object, int color, float x, float y, float scale, float frame)
 {
   float transform[16];
 
   if (color >> 24)
     {
-      scale = scale * *(float *) (object + 0xC);
+      scale = scale * object->bsphere[3];
       set_identity_matrix (transform);
       transform[0] = scale;
       transform[10] = scale;
@@ -272,13 +273,13 @@ void gfx_draw_scaled_object (char *object, int color, float x, float y, float sc
 }
 
 /* Like the previous draw helper, but scales the two axes by separate amounts. */
-void gfx_draw_scaled_object_two_axes(char *object, int color, float x, float y, float x_scale, float y_scale, float frame)
+void gfx_draw_scaled_object_two_axes(Moby *object, int color, float x, float y, float x_scale, float y_scale, float frame)
 {
     float transform[16];
     if (color >> 24) {
         set_identity_matrix(transform);
-        transform[0] = x_scale * *(float *)(object + 0xC);
-        transform[10] = y_scale * *(float *)(object + 0xC);
+        transform[0] = x_scale * object->bsphere[3];
+        transform[10] = y_scale * object->bsphere[3];
         DrawNativeQuads(object, x, y, color, frame, transform);
     }
 }
@@ -298,13 +299,13 @@ int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float
         return 0;
     zero = 0.0f;
     if (side_angle == 0.0f)
-        side_angle = F213135aa_FUN_002A7878(-30.0f, 30.0f) * 1.7453294247388839721680e-02f;
+        side_angle = F213135aa_FUN_002A7878(-30.0f, 30.0f) * DEG(1);
     if (lift_angle == 0.0f)
-        lift_angle = F213135aa_FUN_002A7878(zero, 30.0f) * 1.7453294247388839721680e-02f;
+        lift_angle = F213135aa_FUN_002A7878(zero, 30.0f) * DEG(1);
     velocity = vars + 32;
     if (moby->state == 3) {
         F213135aa_FUN_002833F0((char *)&axis, vars + 16);
-        F213135aa_FUN_00282F20(velocity, (char *)&m2, 1.3333334028720855712891e-01f);
+        F213135aa_FUN_00282F20(velocity, (char *)&m2, PER_SEC(8));
     }
     *(float *)(vars + 0x64) = zero;
     *(float *)(vars + 0x4C) = side_angle;
@@ -315,7 +316,7 @@ int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float
     vars = vars + 48;
     F213135aa_FUN_00282DD8((char *)&axis, velocity, (char *)&to_target);
     F213135aa_FUN_00282F20(vars, (char *)&axis, 1.0f);
-    F213135aa_FUN_002AB668(vars, vars, 2.0943954586982727050781e-01f);
+    F213135aa_FUN_002AB668(vars, vars, PER_SEC(DEG(720)));
     moby->state = 4;
     return 1;
 }
@@ -336,7 +337,7 @@ void surface_grid_update(Moby *moby)
     float center, ceiling, blend;
     int index;
     if (vars->press_frames==-1) {
-        if (FindSurfaceGridCell(moby,(g_hero.motion.pos),(int *)&vars->cell_x,(int *)&vars->cell_y)) {
+        if (FindSurfaceGridCell(moby,g_hero.motion.pos,(int *)&vars->cell_x,(int *)&vars->cell_y)) {
             vars->press_frames=0;
             moby_set_state((u8 *)moby,5,-1);
         }
@@ -372,7 +373,7 @@ void surface_grid_update(Moby *moby)
         if (blend>1.0f) blend=1.0f;
         index=vars->surface*64+vars->cell_y*8+vars->cell_x;
         g_hero.motion.pos[2]=math_lerp_float(g_hero.motion.pos[2],
-            g_surface_grid_height_points[index].z-(float)vars->press_frames*0.016666668f,blend);
+            g_surface_grid_height_points[index].z-(float)vars->press_frames*PER_SEC(1),blend);
         ++vars->press_frames;
     }
 }

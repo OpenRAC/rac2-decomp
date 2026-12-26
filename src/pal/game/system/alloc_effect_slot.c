@@ -37,9 +37,9 @@ void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
         effect->speed[0] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[1] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[2] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->unk_070[0] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->unk_070[1] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->unk_070[2] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->speeds[0] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->speeds[1] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->speeds[2] = math_random_signed_float_range(0.001f, 0.005f);
         effect->amplitude[0] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[1] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[2] = math_random_float_range(3.25f, 4.75f) * 0.5f;

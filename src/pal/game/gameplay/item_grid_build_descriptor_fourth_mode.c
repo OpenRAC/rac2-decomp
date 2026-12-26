@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/vector.h"
 #include "structs/ui_pal.h"
 #include "game/ui.h"
@@ -89,7 +90,6 @@ void item_grid_build_descriptor_second_mode_pal(UiWeaponScreen *menu)
 extern void gadget_screen_move_grid_pal(char *, int);
 extern void gadget_screen_move_pair_pal(char *, int);
 extern void gadget_screen_move_column(char *, int);
-extern int g_menu_input_flags __attribute__((section(".data")));
 extern int math_ping_pong_blend_values_pal(int,int,int,int,int);
 extern int ref_L00_00345F70_00 __attribute__((sda));
 
@@ -131,20 +131,20 @@ int gadget_screen_update_pal(UiGadgetScreen *menu,int buttons,int *out)
  case 3:*out=mode;gadget_screen_move_pair_pal(menu,buttons);break;
  case 1:*out=mode;gadget_screen_move_column(menu,buttons);break;
  }
- if(g_menu_input_flags&0xf000) math_ping_pong_blend_values_pal(0,0,1,0,1);
+ if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values_pal(0,0,1,0,1);
  color_ptr=widget_get_colors(&menu->cursor);
  *color_ptr=math_ping_pong_blend_values_pal(0x60442d00,0x70fffeed,20,0,0);
- widget_set_position((char *)menu+0x0,g_selection_menu_first_widget_x+(menu->position)[0],g_selection_menu_first_widget_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->inner,g_selection_menu_second_widget_x+(menu->position)[0],g_selection_menu_second_widget_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->frame,g_selection_menu_third_widget_x+(menu->position)[0],g_selection_menu_third_widget_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->border,g_selection_menu_fourth_widget_x+(menu->position)[0],g_selection_menu_fourth_widget_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->panel,g_selection_menu_frame_widget_x+(menu->position)[0],g_selection_menu_frame_widget_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->title,offset.x+(menu->position)[0],offset.y+(menu->position)[1],0.0f,0.0f);
- widget_set_position(menu->group_titles,g_selection_menu_body_text_x+(menu->position)[0],g_selection_menu_body_text_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->hint,g_selection_menu_label_text_x+(menu->position)[0],g_selection_menu_label_text_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->group_titles[1],g_selection_menu_text_a_x+(menu->position)[0],g_selection_menu_text_a_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->group_titles[2],g_selection_menu_text_b_x+(menu->position)[0],g_selection_menu_text_b_y[0]+(menu->position)[1],0.0f,0.0f);
- widget_set_position(&menu->group_titles[3],g_selection_menu_text_c_x+(menu->position)[0],g_selection_menu_text_c_y[0]+(menu->position)[1],0.0f,0.0f);
+ widget_set_position((char *)menu+0x0,g_selection_menu_first_widget_x+menu->position[0],g_selection_menu_first_widget_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->inner,g_selection_menu_second_widget_x+menu->position[0],g_selection_menu_second_widget_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->frame,g_selection_menu_third_widget_x+menu->position[0],g_selection_menu_third_widget_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->border,g_selection_menu_fourth_widget_x+menu->position[0],g_selection_menu_fourth_widget_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->panel,g_selection_menu_frame_widget_x+menu->position[0],g_selection_menu_frame_widget_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->title,offset.x+menu->position[0],offset.y+menu->position[1],0.0f,0.0f);
+ widget_set_position(menu->group_titles,g_selection_menu_body_text_x+menu->position[0],g_selection_menu_body_text_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->hint,g_selection_menu_label_text_x+menu->position[0],g_selection_menu_label_text_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->group_titles[1],g_selection_menu_text_a_x+menu->position[0],g_selection_menu_text_a_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->group_titles[2],g_selection_menu_text_b_x+menu->position[0],g_selection_menu_text_b_y[0]+menu->position[1],0.0f,0.0f);
+ widget_set_position(&menu->group_titles[3],g_selection_menu_text_c_x+menu->position[0],g_selection_menu_text_c_y[0]+menu->position[1],0.0f,0.0f);
  return 0;
 }
 

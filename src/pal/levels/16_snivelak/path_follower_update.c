@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -28,7 +29,7 @@ void path_l16_follower_update_pal(Moby *object)
         initial_path=g_path_l16_table[index];
         qcopy(object->position,(initial_path+0x10));
         state->path_point=0;
-        state->speed*=0.020000001f;
+        state->speed*=PAL_SPEED(PER_SEC(1));
         if(index==-1) STUB_printf(g_str_path_missing_warning,object->oclass,object->uid);
         moby_set_state((unsigned char *)object,1,-1);
         break;
@@ -42,7 +43,7 @@ void path_l16_follower_update_pal(Moby *object)
         FastVecSub(&local.delta,point,object->position);
         vec_scale_to_length(&local.delta,&local.delta,state->speed);
         FastVecAdd(object->position,object->position,&local.delta);
-        if(fast_vec_dist(object->position,path+0x20+state->path_point*0x10)<=state->speed*0.88f) (state->path_point)++;
+        if(fast_vec_dist(object->position,path+0x20+state->path_point*0x10)<=state->speed*0.88f) state->path_point++;
         if(state->path_point>=*(int *)path-1) moby_set_state((unsigned char *)object,3,-1);
         break;
     case 3:
@@ -60,7 +61,7 @@ void path_l16_follower_update_pal(Moby *object)
             FastVecAdd(object->position,object->position,&local.delta);
         }
         skip_movement:
-        if(fast_vec_dist(object->position,path+state->path_point*0x10)<=state->speed*0.88f) (state->path_point)--;
+        if(fast_vec_dist(object->position,path+state->path_point*0x10)<=state->speed*0.88f) state->path_point--;
         if(state->path_point<=0) {
             object->command=0;
             moby_set_state((unsigned char *)object,1,-1);

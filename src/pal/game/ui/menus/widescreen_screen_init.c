@@ -26,7 +26,7 @@ void widescreen_screen_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_widescreen_screen_prompt_ids);
     first_text = GetLocalizedString(0x10FC);
@@ -58,7 +58,7 @@ void camera_screen_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_child_params_a);
     first_text = GetLocalizedString(0xBA9);
@@ -91,7 +91,7 @@ void helpdesk_screen_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_child_params_b);
     first_text = GetLocalizedString(0xBA4);
@@ -124,7 +124,7 @@ void subtitles_screen_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_child_params_c);
     first_text = GetLocalizedString(0xBAA);
@@ -157,7 +157,7 @@ void controls_screen_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_child_params_d);
     first_text = GetLocalizedString(0xB72);
@@ -190,7 +190,7 @@ void vibration_screen_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_child_params_e);
     first_text = GetLocalizedString(0xB72);
@@ -223,7 +223,7 @@ void single_toggle_d_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_child_params_f);
     first_text = GetLocalizedString(0xB72);
@@ -256,7 +256,7 @@ void single_toggle_e_init_pal(UiToggleScreen *object, UiPool *owner)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, owner, g_child_params_g);
     first_text = GetLocalizedString(0xB72);

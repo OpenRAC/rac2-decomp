@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -17,11 +18,11 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
     float speed;
     NotakPathGunnerVars *vars = moby->pvars;
     int done = 0;
-    float maxStep = maxSpeed * 0.016666668f;
+    float maxStep = maxSpeed * PER_SEC(1);
     float brakeRatio;
     char *velocity;
     float toGoal[4];
-    float accelStep = accel * 0.00027777778f;
+    float accelStep = accel * PER_SEC_SQ(1);
 
     FastVecSub(toGoal, vars->goal, moby->position);
     distance = FastVecLength(toGoal);
@@ -42,6 +43,6 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
     FastVecScale(toGoal, toGoal, 1.0f - blend);
     FastVecAdd(velocity, velocity, toGoal);
     moby_move_and_collide(moby, velocity, 0, 0.0f, 1.5f, 0.0f);
-    MobySpringTurn(moby, targetYaw, &vars->turn_velocity, 0.0005817765f, 0.0017453294713050127f, 0.03490659222006798f);
+    MobySpringTurn(moby, targetYaw, &vars->turn_velocity, DEG_PER_SEC(2), DEG_PER_SEC(6), PER_SEC(DEG(120)));
     return done;
 }

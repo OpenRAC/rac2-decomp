@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -39,9 +40,9 @@ void sway_path_update_pal(Moby *moby) {
         vars->path=route;
         inv=fast_vec_dist(route+0x10,route+0x20);
         inv=1.0f/inv;
-        vars->braking=inv*0.6f;
-        vars->max_speed=inv*0.002f;
-        vars->acceleration=inv*0.004f;
+        vars->braking=inv*PAL_SPEED(0.5f);
+        vars->max_speed=inv*PAL_ACCEL(PER_SEC_SQ(5));
+        vars->acceleration=inv*PAL_ACCEL(PER_SEC_SQ(10));
         vars->unk_160=inv;
         vars->path_speed=0;
         qcopy(vars->path_position,((char *)vars->path)+0x10);
@@ -58,7 +59,7 @@ void sway_path_update_pal(Moby *moby) {
         }
         break;
     case 2:
-        x=*(float *)&vars->path_speed*5e+01f;
+        x=*(float *)&vars->path_speed*50.0f;
         x+=vars->path_amount;
         { float limit=(float)(*((int *)vars->path)-2); if(limit<x)x=limit; }
         y=x+1.0f;
@@ -92,7 +93,7 @@ void sway_path_update_pal(Moby *moby) {
         }
         break;
     case 4:
-        ApproachValue(&vars->rise,0.20000002f,0.002f);
+        ApproachValue(&vars->rise,PAL_SPEED(PER_SEC(10)),PAL_ACCEL(PER_SEC_SQ(5)));
         vars->path_position[2]+=vars->rise;
         if(!moby->in_view){DeleteMoby(moby);return;}
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -26,7 +27,7 @@ void part_update_floating_dust_pal(char *p)
         qcopy(origin, hero);
         FastVecSub((char *)v, position, (char *)origin);
         a = math_random_float_range(0.1f, 2.0f);
-        vec_scale_to_length((char *)v, (char *)v, *(float *)(base + 0x170) * 0.2f + a * 0.020000001f * 0.15f);
+        vec_scale_to_length((char *)v, (char *)v, *(float *)(base + 0x170) * 0.2f + a * PAL_SPEED(PER_SEC(1)) * 0.15f);
         *(unsigned char *)(p + 8) += (int)(*(short *)(d + 0x16) * *(float *)(base + 0x170) * 0.5f);
         FastVecAdd(position, position, (char *)v);
     }

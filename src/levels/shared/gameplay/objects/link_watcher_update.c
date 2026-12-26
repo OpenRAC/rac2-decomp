@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "pvars/link_watcher.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -89,5 +90,5 @@ void link_watcher_update(Moby *moby) {
     case 4:
         break;
     }
-    if(g_current_map_index[0]==13) vec_scale_to_length(moby->rot_rows,moby->rot_rows,0.5f);
+    if(g_current_map_index[0]==LEVEL_BOLDAN) vec_scale_to_length(moby->rot_rows,moby->rot_rows,0.5f);
 }

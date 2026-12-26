@@ -126,7 +126,7 @@ void UpdatePathHazard_pal(Moby *moby)
     case 3:
         if (vars->next != -1) {
             Moby *other = g_moby_l17_pool + vars->next;
-            if (!other || other->state == 0xFE || other->state == 0xFD)
+            if (!other || other->state == MOBY_FREE || other->state == MOBY_DELETED)
                 moby_set_state(moby, 4, -1);
         }
         if (moby_get_hit(moby, 0x4010000, 1))

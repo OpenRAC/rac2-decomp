@@ -11,6 +11,7 @@
 /* todano_item_trade_npc_update_pal, the PAL copy of UpdateTodanoItemTradeNpc: the same C, where the timers run at 50 Hz,
    the turn rates are multiplied by 1.44f (6/5 squared) and the 0.3f becomes a variable set beside rate. */
 
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -26,7 +27,7 @@ typedef struct UpdateVars {
 } UpdateVars;
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
-extern u32 g_object_state_flags_f, g_pad_held_flags;
+extern u32 g_object_state_flags_f;
 extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_glow_resize_flags[] __attribute__((sda));
 extern u8 g_requirement_queue[];
@@ -115,7 +116,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
             text_print_localized_formatted(0x1326,-1);
             level_apply_index_for_key(moby);
-            if ((g_pad_held_flags & 0x10) && req_push_queue(g_requirement_queue,0x76)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_requirement_queue,0x76)) {
                 req_launch_queued(g_requirement_queue);
                 moby_set_state(moby,5,-1);
             }
@@ -167,24 +168,24 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
     active = 0;
     if (moby->next_seq == 0 || moby->next_seq == 2) {
         active = 1;
-        if (vec_distance_xy(moby->position,(g_hero.motion.pos)) < 8.0f &&
-            FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1])) < 1.5707964897155762f) {
+        if (vec_distance_xy(moby->position,g_hero.motion.pos) < 8.0f &&
+            FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1])) < 1.5707965f) {
                 if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer114 = 100;
                 else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
             vars->timer114 = 0;
-            qcopy(vars->direction,(g_hero.motion.body_center));
+            qcopy(vars->direction,g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&vars->timer118)) {
             float random_turn;
             vars->timer118 = FloatToInt(((math_random_float_range(180.0f,300.0f)) * 5.0f + 2.0f) * 0.16666667f);
-            random_turn = FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*0.01745329424738884f);
-            pitch = math_random_float_range(0.0f,30.0f)*0.01745329424738884f;
+            random_turn = FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*0.017453294f);
+            pitch = math_random_float_range(0.0f,30.0f)*0.017453294f;
             vec_build_spherical_offset(vars->direction,6.0f,random_turn,pitch);
             FastVecAdd(vars->direction,vars->direction,moby->position);
         }
         if (vars->timer114) {
-            qcopy(target,(g_hero.motion.body_center));
+            qcopy(target,g_hero.motion.body_center);
             rate = 0.04f;
             damping = 0.3f;
         } else qcopy(target,vars->direction);
@@ -195,10 +196,10 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
         FastVecSub(delta,target,position);
         turn = fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta),delta[2]);
-        if (turn > 1.5707964897155762f) turn = 1.5707964897155762f;
-        else if (turn < -1.5707964897155762f) turn = -1.5707964897155762f;
-        if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;
-        else if (pitch < -0.523598849773407f) pitch = -0.523598849773407f;
+        if (turn > 1.5707965f) turn = 1.5707965f;
+        else if (turn < -1.5707965f) turn = -1.5707965f;
+        if (pitch > 0.52359885f) pitch = 0.52359885f;
+        else if (pitch < -0.52359885f) pitch = -0.52359885f;
         *(float *)((u8 *)vars+0x64) = pitch;
         *(float *)((u8 *)vars+0x68) = turn*0.6f;
         *(float *)((u8 *)vars+0xE8) = turn*0.4f;

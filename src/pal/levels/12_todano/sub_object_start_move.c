@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -32,9 +33,9 @@ void sub_object_start_move_pal(Moby *moby, u8 *target_pos, u8 *target_rot, s32 r
     if (moby->command != 8)
         moby_set_state(moby, 8, 1);
     FastVecSub(offset, target_pos, moby->position);
-    vec_clamp_length(offset, 0.20000002f);
+    vec_clamp_length(offset, PAL_SPEED(PER_SEC(10)));
     FastVecAdd(moby->position, moby->position, offset);
-    StepAngleTowardTarget(&moby->rot[2], 0, *(f32 *)(target_rot + 8), 0.25132746f);
+    StepAngleTowardTarget(&moby->rot[2], 0, *(f32 *)(target_rot + 8), PAL_SPEED(PER_SEC(DEG(720))));
     if (release != 0) {
         flags = moby->flags;
         g_tourist_wait_counter = g_tourist_wait_counter + 1;

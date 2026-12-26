@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
@@ -57,7 +59,7 @@ void UpdateHomingProjectile_pal(Moby *moby)
             }
         } else {
             char *target;
-            SelectBestTargetInCone(moby->position, state, &work.phase.search.count, 3.14159298f, 3.14159298f, work.phase.search.list, 0x20, 0, 8.0f, 0.0f, 0.0f, 0, 0);
+            SelectBestTargetInCone(moby->position, state, &work.phase.search.count, DEG(180), DEG(180), work.phase.search.list, 0x20, 0, 8.0f, 0.0f, 0.0f, 0, 0);
             work.phase.search.found = 0;
             target = pair_choose_owner_for_key(g_hero.moby, work.phase.search.list, work.phase.search.count, &work.phase.search.found, -1);
             state->target = target;
@@ -87,8 +89,8 @@ acquired:
         if (CollLine(work.phase.flight.a, work.phase.flight.c, 0x12, g_hero.moby, 0)) {
             FastVecSub(work.phase.flight.d, moby->position, g_collision_result.point.f);
             step = 0.5f - FastVecLength(work.phase.flight.d);
-            if (step > 0.080000006f)
-                step = 0.080000006f;
+            if (step > PAL_SPEED(PER_SEC(4)))
+                step = PAL_SPEED(PER_SEC(4));
             if (state->side_offset < step) {
                 moved = 1;
                 FastVecScale(work.phase.flight.b, work.phase.flight.b, step + step);
@@ -132,9 +134,9 @@ acquired:
         target = (void *)state->target;
         if (target) {
             u8 kind = target->state;
-            if (kind == 0xFE)
+            if (kind == MOBY_FREE)
                 goto drift;
-            if (kind == 0xFD || !(int)target->collision) goto drift;
+            if (kind == MOBY_DELETED || !(int)target->collision) goto drift;
         }
         vec_steer_toward_target(moby->position, state, target, &state->turn_speed, 1, 0.02f, 0.3f, 0.0f);
     drift:
@@ -157,7 +159,7 @@ acquired:
         }
         if ((void *)state->target) {
             FastVecSub(work.phase.flight.a, moby->position, state->target->position);
-            vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, 0.10000001f);
+            vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, PAL_SPEED(PER_SEC(5)));
             FastVecAdd(moby->position, moby->position, work.phase.flight.a);
         }
         break;
@@ -168,7 +170,7 @@ acquired:
         float scale;
         if (ratio < 0.0f)
             ratio = 0.0f;
-        scale = ratio * 0.10000001f;
+        scale = ratio * PAL_SPEED(PER_SEC(5));
         if ((void *)state->target) {
             FastVecSub(work.phase.flight.a, moby->position, state->target->position);
             vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, scale);
@@ -183,7 +185,7 @@ acquired:
                 targetScale = moby_get_target_info(((char *)(void *)state->target))[4];
                 FastVecScale(work.phase.flight.b, work.phase.flight.a, targetScale);
                 FastVecAdd(work.phase.flight.c, state->target->position, work.phase.flight.b);
-                state->timer_54 = ((s32)(FloatToInt(fast_vec_dist(work.phase.flight.c, moby->position) * 0.8333333f + 5.0f)) * 5 + 2) / 6;
+                state->timer_54 = PAL_FRAMES(FloatToInt(fast_vec_dist(work.phase.flight.c, moby->position) * PAL_TO_USA_SPEED(1.0f) + 5.0f));
             } else {
                 state->timer_54 = 8;
             }

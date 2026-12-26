@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/damosel_triggered_mover.h"
 #include "pvars/fireball.h"
@@ -34,8 +35,8 @@ char *fireball_spawn(int owner, char *position, char *velocity, int value, float
         object->in_view = 1;
         object->state = 0;
         *(int *)&state->owner = owner;
-        *(VecQuad *)object->position = *(VecQuad *)position;
-        *(VecQuad *)state->velocity = *(VecQuad *)velocity;
+        vec_copy(object->position, position);
+        vec_copy(state->velocity, velocity);
         timer = g_fireball_lifetime_frames;
         state->velocity[3] = scale;
         state->frames_left = value;
@@ -78,8 +79,8 @@ void triggered_l18_mover_update(Moby *obj)
     float offset[4] __attribute__((aligned(16)));
     DamoselTriggeredMoverVars *state = obj->pvars;
     float ease;
-    *(VecQuad *)oldpos = *(VecQuad *)obj->position;
-    *(VecQuad *)oldrot = *(VecQuad *)obj->rot;
+    vec_copy(oldpos, obj->position);
+    vec_copy(oldrot, obj->rot);
     switch ((*(&obj->state))) {
     case 0:
         if (state->target_cuboid==-1) {
@@ -89,8 +90,8 @@ void triggered_l18_mover_update(Moby *obj)
         }
         state->progress=0;
         state->ride.flags|=1;
-        *(VecQuad *)state->start_position = *(VecQuad *)obj->position;
-        *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
+        vec_copy(state->start_position, obj->position);
+        vec_copy(state->start_rotation, obj->rot);
         if (g_level_l18_checkpoint.mobys.gone[state->linked_moby] ||
             ((*(&obj->mission))!=255 && (*((u8 *)((u8 *)state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) ||
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
@@ -131,14 +132,14 @@ void triggered_l18_mover_update(Moby *obj)
         if (flag_set_first_pending(obj) && (obj->oclass==0xEDB /* moby class 3803 */ || obj->oclass==0x1146 /* moby class 4422 */)) PlayMobySound(0,0,obj);
         state->progress+=1.0f/ state->move_frames;
         if (state->progress>1) state->progress=1;
-        ease=1.0f-FastCos(state->progress*3.1415927f);
+        ease=1.0f-FastCos(state->progress*PI);
         ease*=0.5f;
         FastVecSub(delta,g_waypoint_table[state->target_cuboid].position,state->start_position);
         FastVecScale(delta,delta,ease);
         FastVecAdd(obj->position,state->start_position,delta);
         (((Word *)(&obj->rot[2]))->f)=math_move_angle_toward_target(state->start_rotation[2],g_waypoint_table[state->target_cuboid].rotation[2],ease);
         (((Word *)(&obj->rot[1]))->f)=math_move_angle_toward_target(state->start_rotation[1],g_waypoint_table[state->target_cuboid].rotation[1],ease);
-        (((Word *)(obj->rot))->f)=math_move_angle_toward_target(state->start_rotation[0],g_waypoint_table[state->target_cuboid].rotation[0],ease);
+        (((Word *)obj->rot)->f)=math_move_angle_toward_target(state->start_rotation[0],g_waypoint_table[state->target_cuboid].rotation[0],ease);
         if (state->progress>=1) moby_set_state(obj,3,-1);
         break;
     case 3:

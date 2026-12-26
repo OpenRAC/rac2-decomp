@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -33,11 +34,11 @@ void hover_init_defaults_pal(Moby *moby) {
         *(int *)vars->group_marker = 0x4CB2F;
     }
     vars->wake_range = moby->update_dist;
-    *(VecQuad *)vec = *(VecQuad *)moby->position;
+    vec_copy(vec, moby->position);
     depth = coll_point_depth_in_volumes(vec, vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
     if (depth > 0.0f) moby->update_dist = FloatToInt(depth + 2.0f);
     vars->wake_range = vars->wander_radius = moby->update_dist;
-    *(VecQuad *)vec = *(VecQuad *)moby->position;
+    vec_copy(vec, moby->position);
     depth = coll_point_depth_in_volumes(vec, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
     if (depth > 0.0f) vars->wake_range = FloatToInt(depth + 2.0f);
     if (vars->patrol_path != -1) path_l01_compute_segment_lengths(g_path_list_table[vars->patrol_path]);
@@ -47,11 +48,11 @@ void hover_init_defaults_pal(Moby *moby) {
     vars->reaction.big_anim = 8;
     vars->reaction.death_anim = 10;
     vars->reaction.tumble_anim = 11;
-    vars->reaction.speed = 0.46000004f;
-    vars->reaction.rise_speed = 0.28000003f;
+    vars->reaction.speed = PAL_SPEED(PER_SEC(23));
+    vars->reaction.rise_speed = PAL_SPEED(PER_SEC(14));
     vars->reaction.gravity = 0.006f;
     vars->reaction.fall_gravity = 0.012f;
-    vars->reaction.drag = 0.004f;
+    vars->reaction.drag = PAL_ACCEL(PER_SEC_SQ(10));
     vars->reaction.radius = 2.75f;
     vars->reaction.height = 0.0f;
     vars->reaction.bounce = 0.4f;

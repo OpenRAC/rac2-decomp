@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -31,7 +32,7 @@ void part_spawn_shard_pal(char *shard_arg) {
     int colors[2];
 
     speed = math_random_float_range(g_shard_speed_min, g_shard_speed_max) * 210000.0f;
-    lifetime = (((int)(math_random_int_range(0x14, 0x50)) * 5 + 2) / 6);
+    lifetime = PAL_FRAMES(math_random_int_range(0x14, 0x50));
     if (moby->oclass == 0xB5A) {
         colors[0] = g_shard_puff_color_a;
         colors[1] = g_shard_color;

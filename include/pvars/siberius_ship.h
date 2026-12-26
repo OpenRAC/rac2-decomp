@@ -16,7 +16,10 @@ typedef struct SiberiusShipVars {
     /* 0x060 */ u8 pad_060[0x30];
     /* 0x090 */ s32 pathid;
     /* 0x094 */ s32 groups[3];
-    /* 0x0A0 */ u8 pad_0A0[0x24];
+    /* 0x0A0 */ s32 unk_0A0;
+    /* 0x0A4 */ u8 pad_0A4[0x14];
+    /* 0x0B8 */ s32 unk_0B8;
+    /* 0x0BC */ u8 pad_0BC[0x8];
     /* 0x0C4 */ s32 linked_moby;
     /* 0x0C8 */ s32 checkpoint_index;
     /* 0x0CC */ s32 tie_group;

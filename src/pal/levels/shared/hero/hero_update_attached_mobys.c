@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/animation.h"
@@ -112,16 +113,16 @@ void hero_update_attached_mobys_pal(void)
                 AdvanceAndDecodeAnimationFrames(owner->moby, *slot);
                 if (owner->attached_mode) {
                     if (owner->attached_mode == 2)
-                        ApproachValue(&(*slot)->fade, 0.0f, 0.3f);
+                        ApproachValue(&(*slot)->fade, 0.0f, PAL_SPEED(0.25f));
                     else
-                        ApproachValue(&(*slot)->fade, 0.0f, 0.08400001f);
+                        ApproachValue(&(*slot)->fade, 0.0f, PAL_SPEED(0.07f));
                     hero = (HeroState *)g_hero;
                     if ((*slot)->fade == 0.0f) {
                         release_moby_animation_slot(hero->moby, slot);
                         return;
                     }
                 } else {
-                    ApproachValue(&(*slot)->fade, 1.0f, 0.24000001f);
+                    ApproachValue(&(*slot)->fade, 1.0f, PAL_SPEED(0.2f));
                     if (((*slot)->flags & 2) && !owner->f22BA) {
                         owner->attached_mode = 1;
                         (*slot)->f28 = 0;

@@ -23,7 +23,7 @@ void camera_point_actor_update(Moby *moby) {
         g_hero.motion.gravity_point[0] = 500.0f;
         g_hero.motion.gravity_point[2] = 500.0f;
         g_hero.motion.gravity_point[3] = 1.0f;
-        source = (g_hero.motion.gravity_point);
+        source = g_hero.motion.gravity_point;
         dest = g_arena_anchor_pos;
         qcopy(dest, source);
         moby->update_dist = 0xFF;

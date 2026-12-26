@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/hero.h"
 /* hero_steer_reference_point_pal, the PAL copy of hero_steer_reference_point: the same C, where rename-macro DeflectHeroOffSteepSurface becomes DeflectHeroOffSteepSurface_pal; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes FastVecAdd; rename func_00282C88_5 becomes vec_clear_128; rename func_00282E20_3 becomes vec_length_xy; rename func_00282CF0_3 becomes FastVecSub; rename func_00283248_5 becomes fast_arc_tan; rename func_00282D30_4 becomes FastVecScale. */
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #ifndef RAC2_T_TI_F41EB487E
@@ -16,7 +18,6 @@
 #endif
 
 extern void ref_L00_002B9598_0(int);
-extern int g_hero_state_flags;
 /* initialises three 16-byte records, folds a resident 32-byte quad into the first of them, then for the stored mode 2 runs a four-argument fallback and for mode 1 with a short or low field re-copies the resident quad; finally scales and copies the two remaining records through three more calls */
 /* reads a scalar through DATA0 and, when it exceeds 0.001f, re-normalises the vector at DATA0 (and DATA0-112) from the elapsed float, clamping the amount at zero; otherwise it runs the plain refresh entry point. */
 void hero_steer_reference_point_pal(void)
@@ -28,13 +29,13 @@ void hero_steer_reference_point_pal(void)
     float correction[4] __attribute__((aligned(16)));
     float x, limit, t, angle, scale, step, length, adjustment;
     hero_resolve_stick_direction(0, 1.0f);
-    hero_steer_heading(0, 0.028800001f, 0.28800002f, 0.07330384f);
+    hero_steer_heading(0, PAL_ACCEL(0.02f), PAL_ACCEL(0.2f), 0.07330384f);
     if (g_hero.state.current == HERO_STATE_WRENCH_COMBO) {
         if (g_hero.stick_magnitude < 0.2f) g_hero.motion.move_yaw = g_hero.motion.rot[2];
         g_hero.target_speed = 0.4f;
     } else if (g_hero.state.current == HERO_STATE_WRENCH_THROW) g_hero.target_speed = 0.0f;
-    desired[0] = FastCos(g_hero.motion.move_yaw) * g_hero.target_speed * 0.11800001f;
-    desired[1] = FastSin(g_hero.motion.move_yaw) * g_hero.target_speed * 0.11800001f;
+    desired[0] = FastCos(g_hero.motion.move_yaw) * g_hero.target_speed * PAL_SPEED(PER_SEC(5.9f));
+    desired[1] = FastSin(g_hero.motion.move_yaw) * g_hero.target_speed * PAL_SPEED(PER_SEC(5.9f));
     desired[2] = 0.0f;
     qcopy_nc(original, desired);
     if (g_hero.impulse_speed > 0.0f) {
@@ -51,28 +52,28 @@ void hero_steer_reference_point_pal(void)
     if (x > 1.0f) x = 1.0f;
     if (x < 0.0f) x = 0.0f;
     limit = g_hero.target_speed * 0.00098f;
-    limit += x * 0.00080000004f;
-    if (g_hero_state_flags) limit = 0.00044000003f;
+    limit += x * PAL_ACCEL(PER_SEC_SQ(2));
+    if (g_pad_state.no_direction) limit = PAL_ACCEL(PER_SEC_SQ(1.1f));
     if (g_hero.state.current == HERO_STATE_WRENCH_COMBO && g_hero.state_timer < 12 && g_hero.motion.full_speed < 0.060000002f)
         limit = 0.0044f;
-    if (g_hero.motion.full_speed > 0.11800001f) limit = 0.0052000005f;
+    if (g_hero.motion.full_speed > PAL_SPEED(PER_SEC(5.9f))) limit = 0.0052000005f;
     if (g_hero.impulse_speed > 0.0f) {
         x = -FastVecDot(original, previous);
         length = FastVecLength(original);
         if (length > 0.0f) x /= length;
         length = vec_length_xy(previous);
         adjustment = (length - x) / length * 0.0012f;
-        if (g_hero.stick_magnitude < 0.3f && adjustment < 0.0012f) adjustment = 0.0012f;
+        if (g_hero.stick_magnitude < 0.3f && adjustment < PAL_ACCEL(PER_SEC_SQ(3))) adjustment = PAL_ACCEL(PER_SEC_SQ(3));
         if (limit < adjustment) limit = adjustment;
     }
     FastVecSub(delta, desired, g_hero.motion.resolved_velocity_xy);
     delta[2] = 0.0f;
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
     FastVecAdd(g_hero.motion.velocity, g_hero.motion.resolved_velocity_xy, delta);
-    if (g_hero.ground_slope > 0.087266475f) {
+    if (g_hero.ground_slope > DEG(5)) {
         angle = fast_arc_tan(g_hero.ground_normal[0], g_hero.ground_normal[1]);
-        scale = g_hero.ground_slope * 0.20371832f;
-        step = g_hero.ground_slope * 0.004329014f;
+        scale = g_hero.ground_slope * PAL_SPEED(0.16976526f);
+        step = g_hero.ground_slope * PAL_ACCEL(0.0030062597f);
         delta[0] = FastCos(angle) * scale;
         delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
@@ -85,9 +86,9 @@ void hero_steer_reference_point_pal(void)
     delta[2] = 0.0f;
     g_hero.run_blend = FastVecDot(delta, desired);
     t = FastVecLength(desired);
-    if (t > 0.0f) g_hero.run_blend /= t * 0.11800001f;
+    if (t > 0.0f) g_hero.run_blend /= t * PAL_SPEED(PER_SEC(5.9f));
     ref_L00_002B9598_0(0);
-    if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
+    if (g_hero.ice_ground_pitch < DEG(1) && g_hero.ground_pitch > DEG(5))
         FastVecScale(g_hero.motion.velocity, g_hero.motion.velocity, FastCos(g_hero.ground_pitch));
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;

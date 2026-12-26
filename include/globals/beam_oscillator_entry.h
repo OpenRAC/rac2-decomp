@@ -6,10 +6,10 @@
 /* One entry of g_beam_oscillator_table: BeamOscillator[4] beam weapon. */
 typedef struct BeamOscillatorEntry {
     /* 0x000 */ f32 angle0[3];
-    /* 0x00C */ f32 unk_00C[3];
+    /* 0x00C */ f32 speeds[3];
     /* 0x018 */ f32 scale0[3];
     /* 0x024 */ f32 angle1[3];
-    /* 0x030 */ f32 unk_030[3];
+    /* 0x030 */ f32 speeds_2[3];
     /* 0x03C */ f32 scale1[3];
     /* 0x048 */ f32 padding[2];
     /* 0x050 */ VecQuad output0;

@@ -40,7 +40,7 @@ void museum_look_state_update_pal(Moby *object) {
         moby_bob(object, state + 4, state + 8, g_museum_look_angle_rate,
                       look_param * 0.0003490659f, *(float *)(state + 0xC));
         object->rot[2] =
-            FastAddRotations(object->rot[2], 0.01745329424738884f);
+            FastAddRotations(object->rot[2], 0.017453294f);
         object->state_time = 0;
     }
     frame_count = object->state_time;

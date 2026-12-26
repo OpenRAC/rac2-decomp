@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/space_pickup_d.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -23,7 +24,7 @@ void glow_l05_ring_init_2_pal(Moby *object) {
     vars->rate[3] = 2.5f;
     alpha = (int *)((unsigned char *)vars + 0x20);
     for (j = 0; j < 4; j++) {
-        alpha[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
+        alpha[j] = PAL_FRAMES(0x3F + j * 0x40);
     }
     vars->size[0] = 2.5f;
     vars->size[1] = 3.2f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 /* ship_start_transition_pal, the PAL copy of ship_start_transition: the same C, where scale frames; lit 6 becomes 5. */
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_transition_timer __attribute__((sda));
@@ -9,7 +10,7 @@ extern char g_ship_record_position[] __attribute__((aligned(16))) MACRO_ADDR;
 void ship_start_transition_pal(char *position, char *euler, int frames)
 {
     g_ship_state = 1;
-    g_ship_transition_timer = (((int)(frames) * 5 + 2) / 6);
+    g_ship_transition_timer = PAL_FRAMES(frames);
     qcopy(g_ship_saved_euler, euler);
     qcopy(g_ship_record_position, position);
 }

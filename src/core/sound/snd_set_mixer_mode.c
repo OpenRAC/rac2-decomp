@@ -29,9 +29,10 @@
 
 /* Sets the mixer mode. The meaning of the two arguments is the one in the public PC port of Jak and Daxter
    (jak-project, sndshim.h), which uses the same library. */
-void snd_set_mixer_mode(s32 channel_mode, s32 reverb_mode) {
-    s32 payload[2];
-    payload[0] = channel_mode;
-    payload[1] = reverb_mode;
-    snd_SendIOPCommandNoWait(SND_CMD_SET_MIXER_MODE, 8, payload, 0, 0);
+/* rac1-decomp src/core/sound/989snd.c: snd_set_mixer_mode() */
+void snd_set_mixer_mode(int channel_mode, int reverb_mode) {
+    int local[2];
+    local[0] = channel_mode;
+    local[1] = reverb_mode;
+    snd_SendIOPCommandNoWait(SND_CMD_SET_MIXER_MODE, 8, local, 0, 0);
 }

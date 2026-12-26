@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* part_emit_robot_laser_pal, the PAL copy of part_emit_robot_laser: the same C, where expr 0.016666668f becomes 0.020000001f; wrap math_random_int_range(g_robot_laser_color_range[0], g_robot_laser_color_range[1]) (((. */
 #include "pvars/joba_arena.h"
@@ -27,7 +28,7 @@ void part_emit_robot_laser_pal(Moby *object)
 {
     float position[4], velocity[4];
     JobaArenaVars *state = object->pvars;
-    float *p = (float *)(state->row_x);
+    float *p = (float *)state->row_x;
     int i, j;
     float angle, radius, scale;
     int color, kind;
@@ -54,7 +55,7 @@ void part_emit_robot_laser_pal(Moby *object)
         matrix_mul_vec3(position, position, g_moby_l11_table[0] + (state->linked_moby << 8) + 0xC0);
         FastVecAdd(position, position, g_moby_l11_table[0] + (state->linked_moby << 8) + 0x10);
         FastVecAdd(position, position, g_robot_laser_offset);
-        color = (((int)(math_random_int_range(g_robot_laser_color_range[0], g_robot_laser_color_range[1])) * 5 + 2) / 6);
+        color = PAL_FRAMES(math_random_int_range(g_robot_laser_color_range[0], g_robot_laser_color_range[1]));
         scale = math_random_float_range(g_robot_laser_scale_min, g_robot_laser_param_table[3]);
         kind = math_random_int_below(2) ? g_robot_laser_kind_a : g_robot_laser_kind_b[0];
 

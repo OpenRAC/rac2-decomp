@@ -17,7 +17,7 @@ void sheepinator_clear_records(void)
     int i;
 
     for (i = 4; i >= 0; i--)
-        g_sheepinator_slot_table[i].unk_000 = 0;
+        g_sheepinator_slot_table[i].moby = 0;
 
     g_sheepinator_record_count = 0;
 }

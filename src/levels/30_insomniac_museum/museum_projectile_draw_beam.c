@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -150,7 +151,7 @@ void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unus
             v_ptr += 2;
         }
     }
-    state->angle = FastAddRotations(state->angle, g_beam_spin_speed * 0.017453294f);
+    state->angle = FastAddRotations(state->angle, g_beam_spin_speed * DEG(1));
     gfx_init_quad_packet_state(&quad, g_beam_packet_texture_b, 1, 0x80);
     quad.colors[1] = g_beam_alpha_a << 24;
     quad.colors[1] |= g_beam_alt_start_color_blue << 16;

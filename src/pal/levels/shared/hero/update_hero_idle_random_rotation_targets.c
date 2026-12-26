@@ -1,9 +1,10 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
 
-extern unsigned char g_hero_joint_eases[];
+extern HeroEase g_hero_joint_eases[];
 
 /* Adapted from RAC1's hero_idle_and_animation.c (GPL-3.0).
  * Refreshes four idle rotation targets and copies them to their manipulators.
@@ -17,7 +18,7 @@ void UpdateHeroIdleRandomRotationTargets_pal(void) {
 
     if (base->state.current != HERO_STATE_IDLE) return;
     if (*(unsigned char *)(((int)base->moby) + 0x43) != 0) return;
-    q = (int *)(base->idle_joint_timers);
+    q = (int *)base->idle_joint_timers;
     g = base;
     tbl = g_hero_joint_eases;
     for (i = 0; i < 4; i++) {
@@ -25,20 +26,20 @@ void UpdateHeroIdleRandomRotationTargets_pal(void) {
         if (fast_dec_word_timer(&q[i])) {
             if (i == 0) {
                 int *s;
-                *(float *)(g + 0x11B8) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);
-                s = (int *)(g_hero.idle_joint_timers);
+                *(float *)(g + 0x11B8) = math_random_signed_float_range(0.17453295f, 0.52359885f);
+                s = (int *)g_hero.idle_joint_timers;
                 *s = math_random_int_range(0x3A, 0x7D);
             } else if (i == 1) {
-                *(float *)((char *)q - 0x28) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);
+                *(float *)((char *)q - 0x28) = math_random_signed_float_range(0.17453295f, 0.52359885f);
                 q[1] = math_random_int_range(0x21, 0x4B);
             } else if (i == 2) {
-                *(float *)((char *)q - 0x18) = math_random_signed_float_range(0.2617994248867035f, 0.8726646900177002f);
+                *(float *)((char *)q - 0x18) = math_random_signed_float_range(0.26179942f, 0.8726647f);
                 q[2] = math_random_int_range(0x21, 0x4B);
             } else {
                 float old, nw;
-                *(float *)(g + i * 0x10 + 0x11B4) = math_random_float_range(-0.0872664749622345f, 0.523598849773407f);
+                *(float *)(g + i * 0x10 + 0x11B4) = math_random_float_range(-0.087266475f, 0.52359885f);
                 old = *(float *)(g + i * 0x10 + 0x11B8);
-                nw = math_random_signed_float_range(0.349065899848938f, 0.9599311947822571f);
+                nw = math_random_signed_float_range(DEG(20), DEG(55));
                 *(float *)(g + i * 0x10 + 0x11B8) = nw;
                 if ((old <= 0 && nw <= 0) || (old >= 0 && nw >= 0))
                     *(float *)(g + i * 0x10 + 0x11B8) = -*(float *)(g + i * 0x10 + 0x11B8);

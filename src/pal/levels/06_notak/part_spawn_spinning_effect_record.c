@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -52,7 +53,7 @@ void part_spawn_spinning_effect_record_pal(void *start, void *end, u32 spin_rate
         particle->field02 = *g_particle_record_byte_ptr;
         particle->field0C = size * 105000.0f;
         particle->field08 = (u8)math_random_int_below(0xFF);
-        spin_rate = ((s32)spin_rate * 5 + 2) / 6;
+        spin_rate = PAL_FRAMES(spin_rate);
         particle->field0A = (u16)spin_rate;
         end_copy = *(VecQuad *)end;
         particle->field20 = end_copy;

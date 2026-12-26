@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -32,7 +33,7 @@ void part_spawn_spark_burst_line(void *position, void *velocity_from, void *velo
     Vec4 velocity;
     Vec4 start_velocity;
     Vec4 end_velocity;
-    float gravity_step = gravity * 0.00027777778f;
+    float gravity_step = gravity * PER_SEC_SQ(1);
     float time_scale, blend;
     int in_frames, mid_frames, out_frames, start_color, end_color, i;
     int *base_frames = &g_spark_rgb;

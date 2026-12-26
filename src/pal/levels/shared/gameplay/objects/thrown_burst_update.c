@@ -65,7 +65,7 @@ void thrown_burst_update_l04_pal(Moby *self)
     }
     /* Fall through to move the object on its first update. */
     case 1:
-        *(VecQuad *)previous = *(VecQuad *)self->position;
+        vec_copy(previous, self->position);
         FastVecAdd(self->position, self->position, state);
         state->unk_08 -= 0.0044f;
         self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
@@ -82,13 +82,13 @@ void thrown_burst_update_l04_pal(Moby *self)
             PlayMobySound(0, 0, self);
             FastVecScale(state->unk_20, g_coll_hit_position + 0x20, 0.0009765625f);
             vec_scale_to_length(state->unk_20, state->unk_20, 1.0f);
-            *(VecQuad *)((char *)state + 0x30) = *(VecQuad *)g_coll_hit_position;
+            vec_copy((char *)state + 0x30, g_coll_hit_position);
             if (!state->unk_54) {
                 float *v = velocity;
                 int i;
                 for (i = 7; i >= 0; i--) {
                     angle = math_random_angle();
-                    elevation = math_random_float_range(0.392699093f, 3.14159274f);
+                    elevation = math_random_float_range(0.3926991f, 3.1415927f);
                     vec_build_spherical_offset(v, 0.16000001f, angle, elevation);
                     part_spawn_white_flash_pal(self->position, v, 0, -1.0f);
                 }

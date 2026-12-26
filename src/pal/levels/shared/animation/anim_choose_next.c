@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ extern void anim_start_free_slot_in_range_pal(void *,int,int), anim_start_slot_p
 void anim_choose_next_pal(Moby *obj) {
     SpaceShipVars *vars = obj->pvars;
     float ratio = vars->info.health / vars->info.max_health;
-    float time = g_hero.vehicle_hud_time * 0.00083333335f;
+    float time = g_hero.vehicle_hud_time * PER_SEC_SQ(3);
     if (g_anim_choose_next_disabled) return;
     if (g_frame_l22_counter && !(vars->unk_4E0 & 0x1000000)) {
         vars->unk_4E0 |= 0x1000000;

@@ -45,18 +45,18 @@ void hoverbike_init_race_course(Moby *obj)
     data->unk_4B0 = 0;
     data->unk_4A8 = 0;
     data->unk_4AC = 0;
-    *(VecQuad *)g_route_frame_origin = *(VecQuad *)obj->position;
+    vec_copy(g_route_frame_origin, obj->position);
     matrix = g_route_frame_delta;
-    *(VecQuad *)matrix = *(VecQuad *)obj->rot_rows;
-    *(VecQuad *)(matrix + 0x10) = *(VecQuad *)obj->rot_rows[1];
-    *(VecQuad *)(matrix + 0x20) = *(VecQuad *)obj->rot_rows[2];
+    vec_copy(matrix, obj->rot_rows);
+    vec_copy(matrix + 0x10, obj->rot_rows[1]);
+    vec_copy(matrix + 0x20, obj->rot_rows[2]);
     FastVecScale(g_route_frame_forward, g_route_frame_forward, -1);
     g_race_ruler_scroll_offset = 0;
     for (j = 0; j < 9; j++) {
         *(int *)(g_race_ruler_slots + j * 8) = 0;
         *(float *)(g_race_ruler_slots + j * 8 + 4) = vals.v[j];
     }
-    indices = (int *)(data->effects);
+    indices = (int *)data->effects;
 
     if (data->group_260 != -1) {
         GetFirstMobyInGroup(&moby, data->group_260, 0, 0);

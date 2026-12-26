@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -46,20 +47,20 @@ void fragment_shockwave_update(Moby *self) {
     }
     case 2:
         if (flag_set_first_pending(self)) {
-            SpawnExplosion(self->position, 0.6660000085830688f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0, 20.0f);
+            SpawnExplosion(self->position, 0.666f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0, 20.0f);
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             self->position[2] += 0.5f;
             st->alpha = 1.0f;
         }
-        st->scroll += 0.06666667014360428f;
+        st->scroll += PER_SEC(4);
         if (st->scroll > 1.0f) st->scroll -= 1.0f;
         { f32 radius = st->radius;
-          f32 growth = g_shockwave_growth_rate * 0.01666666753590107f;
+          f32 growth = g_shockwave_growth_rate * PER_SEC(1);
           f32 limit = g_shockwave_radius_limit;
           radius += growth;
           st->radius = radius;
-        if (radius >= limit) ApproachValue(&st->alpha, 0.0f, 0.06666667014360428f);
+        if (radius >= limit) ApproachValue(&st->alpha, 0.0f, PER_SEC(4));
         }
         if (st->alpha <= 0.0f) DeleteMoby(self);
         else gfx_add_draw_callback_first(SweepAndDrawRibbonRing, self);

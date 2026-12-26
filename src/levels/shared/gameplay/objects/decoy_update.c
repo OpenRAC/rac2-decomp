@@ -1,5 +1,6 @@
 /* decoy_update: per-frame update of the level actor and its state block. */
 #include "common.h"
+#include "units.h"
 #include "structs/move_query.h"
 #include "pvars/decoy.h"
 #include "structs/moby.h"
@@ -59,7 +60,7 @@ void decoy_update(Moby *actor) {
         qcopy(&scratch.oldPosition, actor->position);
         FastVecAdd(actor->position, actor->position, state->destination);
         part_steer_effect_direction(state->effect_slot, state->destination, 0);
-        vec_add_object_direction_scaled(actor->position, state->destination, 0.0030555557f);
+        vec_add_object_direction_scaled(actor->position, state->destination, PER_SEC_SQ(11));
         vec_transform_or_copy(actor->position, actor->position);
         shop_trigger_current_state_effect((int)state->destination, (int)state->destination);
         scratch.ignore[0] = 0; scratch.ignore[1] = MOBY_CLASS_DECOY_GLOVE;
@@ -67,7 +68,7 @@ void decoy_update(Moby *actor) {
         qcopy(&scratch.phase.query.end, actor->position);
         qcopy(&scratch.phase.query.velocity, state->destination);
         scratch.phase.query.moby = actor; scratch.phase.query.ignored = scratch.ignore; scratch.phase.query.ignored_count = 2;
-        scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = 0.5555556f;
+        scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = PER_SEC_SQ(2000);
         scratch.phase.query.flags = 0; scratch.phase.query.mask = 0; scratch.phase.query.gravity = 1; scratch.phase.query.response = 1; scratch.phase.query.max_turn = 0.174f;
         collision = CollideSweptSphere(&scratch.phase.query);
         qcopy(actor->position, &scratch.phase.query.end);

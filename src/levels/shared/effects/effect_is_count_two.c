@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "pvars/hoverbomb_gun.h"
 #include "structs/weapon_row.h"
@@ -126,7 +127,7 @@ void moby_fire_shot(Moby *moby, char *shot)
 
     class_record = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     value = *(float *)(class_record + 0x50);
-    speed = value * 0.016666667f;
+    speed = value * PER_SEC(1);
     mode = g_hero.item_near_wall;
     if (mode == 1)
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
@@ -208,7 +209,7 @@ void effect_draw_trails(Moby *owner)
             vertices[index].f[3] = 0.05f;
         }
         head = g_effect_trail_histories[i];
-        math_build_axis_angle_quat(&change, &g_trail_up_vectors[i], 0.10471976548433304f);
+        math_build_axis_angle_quat(&change, &g_trail_up_vectors[i], DEG(6));
         vec_rotate_by_quaternion(head, head, &change);
         vec_add_random_offset(head->f, 0.025f);
         length = FastVecLength(head);
@@ -236,7 +237,7 @@ void effect_draw_trails(Moby *owner)
         effect = part_spawn_bluish_fade(tip, 2, 0, 1);
         if (effect != 0) {
             effect->color = 0x407F7F7F;
-            effect->size = g_trail_size_scale * 31500.001953125f;
+            effect->size = g_trail_size_scale * 31500.002f;
         }
         ref_L00_003C4F78_00(vertices, 20, 14, 14,
                           g_trail_color_head, g_trail_color_head & 0xFFFFFF,

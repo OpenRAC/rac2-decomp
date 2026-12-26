@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -145,7 +146,7 @@ play2:
         qcopy(delta, moby->position);
         delta[2] = lift->upperZ;
         if (fast_vec_dist(moby->position, delta) > 0.04f) {
-            math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, delta[2], 0.00194444449f, 0.00166666671f, 0.100000009f);
+            math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, delta[2], PER_SEC_SQ(7), PER_SEC_SQ(6), PER_SEC(6));
             lift->timer++;
         } else if (!hero_is_current_selected_id(moby)) {
             sound_id = lift->sound;
@@ -170,11 +171,11 @@ play2:
         if (lift->lowerZ < Z((unsigned char *)moby)) {
             if (Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z((unsigned char *)moby) > ((PlayerView *)&g_hero)->position[2]) {
                 if (IsPointInCuboid(g_hero.motion.pos, lift->hold_cuboid) == 0) {
-                    math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, 0.00194444449f, 0.00166666671f, 0.100000009f);
+                    math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, PER_SEC_SQ(7), PER_SEC_SQ(6), PER_SEC(6));
                     lift->timer++;
                 }
             } else {
-                math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, 0.00194444449f, 0.00166666671f, 0.100000009f);
+                math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, PER_SEC_SQ(7), PER_SEC_SQ(6), PER_SEC(6));
                 lift->timer++;
             }
         } else if (!hero_is_current_selected_id(moby) && Z((unsigned char *)moby) <= lift->lowerZ) {

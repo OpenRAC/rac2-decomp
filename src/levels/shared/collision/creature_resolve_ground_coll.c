@@ -32,7 +32,7 @@ void creature_resolve_ground_coll(Moby *moby, MoveController *state, char *targe
         }
     }
     if (state->ground_frames != 0) {
-        if (state->max_slope < math_facing_angle_from_vector(moby, (float *)(state->ground_normal), 0)) {
+        if (state->max_slope < math_facing_angle_from_vector(moby, (float *)state->ground_normal, 0)) {
             state->result |= 4;
             rejected = 1;
         }

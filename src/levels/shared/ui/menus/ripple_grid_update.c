@@ -1,5 +1,7 @@
 /* ripple_grid_update: the same C as its PAL copy ripple_grid_update_pal, with expr 0.016666668f (1/60) in place of 0.020000001f. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -27,7 +29,7 @@ void ripple_grid_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (g_current_map_index == 10 &&g_hero.vehicle_mode == HERO_AS_CLANK) {
+        if (g_current_map_index == LEVEL_HRUGIS_CLOUD &&g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(moby);
             break;
         }
@@ -48,7 +50,7 @@ void ripple_grid_update(Moby *moby)
     case 1: {
         int group, col, row;
 
-        grid->phase += g_ripple_phase_speed * (0.016666668f);
+        grid->phase += g_ripple_phase_speed * (PER_SEC(1));
         if (grid->phase > 1.0f) grid->phase -= 1.0f;
         for (group = 0; group < 4; group++) {
             for (col = 0; col < 10; col++) {
@@ -61,7 +63,7 @@ void ripple_grid_update(Moby *moby)
                         vec_clear_128(&points[row][col]);
                         ((L06GridVector *)((char *)grid + (row * 0x140 + (col * 16 + base))))->f[1] = row * 0.05f * g_ripple_grid_size - g_ripple_grid_size * 0.5f;
                         ((L06GridVector *)((char *)grid + (row * 0x140 + (col * 16 + base))))->f[3] = 1.0f;
-                        vec_random_direction(&temporary[row][col], 0.0f, g_ripple_random_speed * (0.016666668f));
+                        vec_random_direction(&temporary[row][col], 0.0f, g_ripple_random_speed * (PER_SEC(1)));
                     }
                     {
                         int k;

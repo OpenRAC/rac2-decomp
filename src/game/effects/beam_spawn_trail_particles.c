@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -78,12 +79,12 @@ void beam_spawn_trail_particles(X *moby) {
     if (g_hero.state.current == HERO_STATE_PACK_GLIDE) {
         color = 0xA0A0A0;
         size_factor = 1.0165f;
-        velocity.f[2] -= 0.0833333358f;
+        velocity.f[2] -= PER_SEC(5);
     }
     if (g_hero.state.current == HERO_STATE_CHARGE_BOOTS) {
         color = 0xA0A0A0;
         size_factor = 1.037f;
-        velocity.f[2] -= 0.0500000045f;
+        velocity.f[2] -= PER_SEC(3);
     }
     particle = SpawnSpinningSparkParticle(&emit_pos, 0.05f, 1.01f, size_factor, 6, &velocity, 30000.0f, color, 0);
     if (particle) particle->blend = 0x44;

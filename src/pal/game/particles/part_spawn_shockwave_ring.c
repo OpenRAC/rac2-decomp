@@ -22,7 +22,7 @@ char *part_spawn_shockwave_ring_pal(char *parent, char *position, char *child_po
         angles[0] = math_random_float_range(-3.1415927f, 3.1415927f);
         angles[1] = math_random_float_range(-3.1415927f, 3.1415927f);
         angles[2] = math_random_float_range(-3.1415927f, 3.1415927f);
-        *(VecQuad *)spin_vec = *(VecQuad *)angles;
+        vec_copy(spin_vec, angles);
         moby->state = 0;
         moby->alpha = a;
         moby->update_dist = 0xFF;

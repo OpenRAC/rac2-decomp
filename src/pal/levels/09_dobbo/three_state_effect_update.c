@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/three_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -36,8 +37,8 @@ void three_state_effect_update_pal(Moby *moby)
     case 2:
         drift.q = 0;
         drift.f[1] = -0.060000002f;
-        drift.f[2] = 0.020000001f;
-        part_l00_spawn_spark_burst_pal(moby, offset.f, drift.f, 25, 2, 0.2f, 0.10000001f, 1.5f, 6.0f, 0.8f);
+        drift.f[2] = PAL_SPEED(PER_SEC(1));
+        part_l00_spawn_spark_burst_pal(moby, offset.f, drift.f, 25, 2, 0.2f, PAL_SPEED(PER_SEC(5)), 1.5f, 6.0f, 0.8f);
         part_explode_object_into_pieces_pal(moby, &g_effect_explode_params_a, &g_effect_explode_params_b, &g_effect_explode_params_c,
                           0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         moby_l00_spawn_child(moby, 0x1299, 0);

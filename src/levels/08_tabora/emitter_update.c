@@ -44,7 +44,7 @@ void emitter_update(Moby *spawner) {
                 return;
             }
             child_state = child->state;
-            if (child_state == 0xFE || (child_state == 0xFD || child_state == 3)) {
+            if (child_state == MOBY_FREE || (child_state == MOBY_DELETED || child_state == 3)) {
                 moby_set_state(spawner, 2, -1);
             }
         }

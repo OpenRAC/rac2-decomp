@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -35,7 +36,7 @@ void camera_select_remote_view(Moby *obj, float *pos, float *rot)
     qcopy(rot,base[index].rot); }
     moby_copy_position_and_height(source,target);
     vec_clear_128(rot);
-    rot[1]=FastAddRotations(-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]),g_remote_view_angle*0.017453294f);
+    rot[1]=FastAddRotations(-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]),g_remote_view_angle*DEG(1));
     rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
     g_camera_l03_state.unk_3D4=g_remote_view_fov;
     g_camera_l03_state.active=1;

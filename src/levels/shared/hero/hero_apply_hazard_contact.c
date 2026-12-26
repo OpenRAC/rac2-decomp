@@ -1,5 +1,6 @@
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -108,7 +109,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&push_vec);
         } else {
-            hero_flatten_push_vector(&push_vec, from_above, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
+            hero_flatten_push_vector(&push_vec, from_above, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
             if (from_above != 0 && contact_entry->kind == 4) {
                 cam_scale_view_space_height(&push_vec, &push_vec, 2.0f);
             }

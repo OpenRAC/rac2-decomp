@@ -9,7 +9,8 @@
  */
 typedef struct HrugisFinishMissionRewardVars {
     /* 0x00 */ s32 index;
-    /* 0x04 */ u8 pad_04[0x20];
+    /* 0x04 */ u8 pad_04[0x1C];
+    /* 0x20 */ s32 unk_20;
     /* 0x24 */ s32 linked_moby;
     /* 0x28 */ s32 moby;
     /* 0x2C */ s32 unk_2C;

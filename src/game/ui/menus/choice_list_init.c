@@ -43,7 +43,7 @@ void choice_list_init(UiChoiceList *menu, UiPool *data)
         menu->is_enabled = 1;
         position[0] = 250.0f;
     }
-    (menu->position)[1] = 190.0f;
+    menu->position[1] = 190.0f;
     sprite_init((char *)menu + 0x0, g_choice_list_backdrop_desc, data);
     sprite_init(&menu->border, ref_003486A8_01, data);
     sprite_init(&menu->frame, ref_003486A8_02, data);

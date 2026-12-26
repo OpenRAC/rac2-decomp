@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -62,7 +63,7 @@ void vaporizer_bolt_draw_sparks(Moby *object)
         if ((*(short *)((char *)particle + 0x12)) != 0) {
             t = (float)(*(short *)((char *)particle + 0x10)) * particle->position[1];
             alphaByte = FloatToInt(alpha * t) << 24;
-            blend = math_wrap_angle_to_pi(t * 3.1415927f * g_vaporizer_spark_blend_scale);
+            blend = math_wrap_angle_to_pi(t * PI * g_vaporizer_spark_blend_scale);
             blend = math_fabs(FastSin(blend));
             color = alphaByte | FastTweenColor(g_vaporizer_spark_color_start, g_vaporizer_spark_color_end, blend);
             packet.colors[3] = color;

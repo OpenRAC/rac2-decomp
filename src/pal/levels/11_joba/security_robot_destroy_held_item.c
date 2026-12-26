@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -48,7 +49,7 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
 
     *(VecQuad *)copy = *pos;
     if (self->in_view != 0) {
-        vec_random_direction((char *)vec, 0.120000005f, 0.20000002f);
+        vec_random_direction((char *)vec, 0.120000005f, PAL_SPEED(PER_SEC(10)));
         FastVecAdd(vec, vec, g_zero_l02_vector);
         part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)(void *)state->child) + 0x10, ((char *)(void *)state->child) + 0xF0,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
@@ -77,8 +78,8 @@ void security_robot_init_pal(Moby *object, int mode, int active) {
     state->unk_366 = 0;
     state->health = state->unk_24;
     state->active = active;
-    moby_set_controller_speed_limits(object, 0.008f, 0.124000005f,
-                  0.005026549f, 0.5026549f);
+    moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(20)), 0.124000005f,
+                  PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
     state->unk_6A = 0;
     state->unk_2E = 1;
     object->unk_7F = 0;

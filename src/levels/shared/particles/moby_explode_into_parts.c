@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -34,6 +35,6 @@ void moby_explode_into_parts(Moby *moby)
     FastVecAdd(center, center, moby->position);
     SpawnExplosion(center, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
     PlayMobySound(6, 0, moby);
-    vec_scale_to_length(&velocity, vars->direction, 0.050000004f);
+    vec_scale_to_length(&velocity, vars->direction, PER_SEC(3));
     part_spawn_masked_debris(moby, 0x3F8 /* parts 3 to 9 */, &velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }

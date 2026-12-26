@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -118,7 +119,7 @@ void bouncing_child_launcher_update_pal(Moby *obj) {
                 protopet_launch_shot(child, position, velocity);
                 low = g_turret_fire_timer_min;
                 child->parent = obj;
-                vars->fire_timer = ((s32)math_random_int_range(low, g_turret_fire_timer_max) * 5 + 2) / 6;
+                vars->fire_timer = PAL_FRAMES(math_random_int_range(low, g_turret_fire_timer_max));
             }
         } else if (vars->fire_timer == -1) {
             if (vars->fire_region != -1 && IsPointInCuboid(g_hero.motion.pos, vars->fire_region)) {
@@ -137,5 +138,5 @@ void bouncing_child_launcher_update_pal(Moby *obj) {
         break;
     }
     if (obj->state_time < 65535)
-        (obj->state_time)++;
+        obj->state_time++;
 }

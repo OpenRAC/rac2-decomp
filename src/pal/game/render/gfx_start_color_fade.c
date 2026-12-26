@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/decoy.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -19,12 +20,12 @@ void gfx_start_color_fade_pal(int first, char *object)
 
     if (old_timer != 0 && *(short *)(state + 2) == 0)
         return;
-    total = ((s32)(*(short *)(state + 0xC)) * 5 + 2) / 6;
+    total = PAL_FRAMES(*(short *)(state + 0xC));
     *(short *)(state + 2) = 0;
     *(short *)state = total;
     if (old_timer != 0) {
-        limit = IntToFloat(((s32)(*(short *)(state + 0xE)) * 5 + 2) / 6);
-        result = FloatToInt((float)(((s32)(*(short *)(state + 0xC)) * 5 + 2) / 6) * ((float)old_timer / limit));
+        limit = IntToFloat(PAL_FRAMES(*(short *)(state + 0xE)));
+        result = FloatToInt((float)(PAL_FRAMES(*(short *)(state + 0xC))) * ((float)old_timer / limit));
         *(short *)state = (short)result;
         if ((short)result <= 0)
             *(short *)state = 1;
@@ -52,17 +53,17 @@ void gfx_update_color_fade_pal(void *owner, DecoyVars *obj)
             return;
         }
         obj->unk_02 = 1;
-        obj->unk_00 = ((s32)(obj->unk_0E) * 5 + 2) / 6;
+        obj->unk_00 = PAL_FRAMES(obj->unk_0E);
     }
 
     if (obj->unk_02 == 0) {
-        limit = IntToFloat(((s32)(obj->unk_0C) * 5 + 2) / 6);
+        limit = IntToFloat(PAL_FRAMES(obj->unk_0C));
         f = (limit - (float)obj->unk_00) / limit;
         r = obj->unk_07 ? FloatToInt((float)obj->unk_04 + (float)(obj->unk_07 - obj->unk_04) * f) : obj->unk_04;
         g = obj->unk_08 ? FloatToInt((float)obj->unk_05 + (float)(obj->unk_08 - obj->unk_05) * f) : obj->unk_05;
         green = obj->unk_09 ? FloatToInt((float)obj->unk_06 + (float)(obj->unk_09 - obj->unk_06) * f) : obj->unk_06;
     } else {
-        limit = IntToFloat(((s32)(obj->unk_0E) * 5 + 2) / 6);
+        limit = IntToFloat(PAL_FRAMES(obj->unk_0E));
         f = (limit - (float)obj->unk_00) / limit;
         r = obj->unk_07 ? FloatToInt((float)obj->unk_07 + (float)(obj->unk_04 - obj->unk_07) * f) : obj->unk_04;
         g = obj->unk_08 ? FloatToInt((float)obj->unk_08 + (float)(obj->unk_05 - obj->unk_08) * f) : obj->unk_05;

@@ -102,8 +102,8 @@ void spark_trail_draw_ribbon(Moby *object) {
     COLORS(packet)[1] = COLORS(packet)[3];
     COLORS(packet)[3] = 0x00108080;
     COLORS(packet)[2] = 0x00108080;
-    *(VecQuad *)VERTEX(packet,0) = *(VecQuad *)VERTEX(packet,2);
-    *(VecQuad *)VERTEX(packet,1) = *(VecQuad *)VERTEX(packet,3);
+    vec_copy(VERTEX(packet,0), VERTEX(packet,2));
+    vec_copy(VERTEX(packet,1), VERTEX(packet,3));
     FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
     FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
     draw_world_quad(&packet, 0, 0);

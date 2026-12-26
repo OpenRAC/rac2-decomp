@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 /* hero_update_item_glow_pal, the PAL copy of hero_update_item_glow: the same C at 50 Hz, where the phase rates and the
@@ -54,7 +55,7 @@ void hero_update_item_glow_pal(void)
     case 18: {
         f32 t;
         s32 r, g, b, c;
-        f32 rate = 0.04537857f;
+        f32 rate = PAL_SPEED(PER_SEC(DEG(130)));
         if (HERO(u8, 0x22B8) != 0) {
             rate = 0.14660768f;
         }
@@ -77,13 +78,13 @@ void hero_update_item_glow_pal(void)
     case 14: {
         f32 t;
         s32 c;
-        t = FastAddRotations(*ph, 0.094247796f);
+        t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(270)));
         *ph = t;
         c = 0x2814D214;
-        if (t > 0.0f && t < 2.0943954f) {
+        if (t > 0.0f && t < DEG(120)) {
             c = 0x281414D2;
         }
-        moby->glow_color = FastTweenColor(moby->glow_color, c, 0.060000002f);
+        moby->glow_color = FastTweenColor(moby->glow_color, c, PAL_SPEED(0.05f));
         moby_transform_joint_to_world(moby, 0, v);
         hero_queue_glow_point(v, moby->glow_color, 0.1f, 0.03f);
         break;
@@ -106,7 +107,7 @@ void hero_update_item_glow_pal(void)
             part_spawn_object_following_effect(w, moby, moby->glow_color & 0x40FFFFFF, 57750.0f, -1, 1, 0.15f, 2, 0, -1);
         } else {
             f32 t;
-            t = FastAddRotations(*ph, 0.062831864f);
+            t = FastAddRotations(*ph, PAL_SPEED(PER_SEC(DEG(180))));
             *ph = t;
             moby->glow_color = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
             *(VecQuad *)v = 0;
@@ -119,7 +120,7 @@ void hero_update_item_glow_pal(void)
         if ((g_weapon_l00_table[g_item_slot_to_record[30]].level != 0)) {
             if (HERO(u8, 0x22B8) != 0) {
                 f32 t;
-                t = FastAddRotations(*ph, 0.24434614f);
+                t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(700)));
                 *ph = t;
                 moby->glow_color = FastTweenColor(moby->glow_color, FastTweenColor(0xFF0040FF, 0xFF104080, FastSin(t) * 0.5f + 0.5f), 0.18f);
             } else {
@@ -186,7 +187,7 @@ void hero_update_item_glow_pal(void)
             v[1] = -0.509f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 t;
-                t = FastAddRotations(*ph, 0.12915438f);
+                t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(370)));
                 *ph = t;
                 moby->glow_color = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
                 {
@@ -227,7 +228,7 @@ void hero_update_item_glow_pal(void)
             v[1] = -0.41f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 t;
-                t = FastAddRotations(*ph, 0.12915438f);
+                t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(370)));
                 *ph = t;
                 moby->glow_color = FastTweenColor(0xFF00BFEF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
                 {
@@ -281,7 +282,7 @@ void hero_update_item_glow_pal(void)
             v[1] = -0.194f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 t;
-                t = FastAddRotations(*ph, 0.12915438f);
+                t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(370)));
                 *ph = t;
                 moby->glow_color = FastTweenColor(0xFFFF2050, 0xFFFF2080, FastSin(t) * 0.5f + 0.5f);
                 {
@@ -322,7 +323,7 @@ void hero_update_item_glow_pal(void)
             v[1] = -0.45f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 t;
-                t = FastAddRotations(*ph, 0.12915438f);
+                t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(370)));
                 *ph = t;
                 moby->glow_color = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
                 {
@@ -334,7 +335,7 @@ void hero_update_item_glow_pal(void)
                 }
             } else {
                 f32 t;
-                t = FastAddRotations(*ph, 0.0767945f);
+                t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(220)));
                 *ph = t;
                 moby->glow_color = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
                 {
@@ -350,7 +351,7 @@ void hero_update_item_glow_pal(void)
     case 26:
         if ((g_weapon_l00_table[g_item_slot_to_record[26]].level != 0)) {
             f32 t;
-            t = FastAddRotations(*ph, 0.052359886f);
+            t = FastAddRotations(*ph, PER_SEC(DEG(180)));
             *ph = t;
             moby->glow_color = FastTweenColor(0xFFDFDFDF, 0xFF20205F, FastSin(t) * 0.5f + 0.5f);
         } else {
@@ -389,7 +390,7 @@ void hero_update_item_glow_pal(void)
             moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         } else {
             f32 t;
-            t = FastAddRotations(*ph, 0.059341207f);
+            t = FastAddRotations(*ph, PAL_SPEED(PER_SEC(DEG(170))));
             *ph = t;
             moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         }
@@ -402,7 +403,7 @@ void hero_update_item_glow_pal(void)
             moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         } else {
             f32 t;
-            t = FastAddRotations(*ph, 0.059341207f);
+            t = FastAddRotations(*ph, PAL_SPEED(PER_SEC(DEG(170))));
             *ph = t;
             moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         }
@@ -427,7 +428,7 @@ void hero_update_item_glow_pal(void)
         *(VecQuad *)v = 0;
         v[0] = -0.1245f;
         v[1] = -0.8f;
-        t = FastAddRotations(*ph, 0.0767945f);
+        t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(220)));
         *ph = t;
         moby->glow_color = FastTweenColor(0xFF9F4F7F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
         {
@@ -443,7 +444,7 @@ void hero_update_item_glow_pal(void)
     }
     case 44: {
         f32 t;
-        t = FastAddRotations(*ph, 0.03839725f);
+        t = FastAddRotations(*ph, PAL_SPEED(DEG_PER_SEC(110)));
         *ph = t;
         moby->glow_color = FastTweenColor(0xFFDF6060, 0xFFDFBFBF, FastSin(t) * 0.5f + 0.5f);
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
@@ -56,5 +57,5 @@ void part_update_smoke_pal(SmokeParticle *p)
     p->color = color;
     p->frame++;
     FastVecAdd(p->position, p->position, m);
-    m->velocity[2] += 0.00072000007f;
+    m->velocity[2] += PAL_ACCEL(0.0005f);
 }

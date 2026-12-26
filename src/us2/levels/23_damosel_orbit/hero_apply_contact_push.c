@@ -1,27 +1,28 @@
+/* Contact response (the level-23 copy of hero_handle_contact_hit_us2's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/camera.h"
 
-#include "structs/moby.h"
-#include "structs/hero.h"
-#include "structs/vector.h"
-#include "structs/hit_info.h"
 extern Impact g_impact_l23_queue[];
 extern s32 g_hero_contact_push_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern s32 hero_l22_set_move_state_us2(s32, s32);
-extern void AdjustPlayerHealth_us2(s32);
+
 extern void charged_shot_release(u8 *, s32);
 
-/* Checks whether the hero touched a hit object and, if asked, pushes the hero away and plays the hit reaction. Returns 1 when a push happened (USA v2.00). */
+/* Checks whether the hero touched a hit object and, if asked, pushes the hero away and plays the hit reaction. Returns 1 when a push happened. */
 s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
     VecQuad vec;
-    Impact *contact;
+    Impact *e;
     Moby *moby;
     Moby *other;
     s32 flag;
@@ -44,31 +45,31 @@ s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    contact = &g_impact_l23_queue[moby->hit_slot];
-    if (contact->target != moby) {
+    e = &g_impact_l23_queue[moby->hit_slot];
+    if (e->target != moby) {
         return 0;
     }
-    if ((g_hero.vehicle_mode == HERO_AS_GIANT_CLANK ? contact->flags & 2 : contact->flags & 9) == 0) {
+    if ((g_hero.vehicle_mode == HERO_AS_GIANT_CLANK ? e->flags & 2 : e->flags & 9) == 0) {
         return 0;
     }
-    if (contact->damage != 0.0f) {
+    if (e->damage != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {
-        contact->damage = fade_reduce_value(contact->damage);
-        if (contact->damage == 0.0f) {
+        e->damage = fade_reduce_value(e->damage);
+        if (e->damage == 0.0f) {
             return 0;
         }
     }
-    g_hero.damage_source_moby = contact->source;
+    g_hero.damage_source_moby = e->source;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.hurt_moby = contact;
+        g_hero.hurt_moby = e;
         g_hero.grind_hit = 1;
         return 0;
     }
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
-        g_hero.vehicle_hud_time -= FloatToInt(contact->damage);
+        g_hero.vehicle_hud_time -= FloatToInt(e->damage);
         if (g_hero.vehicle_hud_time < 0) {
             g_hero.vehicle_hud_time = 0;
         }
@@ -78,29 +79,29 @@ s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
     }
     flag = 0;
     hero_clear_tracked_slots();
-    if (contact->has_push & 1) {
-        qcopy(&vec, contact->push);
-        if (contact->push[3] == HIT_PUSH_MARK) {
+    if (e->has_push & 1) {
+        qcopy(&vec, e->push);
+        if (e->push[3] == HIT_PUSH_MARK) {
             flag = 1;
         }
-    } else if (contact->source != 0) {
-        FastVecSub(&vec, (VecQuad *)g_hero.motion.pos, contact->source->position);
+    } else if (e->source != 0) {
+        FastVecSub(&vec, g_hero.motion.pos, e->source->position);
     } else {
         hero_build_relative_point(&vec, 0, -1.0f, 0.0f, 0.0f);
     }
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
-        if (other != 0 && (other->oclass == 0x4EB || other->oclass == 0x558)) {
+        if (other != 0 && (other->oclass == 0x4EB /* moby class 1259 */ || other->oclass == 0x558 /* moby class 1368 */)) {
             hero_l22_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
-            && !(contact->flags & 8)) {
-            Impact *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
+            && !(e->flags & 8)) {
+            Impact *r = moby_get_hit(g_hero.moby, 1, 0);
 
-            if (effect_slot != 0) {
-                AdjustPlayerHealth_us2(FloatToInt(effect_slot->damage));
+            if (r != 0) {
+                AdjustPlayerHealth_us2(FloatToInt(r->damage));
             }
             if (g_hero.health.hp == 0) {
                 hero_l22_set_move_state_us2(HERO_STATE_HURT, 1);
@@ -116,7 +117,7 @@ s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
             hero_l22_set_move_state_us2(HERO_STATE_WATER_SURFACE_HURT, 1);
         } else if (g_hero.state.control_mode == HERO_MODE_SWIM) {
             hero_l22_set_move_state_us2(HERO_STATE_SWIM_HURT, 1);
-        } else if (contact->flags & 8) {
+        } else if (e->flags & 8) {
             hero_l22_set_move_state_us2(HERO_STATE_SURFACE_HURT, 1);
         } else {
             hero_l22_set_move_state_us2(HERO_STATE_HURT, 1);
@@ -124,19 +125,19 @@ s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&vec);
         } else {
-            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
-            if (flag != 0 && contact->kind == 4) {
+            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
+            if (flag != 0 && e->kind == 4) {
                 cam_scale_view_space_height(&vec, &vec, 2.0f);
             }
         }
         break;
     case HERO_AS_CLANK:
         hero_l22_set_move_state_us2(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector(&vec, flag, 0.083333336f, 0.050000004f);
+        hero_flatten_push_vector(&vec, flag, PER_SEC(5), PER_SEC(3));
         break;
     case HERO_AS_GIANT_CLANK:
-        if ((contact->flags & 4) || g_hero.vehicle_hud_time <= 0) {
-            if (contact->source != 0 && contact->source->oclass == 0x11DF) {
+        if ((e->flags & 4) || g_hero.vehicle_hud_time <= 0) {
+            if (e->source != 0 && e->source->oclass == 0x11DF /* moby class 4575 */) {
                 hero_l22_set_move_state_us2(0x5A, 1);
             } else {
                 hero_l22_set_move_state_us2(HERO_STATE_GIANT_CLANK_HURT, 1);
@@ -148,7 +149,7 @@ s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
         }
         break;
     }
-    FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &vec);
-    FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &vec);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &vec);
+    FastVecAdd(g_hero.motion.displacement, g_hero.motion.displacement, &vec);
     return 1;
 }

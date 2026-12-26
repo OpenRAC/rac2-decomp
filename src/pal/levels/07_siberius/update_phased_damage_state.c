@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -39,7 +40,7 @@ void UpdatePhasedDamageState_pal(Moby *moby)
             child->flags |= 0x400;
             vars->main_part = child;
         }
-        child = CreateMoby(0xD45);
+        child = CreateMoby(MOBY_CLASS_UNKNOWN_THIEFS_WEAPON);
         if (child) {
             moby_init_child_from_parent(child, moby);
             vars->child = child;
@@ -87,7 +88,7 @@ void UpdatePhasedDamageState_pal(Moby *moby)
         if (vars->info.health <= vars->health_goal) {
             vars->health_goal = (f32)vars->info.max_health - (f32)vars->info.max_health *
                 ((f32)(vars->tier + 2) * 0.16694492f);
-            (vars->tier)++;
+            vars->tier++;
             vars->shots_left = FloatToInt(math_interpolate_between_limits(3, 7, 1.0f, 4.0f));
             if (vars->info.health - 1.0f < vars->health_goal)
                 vars->health_goal = vars->info.health - 1.0f;

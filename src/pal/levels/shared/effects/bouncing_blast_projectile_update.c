@@ -195,7 +195,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                     }
                 }
             } else {
-                (state->unk_22)--;
+                state->unk_22--;
                 if (state->unk_22 < 0)
                     state->unk_22 = 0;
             }

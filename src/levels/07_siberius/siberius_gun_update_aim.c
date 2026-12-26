@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -21,22 +22,22 @@ void siberius_gun_update_aim(Moby *moby)
     if (moby->behavior != 2) ship_attach_parts(moby);
     gfx_update_color_fade(moby, (u8 *)vars + 0x160);
     if (moby->behavior < 2) hud_start_overlay(6, 0, vars->info.health / IntToFloat(vars->info.max_health));
-    (moby->state_time)++;
+    moby->state_time++;
     fast_dec_word_timer(&vars->hit_delay);
     matrix_mul_vec3(pos, g_gun_muzzle_offset, moby->rot_rows);
     FastVecAdd(pos, pos, moby->position);
     FastVecSub(delta, vars->aim.position, pos);
     vec_transform_by_object_or_given(moby, delta, delta, 0);
     angle = fast_arc_tan(delta[0], delta[1]);
-    switch (moby->next_seq) { case 2: case 3: angle = fast_subtract_rotations(angle, 3.14159274f); break; }
+    switch (moby->next_seq) { case 2: case 3: angle = fast_subtract_rotations(angle, PI); break; }
     joint_turn_set_cheat_scale(moby, &vars->joint2_turn, 2, 0, 2.5f);
-    if (angle > 0.785398244f) angle = 0.785398244f;
-    else if (angle < -0.785398244f) angle = -0.785398244f;
+    if (angle > DEG(45)) angle = DEG(45);
+    else if (angle < -DEG(45)) angle = -DEG(45);
     vars->joint2_turn.goal[2] = angle * 0.5f;
     joint_turn_update(moby, &vars->joint2_turn, 2, 0.03f, 0.3f);
     if ((u32)(moby->next_seq - 2) < 2) {
         pitch = fast_arc_tan(vec_length_xy(delta), delta[2]) * g_gun_aim_pitch_scale;
-        limit = g_gun_pitch_limit * 0.0174532942f;
+        limit = g_gun_pitch_limit * DEG(1);
         if (pitch > limit) pitch = limit;
         else if (pitch < -limit) pitch = -limit;
         FastVecScale(vars->joint3_turn.goal, g_gun_aim_vector, pitch);

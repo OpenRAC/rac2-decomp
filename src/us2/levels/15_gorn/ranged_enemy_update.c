@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -42,7 +43,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
     if (linked_child_update(moby)) { DeleteMoby(moby); return; }
     switch (moby->behavior) {
     case 0:
-        if (flag_set_second_pending((u8 *)moby)) moby_set_controller_speed_limits((u8 *)moby, 0.0011111111380159855f, 0.050000004f, 0.0034906589426100254f, 0.41887909173965454f);
+        if (flag_set_second_pending((u8 *)moby)) moby_set_controller_speed_limits((u8 *)moby, PER_SEC_SQ(4), PER_SEC(3), DEG(0.2f), PER_SEC(DEG(1440)));
         if (((RangedEnemyVars *)state)->aim.found == 1) {
             if (((RangedEnemyVars *)state)->was_called) { ((RangedEnemyVars *)state)->was_called = 0; moby_set_state((u8 *)moby, 8, 2); }
             else moby_set_state((u8 *)moby, 10, 2);
@@ -51,7 +52,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         }
         break;
     case 1:
-        if (flag_set_second_pending((u8 *)moby)) moby_set_controller_speed_limits((u8 *)moby, 0.002222222276031971f, 0.10000001f, 0.0034906589426100254f, 0.41887909173965454f);
+        if (flag_set_second_pending((u8 *)moby)) moby_set_controller_speed_limits((u8 *)moby, PER_SEC_SQ(8), PER_SEC(6), DEG(0.2f), PER_SEC(DEG(1440)));
         if (((RangedEnemyVars *)state)->aim.found == 1) moby_set_state((u8 *)moby, 10, 2);
         else if (!((RangedEnemyVars *)state)->call_delay) {
             if (vec_distance_xy(moby->position, g_hero.motion.pos) > 26) moby_set_state((u8 *)moby, 1, 0);
@@ -61,7 +62,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
     case 2:
         if (flag_set_second_pending((u8 *)moby)) {
             moby_delay_group_except_nearest((struct L02NearObject *)moby);
-            moby_set_controller_speed_limits((u8 *)moby, 0.002222222276031971f, 0.10000001f, 0.0034906589426100254f, 0.41887909173965454f);
+            moby_set_controller_speed_limits((u8 *)moby, PER_SEC_SQ(8), PER_SEC(6), DEG(0.2f), PER_SEC(DEG(1440)));
         }
         if (((RangedEnemyVars *)state)->aim.found != 1 && (moby->anim_flags & 2) && moby->state != 11) {
             if (fast_vec_dist(moby->position, ((RangedEnemyVars *)state)->target) > 4) moby_set_state((u8 *)moby, 6, -1);
@@ -92,7 +93,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         break;
     case 4:
         if (flag_set_second_pending((u8 *)moby)) {
-            moby_set_controller_speed_limits((u8 *)moby, 0.0033333334140479565f, 0.10000001f, 0.0034906589426100254f, 0.41887909173965454f); ((RangedEnemyVars *)state)->move.arrive_distance = 0.25f;
+            moby_set_controller_speed_limits((u8 *)moby, 0.0033333334f, PER_SEC(6), DEG(0.2f), PER_SEC(DEG(1440))); ((RangedEnemyVars *)state)->move.arrive_distance = 0.25f;
         }
         break;
     }
@@ -112,7 +113,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
     case 3:
         if (flag_set_first_pending((u8 *)moby) && moby->next_seq != 9) anim_start_blended(moby, 9, 0, 20);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        if (FastDiffRots(moby->rot[2], angle) > 0.26179942f) { moby_set_state((u8 *)moby, 9, -1); break; }
+        if (FastDiffRots(moby->rot[2], angle) > DEG_PER_SEC(900)) { moby_set_state((u8 *)moby, 9, -1); break; }
         else if ((moby->anim_flags & 2) && math_random_int_below(2)) {
             switch (math_random_int_below(3)) {
             case 0: moby_set_state((u8 *)moby, 4, -1); break;
@@ -152,7 +153,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
         moby_start_effect_from_entry((int)moby, angle); turret_l02_aim_at_hero(moby);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        if (FastDiffRots(moby->rot[2], angle) < 0.087266475f) {
+        if (FastDiffRots(moby->rot[2], angle) < DEG(5)) {
             switch (moby->behavior) {
             case 2: moby_set_state((u8 *)moby, 10, -1); break;
             case 1: moby_set_state((u8 *)moby, 3, -1); break;
@@ -170,7 +171,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         if (flag_set_first_pending((u8 *)moby) && moby->next_seq != 9) anim_start_blended(moby, 9, 0, 20);
         turret_l02_aim_at_hero(moby);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        if (FastDiffRots(moby->rot[2], angle) > 0.52359885f) { { moby_set_state((u8 *)moby, 9, -1); break; } break; }
+        if (FastDiffRots(moby->rot[2], angle) > DEG(30)) { { moby_set_state((u8 *)moby, 9, -1); break; } break; }
         if (!((RangedEnemyVars *)state)->timer_378 && moby->state_time > 15) {
             moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, (char *)&work.aim.muzzle);
             contact = CollLine(&work.aim.muzzle, g_hero.motion.near_ground_point, 16, moby, 0);
@@ -204,13 +205,13 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
  moby_randomize_group_timers((struct L02GroupObject *)moby);
         if (math_is_value_within_step_us2(moby, 5)) {
             moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, (char *)&work.aim.muzzle);
-            FastVecSub(&work.aim.velocity, ((RangedEnemyVars *)state)->shot_target, &work.aim.muzzle); vec_scale_to_length(&work.aim.velocity, &work.aim.velocity, 0.23333334922790527f);
+            FastVecSub(&work.aim.velocity, ((RangedEnemyVars *)state)->shot_target, &work.aim.muzzle); vec_scale_to_length(&work.aim.velocity, &work.aim.velocity, PER_SEC(14));
             FastVecScale(&work.aim.acceleration, &work.aim.velocity, 0.25f);
             power = (float)(u8)*(char *)&((RangedEnemyVars *)state)->info.damage;
             if (((RangedEnemyVars *)state)->timer_380 >= 2)
-                part_spawn_trail_effect_moby(&work.aim.muzzle, &work.aim.acceleration, &work.aim.velocity, power, power, 0.0055555556900799274f, 10, 30, 1);
+                part_spawn_trail_effect_moby(&work.aim.muzzle, &work.aim.acceleration, &work.aim.velocity, power, power, PER_SEC_SQ(20), 10, 30, 1);
             else
-                part_spawn_trail_effect_moby(&work.aim.muzzle, &work.aim.acceleration, &work.aim.velocity, power, power, 0.0055555556900799274f, 30, 80, 1);
+                part_spawn_trail_effect_moby(&work.aim.muzzle, &work.aim.acceleration, &work.aim.velocity, power, power, PER_SEC_SQ(20), 30, 80, 1);
             break;
         }
         if (!(moby->anim_flags & 2)) break;
@@ -220,7 +221,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
             ((RangedEnemyVars *)state)->timer_378 += 15; { if (!math_random_int_below(3)) moby_set_state((u8 *)moby, 12, -1); else moby_set_state((u8 *)moby, 13, -1); break; }
         } else {
             angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-            if (FastDiffRots(moby->rot[2], angle) > 0.52359885f) { moby_set_state((u8 *)moby, 9, -1); break; }
+            if (FastDiffRots(moby->rot[2], angle) > DEG(30)) { moby_set_state((u8 *)moby, 9, -1); break; }
             else if (g_hero.state.control_mode == HERO_MODE_HURT && g_hero.damage_source_moby && g_hero.damage_source_moby->oclass == 0xB5A) { moby_set_state((u8 *)moby, 12, -1); break; }
         }
         break;
@@ -235,7 +236,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         if (flag_set_first_pending((u8 *)moby) && moby->next_seq != 11) anim_start_blended(moby, 11, 10, 10);
         turret_l02_aim_at_hero(moby); if (!(moby->anim_flags & 2)) break;
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        if (FastDiffRots(moby->rot[2], angle) > 0.52359885f) moby_set_state((u8 *)moby, 9, -1); else moby_set_state((u8 *)moby, 11, -1);
+        if (FastDiffRots(moby->rot[2], angle) > DEG(30)) moby_set_state((u8 *)moby, 9, -1); else moby_set_state((u8 *)moby, 11, -1);
         break;
     case 12:
         if (flag_set_first_pending((u8 *)moby)) {
@@ -251,7 +252,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
             if (flag_set_first_pending((u8 *)moby)) { ((RangedEnemyVars *)state)->timer_378 = math_random_int_range(10, 15); ((RangedEnemyVars *)state)->can_attack = math_random_int_below(3) == 0; }
             if (((RangedEnemyVars *)state)->can_attack && FastDecTimer((short *)&((RangedEnemyVars *)state)->timer_378)) {
                 moby_transform_joint_point(((RangedEnemyVars *)state)->attached_moby, 0, (char *)work.aim.transform);
-                vec_scale_to_length(&work.aim.muzzle, work.aim.transform, 0.23333334922790527f);
+                vec_scale_to_length(&work.aim.muzzle, work.aim.transform, PER_SEC(14));
                 FastVecSub(&work.aim.velocity, g_hero.motion.body_center, &work.aim.transform[3]); vec_scale_to_length(&work.aim.velocity, &work.aim.velocity, 1);
                 if (FastVecDot(&work.aim.velocity, work.aim.transform) < 0.2f) {
                 part_spawn_trail_effect_moby(&work.aim.transform[3], &work.aim.muzzle, &work.aim.muzzle, 1.0f, 0.0f, 1.0f, 30, 80, 1);
@@ -271,11 +272,11 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
 
         if (moby->next_seq != 2) {
             angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-            if (FastDiffRots(moby->rot[2], angle > 0.3490659f ? 1.0f : 0.0f) != 0 && moby->next_seq != 2) anim_start_blended(moby, 2, 5, 10);
+            if (FastDiffRots(moby->rot[2], angle > DEG(20) ? 1.0f : 0.0f) != 0 && moby->next_seq != 2) anim_start_blended(moby, 2, 5, 10);
         }
         moby_check_target_point_from_offset(moby, ((RangedEnemyVars *)state)->aim.position);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        if (FastDiffRots(moby->rot[2], angle) < 0.087266475f && (moby->next_seq != 2 || (moby->anim_flags & 2))) {
+        if (FastDiffRots(moby->rot[2], angle) < DEG(5) && (moby->next_seq != 2 || (moby->anim_flags & 2))) {
             ((RangedEnemyVars *)state)->path_2 = -1; qcopy(((RangedEnemyVars *)state)->target,moby->position);
             if (((RangedEnemyVars *)state)->group != -1) moby_set_state((u8 *)moby, 19, 4); else moby_set_state((u8 *)moby, 1, 0);
 
@@ -292,7 +293,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
     case 20:
         if (flag_set_first_pending((u8 *)moby)) {
             if (moby->next_seq != 9) anim_start_blended(moby, 9, 0, 20);
-            if (((RangedEnemyVars *)state)->side_step == 0) ((RangedEnemyVars *)state)->side_step = math_random_int_below(2) ? 0.3490659f : -0.3490659f;
+            if (((RangedEnemyVars *)state)->side_step == 0) ((RangedEnemyVars *)state)->side_step = math_random_int_below(2) ? DEG(20) : -DEG(20);
             else ((RangedEnemyVars *)state)->side_step = -((RangedEnemyVars *)state)->side_step;
         }
         ((RangedEnemyVars *)state)->joint1_turn.goal[2] = ((RangedEnemyVars *)state)->side_step;
@@ -305,7 +306,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         if (math_is_value_within_step_us2(moby, 5)) {
             if ((other = (char *)moby_find_group_in_state_13(((RangedEnemyVars *)state)->group)) != 0) {
                 moby_transform_joint_point(((RangedEnemyVars *)state)->attached_moby, 0, (char *)work.relay.frame);
-                vec_scale_to_length(&work.relay.direction, work.relay.frame, 0.23333334922790527f);
+                vec_scale_to_length(&work.relay.direction, work.relay.frame, PER_SEC(14));
                 {
                     VecQuad q = *(VecQuad *)&work.relay.frame[3];
                     *(VecQuad *)&work.relay.origin = q;

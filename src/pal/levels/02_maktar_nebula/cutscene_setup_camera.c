@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/moby.h"
@@ -19,7 +20,7 @@ void cutscene_setup_camera_pal(char *moby) {
     char buf[16];
     vec_clear_128(buf);
     SetCamera5Pose(g_cutscene_camera_pose_start, g_cutscene_camera_pose_end, 1, 0, 0);
-    SetCamera5Mode(2, ((s32)(g_cutscene_camera_mode_arg) * 5 + 2) / 6);
+    SetCamera5Mode(2, PAL_FRAMES(g_cutscene_camera_mode_arg));
     object_copy_vector_to_selected(g_cutscene_camera_position);
     cam_set_state_rotation(g_cutscene_l02_camera_rotation);
 }

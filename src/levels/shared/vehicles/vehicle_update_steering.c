@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -72,16 +73,16 @@ void vehicle_update_steering(Moby *vehicle,VehicleHandleVars *steer,float inputS
                 math_spring_float_to_goal((float *)&steer->lean_y,(float *)&steer->lean_y_speed,targetY,
                               g_vehicle_steer_limit_low,g_vehicle_steer_limit_high,limit);
                 if (g_vehicle_active_flag)
-                    steer->turn_speed[1]=fast_subtract_rotations(steer->turn_speed[1],(steer->lean_y*0.0002908882452175021f)*g_vehicle_steer_divisor_y);
+                    steer->turn_speed[1]=fast_subtract_rotations(steer->turn_speed[1],(steer->lean_y*DEG_PER_SEC(1))*g_vehicle_steer_divisor_y);
                 bank_limit=g_vehicle_bank_limit_a;
             } else {
                 math_spring_float_to_goal((float *)&steer->lean_y,(float *)&steer->lean_y_speed,targetY,
                               g_vehicle_steer_limit2_low,g_vehicle_steer_limit2_high,limit);
                 if (g_vehicle_active_flag)
-                    steer->turn_speed[1]=fast_subtract_rotations(steer->turn_speed[1],(steer->lean_y*0.0002908882452175021f)*g_vehicle_steer_rotation_scale_y);
+                    steer->turn_speed[1]=fast_subtract_rotations(steer->turn_speed[1],(steer->lean_y*DEG_PER_SEC(1))*g_vehicle_steer_rotation_scale_y);
                 bank_limit=g_vehicle_bank_limit_b;
             }
-            bank_limit*=0.01745329424738884f;
+            bank_limit*=DEG(1);
             if (steer->turn_speed[1]>bank_limit) steer->turn_speed[1]=bank_limit;
             else if (steer->turn_speed[1]<-bank_limit) steer->turn_speed[1]=-bank_limit;
         } else {
@@ -89,26 +90,26 @@ void vehicle_update_steering(Moby *vehicle,VehicleHandleVars *steer,float inputS
             if (magnitude<math_fabs(steer->lean_y))
                 ApproachValue((float *)&steer->lean_y,-g_hero.stick_y,g_vehicle_bank_approach_rate);
             else steer->lean_y=-g_hero.stick_y;
-            turn_step=(steer->lean_y*0.01745329424738884f)*g_vehicle_turn_step_scale;
+            turn_step=(steer->lean_y*DEG(1))*g_vehicle_turn_step_scale;
             if (math_fabs(steer->lean_y)>0.2f) {
                 turn_rate=fast_subtract_rotations(turn_step,steer->turn_speed[1]);
-                bank_limit=g_vehicle_bank_limit_degrees*0.0002908882452175021f;
+                bank_limit=g_vehicle_bank_limit_degrees*DEG_PER_SEC(1);
                 if (turn_rate>bank_limit) turn_rate=bank_limit;
                 else if (turn_rate<-bank_limit) turn_rate=-bank_limit;
                 ApproachValue((float *)&steer->lean_y_speed,turn_rate,
-                             g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*4.848137450608192e-06f));
+                             g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*DEG_PER_SEC_SQ(1)));
                 steer->turn_speed[1]=FastAddRotations(steer->turn_speed[1],steer->lean_y_speed);
             } else {
                 math_approach_with_velocity((float *)&steer->turn_speed[1],0.0f,(float *)&steer->lean_y_speed,
-                              0.010999999940395355f,0.3f,0.01454441249370575f,0);
+                              0.011f,0.3f,DEG_PER_SEC(50),0);
             }
         }
     }
-    math_spring_float_to_goal((float *)&steer->lean_x,(float *)(steer->lean_velocity),targetX,
+    math_spring_float_to_goal((float *)&steer->lean_x,(float *)steer->lean_velocity,targetX,
                   g_vehicle_steer_gain_low,g_vehicle_steer_gain_high,gain);
     if (g_vehicle_active_flag)
         math_approach_with_velocity((float *)steer->turn_speed,steer->lean_x*g_vehicle_steer_target_scale,
                       (float *)(&steer->approach_velocity),g_vehicle_approach_target,g_vehicle_approach_accel,g_vehicle_approach_decel,0);
     if (g_vehicle_active_flag)
-        steer->turn_speed[2]=fast_subtract_rotations(steer->turn_speed[2],(steer->lean_x*0.0002908882452175021f)*g_vehicle_steer_divisor_x);
+        steer->turn_speed[2]=fast_subtract_rotations(steer->turn_speed[2],(steer->lean_x*DEG_PER_SEC(1))*g_vehicle_steer_divisor_x);
 }

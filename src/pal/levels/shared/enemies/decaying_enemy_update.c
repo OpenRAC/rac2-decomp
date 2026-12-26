@@ -66,7 +66,7 @@ void decaying_enemy_update_pal(char *moby_arg)
         if (vars->info.health <= 0.0f) {
             {
             f32 *v = pos;
-            *(VecQuad *)v = *(VecQuad *)moby->position;
+            vec_copy(v, moby->position);
             }
             vec_scale_to_length(back, moby->rot_rows[1], -2.0f);
             FastVecAdd(pos, back, pos);

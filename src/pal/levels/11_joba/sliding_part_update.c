@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "vector_math.h"
 
@@ -35,7 +36,7 @@ void sliding_part_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        state->wave_phase = 3.1415927f;
+        state->wave_phase = PI;
         state->phase = 0;
         qcopy(state->home, moby->position);
         moby->flags |= 0x800;
@@ -46,16 +47,16 @@ void sliding_part_update_pal(Moby *moby)
             if ((char *)entry->voice.moby != moby || !entry->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 2;
-            state->wave_phase = 3.1415927f;
+            state->wave_phase = PI;
             state->phase = 0;
         } else {
             stop_owned_sound(state, moby);
         }
         break;
     case 2:
-        state->phase += 0.031415932f;
-        state->wave_phase = FastAddRotations(state->wave_phase, 0.031415932f);
-        if (state->phase >= 3.1415927f) {
+        state->phase += PAL_SPEED(PER_SEC(DEG(90)));
+        state->wave_phase = FastAddRotations(state->wave_phase, PAL_SPEED(PER_SEC(DEG(90))));
+        if (state->phase >= PI) {
             stop_owned_sound(state, moby);
             moby->state = 3;
         } else {
@@ -76,12 +77,12 @@ void sliding_part_update_pal(Moby *moby)
         break;
     case 4:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 6.0f) {
-            state->phase += 0.031415932f;
-            state->wave_phase = FastAddRotations(state->wave_phase, 0.031415932f);
-            if (state->phase >= 6.2831855f) {
+            state->phase += PAL_SPEED(PER_SEC(DEG(90)));
+            state->wave_phase = FastAddRotations(state->wave_phase, PAL_SPEED(PER_SEC(DEG(90))));
+            if (state->phase >= (2 * PI)) {
                 stop_owned_sound(state, moby);
                 moby->state = 1;
-                state->wave_phase = 3.1415927f;
+                state->wave_phase = PI;
                 state->phase = 0;
                 qcopy(moby->position, state->home);
             } else {

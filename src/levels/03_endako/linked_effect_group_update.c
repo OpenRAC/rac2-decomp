@@ -38,8 +38,8 @@ extern s8 g_linked_effect_camera_position[];
 /* Updates a group of linked effect objects. At start it fills in each entry from two values, then it switches between two states depending on a timed check. */
 void linked_effect_group_update(Moby *moby) {
     void *moby_copy  = moby;
-    s32 *id_list  = (moby->pvars);
-    s32 state_or_base  = (moby->state);
+    s32 *id_list  = moby->pvars;
+    s32 state_or_base  = moby->state;
     s32 remaining ;
     s32 none_id ;
     s32 entry_addr ;
@@ -63,11 +63,11 @@ void linked_effect_group_update(Moby *moby) {
                 value_b = (value_b < value_a) ? value_a : value_b;
                 entry_addr <<= 7;
                 entry_addr += state_or_base;
-                (*(f32 *)((s8 *)(entry_addr) + (0x7C))) = product;
+                (*(f32 *)((s8 *)entry_addr + 0x7C)) = product;
                 entry_addr = *id_list;
                 entry_addr <<= 7;
                 entry_addr += state_or_base;
-                (*(f32 *)((s8 *)(entry_addr) + (0x3C))) = value_b;
+                (*(f32 *)((s8 *)entry_addr + 0x3C)) = value_b;
                 ref_L03_00384340_01(moby_copy, 2, -1);
             }
             remaining -= 1;
@@ -78,14 +78,14 @@ void linked_effect_group_update(Moby *moby) {
 
         ref_L03_00384340_03(moby_copy);
         if ((g_linked_effect_frame_counter & 0xF) == (((s32)moby_copy >> 8) & 0xF)) {
-            if (ref_L03_00384340_02(g_linked_effect_camera_position, (*(s32 *)((s8 *)(id_list) + (0x44)))) == 0) {
+            if (ref_L03_00384340_02(g_linked_effect_camera_position, (*(s32 *)((s8 *)id_list + 0x44))) == 0) {
                 ref_L03_00384340_01(moby_copy, 2, -1);
             }
         }
         break;
     case 2:
         if (((g_001B2548 & 0xF) == (((s32)moby_copy >> 8) & 0xF)) &&
-            (ref_L03_00384340_02(g_linked_effect_camera_position, (*(s32 *)((s8 *)(id_list) + (0x44)))) != 0)) {
+            (ref_L03_00384340_02(g_linked_effect_camera_position, (*(s32 *)((s8 *)id_list + 0x44))) != 0)) {
             ref_L03_00384340_01(moby_copy, 1, -1);
         }
         break;

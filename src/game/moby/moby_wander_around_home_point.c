@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
@@ -31,7 +32,7 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
     int moveResult;
 
     if (st->turning == 0) {
-        st->yaw = st->yaw + math_random_signed_float_range(0.78539824f, 2.6179941f);
+        st->yaw = st->yaw + math_random_signed_float_range(DEG(45), DEG(150));
         st->turn_timer = math_random_int_range(st->min_frames, st->max_frames);
         st->turning = 1;
     } else {
@@ -43,7 +44,7 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
     *(VecQuad *)nextPos = *pos;
     nextPos[0] = nextPos[0] + FastCos(obj->rot[2]) * st->speed;
     nextPos[1] = nextPos[1] + FastSin(obj->rot[2]) * st->speed;
-    moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, speed, st->height, slopeLimit, 0.52359885f, 0);
+    moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, speed, st->height, slopeLimit, DEG(30), 0);
     obj->position[2] = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
     distance = vec_distance_xy((char *)pos, st);
     if (moveResult == 0 || st->home_radius < distance) {

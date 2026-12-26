@@ -7,6 +7,7 @@
  * onto a divide needs -frac2-hazard-labels, and the small data needs -G8.
  */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -145,10 +146,10 @@ void target_tether_draw_beam_pal(Moby *moby)
     if (control->moby != 0 && control->moby->in_view != 0) {
         dist = vec_distance_xy(moby->position, control->moby->position);
     }
-    if (control->f44 < dist - g_tether_grow_speed * 0.020000001f && on != 0) {
-        control->f44 = control->f44 + g_tether_grow_speed * 0.020000001f;
-    } else if (control->f44 > dist + g_tether_shrink_speed * 0.020000001f || on == 0) {
-        control->f44 = control->f44 - g_tether_shrink_speed * 0.020000001f;
+    if (control->f44 < dist - g_tether_grow_speed * PAL_SPEED(PER_SEC(1)) && on != 0) {
+        control->f44 = control->f44 + g_tether_grow_speed * PAL_SPEED(PER_SEC(1));
+    } else if (control->f44 > dist + g_tether_shrink_speed * PAL_SPEED(PER_SEC(1)) || on == 0) {
+        control->f44 = control->f44 - g_tether_shrink_speed * PAL_SPEED(PER_SEC(1));
         if (control->f44 < 0.0f) {
             control->f44 = 0.0f;
         }
@@ -167,7 +168,7 @@ void target_tether_draw_beam_pal(Moby *moby)
     if (control->f44 > dist) {
         control->f44 = dist;
     }
-    control->f40 = control->f40 + g_tether_scroll_speed * 0.020000001f;
+    control->f40 = control->f40 + g_tether_scroll_speed * PAL_SPEED(PER_SEC(1));
     if (control->f40 > g_tether_segment_length + g_tether_segment_length) {
         control->f40 = control->f40 - (g_tether_segment_length + g_tether_segment_length);
     }
@@ -210,20 +211,20 @@ void target_tether_draw_beam_pal(Moby *moby)
                 } else if (t < 0.0f) {
                     t = 0.0f;
                 }
-                w = g_tether_beam_max_width * FastSin(t * 3.1415927f);
+                w = g_tether_beam_max_width * FastSin(t * PI);
                 if (t > g_tether_beam_max_width) {
                     t = g_tether_beam_max_width;
                 } else if (t < 0.01f) {
                     t = 0.01f;
                 }
             }
-            s = math_complement_power(FastSin(t * 3.1415927f), 2);
+            s = math_complement_power(FastSin(t * PI), 2);
             alpha = FloatToInt((flag ? g_tether_alpha_b : g_tether_alpha_a) * s);
-            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * 0.017453294f)) + 1.0f));
-            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * 0.017453294f)) + 1.0f));
-            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * 0.017453294f)) + 1.0f));
+            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * DEG(1))) + 1.0f));
+            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * DEG(1))) + 1.0f));
+            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * DEG(1))) + 1.0f));
             if ((g_pad_state.held & PAD_R1) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-                alpha = FloatToInt((flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(t * 3.1415927f), 2));
+                alpha = FloatToInt((flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(t * PI), 2));
                 if (x < control->f44 * 0.5f) {
                     alpha = FloatToInt(flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);
                 }

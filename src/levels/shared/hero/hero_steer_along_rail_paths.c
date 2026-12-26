@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -67,7 +68,7 @@ void hero_steer_along_rail_paths(Moby *actor) {
             g_hero.slide_pitch = fast_arc_tan(vec_length_xy(step), step[2]);
             g_hero.slide_yaw = fast_arc_tan(delta[0], delta[1]);
             delta[2] = 0;
-            ApproachValue(&g_hero.slide_speed, state->speed, 0.0036111111f);
+            ApproachValue(&g_hero.slide_speed, state->speed, PER_SEC_SQ(13));
             length = FastVecLength(delta);
             if (length > 0.001f) vec_scale_to_length(g_hero.motion.platform_delta, delta, g_hero.slide_speed);
             g_hero.motion.platform_delta[3] = 0;

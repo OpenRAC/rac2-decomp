@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -44,22 +45,22 @@ void level_apply_table_entry(s8 *moby) {
     idx = g_current_map_index;
     idx -= 1;
     switch (idx) {
-    case 0:
+    case LEVEL_ARANOS_TUTORIAL:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map1)[*(s32 *)(vars + 0x10)], 1);
         return;
-    case 7:
+    case LEVEL_SIBERIUS:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map8)[*(s32 *)(vars + 0x10)], 1);
         return;
-    case 8:
+    case LEVEL_TABORA:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map9)[*(s32 *)(vars + 0x10)], 1);
         return;
-    case 11:
+    case LEVEL_JOBA:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map12)[*(s32 *)(vars + 0x10)], 1);
         return;
-    case 16:
+    case LEVEL_SNIVELAK:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map17)[*(s32 *)(vars + 0x10)], 1);
         return;
-    case 19:
+    case LEVEL_GRELBIN:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map20)[*(s32 *)(vars + 0x10)], 1);
         return;
     default:

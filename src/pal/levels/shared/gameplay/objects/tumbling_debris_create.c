@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/bouncing_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -25,15 +27,15 @@ char *tumbling_debris_create_pal(VecQuad *position,VecQuad *velocity,int lifetim
         state=object->pvars;
         object->draw_dist=255; object->update_dist=255; object->state=0;
         *(VecQuad *)object->position=*position; *(VecQuad *)state->velocity=*velocity;
-        state->trail_delay=((s32)(math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max))*5+2)/6;
+        state->trail_delay=PAL_FRAMES(math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max));
         object->flags|=MOBY_OWN_MATRIX;
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();
         euler_rotation_basis(object->rot_rows,object->rot);
-        rotation=math_random_float_range(0.062831864f,0.12566373f);
+        rotation=math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))),PAL_SPEED(PER_SEC(DEG(360))));
         math_build_axis_angle_quat(state->quaternion,object->rot_rows[1],rotation);
-        duration=((s32)(g_tumbling_debris_duration)*5+2)/6;
+        duration=PAL_FRAMES(g_tumbling_debris_duration);
         state->range=mode;
         state->life=lifetime+duration;
         if(mode!=0) object->scale*=g_tumbling_debris_scale_alt;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/audio.h"
 #include "globals/monsterpedia_entry.h"
@@ -15,7 +16,6 @@ typedef struct {
     int motion;
 } MenuSelection;
 
-extern int g_menu_input_flags NOT_SDA;
 extern MenuSystem g_menu_system;
 extern int g_monsterpedia_cursor __attribute__((sda));
 extern int g_item_list_prev_row __attribute__((sda));
@@ -29,7 +29,7 @@ extern MenuSelection g_menu_selection;
 /* Handles the left and right buttons on the item list menu and picks the nearest rows that have items. */
 int monsterpedia_page_update(void)
 {
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     int previous_row = g_monsterpedia_cursor;
     int result = 0;
 
@@ -85,7 +85,7 @@ int monsterpedia_page_update(void)
         g_menu_selection.value = 0;
     } else {
         g_menu_counter_2.value = g_monsterpedia_cursor - 1;
-        g_menu_selection.value = g_monsterpedia_entries[g_monsterpedia_cursor].unk_00A;
+        g_menu_selection.value = g_monsterpedia_entries[g_monsterpedia_cursor].value;
     }
     if (g_monsterpedia_cursor != previous_row)
         g_menu_selection.motion = -576;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -51,7 +52,7 @@ reset_selection:
         if (stick_magnitude > 0.0f) {
             if (stick_magnitude > 0.9f) {
                 float slot_position;
-                slot_position = stick_angle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / (float)g_radial_slot_count;
+                slot_position = stick_angle + PI + PI + (PI / 2) + PI / (float)g_radial_slot_count;
                 slot_position = slot_position * 0.15915494f * (float)g_radial_slot_count;
                 selector->selected = (int)slot_position % g_radial_slot_count;
             }

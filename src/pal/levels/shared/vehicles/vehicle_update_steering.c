@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "structs/moby.h"
@@ -72,16 +73,16 @@ void vehicle_update_steering_pal(Moby *object,VehicleHandleVars *state,float inp
                 math_spring_float_to_goal((float *)&state->lean_y,(float *)&state->lean_y_speed,target_y,
                               g_vehicle_steer_limit_low*1.44f,g_vehicle_steer_limit_high*1.44f,limit*1.2f);
                 if (g_vehicle_active_flag)
-                    state->turn_speed[1]=fast_subtract_rotations(state->turn_speed[1],(state->lean_y*0.0003490659f)*g_vehicle_steer_divisor_y);
+                    state->turn_speed[1]=fast_subtract_rotations(state->turn_speed[1],(state->lean_y*PAL_SPEED(DEG_PER_SEC(1)))*g_vehicle_steer_divisor_y);
                 bound=g_vehicle_bank_limit_a;
             } else {
                 math_spring_float_to_goal((float *)&state->lean_y,(float *)&state->lean_y_speed,target_y,
                               g_vehicle_steer_limit2_low*1.44f,g_vehicle_steer_limit2_high*1.44f,limit*1.2f);
                 if (g_vehicle_active_flag)
-                    state->turn_speed[1]=fast_subtract_rotations(state->turn_speed[1],(state->lean_y*0.0003490659f)*g_vehicle_steer_rotation_scale_y);
+                    state->turn_speed[1]=fast_subtract_rotations(state->turn_speed[1],(state->lean_y*PAL_SPEED(DEG_PER_SEC(1)))*g_vehicle_steer_rotation_scale_y);
                 bound=g_vehicle_bank_limit_b;
             }
-            bound*=0.01745329424738884f;
+            bound*=DEG(1);
             if (state->turn_speed[1]>bound) state->turn_speed[1]=bound;
             else if (state->turn_speed[1]<-bound) state->turn_speed[1]=-bound;
         } else {
@@ -89,26 +90,26 @@ void vehicle_update_steering_pal(Moby *object,VehicleHandleVars *state,float inp
             if (magnitude<math_fabs(state->lean_y))
                 ApproachValue((float *)&state->lean_y,-g_hero.stick_y,g_vehicle_bank_approach_rate*1.44f);
             else state->lean_y=-g_hero.stick_y;
-            step=(state->lean_y*0.01745329424738884f)*g_vehicle_turn_step_scale;
+            step=(state->lean_y*DEG(1))*g_vehicle_turn_step_scale;
             if (math_fabs(state->lean_y)>0.2f) {
                 value=fast_subtract_rotations(step,state->turn_speed[1]);
-                bound=g_vehicle_bank_limit_degrees*0.0003490659f;
+                bound=g_vehicle_bank_limit_degrees*PAL_SPEED(DEG_PER_SEC(1));
                 if (value>bound) value=bound;
                 else if (value<-bound) value=-bound;
                 ApproachValue((float *)&state->lean_y_speed,value,
-                             g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*6.981318e-06f));
+                             g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*PAL_ACCEL(DEG_PER_SEC_SQ(1))));
                 state->turn_speed[1]=FastAddRotations(state->turn_speed[1],state->lean_y_speed);
             } else {
                 math_approach_with_velocity((float *)&state->turn_speed[1],0.0f,(float *)&state->lean_y_speed,
-                              0.015840001f,0.43200004f,0.01745329424738884f,0);
+                              PAL_ACCEL(0.011f),PAL_ACCEL(0.3f),0.017453294f,0);
             }
         }
     }
-    math_spring_float_to_goal((float *)&state->lean_x,(float *)(state->lean_velocity),target_x,
+    math_spring_float_to_goal((float *)&state->lean_x,(float *)state->lean_velocity,target_x,
                   g_vehicle_steer_gain_low*1.44f,g_vehicle_steer_gain_high*1.44f,gain*1.2f);
     if (g_vehicle_active_flag)
         math_approach_with_velocity((float *)state->turn_speed,state->lean_x*g_vehicle_steer_target_scale,
                       (float *)(&state->approach_velocity),g_vehicle_approach_target*1.44f,g_vehicle_approach_accel*1.44f,g_vehicle_approach_decel*1.2f,0);
     if (g_vehicle_active_flag)
-        state->turn_speed[2]=fast_subtract_rotations(state->turn_speed[2],(state->lean_x*0.0003490659f)*g_vehicle_steer_divisor_x);
+        state->turn_speed[2]=fast_subtract_rotations(state->turn_speed[2],(state->lean_x*PAL_SPEED(DEG_PER_SEC(1)))*g_vehicle_steer_divisor_x);
 }

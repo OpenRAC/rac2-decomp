@@ -1,11 +1,12 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "structs/moby.h"
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 #include "pvars/lancer.h"
-#include "structs/moby.h"
 extern char g_part_tex_l00_by_type[];
 extern char g_default_vector[] __attribute__((sda));
 
@@ -23,7 +24,7 @@ void part_spawn_line_at_moby_pal(Moby *moby) {
     int i;
 
     vars = moby->pvars;
-    { float *p = (float *)(vars->values_14);
+    { float *p = (float *)vars->values_14;
     a[0] = p[0];
     a[1] = p[1];
     a[2] = p[2]; }
@@ -32,7 +33,7 @@ void part_spawn_line_at_moby_pal(Moby *moby) {
     FastVecAdd(a, a, b);
     FastVecScale(c, moby->rot_rows[2], 0.15f);
     FastVecAdd(a, a, c);
-    FastVecScale(c, moby->rot_rows[2], -0.033333335f);
+    FastVecScale(c, moby->rot_rows[2], -PER_SEC(2));
     definitions = g_part_tex_l00_by_type;
     for (i = 8; i >= 0; i--) {
         d[0] = a[0] + math_random_signed_float_range(0.0f, 0.1f);

@@ -132,7 +132,7 @@ play:
             vec_scale_to_length(projected, forward, -vertical * length);
             FastVecAdd(state + 0x80, state + 0x80, projected);
         } else {
-            moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.7853982448577881f, 4.0f);
+            moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.78539824f, 4.0f);
             if (vec_length_xy(vector) < 1.0f)
                 vec_set_length_xy(vector, vector, 1.0f);
             if (vector[2] < 1.0f)

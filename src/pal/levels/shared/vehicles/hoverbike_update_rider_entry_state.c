@@ -1,11 +1,11 @@
 #include "common.h"
 
+#include "structs/pad.h"
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 extern int ref_L04_00418A58_01;
-extern int g_pad_pressed_flags[];
 extern int ref_L04_00418A58_04[];
 extern int ref_L04_00418A58_00 __attribute__((sda));
 extern u8 *g_hoverbike_linked_moby_pool __attribute__((sda));
@@ -27,7 +27,7 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
     int i;
     int none;
 
-    if (ref_L04_00418A58_00 != 0 && ref_L04_00418A58_01 < 10 && (g_pad_pressed_flags[0] & 0x40)) {
+    if (ref_L04_00418A58_00 != 0 && ref_L04_00418A58_01 < 10 && (g_pad_state.held & PAD_CROSS)) {
         aux->start_delay = 200;
         aux->unk_650 = 200;
         if (ref_L04_00418A58_02(obj, aux->crash_effect) == 0) {
@@ -39,11 +39,11 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
     ref_L04_00418A58_04[0] = 0;
     g_hero.item_select_blocked = 1;
     g_hero.hide_hero = 1;
-    (g_hero.moby->collision) = 0;
+    g_hero.moby->collision = 0;
     g_hero.quick_drops = 1;
-    obj->scale = (obj->pclass->scale) * 0.25f;
+    obj->scale = obj->pclass->scale * 0.25f;
     rec = g_hero.moby;
-    rec->scale = (rec->pclass->scale) * 0.25f;
+    rec->scale = rec->pclass->scale * 0.25f;
     ref_L04_00418A58_05(obj, aux);
     ref_L04_00418A58_06(obj, aux);
     ref_L04_00418A58_07(obj);
@@ -52,7 +52,7 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
     if (obj->state == 3) {
         none = -1;
         ref_L04_00418A58_10(obj);
-        for (slot = (int *)(aux->slots_1E4), i = 20; i >= 0; i--) {
+        for (slot = (int *)aux->slots_1E4, i = 20; i >= 0; i--) {
             if (*slot != none) {
                 char *entry = (char *)g_hoverbike_linked_moby_pool + (*slot << 8);
                 e = FLD(entry, char *, 0x68);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ void enemy_pick_random_home_spot(Moby *moby, VecQuad *target)
         float sum, scale;
         f12 = moby->position[0] - *(float *)target;
         f13 = moby->position[1] - *(float *)((char *)target + 4);
-        sum = fast_arc_tan(f12, f13) + math_random_float_range(-0.78539825f, 0.78539825f);
+        sum = fast_arc_tan(f12, f13) + math_random_float_range(-DEG(45), DEG(45));
         scale = 15.0f;
         qcopy(vars->home, target);
         vars->home[0] += FastCos(sum) * scale;
@@ -28,7 +29,7 @@ void enemy_pick_random_home_spot(Moby *moby, VecQuad *target)
         f12 = moby->position[0] - *(float *)target;
         f13 = moby->position[1] - *(float *)((char *)target + 4);
         sum = fast_arc_tan(f12, f13);
-        sum += math_random_float_range(-0.78539825f, 0.78539825f);
+        sum += math_random_float_range(-DEG(45), DEG(45));
         k = math_random_float_range(-2.0f, 2.0f);
         k += 8.0f;
         qcopy(vars->home, target);

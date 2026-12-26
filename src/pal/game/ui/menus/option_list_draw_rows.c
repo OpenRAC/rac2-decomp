@@ -15,10 +15,10 @@ void option_list_draw_rows_pal(UiOptionList *menu)
     int i=0;
     MenuColors colors, first, second;
     gfx_disable_screen_flag();
-    pos[0]=(menu->position)[0];
+    pos[0]=menu->position[0];
     for(i=0;i<menu->count;i++) {
         int offset=i*20;
-        pos[1]=(float)(menu->first_y+menu->row_height*i)+(menu->position)[1];
+        pos[1]=(float)(menu->first_y+menu->row_height*i)+menu->position[1];
         widget_set_scale(&menu->label,*(float *)(offset+(unsigned int)menu->rows),0.0f,0.0f,0.0f);
         if(*(int *)(offset+(unsigned int)menu->rows+4)==0x10FC) pos[1]+=3.0f;
         if(menu->text_is_pointer) label_set_text(&menu->label,*(int *)(offset+(unsigned int)menu->rows+4));

@@ -29,7 +29,7 @@ void help_show_message_for_id_us2(int param)
         WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[param]].is_weapon;
         int *p = 0;
         if (entry->level < 6) {
-            p = (int *)table.unk_000[((u8 *)entry)[4]];
+            p = (int *)table.lists[((u8 *)entry)[4]];
         }
         if (p) {
             for (i = 0; p[i] != -1; i += 2) {

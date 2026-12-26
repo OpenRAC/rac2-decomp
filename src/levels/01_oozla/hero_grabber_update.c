@@ -1,6 +1,8 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/oozla_hero_grabber.h"
 #include "structs/moby.h"
+#include "enums/hero_anim.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -104,13 +106,13 @@ void hero_grabber_update(Moby *moby)
         } else if (vars->is_pulling) {
             if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                 SetHeroMoveState(111, 1);
-                set_hero_animation(10, 0, 10.0f);
+                set_hero_animation(HERO_ANIM_FALL_LOW, 0, 10.0f);
             }
             g_hero.collision_off_frames = 2;
             qcopy(scratch.vec.pos, moby->position);
             scratch.vec.pos[2] += 2.0f;
             FastVecSub(scratch.vec.delta, scratch.vec.pos, g_hero.motion.pos);
-            vec_clamp_length(scratch.vec.delta, 0.06666667f);
+            vec_clamp_length(scratch.vec.delta, PER_SEC(4));
             FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, scratch.vec.delta);
             vec_clear_128(g_hero.motion.velocity);
             vec_clear_128(g_hero.motion.displacement);

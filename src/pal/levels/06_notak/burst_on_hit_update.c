@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/particle_emitter4075.h"
@@ -27,11 +29,11 @@ void burst_on_hit_update_pal(Moby *moby)
     hit = moby_get_hit(moby, 0x4010000, 0);
     if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
         ring_count = 3;
-        if (g_spark_burst_threshold < 0.8999999761581421f && g_level_float_param < 0.8999999761581421f)
+        if (g_spark_burst_threshold < 0.9f && g_level_float_param < 0.9f)
             ring_count = 0xE;
 
-        part_l01_spawn_ring_of_sparks(moby, ring_count, 0.0f, 3.263000011444092f, 1.9739999771118164f,
-                          0.14000002f);
+        part_l01_spawn_ring_of_sparks(moby, ring_count, 0.0f, 3.263f, 1.974f,
+                          PAL_SPEED(PER_SEC(7)));
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);
     } else {
@@ -101,7 +103,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->alpha = 0x80;
-        vars->burst_delay = ((s32)(math_random_int_range(40, 250)) * 5 + 2) / 6;
+        vars->burst_delay = PAL_FRAMES(math_random_int_range(40, 250));
         moby->state = 2;
         vars->voice_index = -1;
         break;
@@ -110,7 +112,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
             part_emit_facing_pal(moby);
         }
         if (fast_dec_word_timer(&vars->spark_delay)) {
-            vars->burst_delay = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
+            vars->burst_delay = PAL_FRAMES(math_random_int_range(200, 250));
             if (vars->voice_index != -1) {
                 VoicePoolRow *snd = VOICE_ROW(vars->voice_index);
                 if ((char *)snd->voice.moby == moby && snd->voice.state) {
@@ -125,7 +127,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
     case 2:
         if (fast_dec_word_timer(vars) && moby->command == 0) {
             VoicePoolRow *snd;
-            vars->spark_delay = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
+            vars->spark_delay = PAL_FRAMES(math_random_int_range(200, 250));
             snd = VOICE_ROW(vars->voice_index);
             if ((char *)snd->voice.moby != moby || !snd->voice.state) {
                 vars->voice_index = PlayMobySound(0, 4, moby);

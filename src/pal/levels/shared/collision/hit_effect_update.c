@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/particles.h"
 #include "vector_math.h"
@@ -33,7 +34,7 @@ void hit_effect_update_pal(Moby *moby)
     if (moby->command) {
         moby->command = 0;
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
-        vec_build_spherical_offset(direction, 1.2f, moby->rot[2], -moby->rot[1]);
+        vec_build_spherical_offset(direction, PAL_SPEED(1.0f), moby->rot[2], -moby->rot[1]);
         moby_transform_joint_to_world(moby, 0, position);
         SpawnDirectedEffectObject_pal(moby, position, direction, 0x4B);
         i = 4;
@@ -42,13 +43,13 @@ void hit_effect_update_pal(Moby *moby)
             random_dir[0] = math_random_float_range(-1.0f, 1.0f);
             random_dir[1] = math_random_float_range(-1.0f, 1.0f);
             random_dir[2] = math_random_float_range(-1.0f, 1.0f);
-            *(VecQuad *)velocity = *(VecQuad *)random_dir;
+            vec_copy(velocity, random_dir);
             vec_scale_to_length(velocity, velocity, FastVecLength(direction)*0.5799999f);
             FastVecAdd(velocity, direction, velocity);
             vec_scale_to_length(velocity, velocity, math_random_float_range(0.060000002f, 0.120000005f));
             part_spawn_velocity_particle(position, velocity, 0x5F2F4F6F, math_random_int_range(4,8), 50000.0f);
         } while (--i >= 0);
-        vec_scale_to_length(direction, direction, 0.010000001f);
+        vec_scale_to_length(direction, direction, PAL_SPEED(PER_SEC_SQ(30)));
         part_spawn_velocity_particle(position, direction, 0x2F4F7F7F, math_random_int_range(3,6), 500000.0f);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 /* arena_start_enemy_tally_pal, the PAL copy of arena_start_enemy_tally: the same C, where the timer reload is
    scaled for 50 Hz and its source is read as a word. */
 #include "structs/moby.h"
@@ -48,6 +49,6 @@ void arena_start_enemy_tally_pal(Moby *moby)
     state->round_health = (float)g_hero.health.hp;
     state->unwrapped_index = 0;
     do {
-        state->reload_time = ((int)g_arena_tally_reload_time * 5 + 2) / 6;
+        state->reload_time = PAL_FRAMES(g_arena_tally_reload_time);
     } while (0);
 }

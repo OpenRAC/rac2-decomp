@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/draw.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
@@ -557,24 +558,28 @@ void script_run_delayed_call_list(void)
 
 extern char g_camera_records[];
 
+#define CAMERA_SLOT_COUNT 48
+
 /* Finds the record whose halfword at 0x86 equals the argument, in the table of
    0xA0-byte records that starts at 0x1B5750, and returns it; returns 0 once
    the table is exhausted.  The end of the table is held in an int so that the
    comparison is the signed one the retail does (slt, not sltu). */
-char *cam_find_record(int recordId)
-{
-    char *record = g_camera_records;
-    int limit = (int)record + 0x1E00;
-
+/* rac1-decomp src/overlays/shared/camera_switch_and_update.c: find_camera_record_by_id() */
+Camera *cam_find_record(int id) {
+    s32 slot;
+    s32 end;
+    s16 slot_id;
+    slot = (s32)&g_camera_records[0];
+    end = slot + CAMERA_SLOT_COUNT * (s32)sizeof(Camera);
     for (;;) {
-        if (*(short *)(record + 0x86) != recordId) {
-            record += 0xA0;
-            if ((int)record >= limit) {
-                return 0;
-            }
-        } else {
-            return record;
+        slot_id = ((Camera *)slot)->id;
+        if (slot_id != id) {
+            slot += sizeof(Camera);
+            if (slot < end)
+                continue;
+            return 0;
         }
+        return (Camera *)slot;
     }
 }
 
@@ -713,7 +718,7 @@ void cam_compute_aim_angles(float *angles, float *point, float *center, float *f
         flat_length = 0.0001f;
     }
     angle1 = FastArcSin(forward_dot / flat_length);
-    yaw = 1.57079637f - angle1;
+    yaw = (PI / 2) - angle1;
 
     vec_scale_to_length(unit, flat_offset, 1.0f);
     side_dot = FastVecDot(side, unit);
@@ -729,12 +734,12 @@ void cam_compute_aim_angles(float *angles, float *point, float *center, float *f
         distance = 0.0001f;
     }
     angle2 = FastArcSin(rotated_dot / distance);
-    pitch = -(1.57079637f - angle2);
+    pitch = -((PI / 2) - angle2);
 
     vec_scale_to_length(unit, offset, 1.0f);
     axis_dot = FastVecDot(axis, unit);
     if (axis_dot < 0.0f) {
-        pitch = 1.57079637f - angle2;
+        pitch = (PI / 2) - angle2;
     }
     angles[1] = pitch;
 
@@ -924,13 +929,13 @@ void gfx_blend_fog_from_cam_region(void *position)
     negative_blue = (negative_color >> 16) & 0xFF;
     red = (int)(positive_red + negative_red) >> 8;
     green = (int)(positive_green + negative_green) >> 8;
-    g_fog_color.unk_002 = (int)(positive_blue * positive_weight + negative_blue * negative_weight) >> 8;
-    g_fog_color.unk_000 = red;
-    g_fog_color.unk_001 = green;
-    g_fog_color.unk_004 = (region->positive_depth_start * blend + region->negative_depth_start * inverse_blend) * 1024.0f;
-    g_fog_color.unk_008 = (region->positive_depth_end * blend + region->negative_depth_end * inverse_blend) * 1024.0f;
-    g_fog_color.unk_00C = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
-    g_fog_color.unk_010 = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
+    g_fog_color.b = (int)(positive_blue * positive_weight + negative_blue * negative_weight) >> 8;
+    g_fog_color.r = red;
+    g_fog_color.g = green;
+    g_fog_color.near = (region->positive_depth_start * blend + region->negative_depth_start * inverse_blend) * 1024.0f;
+    g_fog_color.far = (region->positive_depth_end * blend + region->negative_depth_end * inverse_blend) * 1024.0f;
+    g_fog_color.near_value = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
+    g_fog_color.far_value = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
 }
 
 /* Updates a moby that moves toward a target and starts a sound or effect when it hits something. */

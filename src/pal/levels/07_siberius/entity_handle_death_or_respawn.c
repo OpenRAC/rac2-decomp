@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -46,7 +48,7 @@ void entity_handle_death_or_respawn_pal(Moby *moby) {
     SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, (s32)vars->platform);
     FastVecSub(push_vel, moby_pos, g_hero.motion.pos);
     push_vel[2] = 0.0f;
-    vec_set_length_xy(push_vel, push_vel, 0.080000006f);
+    vec_set_length_xy(push_vel, push_vel, PAL_SPEED(PER_SEC(4)));
     parent = (u8 *)(s32)vars->platform;
     if (parent != 0) {
         moby_transform_point_by_attachment(moby, parent, moby_pos, parent_point);
@@ -103,7 +105,7 @@ void entity_spawn_particle_pair_pal(Moby *moby)
         vec_random_direction(velocity, g_particle_pair_speed * (0.020000001f),
                       g_particle_pair_lift_speed[0] * (0.020000001f));
         FastVecAdd(velocity, velocity, carry_delta);
-        life = ((s32)(math_random_int_range(g_particle_pair_value_range[0], g_particle_pair_value_range[1])) * 5 + 2) / 6;
+        life = PAL_FRAMES(math_random_int_range(g_particle_pair_value_range[0], g_particle_pair_value_range[1]));
         matrix_mul_vec3(position, position, moby->rot_rows);
         life = (unsigned char)life;
         FastVecAdd(position, position, moby->position);

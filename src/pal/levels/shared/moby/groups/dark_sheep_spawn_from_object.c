@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -49,7 +50,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
     WeaponRow *weapon;
     f32 rate;
 
-    new_moby = CreateMoby(0xEB0);
+    new_moby = CreateMoby(MOBY_CLASS_DARK_SHEEP);
     if (new_moby != 0) {
         new_moby->update_dist = 0x7F;
         new_moby->draw_dist = 0x7F;

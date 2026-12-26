@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/save.h"
@@ -52,7 +53,7 @@ void CollectBolts(Moby *obj) {
     if (*(u8 *)(*(u8 **)((u8 *)obj + 0x68) + 0x40) != 0 || (g_bolt_pickup_enabled != 0 && (u32)obj < g_moby_pool_end))
         g_level_bolt_scores[g_current_map_index] += score;
     level_forward_value(0xB4);
-    vec_random_direction(sparkDir, 0.011666666716337204f, 0.016666668f);
+    vec_random_direction(sparkDir, PER_SEC_SQ(42), PER_SEC(1));
     FastVecScale(sparkPos, sparkDir, 10.0f);
     FastVecAdd(sparkPos, sparkPos, obj->position);
     sign = math_random_int_below(2);

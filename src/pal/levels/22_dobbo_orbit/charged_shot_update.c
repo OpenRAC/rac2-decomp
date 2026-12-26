@@ -4,6 +4,7 @@
    the >=6 test becomes >=5, 0.39999998f becomes 0.27999997f, the 50 limit and countdown become 42,
    the >5 clamp becomes >4, 0.016666668f becomes 0.020000001f and the 45 argument becomes 37. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/point_light.h"
 #include "structs/particle.h"
 #include "pvars/charged_shot.h"
@@ -110,15 +111,15 @@ void charged_shot_update_pal(Moby *moby) {
             if(vars->in_flight) { if(g_charge_voice_player!=-1) {snd_stop_voice(g_charge_voice_player);g_charge_voice_player=snd_start_in_slot(21,0,0);} }
             else if(g_charge_voice_other!=-1) {snd_stop_voice(g_charge_voice_other);g_charge_voice_other=snd_start_in_slot(21,0,0);}
             if(!g_hero_flag_a) {
-                vars->velocity[0]=FastCos(g_hero.motion.rot[2])*0.8000001f;
-                vars->velocity[1]=FastSin(g_hero.motion.rot[2])*0.8000001f;vars->velocity[2]=0.0f;moby->state=1;
+                vars->velocity[0]=FastCos(g_hero.motion.rot[2])*PAL_SPEED(PER_SEC(40));
+                vars->velocity[1]=FastSin(g_hero.motion.rot[2])*PAL_SPEED(PER_SEC(40));vars->velocity[2]=0.0f;moby->state=1;
             } else {FastVecScale(vars,moby->rot_rows,2.0f);moby->state=1;}
             vars->frames=0;
         }
     } break;
     case 1: {
-        radius=IntToFloat(vars->frames)*0.40000004f+1.3f;
-        (vars->frames)++;scale=radius+3.5f;radius*=0.5f;
+        radius=IntToFloat(vars->frames)*PAL_SPEED(PER_SEC(20))+1.3f;
+        vars->frames++;scale=radius+3.5f;radius*=0.5f;
         gravity_get_up_direction(moby->position,&frame.ground,1);
         if (vars->in_flight) vec_scale_to_length(&frame.motion,moby->rot_rows,2.0f);
         else vec_scale_to_length(&frame.motion,moby->rot_rows,g_charged_shot_speed);
@@ -170,11 +171,11 @@ void charged_shot_update_pal(Moby *moby) {
             emission=scale*105000.0f;
             { int r=math_random_int_range(63,127),g=math_random_int_range(47,63),b=math_random_int_range(15,47);
             u32 x=(u32)g<<8|0x4F000000; SpawnJointFollowParticle(moby,((u32)r<<16|x)|b,count,-1,emission); }
-            part_spawn_random_direction_effect(&frame.point,scale*0.020000001f,(scale+scale)*0.020000001f);
+            part_spawn_random_direction_effect(&frame.point,scale*PAL_SPEED(PER_SEC(1)),(scale+scale)*PAL_SPEED(PER_SEC(1)));
             { int r=math_random_int_range(63,127),g=math_random_int_range(47,63),b=math_random_int_range(15,47); u32 x=(u32)g<<8|0x7F000000;
             part_spawn_spark_pal(moby->position,&frame.point,((u32)r<<16|x)|b,0x4F7F4F2F,210000.0f,37,1,*g_spark_texture,-1,0); }
             for(i=5;i>=0;i--) {
-                part_spawn_random_direction_effect(&frame.point,scale*0.020000001f,(scale+scale)*0.020000001f);
+                part_spawn_random_direction_effect(&frame.point,scale*PAL_SPEED(PER_SEC(1)),(scale+scale)*PAL_SPEED(PER_SEC(1)));
                 part_spawn_random_direction_effect(&frame.velocity,0.0f,scale*0.5f);
                 add_vectors(&frame.ground,&frame.velocity,moby->position);
                 particle=part_spawn_short_lived_pal(&frame.velocity,&frame.point,127,moby);
@@ -183,7 +184,7 @@ void charged_shot_update_pal(Moby *moby) {
             for(i=0;i<8;i++) {
                 particle=part_spawn_short_lived_pal(moby->position,g_effect_position_params,127,moby);
                 if(particle) {
-                    ParticleTail *tail=(ParticleTail *)(particle->data);
+                    ParticleTail *tail=(ParticleTail *)particle->data;
                     if(i==2 && !math_random_int_below(8))particle->size=180000.0f;
                     else particle->size=math_random_float_range(80000.0f,120000.0f);
                     particle->size*=scale;particle->timer=2;
@@ -200,7 +201,7 @@ void charged_shot_update_pal(Moby *moby) {
             emission=scale*105000.0f;
             { int r=math_random_int_range(15,47),g=math_random_int_range(47,63),b=math_random_int_range(63,127);
             u32 x=(u32)g<<8|0x4F000000; SpawnJointFollowParticle(moby,((u32)r<<16|x)|b,count,-1,emission); }
-            part_spawn_random_direction_effect(&frame.point,scale*0.020000001f,(scale+scale)*0.020000001f);
+            part_spawn_random_direction_effect(&frame.point,scale*PAL_SPEED(PER_SEC(1)),(scale+scale)*PAL_SPEED(PER_SEC(1)));
             { int r=math_random_int_range(15,47),g=math_random_int_range(31,47),b=math_random_int_range(63,127); u32 x=(u32)g<<8|0x7F000000;
             part_spawn_spark_pal(moby->position,&frame.point,((u32)r<<16|x)|b,0x4F1F1F7F,210000.0f,37,1,*g_spark_texture,-1,0); }
         }

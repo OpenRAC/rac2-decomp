@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -21,10 +22,10 @@ void armed_enemy_release_held_object_pal(Moby *self, VecQuad *pos) {
 
     *(VecQuad *)copy = *pos;
     if (self->in_view != 0 && (void *)state->child != 0) {
-        vec_random_direction((char *)vec, 0.120000005f, 0.20000002f);
+        vec_random_direction((char *)vec, 0.120000005f, PAL_SPEED(PER_SEC(10)));
         FastVecAdd(vec, vec, g_zero_l02_vector);
         part_spawn_flying_fragment_pal(self, 0x9D8, state->child->position, state->child->rot,
-                    0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
+                    0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, PAL_ACCEL(PER_SEC_SQ(10)));
     }
     DeleteMoby((void *)state->child);
     state->child = 0;

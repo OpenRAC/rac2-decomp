@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* spawn_effect_particle_ring_pal, the PAL copy of SpawnEffectParticleRing: the same C, where expr 0.016666668f becomes 0.020000001f; scale math_random_int_range(g_glow_alpha_min, g_glow_effect_params[0].alpha[1]). */
 
@@ -39,7 +40,7 @@ void spawn_effect_particle_ring_pal(char *obj)
     speed = range;
     range = g_glow_range_pair;
     for (i = 0; i < 32; i++) {
-        alpha = (((int)(math_random_int_range(g_glow_alpha_min, g_glow_effect_params[0].alpha[1])) * 5 + 2) / 6);
+        alpha = PAL_FRAMES(math_random_int_range(g_glow_alpha_min, g_glow_effect_params[0].alpha[1]));
         r = math_random_float_range(zero, 1.0f);
         color = FastTweenColor(g_glow_color_start, g_glow_effect_params[0].colors[1], r);
         r = math_random_float_range(speed.a, speed.b);

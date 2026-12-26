@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/triggered_transform_mover.h"
 #include "structs/moby.h"
@@ -78,7 +79,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
             vars->amount = 1.0f;
         else if (vars->amount < 0.0f)
             vars->amount = 0.0f;
-        t = 1.0f - FastCos(vars->amount * 3.14159274f);
+        t = 1.0f - FastCos(vars->amount * PI);
         t = t * 0.5f;
         FastVecScale(delta, vars->move, t);
         euler_rotation_basis(rotation, vars->start_rotation);
@@ -121,7 +122,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
             vars->amount = 1.0f;
         else if (vars->amount < 0.0f)
             vars->amount = 0.0f;
-        t = 1.0f - FastCos(vars->amount * 3.14159274f);
+        t = 1.0f - FastCos(vars->amount * PI);
         t = t * 0.5f;
         FastVecScale(delta, vars->move, t);
         euler_rotation_basis(rotation, vars->start_rotation);

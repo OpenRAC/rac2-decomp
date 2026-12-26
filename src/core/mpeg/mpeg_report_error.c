@@ -31,17 +31,17 @@ void mpeg_report_error(void *mpeg, void *message) {
     }
 }
 
-/* rac1-decomp src/core/0012AC80.c: func_0012C4C0 */
 /* Store the two sizes and their 16-pixel macroblock counts. (An old note
    here recorded 4/32 with the 0x4/0x8 stores swapped; the function is
    exact under both compilers now.) */
 /* Stores a picture width and height and the same sizes counted in 16-pixel blocks. */
-int mpeg_set_picture_size(void *size_info, int width, int height) {
-    MpegDecoder *bytes = size_info;
-    bytes->held_pictures = width;
-    bytes->started = height;
-    *(int *)&bytes->handlers[0].func = width >> 4;
-    *(int *)&bytes->handlers[0].data = height >> 4;
+/* rac1-decomp src/core/mpeg/demux.c: mpeg_set_frame_size() */
+int mpeg_set_picture_size(void *ref_image, int frame_width, int frame_height) {
+    struct MpegRefImage *image = (struct MpegRefImage *)((char *)ref_image);
+    image->width = frame_width;
+    image->height = frame_height;
+    image->mb_width = frame_width >> 4;
+    image->mb_height = frame_height >> 4;
     return 1;
 }
 

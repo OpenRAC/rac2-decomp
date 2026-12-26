@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -19,7 +20,7 @@ void grelbin_lift_update(Moby *moby)
         vars->other = 0;
         vars->angle = moby->rot[2];
         vars->height = moby->position[2];
-        angle = FastAddRotations(moby->rot[2], 3.1415927f);
+        angle = FastAddRotations(moby->rot[2], PI);
         height = moby->position[2] - g_lift_travel_height;
         moby->rot[2] = angle;
         moby->position[2] = height;
@@ -41,7 +42,7 @@ void grelbin_lift_update(Moby *moby)
             moby->command = 1;
             moby_set_state(moby, 3, -1);
         } else {
-            float ease = (FastCos(vars->time * 3.1415927f) + 1.0f) * 0.5f;
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
             if (ease > 1.0f) ease = 1.0f;
             else if (ease < 0.0f) ease = 0.0f;
             moby->position[2] = vars->height - ease * g_lift_travel_height;
@@ -55,8 +56,8 @@ void grelbin_lift_update(Moby *moby)
             moby->command = 2;
             moby_set_state(moby, 4, -1);
         } else {
-            float ease = (FastCos(vars->time * 3.1415927f) + 1.0f) * 0.5f;
-            moby->rot[2] = FastAddRotations(vars->angle, ease * 3.1415927f);
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
+            moby->rot[2] = FastAddRotations(vars->angle, ease * PI);
         }
         break;
     case 4:
@@ -73,11 +74,11 @@ void grelbin_lift_update(Moby *moby)
         vars->time -= 1.0f / g_lift_lower_frames;
         if (vars->time <= 0.0f) {
             vars->time = 1.0f;
-            moby->rot[2] = FastAddRotations(vars->angle, 3.1415927f);
+            moby->rot[2] = FastAddRotations(vars->angle, PI);
             moby_set_state(moby, 6, -1);
         } else {
-            float ease = (FastCos(vars->time * 3.1415927f) + 1.0f) * 0.5f;
-            moby->rot[2] = FastAddRotations(vars->angle, ease * 3.1415927f);
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
+            moby->rot[2] = FastAddRotations(vars->angle, ease * PI);
         }
         break;
     case 6:
@@ -89,7 +90,7 @@ void grelbin_lift_update(Moby *moby)
             moby->position[2] = height;
             moby_set_state(moby, 1, -1);
         } else {
-            float ease = (FastCos(vars->time * 3.1415927f) + 1.0f) * 0.5f;
+            float ease = (FastCos(vars->time * PI) + 1.0f) * 0.5f;
             if (ease > 1.0f) ease = 1.0f;
             else if (ease < 0.0f) ease = 0.0f;
             moby->position[2] = vars->height - ease * g_lift_travel_height;

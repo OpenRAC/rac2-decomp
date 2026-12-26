@@ -9,9 +9,9 @@ void vec_interpolate(float t, Vec4f *result, Vec4f *from, Vec4f *to)
     Vec4f offset;
 
     if (t == 0.0f) {
-        *(VecQuad *)result = *(VecQuad *)from;
+        vec_copy(result, from);
     } else if (t == 1.0f) {
-        *(VecQuad *)result = *(VecQuad *)to;
+        vec_copy(result, to);
     } else {
         FastVecSub((char *)&offset, (char *)to, (char *)from);
         FastVecScale((char *)&offset, (char *)&offset, t);

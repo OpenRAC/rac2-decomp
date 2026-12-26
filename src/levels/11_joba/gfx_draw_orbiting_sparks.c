@@ -4,6 +4,8 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw5Vars {
@@ -56,28 +58,33 @@ void overlay_set_shared_flag(void) {
 }
 
 
+/* Three floats with 4-byte alignment. */
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} CameraVec3;
+
 /* Fills a moby's effect data blocks with default values and resets it. */
-void moby_init_effect_blocks(unsigned char *moby) {
-    unsigned char buf[0x40];
-    unsigned char *innerBlock;
-
-    *(int *)(*(unsigned char **)(moby + 0x70) + 0xC0) = 4;
-    innerBlock = *(unsigned char **)(moby + 0x70) + 0x30;
-    *(float *)(innerBlock + 0x20) = 0.05f;
-    *(float *)(innerBlock + 0x24) = 0.3f;
-    *(float *)(innerBlock + 0x28) = 1.0f;
-    *(unsigned short *)(innerBlock + 0x2C) = 1;
-    vec_clear_128(innerBlock);
-    {
-        unsigned char *outerBlock = *(unsigned char **)(moby + 0x70);
-
-        *(float *)(outerBlock + 0x10) = 0.3f;
-        *(float *)(outerBlock + 0x14) = 0.3f;
-        *(float *)(outerBlock + 0x18) = 1.0f;
-        *(unsigned short *)(outerBlock + 0x1C) = 1;
-        vec_clear_128(outerBlock);
-    }
-    euler_to_matrix(buf, moby + 0x40);
-    copy_matrix3x4(moby, buf);
-    *(unsigned short *)(moby + 0x7E) = 0;
+/* rac1-decomp src/overlays/shared/camera_modes_and_scripts.c: initialize_camera_pose_springs() */
+void moby_init_effect_blocks(Camera *camera) {
+    float rows[16];
+    PoseCameraTurn *turn;
+    PoseCameraState *state;
+    ((PoseCameraState *)camera->state_buf)->unk_C0 = 4;
+    turn = &((PoseCameraState *)camera->state_buf)->turn;
+    turn->stiffness = 0.05f;
+    turn->damping = 0.3f;
+    turn->max_speed = 1.0f;
+    turn->enabled = 1;
+    vec_clear_128(turn->vel);
+    state = (PoseCameraState *)camera->state_buf;
+    state->pos_stiffness = 0.3f;
+    state->pos_damping = 0.3f;
+    state->pos_max_speed = 1.0f;
+    state->pos_enabled = 1;
+    vec_clear_128(state->pos_vel);
+    euler_to_matrix(rows, camera->type_data);
+    copy_matrix3x4(camera, rows);
+    camera->transition_state = CAMERA_TRANSITION_NONE;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "pvars/launcher_sequence.h"
 #include "structs/moby.h"
@@ -45,22 +46,22 @@ f32 SteerTowardTarget(Moby *object)
     FastVecAdd(state->offset, state->offset, state->push);
     value = FastVecDot(object->rot_rows[1], state->push);
     math_step_value_toward_target(state->rotation, (f32 *)(&state->pitch_velocity), value * g_motion_scale,
-                 g_turn_l07_limit * 0.0000048481374f, g_turn_l07_limit * 0.0000048481374f,
-                 g_turn_accel_limit * 0.00029088825f);
+                 g_turn_l07_limit * DEG_PER_SEC_SQ(1), g_turn_l07_limit * DEG_PER_SEC_SQ(1),
+                 g_turn_accel_limit * DEG_PER_SEC(1));
     qcopy(object->position, state->offset);
     qcopy(object->rot, state->rotation);
-    value = FastAddRotations(state->sway_phase, g_rotation_base_step * 0.00029088825f);
-    nextStep = g_rotation_step_a * 0.00029088825f;
+    value = FastAddRotations(state->sway_phase, g_rotation_base_step * DEG_PER_SEC(1));
+    nextStep = g_rotation_step_a * DEG_PER_SEC(1);
     nextAngle = state->angle_104;
     state->sway_phase = value;
     value = FastAddRotations(nextAngle, nextStep);
-    nextStep = g_rotation_step_b * 0.00029088825f;
+    nextStep = g_rotation_step_b * DEG_PER_SEC(1);
     nextAngle = state->angle_108;
     state->angle_104 = value;
     state->angle_108 = FastAddRotations(nextAngle, nextStep);
-    value = FastSin(state->sway_phase) * 0.017453294f;
+    value = FastSin(state->sway_phase) * DEG(1);
     object->rot[0] = FastAddRotations(object->rot[0], g_spin_x_rate * value);
-    value = FastSin(state->angle_104) * 0.017453294f;
+    value = FastSin(state->angle_104) * DEG(1);
     object->rot[1] = FastAddRotations(object->rot[1], g_spin_y_rate * value);
     object->position[2] += g_bob_l07_amplitude * FastSin(state->angle_108) + state->base_z;
     FastVecSub(&delta, object->position, &oldPosition);

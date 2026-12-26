@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -21,7 +22,7 @@ void actor_tick_timers_spawn_dust_pal(Moby *obj)
     if (obj->command) {
         obj->command = 0;
         if (data->timer < 250)
-            data->timer = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+            data->timer = PAL_FRAMES(math_random_int_range(480, 600));
     }
     if (fast_dec_word_timer(&data->attack_delay) && data->aim_kind != 2)
         fast_dec_word_timer(&data->timer);

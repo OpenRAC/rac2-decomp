@@ -19,7 +19,7 @@ void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
     int blocked;
 
     if (*(short *)(wander + 0x28) == 0) {
-        *(float *)(wander + 0x24) = *(float *)(wander + 0x24) + math_random_signed_float_range(0.78539824f, 2.6179941f);
+        *(float *)(wander + 0x24) = *(float *)(wander + 0x24) + math_random_signed_float_range(0.78539824f, 2.617994f);
         *(short *)(wander + 0x2A) = math_random_int_range(*(short *)(wander + 0x2C), *(short *)(wander + 0x2E));
         *(short *)(wander + 0x28) = 1;
     } else {
@@ -28,7 +28,7 @@ void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
             *(short *)(wander + 0x28) = 0;
     }
     pos = enemy->position;
-    *(VecQuad *)target = *(VecQuad *)pos;
+    vec_copy(target, pos);
     dist = *(float *)(context + 0x28);
     *(float *)(context + 0x28) = *(float *)(wander + 0x14);
     target[0] = target[0] + FastCos(enemy->rot[2]) * 2.0f;

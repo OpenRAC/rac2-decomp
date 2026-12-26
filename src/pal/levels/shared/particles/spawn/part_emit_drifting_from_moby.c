@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@ void part_emit_drifting_from_moby_pal(Moby *object)
     Vec4 position, velocity, temporary;
     if (object->in_view != 0) {
         temporary.q = 0;
-        temporary.f[2] = -(math_random_float_range(1.0f, 2.0f) * 0.020000001f);
+        temporary.f[2] = -(math_random_float_range(1.0f, 2.0f) * PAL_SPEED(PER_SEC(1)));
         velocity.q = (VecQuad)temporary.q;
         moby_transform_joint_to_world(object, 0, &position);
         part_spawn_object_relative_particle(object, &position, &velocity, &g_drift_particle_desc_a, 1);

@@ -24,7 +24,7 @@ void ResolveCameraMovementCollisions(char *pos, float step)
     int j;
 
     cam_obj = g_camera_l00_state.current;
-    src = (float *)(cam_obj->prev_pos);
+    src = (float *)cam_obj->prev_pos;
     previous[0] = src[0];
     previous[1] = src[1];
     previous[2] = src[2];

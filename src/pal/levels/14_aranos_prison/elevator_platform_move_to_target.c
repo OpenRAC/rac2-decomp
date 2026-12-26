@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -21,7 +22,7 @@ void elevator_platform_move_to_target_pal(Moby *self) {
     else
         target = state->original_height;
     math_step_value_toward_target(&self->position[2], &state->speed, target,
-                 0.0016000001f, 0.0032000002f, 1.0f);
+                 PAL_ACCEL(PER_SEC_SQ(4)), PAL_ACCEL(PER_SEC_SQ(8)), 1.0f);
     work.rotation.q = 0;
     work.rotation.f[2] = state->speed;
     work.argument.q = (VecQuad)work.rotation.q;

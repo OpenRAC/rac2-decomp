@@ -37,7 +37,7 @@ void gfx_draw_beam_quad_between_points_2(Moby *obj)
     quad.packet.colors[3] = 0x1F7F7F7F;
     ((float *)&quad.axis)[3] = 1.0f;
     quad.packet.colors[2] = 0x1F7F7F7F;
-    ((float *)&quad.axis)[2] = 0.05000000074505806f;
+    ((float *)&quad.axis)[2] = 0.05f;
     ref_00325430_00(&quad.packet);
     quad.packet.uv[0][0] = 0;
     quad.packet.uv[0][1] = 0;

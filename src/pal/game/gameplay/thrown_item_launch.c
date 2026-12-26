@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/collision.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -43,7 +44,7 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
     spread.q = random.q;
     self->state = 0;
     self->scale *= 1.5384616f;
-    vec_scale_to_length(&spread, &spread, math_random_float_range(0.00020000001f, 0.002f));
+    vec_scale_to_length(&spread, &spread, math_random_float_range(PAL_SPEED(0.00016666666f), 0.002f));
     FastVecAdd(vars->velocity, &spread, velocity);
     if (g_hero.ground_moby != 0 && moby_get_ride(g_hero.ground_moby) != 0)
         FastVecAdd(vars->velocity, vars->velocity, g_hero.motion.displacement);
@@ -54,8 +55,8 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
     oldestFrame = 0;
     for (moby = g_moby_list_head; moby != 0; moby = moby->next) {
         /* Grouped to the right: left to right, the two state tests fold into a range check. */
-        if (moby->state == 0xFE ||
-            (moby->state == 0xFD || (moby->oclass != self->oclass || moby == self)))
+        if (moby->state == MOBY_FREE ||
+            (moby->state == MOBY_DELETED || (moby->oclass != self->oclass || moby == self)))
             continue;
         if (oldest == 0 || ((ThrownVars *)moby->pvars)->spawnFrame < oldestFrame) {
             oldestFrame = ((ThrownVars *)moby->pvars)->spawnFrame;
@@ -68,11 +69,11 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
 
     qcopy(self->position, position);
     /* The line test starts at the hero, at the height of position. */
-    random.q = *(VecQuad *)(g_hero.moby)->position;
+    random.q = *(VecQuad *)g_hero.moby->position;
     random.f[2] = position[2];
     if (CollLine(&random, position, 0, g_hero.moby, 0) != 0) {
         qcopy(self->position, g_collision_hit.point.f);
-        vec_scale_to_length(offset, g_collision_hit.normal.f, 0.0038800002f);
+        vec_scale_to_length(offset, g_collision_hit.normal.f, PAL_ACCEL(PER_SEC_SQ(9.7f)));
         FastVecAdd(self->position, self->position, offset);
         reflect_vector(vars->velocity, vars->velocity, g_collision_hit.normal.f);
         FastVecScale(vars->velocity, vars->velocity, 0.6f);

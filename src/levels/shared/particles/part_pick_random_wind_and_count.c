@@ -1,7 +1,8 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 
-#define PER_SECOND 0.016666668f /* 1 / 60 */
+#define PER_SECOND PER_SEC(1) /* 1 / 60 */
 
 /* From 0 on, these two replace the weather's own counts. */
 extern float g_wind_min_count SDATA(D_L01_001AF638);

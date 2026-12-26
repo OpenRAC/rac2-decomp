@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -52,9 +53,9 @@ void sway_start_pal(Moby *obj) {
 
     FastVecSub(delta, g_sway_heading_target_pos, obj->position);
     vec_transform_by_object_or_given(obj, delta, delta, 0);
-    vars->angle = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
+    vars->angle = math_random_int_below(2) ? (PI / 2) : -(PI / 2);
     vars->angle = FastAddRotations(vars->angle, fast_arc_tan(delta[0], delta[1]));
-    vars->turn_speed = g_sway_speed_degrees * 0.0003490659f;
+    vars->turn_speed = g_sway_speed_degrees * PAL_SPEED(DEG_PER_SEC(1));
     vars->amplitude = g_sway_start_amplitude;
     vars->phase = 0.0f;
 }

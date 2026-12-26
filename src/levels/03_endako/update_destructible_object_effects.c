@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -59,10 +60,10 @@ void UpdateDestructibleObjectEffects(Moby *moby) {
         velocity_min_end.f[0]=-15; velocity_min_end.f[1]=-5; velocity_min_end.f[2]=-10;
         velocity_max_end.f[0]=-7; velocity_max_end.f[1]=5;
         if(flag_set_first_pending(moby)) SpawnParticleBurst(moby,&offset_min_start,&offset_max_start,&velocity_min_start,&velocity_max_start,40,1);
-        lerp_vector(&velocity_min,&velocity_min_start,&velocity_min_end,1.0f-(float)vars->timer*0.033333335f);
-        lerp_vector(&velocity_max,&velocity_max_start,&velocity_max_end,1.0f-(float)vars->timer*0.033333335f);
-        lerp_vector(&offset_min,&offset_min_start,&offset_min_end,1.0f-(float)vars->timer*0.033333335f);
-        lerp_vector(&offset_max,&offset_max_start,&offset_max_end,1.0f-(float)vars->timer*0.033333335f);
+        lerp_vector(&velocity_min,&velocity_min_start,&velocity_min_end,1.0f-(float)vars->timer*PER_SEC(2));
+        lerp_vector(&velocity_max,&velocity_max_start,&velocity_max_end,1.0f-(float)vars->timer*PER_SEC(2));
+        lerp_vector(&offset_min,&offset_min_start,&offset_min_end,1.0f-(float)vars->timer*PER_SEC(2));
+        lerp_vector(&offset_max,&offset_max_start,&offset_max_end,1.0f-(float)vars->timer*PER_SEC(2));
         SpawnParticleBurst(moby,&offset_min,&offset_max,&velocity_min,&velocity_max,3,1);
         if(fast_dec_word_timer(&vars->timer)) DeleteMoby(moby);
         break;

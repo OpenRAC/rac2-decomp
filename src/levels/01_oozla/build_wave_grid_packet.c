@@ -30,14 +30,14 @@ void BuildWaveGridPacket(void)
         int i;
         int firstPhase[8], secondPhase[8];
         float firstAngle = (float)(g_oozla_intro_stage % (g_water_phase_period_a * 2) - g_water_phase_period_a)
-            * (3.14159274f / (float)g_water_phase_period_a);
+            * (3.1415927f / (float)g_water_phase_period_a);
         float secondAngle = (float)(g_oozla_intro_stage % (g_water_phase_period_b * 2) - g_water_phase_period_b)
-            * (3.14159274f / (float)g_water_phase_period_b);
+            * (3.1415927f / (float)g_water_phase_period_b);
         for (i = 0; i < 8; i++) {
             firstPhase[i] = (int)((FastCos(firstAngle) + 1.0f) * g_water_phase_scale_a);
             secondPhase[i] = (int)((FastCos(secondAngle) + 1.0f) * g_water_phase_scale_b);
-            firstAngle = FastAddRotations(firstAngle, 0.785398006f);
-            secondAngle = FastAddRotations(secondAngle, 0.785398006f);
+            firstAngle = FastAddRotations(firstAngle, 0.785398f);
+            secondAngle = FastAddRotations(secondAngle, 0.785398f);
         }
         { int row, col;
         for (row = 0; row < 8; row++)
@@ -77,7 +77,7 @@ void BuildWaveGridPacket(void)
                     target = red | green;
                     target |= shade;
                 }
-                g_water_color_grid[(i) * 9 + (j)] = FastTweenColor(
+                g_water_color_grid[(i) * 9 + j] = FastTweenColor(
                     *(unsigned int *)(palette + (unsigned int)g_water_bg_palette_ptr), target, g_water_palette_blend);
                 palette += 4;
             }

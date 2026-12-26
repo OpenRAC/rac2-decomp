@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -35,22 +36,22 @@ void trooper_fire_arm_shot(Moby *obj)
         part = ((Parts9708 *)state)->parts[side];
         if (!part || part->oclass != 0xD66 /* moby class 3430 */)
             return;
-        if (part->state == 0xFE)
+        if (part->state == MOBY_FREE)
             return;
-        if (part->state == 0xFD)
+        if (part->state == MOBY_DELETED)
             return;
         {
             state->shot_timer = g_trooper_anim_period;
             moby_transform_joint_to_world(((Parts9708 *)state)->parts[side], 0, pos);
             FastVecSub(dir, state->aim.position, pos);
-            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.016666668f);
+            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * PER_SEC(1));
             if (!close && !state->shoots_up) {
-                if (dir[2] > 0.033333335f)
-                    dir[2] = 0.033333335f;
-                else if (dir[2] < -0.033333335f)
-                    dir[2] = -0.033333335f;
+                if (dir[2] > PER_SEC(2))
+                    dir[2] = PER_SEC(2);
+                else if (dir[2] < -PER_SEC(2))
+                    dir[2] = -PER_SEC(2);
             }
-            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.016666668f);
+            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * PER_SEC(1));
             PlayMobySound(1, 0, state->torso);
             moby_spawn_aimed_effect(obj, dir, (float)state->info.damage, pos);
         }

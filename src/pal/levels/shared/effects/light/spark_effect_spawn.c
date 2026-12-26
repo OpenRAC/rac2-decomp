@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "vector_math.h"
 #include "structs/camera.h"
@@ -67,11 +68,11 @@ void part_spawn_drifting_particles_pal(Moby *object)
         spawn[1] = object->position[1] + math_random_signed_float_range(-0.25f, 0.25f);
         spawn[2] = object->position[2] + math_random_signed_float_range(-0.25f, 0.25f);
         spread = 0.0f;
-        angle = FastAddRotations(heading, math_random_signed_float_range(spread, -1.5707965f));
+        angle = FastAddRotations(heading, math_random_signed_float_range(spread, -DEG(90)));
         speed = 4.0f;
-        spawn[4] = FastCos(angle) * 0.020000001f * speed;
-        spawn[5] = FastSin(angle) * 0.020000001f * speed;
-        spawn[6] = 0.09f;
+        spawn[4] = FastCos(angle) * PAL_SPEED(PER_SEC(1)) * speed;
+        spawn[5] = FastSin(angle) * PAL_SPEED(PER_SEC(1)) * speed;
+        spawn[6] = PAL_SPEED(0.075f);
         part_l00_spawn_spinning_pal(spawn, g_default_vector, 250);
     }
 }

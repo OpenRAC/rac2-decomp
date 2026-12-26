@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +22,7 @@ void enemy_update_wander_heading(Moby *obj, WanderState *wander, MoveController 
     int blocked;
 
     if (wander->turning == 0) {
-        wander->yaw = wander->yaw + math_random_signed_float_range(0.78539824f, 2.6179941f);
+        wander->yaw = wander->yaw + math_random_signed_float_range(DEG(45), DEG(150));
         wander->turn_timer = math_random_int_range(wander->min_frames, wander->max_frames);
         wander->turning = 1;
     } else {
@@ -30,7 +31,7 @@ void enemy_update_wander_heading(Moby *obj, WanderState *wander, MoveController 
             wander->turning = 0;
     }
     selfPos = obj->position;
-    *(VecQuad *)probePoint = *(VecQuad *)selfPos;
+    vec_copy(probePoint, selfPos);
     amount = context->max_speed;
     context->max_speed = wander->speed;
     probePoint[0] = probePoint[0] + FastCos(obj->rot[2]) * 2.0f;

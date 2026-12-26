@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ typedef struct DamoselEnemyHandleVars {
      has them in that order ahead of the loop. As literals, the pi/180 factor (used first) comes
      out ahead of the other two; set at the top of the loop body instead, the 90.0f local is
      replaced by its constant in both calls (gcse's constant propagation) and is not hoisted;
-   - `0.017453294f` is the spelling of retail's 0x3C8EFA36;
+   - `DEG(1)` is the spelling of retail's 0x3C8EFA36;
    - `hit = 0` follows `if (f()) g();`, or the call's delay slot takes it;
    - `base` is read inside the loop, which gives the hoisted address pair and the
      `lwc1 $f13,0x158($s6)` in the call's delay slot;
@@ -107,8 +108,8 @@ void enemy_handle_hit_sparks(Moby *moby) {
                     char *particle;
                     char *base = g_camera_l23_state;
                     float spread = 90.0f;
-                    float per_tick = 0.016666668f;
-                    float to_rad = 0.017453294f;
+                    float per_tick = PER_SEC(1);
+                    float to_rad = DEG(1);
 
                     moby->parts_left = mask & ~(1 << i);
                     angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,

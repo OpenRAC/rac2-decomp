@@ -1,5 +1,6 @@
 /* linked_child_update_pal, the PAL copy of linked_child_update: the same C, where 300 becomes 250. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/ranged_enemy.h"
@@ -120,7 +121,7 @@ int linked_child_update_pal(Moby *obj) {
             data->glow_phase=ref_L02_003CC7B0_04();
             data->phase=ref_L02_003CC7B0_04();
             data->move.arrive_distance=0.05f; data->move.clearance=0.2f; data->move.radius=0.825f; data->move.max_step_up=0.4f;
-            data->move.max_step_down=0.4f; data->move.max_slope=1.5707964897155762f; data->move.walk_angle=0.523598849773407f;
+            data->move.max_step_down=0.4f; data->move.max_slope=DEG(90); data->move.walk_angle=DEG(30);
             data->move.area_path=data->path; data->move.body_turns[1]=&data->joint1_turn;
             data->info.morph=1;
             if (ref_L02_003CC7B0_05(2)) obj->flags|=0x8000; else obj->flags&=0x7fff;
@@ -155,11 +156,11 @@ int linked_child_update_pal(Moby *obj) {
         if (data->was_called) {
             allowed=0;
             if (g_hero.coll_hit_moby==obj || g_hero.moby_ahead==obj || (g_hero.grounded_frames && !(int)g_hero.ground_moby)) allowed=1;
-            else if (ref_L02_003CC7B0_18(obj->rot[2],ref_L02_003CC7B0_17(data->aim.position[0]-obj->position[0],data->aim.position[1]-obj->position[1]))<1.5707964897155762f) allowed=1;
+            else if (ref_L02_003CC7B0_18(obj->rot[2],ref_L02_003CC7B0_17(data->aim.position[0]-obj->position[0],data->aim.position[1]-obj->position[1]))<DEG(90)) allowed=1;
             if (!allowed) data->aim.found=0; else data->timer_386=250;
         } else data->timer_386=250;
     } else if (data->timer_386) {
-        data->aim.moby=(int)g_hero.moby; qcopy(&data->aim,(g_hero.motion.near_ground_point)); data->aim.found=1;
+        data->aim.moby=(int)g_hero.moby; qcopy(&data->aim,g_hero.motion.near_ground_point); data->aim.found=1;
     }
     return 0;
 }

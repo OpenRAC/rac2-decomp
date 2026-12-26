@@ -12,6 +12,7 @@
  */
 
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "structs/memcard.h"
 #include "structs/hero.h"
@@ -384,14 +385,14 @@ void UpdateModalState_pal(void)
                     if (g_modal_state.input_delay)
                         break;
                     save_input = (PadState *)&g_pad_state;
-                    if (save_input->pressed & 0x40) {
+                    if (save_input->pressed & PAD_CROSS) {
                         save_load_game_data_reset_menu_pal();
                         g_modal_state.result = 2;
                         g_save_menu_flags &= ~2;
                         g_save_menu_flags &= ~4;
                         load_data_and_setup_callback();
                     }
-                    if (!g_modal_state.input_delay && (save_input->pressed & 0x10)) {
+                    if (!g_modal_state.input_delay && (save_input->pressed & PAD_TRIANGLE)) {
                         g_modal_state.result = 1;
                         g_save_menu_flags |= 0x20;
                         g_save_menu_flags &= ~2;
@@ -435,7 +436,7 @@ accept_reload:
             FastVecSub(delta, g_camera_eye_state.position, g_camera_vector_scratch);
             distance = FastVecLength(delta);
             math_step_value_toward_target(&distance, &g_modal_state.fraction, (float)g_modal_distance,
-                    0.060000002f, 0.060000002f, 6.0000005f);
+                    PAL_ACCEL(PER_SEC(2.5f)), PAL_ACCEL(PER_SEC(2.5f)), 6.0000005f);
             vec_scale_to_length(delta, delta, distance);
             FastVecAdd(g_camera_eye_state.position, delta, g_camera_vector_scratch);
             cam_update_follow_rotation_pal((char *)&g_modal_state.angle, 0);
@@ -448,11 +449,11 @@ accept_reload:
                 *(VecQuad *)target = 0;
                 target[1] = g_pad_state.analog_unmasked[2];
                 target[2] = g_pad_state.analog_unmasked[3];
-                *(VecQuad *)delta = *(VecQuad *)target;
+                vec_copy(delta, target);
                 matrix_mul_vec3(delta, delta, g_camera_eye_state.matrix);
                 vec_clamp_length(delta, 1.0f);
                 FastVecScale(delta, delta,
-                        (float)-g_modal_distance * 0.0003490659f * g_modal_speed_scale);
+                        (float)-g_modal_distance * PAL_SPEED(DEG_PER_SEC(1)) * g_modal_speed_scale);
                 cam_offset_direction((char *)delta);
             }
             cam_update_follow_rotation_pal((char *)&g_modal_state.angle, 1);
@@ -461,7 +462,7 @@ accept_reload:
         case 3: {
             float speed;
             g_occl_fallback_mode = 3;
-            speed = (float)g_modal_distance * 0.0003490659f * g_modal_speed_scale;
+            speed = (float)g_modal_distance * PAL_SPEED(DEG_PER_SEC(1)) * g_modal_speed_scale;
             FastVecSub(target, g_modal_state.camera_position, g_camera_vector_scratch);
             vec_scale_to_length(target, target, (float)g_modal_distance);
             FastVecAdd(target, target, g_camera_vector_scratch);
@@ -493,7 +494,7 @@ accept_reload:
         case 4:
             g_occl_fallback_mode = 3;
             math_step_value_toward_target(&g_modal_state.fraction, &g_modal_state.angle,
-                    1.0f, 0.00080000004f, 0.00080000004f, 0.030000001f);
+                    1.0f, PAL_ACCEL(PER_SEC_SQ(2)), PAL_ACCEL(PER_SEC_SQ(2)), 0.030000001f);
             lerp_vector(g_camera_eye_state.position, g_modal_state.return_position,
                     g_modal_state.camera_position, g_modal_state.fraction);
             mat_build_rotation_from_angles(delta, g_modal_state.return_angles);

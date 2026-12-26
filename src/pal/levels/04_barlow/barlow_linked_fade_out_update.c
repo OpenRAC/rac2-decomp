@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -42,7 +43,7 @@ void barlow_linked_fade_out_update_pal(Moby *moby)
     if (moby->state == 2) {
         f32 height = moby->position[2];
         if (height >= 30.0f)
-            moby->position[2] = height - 0.34000003f;
+            moby->position[2] = height - PAL_SPEED(PER_SEC(17));
         if (moby->position[2] < 30.0f)
             moby->state = 4;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "pvars/museum_explosion_tester.h"
 #include "structs/hero.h"
@@ -9,7 +10,6 @@
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern long g_pad_pressed_flags;
 extern char g_str_tweak_toggle_label[];
 extern char g_str_tweak_value_label_a[];
 extern char g_str_tweak_value_label_b[];
@@ -38,7 +38,7 @@ void UpdateMuseumExplosionTester_us2(Moby *obj) {
     case 1:
         if (st->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, st->cuboid_index)) {
             ForceClaimNotice(1, 0x1338, 1);
-            buttons = g_pad_pressed_flags;
+            buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
             buttons &= 3;
             if (buttons == 3) moby_set_state(obj, 2, -1);
         }
@@ -62,7 +62,7 @@ void UpdateMuseumExplosionTester_us2(Moby *obj) {
         }
         ForceClaimNotice(1, 0, 1);
         menu = (char *)st->child_2C;
-        if (!menu || menu->oclass != 0x118A || menu->state == 0xFE || menu->state == 0xFD) {
+        if (!menu || menu->oclass != 0x118A || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
             moby_set_state(obj, 1, -1);
         }
         break;

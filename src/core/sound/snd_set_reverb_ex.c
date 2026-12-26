@@ -28,13 +28,13 @@
 
 
 /* Sets the reverb of CORE: type, depth, delay and feedback. */
-void snd_set_reverb_ex(s32 core, s32 type, s32 depth, s32 delay, s32 feedback) {
-    s32 payload[5];
-
-    payload[0] = core;
-    payload[1] = type;
-    payload[2] = depth;
-    payload[3] = delay;
-    payload[4] = feedback;
-    snd_SendIOPCommandNoWait(SND_CMD_SET_REVERB, 0x14, payload, 0, 0);
+/* rac1-decomp src/core/sound/989snd.c: snd_set_reverb_ex() */
+void snd_set_reverb_ex(int core, int type, int depth, int delay, int feedback) {
+    int local[5];
+    local[0] = core;
+    local[1] = type;
+    local[2] = depth;
+    local[3] = delay;
+    local[4] = feedback;
+    snd_SendIOPCommandNoWait(SND_CMD_SET_REVERB, 20, local, 0, 0);
 }

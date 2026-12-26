@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/animation.h"
@@ -56,10 +58,10 @@ void UpdateCutsceneEffects_us2(void)
              * second pass and lands after that pointer, as in retail. */
             int id = 4000;
             if (actor->oclass == id && g_current_map_index != 51 && actor->pvars)
-                math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, 0.061086535f);
+                math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
-    if (g_current_map_index == 19) {
+    if (g_current_map_index == LEVEL_GRELBIN) {
         if (g_cutscene_l19_state.state == 4) {
             int frame = g_cutscene_l19_state.frame;
             if (frame == 1) {
@@ -92,7 +94,7 @@ void UpdateCutsceneEffects_us2(void)
                         position.f[1] = g_cutscene_offset_y * math_random_float_range(0.9f, 1.1f);
                         position.f[2] = 0.0f;
                         position.f[3] = 1.0f;
-                        angle = math_random_float_range(0.0f, 6.2831855f);
+                        angle = math_random_float_range(0.0f, 2 * PI);
                         math_apply_axis_rotation_to_quat(&position, &position, &direction, angle);
                         FastVecAdd((char *)&position, (char *)&position, (char *)&g_cutscene_offset_vec);
                         vec_scale_to_length(&direction, &direction, math_random_float_range(1.5f, 2.5f));
@@ -132,8 +134,8 @@ void UpdateCutsceneEffects_us2(void)
                         axis.f[1] = 0.0f;
                         axis.f[2] = 1.0f;
                         axis.f[3] = 1.0f;
-                        math_apply_axis_rotation_to_quat(&direction, &direction, &axis, math_random_float_range(0.0f, 6.2831855f));
-                        angle = math_random_float_range(0.0f, 1.5707964f);
+                        math_apply_axis_rotation_to_quat(&direction, &direction, &axis, math_random_float_range(0.0f, 2 * PI));
+                        angle = math_random_float_range(0.0f, PI / 2);
                         math_apply_axis_rotation_to_quat(&position, &position, &direction, angle);
                         FastVecAdd((char *)&position, (char *)&position, (char *)&g_cutscene_offset_vec);
                         life = math_random_int_range(22, 55);
@@ -146,7 +148,7 @@ void UpdateCutsceneEffects_us2(void)
                 }
             }
         }
-        if (g_current_map_index == 19 && g_cutscene_l19_state.state == 5 && g_cutscene_l19_state.frame == 1375) {
+        if (g_current_map_index == LEVEL_GRELBIN && g_cutscene_l19_state.state == 5 && g_cutscene_l19_state.frame == 1375) {
             char *burst_actor = g_cutscene_l19_state.items[4];
             int n;
             for (n = 0; n < 47; n++) {
@@ -157,7 +159,7 @@ void UpdateCutsceneEffects_us2(void)
                 pitch = math_random_angle();
                 vec_build_spherical_offset(direction.f, radius, angle, pitch);
                 FastVecAdd((char *)&direction, (char *)&direction, burst_actor + 0x10);
-                radius = math_random_float_range(0.006166667f, 0.023333333f);
+                radius = math_random_float_range(PER_SEC(0.37f), PER_SEC_SQ(84));
                 angle = math_random_angle();
                 pitch = math_random_angle();
                 vec_build_spherical_offset(position.f, radius, angle, pitch);

@@ -1,5 +1,8 @@
 /* sheepinator_update_us2, the USA v2.00 copy of sheepinator_update: the same C, where rename hero_l00_set_move_state becomes hero_l00_set_move_state_us2; rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename sheep_spawn_from_object becomes sheep_spawn_from_object_us2. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "structs/point_light.h"
 #include "structs/usage_stat.h"
 #include "structs/moby.h"
@@ -33,7 +36,6 @@ typedef struct {
 extern UsageStat g_statistics_table[];
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned int g_pad_pressed_flags NOT_SDA;
 extern unsigned char g_sheepinator_weapon_index NOT_SDA;
 extern int g_sheepinator_l00_sound MACRO_ADDR;
 extern int g_sheepinator_l00_light MACRO_ADDR;
@@ -67,7 +69,7 @@ void sheepinator_update_us2(Moby *gun)
         struct { Vec4 matrix[3], inverse[4]; } aim;
         struct { Vec4 offset, point; } light;
     } work;
-    BeamContext *context = (gun->pvars);
+    BeamContext *context = gun->pvars;
     int special;
     int allowed;
     char *target;
@@ -78,8 +80,8 @@ void sheepinator_update_us2(Moby *gun)
 
     special = 0;
     if (g_hero.items[0].state == HERO_ITEM_RELEASED) special = 1;
-    if (!(gun->state)) {
-        (gun->state) = 1;
+    if (!gun->state) {
+        gun->state = 1;
         g_sheepinator_l00_light = -1;
         g_sheepinator_l00_sound = -1;
         g_sheepinator_l00_light_timer = 0;
@@ -91,8 +93,8 @@ void sheepinator_update_us2(Moby *gun)
     } else g_hero.weapon_cooldown = 40;
 
     if ((unsigned int)g_hero.state.control_mode < 2 &&
-        (g_pad_pressed_flags & g_hero.items[0].button_mask) && allowed) {
-        if ((gun->next_seq) != 2)
+        (g_pad_state.held & g_hero.items[0].button_mask) && allowed) {
+        if (gun->next_seq != 2)
             anim_start_blended(gun, 2, 0, 0);
         if (!g_hero.item_anim_active) start_equipped_item_animation();
         if (!context->active) {
@@ -106,7 +108,7 @@ void sheepinator_update_us2(Moby *gun)
         if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON, 1);
         direction.q = 0;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON &&
-            ((g_hero.moby->flags) & 1)) {
+            (g_hero.moby->flags & 1)) {
             copy_matrix3x4(work.aim.matrix, ((Vec4 *)&g_camera_l00_state));
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
@@ -123,7 +125,7 @@ void sheepinator_update_us2(Moby *gun)
         target = ref_L00_003C6298_00(gun, work.aim.matrix, &context->yaw, &context->pitch);
         fast_dec_word_timer(&context->cooldown);
         if (context->target) {
-            unsigned char state = (*(unsigned char *)((char *)(context->target) + 0x20));
+            unsigned char state = (*(unsigned char *)((char *)context->target + 0x20));
             if (state == 254) goto clear_target;
             if (state == 253) {
 clear_target:
@@ -137,8 +139,8 @@ clear_target:
             definition = moby_get_target_info(target);
             if (target != context->target && !context->cooldown) {
                 context->target = target;
-                context->health = IntToFloat((definition->max_health));
-                context->remaining = (definition->health);
+                context->health = IntToFloat(definition->max_health);
+                context->remaining = definition->health;
                 context->cooldown = 30;
                 if (context->health <= 1.0f) context->remaining = 0.0f;
             }
@@ -147,10 +149,10 @@ clear_target:
             float ticks = 1.0f;
             weapon = (char *)&g_weapon_l00_table[g_sheepinator_weapon_index].is_weapon;
             upgraded = 0;
-            if ((*(int *)((char *)(weapon)))) upgraded = (*(unsigned char *)((char *)(weapon) + 4)) == 2;
+            if ((*(int *)((char *)weapon))) upgraded = (*(unsigned char *)((char *)weapon + 4)) == 2;
             if (upgraded) g_sheepinator_l00_drain_rate = 35.0f;
             else g_sheepinator_l00_drain_rate = 10.0f;
-            scale = ticks * 0.0166666675f;
+            scale = ticks * PER_SEC(1);
             context->remaining -= g_sheepinator_l00_drain_rate * scale;
             if (context->remaining < 0.0f) context->remaining = 0.0f;
             g_sheepinator_charge_ratio = context->remaining / context->health;
@@ -160,10 +162,10 @@ no_target:
         g_sheepinator_charge_ratio = 1.0f;
 have_target:
         rate = math_lerp_float(g_sheepinator_beam_rates[0], g_sheepinator_beam_rates[1], g_sheepinator_charge_ratio);
-        gauge_popup_show(1, math_update_angle_and_blend(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * 0.0002908882452175021f), 0, g_sheepinator_charge_ratio);
+        gauge_popup_show(1, math_update_angle_and_blend(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * DEG_PER_SEC(1)), 0, g_sheepinator_charge_ratio);
         if (context->target && context->remaining <= 0.0f) {
-            int target_class = (*(short *)((char *)(context->target) + 0xAA));
-            if (g_current_map_index == 12 && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
+            int target_class = (*(short *)((char *)context->target + 0xAA));
+            if (g_current_map_index == LEVEL_TODANO && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 g_sheepinator_shot_counter[0] = g_sheepinator_shot_counter[0] + 1;
                 if (g_sheepinator_shot_counter[0] >= 16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
                     g_item_enabled_flags[ITEM_CHOPPER] = 1;
@@ -218,9 +220,9 @@ have_target:
             rate = IntToFloat(g_sheepinator_l00_light_timer) * 0.05f;
             {
                 PointLight *color = &g_light_table[g_sheepinator_l00_light];
-                (*(float *)((char *)(color))) = rate;
-                (*(float *)((char *)(color) + 4)) = rate;
-                (*(float *)((char *)(color) + 8)) = rate * 0.25f;
+                (*(float *)((char *)color)) = rate;
+                (*(float *)((char *)color + 4)) = rate;
+                (*(float *)((char *)color + 8)) = rate * 0.25f;
             }
             if (fast_dec_word_timer(&g_sheepinator_l00_light_timer)) {
                 gfx_free_point_light(g_sheepinator_l00_light);
@@ -241,7 +243,7 @@ have_target:
             }
             g_sheepinator_l00_sound = -1;
         }
-        if ((gun->anim_flags) & 2) anim_start_blended_with_flags(gun, 1, 0, 1, 0);
+        if (gun->anim_flags & 2) anim_start_blended_with_flags(gun, 1, 0, 1, 0);
         cancel_hero_item_animation();
     }
     if (special && g_sheepinator_l00_light >= 0) {

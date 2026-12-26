@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
 #include "vector_math.h"
@@ -38,7 +39,7 @@ void hopping_enemy_init_react(Moby *obj) {
             vars->area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x3C));
             vars->move.area_path=vars->area_path;
         } else vars->area_path=-1; }
-        vars->size=math_random_float_range(1.0f,1.3329999446868896f);
+        vars->size=math_random_float_range(1.0f,1.333f);
         obj->scale=obj->pclass->scale*vars->size;
         vars->info.look_range=FloatToInt(15.0f);
         vars->info.look_height=FloatToInt(6.4f);
@@ -49,18 +50,18 @@ void hopping_enemy_init_react(Moby *obj) {
             if(v && *(short *)((u8 *)v + 0x10)>0) vars->reaction.area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x1C));
         }
         vars->info.weight=3;
-        vars->info.aim_height=0.3330000042915344f;
+        vars->info.aim_height=0.333f;
         vars->move.arrive_distance=0.05f;
         vars->move.clearance=vars->size*0.2f;
         vars->move.radius=vars->size*0.3f;
         vars->move.max_step_down=vars->move.max_step_up=0.4f;
-        vars->move.max_slope=1.5707964897155762f;
-        vars->move.walk_angle=0.523598849773407f;
+        vars->move.max_slope=DEG(90);
+        vars->move.walk_angle=DEG(30);
         vars->move.flags|=0x280;
         { float angle=math_random_signed_float_range(18.0f,22.0f);
         vars->move.walk_anim=7; vars->move.run_anim=6; vars->move.weave_min_frames=120; vars->move.weave_max_frames=180;
-        vars->move.weave_angle=angle*0.01745329424738884f;
-        vars->move.max_anim_speed=3.0f; vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.01666666753590107f; }
+        vars->move.weave_angle=angle*DEG(1);
+        vars->move.max_anim_speed=3.0f; vars->move.anim_base_speed=g_hopping_enemy_hop_rate*PER_SEC(1); }
         vars->phase=math_random_angle();
         if(vars->stays_in_path) {
             obj->collision=0; obj->flags=(obj->flags|0x41)&0xEFFF;

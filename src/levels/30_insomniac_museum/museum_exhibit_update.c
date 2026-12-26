@@ -1,5 +1,8 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
+#include "enums/hero_anim.h"
 #include "structs/checkpoint.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -100,14 +103,14 @@ void museum_exhibit_update(Moby *moby) {
             exhibit->saved=g_hero.items[0].item_id;
             g_hero.pending_item[0]=ITEM_INFILTRATOR;
             moby_set_state(moby,2,-1);
-        } else if ((g_current_map_index==21 || g_current_map_index==30) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(moby,9,-1);
+        } else if ((g_current_map_index==21 || g_current_map_index==LEVEL_INSOMNIAC_MUSEUM) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(moby,9,-1);
         break;
     case 2: {
         unsigned int move_result;
         if (flag_set_first_pending(moby)) {
             matrix_mul_vec3(point,g_str_unused_label_a_gp,moby->rot_rows);
             FastVecAdd(point,point,moby->position);
-            hero_start_target_state(point,0,FastAddRotations(moby->rot[2],3.1415927f));
+            hero_start_target_state(point,0,FastAddRotations(moby->rot[2],PI));
         }
         move_result=hero_get_target_state_kind();
         if (move_result==2) moby_set_state(moby,3,-1);
@@ -117,26 +120,26 @@ void museum_exhibit_update(Moby *moby) {
     }
     case 3:
         if (flag_set_first_pending(moby)) {
-            hero_l00_set_move_state(HERO_STATE_STAND_STILL,0);set_hero_animation(0x54,0,20.0f);
-            FastVecSub(point,g_camera_l30_position,(g_hero.motion.pos));
-            matrix_mul_vec3(point,point,(g_hero.inv_rot_matrix));
+            hero_l00_set_move_state(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
+            FastVecSub(point,g_camera_l30_position,g_hero.motion.pos);
+            matrix_mul_vec3(point,point,g_hero.inv_rot_matrix);
             SetCamera5Pose(g_camera_l30_position,g_camera_l30_position,3,120,0);
             exhibit->fade=0;
         }
         matrix_mul_vec3(point,g_str_unused_label_a_gp,moby->rot_rows);
         FastVecAdd(point,point,moby->position);
-        FastVecSub(g_hero.motion.platform_delta,point,(g_hero.motion.pos));
+        FastVecSub(g_hero.motion.platform_delta,point,g_hero.motion.pos);
         g_hero.motion.platform_delta[2]=0;
-        vec_clamp_length(g_hero.motion.platform_delta,0.012500001f);
-        StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(moby->rot[2],3.1415927f),0.017453296f);
+        vec_clamp_length(g_hero.motion.platform_delta,PER_SEC(0.75f));
+        StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(moby->rot[2],PI),PER_SEC(DEG(60)));
         g_hero.gadget_hold_timer=3;
-        if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);
+        if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==HERO_ANIM_INFILTRATOR_START) set_hero_animation(HERO_ANIM_INFILTRATOR_LOOP,0,7.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) moby_set_state(moby,1,-1);
         matrix_mul_vec3(camera_pos,g_str_unused_label_b_gp,((Hero *)&g_hero));
-        FastVecAdd(camera_pos,camera_pos,(g_hero.motion.pos));
+        FastVecAdd(camera_pos,camera_pos,g_hero.motion.pos);
         qzero_nc(camera_rot);
         matrix_mul_vec3(look_at,g_str_unused_label_c_gp,((Hero *)&g_hero));
-        FastVecAdd(look_at,look_at,(g_hero.motion.pos));
+        FastVecAdd(look_at,look_at,g_hero.motion.pos);
         camera_rot[2]=fast_arc_tan(look_at[0]-camera_pos[0],look_at[1]-camera_pos[1]);
         camera_rot[1]=-fast_arc_tan(vec_distance_xy(camera_pos,look_at),look_at[2]-camera_pos[2]);
         object_copy_vector_to_selected(camera_pos);cam_set_state_rotation(camera_rot);
@@ -145,12 +148,12 @@ void museum_exhibit_update(Moby *moby) {
     case 4: {
         unsigned int elapsed;
         if (flag_set_first_pending(moby)) {
-            g_museum_angle_scale=0.017453294f;
-            cam_set_value_target(30,1,0.017453294f,0.005f,0.2f,0.0f);
+            g_museum_angle_scale=DEG(1);
+            cam_set_value_target(30,1,DEG(1),0.005f,0.2f,0.0f);
         }
         g_hero.gadget_hold_timer=3;
         if ((AdvanceMuseumTimer(moby)<21)) break;
-        ApproachValue(&exhibit->fade,1.0f,0.116666675f);
+        ApproachValue(&exhibit->fade,1.0f,PER_SEC(7));
         elapsed=moby->state_time;
         g_museum_fade_value=exhibit->fade;
         if (elapsed<31) break;

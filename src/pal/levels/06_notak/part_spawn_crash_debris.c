@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -23,8 +24,8 @@ void part_spawn_crash_debris_pal(Moby *moby)
     g_debris_spawn_height = pos[2];
     moby_spawn_scaled_effect(pos, 11.25f);
     for (i = 0x59; i >= 0; i--) {
-        math_random_planar_offset(vel, n * 0.040000003f);
-        vel[2] = n * 0.020000001f * math_random_float_range(2.0f, 3.5f);
+        math_random_planar_offset(vel, n * PAL_SPEED(PER_SEC(2)));
+        vel[2] = n * PAL_SPEED(PER_SEC(1)) * math_random_float_range(2.0f, 3.5f);
         spawn[0] = moby->position[0] + vel[0] * 8.0f;
         spawn[1] = moby->position[1] + vel[1] * 8.0f;
         spawn[2] = g_debris_spawn_height - math_random_float_range(0.0f, 0.2f);

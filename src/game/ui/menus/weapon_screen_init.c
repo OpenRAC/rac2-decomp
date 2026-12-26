@@ -76,18 +76,18 @@ void weapon_screen_init(UiWeaponScreen *menu, UiPool *context) {
     if (context != 0) {
         position_data = ui_use_cell(0x10, pool_alloc_cell(context));
         ((s32)menu->position) = position_data;
-        (*(s32 *)((s8 *)(position_data) + (4))) = 0;
-        (*(s32 *)((s8 *)(position_data) + (8))) = 0;
-        (*(s32 *)((s8 *)(position_data) + (0xC))) = 0;
-        (*(s32 *)((s8 *)(position_data) + (0))) = 0;
+        (*(s32 *)((s8 *)position_data + 4)) = 0;
+        (*(s32 *)((s8 *)position_data + 8)) = 0;
+        (*(s32 *)((s8 *)position_data + 0xC)) = 0;
+        (*(s32 *)((s8 *)position_data + 0)) = 0;
     }
-    (menu->enabled) = 1;
-    (*(f32 *)((s8 *)(((s32)menu->position)) + (0))) = 250.0f;
+    menu->enabled = 1;
+    (*(f32 *)((s8 *)(((s32)menu->position)) + 0)) = 250.0f;
     widget4C = &menu->inner;
     bar_widget = &menu->experience;
     widget130 = &menu->border;
     widget98 = &menu->frame;
-    (*(f32 *)((s8 *)(((s32)menu->position)) + (4))) = 207.0f;
+    (*(f32 *)((s8 *)(((s32)menu->position)) + 4)) = 207.0f;
     widget400 = &menu->extra_sprites[1];
     sprite_init(&menu->back, g_menu_widget_desc_first, context);
     widget44C = &menu->extra_sprites[2];
@@ -133,8 +133,8 @@ void weapon_screen_init(UiWeaponScreen *menu, UiPool *context) {
     sprite_set_image(widget17C, g_ui->images, 0x2A);
     sprite_set_image(widget400, g_ui->images, 0x2C);
     sprite_set_image(widget44C, g_ui->images, 0x2B);
-    (menu->column) = 0;
-    (menu->row) = 0;
+    menu->column = 0;
+    menu->row = 0;
     icon_init(icon_widget, g_menu_icon_desc, context);
     *(s32 *)widget_get_colors(icon_widget) = 0x60F0F0B0;
     widget_set_scale(icon_widget, 32.0f, 32.0f, 0.0f, 0.0f);

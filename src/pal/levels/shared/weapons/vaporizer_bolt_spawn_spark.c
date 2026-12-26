@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/vector.h"
@@ -39,16 +41,16 @@ void vaporizer_bolt_spawn_spark_pal(Moby *object, Vec4 *position) {
         if (record->active == 0) {
             record->active = 1;
             record->position.q = (VecQuad)position->q;
-            record->lifetime = (((int)(math_random_int_range(g_vaporizer_spark_lifetime_min, g_vaporizer_spark_lifetime_max)) * 5 + 2) / 6);
+            record->lifetime = PAL_FRAMES(math_random_int_range(g_vaporizer_spark_lifetime_min, g_vaporizer_spark_lifetime_max));
             record->inverseLifetime = 1.0f / IntToFloat(record->lifetime);
             record->phase = math_random_angle();
-            record->angularSpeed = math_random_signed_float_range(g_vaporizer_spark_spin_min, g_vaporizer_spark_spin_max) * 0.017453294f;
+            record->angularSpeed = math_random_signed_float_range(g_vaporizer_spark_spin_min, g_vaporizer_spark_spin_max) * DEG(1);
             record->u0 = math_random_float_range(g_vaporizer_spark_u_min, g_vaporizer_spark_u_max);
             record->v0 = math_random_float_range(g_vaporizer_spark_v_min, g_vaporizer_spark_v_max);
             record->u1 = math_random_float_range(g_vaporizer_spark_u_min, g_vaporizer_spark_u_max);
             record->v1 = math_random_float_range(g_vaporizer_spark_v_min, g_vaporizer_spark_v_max);
             record->reserved = 0;
-            record->angle = math_random_float_range(g_vaporizer_spark_angle_min, g_vaporizer_spark_angle_max) * 0.017453294f;
+            record->angle = math_random_float_range(g_vaporizer_spark_angle_min, g_vaporizer_spark_angle_max) * DEG(1);
             record->scale = math_random_float_range(g_vaporizer_spark_scale_min, g_vaporizer_spark_scale_max);
             break;
         }

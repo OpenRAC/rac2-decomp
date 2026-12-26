@@ -58,18 +58,18 @@ void weapon_screen_init_pal(UiWeaponScreen *menu, UiPool *data) {
     if (data != 0) {
         origin = ui_use_cell(0x10, pool_alloc_cell(data));
         ((s32)menu->position) = origin;
-        (*(s32 *)((s8 *)(origin) + (4))) = 0;
-        (*(s32 *)((s8 *)(origin) + (8))) = 0;
-        (*(s32 *)((s8 *)(origin) + (0xC))) = 0;
-        (*(s32 *)((s8 *)(origin) + (0))) = 0;
+        (*(s32 *)((s8 *)origin + 4)) = 0;
+        (*(s32 *)((s8 *)origin + 8)) = 0;
+        (*(s32 *)((s8 *)origin + 0xC)) = 0;
+        (*(s32 *)((s8 *)origin + 0)) = 0;
     }
-    (menu->enabled) = 1;
-    (*(f32 *)((s8 *)(((s32)menu->position)) + (0))) = 250.0f;
+    menu->enabled = 1;
+    (*(f32 *)((s8 *)(((s32)menu->position)) + 0)) = 250.0f;
     widget_4c = &menu->inner;
     meter = &menu->experience;
     widget_130 = &menu->border;
     widget_98 = &menu->frame;
-    (*(f32 *)((s8 *)(((s32)menu->position)) + (4))) = 207.0f;
+    (*(f32 *)((s8 *)(((s32)menu->position)) + 4)) = 207.0f;
     widget_450 = &menu->extra_sprites[1];
     sprite_init(&menu->back, g_menu_widget_desc_first, data);
     widget_49c = &menu->extra_sprites[2];
@@ -116,8 +116,8 @@ void weapon_screen_init_pal(UiWeaponScreen *menu, UiPool *data) {
     sprite_set_image(widget_17c, g_ui->images, 0x2A);
     sprite_set_image(widget_450, g_ui->images, 0x2C);
     sprite_set_image(widget_49c, g_ui->images, 0x2B);
-    (menu->column) = 0;
-    (menu->row) = 0;
+    menu->column = 0;
+    menu->row = 0;
     icon_init(widget_3c8, g_menu_icon_desc, data);
     *(s32 *)widget_get_colors(widget_3c8) = 0x60F0F0B0;
     widget_set_scale(widget_3c8, 32.0f, 32.0f, 0.0f, 0.0f);
@@ -131,8 +131,8 @@ void weapon_screen_init_pal(UiWeaponScreen *menu, UiPool *data) {
     label_init_pal(label_2c0, g_menu_hud_label_desc, data);
     label_set_alignment(label_2c0, 1);
     widget_set_scale(label_2c0, 0.8f, 0.8f, 0.0f, 0.0f);
-    (label_2c0->fits) = 1;
-    (label_2c0->max_width) = 200;
+    label_2c0->fits = 1;
+    label_2c0->max_width = 200;
     label_init_pal(label_318, g_item_grid_widget_defaults_a, data);
     label_set_alignment(label_318, 1);
     label_init_pal(label_370, g_item_grid_widget_defaults_b, data);

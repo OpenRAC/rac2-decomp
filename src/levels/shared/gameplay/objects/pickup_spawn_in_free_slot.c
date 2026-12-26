@@ -54,7 +54,7 @@ s32 pickup_spawn_in_free_slot(char *obj, VecQuad *pos, s32 type, s32 spawn_arg)
         if (slot != 0) {
             ref_L22_003A39C8_02++;
             ref_L22_003A39C8_01[type]++;
-            *(VecQuad *)(slot + 0x10) = *(VecQuad *)saved;
+            vec_copy(slot + 0x10, saved);
         }
     }
     return i;

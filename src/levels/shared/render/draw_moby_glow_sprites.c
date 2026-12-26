@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -375,7 +376,7 @@ void draw_moby_glow_sprites(u8 *self)
             span = 8590.0f;
             k = (f32)vars->t36 * vars->k38;
             alpha = pack_alpha(FloatToInt(g_glow_alpha_value * k));
-            math_apply_axis_rotation_to_quat(v150, basis[4], dir, 0.78539824f);
+            math_apply_axis_rotation_to_quat(v150, basis[4], dir, DEG(45));
             gfx_init_quad_packet_state(&quad, g_glow_texture_back, 1, 0x80);
             nearest_margin = v140[1] <= v140[0] ? v140[1] : v140[0];
             edge_fraction = nearest_margin * span_inverse;
@@ -423,7 +424,7 @@ void draw_moby_glow_sprites(u8 *self)
                 FastVecSub(quad.corners[3], v190, v180);
                 draw_world_quad(&quad, 0, 0);
                 if (i9 < 3) {
-                    math_apply_axis_rotation_to_quat(v150, v150, dir, 1.5707965f);
+                    math_apply_axis_rotation_to_quat(v150, v150, dir, DEG(90));
                 }
                 edge_size++;
             }

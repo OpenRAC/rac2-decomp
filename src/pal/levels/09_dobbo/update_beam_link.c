@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -62,11 +63,11 @@ void UpdateBeamLink_pal(Moby *moby)
     state = moby->pvars;
     /* each axis draws its own random turn */
     moby->rot[0] = FastAddRotations(moby->rot[0],
-        math_random_float_range(g_beam_angle_min * 0.017453294f, g_beam_angle_max * 0.017453294f));
+        math_random_float_range(g_beam_angle_min * DEG(1), g_beam_angle_max * DEG(1)));
     moby->rot[1] = FastAddRotations(moby->rot[1],
-        math_random_float_range(g_beam_angle_min * 0.017453294f, g_beam_angle_max * 0.017453294f));
+        math_random_float_range(g_beam_angle_min * DEG(1), g_beam_angle_max * DEG(1)));
     moby->rot[2] = FastAddRotations(moby->rot[2],
-        math_random_float_range(g_beam_angle_min * 0.017453294f, g_beam_angle_max * 0.017453294f));
+        math_random_float_range(g_beam_angle_min * DEG(1), g_beam_angle_max * DEG(1)));
     switch (moby->state) {
     case 0:
         moby_set_state((unsigned char *)moby, 1, -1);
@@ -81,7 +82,7 @@ void UpdateBeamLink_pal(Moby *moby)
             g_beam_l09_scale_factor * math_square(1.0f - IntToFloat(state->timer) / state->duration_f));
         if (fast_dec_word_timer((char *)&state->timer))
             moby_set_state((unsigned char *)moby, 2, -1);
-        if (!state->owner || state->owner->state == 254 || state->owner->state == 253)
+        if (!state->owner || state->owner->state == MOBY_FREE || state->owner->state == MOBY_DELETED)
             moby_set_state((unsigned char *)moby, 3, -1);
         break;
     case 2:
@@ -95,7 +96,7 @@ void UpdateBeamLink_pal(Moby *moby)
         moby_rescale_vector((unsigned char *)moby);
         owner = state->owner;
         if (state->max_distance < vec_distance_xy(moby->position, owner->position) || !state->owner ||
-            state->owner->state == 254 || state->owner->state == 253)
+            state->owner->state == MOBY_FREE || state->owner->state == MOBY_DELETED)
             moby_set_state((unsigned char *)moby, 3, -1);
         if (moby->state == 3) {
             if (moby->alpha < g_beam_alpha_min) {
@@ -112,9 +113,9 @@ void UpdateBeamLink_pal(Moby *moby)
     distance = vec_distance_xy(moby->position, g_hero.motion.pos);
     if (distance < state->radius * 2 + 1) {
         owner = state->owner;
-        if (owner && owner->oclass == 0xCEA && owner->state != 254 && owner->state != 253) {
+        if (owner && owner->oclass == 0xCEA && owner->state != MOBY_FREE && owner->state != MOBY_DELETED) {
             Moby *partner = state->partner;
-            if (partner && partner->oclass == 0xD09 && partner->state != 254 && partner->state != 253) {
+            if (partner && partner->oclass == 0xD09 && partner->state != MOBY_FREE && partner->state != MOBY_DELETED) {
                 hit = 0;
                 if (moby->command == 1 && owner->pvars) {
                     qcopy(&ray_start, moby->position);
@@ -145,7 +146,7 @@ void UpdateBeamLink_pal(Moby *moby)
     }
     if (moby->command == 1) {
         Moby *partner = state->partner;
-        if (partner && partner->state != 254 && partner->state != 253) {
+        if (partner && partner->state != MOBY_FREE && partner->state != MOBY_DELETED) {
             FastVecSub(basis[0].f, partner->position, moby->position);
             vec_scale_to_length(basis, basis, 1);
             qcopy(&basis[2], g_beam_basis_vector);

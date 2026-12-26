@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,10 +24,10 @@ void group_advance_turn(Moby *moby) {
         return;
     }
     vars = moby->pvars;
-    if (vars->turn_in_group == *(s32 *)(vars->attack_turn)) {
+    if (vars->turn_in_group == *(s32 *)vars->attack_turn) {
         *(s32 *)(vars->attack_turn) = vars->turn_in_group + 1;
     }
-    groupSize = *(s32 *)(vars->group_size);
+    groupSize = *(s32 *)vars->group_size;
     if (groupSize > 0) {
         *(s32 *)(vars->attack_turn) = *(s32 *)(vars->attack_turn) % groupSize;
     } else {
@@ -99,8 +100,8 @@ extern void UpdateTaboraSwingTarget(char *);
 void creature_pick_random_target(Moby *moby) {
     DesertDuneMonsterVars *vars = moby->pvars;
     f32 local[4];
-    f32 minAngle = -3.1415927f;
-    f32 maxAngle = 3.1415927f;
+    f32 minAngle = -PI;
+    f32 maxAngle = PI;
     f32 angle;
 
     angle = math_random_float_range(minAngle, maxAngle);
@@ -208,7 +209,7 @@ void creature_update_hit_reaction(Moby *moby) {
         float push[4];
 
         FastVecSub(push, moby->position, g_hero.motion.pos);
-        vec_scale_to_length(vars->push, push, 0.16666667f);
+        vec_scale_to_length(vars->push, push, PER_SEC(10));
     } else {
         if (hitResult == 4) {
             vars->reaction.no_motion = 0;

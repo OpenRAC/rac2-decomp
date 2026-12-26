@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -34,14 +36,14 @@ void snivelak_emit_fire_burst_pal(char *moby) {
     for (i = 0; i < 2; i++) {
         *(VecQuad *)down_velocity = 0;
         speed = math_random_float_range(g_snivelak_fire_speed_min, g_snivelak_fire_speed_max);
-        down_velocity[2] = -(speed * 0.020000001f);
-        *(VecQuad *)velocity = *(VecQuad *)down_velocity;
+        down_velocity[2] = -(speed * PAL_SPEED(PER_SEC(1)));
+        vec_copy(velocity, down_velocity);
         moby_transform_joint_to_world(moby, i, position);
         if (g_frame_l16_counter & 1) {
-            part_spawn_scaling(position, velocity, g_snivelak_fire_big_param_a, g_snivelak_fire_big_param_b, (math_random_int_range(0x12, 0x16) * 5 + 2) / 6, g_snivelak_fire_big_end_param, -10, 1);
+            part_spawn_scaling(position, velocity, g_snivelak_fire_big_param_a, g_snivelak_fire_big_param_b, PAL_FRAMES(math_random_int_range(0x12, 0x16)), g_snivelak_fire_big_end_param, -10, 1);
         } else {
-            part_spawn_scaling(position, velocity, g_snivelak_fire_mid_param_a, g_snivelak_fire_mid_param_b, (math_random_int_range(0x14, 0x18) * 5 + 2) / 6, g_snivelak_fire_mid_end_param, -10, 1);
+            part_spawn_scaling(position, velocity, g_snivelak_fire_mid_param_a, g_snivelak_fire_mid_param_b, PAL_FRAMES(math_random_int_range(0x14, 0x18)), g_snivelak_fire_mid_end_param, -10, 1);
         }
-        part_spawn_scaling(position, velocity, g_snivelak_fire_small_param_a, g_snivelak_fire_small_param_b, (math_random_int_range(0xA, 0xF) * 5 + 2) / 6, g_snivelak_fire_small_end_param, -10, 1);
+        part_spawn_scaling(position, velocity, g_snivelak_fire_small_param_a, g_snivelak_fire_small_param_b, PAL_FRAMES(math_random_int_range(0xA, 0xF)), g_snivelak_fire_small_end_param, -10, 1);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/slot_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -87,7 +88,7 @@ void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s
                 FastVecSub(&from_hero, moby->position, g_camera_l23_state + 0x140);
                 vec_scale_to_length(&from_hero, &from_hero, 1.0f);
                 angle = FastArcSin(FastVecDot(&from_hero, g_camera_l23_state + 0x370));
-                if (1.5707964f - angle < 0.45378566f) {
+                if ((PI / 2) - angle < DEG(26)) {
                     pvars->aim_check = 1;
                 } else {
                     pvars->aim_check = 0;

@@ -42,10 +42,10 @@ void EmitRingAndDirectionalParticles_pal(Moby *object, int unused, char *pos, ch
         ref_L00_003DC3E0_06(e, d, direction, angle);
         --i;
         ref_L00_003DC3E0_08(b, e, colors.x[ref_L00_003DC3E0_07() % 2], 17, 0.050000004f);
-        angle = ref_L00_003DC3E0_09(angle, 0.2731819748878479f);
+        angle = ref_L00_003DC3E0_09(angle, 0.27318197f);
     } while (i >= 0);
     for (i = 0; i < 24; i++) {
-        scale = ref_L00_003DC3E0_10(i) * 0.06521739065647125f;
+        scale = ref_L00_003DC3E0_10(i) * 0.06521739f;
         {
             int *color = &colors.x[ref_L00_003DC3E0_07() % 2];
             int n = ref_L00_003DC3E0_11(25, 42);

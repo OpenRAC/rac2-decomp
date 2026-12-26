@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -62,7 +63,7 @@ void DrawPulsingRingEffect(Moby *obj) {
     qcopy(first + 12, obj->position);
     *(VecQuad *)angles = 0;
     first[15] = 1.0f;
-    angles[2] = 0.1963495463f;
+    angles[2] = 0.19634955f;
     euler_rotation_basis(rotate, angles);
     color = PulseColor(data->color_a, g_pulsing_ring_colors[0], g_pulsing_ring_colors[1]);
     FillQuadPacket(packets, 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices, 1);
@@ -73,14 +74,14 @@ void DrawPulsingRingEffect(Moby *obj) {
     qcopy(second + 12, obj->position);
     second[15] = 1.0f;
     second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * FastSin(data->unk_1C);
-    angles[2] = 6.283185482f / g_pulsing_ring_band_segment_count;
+    angles[2] = (2 * PI) / g_pulsing_ring_band_segment_count;
     euler_rotation_basis(rotate, angles);
     color = PulseColor(data->color_a, data->color_b, data->unk_2C);
     color = FastTweenColor(color & 0xFFFFFF, color, data->unk_20);
     FillQuadPacket(packets, g_pulsing_ring_band_texture, color, g_pulsing_ring_band_uvs, g_pulsing_ring_band_vertices, 1);
     gfx_transform_and_draw_entries(packets, 1, rotate, g_pulsing_ring_band_segment_count, second);
 
-    angles[2] = 2.09439516f;
+    angles[2] = 2.0943952f;
     euler_rotation_basis(rotate, angles);
     FillQuadPacket(packets, g_pulsing_ring_glow_texture, color, g_pulsing_ring_glow_uvs, g_pulsing_ring_glow_vertices, 1);
     FillQuadPacket(&packets[1], g_pulsing_ring_glow_texture, color, g_pulsing_ring_glow_uvs, g_pulsing_ring_glow_vertices, 1);

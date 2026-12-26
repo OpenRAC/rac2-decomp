@@ -19,7 +19,7 @@ void gfx_draw_twin_beam_strips_2(Moby *object)
 {
     WorldQuad first,second;
     Vec4 basis[4],start,end,origin,nearSize,farSize;
-    char *work=(object->pvars);
+    char *work=object->pvars;
     float width;
     moby_transform_joint_to_world(object,1,(char *)&origin);
     start.q=(VecQuad)origin.q;

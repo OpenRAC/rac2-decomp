@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/particles.h"
 #include "vector_math.h"
 
@@ -67,12 +68,12 @@ void beam_spawn_trail_particles_pal(X *beam) {
     if (g_hero.state.current == HERO_STATE_PACK_GLIDE) {
         tint = 0xA0A0A0;
         size_scale = 1.0165f;
-        spark_vel.f[2] -= 0.10000001f;
+        spark_vel.f[2] -= PAL_SPEED(PER_SEC(5));
     }
     if (g_hero.state.current == HERO_STATE_CHARGE_BOOTS) {
         tint = 0xA0A0A0;
         size_scale = 1.037f;
-        spark_vel.f[2] -= 0.060000002f;
+        spark_vel.f[2] -= PAL_SPEED(0.05f);
     }
     spark = part_spawn_spinning_spark_pal(&origin, 0.05f, 1.01f, size_scale, 30000.0f, 6, &spark_vel, tint, 0);
     if (spark) spark[3] = 0x44;

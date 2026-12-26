@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/render.h"
 
@@ -11,7 +12,7 @@ extern void gfx_draw_owner_effect_slots_pal(void *);
 /* Draws the lock-on launcher's sprites: the effect slots and three pulsing billboards at the emitter (PAL: faster pulse). */
 void lock_on_draw_sprites_pal(void *object)
 {
-    float angle = FastAddRotations(g_lock_on_sprite_angle, 0.15f);
+    float angle = FastAddRotations(g_lock_on_sprite_angle, PAL_SPEED(0.125f));
     float scale;
     float size_a;
     float size_b;

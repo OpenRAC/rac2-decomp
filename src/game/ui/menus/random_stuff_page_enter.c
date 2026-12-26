@@ -29,7 +29,6 @@ extern int g_extras_entry0_earned __attribute__((sda));
 
 extern int g_extras_entry0_enabled __attribute__((sda));
 
-extern int g_menu_input_flags[];
 
 extern int g_scroll_list_repeat_timer __attribute__((sda));
 
@@ -62,7 +61,7 @@ int random_stuff_page_enter(void)
 /* Handles input for a scrolling list of seven entries: up and down move the choice with a click sound, confirm and back leave. */
 int endorsements_page_update(void)
 {
-    int flags = g_menu_input_flags[0];
+    int flags = g_pad_state.pressed_unmasked;
     int result = 0;
     if (flags & PAD_TRIANGLE) {
         g_scroll_list_repeat_timer = 0;

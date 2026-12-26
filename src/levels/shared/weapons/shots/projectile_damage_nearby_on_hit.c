@@ -35,7 +35,7 @@ void projectile_damage_nearby_on_hit(Moby *moby, HoverbombProjectileVars *vars, 
     s.damage = vars->damage;
     s.has_push = 1;
     s.source = moby;
-    *(VecQuad *)s.push.f = *(VecQuad *)vars->velocity;
+    vec_copy(s.push.f, vars->velocity);
     vec_scale_to_length(&s, &s, 1.0f);
     s.push.f[3] = HIT_PUSH_MARK;
     s.kind = 3;

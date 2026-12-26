@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -47,7 +48,7 @@ void shop_reset_menu_camera_pal(void)
         FastVecAdd(&out, &out, g_vendor_menu_state.moby + 0x10);
         dir[0] = 0;
         dir[1] = 0;
-        dir[2] = FastAddRotations(*(float *)(g_vendor_menu_state.moby + 0xF8), 3.1415927f);
+        dir[2] = FastAddRotations(*(float *)(g_vendor_menu_state.moby + 0xF8), PI);
         stub_empty_14((char *)&out, dir, 0, pose_flag);
         cam_set_mode_state(2);
     }

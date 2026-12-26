@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 
 #include "pvars/extermibot.h"
@@ -25,13 +26,13 @@ void extermibot_aim_torso_pal(Moby *moby) {
     case 3: case 4: case 5: case 6: case 7:
     case 10: case 11: case 12: case 13: case 14: case 15:
         if (vars->walk_mode == 1) {
-            if (FastDiffRots(vars->aim_yaw, moby->rot[2]) > 0.6108652949333191f) {
+            if (FastDiffRots(vars->aim_yaw, moby->rot[2]) > DEG(35)) {
                 moby_step_at_own_position_factor_pal(moby, vars->aim_yaw);
             } else {
                 if ((u8 *)vars->target_7C0)
                     math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,
-                                  0.010053098f, 0.010053098f,
-                                  0.25132746f, 0);
+                                  PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.4f)),
+                                  PAL_SPEED(PER_SEC(DEG(720))), 0);
                 moby_step_at_own_position_pal(moby);
             }
         } else {
@@ -39,8 +40,8 @@ void extermibot_aim_torso_pal(Moby *moby) {
             else moby_step_at_own_position_pal(moby);
             if ((u8 *)vars->target_7C0)
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], moby->rot[2], &vars->target_turn_velocity,
-                              0.010053098f, 0.010053098f,
-                              0.25132746f, 0);
+                              PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.4f)),
+                              PAL_SPEED(PER_SEC(DEG(720))), 0);
         }
         break;
     case 8: case 9:
@@ -53,14 +54,14 @@ void extermibot_aim_torso_pal(Moby *moby) {
         }
         if ((u8 *)vars->target_7C0) {
             if (vars->walk_mode == 1 &&
-                FastDiffRots(vars->aim_yaw, moby->rot[2]) < 0.6108652949333191f) {
+                FastDiffRots(vars->aim_yaw, moby->rot[2]) < DEG(35)) {
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,
-                              0.010053098f, 0.010053098f,
-                              0.25132746f, 0);
+                              PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.4f)),
+                              PAL_SPEED(PER_SEC(DEG(720))), 0);
             } else {
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], moby->rot[2], &vars->target_turn_velocity,
-                              0.010053098f, 0.010053098f,
-                              0.25132746f, 0);
+                              PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.4f)),
+                              PAL_SPEED(PER_SEC(DEG(720))), 0);
             }
         }
         break;

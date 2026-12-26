@@ -1,6 +1,7 @@
 /* UpdateFadingMobyList_pal, the PAL copy of UpdateFadingMobyList: the same C, where the
  * per-frame step 1/60 becomes 1/50 and the callee at +0x98 is part_spawn_model_trails_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -28,7 +29,7 @@ void UpdateFadingMobyList_pal(void) {
             FadingMobyEntry *entry = &g_fading_moby_list[i];
             Moby *object = entry->object;
             if (*fade != zero) {
-                ref_L00_003E7C88_00(fade, 0.0f, g_fade_duration_scale * 0.020000001f);
+                ref_L00_003E7C88_00(fade, 0.0f, g_fade_duration_scale * PAL_SPEED(PER_SEC(1)));
                 part_spawn_model_trails_pal(object, g_model_trail_params, *fade);
                 moby_set_fading_alpha_color(i, g_fade_color_table[0]);
             } else {

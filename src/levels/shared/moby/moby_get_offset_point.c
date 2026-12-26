@@ -18,7 +18,7 @@ void moby_get_offset_point(Moby *moby, char *outPos)
     *(VecQuad *)localOffset = zeroVec;
     localOffset[0] = g_moby_point_offset_x;
     localOffset[3] = 1.0f;
-    *(VecQuad *)worldOffset = *(VecQuad *)localOffset;
+    vec_copy(worldOffset, localOffset);
     matrix_mul_vec3(worldOffset, worldOffset, moby->rot_rows);
     FastVecAdd(outPos, worldOffset, moby->position);
 }

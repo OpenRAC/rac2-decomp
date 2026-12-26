@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -55,14 +56,14 @@ void spin_shrink_update_pal(Moby *obj) {
     } else ctl->dist = 2000.0f;
     if (obj->state == 0) {
         qzero_nc(rot);
-        rot[2] = 0.022689285f;
+        rot[2] = PAL_SPEED(PER_SEC(DEG(65)));
         euler_rotation_basis(scratch.transform.mat, rot);
         multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
         gravity_get_up_direction(obj->position, ctl->direction, 0);
         vec_negate_and_forward(obj->rot_rows, ctl->direction, 0);
     } else {
         qzero_nc(rot);
-        rot[2] = ((37.0f - (f32)obj->state_time) * 22.0f + 155.0f) * 0.0003490659f;
+        rot[2] = ((37.0f - (f32)obj->state_time) * 22.0f + 155.0f) * PAL_SPEED(DEG_PER_SEC(1));
         euler_rotation_basis(scratch.transform.mat, rot);
         if (flag_set_first_pending(obj)) { obj->alpha = 127; obj->scale *= 1.2f; }
         if (obj->alpha >= 3) obj->alpha--;
@@ -114,7 +115,7 @@ void spin_shrink_update_pal(Moby *obj) {
             FastVecAdd(obj->position, obj->position, scratch.transform.start);
         }
     }
-    if (obj->state_time < 65535) (obj->state_time)++;
+    if (obj->state_time < 65535) obj->state_time++;
     else obj->state_time = 0;
     if (ctl->staggered != 0 && (obj->state_time & 31) == 0) {
         FastVecScale(rot, ctl->direction, 6.0f);

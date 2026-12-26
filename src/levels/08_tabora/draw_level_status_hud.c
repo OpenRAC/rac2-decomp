@@ -15,11 +15,12 @@
 
    `hero` is one int local that holds the hero's address and later the counter colour. With two
    sets alias analysis has no base for it, so the palette stores stay behind the hero load. */
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern int g_screen_width, g_screen_height;
-extern int g_pad_pressed_flags __attribute__((section(".data")));
 extern int g_current_map_index;
 extern int g_frame_l08_counter;
 extern unsigned char *g_hud_l08_text_table;
@@ -222,7 +223,7 @@ int DrawLevelStatusHud(void)
             0xFFFFF1, colors);
         hero_end_saved_float_hold();
     }
-    if (g_current_map_index == 8 || g_current_map_index == 19) {
+    if (g_current_map_index == LEVEL_TABORA || g_current_map_index == LEVEL_GRELBIN) {
         unsigned char *str;
         if (*(short *)(vars + 0x8E)) {
             float ratio, scale, alpha;
@@ -253,7 +254,7 @@ int DrawLevelStatusHud(void)
                 hero = 0x80FFDE8D; /* From here on `hero` is the counter'vars colour. */
                 hero = mask & hero;
                 text_draw_medium(x,y,(unsigned int)hero,line,strlen(line));
-            } else if (g_pad_pressed_flags & 0x80) {
+            } else if (g_pad_state.held & PAD_SQUARE) {
                 str = GetLocalizedString(0x2F57);
                 DrawCenteredScaledText(g_screen_width-g_hud_bar_label_x_margin,g_screen_height-hud_coord(g_hud_l08_layout_mode, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f),
                     (unsigned int)(mask&0x80F0F0F0),str,0xD,g_hud_bar_text_param);

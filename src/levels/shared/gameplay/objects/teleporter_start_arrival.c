@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,20 +24,20 @@ void teleporter_start_arrival(Moby *moby) {
     arrive_pos[2] = 0;
     FastVecAdd(arrive_pos, arrive_pos, vars->base_position);
     vec_clear_128(arrive_rot);
-    arrive_rot[2] = FastAddRotations(vars->base_position[3], 3.1415929794311523f);
+    arrive_rot[2] = FastAddRotations(vars->base_position[3], DEG(180));
     FadeToBlack(10);
-    if (g_hero.vehicle_mode == 3) hero_reset_for_area_start(0);
+    if (g_hero.vehicle_mode == HERO_AS_HOLOGUISE) hero_reset_for_area_start(0);
     hero_reset_position_and_direction(arrive_pos, arrive_rot, 0x6F, 0);
     PlayMobySound(0, 0, moby);
     cam_pos[0] = FastCos(vars->base_position[3])*1.25f;
     cam_pos[1] = FastSin(vars->base_position[3])*1.25f;
     cam_pos[2] = 0;
-    cam_pos[0] += FastCos(FastAddRotations(vars->base_position[3], 1.5707964897155762f))*4.0f;
-    cam_pos[1] += FastSin(FastAddRotations(vars->base_position[3], 1.5707964897155762f))*4.0f;
+    cam_pos[0] += FastCos(FastAddRotations(vars->base_position[3], DEG(90)))*4.0f;
+    cam_pos[1] += FastSin(FastAddRotations(vars->base_position[3], DEG(90)))*4.0f;
     FastVecAdd(cam_pos, cam_pos, vars->base_position);
     cam_pos[2] += 1;
     vec_clear_128(cam_rot);
-    cam_rot[2] = fast_subtract_rotations(vars->base_position[3], 1.5707964897155762f);
+    cam_rot[2] = fast_subtract_rotations(vars->base_position[3], DEG(90));
     SetCamera5Pose(cam_pos, cam_rot, 1, 0, 0);
     object_copy_vector_to_selected(cam_pos);
     cam_set_state_rotation(cam_rot);

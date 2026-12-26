@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "vector_math.h"
 #include "structs/vector.h"
@@ -31,8 +32,8 @@ void hero_update_lean_reference_pal(void)
 {
     u8 scratch[64];
     WordVec A, B, C;
-    float hi = 0.050400004f;
-    float lo = 0.43200004f;
+    float hi = PAL_ACCEL(0.035f);
+    float lo = PAL_ACCEL(0.3f);
 
     *(Quadword *)&A = 0;
     *(Quadword *)&B = 0;
@@ -53,7 +54,7 @@ void hero_update_lean_reference_pal(void)
         *(Quadword *)&A = *(Quadword *)(Quadword *)g_hero.ground_normal;
 
     if (g_hero.air_frames != 0 && g_hero.ground_tilt_timer != 0) {
-        lo = 0.0014400001f;
+        lo = PAL_ACCEL(0.001f);
         hi = lo;
     }
 

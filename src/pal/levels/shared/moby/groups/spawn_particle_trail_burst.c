@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -31,9 +32,9 @@ void SpawnParticleTrailBurst_pal(float *point)
     for (i = 0; i < 15; i++) {
         scale = math_random_float_range(0.5f, 1.25f);
         kind = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-        elevation = math_random_float_range(0.0f, 1.3962636f);
-        angle = FastAddRotations(base_angle, math_random_signed_float_range(0.0f, 1.3962636f));
-        vec_build_spherical_offset(direction, scale * 0.020000001f, angle, elevation);
+        elevation = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(base_angle, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(direction, scale * PAL_SPEED(PER_SEC(1)), angle, elevation);
         position[0] = point[0] + math_random_signed_float_range(0.0f, 0.2f);
         position[1] = point[1] + math_random_signed_float_range(0.0f, 0.2f);
         position[2] = point[2] + math_random_signed_float_range(0.0f, 0.2f);
@@ -46,17 +47,17 @@ void SpawnParticleTrailBurst_pal(float *point)
         if (sign == 0)
             sign--;
         speed = math_random_float_range(1.0f, 4.0f);
-        vec_random_direction(direction, speed * 0.020000001f, speed * 0.020000001f);
-        *(VecQuad *)position = *(VecQuad *)point;
+        vec_random_direction(direction, speed * PAL_SPEED(PER_SEC(1)), speed * PAL_SPEED(PER_SEC(1)));
+        vec_copy(position, point);
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
         effect = part_spawn_ground_effect(trail_scale * 0.1f, position, 50, trail_scale,
-                               0x7FFF1010, 0, sign, direction, 0, 0.0043200003f);
+                               0x7FFF1010, 0, sign, direction, 0, PAL_ACCEL(0.003f));
         if (effect != 0)
             effect->draw_range = FloatToInt(4.0f) + 112;
         effect = part_spawn_ground_effect(trail_scale * 0.05f, position, 50, trail_scale * 0.5f,
-                               0x7F7F7F7F, 1, -sign, direction, 0, 0.0043200003f);
+                               0x7F7F7F7F, 1, -sign, direction, 0, PAL_ACCEL(0.003f));
         if (effect != 0)
             effect->draw_range = FloatToInt(4.0f) + 112;
     }

@@ -4,7 +4,7 @@
 
 /* The record of g_is_pal_video: selects 0.14 vs 0.1167 fade step (7/50 vs 7/60). */
 typedef struct IsPalVideo {
-    /* 0x000 */ s32 unk_000;
+    /* 0x000 */ s32 is_pal;
     /* 0x004 */ u8 pad_004[0x4];
     /* 0x008 */ s32 mode;
     /* 0x00C */ s32 slider1;

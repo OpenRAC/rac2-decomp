@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/burst4372.h"
 #include "pvars/zone_color_pulse.h"
 #include "structs/moby.h"
@@ -78,7 +79,7 @@ void zone_color_pulse_update(Moby *self)
         if (rec[0x31] != 0) {
             phase = IntToFloat(g_frame_l12_counter % 60);
             period = IntToFloat(60);
-            phase *= 6.2831855f;
+            phase *= 2 * PI;
             phase /= period;
             *(s32 *)(rec + 0x78) = PulseColor(0x802020A0, 0x80202050, phase - 3.1415927f);
         }

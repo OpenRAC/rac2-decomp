@@ -42,7 +42,7 @@ void racer_activate_linked(Moby *moby) {
     flag_on = 1;
     active_state = 2;
 
-    slot_ptr = (s32 *)(vars->slots_1E4);
+    slot_ptr = (s32 *)vars->slots_1E4;
     remaining = 0x14;
     do {
         racer_index = *slot_ptr;

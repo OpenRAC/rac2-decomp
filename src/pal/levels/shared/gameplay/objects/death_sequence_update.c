@@ -22,7 +22,7 @@ void death_sequence_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        anim_start_immediate(moby, 0, math_random_int_below(*(u8 *)(((u8 *)moby->pclass->seqs[0]) + 0x10)));
+        anim_start_immediate(moby, 0, math_random_int_below(moby->pclass->seqs[0]->nframes));
         moby_set_state(moby, 1, -1);
         break;
     case 1:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -11,7 +12,7 @@ void PlacePointWithPolarJitter(float *out, VecQuad *src, float dist, float ang_j
     float ang;
 
     ang = fast_arc_tan(out[0] - v[0], out[1] - v[1]);
-    ang_jit *= 0.017453294f;
+    ang_jit *= DEG(1);
     ang += math_random_float_range(-ang_jit, ang_jit);
     dist += math_random_float_range(-dist_jit, dist_jit);
     qcopy(out, p);

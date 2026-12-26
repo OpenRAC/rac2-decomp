@@ -56,7 +56,7 @@ Particle *part_spawn_smoke_alt_pal(VecQuad *position, VecQuad *velocity, unsigne
             p->life = 0xF - rand() % 12;
         } else {
             p->life = 0xF;
-            p->unk0C = 1e+04f;
+            p->unk0C = 10000.0f;
         }
         m->unk1C = arg3;
     }

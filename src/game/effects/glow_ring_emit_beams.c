@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "globals/glow_ring_entry.h"
@@ -27,10 +28,10 @@ void glow_ring_emit_beams(Moby *object)
         e = (GlowRingEntry *)(i * 0x30 + (int)g_glow_ring_entries[0]);
         if (e->owner != object)
             continue;
-        e->angle = 6.2831855f - IntToFloat(e->step) * 6.2831855f / IntToFloat(e->steps - 1);
+        e->angle = (2 * PI) - IntToFloat(e->step) * (2 * PI) / IntToFloat(e->steps - 1);
         vec_scale_to_length(v, e, e->scale);
         k = IntToFloat(math_random_int_range(0x30, 0x50));
-        n = FloatToInt(FastCos(e->angle - 3.1415927f) * (k * 0.5f) + k * 0.5f);
+        n = FloatToInt(FastCos(e->angle - PI) * (k * 0.5f) + k * 0.5f);
         vars = object->pvars;
         FastVecAdd(v, v, object->position);
         gfx_draw_two_strip_beam(object->position, v, 0x800000, n, 0x2F, 2, vars->unk_18 * 0.25f, 0.0f,

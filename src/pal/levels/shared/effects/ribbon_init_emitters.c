@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/banner.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -35,8 +36,8 @@ void ribbon_init_emitters_pal(Moby *moby)
     for (i = 0; i < 2; i++) {
         u8 *emitter = (u8 *)vars + i * 0xA0;
 
-        vec_random_direction(emitter + 0x60, g_ribbon_emitter_angle_a_deg * 0.0003490659f, g_ribbon_emitter_angle_b_deg * 0.0003490659f);
-        vec_random_direction(emitter + 0x70, g_ribbon_emitter_angle_a_deg * 0.0003490659f, g_ribbon_emitter_angle_b_deg * 0.0003490659f);
+        vec_random_direction(emitter + 0x60, g_ribbon_emitter_angle_a_deg * PAL_SPEED(DEG_PER_SEC(1)), g_ribbon_emitter_angle_b_deg * PAL_SPEED(DEG_PER_SEC(1)));
+        vec_random_direction(emitter + 0x70, g_ribbon_emitter_angle_a_deg * PAL_SPEED(DEG_PER_SEC(1)), g_ribbon_emitter_angle_b_deg * PAL_SPEED(DEG_PER_SEC(1)));
         vec_random_direction(emitter + 0x80, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
         vec_random_direction(emitter + 0x90, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
         qcopy(vars, vars->position);

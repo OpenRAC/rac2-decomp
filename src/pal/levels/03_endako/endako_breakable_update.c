@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -51,9 +52,9 @@ void endako_breakable_update_pal(Moby *moby) {
         moby_compute_local_point(moby, c, 0, 0, moby->scale*20.0f);
         for (i = 0; i < 4; i++) {
             float d[4] __attribute__((aligned(16)));
-            d[0] = (i / 2 * 2 - 1) * 0.040000003f;
-            d[1] = (i % 2 * 2 - 1) * 0.040000003f;
-            d[2] = 0.080000006f;
+            d[0] = (i / 2 * 2 - 1) * PAL_SPEED(PER_SEC(2));
+            d[1] = (i % 2 * 2 - 1) * PAL_SPEED(PER_SEC(2));
+            d[2] = PAL_SPEED(PER_SEC(4));
             matrix_mul_vec3(d, d, moby->rot_rows);
             part_spawn_glow_fade_effects_pal(0.25f, moby, c, 6, 1, d, 0x50404040, 0, 5, 0.75f, 1.25f);
         }

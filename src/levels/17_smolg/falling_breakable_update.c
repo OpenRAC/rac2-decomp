@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/falling_breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,7 +27,7 @@ void falling_breakable_update(Moby *moby) {
             ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             vars->hit_moby = g_aim_hit_result;
             if (ground < moby->position[2]) {
-                vars->fall_speed += g_falling_breakable_rate * 0.00027777778f;
+                vars->fall_speed += g_falling_breakable_rate * PER_SEC_SQ(1);
                 moby->position[2] -= vars->fall_speed;
             } else {
                 vars->fall_speed = 0;

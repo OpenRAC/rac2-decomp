@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -104,8 +105,8 @@ void light_controller_update_pal(Moby *self)
         }
         st->time = 0.0f;
         st->step = 0.019867549f;
-        st->fade_start *= 0.017453294f;
-        st->fade_end *= 0.017453294f;
+        st->fade_start *= DEG(1);
+        st->fade_end *= DEG(1);
         word_a = st->rgba_a[3] << 24 | st->rgba_a[2] << 16;
         word_a |= st->rgba_a[1] << 8;
         word_a |= st->rgba_a[0];
@@ -167,13 +168,13 @@ void light_controller_update_pal(Moby *self)
                 break;
             case 4:
                 half = 0.5f;
-                quarter = 1.5707965f;
-                rise = 1.3962636f;
-                full = 1.48353f;
-                fall = 1.6580629f;
-                gone = 2.007129f;
+                quarter = DEG(90);
+                rise = DEG(80);
+                full = DEG(85);
+                fall = DEG(95);
+                gone = DEG_PER_SEC(6900);
                 time = st->time;
-                theta = time * half * 3.1415927f;
+                theta = time * half * PI;
                 phi = time * quarter;
                 sin_theta = FastSin(theta);
                 axis[0] = sin_theta * FastCos(phi);
@@ -182,7 +183,7 @@ void light_controller_update_pal(Moby *self)
                 matrix_mul_vec3(axis, axis, self->rot_rows);
                 vec_subtract_vec4(probe, e->pos, self->position);
                 vec_scale_to_length(probe, probe, 1.0f);
-                elev = 1.5707964f - FastArcSin(FastVecDot(probe, axis));
+                elev = (PI / 2) - FastArcSin(FastVecDot(probe, axis));
                 if (elev > rise) {
                     if (elev <= full)
                         blend = math_smooth_step((elev - rise) / (full - rise));
@@ -204,7 +205,7 @@ void light_controller_update_pal(Moby *self)
                 fade = 1.0f;
                 vec_scale_to_length(axis, to_cam, 1.0f);
                 matrix_mul_vec3(probe, st->off, e);
-                angle = 1.5707964f - FastArcSin(FastVecDot(probe, axis));
+                angle = (PI / 2) - FastArcSin(FastVecDot(probe, axis));
                 if (angle >= st->fade_end)
                     fade = 0.0f;
                 else if (angle > st->fade_start)

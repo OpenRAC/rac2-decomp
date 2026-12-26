@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -94,7 +95,7 @@ void DrawPointLoopRibbon(Moby *moby) {
             float alpha;
             u32 tex_color;
             quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_D8;
-            alpha = FastSin(state->unk_D0 * 3.1415927410125732f);
+            alpha = FastSin(state->unk_D0 * PI);
             tex_color = g_effect_tex_color_table[index];
             quad.colors[j] = FastTweenColor(tex_color & mask, tex_color, alpha);
         }
@@ -104,7 +105,7 @@ void DrawPointLoopRibbon(Moby *moby) {
             float alpha;
             u32 tex_color;
             quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_DC;
-            alpha = FastSin(state->unk_D4 * 3.1415927410125732f);
+            alpha = FastSin(state->unk_D4 * PI);
             tex_color = g_effect_tex_color_table[index];
             quad.colors[j] = FastTweenColor(tex_color & 0xFFFFFF, tex_color, alpha);
         }
@@ -128,7 +129,7 @@ void DrawPointLoopRibbon(Moby *moby) {
         float alpha;
         u32 tex_color;
         quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_D8;
-        alpha = FastSin(state->unk_D0 * 3.1415927410125732f);
+        alpha = FastSin(state->unk_D0 * PI);
         tex_color = g_effect_tex_color_table[index];
         quad.colors[j] = FastTweenColor(tex_color & 0xFFFFFF, tex_color, alpha);
     }
@@ -138,7 +139,7 @@ void DrawPointLoopRibbon(Moby *moby) {
         float alpha;
         u32 tex_color;
         quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_DC;
-        alpha = FastSin(state->unk_D4 * 3.1415927410125732f);
+        alpha = FastSin(state->unk_D4 * PI);
         tex_color = g_effect_tex_color_table[index];
         quad.colors[j] = FastTweenColor(tex_color & 0xFFFFFF, tex_color, alpha);
     }

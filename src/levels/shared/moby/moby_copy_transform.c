@@ -7,9 +7,9 @@ void moby_copy_transform(Moby *source, Moby *dest) {
     VecQuad *src_vec;
     VecQuad *dst_vec;
     int i;
-    *(VecQuad *)dest->position = *(VecQuad *)source->position;
-    src_vec = (VecQuad *)(source->rot_rows);
-    dst_vec = (VecQuad *)(dest->rot_rows);
+    vec_copy(dest->position, source->position);
+    src_vec = (VecQuad *)source->rot_rows;
+    dst_vec = (VecQuad *)dest->rot_rows;
     for (i = 0; i < 3; i++)
         *dst_vec++ = *src_vec++;
 }

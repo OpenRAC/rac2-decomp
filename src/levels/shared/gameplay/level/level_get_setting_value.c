@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -78,7 +79,7 @@ void InitializeHero(void)
             break;
         }
     }
-    if (g_current_map_index_word[0] == 1 || g_current_map_index_word[0] == 8)
+    if (g_current_map_index_word[0] == LEVEL_OOZLA || g_current_map_index_word[0] == LEVEL_TABORA)
         (*(unsigned char *)((char *)((Moby *)g_hero.moby) + 0x7E)) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_menu_choice_table[0] == 0)
@@ -126,7 +127,7 @@ void hero_reset_to_idle(void)
     g_hero.capsule_bottom = 0.7f;
     g_hero.capsule_top_target = 0.8f;
     g_hero.capsule_bottom_target = 0.7f;
-    g_hero.vent_updraft = g_current_map_index == 0x1A;
+    g_hero.vent_updraft = g_current_map_index == LEVEL_JAMMING_ARRAY;
     g_hero_aim_speed_start[0] = 0;
     g_hero.state.current = HERO_STATE_IDLE;
     g_hero.anim_frame_rate = 1.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -39,16 +40,16 @@ int flyer_init_check_death_pal(Moby *self)
         data->info.look_range = FloatToInt(10.0f);
         data->info.look_height = FloatToInt(8.0f);
         if (data->turn_speed == -1.0f)
-            data->turn_speed = 0.01745329424738884f * math_random_signed_float_range(25.0f, 100.0f);
+            data->turn_speed = DEG(1) * math_random_signed_float_range(25.0f, 100.0f);
         else
-            data->turn_speed *= 0.01745329424738884f;
+            data->turn_speed *= DEG(1);
         self->update_dist = 48;
-        data->move.speed = data->walk_speed * 0.020000001f;
+        data->move.speed = data->walk_speed * PAL_SPEED(PER_SEC(1));
         /* The -1 bytes between 0x9C and 0x110 keep the 0.85..25.13 constants live one
            insn longer than 0.4 before local-alloc, which gives retail's $f3..$f7. */
         data->reaction.state = 11;
         data->reaction.speed = 0.120000005f;
-        data->reaction.rise_speed = 0.080000006f;
+        data->reaction.rise_speed = PAL_SPEED(PER_SEC(4));
         data->reaction.gravity = 0.006f;
         data->reaction.fall_gravity = 0.012f;
         data->reaction.drag = 0.006f;
@@ -56,8 +57,8 @@ int flyer_init_check_death_pal(Moby *self)
         data->reaction.small_top_time = -1; data->reaction.small_land_time = -1; data->reaction.big_top_time = -1; data->reaction.big_land_time = -1; data->reaction.death_top_time = -1; data->reaction.death_land_time = -1;
         data->move.radius = 0.85f;
         data->move.max_step_up = 0.75f;
-        data->move.max_slope = 1.134464144706726f;
-        data->move.walk_angle = 25.13274383544922f;
+        data->move.max_slope = DEG(65);
+        data->move.walk_angle = DEG(1440);
         data->path_point = 1;
         data->reaction.behavior = 3;
         data->reaction.small_anim = 0; data->reaction.big_anim = 0; data->reaction.death_anim = 0; data->reaction.tumble_anim = 0;
@@ -67,7 +68,7 @@ int flyer_init_check_death_pal(Moby *self)
         data->move.max_step_down = 0.5f;
         data->move.gravity = 0;
         data->move.flags |= 0x10;
-        moby_set_controller_speed_limits(self, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
+        moby_set_controller_speed_limits(self, PAL_ACCEL(0.006666667f), PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(2880))), PAL_SPEED(PER_SEC(DEG(2880))));
         qcopy(data->home, self->position);
         data->info.weight = 3; data->info.morph = 1;
         data->unk_210 = 1.0f;

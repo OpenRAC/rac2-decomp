@@ -165,7 +165,7 @@ void load_relocate_world_object_parts(void)
             moby->next_seq = partIndex;
             g_scene_playback_state.objects[i] = moby;
             if (moby->oclass == 0xD54) {
-                g_scene_playback_state.unk_054 = (u32)moby;
+                g_scene_playback_state.equipment_moby = (u32)moby;
             }
         }
         *(u32 *)&moby->pvars = modelEnd;

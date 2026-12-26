@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -27,7 +28,7 @@ void trooper_update_body_pal(char *moby_arg) {
     if ((g_frame_l20_counter & 7) == (((s32)moby >> 8) & 7)) {
         trooper_count_closer_mates(moby);
     }
-    turn_step = 0.013962637f;
+    turn_step = PAL_ACCEL(DEG_PER_SEC_SQ(2000));
     turn_error = fast_subtract_rotations(state->gun_yaw, moby->rot[2]);
     {
         f32 turn_step_b = turn_step;

@@ -26,7 +26,7 @@ void flying_l00_shot_update_pal(Moby *moby)
         moby->state = 1;
     case 1:
         position = moby->position;
-        *(VecQuad *)&old_position = *(VecQuad *)position;
+        vec_copy(&old_position, position);
         FastVecAdd(position, vars, position);
         vec_transform_or_copy(position, position);
         part_steer_effect_direction(vars->effect_slot, vars, 0);

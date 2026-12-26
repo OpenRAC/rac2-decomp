@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
@@ -48,7 +49,6 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-extern int g_menu_input_flags;
 
 
 extern MenuGrid g_menu_highlight_state;
@@ -72,7 +72,7 @@ int items_page_update_us2(void) {
     int value;
 
     cursorBefore = menu_get_setting_value();
-    flags = g_menu_input_flags;
+    flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         result = menu_go_back();
     } else if (flags & 0x900) {

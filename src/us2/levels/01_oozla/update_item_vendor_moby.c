@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -10,6 +11,7 @@
 #include "game/save.h"
 #include "vector_math.h"
 
+#include "structs/pad.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -19,7 +21,6 @@ extern u8 g_removal_trigger_flag[] MACRO_ADDR;
 extern u8 g_cheats[] MACRO_ADDR;
 extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern u8 g_level_flag_byte;
-extern s32 g_pad_held_flags;
 extern WeaponRow g_weapon_l01_table[];
 extern u8 g_cutscene_vars[];
 extern u8 *g_swamp_patrol_positions[] MACRO_ADDR;
@@ -126,7 +127,7 @@ void UpdateItemVendorMoby_us2(Moby *moby)
             module_call_table_handler(180);
             text_print_localized_formatted(0x12FE, (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price, -1);
             level_apply_index_for_key(moby);
-            if ((g_pad_held_flags & 0x10) && req_push_queue(g_cutscene_vars, 40)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_cutscene_vars, 40)) {
                 req_launch_queued(g_cutscene_vars);
                 moby_set_state(moby, 5, -1);
             }
@@ -183,7 +184,7 @@ remove_self:
         active = 1;
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
             FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
-                                                   g_hero.motion.body_center[1] - moby->position[1])) < 1.5707965f) {
+                                                   g_hero.motion.body_center[1] - moby->position[1])) < DEG(90)) {
             if (0.01f < FastVecLength(g_hero.motion.displacement))
                 *(s32 *)(state + 0x114) = 120;
             else
@@ -194,8 +195,8 @@ remove_self:
         }
         if (fast_dec_word_timer(state + 0x118)) {
             *(s32 *)(state + 0x118) = FloatToInt(math_random_float_range(180.0f, 300.0f));
-            angle = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
-            vec_build_spherical_offset(state + 0x100, 6.0f, angle, math_random_float_range(0.0f, 30.0f) * 0.017453294f);
+            angle = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * DEG(1));
+            vec_build_spherical_offset(state + 0x100, 6.0f, angle, math_random_float_range(0.0f, 30.0f) * DEG(1));
             FastVecAdd(state + 0x100, state + 0x100, moby->position);
         }
         if (*(s32 *)(state + 0x114)) {
@@ -211,14 +212,14 @@ remove_self:
         FastVecSub(delta, target, origin);
         yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-        if (1.5707965f < yaw)
-            yaw = 1.5707965f;
-        else if (yaw < -1.5707965f)
-            yaw = -1.5707965f;
-        if (0.17453295f < pitch)
-            pitch = 0.17453295f;
-        else if (pitch < -0.17453295f)
-            pitch = -0.17453295f;
+        if (DEG(90) < yaw)
+            yaw = DEG(90);
+        else if (yaw < -DEG(90))
+            yaw = -DEG(90);
+        if (DEG(10) < pitch)
+            pitch = DEG(10);
+        else if (pitch < -DEG(10))
+            pitch = -DEG(10);
         *(f32 *)(state + 0x64) = pitch;
         *(f32 *)(state + 0x68) = yaw * 0.6f;
         *(f32 *)(state + 0xE8) = yaw * 0.4f;

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "enums/level.h"
 #include "pvars/aranos_prison_guard.h"
 
 #include "structs/moby.h"
@@ -24,7 +26,7 @@ void guard_update_common_pal(Moby *moby)
     int hit;
 
     if (moby->state == 0) {
-        if (g_current_map_index[0] == 2 && moby->position[2] > 400.0f) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && moby->position[2] > 400.0f) {
             if (g_aim_l14_blocked_flag == 0)
                 return;
             coll_get_ground_distance_below(moby->position, moby, moby->position);
@@ -64,16 +66,16 @@ void guard_update_common_pal(Moby *moby)
         vars->move.clearance = vars->scale * 0.2f;
         vars->move.radius = vars->scale * 0.3f;
         vars->move.max_step_down = 0.4f;
-        vars->move.max_slope = 1.5707964897155762f;
-        vars->move.walk_angle = 0.523598849773407f;
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
         vars->move.flags |= 0x280;
-        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * 0.01745329424738884f;
+        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
         vars->move.walk_anim = 7;
         vars->move.run_anim = 6;
         vars->move.weave_min_frames = 100;
         vars->move.weave_max_frames = 150;
         vars->move.max_anim_speed = 3.0f;
-        vars->move.anim_base_speed = g_guard_frame_scale * 0.020000001f;
+        vars->move.anim_base_speed = g_guard_frame_scale * PAL_SPEED(PER_SEC(1));
         vars->angle = math_random_angle();
         if (vars->starts_inside != 0) {
             moby->flags = (moby->flags | 0x41) & ~0x1000;
@@ -86,7 +88,7 @@ void guard_update_common_pal(Moby *moby)
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0);
         }
-        *(VecQuad *)vars->home = *(VecQuad *)moby->position;
+        vec_copy(vars->home, moby->position);
     }
 
     if (moby->in_view != 0) {

@@ -34,38 +34,38 @@ void cam_set_value_target(s32 frames, s32 mode, f32 target, f32 extra1, f32 extr
     switch (mode) {
     case 0: {
         s8 *camera = g_active_camera;
-        (*(s8 *)((char *)(camera) + (0x3E9))) = 1;
-        (*(f32 *)((char *)(camera) + (0x3D4))) = target;
-        (*(s8 *)((char *)(camera) + (0x3E8))) = 0;
+        (*(s8 *)((char *)camera + 0x3E9)) = 1;
+        (*(f32 *)((char *)camera + 0x3D4)) = target;
+        (*(s8 *)((char *)camera + 0x3E8)) = 0;
         return;
     }
     case 1:
     case 2:
         if (frames == 0) {
             s8 *camera = g_active_camera;
-            (*(f32 *)((char *)(camera) + (0x3D4))) = target;
-            (*(s8 *)((char *)(camera) + (0x3E8))) = 0;
+            (*(f32 *)((char *)camera + 0x3D4)) = target;
+            (*(s8 *)((char *)camera + 0x3E8)) = 0;
         } else {
             s8 *camera = g_active_camera;
-            (*(s16 *)((char *)(camera) + (0x3EA))) = frames;
+            (*(s16 *)((char *)camera + 0x3EA)) = frames;
             step_per_frame = 1.0f / IntToFloat(frames);
-            (*(s8 *)((char *)(camera) + (0x3E8))) = mode;
-            (*(f32 *)((char *)(camera) + (0x3F0))) = (*(f32 *)((char *)(camera) + (0x3D8)));
-            (*(f32 *)((char *)(camera) + (0x3EC))) = step_per_frame;
+            (*(s8 *)((char *)camera + 0x3E8)) = mode;
+            (*(f32 *)((char *)camera + 0x3F0)) = (*(f32 *)((char *)camera + 0x3D8));
+            (*(f32 *)((char *)camera + 0x3EC)) = step_per_frame;
         }
         {
             s8 *camera = g_active_camera;
-            (*(s8 *)((char *)(camera) + (0x3E9))) = 1;
+            (*(s8 *)((char *)camera + 0x3E9)) = 1;
         }
         break;
     case 3: {
         s8 *camera = g_active_camera;
-        (*(s8 *)((char *)(camera) + (0x3E8))) = mode;
-        (*(f32 *)((char *)(camera) + (0x3D4))) = target;
-        (*(s8 *)((char *)(camera) + (0x3E9))) = 1;
-        (*(f32 *)((char *)(camera) + (0x3DC))) = extra1;
-        (*(f32 *)((char *)(camera) + (0x3E0))) = extra2;
-        (*(f32 *)((char *)(camera) + (0x3E4))) = extra3;
+        (*(s8 *)((char *)camera + 0x3E8)) = mode;
+        (*(f32 *)((char *)camera + 0x3D4)) = target;
+        (*(s8 *)((char *)camera + 0x3E9)) = 1;
+        (*(f32 *)((char *)camera + 0x3DC)) = extra1;
+        (*(f32 *)((char *)camera + 0x3E0)) = extra2;
+        (*(f32 *)((char *)camera + 0x3E4)) = extra3;
         break;
     }
     }

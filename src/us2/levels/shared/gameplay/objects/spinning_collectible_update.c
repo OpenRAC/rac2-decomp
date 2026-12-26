@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/save.h"
@@ -11,6 +12,7 @@
 /* spinning_collectible_update_us2, the USA v2.00 copy of spinning_collectible_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
+#include "enums/hero_anim.h"
 #include "structs/hero.h"
 
 extern int g_current_map_index MACRO_ADDR;
@@ -52,9 +54,9 @@ void spinning_collectible_update_us2(Moby *actor)
         ((Fields *)actor)->f[0xF4 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xF8 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xFC / 4] = math_random_angle();
-        state->spin_x = g_collectible_spin_x * 0.00029088825f;
-        state->spin_y = g_collectible_spin_y * 0.00029088825f;
-        state->spin_z = g_collectible_spin_z * 0.00029088825f;
+        state->spin_x = g_collectible_spin_x * DEG_PER_SEC(1);
+        state->spin_y = g_collectible_spin_y * DEG_PER_SEC(1);
+        state->spin_z = g_collectible_spin_z * DEG_PER_SEC(1);
         if (((Fields *)actor)->h[0x32 / 2] < 64)
             ((Fields *)actor)->h[0x32 / 2] = 64;
         actor->state = 1;
@@ -64,10 +66,10 @@ void spinning_collectible_update_us2(Moby *actor)
         ((Fields *)actor)->f[0x2C / 4] = actor->pclass->scale * g_collectible_speed_scale;
         ((Fields *)actor)->f[0x18 / 4] = state->base_position[2] + g_collectible_bob_base +
                                   g_collectible_bob_amplitude * FastSin(((Fields *)actor)->f[0xFC / 4]);
-        ((Fields *)actor)->f[0xF0 / 4] = FastAddRotations(((Fields *)actor)->f[0xF0 / 4], g_collectible_spin_x * 0.00029088825f);
-        ((Fields *)actor)->f[0xF4 / 4] = FastAddRotations(((Fields *)actor)->f[0xF4 / 4], g_collectible_spin_y * 0.00029088825f);
-        ((Fields *)actor)->f[0xF8 / 4] = FastAddRotations(((Fields *)actor)->f[0xF8 / 4], g_collectible_spin_z * 0.00029088825f);
-        ((Fields *)actor)->f[0xFC / 4] = FastAddRotations(((Fields *)actor)->f[0xFC / 4], g_collectible_spin_phase * 0.00029088825f);
+        ((Fields *)actor)->f[0xF0 / 4] = FastAddRotations(((Fields *)actor)->f[0xF0 / 4], g_collectible_spin_x * DEG_PER_SEC(1));
+        ((Fields *)actor)->f[0xF4 / 4] = FastAddRotations(((Fields *)actor)->f[0xF4 / 4], g_collectible_spin_y * DEG_PER_SEC(1));
+        ((Fields *)actor)->f[0xF8 / 4] = FastAddRotations(((Fields *)actor)->f[0xF8 / 4], g_collectible_spin_z * DEG_PER_SEC(1));
+        ((Fields *)actor)->f[0xFC / 4] = FastAddRotations(((Fields *)actor)->f[0xFC / 4], g_collectible_spin_phase * DEG_PER_SEC(1));
         part_draw_bolt_glow_rings(actor);
         if (math_random_int_below(g_collectible_sparkle_chance) == 0)
             part_spawn_sparkle_drift(actor);
@@ -100,7 +102,7 @@ void spinning_collectible_update_us2(Moby *actor)
             }
         }
         if (g_hero.anim_flags & 2)
-            set_hero_animation(0, 0, 30.0f);
+            set_hero_animation(HERO_ANIM_IDLE, 0, 30.0f);
         if (actor->seq == 0 && fast_dec_word_timer((u8 *)state + 0x6C) != 0) {
             g_collectible_spin_timer = 180;
             value_set_entry_by_index_us2(0x1234, -1);

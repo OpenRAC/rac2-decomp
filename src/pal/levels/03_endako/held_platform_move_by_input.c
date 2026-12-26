@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -6,7 +7,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 /* held_platform_move_by_input_pal, the PAL copy of held_platform_move_by_input: the same C, where 1.0f / 60.0f becomes
-   0.020000001f; 0.000277777785f becomes 0.00040000002f. */
+   0.020000001f; 0.00027777778f becomes 0.00040000002f. */
 #include "pvars/spring_holder.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -27,8 +28,8 @@ void held_platform_move_by_input_pal(Moby *moby)
     int id;
     if(moby->state==2) {
         *(VecQuad *)c=0;
-        c[2]=FastAddRotations(g_camera_l03_yaw,g_held_platform_turn_degrees*0.017453294f);
-        *(VecQuad *)(b)=*(VecQuad *)(c);
+        c[2]=FastAddRotations(g_camera_l03_yaw,g_held_platform_turn_degrees*DEG(1));
+        vec_copy((b), (c));
         euler_rotation_basis(scratch.m,b);
         qcopy(a,(&g_hero.stick_x));
         if(FastVecLength(a)>0.0f && g_hero.state.current==HERO_STATE_RIDE) {
@@ -63,10 +64,10 @@ void held_platform_move_by_input_pal(Moby *moby)
     b[2]=0;
     held=vars->contact;
     if(held) {
-        if(*(short *)(held+0xaa)==0xb85) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00040000002f);
-        else vec_clamp_length(b,g_held_platform_other_clamp_scale*0.00040000002f);
+        if(*(short *)(held+0xaa)==0xb85) vec_clamp_length(b,g_held_platform_special_clamp_scale*PAL_ACCEL(0.00027777778f));
+        else vec_clamp_length(b,g_held_platform_other_clamp_scale*PAL_ACCEL(PER_SEC_SQ(1)));
     } else {
-        vec_clamp_length(b,g_held_platform_clamp_scale*0.00040000002f);
+        vec_clamp_length(b,g_held_platform_clamp_scale*PAL_ACCEL(PER_SEC_SQ(1)));
     }
     FastVecAdd(((u8 *)vars + 0xE0),((u8 *)vars + 0xE0),b);
     FastVecAdd(moby->position,moby->position,((u8 *)vars + 0xE0));

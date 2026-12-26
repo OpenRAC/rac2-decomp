@@ -1,4 +1,6 @@
 #include "common.h"
+#include "moby_classes.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/move_query.h"
 #include "game/moby.h"
@@ -28,7 +30,6 @@ extern CollisionHit g_collision_result;
 extern char g_hero_l00_velocity[];
 extern char *g_follow_camera_object __attribute__((nosda));
 extern int g_bolt_counter_base[] MACRO_ADDR;
-extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode __attribute__((sda));
 extern float g_global_object_timer_rate __attribute__((sda));
 extern char *g_global_object_data __attribute__((sda));
@@ -136,7 +137,7 @@ void timed_ground_actor_update_pal(Moby *obj)
         vec_add_object_direction_scaled(((Moby *)obj)->position, vars, 0.0044f);
         if (CollLine(&scratch.previous, ((Moby *)obj)->position, 0, obj, 0)) {
             Moby *other = (char *)g_collision_result.moby;
-            if (other && (other == g_hero.moby || other->oclass == 0x907))
+            if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
             qcopy(((Moby *)obj)->position, (Vec4f *)&g_collision_result.point);
             ForceClaimNotice(6, 0, 1);
@@ -166,7 +167,7 @@ void timed_ground_actor_update_pal(Moby *obj)
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 8;
         }
-        if (g_pad_held_flags & 32) {
+        if (g_pad_state.pressed & PAD_CIRCLE) {
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 8;
         }

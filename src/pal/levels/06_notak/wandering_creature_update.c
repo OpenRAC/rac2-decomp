@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -29,15 +31,15 @@ void wandering_l06_creature_update_pal(Moby *obj)
     float angle, speed;
     int flags, anim;
     notak_enemy_update_pal(obj);
-    if (!obj || obj->state == 0xFE || obj->state == 0xFD) return;
+    if (!obj || obj->state == MOBY_FREE || obj->state == MOBY_DELETED) return;
     switch (obj->behavior) {
     case 0:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj, 0.0072000003f, 0.080000006f, 0.005026549f, 0.5026549f);
-            vars->move.braking = 0.0096f;
+            moby_set_controller_speed_limits(obj, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
+            vars->move.braking = PAL_ACCEL(0.006666667f);
             vars->move.arrive_distance = 0.5f;
         }
-        vars->move.anim_base_speed = g_creature_wander_time_b * 0.020000001f;
+        vars->move.anim_base_speed = g_creature_wander_time_b * PAL_SPEED(PER_SEC(1));
         if (vars->mood == 1) {
             if (math_random_int_below(5) == 0) {
                 moby_set_state(obj,5,2);
@@ -47,29 +49,29 @@ void wandering_l06_creature_update_pal(Moby *obj)
         } else if (vars->was_hit) {
             moby_set_state(obj,3,1);
             vars->was_hit = 0;
-            if (vars->call_delay < 250) vars->call_delay = ((s32)math_random_int_range(480,600) * 5 + 2) / 6;
+            if (vars->call_delay < 250) vars->call_delay = PAL_FRAMES(math_random_int_range(480,600));
         }
         break;
     case 1:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj, 0.0072000003f, 0.080000006f, 0.005026549f, 0.5026549f);
+            moby_set_controller_speed_limits(obj, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
             vars->move.arrive_distance = 0.05f;
         }
-        vars->move.anim_base_speed = g_creature_wander_time_a * 0.020000001f;
+        vars->move.anim_base_speed = g_creature_wander_time_a * PAL_SPEED(PER_SEC(1));
         if (vars->mood == 1) moby_set_state(obj,6,2);
         else if (!vars->call_delay) moby_set_state(obj,1,0);
         break;
     case 2:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj, 0.0072000003f, 0.080000006f, 0.005026549f, 0.5026549f);
-            vars->move.braking = 0.0096f;
+            moby_set_controller_speed_limits(obj, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
+            vars->move.braking = PAL_ACCEL(0.006666667f);
             vars->move.arrive_distance = 0.05f;
         }
-        vars->move.anim_base_speed = g_creature_wander_time_a * 0.020000001f;
+        vars->move.anim_base_speed = g_creature_wander_time_a * PAL_SPEED(PER_SEC(1));
         if (vars->mood == 1) break;
         else {
             moby_set_state(obj,3,1);
-            vars->call_delay = ((s32)math_random_int_range(580,600) * 5 + 2) / 6;
+            vars->call_delay = PAL_FRAMES(math_random_int_range(580,600));
         }
         break;
     case 3:
@@ -80,7 +82,7 @@ void wandering_l06_creature_update_pal(Moby *obj)
                 moby_set_state(obj,6,2);
             } else {
                 moby_set_state(obj,3,1);
-                vars->call_delay = ((s32)math_random_int_range(580,600) * 5 + 2) / 6;
+                vars->call_delay = PAL_FRAMES(math_random_int_range(580,600));
             }
         }
         break;
@@ -90,7 +92,7 @@ void wandering_l06_creature_update_pal(Moby *obj)
         if (flag_set_first_pending(obj)) {
             anim = math_random_int_below(4) == 0;
             if (obj->next_seq != anim) anim_start_blended_pal(obj,anim,0,8);
-            vars->idle_frames = ((s32)math_random_int_range(60,120) * 5 + 2) / 6;
+            vars->idle_frames = PAL_FRAMES(math_random_int_range(60,120));
         }
         if (obj->next_seq == 1) {
             if (obj->anim_flags & 2) anim_start_blended_pal(obj,0,0,17);
@@ -126,7 +128,7 @@ void wandering_l06_creature_update_pal(Moby *obj)
         break;
     case 6:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended_pal(obj,6,0,4);
-        if (!(obj->state_time&3)) vars->group_side = (float)moby_count_group_side_from_object(obj,(int)vars->aim.moby,-1)*0.087266475f;
+        if (!(obj->state_time&3)) vars->group_side = (float)moby_count_group_side_from_object(obj,(int)vars->aim.moby,-1)*DEG(5);
         actor_set_glow_effect_pal(obj,vars->aim.position,1);
         actor_aim_head_at_hero(obj);
         if (vars->move.target_distance<=1.25f) moby_set_state(obj,7,-1);

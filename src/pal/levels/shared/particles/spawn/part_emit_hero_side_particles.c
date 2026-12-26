@@ -21,9 +21,9 @@ void part_emit_hero_side_particles_pal(char *self, int threshold)
     if (threshold < (short)n) {
         for (i = 0; i < 2; i++) {
             if (i == 0)
-                f = FastAddRotations(g_hero.motion.rot[2], 0.785398006f);
+                f = FastAddRotations(g_hero.motion.rot[2], 0.785398f);
             else
-                f = fast_subtract_rotations(g_hero.motion.rot[2], 0.785398006f);
+                f = fast_subtract_rotations(g_hero.motion.rot[2], 0.785398f);
             v[0] = FastCos(f) * 0.012000001f;
             v[1] = FastSin(f) * 0.012000001f;
             w[0] = g_hero.motion.pos[0] + v[0] * 18.0f;
@@ -58,7 +58,7 @@ void part_emit_hero_trail_spark_pal(int period, int threshold)
     float angle;
     float radius;
     int lifetime;
-    (g_hero.spray_count)++;
+    g_hero.spray_count++;
     if (threshold < g_hero.spray_count) {
         position[0] = g_hero.motion.pos[0] + math_random_float_range(-0.15f, 0.15f) + g_hero.motion.displacement[0] * 8.0f;
         position[1] = g_hero.motion.pos[1] + math_random_float_range(-0.15f, 0.15f) + g_hero.motion.displacement[1] * 8.0f;

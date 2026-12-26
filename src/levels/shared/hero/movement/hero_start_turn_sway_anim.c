@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/mob_list.h"
 #include "structs/collision.h"
 #include "structs/impact.h"
@@ -11,6 +12,9 @@
 #include "structs/hit_info.h"
 #include "structs/pad.h"
 #include "vector_math.h"
+#include "structs/camera.h"
+#include "structs/moby_motion.h"
+#include "structs/water_pool.h"
 extern void ApproachHeroVelocity(float rate);
 extern f32 ApproachValue(void *value, float target, float step);
 extern void BuildOffsetVectorPair(void *, void *, int, float, float);
@@ -40,7 +44,6 @@ extern void cam_set_view_space_height(void *dst, void *src, float k);
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
-#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingDebris2Vars {
@@ -197,7 +200,7 @@ void hero_start_turn_sway_anim(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
     moby_bob((u32)g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
-                  0.3f, 0.116355299949646f, -1.0f);
+                  0.3f, DEG_PER_SEC(400), -1.0f);
 }
 
 /* Starts the second hero sway animation when in the matching state. */
@@ -205,7 +208,7 @@ void hero_start_second_sway_anim(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
     moby_wobble((u32)g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
-                  0.174532949924469f, 0.02617994323372841f, 0.03490659222006798f);
+                  DEG(10), PER_SEC(DEG(90)), PER_SEC(DEG(120)));
 }
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
@@ -272,7 +275,7 @@ int hero_check_surface_contact(int update) {
         if ((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x8C) {
             qzero(&delta);
         } else {
-            impulse_amount = 0.055000003427267075f;
+            impulse_amount = PER_SEC(3.3f);
             if ((*(GroundHero *)((Hero *)&g_hero)).b[0x1497]) impulse_amount = 0.0f;
             hero_flatten_push_vector(&delta, is_special, impulse_amount, 0.028333336f);
             if (is_special && surface_entry->kind == 4)
@@ -296,26 +299,26 @@ void hero_steer_airborne_by_state(void) {
         (*(HopPlayer *)((Hero *)&g_hero)).ground_speed = (*(HopPlayer *)((Hero *)&g_hero)).flat_speed;
     } else if ((*(HopPlayer *)((Hero *)&g_hero)).state == 16) {
         if ((*(HopPlayer *)((Hero *)&g_hero)).state_timer >= 55) {
-            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).jump_gravity, 0.0069444444961845875f, 0.0019444444915279746f);
+            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).jump_gravity, PER_SEC_SQ(25), PER_SEC_SQ(7));
         }
         if ((*(HopPlayer *)((Hero *)&g_hero)).state_timer < 55) {
             (*(HopPlayer *)((Hero *)&g_hero)).target_speed = (*(HopPlayer *)((Hero *)&g_hero)).field454;
         } else {
-            (*(HopPlayer *)((Hero *)&g_hero)).target_speed = 0.05833333730697632f;
+            (*(HopPlayer *)((Hero *)&g_hero)).target_speed = PER_SEC(3.5f);
         }
-        hero_approach_speed(0.012222222983837128f, 0.0125f);
+        hero_approach_speed(PER_SEC_SQ(44), 0.0125f);
         cam_set_view_space_vector_length(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), 0.0f);
         cam_offset_point_by_side_direction(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), (*(HopPlayer *)((Hero *)&g_hero)).ground_speed);
     } else if ((*(HopPlayer *)((Hero *)&g_hero)).state == 27) {
         if ((*(HopPlayer *)((Hero *)&g_hero)).state_timer >= 41) {
-            hero_steer_heading(0, 0.04f, 0.2f, 0.2501639127731323f);
-            ApproachHeroVelocity(0.0055555556900799274f);
+            hero_steer_heading(0, 0.04f, 0.2f, PER_SEC(DEG(860)));
+            ApproachHeroVelocity(PER_SEC_SQ(20));
         }
         if ((*(HopPlayer *)((Hero *)&g_hero)).anim_frame >= 13.0f && (*(HopPlayer *)((Hero *)&g_hero)).anim_frame <= 30.0f) {
             if ((*(HopPlayer *)((Hero *)&g_hero)).anim_frame > 27.0f) {
-                ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).ledge_jump_speed, 0.0f, 0.002222222276031971f);
+                ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).ledge_jump_speed, 0.0f, PER_SEC_SQ(8));
             } else {
-                ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).ledge_jump_speed, 0.03333333507180214f, 0.002222222276031971f);
+                ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).ledge_jump_speed, PER_SEC(2), PER_SEC_SQ(8));
             }
         }
         probe_start[1] = 0.0f;
@@ -325,22 +328,22 @@ void hero_steer_airborne_by_state(void) {
     } else if ((*(HopPlayer *)((Hero *)&g_hero)).state == 11) {
         (*(HopPlayer *)((Hero *)&g_hero)).move_yaw = (*(HopPlayer *)((Hero *)&g_hero)).takeoff_yaw;
         qcopy(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).field480.i[0]));
-        hero_steer_heading(0, 0.04f, 0.2f, 0.116355299949646f);
+        hero_steer_heading(0, 0.04f, 0.2f, DEG_PER_SEC(400));
         if ((*(HopPlayer *)((Hero *)&g_hero)).field4D4 != 3) {
             (*(HopPlayer *)((Hero *)&g_hero)).ground_speed = (*(HopPlayer *)((Hero *)&g_hero)).air_target_speed;
         } else {
             (*(HopPlayer *)((Hero *)&g_hero)).ground_speed = 0.0f;
         }
         if ((*(HopPlayer *)((Hero *)&g_hero)).field52D) {
-            float drift = (*(HopPlayer *)((Hero *)&g_hero)).stick_magnitude * 0.0833333358168602f;
+            float drift = (*(HopPlayer *)((Hero *)&g_hero)).stick_magnitude * PER_SEC(5);
 
-            if (drift < 0.03333333507180214f) drift = 0.03333333507180214f;
-            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_speed, drift, 0.010277777910232544f);
+            if (drift < PER_SEC(2)) drift = PER_SEC(2);
+            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_speed, drift, PER_SEC_SQ(37));
             (*(HopPlayer *)((Hero *)&g_hero)).ground_speed = (*(HopPlayer *)((Hero *)&g_hero)).flat_speed;
         } else if ((*(HopPlayer *)((Hero *)&g_hero)).field49E && (*(HopPlayer *)((Hero *)&g_hero)).field4AE < 12) {
-            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_speed, 0.0f, 0.002222222276031971f);
+            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_speed, 0.0f, PER_SEC_SQ(8));
         } else {
-            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_speed, 0.07f, 0.002222222276031971f);
+            ApproachValue(&(*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_speed, 0.07f, PER_SEC_SQ(8));
         }
         if (!(*(HopPlayer *)((Hero *)&g_hero)).field22C3) {
             (*(HopPlayer *)((Hero *)&g_hero)).velocity.f[0] = FastCos((*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_yaw) * (*(HopPlayer *)((Hero *)&g_hero)).high_jump_drift_speed;
@@ -363,15 +366,15 @@ void hero_steer_airborne_by_state(void) {
         (*(HopPlayer *)((Hero *)&g_hero)).move_yaw = (*(HopPlayer *)((Hero *)&g_hero)).field4F0.f[3];
         qcopy(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).field4F0.i[0]));
         if ((*(HopPlayer *)((Hero *)&g_hero)).state_timer >= 10) {
-            hero_steer_heading(-1, 0.041999999433755875f, 0.2f, 0.1978040188550949f);
+            hero_steer_heading(-1, 0.042f, 0.2f, PER_SEC(DEG(680)));
         }
         if ((*(HopPlayer *)((Hero *)&g_hero)).state_timer >= 9) {
             if (!(*(HopPlayer *)((Hero *)&g_hero)).field348) {
-                (*(HopPlayer *)((Hero *)&g_hero)).velocity.f[0] = FastCos((*(HopPlayer *)((Hero *)&g_hero)).move_yaw) * 0.08166667073965073f;
-                (*(HopPlayer *)((Hero *)&g_hero)).velocity.f[1] = FastSin((*(HopPlayer *)((Hero *)&g_hero)).move_yaw) * 0.08166667073965073f;
+                (*(HopPlayer *)((Hero *)&g_hero)).velocity.f[0] = FastCos((*(HopPlayer *)((Hero *)&g_hero)).move_yaw) * PER_SEC(4.9f);
+                (*(HopPlayer *)((Hero *)&g_hero)).velocity.f[1] = FastSin((*(HopPlayer *)((Hero *)&g_hero)).move_yaw) * PER_SEC(4.9f);
             } else {
                 cam_set_view_space_vector_length(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), 0.0f);
-                vec_scale_to_length(probe_start, ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), 0.08166667073965073f);
+                vec_scale_to_length(probe_start, ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), PER_SEC(4.9f));
                 FastVecAdd(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), probe_start);
             }
         }
@@ -383,7 +386,7 @@ void hero_steer_airborne_by_state(void) {
         if ((*(HopPlayer *)((Hero *)&g_hero)).state == 44) {
             yaw = (*(HopPlayer *)((Hero *)&g_hero)).yaw;
             (*(HopPlayer *)((Hero *)&g_hero)).yaw_error = math_approach_with_velocity(&yaw, (*(HopPlayer *)((Hero *)&g_hero)).move_yaw, &(*(HopPlayer *)((Hero *)&g_hero)).yaw_rate,
-                                      0.018f, 0.2f, 0.12217307090759277f, 0);
+                                      0.018f, 0.2f, PER_SEC(DEG(420)), 0);
             {
                 float delta = fast_subtract_rotations(yaw, (*(HopPlayer *)((Hero *)&g_hero)).yaw);
 
@@ -407,27 +410,27 @@ void hero_steer_airborne_by_state(void) {
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).momentum.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_impulse.i[0]));
-        rate = 0.0055555556900799274f;
-        if ((*(HopPlayer *)((Hero *)&g_hero)).target_speed < g_hero_airborne_speed_limit * 0.0033333336468786f) {
+        rate = PER_SEC_SQ(20);
+        if ((*(HopPlayer *)((Hero *)&g_hero)).target_speed < g_hero_airborne_speed_limit * 0.0033333336f) {
             if ((*(HopPlayer *)((Hero *)&g_hero)).control_mode == 2) {
                 float decel = (*(HopPlayer *)((Hero *)&g_hero)).fieldA84;
 
-                if ((*(HopPlayer *)((Hero *)&g_hero)).field1492) decel = 0.000047222223947152495f;
+                if ((*(HopPlayer *)((Hero *)&g_hero)).field1492) decel = PER_SEC_SQ(0.17f);
                 speed = cam_get_view_space_vector_length(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]));
                 ApproachValue(&speed, 0.0f, decel);
                 cam_set_view_space_vector_length(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).velocity.i[0]), speed);
                 return;
             }
             if ((*(HopPlayer *)((Hero *)&g_hero)).field34A) {
-                rate = 0.003055555745959282f;
+                rate = PER_SEC_SQ(11);
             } else if ((*(HopPlayer *)((Hero *)&g_hero)).field524) {
-                rate = 0.0005555555690079927f;
+                rate = PER_SEC_SQ(2);
             } else {
-                rate = 0.002222222276031971f;
+                rate = PER_SEC_SQ(8);
             }
         }
         if ((*(HopPlayer *)((Hero *)&g_hero)).field528 && (*(HopPlayer *)((Hero *)&g_hero)).field1492) {
-            rate = 0.00013888889225199819f;
+            rate = PER_SEC_SQ(0.5f);
             if ((*(HopPlayer *)((Hero *)&g_hero)).stick_magnitude > 0.9f) {
                 BuildOffsetVectorPair(probe_start, probe_end, 0, 0.5f, -1.5f);
                 probe_start[0] += FastCos((*(HopPlayer *)((Hero *)&g_hero)).move_yaw) * 0.7f;
@@ -435,17 +438,17 @@ void hero_steer_airborne_by_state(void) {
                 probe_end[0] += FastCos((*(HopPlayer *)((Hero *)&g_hero)).move_yaw) * 0.7f;
                 probe_end[1] += FastSin((*(HopPlayer *)((Hero *)&g_hero)).move_yaw) * 0.7f;
                 if (CollLine(probe_start, probe_end, 2, 0, 0) && GetCollHitMaterial() != 7) {
-                    (*(HopPlayer *)((Hero *)&g_hero)).target_speed = 0.0833333358168602f;
-                    rate = 0.0027777778450399637f;
+                    (*(HopPlayer *)((Hero *)&g_hero)).target_speed = PER_SEC(5);
+                    rate = PER_SEC_SQ(10);
                 }
             }
             if ((*(HopPlayer *)((Hero *)&g_hero)).state == 15) {
-                hero_resolve_stick_direction(0, 0.0416666679084301f);
-                rate = 0.0008333333535119891f;
+                hero_resolve_stick_direction(0, PER_SEC(2.5f));
+                rate = PER_SEC_SQ(3);
             }
-            if ((*(HopPlayer *)((Hero *)&g_hero)).field320 > 0.2617994248867035f) {
+            if ((*(HopPlayer *)((Hero *)&g_hero)).field320 > DEG_PER_SEC(900)) {
                 (*(HopPlayer *)((Hero *)&g_hero)).target_speed = 0.0f;
-                rate = (*(HopPlayer *)((Hero *)&g_hero)).field320 * 0.003183098277077079f;
+                rate = (*(HopPlayer *)((Hero *)&g_hero)).field320 * 0.0031830983f;
             }
         }
         ApproachHeroVelocity(rate);
@@ -609,7 +612,7 @@ void level_update_mob_list_by_type(void) {
             UpdateEquipmentPieces(mob);
         }
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && (u32)mob->pvars != 0) {
-            math_store_angle_update_result(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, 0.0610865355f);
+            math_store_angle_update_result(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
 }
@@ -627,20 +630,20 @@ ASM_FUNC("asm/levels", ripple_emit_sub_block);
 
 /* sched1 hoists the last statement of */
 /* Fills in the default settings of a small movement-control block. */
-void MoveCtl_Init(char *settings)
-{
-    *(int *)settings = 640;
-    *(float *)(settings + 8) = 0.5f;
-    *(int *)(settings + 0x14) = 0;
-    *(float *)(settings + 4) = 1.0f;
-    *(float *)(settings + 0xC) = 0.5f;
-    *(int *)(settings + 0x10) = 0;
-    *(float *)(settings + 0x24) = 2.7f;
-    *(int *)(settings + 0x18) = 0;
-    *(float *)(settings + 0x20) = 0.3f;
-    *(float *)(settings + 0x1C) = 0.3f;
-    *(float *)(settings + 0x28) = 1.57f;
-    *(float *)(settings + 0x2C) = 0.1f;
+/* rac1-decomp src/overlays/shared/move_control_and_clear_path.c: MoveCtl_Init() */
+void MoveCtl_Init(MobyWalk *walk) {
+    walk->radius = 640;
+    walk->height = 1.0f;
+    walk->max_step_down = 0.5f;
+    walk->max_step_up = 0.5f;
+    *(int *)&walk->turn_velocity = 0;
+    *(int *)&walk->speed = 0;
+    *(int *)&walk->fall_speed = 0;
+    walk->max_speed = 2.7f;
+    walk->braking = 0.3f;
+    walk->acceleration = 0.3f;
+    walk->walk_angle = 1.57f; /* a quarter turn */
+    walk->arrive_distance = 0.1f;
 }
 
 extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
@@ -659,10 +662,11 @@ u8 *moby_find_linked_object(Moby *src_obj) {
 
 
 /* Turns a number into a vector and passes it on with a value. */
-int vec_apply_scaled_value(u32 value, float f) {
-    u8 buf[16];
-    scale_vector(buf, value, 0.0009765625f);
-    return fast_bsphere_check(buf, f);
+/* rac1-decomp src/overlays/shared/move_control_and_clear_path.c: check_scaled_vector_bsphere() */
+int vec_apply_scaled_value(char *bounds, float distance) {
+    char sphere[16];
+    scale_vector(sphere, bounds, 1.0f / 1024.0f);
+    return fast_bsphere_check(sphere, distance);
 }
 
 
@@ -945,8 +949,8 @@ void water_clear_ripple_grids(u8 *base, s32 count) {
         {
             RipplePatch *patch_header = (RipplePatch *)(base + i * 0x1190);
 
-            patch_header->field30 = 1.5707964f;
-            patch_header->field34 = -1.5707964f;
+            patch_header->field30 = PI / 2;
+            patch_header->field34 = -(PI / 2);
             patch_header->field38 = 0.02f;
             patch_header->field3C = -0.031f;
             patch_header->field40 = 0.03f;
@@ -976,33 +980,43 @@ extern f32 g_water_texture_coords[];
 extern f32 g_water_base_texture_coords[];
 extern s32 g_water_scroll_flags[];
 
+#define POOL_TEXTURE_POINTS 46 /* each is a u and a v */
+
 /* Slides the water texture coordinates a little each frame. */
-void water_scroll_texture_coords(WaterScrollPatch *water_patch) {
-    f32 scroll_xa, scroll_ya, scroll_xb, scroll_yb;
-    s32 i;
-    water_patch->field20 = water_patch->field20 + water_patch->field28;
-    if (water_patch->field20 > 1.0f)
-        water_patch->field20 = water_patch->field20 - 1.0f;
-    if (water_patch->field20 < 0.0f)
-        water_patch->field20 = water_patch->field20 + 1.0f;
-    water_patch->field24 = water_patch->field24 + water_patch->field2C;
-    if (water_patch->field24 > 1.0f)
-        water_patch->field24 = water_patch->field24 - 1.0f;
-    if (water_patch->field24 < 0.0f)
-        water_patch->field24 = water_patch->field24 + 1.0f;
-    water_patch->field30 = FastAddRotations(water_patch->field30, water_patch->field38);
-    water_patch->field34 = FastAddRotations(water_patch->field34, water_patch->field3C);
-    scroll_xa = water_patch->field20 + FastCos(water_patch->field30) * water_patch->field40;
-    scroll_ya = water_patch->field24 + FastSin(water_patch->field30) * water_patch->field40;
-    scroll_xb = water_patch->field20 + FastCos(water_patch->field34) * water_patch->field40;
-    scroll_yb = water_patch->field24 + FastSin(water_patch->field34) * water_patch->field40;
-    for (i = 0; i < 0x5C; i += 2) {
+/* rac1-decomp src/overlays/shared/water_pool_and_sand_mouse.c: scroll_pool_texture() */
+void water_scroll_texture_coords(PoolTile *tile) {
+    int i;
+    float u0, v0, u1, v1;
+    float scroll;
+    scroll = tile->scroll[0] + tile->scroll_speed[0];
+    tile->scroll[0] = scroll;
+    if (1.0f < scroll) {
+        tile->scroll[0] = scroll - 1.0f;
+    }
+    if (tile->scroll[0] < 0.0f) {
+        tile->scroll[0] = tile->scroll[0] + 1.0f;
+    }
+    scroll = tile->scroll[1] + tile->scroll_speed[1];
+    tile->scroll[1] = scroll;
+    if (1.0f < scroll) {
+        tile->scroll[1] = scroll - 1.0f;
+    }
+    if (tile->scroll[1] < 0.0f) {
+        tile->scroll[1] = tile->scroll[1] + 1.0f;
+    }
+    tile->wobble_angle[0] = FastAddRotations(tile->wobble_angle[0], tile->wobble_speed[0]);
+    tile->wobble_angle[1] = FastAddRotations(tile->wobble_angle[1], tile->wobble_speed[1]);
+    u0 = tile->scroll[0] + FastCos(tile->wobble_angle[0]) * tile->wobble;
+    v0 = tile->scroll[1] + FastSin(tile->wobble_angle[0]) * tile->wobble;
+    u1 = tile->scroll[0] + FastCos(tile->wobble_angle[1]) * tile->wobble;
+    v1 = tile->scroll[1] + FastSin(tile->wobble_angle[1]) * tile->wobble;
+    for (i = 0; i < POOL_TEXTURE_POINTS * 2; i += 2) {
         if (g_water_scroll_flags[i >> 1] == 0) {
-            g_water_texture_coords[i] = g_water_base_texture_coords[i] + scroll_xa;
-            g_water_texture_coords[i + 1] = g_water_base_texture_coords[i + 1] + scroll_ya;
+            g_water_texture_coords[i] = g_water_base_texture_coords[i] + u0;
+            g_water_texture_coords[i + 1] = g_water_base_texture_coords[i + 1] + v0;
         } else {
-            g_water_texture_coords[i] = g_water_base_texture_coords[i] + scroll_xb;
-            g_water_texture_coords[i + 1] = g_water_base_texture_coords[i + 1] + scroll_yb;
+            g_water_texture_coords[i] = g_water_base_texture_coords[i] + u1;
+            g_water_texture_coords[i + 1] = g_water_base_texture_coords[i + 1] + v1;
         }
     }
 }
@@ -1276,7 +1290,7 @@ void falling_l04_debris_update(Moby *obj) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -1297,7 +1311,7 @@ void falling_l04_debris_update(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (ctx->unk_14)++;
+    ctx->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_probe_hit.moby;
         if (hit) {
@@ -1312,7 +1326,7 @@ void falling_l04_debris_update(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
                 }
             }
@@ -1321,7 +1335,7 @@ void falling_l04_debris_update(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_probe_hit.point);
                 reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
             }
         }

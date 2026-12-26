@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -114,7 +115,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                     }
                     if (0.1f < damage) {
                         FastVecSub(state->push, moby->position, g_hero.motion.pos);
-                        push_speed = (damage + damage + 3.0f) * 0.020000001f;
+                        push_speed = (damage + damage + 3.0f) * PAL_SPEED(PER_SEC(1));
                         if (0.24000001f < push_speed)
                             push_speed = 0.24000001f;
                         vec_scale_to_length(state->push, state->push, push_speed);
@@ -133,7 +134,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
         ((f32 *)pos)[2] = level_get_water_height_pal();
         damage = math_random_float_range(0.5f, 3.0f);
         color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-        part_spawn_ripple(&pos, g_water_l01_height, color, damage, 14400.001f);
+        part_spawn_ripple(&pos, g_water_l01_height, color, damage, PAL_SPEED(12000.0f));
     }
     weapon_select_aim_target(moby, state->aim_target, 0, moby->behavior < 5, 0.0f, 0.0f);
     kind = moby->in_view;
@@ -144,5 +145,5 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
     moby->height_max = 1.0f;
     moby->height_min = 109.0f - moby->position[2];
     if (moby->behavior >= 3 && moby->behavior <= 7)
-        g_angle_limit_radians = 0.20943953f;
+        g_angle_limit_radians = DEG(12);
 }

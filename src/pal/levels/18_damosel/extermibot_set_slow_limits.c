@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
@@ -13,10 +14,10 @@ extern u8 g_data_block_base[];
 
 /* Sets the turning and speed limits for slow movement. (PAL: 50 Hz values) */
 void extermibot_set_slow_limits_pal(u8 *moby) {
-    moby_set_controller_speed_limits(moby, 0.008f, 0.064f, 0.040212393f, 1.0053098f);
+    moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(20)), 0.064f, PAL_ACCEL(DEG_PER_SEC(96)), PAL_SPEED(PER_SEC(DEG(2880))));
 }
 
 /* Sets the turning and speed limits for fast movement. (PAL: 50 Hz values) */
 void extermibot_set_fast_limits_pal(u8 *moby) {
-    moby_set_controller_speed_limits(moby, 0.2f, 0.22000001f, 0.040212393f, 1.0053098f);
+    moby_set_controller_speed_limits(moby, 0.2f, PAL_SPEED(PER_SEC(11)), PAL_ACCEL(DEG_PER_SEC(96)), PAL_SPEED(PER_SEC(DEG(2880))));
 }

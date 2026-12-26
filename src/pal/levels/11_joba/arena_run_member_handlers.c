@@ -131,7 +131,7 @@ void arena_run_member_handlers_pal(Moby *obj)
 /* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
-   (arena_is_wave_complete.c): they reach the level's globals through $gp. */
+   arena_is_wave_complete.c: they reach the level's globals through $gp. */
 
 
 /* Claims the shared call slot for the state entry the caller's class identifier

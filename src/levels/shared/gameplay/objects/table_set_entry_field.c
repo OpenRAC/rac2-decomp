@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "pvars/collectable_pickup.h"
 #include "pvars/taxi.h"
@@ -9,6 +10,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "structs/world_quad.h"
+#include "structs/map.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw5Vars {
@@ -25,7 +27,6 @@ typedef struct {
     s32 fieldC;
 } L06Entry;
 
-extern L06Entry g_table_entries[];
 
 extern s32 level_find_key_in_pair_table();
 
@@ -34,24 +35,40 @@ extern u8 g_progress_flag __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
 extern void hud_show_pickup_notice(void);
 
+extern MapPoint g_table_entries[];
+
 /* Looks up a table entry from an id and stores a value in it. */
-void table_set_entry_field(s32 id, s32 value) {
-    s32 entryIndex = level_find_key_in_pair_table(id);
-    if (entryIndex != -1)
-        g_table_entries[entryIndex].fieldC = value;
+/* rac1-decomp src/overlays/shared/npc_dialog_and_pad_history.c: set_moby_map_point_state() */
+void table_set_entry_field(int moby, int state) {
+    int point = level_find_key_in_pair_table(moby, state);
+    if (point != -1) {
+        g_table_entries[point].state = state;
+    }
 }
 
-/* Finds the point in a list whose distance from a given point is closest to a wanted distance. Returns its index. */
-s32 vec_find_point_nearest_wanted_distance(char *point, char *pointList, float wantedDistance) {
-    s32 i;
-    s32 best = 0;
-    float bestValue = 1.0e11f;
-    float baseDistance = wantedDistance;
+/* A path of the level: points joined by straight pieces. */
+typedef struct LevelPath {
+    s32 count;
+    s32 pad04[3];
+    /* 0x10 count of them. w is the length of the piece that starts here; until the camera starts it can be a field of
+       view in degrees (0 for none). In a path that is a wall it is not 0 where the wall stands: a floor button sets it
+       to 0 (FloorButtonVars.wall_mark). On Rilgar also: how far a scenery ship leans at the point, -1 in the first one
+       until that is worked out; on the way round of the hoverboard race the number of the branch that starts there, 0
+       for none; and on such a branch 1 where the jump starts and 2 where it lands. Some mobys of Hoven, Gaspar and
+       Pokitaru read other marks from it. */
+    Vec4A points[1];
+} LevelPath;
 
-    for (i = 0; i < *(s32 *)pointList; i++) {
-        float distance = fast_vec_dist(pointList + 0x10 + i * 0x10, point);
-        if (math_fabs(distance - baseDistance) < bestValue) {
-            bestValue = distance;
+/* Finds the point in a list whose distance from a given point is closest to a wanted distance. Returns its index. */
+/* rac1-decomp src/overlays/shared/particle_spawns_and_path_splines.c: select_point_index_by_distance() */
+int vec_find_point_nearest_wanted_distance(void *pos, LevelPath *path, float target) {
+    int best = 0;
+    int i;
+    float best_difference = 1e11f;
+    for (i = 0; i < path->count; i++) {
+        float distance = fast_vec_dist(&path->points[i], pos);
+        if (math_fabs(distance - target) < best_difference) {
+            best_difference = distance;
             best = i;
         }
     }
@@ -128,7 +145,7 @@ void collectable_pickup_update(Moby *moby)
     case 2:
         if ((moby->flags ^ 1) & 1) {
             scale = FastVecLength(moby->rot_rows);
-            ApproachValue(&scale, 0, 0.06666667014360428f);
+            ApproachValue(&scale, 0, PER_SEC(4));
             inverse = 2.0f - scale;
             vec_scale_to_length(moby->rot_rows, moby->rot_rows, scale);
             vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], scale);
@@ -139,12 +156,12 @@ void collectable_pickup_update(Moby *moby)
             }
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
-        if ((g_game_l06_frame_counter ^ 1) & 1) (vars->frames)++;
+        if ((g_game_l06_frame_counter ^ 1) & 1) vars->frames++;
         if (fast_dec_word_timer((int *)&vars->timer)) {
-            ApproachValue(&vars->alpha, 0, 0.05000000447034836f);
+            ApproachValue(&vars->alpha, 0, PER_SEC(3));
             if (vars->alpha <= 0) DeleteMoby(moby);
         } else {
-            ApproachValue(&vars->alpha, 1, 0.05000000447034836f);
+            ApproachValue(&vars->alpha, 1, PER_SEC(3));
         }
         break;
     }

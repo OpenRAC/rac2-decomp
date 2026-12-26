@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -148,12 +149,12 @@ void UpdateWeaponAmmoPickup(Moby *object)
         target = 8.0f;
         if (old[2] > 0.0f)
             target = 0.0f;
-        ApproachValue(&data->pull, target, 0.0066666668f);
+        ApproachValue(&data->pull, target, 0.006666667f);
         vec_scale_to_length(move, (char *)heroPos - 0x60, data->pull);
         FastVecAdd(object->position, object->position, move);
         FastVecAdd(object->position, object->position, heroPos->platform_carry);
         speed = FastVecLength(data);
-        ApproachValue(&speed, 1.0666667f, 0.0066666668f);
+        ApproachValue(&speed, PER_SEC(64), 0.006666667f);
         FastVecSub(delta, heroPos->body_center, object->position);
         time = FastVecLength(delta) / speed;
         if (time < 30.0f)
@@ -165,7 +166,7 @@ void UpdateWeaponAmmoPickup(Moby *object)
         vec_scale_to_length(data, delta, speed);
         FastVecAdd(object->position, object->position, data);
         FastVecCross(angle, (char *)heroPos - 0x60, data);
-        vec_set_direction_with_complement(angle, angle, 0.087266475f);
+        vec_set_direction_with_complement(angle, angle, DEG(5));
         *(VecQuad *)pivot = 0;
         pivot[2] = 0.3f;
         matrix_mul_vec3(before, pivot, object->rot_rows[0]);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -38,6 +39,6 @@ void projectile_update_orientation_pal(Moby *object)
     vars->unk_20[2] = -vars->unk_18;
     FastVecAdd(offset, position, offset);
     FastVecAdd(vars->unk_20, position, vars->unk_20);
-    vars->angle = fast_subtract_rotations(vars->angle, 0.37699118f);
+    vars->angle = fast_subtract_rotations(vars->angle, PAL_SPEED(DEG(18)));
     gfx_add_draw_callback_first(g_projectile_draw_callback, object);
 }

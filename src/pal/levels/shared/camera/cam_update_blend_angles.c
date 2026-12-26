@@ -1,6 +1,7 @@
 /* cam_update_blend_angles_pal, the PAL copy of cam_update_blend_angles: the same C, where 0.05f becomes
    0.072000004f; 0.3f becomes 0.43200004f. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -49,22 +50,22 @@ void cam_update_blend_angles_pal(void)
             return;
     }
 
-    D_L00_0025BE10_1.f6_d4 = 0.072000004f;
-    D_L00_0025BE10_1.f6_d8 = 0.43200004f;
+    D_L00_0025BE10_1.f6_d4 = PAL_ACCEL(0.05f);
+    D_L00_0025BE10_1.f6_d8 = PAL_ACCEL(0.3f);
 
     distance = fast_vec_dist(((Hero *)g_hero.motion.pos), D_L00_001BF220_2);
     reach_gap = 1.3f - (distance - g_hero.capsule_radius);
     reach_scale = reach_gap * 0.9615385f;
-    pitch_angle = reach_scale * (-70.0f * 0.017453294f);
-    if (-30.0f * 0.017453294f < pitch_angle)
-        pitch_angle = -30.0f * 0.017453294f;
-    if (pitch_angle < (-70.0f * 0.017453294f))
-        pitch_angle = -70.0f * 0.017453294f;
+    pitch_angle = reach_scale * (-70.0f * DEG(1));
+    if (-30.0f * DEG(1) < pitch_angle)
+        pitch_angle = -30.0f * DEG(1);
+    if (pitch_angle < (-70.0f * DEG(1)))
+        pitch_angle = -70.0f * DEG(1);
 
     yaw_angle = 0.0f;
     item_id = hero_slot_item_id(0);
     if (item_id == 27 || item_id == 44) {
-        float max_yaw = 40.0f * 0.017453294f;
+        float max_yaw = 40.0f * DEG(1);
 
         yaw_angle = reach_scale * max_yaw;
         if (max_yaw < yaw_angle)

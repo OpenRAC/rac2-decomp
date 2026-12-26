@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/level.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -105,7 +107,7 @@ void door_update_pal(Moby *object)
         ((Moby *)object)->in_view = 0;
         ((Moby *)object)->flags |= 1;
         if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
-            data->z = 3.1415927410125732f;
+            data->z = 3.1415927f;
             object->behavior = 3;
         } else {
             object->behavior = 1;
@@ -113,29 +115,29 @@ void door_update_pal(Moby *object)
         break;
     case 1:
         if ((g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) || flag_is_third_pending_set(object)) {
-            if (g_current_map_index == 19)
+            if (g_current_map_index == LEVEL_GRELBIN)
                 snd_start_in_slot(18, 0, (int)object);
             object->behavior = 2;
         }
         break;
     case 2:
         phase = data->z;
-        if (phase >= 3.1415927410125732f || phase < -3.0f) {
-            data->z = 3.1415927410125732f;
+        if (phase >= 3.1415927f || phase < -3.0f) {
+            data->z = 3.1415927f;
             object->behavior = 3;
         }
         break;
     }
     rate = data->w;
-    if (object->behavior != 2 || data->z >= 3.1415927410125732f || data->z < -3.0f)
+    if (object->behavior != 2 || data->z >= 3.1415927f || data->z < -3.0f)
         data->w = 0;
     half = (data->x - data->y) * 0.5f;
-    phase = FastCos(fast_subtract_rotations(data->z, 3.1415927410125732f));
+    phase = FastCos(fast_subtract_rotations(data->z, 3.1415927f));
     object->position[2] = data->y + (phase * half + half);
-    if (g_hero.vehicle_mode == 4 ||
-        (g_hero.state.control_mode != 20 && g_hero.state.control_mode != 25 &&
-         g_hero.state.current != 0x39 && g_hero.state.current != 0x78 &&
-         g_hero.state.current != 0x79))
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT ||
+        (g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_QUICKSAND &&
+         g_hero.state.current != HERO_STATE_DYING && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
+         g_hero.state.current != HERO_STATE_BURN_DEATH))
         data->z = FastAddRotations(data->z, data->w);
     data->w = rate;
     if (g_frame_l08_counter != g_flare_last_frame) {
@@ -156,7 +158,7 @@ void door_update_pal(Moby *object)
         g_flare_quad_count = 0;
     }
     qcopy(position, object->position);
-    position[3] = (object->scale * 11.319999694824219f) / object->pclass->scale;
+    position[3] = (object->scale * 11.32f) / object->pclass->scale;
     if (fast_bsphere_check(position, (float)object->draw_dist) != -1) {
         gfx_add_draw_callback_first(DrawLayeredDoorQuads, object);
         g_flare_last_moby = object;

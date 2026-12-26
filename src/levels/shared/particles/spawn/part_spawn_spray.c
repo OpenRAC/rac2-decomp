@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/particles/keyframes.h"
@@ -24,9 +25,9 @@ void part_spawn_spray(Moby *moby)
     *(VecQuad *)velocity = 0;
     count = math_random_int_below(5);
     for (i = 0; i < count + 1; i++) {
-        *(VecQuad *)position = *(VecQuad *)vars->spray_origin;
+        vec_copy(position, vars->spray_origin);
         vec_add_random_offset(position, 0.5f);
-        vec_add_random_offset(velocity, 0.008333334f);
+        vec_add_random_offset(velocity, PER_SEC_SQ(30));
         enemy_spawn_record(position, velocity, &g_spray_particle_settings, (void *)1, math_random_int_range(-5, 5));
     }
 }

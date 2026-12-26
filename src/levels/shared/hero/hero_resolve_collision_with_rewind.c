@@ -21,7 +21,7 @@ void hero_resolve_collision_with_rewind(void)
             g_hero.pos_history_count = g_hero.pos_history_count - 1;
             g_hero.pos_history_index = (g_hero.pos_history_index + 31) % 32;
         }
-        *(VecQuad *)historyTable = *(VecQuad *)&ring[g_hero.pos_history_index];
+        vec_copy(historyTable, &ring[g_hero.pos_history_index]);
         i++;
     } while (i < 16);
 }

@@ -31,6 +31,6 @@ extern s8 g_object_derived_table_b[];
 
 /* Sets the object type pointer and runs the shared base cleanup. */
 void bar_destroy(UiBar *obj) {
-    (obj->base.vtable) = g_object_derived_table_b;
+    obj->base.vtable = g_object_derived_table_b;
     widget_destroy();
 }

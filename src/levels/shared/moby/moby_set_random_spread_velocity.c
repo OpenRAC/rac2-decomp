@@ -41,15 +41,15 @@ void moby_set_random_spread_velocity(Moby *moby, void *out_velocity) {
     VecQuad home_copy;
     VecQuad home_raw ;
 
-    vars = (moby->pvars);
+    vars = moby->pvars;
     speed = ref_L02_003CD1E8_03(2.0f, 5.0f);
     angle = ref_L02_003CD1E8_04();
-    (*(f32 *)((s8 *)(out_velocity) + (0))) = ref_L02_003CD1E8_00(angle) * speed;
+    (*(f32 *)((s8 *)out_velocity + 0)) = ref_L02_003CD1E8_00(angle) * speed;
     vel_y = ref_L02_003CD1E8_01(angle) * speed;
-    (*(s32 *)((s8 *)(out_velocity) + (8))) = 0;
-    (*(f32 *)((s8 *)(out_velocity) + (4))) = vel_y;
+    (*(s32 *)((s8 *)out_velocity + 8)) = 0;
+    (*(f32 *)((s8 *)out_velocity + 4)) = vel_y;
     ref_L02_003CD1E8_02(out_velocity, out_velocity, vars + 0x340);
     home_raw = *(VecQuad *)((char *)vars + 0x340);
     home_copy = home_raw;
-    ref_L02_003CD1E8_05(&home_copy, out_velocity, out_velocity, (*(s32 *)((s8 *)(vars) + (0x318))), (*(f32 *)((s8 *)(vars) + (0x100))));
+    ref_L02_003CD1E8_05(&home_copy, out_velocity, out_velocity, (*(s32 *)((s8 *)vars + 0x318)), (*(f32 *)((s8 *)vars + 0x100)));
 }

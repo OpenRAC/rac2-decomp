@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -14,6 +15,7 @@
  * references to its base. Integer and FP arguments to MobySpringTurn retain their
  * order within each EE register bank.
  */
+#include "enums/level.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -128,7 +130,7 @@ void gadgetron_hound_update_pal(Moby *moby)
         vars->reaction.flags=0; qzero(moby->rot);
         SetDeathBits_pal(moby,0,3); DeleteMoby(moby); return;
     }
-    if(moby->position[2]<75.0f && g_current_map_index==11) {
+    if(moby->position[2]<75.0f && g_current_map_index==LEVEL_JOBA) {
         vars->reaction.flags=0; qzero(moby->rot);
         SetDeathBits_pal(moby,0,3); DeleteMoby(moby); return;
     }
@@ -138,9 +140,9 @@ void gadgetron_hound_update_pal(Moby *moby)
         FastDecTimer((short *)&vars->jump_delay);
         if(moby->next_seq==0 && vars->jump_delay) anim_start_blended_pal(moby,7,0,12);
         if (vars->jump_delay>=18)
-            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*0.020000001f,0.0028000001f);
+            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(PER_SEC_SQ(7)));
         else
-            ApproachValue((float *)(&vars->wander.speed),0.0f,0.0028000001f);
+            ApproachValue((float *)(&vars->wander.speed),0.0f,PAL_ACCEL(PER_SEC_SQ(7)));
         if(moby->next_seq==7) {
             moby->anim_speed=0.8f;
             if(vars->jump_delay==0) {
@@ -159,9 +161,9 @@ void gadgetron_hound_update_pal(Moby *moby)
         FastDecTimer((short *)&vars->jump_delay);
         if(moby->next_seq==0 && vars->jump_delay) anim_start_blended_pal(moby,7,0,12);
         if (vars->jump_delay>=18)
-            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*0.020000001f,0.0028000001f);
+            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(PER_SEC_SQ(7)));
         else
-            ApproachValue((float *)(&vars->wander.speed),0.0f,0.0028000001f);
+            ApproachValue((float *)(&vars->wander.speed),0.0f,PAL_ACCEL(PER_SEC_SQ(7)));
         if(moby->next_seq==7) {
             moby->anim_speed=0.8f;
             if(vars->jump_delay==0) {
@@ -184,7 +186,7 @@ void gadgetron_hound_update_pal(Moby *moby)
             if(moby->next_seq!=8) anim_start_blended_pal(moby,8,2,5);
             vars->delay=0.0f;
         } else if(fast_dec_word_timer((int *)&vars->look_delay)) {
-            delay=math_random_float_range(0.2617994248867035f,0.523598849773407f);
+            delay=math_random_float_range(DEG_PER_SEC(900),DEG(30));
             if(math_random_int_below(2)==0) delay=-delay;
             vars->delay=delay;
             vars->look_delay=math_random_int_range(37,50);
@@ -205,8 +207,8 @@ void gadgetron_hound_update_pal(Moby *moby)
         }
         break;
     case 7:
-        movement.f[0]=FastCos(moby->rot[2])*0.020000001f*(vars->speed_bonus+vars->speed_bonus);
-        movement.f[1]=FastSin(moby->rot[2])*0.020000001f*(vars->speed_bonus+vars->speed_bonus);
+        movement.f[0]=FastCos(moby->rot[2])*PAL_SPEED(PER_SEC(1))*(vars->speed_bonus+vars->speed_bonus);
+        movement.f[1]=FastSin(moby->rot[2])*PAL_SPEED(PER_SEC(1))*(vars->speed_bonus+vars->speed_bonus);
         movement.f[2]=0.0f;
         add_vectors(&position,moby->position,&movement);
         if(vec_distance_xy(moby->position,vars->hero_position)>6.0f) moby_set_state(moby,4,2);
@@ -214,7 +216,7 @@ void gadgetron_hound_update_pal(Moby *moby)
     case 3:
         delay=fast_arc_tan(vars->aim.position[0]-moby->position[0],vars->aim.position[1]-moby->position[1]);
         delay=FastAddRotations(delay,vars->delay);
-        MobySpringTurn(moby,delay,(float *)(&vars->turn_velocity),0.05f,0.3f,0.12566373f);
+        MobySpringTurn(moby,delay,(float *)(&vars->turn_velocity),0.05f,0.3f,PAL_SPEED(PER_SEC(DEG(360))));
         if(moby->anim_flags&2) {
             moby_set_state(moby,4,-1);
             if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,12);

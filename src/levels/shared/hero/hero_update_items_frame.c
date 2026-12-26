@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -22,7 +23,6 @@ extern void hero_clear_tracked_slots(void);
 extern void hero_update_collision_capsule(void);
 extern void hero_clear_queued_anim(void);
 extern int hero_l00_set_move_state(int, int);
-extern int g_pad_pressed_flags[];
 extern char g_str_timed_state_text_a[];
 extern char g_str_timed_state_text_b[];
 extern char g_str_timed_state_text_c[];
@@ -508,7 +508,7 @@ void UpdateHeroSlotCallbacks(void)
                     && *(int *)(block + 0x1248) != 10)
                     continue;
             }
-            if (entry != 0 && entry->state != 254 && entry->state != 253 && i != 6) {
+            if (entry != 0 && entry->state != MOBY_FREE && entry->state != MOBY_DELETED && i != 6) {
                 callback = entry->update;
                 if (callback != 0)
                     callback((char *)entry);
@@ -545,7 +545,7 @@ void SetHeroMode(int mode, int value, char *object)
         heroAlias[0x22B4] = (char)mode;
         *(int *)(heroAlias + 0xC14) = (int)object;
         *(int *)(heroAlias + 0x2290) = (int)object;
-        if ((unsigned char)mode == 1 && (g_pad_pressed_flags[0] & 0x10) != 0) {
+        if ((unsigned char)mode == 1 && (g_pad_state.held & PAD_TRIANGLE) != 0) {
             hud_set_slot_contents(0x23, 0, g_str_timed_state_text_a,
                              g_str_timed_state_text_b, g_str_timed_state_text_c, 0, 0);
             level_run_slot_callback(3);
@@ -665,7 +665,6 @@ s32 moby_is_class_71(Moby *object) {
  return object->oclass==71 /* moby class 71 */;
 }
 
-extern int g_pad_pressed_flags[];
 
 extern char g_cam_follow_matrix[];
 
@@ -677,7 +676,7 @@ extern float hero_get_direction_angle_delta(char *, int);
 int hero_is_turned_past_angle(float minAngle) {
     float angle;
 
-    if ((g_pad_pressed_flags[0] & 3) != 0) {
+    if ((g_pad_state.held & (PAD_L2 | PAD_R2)) != 0) {
         if (g_hero.gravity_mode != 0)
             angle = math_fabs(hero_get_direction_angle_delta(g_cam_follow_matrix, 0));
         else

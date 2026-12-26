@@ -32,9 +32,9 @@ void *effect_spawn_moby_pal(Moby *owner, char *param, char *position, char *vect
         vars->radius = 0.01f;
         vars->kind = (int)param;
 
-        *(VecQuad *)position_ptr = *(VecQuad *)position;
-        *(VecQuad *)vars->offset = *(VecQuad *)vector;
-        *(VecQuad *)vars->velocity = *(VecQuad *)vector;
+        vec_copy(position_ptr, position);
+        vec_copy(vars->offset, vector);
+        vec_copy(vars->velocity, vector);
 
         vars->effect_slot = part_alloc_effect_slot(new_moby, 0, 1.0f, 1.0f, 1.0f);
         vars->delay = 0;

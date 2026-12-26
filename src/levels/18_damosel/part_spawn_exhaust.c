@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/leader.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -26,19 +27,19 @@ void part_l18_spawn_exhaust(Moby *moby,void *offset) {
  FastVecAdd(position,moby->position,position);
  qcopy(direction,moby->rot_rows);
  speed=FastVecLength(((LeaderVars *)moby->pvars)->velocity);
- { float r=math_random_float_range(0.0f,0.1f); speed*=5.0f; speed/=g_leader_exhaust_speed*0.0166666675f; speed+=r; }
+ { float r=math_random_float_range(0.0f,0.1f); speed*=5.0f; speed/=g_leader_exhaust_speed*PER_SEC(1); speed+=r; }
  if(speed>1.0f) speed=1.0f;
  else if(speed<0.0f) speed=0.0f;
  vec_scale_to_length(drift,direction,-g_exhaust_drift_scale_alt*0.0002f);
  for(i=0;i<g_exhaust_alt_count;i++) {
-  vec_scale_to_length(velocity,direction,-((g_exhaust_alt_speed_base+math_random_float_range(0.0f,speed*g_exhaust_alt_speed_random))*0.0166666675f));
+  vec_scale_to_length(velocity,direction,-((g_exhaust_alt_speed_base+math_random_float_range(0.0f,speed*g_exhaust_alt_speed_random))*PER_SEC(1)));
   vec_add_random_offset(position,g_exhaust_alt_jitter);
   FastVecAdd(position,position,drift);
   enemy_spawn_record(position,velocity,g_exhaust_particle_settings_alt,math_random_int_below(2),1);
  }
  vec_scale_to_length(drift,direction,-g_exhaust_drift_scale*0.0002f);
  for(i=0;(float)i<speed*(float)g_exhaust_count_scale+2.0f;i++) {
-  vec_scale_to_length(velocity,direction,-((g_exhaust_speed_base+math_random_float_range(0.0f,speed*g_exhaust_speed_random))*0.0166666675f));
+  vec_scale_to_length(velocity,direction,-((g_exhaust_speed_base+math_random_float_range(0.0f,speed*g_exhaust_speed_random))*PER_SEC(1)));
   vec_add_random_offset(position,g_exhaust_position_jitter);
   FastVecAdd(position,position,drift);
   enemy_spawn_record(position,velocity,g_exhaust_particle_settings,math_random_int_below(2),1);

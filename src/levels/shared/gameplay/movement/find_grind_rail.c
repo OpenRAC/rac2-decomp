@@ -25,7 +25,7 @@ void FindGrindRail(void)
                     }
                 }
             }
-            *(VecQuad *)probe.position = *(VecQuad *)&g_hero.motion;
+            vec_copy(probe.position, &g_hero.motion);
             if (nearest_rail_point(probe.position, &probe.rail, probe.contact, &probe.segment, &probe.parameter, &probe.kind, 0, 0, 0) != 0) {
                 hero_base = &g_hero;
                 if (hero_base->state.current == HERO_STATE_GRIND_JUMP && hero_base->rail_gap_jump != 0 && probe.rail == ((s32)hero_base->rail_spline))

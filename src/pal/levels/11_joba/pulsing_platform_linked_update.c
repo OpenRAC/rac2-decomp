@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -23,7 +24,7 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
     case 0:
         state->ride.flags |= 4;
         platform->state = 1;
-        state->wave_phase = 3.1415927410125732f;
+        state->wave_phase = PI;
         state->phase = 0;
         g_pulsing_platform_linked_counter = 0;
         qcopy(state->home, platform->position);
@@ -39,16 +40,16 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
                 state->sound = PlayMobySound(0, 4, platform);
             }
             platform->state = 2;
-            state->wave_phase = 3.1415927410125732f;
+            state->wave_phase = PI;
             state->phase = 0;
         }
         break;
     }
     case 2: {
         VoicePoolRow *sound_slot;
-        state->phase += 0.062831864f;
-        state->wave_phase = FastAddRotations(state->wave_phase, 0.062831864f);
-        if (state->phase >= 3.1415927410125732f) {
+        state->phase += PAL_SPEED(PER_SEC(DEG(180)));
+        state->wave_phase = FastAddRotations(state->wave_phase, PAL_SPEED(PER_SEC(DEG(180))));
+        if (state->phase >= PI) {
             if (state->sound != -1) {
                 sound_slot = VOICE_ROW(state->sound);
                 if ((u8 *)sound_slot->voice.moby == platform && sound_slot->voice.state)
@@ -78,9 +79,9 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
     }
     case 4: {
         VoicePoolRow *sound_slot;
-        state->phase += 0.062831864f;
-        state->wave_phase = FastAddRotations(state->wave_phase, 0.062831864f);
-        if (state->phase >= 6.2831854820251465f) {
+        state->phase += PAL_SPEED(PER_SEC(DEG(180)));
+        state->wave_phase = FastAddRotations(state->wave_phase, PAL_SPEED(PER_SEC(DEG(180))));
+        if (state->phase >= (2 * PI)) {
             if (state->sound != -1) {
                 sound_slot = VOICE_ROW(state->sound);
                 if ((u8 *)sound_slot->voice.moby == platform && sound_slot->voice.state)
@@ -88,7 +89,7 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
             }
             state->sound = -1;
             platform->state = 1;
-            state->wave_phase = 3.1415927410125732f;
+            state->wave_phase = PI;
             state->phase = 0;
             qcopy(platform->position, state->home);
         } else {

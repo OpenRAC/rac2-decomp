@@ -10,6 +10,7 @@
 
 /* item_trader_npc_update_pal, the PAL copy of UpdateItemTraderNpc: the same C, with PAL's text ids,
    the 50 Hz scale on its timers and random periods, and 1.44f on the final speed and blend. */
+#include "structs/pad.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -60,7 +61,6 @@ extern int g_frame_l08_counter MACRO_ADDR;
 extern int g_saved_entity_count MACRO_ADDR;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern int g_pad_held_flags;
 extern int g_mystic_prices[];
 extern u8 g_request_l08_queue[];
 extern char g_str_mystic_debug[];
@@ -83,7 +83,7 @@ void item_trader_npc_update_pal(Moby *moby)
     if (g_cutscene_l08_active_flag[0] == 6) {
         moby->in_view = 0;
         moby->flags |= 1;
-        moby->rot[1] = -3.14159274f;
+        moby->rot[1] = -3.1415927f;
     } else {
         moby->in_view = 1;
         moby->rot[1] = 0;
@@ -162,7 +162,7 @@ void item_trader_npc_update_pal(Moby *moby)
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x12E8, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l08_queue, 0x5A);
                 (*(s16 *)(g_player_stats + 0x1A)) -= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]);
                 req_launch_queued(g_request_l08_queue);
@@ -222,7 +222,7 @@ void item_trader_npc_update_pal(Moby *moby)
                 n *= 1000;
                 text_print_localized_formatted(0x12E9, (*(s16 *)(g_player_stats + 0x1A)), (*(s16 *)(g_player_stats + 0x1A)) * n, -1);
                 level_apply_index_for_key(moby);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_get_saved_count();
                     g_player_bolts += (*(s16 *)(g_player_stats + 0x1A)) * n;
                     snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
@@ -260,7 +260,7 @@ void item_trader_npc_update_pal(Moby *moby)
         active = 1;
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
-                                                       g_hero.motion.body_center[1] - moby->position[1])) < 1.57079649f) {
+                                                       g_hero.motion.body_center[1] - moby->position[1])) < 1.5707965f) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 data->timer_114 = 100;
             else
@@ -271,8 +271,8 @@ void item_trader_npc_update_pal(Moby *moby)
         }
         if (fast_dec_word_timer(&data->timer_118)) {
             data->timer_118 = FloatToInt((math_random_float_range(180, 300) * 5 + 2) * 0.16666667f);
-            angle = FastAddRotations(moby->rot[2], math_random_float_range(-90, 90) * 0.0174532942f);
-            pitch = math_random_float_range(0, 30) * 0.0174532942f;
+            angle = FastAddRotations(moby->rot[2], math_random_float_range(-90, 90) * 0.017453294f);
+            pitch = math_random_float_range(0, 30) * 0.017453294f;
             vec_build_spherical_offset(data->unk_100, 6, angle, pitch);
             FastVecAdd(data->unk_100, data->unk_100, moby->position);
         }
@@ -289,10 +289,10 @@ void item_trader_npc_update_pal(Moby *moby)
         FastVecSub(delta, dest, pos);
         yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-        if (yaw > 1.57079649f)
-            yaw = 1.57079649f;
-        else if (yaw < -1.57079649f)
-            yaw = -1.57079649f;
+        if (yaw > 1.5707965f)
+            yaw = 1.5707965f;
+        else if (yaw < -1.5707965f)
+            yaw = -1.5707965f;
         if (pitch > 0.52359885f)
             pitch = 0.52359885f;
         else if (pitch < -0.52359885f)

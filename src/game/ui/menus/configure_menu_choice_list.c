@@ -78,7 +78,7 @@ void ConfigureMenuChoiceList(void)
         choice_list_set_images((((UiChoiceList *)&g_ui[0]->choice_list)), g_pause_sprite_values);
         { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list));
         p->row_places = g_pause_widget_data;
-        if (g_hero.vehicle_mode == 1) {
+        if (g_hero.vehicle_mode == HERO_AS_CLANK) {
             choice_list_enable_row(p, 0, 0);
             choice_list_enable_row((((UiChoiceList *)&g_ui[0]->choice_list)), 1, 0);
             choice_list_enable_row((((UiChoiceList *)&g_ui[0]->choice_list)), 2, 0);
@@ -98,7 +98,7 @@ void ConfigureMenuChoiceList(void)
             choice_list_set_second_frame((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
             choice_list_enable_row((((UiChoiceList *)&g_ui[0]->choice_list)), 6, 0);
         }
-        if (g_hero.vehicle_mode == 1) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
+        if (g_hero.vehicle_mode == HERO_AS_CLANK) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
         else { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 0; }
     }
     choice_list_update((((UiChoiceList *)&g_ui[0]->choice_list)), 0);

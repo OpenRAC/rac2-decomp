@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -40,9 +41,9 @@ void breakable_l01_object_update(Moby *moby)
     case 2:
         if (moby->in_view && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f &&
             g_breakable_count < g_breakable_active_limit)
-            part_l01_spawn_ring_of_sparks(moby, 15, 1.5f, 6.5f, 1.5f, 0.06666667f);
+            part_l01_spawn_ring_of_sparks(moby, 15, 1.5f, 6.5f, 1.5f, PER_SEC(4));
         else
-            part_l01_spawn_ring_of_sparks(moby, 6, 1.5f, 6.5f, 1.5f, 0.06666667f);
+            part_l01_spawn_ring_of_sparks(moby, 6, 1.5f, 6.5f, 1.5f, PER_SEC(4));
         PlayMobySound(0, 0, moby);
         part_spawn_scaled_bolts(moby, 1, 0.0f);
         moby_l00_spawn_child(moby, 0xF94, 0);

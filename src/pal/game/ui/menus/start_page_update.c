@@ -3,6 +3,9 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "structs/pad.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/memcard.h"
@@ -15,8 +18,14 @@
 #include "structs/particles/falling_smoke.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "game/math.h"
 #include "game/gameplay.h"
+#include "game/ui.h"
 #include "game/render.h"
+#include "game/text.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "globals/menu_flag_target.h"
 
 /* ---- Particles ---- */
 
@@ -26,14 +35,6 @@
 
 /* ---- Pause menu: its data ---- */
 
-
-#define PAD_TRIANGLE 0x0010
-#define PAD_CROSS 0x0040
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
-
-
-extern int g_menu_input_flags; /* the pressed buttons */
 
 /* ---- Pause menu: lists, slots and small helpers ---- */
 
@@ -69,7 +70,7 @@ extern int menu_run_action_by_index(int choice);
 /* Handles menu button input and picks the right handler for the current screen. Plays a sound if input was used. */
 int start_page_update_pal(void)
 {
-    unsigned int pressed = g_menu_input_flags;
+    unsigned int pressed = g_pad_state.pressed_unmasked;
     int handled = 0;
 
     if (pressed & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
@@ -112,3 +113,5 @@ int start_page_draw_pal(void)
     DoGifPaging();
     return 0;
 }
+
+

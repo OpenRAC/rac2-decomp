@@ -44,37 +44,37 @@ void map_setup_screen(void)
     map_set_current_and_refresh(g_current_map_index_small[0]);
     { int i; for (i = 0; i < 21; i++) {
         float scale_x, scale_y;
-        x0 = g_map_endpoint_table[i].unk_000;
-        y0 = g_map_endpoint_table[i].unk_004;
-        x1 = g_map_endpoint_table[i].unk_008;
-        y1 = g_map_endpoint_table[i].unk_00C;
-        u0 = g_map_endpoint_table[i].unk_010;
-        v0 = g_map_endpoint_table[i].unk_014;
-        u1 = g_map_endpoint_table[i].unk_018;
-        v1 = g_map_endpoint_table[i].unk_01C;
+        x0 = g_map_endpoint_table[i].x0;
+        y0 = g_map_endpoint_table[i].y0;
+        x1 = g_map_endpoint_table[i].x1;
+        y1 = g_map_endpoint_table[i].y1;
+        u0 = g_map_endpoint_table[i].u0;
+        v0 = g_map_endpoint_table[i].v0;
+        u1 = g_map_endpoint_table[i].u1;
+        v1 = g_map_endpoint_table[i].v1;
         scale_x = (u0 - u1) / (x0 - x1);
         scale_y = (v0 - v1) / (y0 - y1);
-        g_map_coefficient_table_2[i].unk_004 = scale_x;
-        g_map_coefficient_table_2[i].unk_000 = u0 - scale_x * x0;
-        g_map_coefficient_table_2[i].unk_00C = scale_y;
-        g_map_coefficient_table_2[i].unk_008 = v0 - scale_y * y0;
+        g_map_coefficient_table_2[i].scale_x = scale_x;
+        g_map_coefficient_table_2[i].offset_x = u0 - scale_x * x0;
+        g_map_coefficient_table_2[i].scale_y = scale_y;
+        g_map_coefficient_table_2[i].offset_y = v0 - scale_y * y0;
     } }
     { int i; for (i = 0; i < 2; i++) {
         float scale_x, scale_y;
-        x0 = g_ui_map_endpoints_gp[i].unk_000;
-        y0 = g_ui_map_endpoints_gp[i].unk_004;
-        x1 = g_ui_map_endpoints_gp[i].unk_008;
-        y1 = g_ui_map_endpoints_gp[i].unk_00C;
-        u0 = g_ui_map_endpoints_gp[i].unk_010;
-        v0 = g_ui_map_endpoints_gp[i].unk_014;
-        u1 = g_ui_map_endpoints_gp[i].unk_018;
-        v1 = g_ui_map_endpoints_gp[i].unk_01C;
+        x0 = g_ui_map_endpoints_gp[i].x0;
+        y0 = g_ui_map_endpoints_gp[i].y0;
+        x1 = g_ui_map_endpoints_gp[i].x1;
+        y1 = g_ui_map_endpoints_gp[i].y1;
+        u0 = g_ui_map_endpoints_gp[i].u0;
+        v0 = g_ui_map_endpoints_gp[i].v0;
+        u1 = g_ui_map_endpoints_gp[i].u1;
+        v1 = g_ui_map_endpoints_gp[i].v1;
         scale_x = (u0 - u1) / (x0 - x1);
-        g_map_coefficient_table_gp[i].unk_004 = scale_x;
-        g_map_coefficient_table_gp[i].unk_000 = u0 - scale_x * x0;
+        g_map_coefficient_table_gp[i].scale_x = scale_x;
+        g_map_coefficient_table_gp[i].offset_x = u0 - scale_x * x0;
         scale_y = (v0 - v1) / (y0 - y1);
-        g_map_coefficient_table_gp[i].unk_00C = scale_y;
-        g_map_coefficient_table_gp[i].unk_008 = v0 - scale_y * y0;
+        g_map_coefficient_table_gp[i].scale_y = scale_y;
+        g_map_coefficient_table_gp[i].offset_y = v0 - scale_y * y0;
     } }
     if ((((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].size != 0 && !g_item_owned_flags[ITEM_MAPPER])
         || (((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].size != 0 && g_item_owned_flags[ITEM_MAPPER])) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
@@ -45,12 +46,12 @@ void extermibot_fire_shot_at_target_pal(Moby *moby)
     FastVecAdd(pos, pos, delta);
     vec_scale_to_length(delta, delta, 3.0f);
     FastVecSub(end, vars->cable_goal, delta);
-    launch_z = weapon_compute_shot_launch_speed(pos, end, 0, 0.3f, -0.0028000001f);
+    launch_z = weapon_compute_shot_launch_speed(pos, end, 0, 0.3f, -PAL_ACCEL(PER_SEC_SQ(7)));
     FastVecSub(vel, end, pos);
     vel[2] = 0.0f;
-    vec_scale_to_length(vel, vel, 0.3f);
+    vec_scale_to_length(vel, vel, PAL_SPEED(0.25f));
     vel[2] = launch_z;
-    fireball = fireball_spawn(moby, pos, vel, 25, 0.0028000001f,
+    fireball = fireball_spawn(moby, pos, vel, 25, PAL_ACCEL(PER_SEC_SQ(7)),
                          (float)vars->info.attack_damage[0]);
     PlayMobySound(7, 0, moby);
     *(float *)(fireball + 0x2C) = 0.005f;

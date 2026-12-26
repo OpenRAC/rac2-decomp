@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "pvars/aranos.h"
 #include "pvars/particle_burst_emitter.h"
@@ -63,7 +64,7 @@ void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first
     euler_to_matrix(matrix, rotation);
     FastVecSub(mid_offset, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(mid_offset, mid_offset, 0.5f);
-    matrix[12] = *(float *)(pos) + mid_offset[0];
+    matrix[12] = *(float *)pos + mid_offset[0];
     matrix[13] = *(float *)(pos + 4) + mid_offset[1];
     matrix[14] = *(float *)(pos + 8) + mid_offset[2];
     matrix[15] = 1.0f;
@@ -156,10 +157,10 @@ void particle_burst_emitter_update(Moby *moby) {
             moby->state = 1;
             vars->spark_delay = math_random_int_range(10, 25);
         } else {
-            velocity[0] = FastCos(moby->rot[2] - 1.570796489715576171875f)
-                   * 0.416666686534881591797f;
-            velocity[1] = FastSin(moby->rot[2] - 1.570796489715576171875f)
-                   * 0.416666686534881591797f;
+            velocity[0] = FastCos(moby->rot[2] - DEG(90))
+                   * 0.4166667f;
+            velocity[1] = FastSin(moby->rot[2] - DEG(90))
+                   * 0.4166667f;
             velocity[2] = 0.0f;
             origin = moby->position;
             qcopy(pos, origin);
@@ -316,7 +317,7 @@ void aranos_controller_update(Moby *object)
             } else {
                 int first = g_tutorial_probe_context.first;
                 if (g_tutorial_probe_context.timer >= 1976) {
-                    vars->first_angle = FastAddRotations(vars->first_angle, 0.436332345f);
+                    vars->first_angle = FastAddRotations(vars->first_angle, DEG(25));
                     enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 1, g_default_vector);
                 } else {
                     enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 0, g_default_vector);
@@ -326,7 +327,7 @@ void aranos_controller_update(Moby *object)
                 int i;
                 for (i = 0; i < 2; i++) {
                     Moby *other = (Moby *)(g_moby_array_base + (((int *)vars)[i] << 8));
-                    if (other && other->state != 254 && other->state != 253) {
+                    if (other && other->state != MOBY_FREE && other->state != MOBY_DELETED) {
                         PlayMobySound(0, 0, other);
                         other->state = 1;
                     }
@@ -368,13 +369,13 @@ void aranos_controller_update(Moby *object)
             } else {
                 int first = g_tutorial_probe_context.first, second = g_tutorial_probe_context.second;
                 if (g_tutorial_probe_context.timer < 780) {
-                    vars->first_angle = FastAddRotations(vars->first_angle, 0.261799425f);
-                    vars->second_angle = FastAddRotations(vars->second_angle, 0.261799425f);
+                    vars->first_angle = FastAddRotations(vars->first_angle, DEG_PER_SEC(900));
+                    vars->second_angle = FastAddRotations(vars->second_angle, DEG_PER_SEC(900));
                     enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 1, g_default_vector);
                     enemy_attach_turn_child_parts(vars->second_angle, second, (int *)&vars->second_part, 1, g_default_vector);
                 } else {
-                    vars->first_angle = FastAddRotations(vars->first_angle, 0.087266475f);
-                    vars->second_angle = FastAddRotations(vars->second_angle, 0.087266475f);
+                    vars->first_angle = FastAddRotations(vars->first_angle, DEG(5));
+                    vars->second_angle = FastAddRotations(vars->second_angle, DEG(5));
                     enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 0, g_default_vector);
                     enemy_attach_turn_child_parts(vars->second_angle, second, (int *)&vars->second_part, 0, g_default_vector);
                 }

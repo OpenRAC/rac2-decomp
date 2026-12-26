@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -70,7 +71,7 @@ void homing_l22_shot_update(Moby *moby) {
     L22Rec damage;
     DobboOrbitHomingShotVars *pvars;
     u8 *hit_moby;
-    u8 *struck_moby;
+    Moby *struck_moby;
     float quat_length;
     float spark_size;
     s32 n;
@@ -80,7 +81,7 @@ void homing_l22_shot_update(Moby *moby) {
     moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     pvars = moby->pvars;
     gravity_get_up_direction(moby->position, up, 0);
-    ApproachValue(&pvars->speed, 2.3333335f, 0.055555556f);
+    ApproachValue(&pvars->speed, PER_SEC(140), PER_SEC_SQ(200));
     vec_scale_to_length(vel, moby->rot_rows, pvars->speed);
     vec_scale_to_length(unit_up, up, 1.0f);
     FastVecCross(align_quat, moby->rot_rows[2], unit_up);
@@ -148,7 +149,7 @@ void homing_l22_shot_update(Moby *moby) {
         played_special_sound = 0;
         struck_moby = (u8 *)g_collision_l22_result.moby;
         if (struck_moby != 0) {
-            struck_class = *(u16 *)(struck_moby + 0xAA);
+            struck_class = struck_moby->oclass;
             if (struck_class == 0xF7E || struck_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)struck_class == 0x120F) {
                 PlayMobySound(2, 0, moby);
                 played_special_sound = 1;

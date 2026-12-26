@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "globals/active_pickup_object.h"
 #include "globals/saved_special_mobys.h"
@@ -27,7 +28,7 @@ void part_l00_spawn_explosion_particles_pal(char *object, float *position)
         vec_random_direction(point, 0.0f, 0.333f);
         FastVecAdd(point, point, position);
         vec_random_direction(velocity, g_explosion_l00_speed_min * (0.020000001f), g_explosion_l00_speed_max * (0.020000001f));
-        kind = (((int)(math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2])) * 5 + 2) / 6);
+        kind = PAL_FRAMES(math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]));
         color = &g_explosion_particle_colors[(unsigned char)object[0xbc]];
         random = math_random_int_below(255);
         part_spawn_hero_relative(point, velocity, *color, kind, g_sparkle_size_b, random, 0);

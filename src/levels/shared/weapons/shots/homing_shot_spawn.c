@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/homing_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -31,7 +32,7 @@ char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
         object->parent = source;
         object->state = 0;
         state = object->pvars;
-        speed = (&g_weapon_l00_table[g_kilonoid_weapon_index])->shot_speed * 0.016666667f;
+        speed = (&g_weapon_l00_table[g_kilonoid_weapon_index])->shot_speed * PER_SEC(1);
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
             qcopy(object->position,g_camera_l00_position);
             FastVecScale((char *)&scratch_a,g_camera_l00_position+0x250,-0.5f);
@@ -80,9 +81,9 @@ char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
         state->speed=0.0f;
         state->alpha=1.0f;
         speed=state->speed;
-        state->roll_speed=math_random_float_range(speed,0.069813177f);
-        state->pitch_speed=math_random_float_range(speed,0.13962635f);
-        state->yaw_speed=math_random_float_range(speed,0.2792527f);
+        state->roll_speed=math_random_float_range(speed,DEG(4));
+        state->pitch_speed=math_random_float_range(speed,DEG(8));
+        state->yaw_speed=math_random_float_range(speed,DEG(16));
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/cloud_object.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -31,16 +32,16 @@ void cloud_object_update(Moby *object)
             moby_set_state(object, 1, -1);
         break;
     case 1: {
-        float speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
+        float speed = math_random_float_range(2.0f, 4.0f) * PER_SEC(1);
         vec_spring_to_target(object->position, g_cloud_path_points + work->path_point * 16, &work->speed,
-                      0.00083333335f, 0.027777778f, speed);
+                      PER_SEC_SQ(3), PER_SEC_SQ(100), speed);
         if (fast_vec_dist(object->position, g_cloud_path_points + work->path_point * 16) < 2.0f)
             moby_set_state(object, 2, -1);
         break;
     }
     case 2:
         vec_spring_to_target(object->position, g_cloud_target_pos, &work->speed, 0.0033333334f, 0.0033333334f,
-                      0.13333334f);
+                      PER_SEC(8));
         if (fast_vec_dist(object->position, g_cloud_target_pos) < 0.5f) {
             if (object->oclass == 0x1315 /* moby class 4885 */)
                 space_explosion_emit_burst(object->position, 0, 0, 0, 0, 15, 0, 1, 0.7f);

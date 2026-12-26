@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -33,8 +34,8 @@ void snd_update_open_air_blend(char *moby)
         FastVecAdd(sample, g_camera_l01_state.pos, sample);
         if (coll_get_heightmap_height(sample) < g_camera_l01_state.pos[2])
             exposedFraction += 0.05f;
-        angle += 0.3141592741012573f;
-    } while (angle < 6.2831854820251465f);
+        angle += 0.31415927f;
+    } while (angle < (2 * PI));
 
     if (g_open_air_blend < exposedFraction)
         g_open_air_blend += g_frame_delta_scale * 0.2f;

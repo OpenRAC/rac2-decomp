@@ -37,7 +37,7 @@ void follower_l17_update(Moby *obj)
                       obj->position, obj->rot, target, dir);
         target[2] = 0;
         FastVecSub(delta, target, obj->position);
-        *(VecQuad *)target = *(VecQuad *)delta;
+        vec_copy(target, delta);
         dir[0] = FastCos(obj->rot[2]);
         dir[1] = FastSin(obj->rot[2]);
         dir[2] = 0;

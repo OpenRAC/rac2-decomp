@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/swamp_monster_arm.h"
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
@@ -274,9 +275,9 @@ void swamp_monster_apply_damage(Moby *moby)
             }
             if (0.1f < damage) {
                 FastVecSub(state->push, moby->position, g_hero.motion.pos);
-                push_strength = (damage + damage + 3.0f) * 0.016666668f;
-                if (0.20000002f < push_strength)
-                    push_strength = 0.20000002f;
+                push_strength = (damage + damage + 3.0f) * PER_SEC(1);
+                if (PER_SEC(12) < push_strength)
+                    push_strength = PER_SEC(12);
                 vec_scale_to_length(state->push, state->push, push_strength);
                 state->unk_98 = 0;
             }
@@ -313,7 +314,7 @@ void cutscene_trigger_update(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        moby->rot[2] = FastAddRotations(moby->rot[2], 0.078539826f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
@@ -326,7 +327,7 @@ void cutscene_trigger_update(Moby *moby)
         break;
     case 2:
         screen_mode = g_hero_l01_control_mode;
-        (moby->state_time)++;
+        moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
             moby->flags |= 1;

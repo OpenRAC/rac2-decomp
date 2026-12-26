@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -56,7 +57,7 @@ void gfx_draw_energy_sheet(Moby *actor) {
         for (layer = 0; layer < 2; layer++) gfx_init_quad_packet_state(packet + layer, g_energy_sheet_textures[layer], 0, 0x80);
     }
     calculated.weights[0] = FastSin(state->unk_14) * 0.5f + 0.5f;
-    calculated.weights[1] = FastSin(FastAddRotations(state->unk_14, 3.1415927f)) * 0.5f + 0.5f;
+    calculated.weights[1] = FastSin(FastAddRotations(state->unk_14, PI)) * 0.5f + 0.5f;
     blend = calculated;
     count = FloatToInt(FastVecLength(g_matrix_l02_record_table + state->unk_08 * 0x80 + 0x10));
     *(VecQuad *)normal = 0;

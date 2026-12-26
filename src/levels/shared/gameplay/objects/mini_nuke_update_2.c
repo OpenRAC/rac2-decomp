@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -51,7 +52,7 @@ void mini_l04_nuke_update(Moby *moby) {
     if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     aimTarget = 0;
-    if (g_hero.lock_target && g_hero.lock_target->state != 0xFE && g_hero.lock_target->state != 0xFD) {
+    if (g_hero.lock_target && g_hero.lock_target->state != MOBY_FREE && g_hero.lock_target->state != MOBY_DELETED) {
         targetInfo = (char *)moby_get_target_info(g_hero.lock_target);
         if (targetInfo && *(float *)targetInfo > 0.0f)
             aimTarget = g_hero.lock_target;
@@ -64,12 +65,12 @@ void mini_l04_nuke_update(Moby *moby) {
         g_hero.weapon_cooldown = 0x28;
         if (!aimTarget) {
             config = g_nuke_l04_aim_query_config;
-            aimTarget = SelectBestTargetInCone(&position, g_hero.facing, 0.392699093f, 0.785398185f, &scratch, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
+            aimTarget = SelectBestTargetInCone(&position, g_hero.facing, 0.3926991f, PI / 4, &scratch, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
         }
     }
-    CalculateAimedLaunchVelocity(&config, &position, aimTarget, g_nuke_launch_param_a, g_nuke_launch_param_b, g_nuke_launch_height * 0.016666668f, g_nuke_l04_launch_speed * 0.00027777778f, 0);
+    CalculateAimedLaunchVelocity(&config, &position, aimTarget, g_nuke_launch_param_a, g_nuke_launch_param_b, g_nuke_launch_height * PER_SEC(1), g_nuke_l04_launch_speed * PER_SEC_SQ(1), 0);
     vars->has_hit = coll_trace_projectile_to_impact(&position, &config, vars, vars->normal, moby, 0, 0,
-                                          g_nuke_l04_launch_speed * 0.00027777778f);
+                                          g_nuke_l04_launch_speed * PER_SEC_SQ(1));
     switch (moby->state) {
     case 0:
         moby->state = 1;

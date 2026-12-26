@@ -25,6 +25,6 @@ void trooper_choose_target(char *mobyIn) {
         }
         targetPtr = vars->target;
         *(int *)&vars->aim.moby = targetPtr;
-        *(VecQuad *)vars->aim.position = *(VecQuad *)((char *)targetPtr + 0x10);
+        vec_copy(vars->aim.position, (char *)targetPtr + 0x10);
     }
 }

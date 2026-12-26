@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -33,10 +34,10 @@ void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
 
     blue_explosion_spawn_pal(pos, 0, 15, 10, 0, 20, 0, 0, 1, 0, 0.1f);
     for (i = 0; i < 2; i++) {
-        pitch = math_random_float_range(-0.9599312f, -1.3962636f);
+        pitch = math_random_float_range(-DEG(55), -DEG(80));
         heading = math_random_angle();
         speed = math_random_float_range(0.0f, 0.5f);
-        vec_build_spherical_offset(velocity, speed * 0.020000001f, heading, pitch);
+        vec_build_spherical_offset(velocity, speed * PAL_SPEED(PER_SEC(1)), heading, pitch);
         FastVecSub(offset, g_camera_l00_position, pos);
         vec_scale_to_length(offset, offset, 0.3f);
         FastVecAdd(pos, pos, offset);
@@ -114,7 +115,7 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
                     boosted=*(int *)weapon && (unsigned char)weapon[4]==3;
                     if(boosted) force=20.0f;
                     make_hit_descriptor(hit,moby,force,0x810000,delta);
-                    *(VecQuad *)(hit)=*(VecQuad *)(delta);
+                    vec_copy((hit), (delta));
                     *(float *)(hit+0xC)=HIT_PUSH_MARK;
                     hit[25]=3; *(int *)(hit+0x20)=1; hit[24]=5;
                     *(unsigned short *)(hit+0x1A)=(u16)target->oclass;
@@ -133,7 +134,7 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,moby);
-    *(VecQuad *)(delta)=*(VecQuad *)moby->position;
+    vec_copy((delta), moby->position);
     part_spawn_spark_trail_between_points_pal(moby,delta,old);
     FastVecAdd((char *)delta,moby->position,ctx->velocity);
     FastVecAdd(hit,(char *)old,ctx->velocity);

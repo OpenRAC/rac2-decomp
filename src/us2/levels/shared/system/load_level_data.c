@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/level.h"
 #include "structs/disc_table.h"
 /* load_level_data_us2, the USA v2.00 copy of LoadLevelData: the same C, except that
  * the two id remap tables are no longer the fixed g_level_ushort_table but the last 64 KiB of the
@@ -315,11 +316,11 @@ char *load_level_data_us2(int reload)
 
     /* section 0: the level header */
     p = SECTION_00618(0);
-    g_hud_float_params.i23_c = *(int *)p;
+    g_hud_float_params.background_r = *(int *)p;
     p += 4;
-    g_hud_float_params.unk_240 = *(int *)p;
+    g_hud_float_params.background_g = *(int *)p;
     p += 4;
-    g_hud_float_params.unk_244 = *(int *)p;
+    g_hud_float_params.background_b = *(int *)p;
     p += 4;
     g_fog_color_r = *(unsigned char *)p;
     p += 4;
@@ -373,7 +374,7 @@ char *load_level_data_us2(int reload)
     g_light_scale_second = 0x3C0;
     g_light_scale_first = 0x3C0;
     g_light_distance_param = 0x1F4000;
-    SetBackgroundColor(g_hud_float_params.i23_c, g_hud_float_params.unk_240, g_hud_float_params.unk_244);
+    SetBackgroundColor(g_hud_float_params.background_r, g_hud_float_params.background_g, g_hud_float_params.background_b);
     VU0_loadMicroProgram(g_gfx_dma_chain_buffer);
     FastMemZero16(g_light_table, 0x100);
     FastMemZero16(g_effect_slot_records, 0x180);
@@ -1697,12 +1698,12 @@ char *load_level_data_us2(int reload)
     }
     cam_set_transition_frames(8.0f);
     switch (g_current_map_index) {
-    case 2:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 10:
+    case LEVEL_MAKTAR_NEBULA:
+    case LEVEL_FELTZIN_SYSTEM:
+    case LEVEL_NOTAK:
+    case LEVEL_SIBERIUS:
+    case LEVEL_TABORA:
+    case LEVEL_HRUGIS_CLOUD:
         g_setup_heap_pointer = g_level_blob_a;
         break;
     default:

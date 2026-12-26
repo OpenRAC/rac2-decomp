@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rotation_cycle.h"
 #include "pvars/linked_activator.h"
 #include "structs/moby.h"
@@ -93,7 +94,7 @@ void gfx_submit_subobject_angle_scale(char *moby) {
     Moby *self = moby;
     RotationCycleVars *st = self->pvars;
 
-    moby_bob(self, &st->angle, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
+    moby_bob(self, &st->angle, st, g_subobject_spin_param, g_subobject_angle_scale * DEG_PER_SEC(1), -1.0f);
 }
 
 extern s32 g_turret_local_offset __attribute__((sda));

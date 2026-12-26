@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/muckdweller.h"
@@ -60,11 +61,11 @@ void muckdweller_update(Moby *obj)
             if (state->unk_3D0) {
                 muckdweller_find_farthest_anchor(obj, pos);
                 FastVecSub(delta, pos, obj->position);
-                rate = 0.033333335071802139282f;
-                if (FastVecLength(delta) * rate < 0.13333334028720855713f)
+                rate = PER_SEC(2);
+                if (FastVecLength(delta) * rate < PER_SEC(8))
                     speed = FastVecLength(delta) * rate;
                 else
-                    speed = 0.13333334028720855713f;
+                    speed = PER_SEC(8);
                 vec_scale_to_length(delta, delta, speed);
                 height = 0;
                 delta[2] = weapon_compute_shot_launch_speed(obj->position, pos, &height, speed, -0.005f);
@@ -107,7 +108,7 @@ void muckdweller_update(Moby *obj)
                 if (obj->next_seq != 6)
                     anim_start_blended(obj, 6, 0, 10);
                 obj->anim_speed = 1;
-                state->turn_offset = math_random_signed_float_range(20, 45) * 0.01745329424738884f;
+                state->turn_offset = math_random_signed_float_range(20, 45) * DEG(1);
                 if (state->path_c != -1)
                     state->aim_target = state->path_c;
                 if (state->unk_3D3)
@@ -277,7 +278,7 @@ void muckdweller_update(Moby *obj)
     if (obj->behavior != 5 && obj->behavior >= 3) {
         *(VecQuad *)pos = 0;
         pos[2] = obj->rot[2];
-        *(VecQuad *)delta = *(VecQuad *)pos;
+        vec_copy(delta, pos);
         euler_to_matrix(matrix, delta);
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(oldInverse, obj->rot_rows);
@@ -295,16 +296,16 @@ void muckdweller_update(Moby *obj)
         }
         angle = fast_arc_tan(pos[2], pos[0]);
         pitch = -fast_arc_tan(pos[2], pos[1]);
-        if (angle > 0.69813179969787597656f)
-            angle = 0.69813179969787597656f;
-        else if (angle < -0.69813179969787597656f)
-            angle = -0.69813179969787597656f;
-        if (pitch > 0.69813179969787597656f)
-            pitch = 0.69813179969787597656f;
-        else if (pitch < -0.69813179969787597656f)
-            pitch = -0.69813179969787597656f;
-        math_approach_target_with_direction_mode(&obj->rot[1], angle, &state->pitch_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491363525f, 0);
-        math_approach_target_with_direction_mode(obj->rot, pitch, &state->yaw_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491363525f, 0);
+        if (angle > DEG(40))
+            angle = DEG(40);
+        else if (angle < -DEG(40))
+            angle = -DEG(40);
+        if (pitch > DEG(40))
+            pitch = DEG(40);
+        else if (pitch < -DEG(40))
+            pitch = -DEG(40);
+        math_approach_target_with_direction_mode(&obj->rot[1], angle, &state->pitch_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+        math_approach_target_with_direction_mode(obj->rot, pitch, &state->yaw_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
     }
     muckdweller_tick_timers(obj);
 }

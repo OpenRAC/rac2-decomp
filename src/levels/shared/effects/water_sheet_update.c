@@ -33,7 +33,7 @@ void water_sheet_update(Moby *object)
     int found;
     int *scan;
 
-    if (g_level_l09_floors.func_00117650 != state->needed_limit)
+    if (g_level_l09_floors.floor != state->needed_limit)
         return;
     if (object->state == 0) {
         object->state = 1;
@@ -59,7 +59,7 @@ void water_sheet_update(Moby *object)
     if (found)
         return;
     g_water_sheet_base_z = state->base_height;
-    scan = (int *)(state->regions);
+    scan = (int *)state->regions;
     for (i = 0; i < 4; i++) {
         if (scan[i] == -1)
             continue;
@@ -97,7 +97,7 @@ void water_sheet_update(Moby *object)
     }
     g_water_sheet_z = g_water_sheet_base_z +
         FastSin(IntToFloat(g_frame_l09_counter % 360) *
-                     0.017444444820284843f - 3.140000104904175f) * state->wave_height;
+                     0.017444445f - 3.14f) * state->wave_height;
     for (i = 0; i < 2; i++) {
         g_water_layer_uv_offsets[i].u += g_water_sheet_u_speeds[i * 2] * g_frame_delta_scale;
         if (1.0f < g_water_layer_uv_offsets[i].u)

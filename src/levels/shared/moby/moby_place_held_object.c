@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -208,9 +210,9 @@ void blue_swingshot_target_update(Moby *moby) {
     if (moby->in_view == 0)
         return;
     moby->rot[1] = FastAddRotations(moby->rot[1],
-                                        0.10471977293491364f);
+                                        PER_SEC(DEG(360)));
     moby->rot[2] = FastAddRotations(moby->rot[2],
-                                        0.04654212296009064f);
+                                        PER_SEC(DEG(160)));
 }
 
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, s32, f32, s32);
@@ -384,7 +386,7 @@ extern f32 g_gadget_approach_value __attribute__((sda));
 void gadget_reset_state(Moby *moby) {
     InfiltratorLockVars *vars = moby->pvars;
     f32 zero = 0.0f;
-    f32 scale = 1.12434113f;    /* bits 0x3F8FEA69 (0x3F8FEA69 != 1.12434f) */
+    f32 scale = 1.1243411f;    /* bits 0x3F8FEA69 (0x3F8FEA69 != 1.12434f) */
 
     cam_set_mode_state(3);
     g_gadget_scale = scale;
@@ -602,15 +604,15 @@ u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *par
         moby_set_packed_fields(moby, packed);
         if (keepTimer == 0)
             *(u32 *)(&vars->length) = 0;
-        if (g_current_map_index == 0)
+        if (g_current_map_index == LEVEL_ARANOS_TUTORIAL)
             vars->unk_48 = 0x48;
-        if (g_current_map_index == 3)
+        if (g_current_map_index == LEVEL_ENDAKO)
             vars->unk_48 = 0x3F;
-        if (g_current_map_index == 6)
+        if (g_current_map_index == LEVEL_NOTAK)
             vars->unk_48 = 0x44;
-        if (g_current_map_index == 9)
+        if (g_current_map_index == LEVEL_DOBBO)
             vars->unk_48 = 0x48;
-        if (g_current_map_index == 0x12)
+        if (g_current_map_index == LEVEL_DAMOSEL)
             vars->unk_48 = 0x43;
     }
     return moby;

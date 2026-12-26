@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/explosion.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
@@ -174,9 +175,9 @@ void part_spawn_explosion_burst_with_drift(Moby *moby, void *unused, float *drif
         FastVecAdd(velocity, velocity, drift);
         part_spawn_trail_2(moby->position, velocity, math_random_int_range(20, 35), EXPLOSION_GRAVITY);
     }
-    if ((vars->has_shockwave) && (!vars->unk_3C)) {
+    if (vars->has_shockwave && (!vars->unk_3C)) {
         *(Quad *)velocity = 0;
-        velocity[2] = vars->scale * 0.13333334f;
+        velocity[2] = vars->scale * PER_SEC(8);
         *(Quad *)position = *(Quad *)velocity;
         FastVecAdd(position, position, drift);
         part_spawn_shockwave_ring(moby, moby->position, position, 16, 255, 0, 0, 40, vars->scale * 3.5f);

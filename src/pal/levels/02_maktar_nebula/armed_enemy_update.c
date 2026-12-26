@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -35,7 +36,7 @@ void armed_enemy_update_pal(Moby *self) {
         state->blocks.move = &state->move.radius;
         state->info.look_range = FloatToInt(15.0f);
         state->info.look_height = FloatToInt(16.0f);
-        ang = math_random_float_range(10.0f, 30.0f) * 0.017453294f;
+        ang = math_random_float_range(10.0f, 30.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
             dir = -ang;
         else
@@ -55,11 +56,11 @@ void armed_enemy_update_pal(Moby *self) {
         state->move.radius = 1.0f;
         state->move.clearance = 0.2f;
         state->move.max_step_down = 0.3f;
-        state->move.max_slope = 1.5707965f;
-        state->move.walk_angle = 0.52359885f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
         state->timer = 0;
         state->move.arrive_distance = 0.01f;
-        state->move.gravity = 0.008f;
+        state->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
         state->info.weight = 3;
         state->info.unk_09 = 1;
         state->info.aim_height = 0.75f;

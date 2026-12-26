@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/world_quad.h"
 #include "pvars/aranos_projectile_falling.h"
@@ -557,7 +558,7 @@ void moby_trigger_nearby_response(Moby *object)
     node = (Node *)g_moby_l00_list_head;
     if (node == 0)
         return;
-    step = 0.01745329424738884f;
+    step = DEG(1);
     while (1) {
         mode = node->mode;
         if (mode == 0xFE)
@@ -602,7 +603,7 @@ next:
 /* Shrinks the object's vector depending on an angle, so it gets shorter when the angle is small. */
 void vec_scale_by_angle_limit(char *object)
 {
-    float limit = 1.83259594440460205078125f;
+    float limit = DEG_PER_SEC(6300);
     float base = fast_arc_tan(*(float *)object, *(float *)(object + 4));
     float scaled = FastDiffRots(g_hero.motion.rot[2], base);
     float angle;
@@ -611,7 +612,7 @@ void vec_scale_by_angle_limit(char *object)
         scaled = limit;
     angle = FastVecLength(object);
     vec_scale_to_length(object, object,
-        angle * ((limit - scaled) * 0.1637022197246551513671875f + 0.699999988079071044921875f));
+        angle * ((limit - scaled) * 0.16370222f + 0.7f));
 }
 
 /* Dispatches on a byte mode at object+32: mode 0 updates two float angles from a linked node and runs a follow-up call; mode 1 refreshes a 16-byte block and a node copy then calls a final update. */
@@ -630,9 +631,9 @@ void turning_fading_moby_update(char *object)
         } else {
             projectile_falling_update(moby);
         }
-        result = FastAddRotations(moby->rot[0], 3.4906592220067977905273e-02f);
+        result = FastAddRotations(moby->rot[0], PER_SEC(DEG(120)));
         moby->rot[0] = result;
-        result = FastAddRotations(moby->rot[1], 1.3089971244335174560547e-01f);
+        result = FastAddRotations(moby->rot[1], DEG_PER_SEC(450));
         moby->rot[1] = result;
         moby_fade_colour_by_countdown(moby);
         break;
@@ -700,7 +701,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     random.f[2] = math_random_float_range(-1.0f, 1.0f);
     vector.q = (VecQuad)random.q;
     delta.f[2] += length * 0.5f;
-    vec_scale_to_length((char *)&vector, (char *)&vector, length * 0.0033333336468786f);
+    vec_scale_to_length((char *)&vector, (char *)&vector, length * 0.0033333336f);
     vec_scale_to_length((char *)&delta, (char *)&delta, twice * (1.0f/60.0f));
     FastVecAdd((char *)&vector, (char *)&vector, (char *)&delta);
     clamp_vector_length((char *)&vector, (char *)&vector, 1.0f/6.0f);
@@ -748,7 +749,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     else PlayMobySound(0,0,object);
     { CameraSystem *camera = &g_camera_l00_state;
     if (length < 20.0f) camera->shake[0].amplitude = 0.4f - length * 0.0175f;
-    else camera->shake[0].amplitude = 0.050000011920928955f;
+    else camera->shake[0].amplitude = 0.050000012f;
     }
     g_camera_l00_state.shake[0].frames=25;
     g_camera_l00_state.shake[0].frames_max=0;

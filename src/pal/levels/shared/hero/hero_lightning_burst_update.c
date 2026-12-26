@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/point_light.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -152,8 +153,8 @@ void hero_lightning_burst_update_pal(Moby *object)
     }
     progress = IntToFloat(state->timer) / IntToFloat(100);
     progress = 1.0f - progress;
-    progress *= 6.2831855f;
-    progress -= 3.1415927f;
+    progress *= (2 * PI);
+    progress -= PI;
     progress = FastCos(progress);
     progress = (progress + 1.0f) * 0.5f;
     if (state->first != 0) {

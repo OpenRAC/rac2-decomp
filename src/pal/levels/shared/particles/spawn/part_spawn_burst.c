@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 
@@ -17,7 +18,7 @@ void part_l04_spawn_burst_pal(VecQuad *position, VecQuad *direction, int count, 
         sign = math_random_int_below(2);
         if (!sign) sign--;
         angle = math_random_angle();
-        pitch = math_random_float_range(0.6981318f, 1.5358899f);
+        pitch = math_random_float_range(DEG(40), DEG(88));
         vec_build_spherical_offset(velocity, math_random_float_range(0.015000001f, 0.030000001f), angle, pitch);
         *(VecQuad *)scaled = *direction;
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));

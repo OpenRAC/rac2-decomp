@@ -35,7 +35,7 @@ void part_update_spark_follow_owner_pal(char *self)
     motion->vz = velocity[2];
     if (g_current_game_mode == GAME_MODE_PLAY) {
         owner = motion->owner;
-        if (owner != 0 && owner->state != 0xFE && owner->state != 0xFD) {
+        if (owner != 0 && owner->state != MOBY_FREE && owner->state != MOBY_DELETED) {
             offset[0] = motion->ox;
             offset[1] = motion->oy;
             offset[2] = motion->oz;

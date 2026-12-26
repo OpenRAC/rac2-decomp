@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rotating_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -33,40 +34,40 @@ void rotating_platform_update(Moby *object)
     if(object->state==2) {
         if(state->has_started==0) {
             if(object->oclass==0x10fe) {
-                object->rot[2]=fast_subtract_rotations(object->rot[2],0.0045378562063f);
-                vec_scale_to_length(&local.step,object->rot_rows,0.05333333835f);
+                object->rot[2]=fast_subtract_rotations(object->rot[2],0.004537856f);
+                vec_scale_to_length(&local.step,object->rot_rows,0.05333334f);
                 FastVecAdd(object->position,&local.step,object->position);
             }
             if(object->oclass==0x10fd) {
-                object->rot[2]=fast_subtract_rotations(object->rot[2],0.00450294977f);
-                vec_scale_to_length(&local.step,object->rot_rows,0.03333333507f);
+                object->rot[2]=fast_subtract_rotations(object->rot[2],0.00450295f);
+                vec_scale_to_length(&local.step,object->rot_rows,PER_SEC(2));
                 FastVecAdd(object->position,&local.step,object->position);
             }
             if(object->oclass==0x10fc) {
-                object->rot[2]=fast_subtract_rotations(object->rot[2],0.0045378562063f);
-                vec_scale_to_length(&local.step,object->rot_rows,0.04333333299f);
+                object->rot[2]=fast_subtract_rotations(object->rot[2],0.004537856f);
+                vec_scale_to_length(&local.step,object->rot_rows,PER_SEC_SQ(156));
                 FastVecAdd(object->position,&local.step,object->position);
                 FastVecAdd(g_moby_instance_table+state->linked_moby*0x100+0x10,&local.step,g_moby_instance_table+state->linked_moby*0x100+0x10);
                 sound=VOICE_ROW(state->sound);
-                if(((char *)sound->voice.moby)!=object || (sound->voice.state)==VOICE_FREE) state->sound=PlayMobySound(0,4,object);
+                if(((char *)sound->voice.moby)!=object || sound->voice.state==VOICE_FREE) state->sound=PlayMobySound(0,4,object);
             }
         } else {
             if(object->oclass==0x10fe) {
-                object->rot[2]=FastAddRotations(object->rot[2],0.0045378562063f);
+                object->rot[2]=FastAddRotations(object->rot[2],0.004537856f);
                 vec_scale_to_length(&local.step,object->rot_rows,-1.0f);
-                vec_scale_to_length(&local.step,&local.step,0.05333333835f);
+                vec_scale_to_length(&local.step,&local.step,0.05333334f);
                 FastVecAdd(object->position,&local.step,object->position);
             }
             if(object->oclass==0x10fd) {
-                object->rot[2]=FastAddRotations(object->rot[2],0.0045378562063f);
+                object->rot[2]=FastAddRotations(object->rot[2],0.004537856f);
                 vec_scale_to_length(&local.step,object->rot_rows,-1.0f);
-                vec_scale_to_length(&local.step,&local.step,0.03333333507f);
+                vec_scale_to_length(&local.step,&local.step,PER_SEC(2));
                 FastVecAdd(object->position,&local.step,object->position);
             }
             if(object->oclass==0x10fc) {
-                object->rot[2]=FastAddRotations(object->rot[2],0.0045378562063f);
+                object->rot[2]=FastAddRotations(object->rot[2],0.004537856f);
                 vec_scale_to_length(&local.step,object->rot_rows,-1.0f);
-                vec_scale_to_length(&local.step,&local.step,0.04333333299f);
+                vec_scale_to_length(&local.step,&local.step,PER_SEC_SQ(156));
                 FastVecAdd(object->position,&local.step,object->position);
                 FastVecAdd(g_moby_instance_table+state->linked_moby*0x100+0x10,&local.step,g_moby_instance_table+state->linked_moby*0x100+0x10);
             }

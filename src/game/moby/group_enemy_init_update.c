@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "game/moby.h"
@@ -31,7 +32,7 @@ int group_enemy_init_update(Moby *self)
         vars->info.look_range=FloatToInt(20.0f);
         vars->info.look_height=FloatToInt(16.0f);
         if(math_random_int_below(2)==1) self->flags|=MOBY_MIRRORED;
-        vars->approach_angle*=0.017453294f;
+        vars->approach_angle*=DEG(1);
         vars->blocks.move=&vars->move;
         vars->blade_angle=0; vars->fall_frames=0; vars->fall_sound=-1;
         qcopy(vars->start_position,self->position);
@@ -41,10 +42,10 @@ int group_enemy_init_update(Moby *self)
         if(vars->falls_away) vars->reaction.radius=0.07f;
         vars->move.radius=0.8f; vars->move.clearance=0.5f;
         vars->move.max_step_up=0.9f; vars->move.max_step_down=0.9f;
-        vars->move.max_slope=1.5533432f; vars->move.walk_angle=0.52359885f;
+        vars->move.max_slope=DEG(89); vars->move.walk_angle=DEG(30);
         vars->move.body_turns[0]=&vars->left_turn; vars->move.body_turns[1]=&vars->right_turn;
-        vars->move.gravity=0.0055555557f;
-        moby_set_controller_speed_limits(self,0.0033333334f,0.10000001f,0.001163553f,0.10471977f);
+        vars->move.gravity=PER_SEC_SQ(20);
+        moby_set_controller_speed_limits(self,0.0033333334f,PER_SEC(6),DEG_PER_SEC(4),PER_SEC(DEG(360)));
         qcopy(vars->wander.home,self->position);
         vars->wander.height=1.0f; vars->wander.home_radius=3.0f; vars->wander.hero_radius=10.0f;
         vars->stroll_timer=math_random_int_range(120,700);
@@ -91,7 +92,7 @@ int group_enemy_init_update(Moby *self)
     result=moby_apply_damage_to_object(self,&vars->reaction,0);
     if(result || changed) {
         vars->info.aim_height=0.5f;
-        if(result==5) { vars->reaction.spin[0]=0; vars->reaction.spin[1]=0.8377582f; }
+        if(result==5) { vars->reaction.spin[0]=0; vars->reaction.spin[1]=PER_SEC(DEG(2880)); }
         group_alert_peers_type_b(self);
         if((result==4 || result==5 || changed) && self->group<=g_moby_group_count && moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];

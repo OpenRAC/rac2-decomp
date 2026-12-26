@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "game/save.h"
@@ -50,8 +51,8 @@ void ship_update_target_lock(Moby *object)
         *(char * *)&state->next_target=nextTarget;
     } else {
         {
-            if ((u8)(target->state) == 0xfe) goto invalid;
-            if ((u8)(target->state) == 0xfd) goto invalid;
+            if ((u8)target->state == 0xfe) goto invalid;
+            if ((u8)target->state == 0xfd) goto invalid;
             health=moby_get_target_info(target);
             if(health && *health<=0.0f) {
                 invalid:
@@ -63,7 +64,7 @@ void ship_update_target_lock(Moby *object)
             if(length==0.0f) goto zeroLength;
             {
                 object->collision=0;
-                if(math_fabs(1.5707964f-FastArcSin(dot/length))>g_ship_lock_angle_limit*0.017453294f ||
+                if(math_fabs((PI / 2)-FastArcSin(dot/length))>g_ship_lock_angle_limit*DEG(1) ||
                    (g_feltzin_mission_index%5==0 && CollLine(g_camera_l05_position,(char *)state->target+0x10,16,(void *)state->target,0))) {
                     state->target=0; state->next_target=0; state->unk_1C=0;
                 } else { if(++state->unk_1C>limit) state->unk_1C=limit; }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -46,8 +47,8 @@ void platform_rider_update(Moby *actor) {
     VoicePoolRow *soundSlot;
     VecQuad quad;
 
-    *(VecQuad *)prevPos = *(VecQuad *)actor->position;
-    *(VecQuad *)prevVel = *(VecQuad *)actor->rot;
+    vec_copy(prevPos, actor->position);
+    vec_copy(prevVel, actor->rot);
     switch (actor->state) {
     case 0:
         if (state->index == -1) {
@@ -61,14 +62,14 @@ void platform_rider_update(Moby *actor) {
         state->flags |= 0x10;
         FastVecSub(offset, actor->position, g_matrix_l02_record_table + (state->index << 7) + 0x30);
         matrix_mul_vec3(offset, offset, g_matrix_l02_record_table + (state->index << 7) + 0x40);
-        state->angle = state->t * 6.2831855f - 3.1415927f;
+        state->angle = state->t * (2 * PI) - PI;
         state->lx = offset[0];
         state->lz = offset[2];
         state->slot = -1;
         moby_set_state(actor, 2, -1);
         break;
     case 2:
-        state->angle = FastAddRotations(state->angle, g_platform_rider_angle_speed * 0.0002908882452175021f);
+        state->angle = FastAddRotations(state->angle, g_platform_rider_angle_speed * DEG_PER_SEC(1));
         state->ly = g_platform_rider_amplitude * FastSin(state->angle);
         soundSlot = VOICE_ROW(state->slot);
         if ((int)soundSlot->voice.moby != (int)actor || soundSlot->voice.state == VOICE_FREE)

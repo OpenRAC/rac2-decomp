@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -64,7 +66,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
     u8 *origin;
     u8 *pos_ptr;
     u8 *pos_ptr2;
-    u8 *scan_moby;
+    Moby *scan_moby;
     u8 *found_moby;
     s32 lifetime;
     s32 i;
@@ -79,13 +81,13 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
             DeleteMoby(moby);
             return;
         }
-        if (g_current_map_index == 5 && g_nanotech_upgrade_moby == 0 && (scan_moby = g_nanotech_scan_list) != 0) {
+        if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby == 0 && (scan_moby = g_nanotech_scan_list) != 0) {
             s32 id = 0xFBF;     /* in a register: retail compares with `xor`, not `xori` */
             found_moby = 0;
             do {
-                if (*(short *)(scan_moby + 0xAA) == id)
+                if (scan_moby->oclass == id)
                     found_moby = scan_moby;
-                scan_moby = *(u8 **)(scan_moby + 0x28);
+                scan_moby = scan_moby->next;
             } while (scan_moby != 0);
             g_nanotech_upgrade_moby = found_moby;
         }
@@ -100,7 +102,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
         pos_ptr2 = pos_ptr;
         if (distance < 1.5f)
             moby->state = 2;
-        if (g_current_map_index == 5 && g_nanotech_upgrade_moby != 0) {
+        if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby != 0) {
             if (fast_vec_dist(g_nanotech_upgrade_moby + 0x10, pos_ptr2) < 3.0f)
                 moby->state = 2;
         }
@@ -118,7 +120,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
             FastVecAdd((u8 *)pos, (u8 *)pos, origin);
             FastVecSub(drift, origin, (u8 *)pos);
             vec_scale_to_length((u8 *)drift, (u8 *)drift, g_nanotech_drift_speed * 0.020000001f);
-            part_spawn_fading_drift(pos, drift, ((s32)(g_nanotech_particle_size) * 5 + 2) / 6, 0x804020, lifetime, 0, 0x6F,
+            part_spawn_fading_drift(pos, drift, PAL_FRAMES(g_nanotech_particle_size), 0x804020, lifetime, 0, 0x6F,
                           math_random_float_range(0.07f, 0.12f) * 210000.0f, 42000.0f, 0.0f, 6);
         }
         moby->rot[0] = FastCos(vars->unk_50[3]) * g_nanotech_bob_scale;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "structs/pad.h"
 
 extern void SetupGifPaging(long);
 extern void level_l00_call_module_handler_7_pal(void);
@@ -26,7 +27,6 @@ int setup_l00_gif_paging_handler_6_pal(void)
 }
 
 
-extern int g_menu_input_flags;
 extern int level_l00_call_module_handler_with_arg_11(int a);
 
 extern int module_l00_call_handler_with_arg_9_pal(int a);
@@ -34,7 +34,7 @@ extern void ref_PAL_L00_00351088_00(int a);
 
 int input_l00_update_return_zero_2_pal(void)
 {
-    ref_PAL_L00_00351088_00(g_menu_input_flags);
+    ref_PAL_L00_00351088_00(g_pad_state.pressed_unmasked);
     return 0;
 }
 

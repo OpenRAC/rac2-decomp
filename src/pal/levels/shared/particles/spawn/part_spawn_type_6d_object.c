@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -23,7 +24,7 @@ char *part_spawn_type_6d_object_pal(char *position, char *velocity, int flags, f
         }
         particle->spin = math_random_int_below(0xFF);
         particle->texture = *(unsigned char *)g_object_particle_byte;
-        particle->timer = ((s32)(math_random_int_range(5, 0x32)) * 5 + 2) / 6;
+        particle->timer = PAL_FRAMES(math_random_int_range(5, 0x32));
         qcopy(motion, velocity);
         particle->size = scale * 525000.0f;
         *(unsigned int *)(motion + 0x10) = math_random_int_range(0x40, 0x80);

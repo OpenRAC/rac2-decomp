@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/particles.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -42,7 +43,7 @@ void EmitHeroRandomizedMotionEffects_pal(int count, int sourceMode, int sparks) 
         else FastVecScale(&velocity, &velocity, 0.7f);
         velocity.f[0] += math_random_float_range(-0.008f, 0.008f);
         velocity.f[1] += math_random_float_range(-0.008f, 0.008f);
-        velocity.f[2] += math_random_float_range(-0.020000001f, 0.0f);
+        velocity.f[2] += math_random_float_range(-PAL_SPEED(PER_SEC(1)), 0.0f);
         if (sparks) {
             unsigned char *matrix = player->moby->rot_rows;
             size = math_random_float_range(0.7f, 1.1f);
@@ -69,11 +70,11 @@ void EmitHeroTimedEffects_pal(void) {
         unsigned char *base;
         qcopy(&position, timer - 0x49E);
         base = timer - 0x51E;
-        angle = FastAddRotations(*(float *)(base + 0x98), 1.5707964897155762f);
-        speed = math_random_signed_float_range(0.004f, 0.014f);
+        angle = FastAddRotations(*(float *)(base + 0x98), DEG(90));
+        speed = math_random_signed_float_range(0.004f, PAL_SPEED(PER_SEC_SQ(42)));
         velocity.f[0] = FastCos(angle) * speed;
         velocity.f[1] = FastSin(angle) * speed;
-        velocity.f[3] = -0.0032000002f;
+        velocity.f[3] = -PAL_ACCEL(PER_SEC_SQ(8));
         velocity.f[2] = 0.0f;
         part_spawn_white_flash_pal(&position, &velocity, 0, -1.0f);
         *(short *)(base + 0x51E) = math_random_int_range(2, 3);
@@ -88,8 +89,8 @@ void EmitHeroTimedEffects_pal(void) {
         color = ((unsigned int)alpha << 24) | 0xC0F0U;
         for (index = 56; index >= 0; --index) {
             firstLife = FloatToInt(math_random_float_range(4200.0f, 7350.0f) * 0.001f);
-            secondLife = FloatToInt(math_random_float_range(21000.0f, 31500.001953125f) * 0.001f);
-            speed = math_random_float_range(0.0030000003f, 0.011400001f);
+            secondLife = FloatToInt(math_random_float_range(21000.0f, 31500.002f) * 0.001f);
+            speed = math_random_float_range(PAL_SPEED(PER_SEC(0.15f)), PAL_SPEED(PER_SEC(0.57f)));
             qcopy(&position, timer - 0x49E);
             firstAngle = math_random_angle();
             secondAngle = math_random_angle();

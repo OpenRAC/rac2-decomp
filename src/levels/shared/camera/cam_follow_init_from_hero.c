@@ -45,7 +45,7 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     FastVecScale(work_ptr, hero, -1.0f);
     /* The hero's position, 0x240 below the facing direction the call above uses. */
     hero_position = hero - 0x240;
-    *(VecQuad *)transform = *(VecQuad *)hero_position;
+    vec_copy(transform, hero_position);
     quad_dest = (VecQuad *)(camera_state + 0xC0);
     *quad_dest = *(VecQuad *)transform;
     near_point = camera_state + 0xB0;
@@ -63,7 +63,7 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     FastVecSub(movement, &camera->bytes00[48], near_point);
     quad_dest = (VecQuad *)(camera_state + 0x170);
     *quad_dest = *(VecQuad *)movement;
-    *(VecQuad *)camera_state = *(VecQuad *)((char *)camera + 0x30);
+    vec_copy(camera_state, (char *)camera + 0x30);
     FastVecAdd(camera_state + 0x210, near_point, movement);
     *(int *)(camera_state + 0x240) = 0;
 }

@@ -6,6 +6,7 @@
  * and USA v2.00 releases on 14 November 2026; config/fakematch.tsv), built with the same
  * flags (config/cflags.txt). */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/snapper.h"
@@ -31,7 +32,7 @@ void snapper_init_state_check_hits_pal(Moby *moby)
         moby->scale=moby->pclass->scale*0.85f;
         platform_index=vars->platform_index;
         if((unsigned)(platform_index+1)>=2) moby->position[2]=((Moby *)(g_moby_l17_pool+platform_index*256))->position[2]+1.4f;
-        *(VecQuad *)vars->last_position=*(VecQuad *)moby->position;
+        vec_copy(vars->last_position, moby->position);
         vars->move.radius=g_snapper_init_value;
         vars->last_position[3]=moby->rot[2];
         vars->unk_6E8=0;
@@ -51,7 +52,7 @@ void snapper_init_state_check_hits_pal(Moby *moby)
         vars->reaction.air_anim=c7;
         vars->reaction.tumble_anim=9;
         o2=o1; /* FAKEMATCH: chain copy */
-        rise_speed=g_snapper_float_param_c*0.0200000014f;
+        rise_speed=g_snapper_float_param_c*PAL_SPEED(PER_SEC(1));
         radius=g_snapper_init_value;
         vars->reaction.death_land_time=12;
         vars->reaction.rise_speed=rise_speed;
@@ -66,9 +67,9 @@ void snapper_init_state_check_hits_pal(Moby *moby)
         o3=o2; /* FAKEMATCH: chain copy */
         vars->reaction.behavior=3;
         o4=o3; /* FAKEMATCH: chain copy */
-        vars->reaction.speed=0.400000036f;
+        vars->reaction.speed=PAL_SPEED(PER_SEC(20));
         vars->reaction.fall_gravity=0.012f;
-        vars->reaction.drag=0.002f;
+        vars->reaction.drag=PAL_ACCEL(PER_SEC_SQ(5));
         vars->reaction.bounce=0.4f;
         vars->hit_damage=(float)vars->info.damage;
         vars->info.hit_timer=50;
@@ -80,8 +81,8 @@ void snapper_init_state_check_hits_pal(Moby *moby)
         max_step=g_snapper_init_value_b;
         vars->move.max_step_down=max_step;
         o6=o5; /* FAKEMATCH: chain copy */
-        vars->move.max_slope=1.308997035f;
-        vars->move.gravity=0.016f;
+        vars->move.max_slope=DEG(75);
+        vars->move.gravity=PAL_ACCEL(PER_SEC_SQ(40));
         vars->move.flags|=16;
         vars->info.weight=3;
         vars->info.aim_height=o6; /* FAKEMATCH: end of the 1.0 chain */

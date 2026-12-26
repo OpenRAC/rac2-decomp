@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/collision.h"
@@ -47,8 +48,8 @@ void swamp_beast_init_state_pal(Moby *moby)
     if (state->scale == 0.0f) state->scale = 1.0f;
     state->info.weight = 3;
     state->info.radius = 6;
-    angular_step = g_swamp_beast_angular_step_param * 0.0003490659f;
-    movement_step = g_swamp_beast_move_step_param * 0.020000001f;
+    angular_step = g_swamp_beast_angular_step_param * PAL_SPEED(DEG_PER_SEC(1));
+    movement_step = g_swamp_beast_move_step_param * PAL_SPEED(PER_SEC(1));
     state->info.aim_height = 0.5f;
     state->unk_210 = 1.0f;
     state->unk_21C = 5.0f;
@@ -57,18 +58,18 @@ void swamp_beast_init_state_pal(Moby *moby)
     state->movement_step = movement_step;
     wait_time = math_random_int_range(100,0);
     scale = state->scale;
-    acceleration = g_swamp_beast_accel_param*(scale*0.00040000002f);
-    velocity = g_swamp_beast_speed_param*(scale*0.020000001f);
-    angular_acceleration = g_swamp_beast_angular_accel_param*(scale*6.981318e-06f);
-    angular_velocity = g_swamp_beast_angular_speed_param*(scale*0.0003490659f);
+    acceleration = g_swamp_beast_accel_param*(scale*PAL_ACCEL(PER_SEC_SQ(1)));
+    velocity = g_swamp_beast_speed_param*(scale*PAL_SPEED(PER_SEC(1)));
+    angular_acceleration = g_swamp_beast_angular_accel_param*(scale*PAL_ACCEL(DEG_PER_SEC_SQ(1)));
+    angular_velocity = g_swamp_beast_angular_speed_param*(scale*PAL_SPEED(DEG_PER_SEC(1)));
     state->move.radius = 1.0f;
     state->handle = wait_time;
     state->move.clearance = 0.2f;
     state->move.max_step_up = 0.25f;
-    state->move.max_slope = 0.52359885f;
+    state->move.max_slope = DEG(30);
     state->move.max_step_down = 0.25f;
-    state->move.walk_angle = 0.52359885f;
-    state->move.gravity = 0.0072000003f;
+    state->move.walk_angle = DEG(30);
+    state->move.gravity = PAL_ACCEL(0.005f);
     moby_set_controller_speed_limits(moby,acceleration,velocity,angular_acceleration,angular_velocity);
     if (state->chase_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->chase_path]);
     if (state->jump_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->jump_path]);

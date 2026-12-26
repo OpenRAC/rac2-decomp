@@ -1,46 +1,48 @@
 #include "common.h"
-#include "pvars/cloud_puff.h"
-#include "structs/voice.h"
+#include "units.h"
+#include "enums/level.h"
+#include "pvars/hrugis_beam.h"
+#include "pvars/hrugis_cloud_boss.h"
+#include "pvars/mission_target.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
-#include "game/gameplay.h"
+#include "pvars/hanging_object.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
+#include "vector_math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "globals/mission_state.h"
 
-extern s32 func_003351C0(s32 mode);
-extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
-extern u8 *func_0037B670(u8 *arg0);
-extern s32 func_003062A0(u8 *a0);
-extern s32 func_0037D390(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern s32 func_00335200(s32 a0, s32 a1);
+
 extern void cloud_puff_init(u8 *arg0);
 extern void part_spawn_large_tail_trail(u8 *arg0);
-extern void moby_l00_update_empty_4(void);
-extern s32 func_0037D6E0(u8 *a0);
-extern u8 *g_unused_pointer_table[];
-extern u8 *g_moby_pool_base;
-extern u8 g_group_state_buffer[];
-extern u8 g_effect_l10_record_table[];
-extern u8 g_mission_state[];
-extern s32 g_unused_sda_word_a __attribute__((sda));
-extern s32 g_unused_sda_word_b __attribute__((sda));
+extern void moby_handler_empty(void);
 
+
+#define NOT_SDA __attribute__((section(".data")))
+
+extern void *r1_D_0012F86C_0037CC20 NOT_SDA;
+
+/* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* Update step of the cloud object: the state byte at +0x20 picks the step (0 re-arms the
    object and queues its effect, 1 spawns it), and the object's own record in the shared
    table g_sound_state is then looked up before its effect of kind 0xF8D is created. */
-extern void moby_handler_empty(void);
 void cloud_puff_update_pal(u8 *moby) {
     Moby *self = moby;
-    CloudPuffVars *vars = self->pvars;
-    u8 state = self->state;
-    VoicePoolRow *sound;
+    u8 *vars = self->pvars;
+    u8 state_byte = self->state;
+    VoicePoolRow *record;
 
-    switch (state) {
+    switch (state_byte) {
     case 0:
         self->update_dist = 0xFF;
         if (state_get_stored_pointer_value() == 0)
             return;
         cloud_puff_init(self);
-        if (vars->unk_264 != 0)
+        if (*(s32 *)(vars + 0x264) != 0)
             level_append_object(self, (s32)moby_handler_empty, 0, 0);
         break;
     case 1:
@@ -48,8 +50,8 @@ void cloud_puff_update_pal(u8 *moby) {
         part_spawn_large_tail_trail(self);
         break;
     }
-    sound = VOICE_ROW(vars->sound);
-    if ((u8 *)sound->voice.moby == self && sound->voice.state != VOICE_FREE)
+    record = VOICE_ROW(*(s32 *)(vars + 0x268));
+    if ((u8 *)record->voice.moby == self && record->voice.state != VOICE_FREE)
         return;
-    vars->sound = snd_play_from_class_bank(0, 6, self, 0xF8D);
+    *(s32 *)(vars + 0x268) = snd_play_from_class_bank(0, 6, self, 0xF8D);
 }

@@ -21,7 +21,7 @@ void SpawnConfiguredImpactEffects(Moby *object, void *point)
     char query[48];
     MovingBeamVars *state = object->pvars;
     int i, effect, sign;
-    *(VecQuad *)position = *(VecQuad *)point;
+    vec_copy(position, point);
     if (g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level) {
         gravity_get_up_direction(position, normal, 1);
         SpawnExplosionEffects(object, normal, position, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
@@ -29,7 +29,7 @@ void SpawnConfiguredImpactEffects(Moby *object, void *point)
         *(int *)(query + 0x20) = 1;
         *(char **)(query + 0x10) = object;
         *(float *)(query + 0x1C) = g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].damage_more[0];
-        *(VecQuad *)query = *(VecQuad *)state->beam_start;
+        vec_copy(query, state->beam_start);
         vec_scale_to_length(query, query, 1.0f);
         *(float *)(query + 0xC) = HIT_PUSH_MARK;
         query[24] = 3;

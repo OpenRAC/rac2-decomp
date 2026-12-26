@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/space_pickup_home_and_heal.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -24,7 +25,7 @@ void moby_init_private_vars_pal(Moby *object)
     state->rate[3] = 2.5f;
     w = (int *)((char *)state + 0x20);
     for (j = 0; j < 4; j++) {
-        w[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
+        w[j] = PAL_FRAMES(0x3F + j * 0x40);
     }
     state->size[0] = 2.8f;
     state->size[1] = 3.5f;
@@ -45,7 +46,7 @@ void pickup_draw_glow_sprites_pal(Moby *moby)
     float src[4];
     int i;
 
-    *(VecQuad *)src = *(VecQuad *)moby->position;
+    vec_copy(src, moby->position);
     src[2] += 0.25f;
     FastVecSub(m, g_pickup_glow_away_point, src);
     vec_scale_to_length(m, m, -0.3f);

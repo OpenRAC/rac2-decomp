@@ -32,9 +32,9 @@ Moby *part_spawn_timed_effect_between_points(void *start, void *end)
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
         moby->state = 1;
-        *(VecQuad *)effect->end = *(VecQuad *)end;
-        *(VecQuad *)effect->start = *(VecQuad *)start;
-        *(VecQuad *)moby->position = *(VecQuad *)start;
+        vec_copy(effect->end, end);
+        vec_copy(effect->start, start);
+        vec_copy(moby->position, start);
         frames = FloatToInt(math_random_float_range(6.0f, 10.0f));
         effect->timer = frames;
         effect->double_timer = frames * 2;

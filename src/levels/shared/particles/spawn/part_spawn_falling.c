@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
@@ -127,7 +129,7 @@ void enemy_step_animation(Moby *moby)
     }
     result = moby_apply_damage_to_object(moby, vars->damage_state, 0);
     if (result >= HURT_RESULT) {
-        if (g_current_map_index == 9) {
+        if (g_current_map_index == LEVEL_DOBBO) {
             held_moby = vars->held_moby;
             if (held_moby != -1) {
                 if (moby_is_hero_or_special(g_moby_record_table + held_moby) == 0) {
@@ -249,7 +251,7 @@ typedef struct {
     /* 0x40 */ f32 damage;
 } ProjectileVars;
 
-#define ANGLE_6 0.10471977293491364f /* 6 degrees */
+#define ANGLE_6 PER_SEC(DEG(360)) /* 6 degrees */
 #define NO_HIT_CLASS 0x4E /* moby class 78: it takes no hit */
 
 extern Moby *g_collision_hit_object NOT_SDA; /* what the last collision query hit, 0: the level */
@@ -315,7 +317,7 @@ void projectile_update_trail_impact(Moby *moby)
     /* It pushes away from the owner. */
     FastVecSub(f.shared.hit.push.f, moby->position, vars->owner->position);
     f.shared.hit.push.f[2] = 0.0f;
-    vec_scale_to_length(f.shared.hit.push.f, f.shared.hit.push.f, 1.6666667f);
+    vec_scale_to_length(f.shared.hit.push.f, f.shared.hit.push.f, PER_SEC(100));
     f.shared.hit.push.f[3] = HIT_PUSH_MARK;
     f.shared.hit.has_push |= 1;
     f.shared.hit.kind = 4;

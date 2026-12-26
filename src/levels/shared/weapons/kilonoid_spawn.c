@@ -24,8 +24,8 @@ char *kilonoid_spawn(Moby *owner, VecQuad *position)
     i = 0;
     do {
         Moby *m = g_kilonoid_slots[i];
-        if (m == 0 || m->oclass != MOBY_CLASS_KILONOID || (unsigned char)(m->state) == 0xFE
-            || (unsigned char)(m->state) == 0xFD) {
+        if (m == 0 || m->oclass != MOBY_CLASS_KILONOID || (unsigned char)m->state == MOBY_FREE
+            || (unsigned char)m->state == MOBY_DELETED) {
             slot = i;
             break;
         }

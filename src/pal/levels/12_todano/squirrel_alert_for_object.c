@@ -3,6 +3,7 @@
 #include "game/text.h"
 #include "game/math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 extern u8 g_hero_prev_position[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
@@ -13,7 +14,7 @@ extern u16 *g_moby_l12_group_lists[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
-extern u32 g_object_state_flags_f, g_pad_held_flags;
+extern u32 g_object_state_flags_f;
 extern u8 g_requirement_queue[];
 extern s32 *g_path_zone_table[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
@@ -32,7 +33,7 @@ u8 *squirrel_alert_for_object_pal(s32 group_id, u8 *moby)
     do {
         Moby *squirrel = (u8 *)g_moby_list_start + (*entry & 0x7FFF) * 0x100;
 
-        if (squirrel->oclass == 0xFB4) {
+        if (squirrel->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
             u8 *vars = squirrel->pvars;
             s32 *zone = g_path_zone_table[*(s32 *)(vars + 0x138)];
 

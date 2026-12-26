@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/checkpoint.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -8,6 +10,8 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/render.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 extern CheckpointState g_level_l19_checkpoint;
 
@@ -18,8 +22,6 @@ extern void part_spawn_random_direction_effect(void *, float, float);
 /* leviathan_update_pal, the PAL copy of leviathan_update: the same C at 50 Hz, with the timers, rates and
    velocities scaled and the table index spelled as a shift pair. */
 #include "pvars/homing_collectible.h"
-#include "structs/moby.h"
-#include "structs/hero.h"
 #include "pvars/leviathan.h"
 
 extern char g_particle_effect_template[] MACRO_ADDR;
@@ -97,7 +99,7 @@ void leviathan_update_pal(Moby *obj)
             } else if (vars->was_hit && FastDecTimer(&vars->hit_timer)) {
                 moby_set_state(obj,2,1);
                 vars->was_hit=0;
-                if (vars->idle_delay<250) vars->idle_delay=(math_random_int_range(480,600)*5+2)/6;
+                if (vars->idle_delay<250) vars->idle_delay=PAL_FRAMES(math_random_int_range(480,600));
             }
         }
         idle_target=(void *)vars->aim.moby;
@@ -122,10 +124,10 @@ void leviathan_update_pal(Moby *obj)
         }
         attack_target=(void *)vars->aim.moby;
         moby_start_effect_from_entry(obj,fast_arc_tan(attack_target->position[0]-obj->position[0],attack_target->position[1]-obj->position[1]));
-        if (obj->state!=4) math_step_value_toward_target(&obj->position[2],&vars->rise_velocity,vars->target_z,0.0056000003f,0.0056000003f,0.84000003f);
+        if (obj->state!=4) math_step_value_toward_target(&obj->position[2],&vars->rise_velocity,vars->target_z,PAL_ACCEL(PER_SEC_SQ(14)),PAL_ACCEL(PER_SEC_SQ(14)),0.84000003f);
         if (obj->state!=4 && obj->state!=11) {
-            if (vec_distance_xy(obj->position,(g_hero.motion.pos))<12.0f) vars->target_z=vars->surface_z-10.0f;
-            else if (vec_distance_xy(obj->position,(g_hero.motion.pos))<26.0f) vars->target_z=vars->surface_z-7.0f;
+            if (vec_distance_xy(obj->position,g_hero.motion.pos)<12.0f) vars->target_z=vars->surface_z-10.0f;
+            else if (vec_distance_xy(obj->position,g_hero.motion.pos)<26.0f) vars->target_z=vars->surface_z-7.0f;
             else vars->target_z=vars->surface_z-4.0f;
         }
         if (vars->sees_far!=1 && vars->sees_near!=1 && obj->state!=4 && obj->state!=7 && obj->state!=8 && obj->state!=9 && obj->state!=11) {
@@ -189,7 +191,7 @@ void leviathan_update_pal(Moby *obj)
             for (j=0;j<5;j++) {
                 char *effect;
                 Moby *src;
-                vec_random_direction(direction,0.34000003f,0.42000002f);
+                vec_random_direction(direction,PAL_SPEED(PER_SEC(17)),0.42000002f);
                 direction[2]=math_fabs(direction[2])*6.5f;
                 if (direction[2]>1.5000001f) direction[2]=1.5000001f;
                 FastVecAdd(direction,direction,g_particle_effect_template);
@@ -256,7 +258,7 @@ void leviathan_update_pal(Moby *obj)
         gfx_add_draw_callback_first(DrawGrelbinBeamEffect,obj);
         qcopy(direction,g_hit_position_vec);
         for (i=9;i>=0;i--) {
-            part_spawn_random_direction_effect(velocity,0.28000003f,0.32000002f);
+            part_spawn_random_direction_effect(velocity,PAL_SPEED(PER_SEC(14)),PAL_SPEED(PER_SEC(16)));
             if (velocity[2]<0.0f) velocity[2]=-velocity[2];
             value=FloatToInt(math_random_signed_float_range(2.0f,5.0f));
             random_scale=math_random_float_range(0.6f,1.0f);
@@ -320,7 +322,7 @@ void leviathan_update_pal(Moby *obj)
             next=g_hero.moby;
             vars->aim.found=1;
             vars->aim.moby=next;
-            qcopy(vars->aim.position,(g_hero.motion.near_ground_point));
+            qcopy(vars->aim.position,g_hero.motion.near_ground_point);
         }
         break;
     }

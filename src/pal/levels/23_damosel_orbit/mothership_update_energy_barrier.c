@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -81,7 +83,7 @@ void mothership_update_energy_barrier_pal(Moby *object) {
     if (state->has_started == 0) {
         g_energy_barrier_level = g_barrier_energy_reset;
         g_barrier_energy_delta = math_fabs(g_barrier_energy_delta);
-        g_energy_barrier_timer = (((int)(g_beam_frame_count) * 5 + 2) / 6);
+        g_energy_barrier_timer = PAL_FRAMES(g_beam_frame_count);
         PlayMobySound(5, 0, object);
     } else {
         if (g_energy_barrier_timer) {
@@ -90,7 +92,7 @@ void mothership_update_energy_barrier_pal(Moby *object) {
         } else {
             if (g_mothership_beam_light != -1) gfx_free_point_light(g_mothership_beam_light);
         }
-        if (g_energy_barrier_timer < (((int)(g_beam_frame_count / 2) * 5 + 2) / 6)) {
+        if (g_energy_barrier_timer < PAL_FRAMES(g_beam_frame_count / 2)) {
             g_energy_barrier_level = g_energy_barrier_level + g_barrier_energy_delta;
             if (g_barrier_energy_max < g_energy_barrier_level) g_energy_barrier_level = g_barrier_energy_max;
         }
@@ -113,7 +115,7 @@ void mothership_update_energy_barrier_pal(Moby *object) {
     qcopy_nc(&local.axes[1],object->rot_rows[1]);
     qcopy_nc(&local.axes[2],object->rot_rows[2]);
     random = math_random_float_range(0.98f, 1.02f);
-    state->wander_angle = FastAddRotations(state->wander_angle, g_barrier_random_turn_degrees * random * 0.0003490659f);
+    state->wander_angle = FastAddRotations(state->wander_angle, g_barrier_random_turn_degrees * random * PAL_SPEED(DEG_PER_SEC(1)));
     qzero_nc(&local.euler);
     ((float *)&local.euler)[2] = state->wander_angle;
     euler_rotation_basis((char *)local.matrix, (char *)&local.euler);

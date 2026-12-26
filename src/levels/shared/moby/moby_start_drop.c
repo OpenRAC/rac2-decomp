@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -29,7 +30,7 @@ void moby_start_drop(Moby *self, s32 quiet) {
         if (quiet == 0) {
             self->position[2] = self->position[2] + 10.0f;
             math_step_value_toward_target(&self->position[2], &vars->drop, vars->height, 1.0f,
-                          g_slim_ship_turn_rate * 0.00027777778f, g_slim_ship_accel * 0.016666668f);
+                          g_slim_ship_turn_rate * PER_SEC_SQ(1), g_slim_ship_accel * PER_SEC(1));
         }
     }
     self->flags |= 0x400;

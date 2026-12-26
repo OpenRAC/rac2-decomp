@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/audio.h"
@@ -61,10 +63,10 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             moby_set_state(moby, 5, 3);
         }
         FastVecSub(&delta, g_hero.motion.pos, moby->position);
-        if (moby_measure_step_angle(moby, &delta, 0) <= 0.785398185f) facing = 1;
+        if (moby_measure_step_angle(moby, &delta, 0) <= (PI / 4)) facing = 1;
         if (WalkPathIsClear(g_space_ship_owner_moby[0], g_hero.motion.pos, moby->position)) visible = 1;
         distance = fast_vec_dist(g_hero.motion.pos, moby->position);
-        if (gravity_get_center_distance(moby->position) - g_planet_radius > 9.19999981f) {
+        if (gravity_get_center_distance(moby->position) - g_planet_radius > 9.2f) {
             qcopy(&temp, moby->position);
             arena_push_point_out(&temp, 2.0f);
             if (coll_test_point(&temp, 0, moby, 5.0f) && (hit = g_collision_l22_hit) && hit->oclass == 0xDCE) {
@@ -79,7 +81,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             if (g_space_ship_timer[0]) break;
             if (visible && distance < 40.0f) {
                 moby_set_state(moby, 3, 1);
-                if (vars->attack_delay < 250) vars->attack_delay = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                if (vars->attack_delay < 250) vars->attack_delay = PAL_FRAMES(math_random_int_range(480, 600));
             } else if (moby->in_view && distance < 80.0f) {
                 moby_steer_toward_point_pal(moby, vars->target, 1, g_flyer_steer_turn_a);
             } else moby_call_with_zero_vector(moby);
@@ -111,7 +113,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
                 snd_start_in_slot(17, 0, 0);
                 if ((void *)vars->info.attacker == g_hero.moby && moby_is_counter_below_limit()) stored_object_forward(g_hero.motion.pos, 0);
                 for (i = 0; i < 5; i++) {
-                    vec_random_direction(&delta, g_flyer_wander_min * 0.020000001f, g_flyer_wander_max * 0.020000001f);
+                    vec_random_direction(&delta, g_flyer_wander_min * PAL_SPEED(PER_SEC(1)), g_flyer_wander_max * PAL_SPEED(PER_SEC(1)));
                     delta.f[2] = math_fabs(delta.f[2]) * g_flyer_wander_z_scale;
                     matrix_mul_vec3(&delta, &delta, moby->rot_rows);
                     part = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position, moby->rot, &delta, 255, 30.0f, 15.0f);
@@ -153,18 +155,18 @@ void flying_l22_enemy_update_pal(Moby *moby) {
                 FastVecAdd(&push, &push, &offset);
                 FastVecAdd(&push, &push, saved_position);
                 lane_find_nearest_point(g_space_ship_owner_moby[0], moby->position, &push, 1);
-                arena_push_point_out(moby->position, 7.19999981f);
+                arena_push_point_out(moby->position, 7.2f);
                 if (coll_test_point(moby->position, 1, 0, 3.0f) && *(short *)(g_collision_l22_hit + 0xAA) == 0xEDD && g_collision_l22_hit[0x20] != 6) {
                     FastVecScale(&scatter, (unsigned char *)moby + 0xC0 + math_random_int_below(2) * 16,
                                   2.0f * (math_random_int_below(2) ? g_enemy_random_scale : -g_enemy_random_scale));
                     FastVecAdd(moby->position, moby->position, &scatter);
-                    arena_push_point_out(moby->position, 7.19999981f);
+                    arena_push_point_out(moby->position, 7.2f);
                 }
                 qcopy(vars->target, moby->position);
                 moby_set_state(moby, 2, 0);
             } else if (flags & 2) {
                 moby_set_state(moby, 3, 1);
-                vars->attack_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                vars->attack_delay = PAL_FRAMES(math_random_int_range(580, 600));
             }
             break;
         case 4: case 5: break;
@@ -176,7 +178,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         break;
     case 9:
         qcopy(&delta, moby->position);
-        arena_push_point_out(&delta, 7.19999981f);
+        arena_push_point_out(&delta, 7.2f);
         timer = moby->state_time;
         if (timer >= 51 && !(timer & 63)) ship_fire_trail_effects_pal(moby, vars->target, 50.0f);
         if (fast_vec_dist(moby->position, &delta) < 0.1f) {
@@ -189,7 +191,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             qcopy(&delta, vars->hero_rotation);
             vec_scale_to_length(&delta, &delta, vars->flank_distance);
             FastVecAdd(&delta, g_hero.motion.pos, &delta);
-            arena_push_point_out(&delta, 7.19999981f);
+            arena_push_point_out(&delta, 7.2f);
             qcopy(vars->target, &delta);
         }
         if (moby->state_time >= 51 && !(moby->state_time & 511)) ship_fire_trail_effects_pal(moby, vars->target, 50.0f);
@@ -212,13 +214,13 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         vars->hero_rotation = g_hero.moby->rot_rows;
         FastVecScale(&delta, &temp, math_random_float_range(min, max));
         FastVecAdd(&delta, &delta, g_hero.motion.pos);
-        part_spawn_random_direction_effect(&push, 0.1f, g_flyer_range_min * 0.333333343f);
+        part_spawn_random_direction_effect(&push, 0.1f, g_flyer_range_min * PER_SEC(20));
         FastVecAdd(&delta, &delta, &push);
         qcopy(moby->position, &delta);
         qcopy(&old, vars->hero_rotation);
         vec_scale_to_length(&old, &old, vars->flank_distance);
         FastVecAdd(&old, g_hero.motion.pos, &old);
-        arena_push_point_out(&old, 7.19999981f);
+        arena_push_point_out(&old, 7.2f);
         qcopy(vars->target, &old);
         moby_set_state(moby, 7, 5);
         vars->has_crashed = 0;

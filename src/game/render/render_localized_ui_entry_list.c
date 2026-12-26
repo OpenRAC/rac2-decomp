@@ -109,7 +109,7 @@ int RenderLocalizedUiEntryList(MenuDescriptor *menu) {
                     GetLocalizedString(scan_entry[entry_index].text_id), -1, glyphs);
                 entry_index++;
                 maximum_text_width =
-                    (maximum_text_width < text_width) ? (text_width) : (maximum_text_width);
+                    (maximum_text_width < text_width) ? text_width : maximum_text_width;
                 scan_entry = menu->items;
             } while (menu->items[entry_index].text_id != 0);
         }
@@ -125,7 +125,7 @@ int RenderLocalizedUiEntryList(MenuDescriptor *menu) {
         }
     }
     selection_index = 0;
-    maximum_text_width = (menu_width < maximum_text_width) ? (menu_width) : (maximum_text_width);
+    maximum_text_width = (menu_width < maximum_text_width) ? menu_width : maximum_text_width;
     if (menu->items[0].text_id != 0) {
         do {
             selected_entry = 0;

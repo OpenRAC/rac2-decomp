@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -37,7 +38,7 @@ u8 *flying_shot_create_child_pal(Moby *parent, VecQuad *dir_vec, VecQuad *start_
         payload->radius = shot_damage;
         payload->size = 0.15f;
         child->flags |= 0x208;
-        child->rot[2] = FastAddRotations(fast_arc_tan(((float *)dir_vec)[0], ((float *)dir_vec)[1]), 1.5707965f);
+        child->rot[2] = FastAddRotations(fast_arc_tan(((float *)dir_vec)[0], ((float *)dir_vec)[1]), DEG(90));
         child->rot[0] = -fast_arc_tan(vec_length_xy(dir_vec), ((float *)dir_vec)[2]);
         rotation_random = math_random_angle();
         math_apply_axis_rotation_to_quat(child->rot_rows[2], child->rot_rows[2], child->rot_rows[1], rotation_random);

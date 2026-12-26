@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -43,19 +44,19 @@ int tether_swing_entity(Moby *actor) {
     heading = actor->rot[2];
     if (FastDiffRots(actor->rot[2],
                       fast_arc_tan(g_hero.motion.pos[0] - actor->position[0],
-                                    g_hero.motion.pos[1] - actor->position[1])) < 1.5707964f)
-        heading = FastAddRotations(heading, 3.1415927f);
+                                    g_hero.motion.pos[1] - actor->position[1])) < (PI / 2))
+        heading = FastAddRotations(heading, PI);
     point = ((char *)state->velocity);
-    vec_build_spherical_offset(wantedVel, state->radius, heading, tilt * 0.01745329424738884f);
+    vec_build_spherical_offset(wantedVel, state->radius, heading, tilt * DEG(1));
     entityPos = entity->position;
     FastVecSub(velDelta, wantedVel, point);
-    vec_clamp_length(velDelta, g_tether_swing_velocity_limit * 0.00027777778450399637f);
+    vec_clamp_length(velDelta, g_tether_swing_velocity_limit * PER_SEC_SQ(1));
     FastVecAdd(point, point, velDelta);
     FastVecAdd(entityPos, entityPos, point);
     FastVecSub(flatOffset, entityPos, actor->position);
     flatOffset[2] = 0;
     if (0.0f < FastVecDot(point, flatOffset)) {
-        *(VecQuad *)point = *(VecQuad *)wantedVel;
+        vec_copy(point, wantedVel);
         return 1;
     }
     return 0;

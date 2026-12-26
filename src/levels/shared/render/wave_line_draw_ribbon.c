@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/wave_line_draw.h"
@@ -236,7 +237,7 @@ void UpdateWaveLineEffect(Moby *object)
         }
     }
 
-    step = 0.017453294f;
+    step = DEG(1);
     point10 = IntToFloat(state->timer);
     point10 = point10 / IntToFloat(6);
     ratio = distance + (0.01f - distance) * point10;
@@ -280,7 +281,7 @@ void UpdateWaveLineEffect(Moby *object)
     if (state->timer <= 0) {
         for (i = 0; i < 5; i++) {
             float third = 0.0f;
-            float frame = 0.016666668f;
+            float frame = PER_SEC(1);
             float size = 0.0f;
             burst_speed = math_random_float_range(1, 6) * frame;
             yaw = math_random_angle();

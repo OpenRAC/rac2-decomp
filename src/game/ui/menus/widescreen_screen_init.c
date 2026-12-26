@@ -20,7 +20,7 @@ void widescreen_screen_init(UiToggleScreen *menu, UiPool *owner)
         allocation[0] = 0;
     }
     *menu->position = 255.0f;
-    (menu->position)[1] = 195.0f;
+    menu->position[1] = 195.0f;
     prompt = &menu->prompts;
     prompt_bar_init(prompt, owner, g_widescreen_screen_prompt_ids);
     textA = GetLocalizedString(0x31E4);

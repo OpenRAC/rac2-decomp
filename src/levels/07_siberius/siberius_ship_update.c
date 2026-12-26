@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -131,22 +132,22 @@ void siberius_ship_update(Moby *ship)
         if (g_hero.ground_moby == ship) {
             if (vars->f110 >= 0.5f)
                 PlayMobySound(1, 0, ship);
-            math_approach_target_with_direction_mode(&vars->f110, -1.0f, &vars->f118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
+            math_approach_target_with_direction_mode(&vars->f110, -1.0f, &vars->f118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
             if (vars->f110 <= -1.0f) {
                 timer_start_countdown(1, 10.0f);
                 if (g_ship_fade_amount >= 1.0f) {
                     saved_pos.q = 0;
                     saved_rot.q = 0;
-                    saved_pos.f[0] = 191.5800018310547f;
+                    saved_pos.f[0] = 191.58f;
                     saved_pos.f[1] = 501.15f;
-                    saved_pos.f[2] = 457.69000244140625f;
-                    saved_rot.f[2] = 3.1415927f;
+                    saved_pos.f[2] = 457.69f;
+                    saved_rot.f[2] = PI;
                     load_scene_chunk(1, 0);
                     hero_reset_position_and_direction(&saved_pos, &saved_rot, 0, 1);
                 }
             }
         } else {
-            math_approach_target_with_direction_mode(&vars->f110, 0.5f, &vars->f118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
+            math_approach_target_with_direction_mode(&vars->f110, 0.5f, &vars->f118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
         }
         break;
     case 5:
@@ -159,20 +160,20 @@ void siberius_ship_update(Moby *ship)
         saved_pos.q = *(VecQuad *)ship->position;
         saved_rot.q = *(VecQuad *)ship->rot;
         if (vars->f16B8 > 0.0f) {
-            math_step_value_toward_target(ship->position, &vars->f11C, 400.0f, 0.0f, g_ship_approach_minutes_param * 0.00027777778f,
-                          g_ship_fade_seconds_param * 0.016666668f);
+            math_step_value_toward_target(ship->position, &vars->f11C, 400.0f, 0.0f, g_ship_approach_minutes_param * PER_SEC_SQ(1),
+                          g_ship_fade_seconds_param * PER_SEC(1));
             vars->f16B8 = (ship->position[0] - 400.0f) * 0.014285714f;
             ship->rot[2] = math_lerp_float(g_ship_roll_lerp_start, 0.0f, vars->f16B8);
-            ship->rot[0] = math_lerp_float(0.7853975296020508f, 0.0f, vars->f16B8);
+            ship->rot[0] = math_lerp_float(0.7853975f, 0.0f, vars->f16B8);
             ship->position[2] = 213.0f - vars->f16B8 * 3.0f;
         } else if ((fade_state = g_ship_fade_amount) == 0.0f) {
             matrix_mul_vec3(&v, g_ship_local_offset_vecs, ((float *)ship->rot_rows[0]));
-            vars->f16B4 += ship->rot[0] * 7.272206130437553e-05f + 7.272206130437553e-05f;
+            vars->f16B4 += ship->rot[0] * DEG_PER_SEC_SQ(15) + DEG_PER_SEC_SQ(15);
             ship->rot[0] += vars->f16B4;
-            if (ship->rot[0] > 1.5707964f) {
-                ship->rot[0] = 1.5707964f;
+            if (ship->rot[0] > (PI / 2)) {
+                ship->rot[0] = PI / 2;
                 bounce_speed = math_fabs(vars->f16B4);
-                if (bounce_speed < 0.0005817764904350042f)
+                if (bounce_speed < DEG_PER_SEC(2))
                     timer_start_countdown(1, 15.0f);
                 else
                     vars->f16B4 *= -0.333f;
@@ -193,13 +194,13 @@ void siberius_ship_update(Moby *ship)
         }
 
         g_ship_state_2.f4 = 1;
-        ApproachValue(&vars->f16B0, 1.0f, g_ship_roll_approach_rate * 0.00027777778f);
+        ApproachValue(&vars->f16B0, 1.0f, g_ship_roll_approach_rate * PER_SEC_SQ(1));
         offset_x = vars->f11C + vars->f16B0;
         if (offset_x > 0.0f)
             offset_x = 0.0f;
         v.q = *(VecQuad *)g_hero_position_block;
         v.f[0] += offset_x;
-        v.f[2] += g_ship_velocity_z_param * 0.016666668f;
+        v.f[2] += g_ship_velocity_z_param * PER_SEC(1);
         object_copy_vector_to_selected(&v);
 
         qzero_nc(&w);
@@ -207,12 +208,12 @@ void siberius_ship_update(Moby *ship)
         x.f[2] += 6.0f;
         w.f[2] = fast_arc_tan(ship->position[0] - g_camera_l07_state.pos[0], ship->position[1] - g_camera_l07_state.pos[1]);
         w.f[1] = fast_arc_tan(vec_distance_xy(&x, g_camera_l07_state.pos), g_camera_l07_state.pos[2] - x.f[2]);
-        w.f[0] = g_ship_angular_speed_deg * 0.017453294f;
+        w.f[0] = g_ship_angular_speed_deg * DEG(1);
         cam_set_state_rotation(&w);
 
         moby_build_matrix(ship);
 
-        spin = vars->f16B8 * 0.04363323748111725f + 0.008726648f;
+        spin = vars->f16B8 * DEG_PER_SEC(150) + PER_SEC(DEG(30));
         for (i = 0; i < 8; i++)
             *(float *)((u8 *)vars + 0x15B4 + i * 0x20) = FastAddRotations(*(float *)((u8 *)vars + 0x15B4 + i * 0x20), spin);
 

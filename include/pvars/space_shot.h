@@ -11,7 +11,9 @@ struct Moby;
  * Its update: space_shot_home_and_trail.
  */
 typedef struct SpaceShotVars {
-    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x8];
     /* 0x10 */ struct Moby *target;
     /* 0x14 */ f32 turn_velocity;
     /* 0x18 */ s32 timer;

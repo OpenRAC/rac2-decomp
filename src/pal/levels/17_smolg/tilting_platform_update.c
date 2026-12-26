@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -45,7 +46,7 @@ void tilting_platform_update_pal(Moby *obj)
     float rot[4] __attribute__((aligned(16)));
     UpdateState *state;
     float first_rate;
-    float rate_scale = 0.0003490659f;
+    float rate_scale = PAL_SPEED(DEG_PER_SEC(1));
     first_rate=360.0f/g_tilt_platform_period;
     *(VecQuad *)oldpos=(VecQuad)*(VecQuad *)obj->position;
     *(VecQuad *)oldrot=(VecQuad)*(VecQuad *)obj->rot;
@@ -74,8 +75,8 @@ void tilting_platform_update_pal(Moby *obj)
             state->b4=FloatToInt((g_tilt_platform_tilt_seconds*300.0f+2.0f)*0.16666667f);
             obj->state=3;
         } else {
-            rot[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.75f))*0.017453294f;
-            rot[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.89f))*0.017453294f;
+            rot[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.75f))*DEG(1);
+            rot[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.89f))*DEG(1);
             if((float)state->b4>(g_tilt_platform_hold_seconds*300.0f+2.0f)*0.16666667f-25.0f) {
                 t=IntToFloat(state->b0)/((g_tilt_platform_hold_seconds*300.0f+2.0f)*0.16666667f-25.333334f);
                 obj->rot[0]=obj->rot[0]*t+rot[0]*(1.0f-t);
@@ -92,12 +93,12 @@ void tilting_platform_update_pal(Moby *obj)
         t=IntToFloat(state->b4)/((g_tilt_platform_tilt_seconds*300.0f+2.0f)*0.16666667f);
         f=(1.0f-t)*g_tilt_platform_scale_a;
         obj->rot[1]=0;
-        obj->rot[0]=(1.0f-t)*1.57079649f;
-        ax=FastCos(FastAddRotations(1.57079649f,obj->rot[2]));
+        obj->rot[0]=(1.0f-t)*DEG(90);
+        ax=FastCos(FastAddRotations(DEG(90),obj->rot[2]));
         b=FastSin(obj->rot[0]);
         ax*=f*b;
         obj->position[0]=ax;
-        ay=FastSin(FastAddRotations(1.57079649f,obj->rot[2]));
+        ay=FastSin(FastAddRotations(DEG(90),obj->rot[2]));
         b=FastSin(obj->rot[0]);
         ay*=f*b;
         obj->position[1]=ay;
@@ -107,7 +108,7 @@ void tilting_platform_update_pal(Moby *obj)
         obj->position[1]=ay;
         f*=FastCos(obj->rot[0]);
         obj->position[2]=state->origin.f[2]-f;
-        obj->position[2]-=FastCos(t*1.57079649f)*g_tilt_platform_drop_height;
+        obj->position[2]-=FastCos(t*DEG(90))*g_tilt_platform_drop_height;
         state->flags8c&=~1;
         state->flags3e&=~8;
         obj->flags&=~0x20;
@@ -123,13 +124,13 @@ void tilting_platform_update_pal(Moby *obj)
         *(VecQuad *)rot=(VecQuad)*(VecQuad *)obj->rot;
         c=1.0f-t;
         f=(1.0f-c)*g_tilt_platform_scale_a;
-        obj->rot[0]=FastNormalizeAngle((rot[0]*c+c*4.71238947f)+1.57079649f);
+        obj->rot[0]=FastNormalizeAngle((rot[0]*c+c*DEG(270))+DEG(90));
         obj->rot[1]=rot[1]*c;
-        ax=FastCos(FastAddRotations(1.57079649f,obj->rot[2]));
+        ax=FastCos(FastAddRotations(DEG(90),obj->rot[2]));
         b=FastSin(obj->rot[0]);
         ax*=f*b;
         obj->position[0]=ax;
-        ay=FastSin(FastAddRotations(1.57079649f,obj->rot[2]));
+        ay=FastSin(FastAddRotations(DEG(90),obj->rot[2]));
         b=FastSin(obj->rot[0]);
         ay*=f*b;
         obj->position[1]=ay;
@@ -139,7 +140,7 @@ void tilting_platform_update_pal(Moby *obj)
         obj->position[1]=ay;
         f*=FastCos(obj->rot[0]);
         obj->position[2]=state->origin.f[2]-f;
-        obj->position[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
+        obj->position[2]-=FastCos(c*DEG(90))*g_tilt_platform_drop_height;
         state->flags8c&=~1;
         state->flags3e&=~8;
         obj->flags&=~0x20;
@@ -147,7 +148,7 @@ void tilting_platform_update_pal(Moby *obj)
             obj->state=1;
             {
                 VecQuad home = (VecQuad)state->origin.q;
-                *(VecQuad *)obj->rot=*(VecQuad *)rot;
+                vec_copy(obj->rot, rot);
                 *(VecQuad *)obj->position=home;
             }
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/point_light.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
@@ -252,10 +253,10 @@ void vaporizer_add_chain_joint(Moby *object, char *position)
     int offset = index * 0x30;
     entry = (char **)((state->point_index << 2) + (int)table);
     qcopy(((L00Joint *)(offset + (int)*entry))->position, position);
-    ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * 0.017453294f * g_vaporizer_joint_angle_step);
-    ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * 0.017453294f;
+    ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * DEG(1) * g_vaporizer_joint_angle_step);
+    ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * DEG(1);
     ((L00Joint *)(offset + (int)*entry))->length = g_vaporizer_joint_length;
-    ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * 0.016666668f;
+    ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * PER_SEC(1);
     vaporizer_set_chain_joint_offset(*entry, index);
     ((unsigned short)state->length)++;
 }
@@ -380,8 +381,8 @@ void hero_lightning_burst_update(Moby *object)
     }
     progress = IntToFloat(state->timer) / IntToFloat(120);
     progress = 1.0f - progress;
-    progress *= 6.2831855f;
-    progress -= 3.1415927f;
+    progress *= 2 * PI;
+    progress -= PI;
     progress = FastCos(progress);
     progress = (progress + 1.0f) * 0.5f;
     if (state->first != 0) {

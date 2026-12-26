@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -46,16 +47,16 @@ void UpdateBeamLinkStrips_pal(void *object, int slot)
             g_beam_strip_buffers[second][i].f[3] = 1.0f;
         }
     }
-    g_beam_slot_angle_x[slot] = FastAddRotations(g_beam_slot_angle_x[slot], 0.17453295f);
-    g_beam_slot_angle_y[slot] = fast_subtract_rotations(g_beam_slot_angle_y[slot], 0.8028515577316284f);
-    g_beam_slot_angle_z[slot] = FastAddRotations(g_beam_slot_angle_z[slot], 0.052359998f);
+    g_beam_slot_angle_x[slot] = FastAddRotations(g_beam_slot_angle_x[slot], DEG(10));
+    g_beam_slot_angle_y[slot] = fast_subtract_rotations(g_beam_slot_angle_y[slot], DEG(46));
+    g_beam_slot_angle_z[slot] = FastAddRotations(g_beam_slot_angle_z[slot], 0.05236f);
     qcopy(&origin, g_sound_slot_origins[slot]);
     vec_scale_to_length(&direction, &delta, step);
     {
-        float angleStep = (360.0f / (IntToFloat(6) * 0.5f)) * 0.017453294f;
+        float angleStep = (360.0f / (IntToFloat(6) * 0.5f)) * DEG(1);
         for (i = 0; i < 6; i++) {
             float t = IntToFloat(i);
-            float y = FastSin(t / IntToFloat(5) * 3.1415927f) * -0.09f + 0.1f;
+            float y = FastSin(t / IntToFloat(5) * PI) * -0.09f + 0.1f;
             y *= FastSin(math_wrap_angle_to_pi(g_beam_slot_angle_x[slot] + t * angleStep));
             g_beam_strip_buffers[first][i].f[1] = 0;
             g_beam_strip_buffers[first][i].f[3] = 1;
@@ -66,8 +67,8 @@ void UpdateBeamLinkStrips_pal(void *object, int slot)
     qcopy(&g_sound_slot_target_positions[slot], g_sound_slot_ptrs[slot][1] + 0x10);
     for (i = 0; i < 6; i++) {
         float t = IntToFloat(i);
-        float x = math_wrap_angle_to_pi(g_beam_slot_angle_y[slot] + t * 0.99483776f);
-        float z = math_wrap_angle_to_pi(g_beam_slot_angle_z[slot] + t * 0.20943999f);
+        float x = math_wrap_angle_to_pi(g_beam_slot_angle_y[slot] + t * DEG(57));
+        float z = math_wrap_angle_to_pi(g_beam_slot_angle_z[slot] + t * 0.20944f);
         float y = FastSin(z) * 0.2f;
         z = FastSin(x);
         {

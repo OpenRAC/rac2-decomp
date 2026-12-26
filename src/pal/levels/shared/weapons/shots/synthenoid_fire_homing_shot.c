@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -52,11 +53,11 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
         return;
     moby_transform_joint_to_world(self, 1, pos);
     state->phase ^= 1;
-    obj = moby_get_or_find_target(pos, g_cam_follow_matrix, 0, g_homing_yaw_degrees * 0.01745329424738884f,
-                            g_homing_pitch_degrees * 0.01745329424738884f, g_homing_param,
-                            g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f);
+    obj = moby_get_or_find_target(pos, g_cam_follow_matrix, 0, g_homing_yaw_degrees * 0.017453294f,
+                            g_homing_pitch_degrees * 0.017453294f, g_homing_param,
+                            g_homing_yaw_degrees * 0.017453294f, g_homing_pitch_degrees * 0.017453294f);
     if (obj) {
-        if ((obj->oclass == 0xEE1 || obj->oclass == 0xEC0 || obj->oclass == 0xED4) &&
+        if ((obj->oclass == MOBY_CLASS_RECEIVER_BOT || obj->oclass == 0xEC0 || obj->oclass == 0xED4) &&
             *(unsigned char *)(obj->pvars + 0x3B1) == 255) {
             state->target = 0;
             return;

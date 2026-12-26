@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/render.h"
 #include "vector_math.h"
 
@@ -126,7 +127,7 @@ void DrawSegmentedBeam(Moby *moby)
         gfx_draw_billboard_quad(pos, 49, color, 1, width, 0, rotation);
         color = FastTweenColor(g_beam_edge_color_pair[0] & 0xffffff, g_beam_edge_color_pair[0], alpha);
         gfx_draw_billboard_quad(pos, 49, color, 1, width, 0, FastAddRotations(rotation, g_beam_rotation_offset));
-        rotation = -FastAddRotations(rotation, g_beam_rotation_rate * 0.017453294f);
+        rotation = -FastAddRotations(rotation, g_beam_rotation_rate * DEG(1));
         if ((f32)i < length - 1)
             FastVecAdd(current, current, step);
         else

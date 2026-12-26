@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/world_quad.h"
 #include "enums/game_mode.h"
 #include "structs/particle.h"
@@ -86,7 +87,7 @@ void sweeping_scale_update(Moby *moby)
         return;
 
     posY = moby->position[1];
-    posY = posY - 1.6666667f;
+    posY = posY - PER_SEC(100);
     moby->position[1] = posY;
     absPosY = math_fabs(posY);
 
@@ -281,7 +282,7 @@ void rotating_parts_update(Moby *self)
             euler_rotation_basis(self->rot_rows, self->rot);
         }
         if (st->firstAngle != 0.0f)
-            st->firstAngle *= 0.01745329424738884f;
+            st->firstAngle *= DEG(1);
         st->firstVelocity = FastSin(st->firstAngle) * st->firstSpeed;
         self->state = 1;
         break;
@@ -290,16 +291,16 @@ void rotating_parts_update(Moby *self)
             break;
         if (st->firstStep > 0.0f)
             moby_bob(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
-                          st->firstStep * 0.0002908882452175021f, -1.0f);
+                          st->firstStep * DEG_PER_SEC(1), -1.0f);
         if (st->secondStep > 0.0f) {
-            moby_wobble(self, &st->secondAngle, &st->secondVelocity, st->secondSpeed * 0.01745329424738884f, st->secondStep * 0.0002908882452175021f, 0.00581776537001133f);
+            moby_wobble(self, &st->secondAngle, &st->secondVelocity, st->secondSpeed * DEG(1), st->secondStep * DEG_PER_SEC(1), PER_SEC(DEG(20)));
             if (st->update)
                 euler_rotation_basis(self->rot_rows, self->rot);
         }
         if (!st->mode) {
-            angles[0] = st->angles[0] * 0.0002908882452175021f;
-            angles[1] = st->angles[1] * 0.0002908882452175021f;
-            angles[2] = st->angles[2] * 0.0002908882452175021f;
+            angles[0] = st->angles[0] * DEG_PER_SEC(1);
+            angles[1] = st->angles[1] * DEG_PER_SEC(1);
+            angles[2] = st->angles[2] * DEG_PER_SEC(1);
             euler_rotation_basis(rotation, angles);
             multiply_matrix3x3(self->rot_rows, self->rot_rows, rotation);
             if (st->secondStep > 0.0f)
@@ -307,9 +308,9 @@ void rotating_parts_update(Moby *self)
         } else {
             i = 0;
             do {
-                angles[0] = st->angles[0] * 0.0002908882452175021f;
-                angles[1] = st->angles[1] * 0.0002908882452175021f;
-                angles[2] = st->angles[2] * 0.0002908882452175021f;
+                angles[0] = st->angles[0] * DEG_PER_SEC(1);
+                angles[1] = st->angles[1] * DEG_PER_SEC(1);
+                angles[2] = st->angles[2] * DEG_PER_SEC(1);
                 euler_rotation_basis(rotation, angles);
                 multiply_matrix3x3(st->entries + i * 0x50, st->entries + i * 0x50, rotation);
                 isLast = *(unsigned char *)(st->entries + i * 0x50 + 0x4A);
@@ -434,7 +435,7 @@ void moby_aim_part_at_target(char *obj, void *rec, char *mob, float fa, float fb
     length = FastVecLength(delta);
     if (length == 0.0f)
         return;
-    angle = 1.57079637050628662f - FastArcSin(angle / length);
+    angle = (PI / 2) - FastArcSin(angle / length);
     if (FastVecDot(delta, g_hero.moby->rot_rows[1]) < 0.0f)
         angle = -angle;
 
@@ -497,7 +498,7 @@ void part_l00_spawn_impact_spark_burst(float *origin)
 
     for (i = 19; i >= 0; i--) {
         randomValue = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)direction, g_hero.gravity_dir, -(randomValue * 0.01666666753590107f));
+        FastVecScale((char *)direction, g_hero.gravity_dir, -(randomValue * PER_SEC(1)));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         randomValue = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -515,9 +516,9 @@ void part_l00_spawn_impact_spark_burst(float *origin)
             *(unsigned char *)(extra + 0xB) = *(unsigned char *)(&particle->timer);
         }
         scale = math_random_float_range(1.0f, 2.0f);
-        mag = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(direction, scale * 0.01666666753590107f, angle, mag);
+        mag = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(direction, scale * PER_SEC(1), angle, mag);
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
@@ -552,9 +553,9 @@ void part_spawn_small_spark_burst(float *origin)
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         math_random_float_range(0.05f, 0.2f);
         speed = 210000.0f;
-        mag = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(direction, scale * 0.01666666753590107f, angle, mag);
+        mag = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(direction, scale * PER_SEC(1), angle, mag);
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);

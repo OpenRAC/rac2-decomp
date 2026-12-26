@@ -54,8 +54,8 @@ void yeedil_boss_frame_upkeep(Moby *moby) {
         if (linked_moby->oclass != 0x1316) {
             vars->linked_moby = 0;
         } else {
-            if (linked_moby->state != 0xFE) {
-                if (linked_moby->state != 0xFD) {
+            if (linked_moby->state != MOBY_FREE) {
+                if (linked_moby->state != MOBY_DELETED) {
                     goto copy;
                 }
             }

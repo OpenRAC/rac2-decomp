@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/falling_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -31,7 +32,7 @@ void falling_l17_object_update(Moby *self) {
             ground = coll_probe_ground_height_below(position, 0, 0.5f);
             data->hit_moby = g_aim_hit_result;
             if (ground < self->position[2]) {
-                data->fall_speed += g_falling_object_rate * 0.00027777778f;
+                data->fall_speed += g_falling_object_rate * PER_SEC_SQ(1);
                 self->position[2] -= data->fall_speed;
             } else {
                 data->fall_speed = 0;

@@ -18,7 +18,7 @@ void moby_start_path_movement_pal(Moby *moby, char *path, char *start_pos)
 {
     YeedilMobyStartVars *state = moby->pvars;
 
-    state->unk_A8 = (s32)(g_path_movement_seconds * 5e+01f);
+    state->unk_A8 = (s32)(g_path_movement_seconds * 50.0f);
     state->path = path;
     state->unk_AC = 0;
     moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;

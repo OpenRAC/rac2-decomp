@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -60,7 +61,7 @@ void launcher_sequence_update_pal(char *moby_arg)
             }
             state->f104 = math_random_angle();
             state->f108 = math_random_angle();
-            *(VecQuad *)state->b0F0 = *(VecQuad *)moby->position;
+            vec_copy(state->b0F0, moby->position);
             moby_set_state(moby, 1, -1);
             moby->collision = 0;
             moby->flags = (moby->flags | 0x41) & 0xEFFF;
@@ -114,8 +115,8 @@ void launcher_sequence_update_pal(char *moby_arg)
                         member = g_moby_l07_array[0] + ((*id_ptr & 0x7FFF) << 8);
                         if (member == 0)
                             break;
-                        if (member->state != 0xFE) {
-                            if (member->state != 0xFD) {
+                        if (member->state != MOBY_FREE) {
+                            if (member->state != MOBY_DELETED) {
                                 switch (member->oclass) {
                                 case 0xD29:
                                     PlayMobySound(0, 0, moby);
@@ -136,7 +137,7 @@ void launcher_sequence_update_pal(char *moby_arg)
         }
     case 5: {
             SteerTowardTarget_pal(moby);
-            ApproachValue(&state->f114, 0.20000002f, 0.0012f);
+            ApproachValue(&state->f114, PAL_SPEED(PER_SEC(10)), 0.0012f);
             state->f118 += state->f114;
             if (30.0f < state->f118) {
                 if (moby->in_view == 0) {

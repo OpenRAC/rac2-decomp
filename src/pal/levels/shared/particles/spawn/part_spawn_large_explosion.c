@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
@@ -58,19 +60,19 @@ void part_spawn_large_explosion_pal(Moby *object)
         u8 *effect;
         inner = g_large_explosion_inner_scale * state->spread * 210000.0f;
         outer = g_large_explosion_outer_scale * state->spread * 210000.0f;
-        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6, 0x388EF7,
+        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_large_explosion_flash_life), 0x388EF7,
             0, 100, 0, inner, outer, 0.0f, 0);
         if (effect) effect[2] = g_part_tex_l05_by_type[92][0];
-        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6, 0x63F7,
+        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_large_explosion_flash_life), 0x63F7,
             0, 100, 0, inner, outer, 0.0f, 0);
         if (effect) effect[2] = g_part_tex_l05_by_type[92][0];
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6,
+            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_large_explosion_flash_life),
                 0x388EF7, 0, 127, 0, inner, outer, 0.0f, 0);
             if (effect) effect[2] = g_part_tex_l05_by_type[92][5];
         }
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6,
+            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_large_explosion_flash_life),
                 0x388EF7, 0, 127, 0, inner, outer, 0.0f, 0);
             if (effect) effect[2] = g_part_tex_l05_by_type[92][6];
         }
@@ -90,10 +92,10 @@ void part_spawn_large_explosion_pal(Moby *object)
             position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
             size = math_random_float_range(0.6f, 1.0f) * state->spread;
             part_spawn_random_direction_effect(velocity, 0.5f, 0.8f);
-            part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x407FFF, phase, 127, 127,
+            part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x407FFF, phase, 127, 127,
                 size * 210000.0f, state->spread * 2100.0f, 0.00584f, 1);
             phase *= 2;
-            effect = part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x20FF, -phase, 48, 48,
+            effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x20FF, -phase, 48, 48,
                 size * 1260000.0f, state->spread * 4200.0f, 0.00584f, 0);
             if (effect) effect[2] = g_part_tex_l05_by_type[53][0];
         }
@@ -110,7 +112,7 @@ void part_spawn_large_explosion_pal(Moby *object)
             position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
             size = math_random_float_range(0.75f, 1.5f) * state->spread;
             part_spawn_random_direction_effect(velocity, 0.5f, 0.8f);
-            part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x8FFF, phase, 127, 127,
+            part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x8FFF, phase, 127, 127,
                 size * 210000.0f, state->spread * 2100.0f, 0.00584f, 5);
         }
     }
@@ -126,7 +128,7 @@ void part_spawn_large_explosion_pal(Moby *object)
             position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
             size = math_random_float_range(0.6f, 1.0f) * state->spread;
             part_spawn_random_direction_effect(velocity, 0.5f, 0.8f);
-            part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x3064FF, phase, 127, 127,
+            part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x3064FF, phase, 127, 127,
                 size * 210000.0f, state->spread * 2100.0f, 0.00584f, 3);
         }
     }
@@ -139,18 +141,18 @@ void part_spawn_large_explosion_pal(Moby *object)
             FastVecScale(position, object->rot_rows[0], speed);
             roll = math_random_signed_float_range(0.26179942f, 1.3962636f);
             turn = math_random_signed_float_range(0.26179942f, 1.3962636f);
-            math_build_axis_angle_quat(rotation, (int)(object->rot_rows[1]), roll);
+            math_build_axis_angle_quat(rotation, (int)object->rot_rows[1], roll);
             vec_rotate_by_quaternion(velocity, position, rotation);
-            math_build_axis_angle_quat(rotation, (int)(object->rot_rows[0]), turn);
+            math_build_axis_angle_quat(rotation, (int)object->rot_rows[0], turn);
             vec_rotate_by_quaternion(velocity, velocity, rotation);
             lifetime = math_random_int_range(20, 35);
-            part_spawn_trail_2(object->position, velocity, (lifetime * 5 + 2) / 6, 0.00584f);
+            part_spawn_trail_2(object->position, velocity, PAL_FRAMES(lifetime), 0.00584f);
         }
     }
     if (state->unk_34) {
         *(VecQuad *)velocity = 0;
-        velocity[2] = state->spread * 0.16000001f;
-        *(VecQuad *)position = *(VecQuad *)velocity;
+        velocity[2] = state->spread * PAL_SPEED(PER_SEC(8));
+        vec_copy(position, velocity);
         part_spawn_shockwave_ring(object, object->position, position, 13, 255, 0, 0, 40, state->spread * 3.5f);
     }
     SpawnExplosionEffects(object, g_effect_direction_vec, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1,
@@ -176,10 +178,10 @@ void part_spawn_large_explosion_pal(Moby *object)
             if (effect) {
                 BurstParticle *particle = (BurstParticle *)effect;
                 BurstPayload *payload = &particle->payload;
-                particle->lifetime = (math_random_int_range(40, 70) * 5 + 2) / 6;
+                particle->lifetime = PAL_FRAMES(math_random_int_range(40, 70));
                 particle->rate = FloatToInt(4.0f) + 64;
                 payload->kind = 3;
-                payload->size = IntToFloat((math_random_int_range(1, 10) * 5 + 2) / 6);
+                payload->size = IntToFloat(PAL_FRAMES(math_random_int_range(1, 10)));
                 payload->alpha = 64;
                 payload->fade = particle->lifetime;
             }

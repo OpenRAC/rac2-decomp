@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* Adapted from RAC1 pad.c, GPL-3.0, func_002181F0. */
@@ -171,7 +172,7 @@ void pad_decode_reading(PadState *pad_state, u8 *reading, s32 length) {
         if (!(pad_state->pressed & 0x10000)) {
             for (k = 1; k < 5; k++) {
                 if (FastDiffRots(pad_state->hist_ang[(pad_state->hist_idx - k + 30) % 30], stick_angle) >
-                    0.959931194782257080078125f) {
+                    DEG(55)) {
                     pad_state->pressed |= 0x10000;
                     break;
                 }

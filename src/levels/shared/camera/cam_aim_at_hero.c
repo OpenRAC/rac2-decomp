@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -21,7 +22,7 @@ void cam_aim_at_hero(Camera *camera) {
     aim_point[2] += a40->look_height;
     FastVecSub(aim_dir, aim_point, camera->pos);
     vec_scale_to_length(aim_dir, aim_dir, 1.0f);
-    aim_angle = 1.5707964f - FastArcSin(FastVecDot(aim_dir, camera));
+    aim_angle = (PI / 2) - FastArcSin(FastVecDot(aim_dir, camera));
     if (g_hero.state.current == HERO_STATE_GRAPPLE_PULL) {
         *(float *)a30 = *(float *)a30 + 0.017f;
         if (1.0f < *(float *)a30)

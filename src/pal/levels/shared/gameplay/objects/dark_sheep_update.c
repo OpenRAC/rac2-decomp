@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -36,7 +38,7 @@ void dark_sheep_update_pal(Moby *object)
         qcopy(object->rot,offset);
     }
     if (moby_get_hit(object,0x4010000,0)) moby_explode_and_hurt_nearby_pal(object);
-    (state->frames)++;
+    state->frames++;
     angle=fast_arc_tan(object->position[0]-g_hero.motion.pos[0],object->position[1]-g_hero.motion.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (object->state) {
@@ -50,8 +52,8 @@ void dark_sheep_update_pal(Moby *object)
             if (choice>=25.0f && choice<50.0f) anim_start_blended_pal(object,4,0,8);
             if (choice>=50.0f && choice<75.0f) anim_start_blended_pal(object,1,0,8);
             if (choice>=75.0f && choice<100.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
-                *(VecQuad *)scratch=*(VecQuad *)object->position;
-                state->target=FindBestTargetByReach(scratch,1.5707964897155762f,999.0f,-1.0f,-1.0f);
+                vec_copy(scratch, object->position);
+                state->target=FindBestTargetByReach(scratch,DEG(90),999.0f,-1.0f,-1.0f);
                 if ((char *)state->target) {
                     moby_set_state(object,8,-1);
                     anim_start_blended_pal(object,5,0,1);
@@ -69,11 +71,11 @@ void dark_sheep_update_pal(Moby *object)
             if (!g_ground_check_inhibit) {
                 if (math_random_int_below(2)) {
                     moby_set_state(object,5,-1);
-                    state->idle_delay=((s32)(math_random_int_range(400,600)) * 5 + 2) / 6;
+                    state->idle_delay=PAL_FRAMES(math_random_int_range(400,600));
                     anim_start_blended_pal(object,2,0,8);
                 } else {
                     moby_set_state(object,6,-1);
-                    state->idle_delay=((s32)(math_random_int_range(180,360)) * 5 + 2) / 6;
+                    state->idle_delay=PAL_FRAMES(math_random_int_range(180,360));
                     anim_start_blended_pal(object,3,0,8);
                 }
             }
@@ -82,16 +84,16 @@ void dark_sheep_update_pal(Moby *object)
     case 8:
         target=(char *)state->target;
         choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-        MobySpringTurn(choice,object,&state->turn_velocity,0.00031415932f,0.00062831864f,0.020943955f);
+        MobySpringTurn(choice,object,&state->turn_velocity,PAL_ACCEL(DEG_PER_SEC_SQ(45)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(DEG(1)));
         vec_scale_to_length(offset,object->rot_rows,0.050000004f);
         FastVecAdd(end,object->position,offset);
-        if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,0.52359885f,0)) moby_explode_and_hurt_nearby_pal(object);
+        if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,DEG(30),0)) moby_explode_and_hurt_nearby_pal(object);
         break;
     case 6:
         if (object->anim_flags&2) anim_start_blended_pal(object,3,0,8);
         if (fast_dec_word_timer(&state->idle_delay)) {
             moby_set_state(object,1,-1);
-            state->idle_delay=((s32)(math_random_int_range(120,600)) * 5 + 2) / 6;
+            state->idle_delay=PAL_FRAMES(math_random_int_range(120,600));
             anim_start_blended_pal(object,math_random_int_below(2),0,8);
         }
         break;
@@ -103,30 +105,30 @@ void dark_sheep_update_pal(Moby *object)
         }
         if (fast_dec_word_timer(&state->idle_delay)) {
             moby_set_state(object,1,-1);
-            state->idle_delay=((s32)(math_random_int_range(400,600)) * 5 + 2) / 6;
+            state->idle_delay=PAL_FRAMES(math_random_int_range(400,600));
         }
-        MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*0.01745329424738884f),object,&state->turn_velocity,0.00020943955f,0.00062831864f,0.015707966f);
+        MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*DEG(1)),object,&state->turn_velocity,PAL_ACCEL(DEG_PER_SEC_SQ(30)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(PER_SEC(DEG(45))));
         vec_scale_to_length(offset,object->rot_rows,0.0050000004f);
         FastVecAdd(end,object->position,offset);
-        if (!moby_move_over_ground(object,object->position,end,0.1f,0.5f,0.25f,0.52359885f,0)) {
-            MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*0.01745329424738884f),object,&state->turn_velocity,6.9813184e-05f,0.00062831864f,0.015707966f);
+        if (!moby_move_over_ground(object,object->position,end,0.1f,0.5f,0.25f,DEG(30),0)) {
+            MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*DEG(1)),object,&state->turn_velocity,PAL_ACCEL(DEG_PER_SEC_SQ(10)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(PER_SEC(DEG(45))));
         }
         break;
     case 2:
         position=((char *)object->position);
-        *(VecQuad *)scratch=*(VecQuad *)object->position;
-        state->target=FindBestTargetByReach(scratch,1.5707964897155762f,999.0f,-1.0f,-1.0f);
+        vec_copy(scratch, object->position);
+        state->target=FindBestTargetByReach(scratch,DEG(90),999.0f,-1.0f,-1.0f);
         target=(char *)state->target;
         if (target) {
             choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-            MobySpringTurn(choice,object,&state->turn_velocity,0.00031415932f,0.00062831864f,0.020943955f);
+            MobySpringTurn(choice,object,&state->turn_velocity,PAL_ACCEL(DEG_PER_SEC_SQ(45)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(DEG(1)));
             vec_scale_to_length(offset,object->rot_rows,0.050000004f);
             FastVecAdd(end,position,offset);
         }
-        if (!moby_move_over_ground(object,position,end,0.5f,0.6f,0.25f,0.52359885f,0)) {
+        if (!moby_move_over_ground(object,position,end,0.5f,0.6f,0.25f,DEG(30),0)) {
             moby_explode_and_hurt_nearby_pal(object);
-        } else if (FastDiffRots(angle,object->rot[2])>0.52359885f) {
-            MobySpringTurn(angle,object,&state->turn_velocity,0.0005585055f,0.00062831864f,0.015707966f);
+        } else if (FastDiffRots(angle,object->rot[2])>DEG(30)) {
+            MobySpringTurn(angle,object,&state->turn_velocity,PAL_ACCEL(DEG_PER_SEC_SQ(80)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(PER_SEC(DEG(45))));
         }
         break;
     case 4:

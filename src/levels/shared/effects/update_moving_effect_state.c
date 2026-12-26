@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hit_info.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -71,7 +72,7 @@ void UpdateMovingEffectState(Moby *self)
         hit_target = spark_move_projectile(self);
         if (hit_target) {
             qcopy(vector, state);
-            vec_scale_to_length(vector, vector, 0.033333335f);
+            vec_scale_to_length(vector, vector, PER_SEC(2));
             class_index = g_item_slot_to_record[ITEM_PLASMA_COIL];
             class_entry = (WeaponRow *)&g_weapon_l00_table[class_index].is_weapon;
             scale = class_entry->damage;
@@ -82,7 +83,7 @@ void UpdateMovingEffectState(Moby *self)
             QueueMobyImpact(hit_target, &packet);
             StartAttachedEffect(hit_target, 0x3E, (int)self->parent);
         }
-        SelectBestTargetInCone(self->position, self->rot_rows[0], 6.2831855f, 6.2831855f, &hit_count, hits, 15, 0, 15.0f, 0.0f, 0.0f, 0, &angles);
+        SelectBestTargetInCone(self->position, self->rot_rows[0], 2 * PI, 2 * PI, &hit_count, hits, 15, 0, 15.0f, 0.0f, 0.0f, 0, &angles);
         for (i = 0; i < hit_count; i++) {
             if (state->delay < 15 && pair_is_owner_key_free(self, hits[i])) {
                 KeyOwnerTableInsert(self, hits[i], 120);
@@ -98,13 +99,13 @@ void UpdateMovingEffectState(Moby *self)
     case 2:
         spark_move_projectile(self);
         ratio = IntToFloat(state->unk_34) / IntToFloat(40);
-        state->radius = ratio * 0.5900000333786011f + 0.01f;
+        state->radius = ratio * 0.59000003f + 0.01f;
         self->position[0] += math_random_float_range(-0.1f, 0.1f);
         self->position[1] += math_random_float_range(-0.1f, 0.1f);
         self->position[2] += math_random_float_range(-0.1f, 0.1f);
         vec_clear_128(vector);
-        part_spawn_ground_effect(self->position, 60, 0.15f, 1.5f, 0x4FFF0000, 0, 2, vector, 0.0013888889225199819f, 1);
-        part_spawn_ground_effect(self->position, 60, 0.125f, 1.25f, 0x7FFFFFFF, 0, 2, vector, 0.0013888889225199819f, 1);
+        part_spawn_ground_effect(self->position, 60, 0.15f, 1.5f, 0x4FFF0000, 0, 2, vector, PER_SEC_SQ(5), 1);
+        part_spawn_ground_effect(self->position, 60, 0.125f, 1.25f, 0x7FFFFFFF, 0, 2, vector, PER_SEC_SQ(5), 1);
         if (fast_dec_word_timer(&state->unk_34))
             self->state = 3;
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
@@ -31,8 +32,8 @@ void visibomb_spawn_explosion(Moby *actor, int fragments) {
     nearPenalty = 0;
     if (distance < 7.0f) nearPenalty = 7.0f - distance;
     for (i = 0; i < count; i++) {
-        speed = math_random_float_range(8.0f, 10.0f) * 0.016666668f;
-        speed -= nearPenalty * 0.016666668f;
+        speed = math_random_float_range(8.0f, 10.0f) * PER_SEC(1);
+        speed -= nearPenalty * PER_SEC(1);
         first = g_tether_impact_palette_a;
         second = g_tether_impact_palette_b;
         firstColor = first.color + math_random_int_below(6);

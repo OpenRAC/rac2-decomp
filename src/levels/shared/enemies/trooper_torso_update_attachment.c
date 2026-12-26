@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -23,7 +24,7 @@ void trooper_torso_update_attachment(Moby *object)
     {
         Moby *partner = data->torso;
         if (!partner || partner->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO ||
-            partner->state == 254 || partner->state == 253)
+            partner->state == MOBY_FREE || partner->state == MOBY_DELETED)
             return;
         moby_copy_color(object, partner);
     }
@@ -53,19 +54,19 @@ void trooper_torso_update_attachment(Moby *object)
                 angle=fast_arc_tan(point[0],point[1]);
                 *(float *)(part + 0x388)=fast_subtract_rotations(angle,data->torso->rot[2]);
                 if (i) {
-                    if (*(float *)(part + 0x388) > 0.087266475f)
+                    if (*(float *)(part + 0x388) > DEG(5))
                         *(float *)(part + 0x388) = 0.087266475f;
                 } else {
-                    if (data->arm_turns[0].goal[2] < -0.087266475f)
-                        data->arm_turns[0].goal[2] = -0.087266475f;
+                    if (data->arm_turns[0].goal[2] < -DEG(5))
+                        data->arm_turns[0].goal[2] = -DEG(5);
                 }
             }
         }
     } else if (data->is_blind) {
         char *part=data;
         for(i=1;i>=0;i--,part+=0x80) {
-            *(float *)(part + 0x384)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
-            *(float *)(part + 0x388)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
+            *(float *)(part + 0x384)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+            *(float *)(part + 0x388)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
         }
     }
     for(i=0;i<2;i++)

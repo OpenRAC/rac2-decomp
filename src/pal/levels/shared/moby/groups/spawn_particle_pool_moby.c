@@ -6,6 +6,7 @@
  * would otherwise carry the constant across the plain assignment to that call.
  */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -61,25 +62,25 @@ Moby *SpawnParticlePoolMoby_pal(Moby *owner, int value, void *position, void *di
     if (sheepinator_is_mode_four())
         return 0;
 
-    for (i = 0; i < 5 && g_sheepinator_slot_table[i].unk_000 != 0; i++)
+    for (i = 0; i < 5 && g_sheepinator_slot_table[i].moby != 0; i++)
         ;
     object = CreateMoby(0xA9B);
     if (object != 0) {
         object->update_dist = object->draw_dist = 255;
         state = (L00PoolState *)object->pvars;
         object->state = 0;
-        *(VecQuad *)object->position = *(VecQuad *)position;
-        scale = 1.2f;
+        vec_copy(object->position, position);
+        scale = PAL_SPEED(1.0f);
 
         qcopy(saved, object->position);
-        *(VecQuad *)object->position = *(VecQuad *)&g_hero.motion;
+        vec_copy(object->position, &g_hero.motion);
         state->effect_slot = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
-        *(VecQuad *)object->position = *(VecQuad *)saved;
+        vec_copy(object->position, saved);
         vec_scale_to_length(state, direction, scale);
         state->lifetime = 133;
         state->timer = 17;
         state->slot = i;
-        g_sheepinator_slot_table[i].unk_000 = (unsigned int)object;
+        g_sheepinator_slot_table[i].moby = (unsigned int)object;
         g_sheepinator_record_count++;
 
         state->scale = 2.5f;

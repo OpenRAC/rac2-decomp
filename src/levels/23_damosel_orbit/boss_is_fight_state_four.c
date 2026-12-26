@@ -88,7 +88,7 @@ void charged_shot_release(s32 key, s32 flag) {
     s32 *slot;
     s32 handle;
     Moby *obj;
-    u8 *vars;
+    ChargedProjectileEffectsVars *vars;
 
     if (key == (s32)g_hero.moby) {
         handle = g_hero_charge_sound_handle;
@@ -116,8 +116,8 @@ void charged_shot_release(s32 key, s32 flag) {
             vars = obj->pvars;
             g_charged_shot_flag[0] = 0;
             g_screen_effect[0] = 0;
-            if (*(s16 *)(vars + 0x2C) != -1) {
-                gfx_free_point_light(*(s16 *)(vars + 0x2C));
+            if (vars->light != -1) {
+                gfx_free_point_light(vars->light);
             }
             DeleteMoby((u8 *)*slot);
             *slot = 0;
@@ -310,9 +310,9 @@ u8 *charged_shot_create(Moby *owner, VecQuad *position) {
     }
     if (g_hero_special_mode != 0) {
         obj->flags = obj->flags | 0x100;
-        *(VecQuad *)obj->rot_rows = *(VecQuad *)owner->rot_rows[0];
-        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)owner->rot_rows[1];
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)owner->rot_rows[2];
+        vec_copy(obj->rot_rows, owner->rot_rows[0]);
+        vec_copy(obj->rot_rows[1], owner->rot_rows[1]);
+        vec_copy(obj->rot_rows[2], owner->rot_rows[2]);
     }
     return obj;
 }

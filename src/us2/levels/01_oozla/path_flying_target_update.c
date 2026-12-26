@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/audio.h"
@@ -8,6 +9,7 @@
 #include "game/moby.h"
 
 /* path_flying_target_update_us2, the USA v2.00 copy of path_flying_target_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
+#include "enums/level.h"
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,7 +40,7 @@ void path_flying_target_update_us2(Moby *object)
         g_flying_target_tick_count = 0;
         first = fast_vec_dist(path + 0x10,path + 0x20);
         last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path)*16);
-        state->speed = (g_flying_target_speed_scale * 0.016666668f) / first;
+        state->speed = (g_flying_target_speed_scale * PER_SEC(1)) / first;
         state->is_loop = math_fabs(first-last) < 0.1f;
         state->path_distance = state->start_amount * *(int *)((u8 *)path);
         object->state = 1;
@@ -57,11 +59,11 @@ void path_flying_target_update_us2(Moby *object)
             } else if (object->next_seq != 1) anim_start_blended(object,1,0,10);
         }
         if (!moby_get_hit(object,0x10000,0)) return;
-        state->up[0] = g_flying_target_speed_scale * 0.008333334f;
+        state->up[0] = g_flying_target_speed_scale * PER_SEC_SQ(30);
         matrix_mul_vec3(state->up,state->up,object->rot_rows);
         count = g_flying_target_tick_count + 1;
-        state->up[2] = -0.0500000045f;
-        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
+        state->up[2] = -PER_SEC(3);
+        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
             g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
             snd_play_from_global_bank(1,0,0);
             value_set_entry_by_index_us2(0x1233,-1);
@@ -79,7 +81,7 @@ void path_flying_target_update_us2(Moby *object)
         state->up[2] -= 0.003f;
         state->up[0] *= 0.98f;
         state->up[1] *= 0.98f;
-        object->rot[0] = FastAddRotations(-3.1415927f,(object->rot[0]+3.1415927f)*0.95f);
+        object->rot[0] = FastAddRotations(-PI,(object->rot[0]+PI)*0.95f);
         if (math_fabs(coll_probe_ground_height_below(object->position,0,0.5f)-object->position[2]) < 0.5f) {
             state->timer = 30;
             moby_set_state(object,3,-1);

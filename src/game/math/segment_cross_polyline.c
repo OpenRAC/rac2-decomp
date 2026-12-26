@@ -40,7 +40,7 @@ int SegmentCrossPolyline(int path_index, float *start, float *end, float *hit_po
     vec_clear_128(up_axis);
     up_axis[2] = 1.0f;
     best = 1.0f;
-    FastVecSub(start_local, (float *)(g_path_table[path_index]->points), start);
+    FastVecSub(start_local, (float *)g_path_table[path_index]->points, start);
     matrix_mul_vec3(start_local, start_local, direction);
     older = start_local;
     newer = end_local;

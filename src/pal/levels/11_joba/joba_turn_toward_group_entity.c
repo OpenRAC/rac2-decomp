@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ s32 joba_turn_toward_group_entity_pal(Moby *obj)
     vec[1] = obj->position[1];
     vec[2] = obj->position[2];
     vec[3] = 2.0f;
-    *(VecQuad *)copy = *(VecQuad *)vec;
+    vec_copy(copy, vec);
     if (fast_bsphere_check(copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -57,13 +58,13 @@ s32 joba_turn_toward_group_entity_pal(Moby *obj)
 
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->rot[2], angle) < g_joba_aim_cone_deg * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], angle) < g_joba_aim_cone_deg * DEG(1)))
             continue;
         if (ids == 0)
             return 0;
 
         FastVecSub(vec, obj->position, entity->position);
-        turn = g_joba_aim_turn_deg * 0.017453294f;
+        turn = g_joba_aim_turn_deg * DEG(1);
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
         math_apply_axis_rotation_to_quat(vec, vec, obj->rot_rows[2],

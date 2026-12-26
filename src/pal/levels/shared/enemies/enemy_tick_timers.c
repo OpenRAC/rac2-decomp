@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -17,8 +18,8 @@ void enemy_tick_timers_pal(Moby *moby) {
 
     if (vars->was_hit != 0) {
         vars->was_hit = 0;
-        if (vars->alert_timer < ((s32)(g_enemy_timer_threshold) * 5 + 2) / 6) {
-            vars->alert_timer = ((s32)(math_random_int_range(g_enemy_timer_min, g_enemy_timer_max)) * 5 + 2) / 6;
+        if (vars->alert_timer < PAL_FRAMES(g_enemy_timer_threshold)) {
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_enemy_timer_min, g_enemy_timer_max));
         }
     }
     FastDecTimer(&vars->state_timer);

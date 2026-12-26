@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -116,7 +118,7 @@ void todano_guard_update_pal(Moby *moby)
         }
         vars->command = TROOPER_SHOW;
         guard_handle_hit_handover(moby);
-        *(VecQuad *)moby->position = *(VecQuad *)(g_path_zone_table[vars->woken_path] + 0x10);
+        vec_copy(moby->position, g_path_zone_table[vars->woken_path] + 0x10);
         helper_count = 0;
         if (vars->torso != 0) {
             list[0] = vars->torso;
@@ -214,7 +216,7 @@ void todano_guard_update_pal(Moby *moby)
         if (vars->aim.found == 1 || vars->alert_timer != 0) {
             vars->area = vars->awake_area;
             if (!(vars->wake_flags & TROOPER_WAITS_FOR_WAKE)) {
-                vars->alert_timer = ((s32)math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max));
                 moby_set_state(moby, moby->state, TROOPER_WAKES);
             } else {
                 guard_switch_animation(moby, 0xC, 0, math_random_int_range(7, 0xC));
@@ -224,7 +226,7 @@ void todano_guard_update_pal(Moby *moby)
         break;
     case TROOPER_WAKES:
         if (flag_set_second_pending(moby) != 0 && vars->wake_delay < 4 && !(vars->wake_flags & TROOPER_WOKEN))
-            vars->wake_delay = ((s32)math_random_int_range(0, 0x78) * 5 + 2) / 6;
+            vars->wake_delay = PAL_FRAMES(math_random_int_range(0, 0x78));
         if (FastDecTimer(&vars->wake_delay) != 0) {
             vars->area = vars->awake_area;
             if (vars->entry_path != -1) {
@@ -242,13 +244,13 @@ void todano_guard_update_pal(Moby *moby)
     case TROOPER_COMES:
         vars->torso_yaw = moby->rot[2];
         if (vars->aim.found == 1)
-            vars->alert_timer = ((s32)math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max));
         break;
     case TROOPER_GOES_HOME:
         vars->torso_yaw = moby->rot[2];
         if (vars->aim.found == 1 || vars->alert_timer != 0) {
             enemy_select_path(moby, vars->fight_path, -1);
-            vars->alert_timer = ((s32)math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max));
             guard_switch_animation(moby, 2, 0, 0xA);
             moby_set_state(moby, TROOPER_TURNS_TO_PATH, TROOPER_COMES);
         }
@@ -259,7 +261,7 @@ void todano_guard_update_pal(Moby *moby)
             int side = rand() & 1;
             guard_switch_animation(moby, side, 0, math_random_int_range(0xA, 0x14));
             shared_counter_release(moby);
-            vars->alert_timer = ((s32)math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max));
             vars->wake_delay = 1;
             moby_set_state(moby, moby->state, TROOPER_WAKES);
         }
@@ -275,7 +277,7 @@ void todano_guard_update_pal(Moby *moby)
         vars->torso_yaw = moby->rot[2];
         if (vars->aim.found == 1 || vars->alert_timer != 0) {
             shared_counter_release(moby);
-            vars->alert_timer = ((s32)math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max));
             guard_switch_animation(moby, 3, 0, math_random_int_range(7, 0xC));
             moby_set_state(moby, TROOPER_STANDS, TROOPER_FIGHTS);
         } else if (vars->look_timer == 0) {
@@ -308,7 +310,7 @@ void todano_guard_update_pal(Moby *moby)
             moby_set_state(moby, TROOPER_EXPLODES, -1);
         } else if (hit & 2) {
             shared_counter_release(moby);
-            vars->alert_timer = ((s32)math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max));
             if (moby->seq == 0xF || moby->next_seq == 0xF) {
                 enemy_select_path(moby, vars->entry_path, -1);
                 moby_set_state(moby, TROOPER_FOLLOWS_PATH, TROOPER_COMES);
@@ -383,7 +385,7 @@ void todano_guard_update_pal(Moby *moby)
         f32 yaw = fast_arc_tan(vars->aim.position[0] - moby->position[0], vars->aim.position[1] - moby->position[1]);
 
         moby_step_at_own_position_factor(moby, yaw);
-        if (FastDiffRots(yaw, moby->rot[2]) < 0.17453295f) {
+        if (FastDiffRots(yaw, moby->rot[2]) < DEG(10)) {
             guard_switch_animation(moby, 5, 0, math_random_int_range(7, 0xC));
             vars->checks_other_arm = 0;
             vars->shoots_up = 0;
@@ -441,16 +443,16 @@ void todano_guard_update_pal(Moby *moby)
                 guard_switch_animation(moby, 0xA, 0, 1);
             else
                 guard_switch_animation(moby, 0x13, 0, 1);
-            vars->shot_timer = ((s32)g_guard_attack_sequence_value * 5 + 2) / 6;
+            vars->shot_timer = PAL_FRAMES(g_guard_attack_sequence_value);
             moby_set_state(moby, TROOPER_SHOOTS, -1);
         }
         break;
     case TROOPER_SHOOTS:
-        if (moby->state_time > ((s32)g_guard_alert_timer_threshold * 5 + 2) / 6)
+        if (moby->state_time > PAL_FRAMES(g_guard_alert_timer_threshold))
             guard_aim_hand_helper_at_target(moby);
-        if ((moby->state_time > ((s32)g_guard_attack_timer_threshold * 5 + 2) / 6 && g_guard_near_distance < vec_distance_xy(moby->position, vars->aim.moby->position))
+        if ((moby->state_time > PAL_FRAMES(g_guard_attack_timer_threshold) && g_guard_near_distance < vec_distance_xy(moby->position, vars->aim.moby->position))
             || vars->torso == 0) {
-            vars->rest_timer = ((s32)math_random_int_range(g_guard_wait_min, g_guard_wait_max) * 5 + 2) / 6;
+            vars->rest_timer = PAL_FRAMES(math_random_int_range(g_guard_wait_min, g_guard_wait_max));
             shared_counter_release(moby);
             guard_switch_animation(moby, 0xC, 0, math_random_int_range(7, 0xC));
             moby_set_state(moby, TROOPER_TURNS_TO_HERO, TROOPER_FIGHTS);

@@ -18,7 +18,7 @@ void counter_effect_init_position(Moby *object) {
         position[0] = 500.0f;
         position[1] = 500.0f;
         position[2] = 585.0f;
-        *(VecQuad *)object->position = *(VecQuad *)position;
+        vec_copy(object->position, position);
         moby_set_state(object, 1, 0);
     }
 }

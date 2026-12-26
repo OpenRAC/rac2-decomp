@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/animation.h"
@@ -27,7 +28,7 @@ void falling_breakable_update_pal(Moby *self) {
             ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
             data->hit_moby = g_aim_hit_result;
             if (ground < self->position[2]) {
-                data->fall_speed += g_falling_breakable_rate * 0.00040000002f;
+                data->fall_speed += g_falling_breakable_rate * PAL_ACCEL(PER_SEC_SQ(1));
                 self->position[2] -= data->fall_speed;
             } else {
                 data->fall_speed = 0;

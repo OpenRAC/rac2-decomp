@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -10,7 +11,7 @@ void hero_l18_update_speed_targets(void) {
     int anim_state;
     float dist;
 
-    if (g_hero.vehicle_mode == HERO_AS_RATCHET || g_hero.vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET || g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         g_hero.capsule_top_target = 0.8f;
         g_hero.capsule_bottom_target = 0.7f;
         g_hero.capsule_radius_target = 0.45f;
@@ -28,7 +29,7 @@ void hero_l18_update_speed_targets(void) {
         if (anim_state == HERO_STATE_FALL) {
             g_hero.capsule_bottom_target = 0.5f;
         } else if (anim_state == HERO_STATE_CROUCH) {
-            g_hero.capsule_top_target = 0.35000002384185791f;
+            g_hero.capsule_top_target = PER_SEC(21);
         } else if ((u32)(mode - 0x11) < 2) {
             g_hero.capsule_top_target = 0;
             g_hero.capsule_bottom_target = 0;
@@ -68,6 +69,6 @@ slow:
             g_hero.capsule_radius_target,
             step,
             0.3f,
-            0.06666667f);
+            PER_SEC(4));
     }
 }

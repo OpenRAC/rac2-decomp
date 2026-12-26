@@ -34,7 +34,7 @@ void flying_l00_shot_update(Moby *arg)
         arg->state = 1;
     case 1:
         p = ((char *)arg->position);
-        *(VecQuad *)&tmp = *(VecQuad *)p;
+        vec_copy(&tmp, p);
         FastVecAdd(p, o, p);
         vec_transform_or_copy(p, p);
         part_steer_effect_direction(o->effect_slot, o, 0);

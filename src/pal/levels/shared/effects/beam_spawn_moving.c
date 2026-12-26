@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/save.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -43,7 +44,7 @@ char *beam_spawn_moving_pal(void *position, void *velocity, int handle, int mode
         state->mode = mode;
         vec_add_transformed_or_copy(state, velocity, position);
         speed = (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed * (0.020000001f);
-        state->frames = ((s32)(FloatToInt(128.0f / speed)) * 5 + 2) / 6;
+        state->frames = PAL_FRAMES(FloatToInt(128.0f / speed));
         state->rate = 1.0f / IntToFloat(state->frames);
         state->handle = handle;
         state->target = level_get_slot_body(0x5CB, handle);

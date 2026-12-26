@@ -2,6 +2,7 @@
  * -frac2-hazard-labels (the fast/slow arms' cross-jump lands on the mtc1 hazard nop). */
 
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -264,7 +265,7 @@ void UpdateTargetSeekingProjectile(MobyView *self)
         }
 
         vec_scale_to_length(&vars->vel, &vars->vel,
-                      (vars->max_speed < vars->speed ? vars->max_speed : vars->speed) * 0.016666668f);
+                      (vars->max_speed < vars->speed ? vars->max_speed : vars->speed) * PER_SEC(1));
         vars->speed = vars->speed + vars->accel;
 
         if (vars->target != 0) {
@@ -341,8 +342,8 @@ void UpdateTargetSeekingProjectile(MobyView *self)
     }
 
     if (self != 0) {
-        if (self->state != 0xFE) {
-            if (self->state != 0xFD) {
+        if (self->state != MOBY_FREE) {
+            if (self->state != MOBY_DELETED) {
                 vec_transform_or_copy(&self->pos, &self->pos);
                 shop_trigger_current_state_effect(vars, vars);
                 part_steer_effect_direction(vars->effect, vars, 0);

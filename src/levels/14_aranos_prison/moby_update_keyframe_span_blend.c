@@ -21,7 +21,7 @@ extern float g_keyframe_blend_scale_b __attribute__((sda));
 void moby_update_keyframe_span_blend(Moby *self)
 {
     KeyedGroupVars *state = self->pvars;
-    char *linked = state->linked;
+    Moby *linked = state->linked;
     char *linkedVars;
     int nextKey;
     int wrapCount;
@@ -37,7 +37,7 @@ void moby_update_keyframe_span_blend(Moby *self)
 
     if (linked == 0)
         return;
-    linkedVars = *(char **)(linked + 0x68);
+    linkedVars = linked->pvars;
     keyIndex = (u16)state->key_index;
     if (state->key_index == 0) {
         wrapCount = state->wrap_count;

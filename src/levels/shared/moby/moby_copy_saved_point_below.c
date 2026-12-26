@@ -7,6 +7,6 @@
 void moby_copy_saved_point_below(Moby *moby, char *out) {
     char *vars = moby->pvars;
 
-    *(VecQuad *)out = *(VecQuad *)vars;
+    vec_copy(out, vars);
     *(float *)(out + 8) = *(float *)(out + 8) - 1.0f;
 }

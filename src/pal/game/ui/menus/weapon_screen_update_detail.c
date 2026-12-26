@@ -23,7 +23,7 @@ extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 void weapon_screen_update_detail_pal(UiWeaponScreen *menu)
 {
  Vec2i pos=g_item_detail_icon_position[0];
- int id=g_item_grid_entries[menu->column+menu->row*4].unk_006;
+ int id=g_item_grid_entries[menu->column+menu->row*4].item;
  float *origin;
  { char *icon=(char *)&menu->icon,*frame_b=(char *)&menu->extra_sprites[1],*frame_c=(char *)&menu->extra_sprites[2];
  widget_set_visible(icon,0);widget_set_visible(frame_b,0);widget_set_visible(frame_c,0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/camera.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -80,14 +81,14 @@ void explosion_effect_update(struct Obj *moby)
     if (0x21 - g_explosion_particle_trim > 0) {
         do {
             i++;
-            rand_a = math_random_float_range(0.0f, 0.3700000047683716f);
+            rand_a = math_random_float_range(0.0f, 0.37f);
             rand_b = math_random_angle();
             rand_c = math_random_angle();
             vec_build_spherical_offset(&vec_a, rand_a, rand_b, rand_c);
-            rand_d = math_random_float_range(0.3499999940395355f, 0.6000000238418579f);
+            rand_d = math_random_float_range(0.35f, 0.6f);
             vec_a.z = vec_a.z + rand_d;
             FastVecAdd(&vec_a, &vec_a, &moby->pos);
-            rand_e = math_random_float_range(0.0016666668234393f, 0.01666666753590107f);
+            rand_e = math_random_float_range(0.0016666668f, PER_SEC(1));
             rand_f = math_random_angle();
             rand_g = math_random_angle();
             vec_build_spherical_offset(&vec_b, rand_e, rand_f, rand_g);
@@ -102,21 +103,21 @@ void explosion_effect_update(struct Obj *moby)
             j++;
             angle = fast_arc_tan(camera->f140 - moby->pos.x, camera->f144 - moby->pos.y);
             FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-            offset_x = math_random_signed_float_range(0.0f, 0.15000000596046448f);
+            offset_x = math_random_signed_float_range(0.0f, 0.15f);
             vec_b.x = moby->pos.x + offset_x;
-            offset_y = math_random_signed_float_range(0.0f, 0.15000000596046448f);
+            offset_y = math_random_signed_float_range(0.0f, 0.15f);
             vec_b.y = moby->pos.y + offset_y;
-            offset_z = math_random_signed_float_range(0.0f, 0.15000000596046448f);
+            offset_z = math_random_signed_float_range(0.0f, 0.15f);
             vec_b.z = moby->pos.z + offset_z;
             speed = g_explosion_speed_a;
-            turn = math_random_signed_float_range(0.0f, -1.5707964897155762f);
+            turn = math_random_signed_float_range(0.0f, -DEG(90));
             spread_angle = FastAddRotations(angle, turn);
             cos_part = FastCos(spread_angle);
-            vec_a.x = cos_part * 0.01666666753590107f * speed;
+            vec_a.x = cos_part * PER_SEC(1) * speed;
             sin_part = FastSin(spread_angle);
-            vec_a.y = sin_part * 0.01666666753590107f * speed;
+            vec_a.y = sin_part * PER_SEC(1) * speed;
             speed = g_explosion_speed_b;
-            vec_a.z = speed * 0.01666666753590107f;
+            vec_a.z = speed * PER_SEC(1);
             part_spawn_floating_dust(&vec_b, &vec_a, 0x12C);
         } while (j < 0x32 - g_explosion_particle_trim);
     }

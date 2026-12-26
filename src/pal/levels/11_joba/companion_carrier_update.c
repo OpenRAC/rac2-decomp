@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -69,12 +70,12 @@ void companion_carrier_update_pal(Moby *moby)
             local_dir[3]=1.0f;
             local_dir[1]=t+t-1.0f;
             t+=0.333f;
-            *(VecQuad *)world_dir=*(VecQuad *)local_dir;
+            vec_copy(world_dir, local_dir);
             transform_vector(world_dir,world_dir,g_arena_camera_table[0]+(vars->cuboid<<7));
             {
                 float high = D_L11_001B2388_block[1];
                 float low = g_carrier_float_params;
-                hoverbike_bomb_spawn_pal(moby,vec,world_dir,math_random_float_range(low,high)*0.00040000002f);
+                hoverbike_bomb_spawn_pal(moby,vec,world_dir,math_random_float_range(low,high)*PAL_ACCEL(PER_SEC_SQ(1)));
             }
         }
         moby_set_state(moby,3,-1);
@@ -93,7 +94,7 @@ void companion_carrier_update_pal(Moby *moby)
         moby->position[2]+=vars->bob_offset;
         moby->rot[1]+=cos_value*0.0015f;
         moby->rot[0]+=sin_value*0.0015f;
-        *(VecQuad *)vars->child->rot=*(VecQuad *)moby->rot;
+        vec_copy(vars->child->rot, moby->rot);
         FastVecScale(vec,moby->rot_rows[2],1.46f);
         FastVecAdd(vars->child->position,moby->position,vec);
         func_PAL_002A0F68((void *)vars->child);

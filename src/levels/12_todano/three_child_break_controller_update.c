@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -69,7 +70,7 @@ Destroy0:
         int *child_ids;
         u8 *base = g_moby_list_start;
 
-        *(float *)(state + 0xC) += 0.0013888889225199819f;
+        *(float *)(state + 0xC) += 0.0013888889f;
         self->position[2] += *(float *)(state + 0xC);
         child_ids = (int *)state;
         for (i = 0; i < 3; i++) {
@@ -93,7 +94,7 @@ Destroy0:
         if (fast_dec_word_timer(state + 0x14)) {
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
-            vec_scale_to_length(vec, self->rot_rows, -0.10000000894f);
+            vec_scale_to_length(vec, self->rot_rows, -PER_SEC(6));
             part_spawn_masked_debris(self, 63, vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             child_ids = (int *)state;
             for (i = 0; i < 3; i++, child_ids++) {

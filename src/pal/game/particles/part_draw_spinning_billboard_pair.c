@@ -30,7 +30,7 @@ void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, floa
     n = 0;
     do {
         odd = n & 1;
-        angles[0] = FastAddRotations(-fast_arc_tan(square_root(direction[0]*direction[0] + direction[2]*direction[2]), direction[1]), 1.57079637f);
+        angles[0] = FastAddRotations(-fast_arc_tan(square_root(direction[0]*direction[0] + direction[2]*direction[2]), direction[1]), 1.5707964f);
         angles[1] = fast_arc_tan(direction[2], direction[0]);
         angles[2] = 0;
         angles[3] = 0;

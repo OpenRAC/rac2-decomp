@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rising_moby.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -30,8 +31,8 @@ void rising_moby_update(Moby *object)
         break;
     case 3:
         math_step_value_toward_target(&object->position[2], &vars->rise_velocity, vars->home[2] + 2.8f,
-                     0.00041666667675599456f, 0.00041666667675599456f,
-                     0.05000000447034836f);
+                     PER_SEC_SQ(1.5f), PER_SEC_SQ(1.5f),
+                     PER_SEC(3));
         if (vars->home[2] + 2.8f <= object->position[2])
             object->flags |= MOBY_NO_UPDATE;
         break;

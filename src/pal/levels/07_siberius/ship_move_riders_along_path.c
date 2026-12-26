@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -65,7 +66,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
   refresh_moby_spatial_bounds(child);
   ship_state->pathpos[i]+=vars->fly_height;
   if(ship_state->pathpos[i]>=(f32)path[0]) ship_state->pathpos[i]-=(f32)path[0];
-  step=g_ship_rider_turn_step*0.0003490659f;
+  step=g_ship_rider_turn_step*PAL_SPEED(DEG_PER_SEC(1));
   for(wheel=0;wheel<8;wheel++) *(f32 *)(child_vars+0x15b4+wheel*0x20)=FastAddRotations(*(f32 *)(child_vars+0x15b4+wheel*0x20),step);
   FastVecSub(delta,child->position,old_position);
   moby_ride_from_poses(child_vars+0x20,delta,old_rotation,child->rot);
@@ -79,7 +80,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
   moby_build_matrix(child);
   if(child->oclass==0x11d9 || child->oclass==0x11db) ship_update_attached_parts_pal(child);
   if(g_snowfall_target_moby) {
-   FastVecSub(relative,(g_hero.motion.pos),g_snowfall_target_moby+0x10);
+   FastVecSub(relative,g_hero.motion.pos,g_snowfall_target_moby+0x10);
    vec_transform_by_object_or_given(g_snowfall_target_moby,relative,relative,0);
    if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_play_counters_pal();
   }

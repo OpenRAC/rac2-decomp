@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -34,7 +35,7 @@ int group_enemy_init_update_pal(Moby *self)
         data->info.look_range=FloatToInt(20.0f);
         data->info.look_height=FloatToInt(16.0f);
         if(math_random_int_below(2)==1) self->flags|=0x8000;
-        data->approach_angle*=0.017453294f;
+        data->approach_angle*=DEG(1);
         data->blocks.move=((char *)&data->move.radius);
         data->blade_angle=0; data->fall_frames=0; data->fall_sound=-1;
         qcopy(data->start_position,self->position);
@@ -44,10 +45,10 @@ int group_enemy_init_update_pal(Moby *self)
         if(data->falls_away) data->reaction.radius=0.07f;
         data->move.radius=0.8f; data->move.clearance=0.5f;
         data->move.max_step_up=0.9f; data->move.max_step_down=0.9f;
-        data->move.max_slope=1.5533432f; data->move.walk_angle=0.52359885f;
+        data->move.max_slope=DEG(89); data->move.walk_angle=DEG(30);
         data->move.body_turns[0]=((char *)&data->left_turn.manip.joint); data->move.body_turns[1]=((char *)&data->right_turn.manip.joint);
         data->move.gravity=0.008f;
-        moby_set_controller_speed_limits(self,0.0048f,0.120000005f,0.0016755164f,0.12566373f);
+        moby_set_controller_speed_limits(self,PAL_ACCEL(0.0033333334f),0.120000005f,PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
         qcopy(data->wander.home,self->position);
         data->wander.height=1.0f; data->wander.home_radius=3.0f; data->wander.hero_radius=10.0f;
         data->stroll_timer=math_random_int_range(100,583);
@@ -94,7 +95,7 @@ int group_enemy_init_update_pal(Moby *self)
     result=moby_apply_damage_to_object_pal(self,&data->reaction.fade.timer,0);
     if(result || changed) {
         data->info.aim_height=0.5f;
-        if(result==5) { *(int *)data->reaction.spin=0; data->reaction.spin[1]=1.0053098f; }
+        if(result==5) { *(int *)data->reaction.spin=0; data->reaction.spin[1]=PAL_SPEED(PER_SEC(DEG(2880))); }
         group_alert_peers_type_b(self);
         if((result==4 || result==5 || changed) && self->group<=g_moby_group_count && moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
 /* turret_enemy_update_b_pal, the PAL copy of turret_enemy_update_b: the same C, where 0.0055555557f
-   becomes 0.008f; 0.004444444552063942f becomes 0.0064000003f; 0.13333334028720856f becomes
-   0.16000001f; 0.0011635529808700085f becomes 0.0016755164f; 0.10471977293491364f becomes
+   becomes 0.008f; 0.0044444446f becomes 0.0064000003f; 0.13333334f becomes
+   0.16000001f; 0.001163553f becomes 0.0016755164f; 0.10471977f becomes
    0.12566373f; flamethrower_robot_deactivate becomes flamethrower_robot_deactivate_pal; moby_apply_damage_to_object becomes
    moby_apply_damage_to_object_pal; 0.8377582f becomes 1.0053098f. */
 #include "pvars/joba_turret_enemy.h"
@@ -38,7 +39,7 @@ void turret_enemy_update_b_pal(Moby *object)
 
     if (object->state == 0) {
         state->blocks.move = &state->move.radius;
-        turn_rate = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
+        turn_rate = math_random_float_range(15.0f, 40.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
             turn_rate = -turn_rate;
         state->turn_direction = turn_rate;
@@ -51,12 +52,12 @@ void turret_enemy_update_b_pal(Moby *object)
         state->move.radius = 0.8f;
         state->move.clearance = state->reaction.height = state->reaction.radius = 0.5f;
         state->move.max_step_down = state->move.max_step_up = state->reaction.bounce = 0.4f;
-        state->move.max_slope = 1.5707965f;
-        state->move.walk_angle = 0.52359885f;
-        state->move.gravity = 0.008f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
+        state->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
         state->move.arrive_distance = 2.8f;
-        moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f,
-                      0.0016755164f, 0.12566373f);
+        moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+                      PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         state->info.weight = 3;
         flamethrower_robot_deactivate_pal(object);
     }
@@ -90,7 +91,7 @@ void turret_enemy_update_b_pal(Moby *object)
         }
         if (moby_apply_damage_to_object_pal(object, &state->reaction.fade.timer, 0) == 5) {
             *(s32 *)state->reaction.spin = 0;
-            state->reaction.spin[1] = 1.0053098f;
+            state->reaction.spin[1] = PAL_SPEED(PER_SEC(DEG(2880)));
         }
         if (state->active != 0) {
             char *pos;

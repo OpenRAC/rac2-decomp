@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
@@ -133,8 +134,8 @@ void hero_l16_lock_on_tether_update_pal(Moby *self)
             for (t = g_target_l08_list[0]; t != 0; t = g_target_l08_list[++sn]) {
                 if (t != st->first_target && t != st->second_target) {
                     if (t != 0 && t->pclass != 0 && t->pclass->type == 5) {
-                        if (t->state != 0xFE) {
-                        if (t->state != 0xFD) {
+                        if (t->state != MOBY_FREE) {
+                        if (t->state != MOBY_DELETED) {
                             if (moby_get_target_info(t) != 0) {
                                 FastVecSub(v0, t->position, st);
                                 if (g_hero_l08_input_blocked != 0) {
@@ -429,7 +430,7 @@ void hero_l16_lock_on_tether_update_pal(Moby *self)
                 an = 1;
         }
         {
-            short result = ((s32)(an) * 5 + 2) / 6;
+            short result = PAL_FRAMES(an);
             st->u.s.unk_44 = result;
         }
     }
@@ -456,7 +457,7 @@ void hero_l16_lock_on_tether_update_pal(Moby *self)
                 bn = 1;
         }
         {
-            short result = ((s32)(bn) * 5 + 2) / 6;
+            short result = PAL_FRAMES(bn);
             st->u.s.unk_46 = result;
         }
     }
@@ -472,7 +473,7 @@ void hero_l16_lock_on_tether_update_pal(Moby *self)
             ksize = 0.5f;
         }
         if (FastDecTimer(&g_tether_l08_segment_timers[k]) != 0) {
-            g_tether_l08_segment_timers[k] = ((s32)g_tether_segment_resets[k] * 5 + 2) / 6;
+            g_tether_l08_segment_timers[k] = PAL_FRAMES(g_tether_segment_resets[k]);
             g_tether_l08_segment_fades[k] = 0;
             angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
             angle1 = math_random_float_range(-1.0471977f, 0.17453295f);

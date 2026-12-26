@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
@@ -43,7 +45,6 @@ typedef struct {
 
 
 extern LiftPath *g_path_l17_table[];
-extern int g_pad_held_flags[];        /* the buttons pressed this frame; 0x10 is triangle */
 extern float g_lift_speed __attribute__((sda));
 extern float g_lift_record_value_a __attribute__((sda));
 extern float g_lift_record_value_b __attribute__((sda));
@@ -76,20 +77,20 @@ void UpdateSmolgPathLift(Moby *moby)
             if (vars->needsTrigger && !flag_is_third_pending_set(moby))
                 break;
             TryClaimNotice(8, 0x279A, 1);
-            if (g_pad_held_flags[0] & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 if (!vars->atLast) {
                     moby_set_state(moby, 4, -1);
                     velocity = &vars->velocity;
                     vars->point = 1;
                     FastVecSub(velocity, &path->points[1], path->points);
-                    vec_scale_to_length(velocity, velocity, g_lift_speed * 0.016666668f);
+                    vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
                 } else {
                     moby_set_state(moby, 5, -1);
                     velocity = &vars->velocity;
                     point = path->count - 2;
                     vars->point = point;
                     FastVecSub(velocity, &path->points[point], &path->points[point + 1]);
-                    vec_scale_to_length(velocity, velocity, g_lift_speed * 0.016666668f);
+                    vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
                 }
                 break;
             }
@@ -151,7 +152,7 @@ void UpdateSmolgPathLift(Moby *moby)
             }
         }
         math_step_value_toward_target(&moby->position[2], &vars->verticalSpeed,
-                      path->points[path->count - 1].f[2], 0.0019444445f, 0.003888889f, 0.5f);
+                      path->points[path->count - 1].f[2], PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
         if (math_fabs(moby->position[2] - path->points[path->count - 1].f[2]) < 0.2f) {
             moby_set_state(moby, 0, -1);
             sound = vars->sound;
@@ -186,7 +187,7 @@ void UpdateSmolgPathLift(Moby *moby)
             point = vars->point - 1;
             vars->point = point;
             FastVecSub(velocity, &path->points[point], &path->points[point + 1]);
-            vec_scale_to_length(velocity, velocity, g_lift_speed * 0.016666668f);
+            vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
         }
         break;
 
@@ -219,7 +220,7 @@ void UpdateSmolgPathLift(Moby *moby)
             }
         }
         math_step_value_toward_target(&moby->position[2], &vars->verticalSpeed,
-                      path->points[0].f[2], 0.0019444445f, 0.003888889f, 0.5f);
+                      path->points[0].f[2], PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
         if (math_fabs(moby->position[2] - path->points[0].f[2]) < 0.2f) {
             vars->atLast = 0;
             moby_set_state(moby, 0, -1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -24,7 +25,7 @@ extern float g_keyframe_blend_scale_b __attribute__((sda));
 void moby_update_keyframe_span_blend_pal(Moby *moby)
 {
     KeyedGroupVars *vars = moby->pvars;
-    char *linked = vars->linked;
+    Moby *linked = vars->linked;
     char *linked_vars;
     int span_end;
     int key_word;
@@ -42,27 +43,27 @@ void moby_update_keyframe_span_blend_pal(Moby *moby)
 
     if (linked == 0)
         return;
-    linked_vars = *(char **)(linked + 0x68);
+    linked_vars = linked->pvars;
     index = (u16)vars->key_index;
     if (vars->key_index == 0) {
         key_word = vars->wrap_count;
         if (key_word > 0) {
-            span_end = (key_word * 5 + 2) / 6;
+            span_end = PAL_FRAMES(key_word);
             position = vars->timer;
         } else if (vars->next_key >= 0) {
             raw_key = *(int *)(((char *)vars->member) + 0x68);
             position = vars->timer;
-            span_end = (*(int *)(raw_key + 0x34) * 5 + 2) / 6;
+            span_end = PAL_FRAMES(*(int *)(raw_key + 0x34));
         } else {
-            span_end = ((s16)vars->timer * 5 + 2) / 6;
+            span_end = PAL_FRAMES((s16)vars->timer);
             position = vars->timer;
         }
     } else {
-        span_end = (*(s16 *)((char *)vars + vars->key_index * 2 - 2) * 5 + 2) / 6;
+        span_end = PAL_FRAMES(*(s16 *)((char *)vars + vars->key_index * 2 - 2));
         position = vars->timer;
     }
     raw_key = *(s16 *)((char *)vars + (s16)index * 2);
-    span_start = (raw_key * 5 + 2) / 6;
+    span_start = PAL_FRAMES(raw_key);
     start_f = (float)span_start;
     span_f = (float)(span_end - span_start);
     dist_a = math_fabs((g_keyframe_blend_bias_a - 1.0f) - (g_keyframe_blend_bias_a + g_keyframe_blend_bias_a - 2.0f) * ((float)(s16)position - start_f) / span_f);

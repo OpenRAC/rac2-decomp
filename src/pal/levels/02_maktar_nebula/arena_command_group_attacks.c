@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -139,12 +140,12 @@ extern WeaponRow g_weapon_l02_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
 /* Calls hero_l00_set_move_state(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
-   PadPressedWithin(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
+   PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_l02_table that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
-   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(0x10, 0x3C, 0) holds, arena_cancel_challenge_menu
+   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
    runs; if neither test holds the callback arena_draw_info_panel is registered for the object. */
 /* Picks an idle message for the object. Nothing happens while the message system at g_music_state
    is busy (+0x68 set, +0x24 not -1) or while the countdown at +0xE4 of the state runs. A float

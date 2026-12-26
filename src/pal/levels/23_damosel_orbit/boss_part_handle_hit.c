@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -64,8 +65,8 @@ void boss_part_handle_hit_pal(Moby *moby) {
                         u8 *spark;
                         u8 *hero_block = (u8 *)&g_camera_l23_state;
                         float spread = 90.0f;
-                        float per_tick = 0.020000001f;
-                        float to_rad = 0.017453294f;
+                        float per_tick = PAL_SPEED(PER_SEC(1));
+                        float to_rad = DEG(1);
 
                         moby->parts_left = mask & ~(1 << i);
                         angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,

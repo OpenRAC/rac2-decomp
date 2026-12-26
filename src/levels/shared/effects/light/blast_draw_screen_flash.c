@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -271,7 +272,7 @@ void mini_nuke_blast_update(Moby *object)
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
                 make_hit_descriptor(&hit, object, 0x830000, direction, (&g_weapon_l00_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->damage_more[0]);
-                *(VecQuad *)hit.point = *(VecQuad *)direction;
+                vec_copy(hit.point, direction);
                 hit.flags=3; hit.type=5; hit.active=1;
                 hit.point[3]=HIT_PUSH_MARK;
                 hit.id=*(short *)(g_area_hit_targets[i]+0xAA);
@@ -295,7 +296,7 @@ void mini_nuke_blast_update(Moby *object)
         } else data->alpha=FloatToInt(IntToFloat(127)*scale);
         break;
     case 6:
-        data->rate-=0.016666668f;
+        data->rate-=PER_SEC(1);
         if(data->rate<1.0f/12.0f) data->rate=1.0f/12.0f;
         data->phase+=data->rate;
         if(!*(int *)(D_L00_001B2B50_1+0x38)) {

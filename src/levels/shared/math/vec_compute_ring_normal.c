@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -11,7 +12,7 @@ void vec_compute_ring_normal(Moby *object, void *position, void *out, float radi
     float step;
     int i;
     step = IntToFloat(11);
-    step = 6.2831855f / step;
+    step = (2 * PI) / step;
     angle = 0.0f;
     p = (float *)local;
     for (i = 1; i >= 0; --i) {

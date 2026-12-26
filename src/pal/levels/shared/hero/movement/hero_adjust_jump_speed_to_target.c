@@ -40,7 +40,7 @@ int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target
                         remaining - gravity,
                         object->position[2] - control->ground_height);
             float change;
-            remaining = 5e+02f;
+            remaining = 500.0f;
             if (count > 0 && roots[0] > 0.0f && roots[0] < 60.0f)
                 remaining = roots[0];
             change = upper - current;
@@ -59,7 +59,7 @@ int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target
         object->anim_speed = 1.0f;
     }
     if (object->anim_flags & MOBY_ANIM_ENDED) {
-        VecQuad *motion = (VecQuad *)(control->velocity);
+        VecQuad *motion = (VecQuad *)control->velocity;
         object->position[2] = control->ground_height;
         qzero(motion);
         return 1;

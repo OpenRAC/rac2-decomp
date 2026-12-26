@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
@@ -75,7 +76,7 @@ void moby_spring_away_from_player(Moby *obj)
     if (flag == 0)
         push_amount = 0.0f;
     step = 0.02f;
-    math_spring_float_to_goal(&push_amount, 0.0f, &vars->side_distance, step, 0.3f, 0.06666667f);
+    math_spring_float_to_goal(&push_amount, 0.0f, &vars->side_distance, step, 0.3f, PER_SEC(4));
     if (push_amount == 0.0f && vars->side_distance == 0.0f && ground_gap < step)
         vars->is_dying = 0;
     if (side_distance < vars->side_distance)
@@ -88,7 +89,7 @@ void moby_spring_away_from_player(Moby *obj)
             qcopy(obj->position, ground_point);
             vars->speed = 0.0f;
         } else {
-            new_speed = vars->speed - 0.0066666668f;
+            new_speed = vars->speed - 0.006666667f;
             vars->speed = new_speed;
             FastVecScale(push, up, new_speed);
             FastVecAdd(obj->position, push, obj->position);
@@ -99,7 +100,7 @@ void moby_spring_away_from_player(Moby *obj)
             }
         }
     } else {
-        vars->speed -= 0.0066666668f;
+        vars->speed -= 0.006666667f;
         FastVecScale(push, up, vars->speed);
         FastVecAdd(obj->position, push, obj->position);
     }

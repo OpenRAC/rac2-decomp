@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/three_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -36,9 +37,9 @@ void three_state_effect_update(Moby *moby)
         break;
     case 2:
         b.q = 0;
-        b.f[1] = -0.05000000447034836f;
-        b.f[2] = 0.016666668f;
-        part_l00_spawn_spark_burst(moby, a.f, 0.2f, b.f, 0.083333336f, 25, 2, 1.5f, 6.0f, 0.8f);
+        b.f[1] = -PER_SEC(3);
+        b.f[2] = PER_SEC(1);
+        part_l00_spawn_spark_burst(moby, a.f, 0.2f, b.f, PER_SEC(5), 25, 2, 1.5f, 6.0f, 0.8f);
         part_explode_object_into_pieces(moby, &g_effect_explode_params_a, &g_effect_explode_params_b, &g_effect_explode_params_c,
                           0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         moby_l00_spawn_child(moby, 0x1299, 0);

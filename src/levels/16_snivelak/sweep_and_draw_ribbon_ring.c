@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -40,7 +41,7 @@ void SweepAndDrawRibbonRing(Moby *self) {
     u32 inner, outer;
     s32 i, j, k;
     for (i = 0, point = points; i < 32; i++, point++) {
-        angle = (f32)(i << 1) * 0.09817477315664291f - 3.141592741012573f;
+        angle = (f32)(i << 1) * 0.09817477f - PI;
         point->v.x = FastCos(angle) * st->unk_2C;
         point->v.y = FastSin(angle) * st->unk_2C;
         point->v.z = 0;

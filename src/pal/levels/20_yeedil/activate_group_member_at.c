@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -45,7 +46,7 @@ u8 *ActivateGroupMemberAt_pal(int group, const float position[4], const float ve
             refresh_moby_spatial_bounds(actor);
             set_vector_unit_z(origin);
             FastVecCross(delta, origin, velocity);
-            vec_set_direction_with_complement(delta, delta, 0.12566373f);
+            vec_set_direction_with_complement(delta, delta, PAL_SPEED(PER_SEC(DEG(360))));
             state = actor->pvars;
             actor->pvars = state + 0x210;
             cam_moby_init_tracking_pal(actor, 3, 0, velocity, delta, 0xFF, 15.0f);

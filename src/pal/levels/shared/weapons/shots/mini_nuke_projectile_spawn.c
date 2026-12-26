@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "pvars/mini_nuke_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +18,7 @@ char *mini_nuke_projectile_spawn_pal(int shooter, VecQuad *position, VecQuad *ve
     float lo;
     float hi;
 
-    projectile = CreateMoby(0xC07);
+    projectile = CreateMoby(MOBY_CLASS_MINI_NUKE_PROJECTILE);
     if (projectile != 0) {
         short v = 0xFF;
 
@@ -27,8 +29,8 @@ char *mini_nuke_projectile_spawn_pal(int shooter, VecQuad *position, VecQuad *ve
         *(VecQuad *)projectile->position = *position;
         *(VecQuad *)vars->unk_00 = *velocity;
         projectile->scale = 0.01f;
-        lo = 0.062831864f;
-        hi = 0.12566373f;
+        lo = PAL_SPEED(PER_SEC(DEG(180)));
+        hi = PAL_SPEED(PER_SEC(DEG(360)));
         spin = math_random_float_range(lo, hi);
         vars->spin_10 = spin;
         spin = math_random_float_range(lo, hi);

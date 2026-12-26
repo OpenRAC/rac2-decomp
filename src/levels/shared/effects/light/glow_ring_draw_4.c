@@ -21,7 +21,7 @@ void glow_l05_ring_draw_4(Moby *object)
     float src[4];
     int i;
 
-    *(VecQuad *)src = *(VecQuad *)object->position;
+    vec_copy(src, object->position);
     src[2] += 0.25f;
     FastVecSub(center, g_glow_ring_camera_eye_position, src);
     vec_scale_to_length(center, center, -0.3f);
@@ -39,7 +39,7 @@ void glow_l05_ring_draw_4(Moby *object)
             glow->phase[i] = v + 255.0f;
         if (fast_dec_word_timer(&glow->alpha[i]))
             glow->alpha[i] = 0xFF;
-        v = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.0039215689f);
+        v = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.003921569f);
         color = FastTweenColor(0x50204FFF, 0x10204FFF, v);
         sprite = part_spawn_fading(center, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         if (sprite)

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "structs/voice.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -26,32 +27,28 @@
 
 
 /* Fades a sound volume from loud to quiet as the distance grows from the near limit to the far limit. */
-s32 snd_compute_falloff(s32 curve, f32 distance, f32 near_distance, f32 far_distance) {
-    f32 remaining;
-    f32 span;
-    f32 volume_range;
-    f32 remaining_linear;
-    f32 var_f1;
-
-    if ((*(u8 *)((s8 *)(curve) + (0x19))) & 1) {
-        if (distance <= near_distance) {
-            return (*(s32 *)((s8 *)(curve) + (0xC)));
-        }
-        if (far_distance <= distance) {
-            return (*(s32 *)((s8 *)(curve) + (8)));
-        }
-        volume_range = IntToFloat((*(s32 *)((s8 *)(curve) + (0xC))) - (*(s32 *)((s8 *)(curve) + (8))));
-        remaining = far_distance - distance;
-        span = far_distance - near_distance;
-        return (*(s32 *)((s8 *)(curve) + (8))) + FloatToInt(((remaining * remaining) * volume_range) / (span * span));
+/* rac1-decomp src/game/audio/sound.c: calculate_voice_distance_volume() */
+int snd_compute_falloff(VoiceDefinition *definition, float distance, float near, float far) {
+    int volume;
+    if (definition->sound_flags & SOUND_SQUARE_FALLOFF) {
+        if (distance <= near)
+            volume = definition->near_volume;
+        else if (far <= distance)
+            volume = definition->far_volume;
+        else
+            volume = definition->far_volume +
+                     FloatToInt((far - distance) * (far - distance) *
+                                           IntToFloat(definition->near_volume - definition->far_volume) /
+                                           ((far - near) * (far - near)));
+    } else {
+        if (distance <= near)
+            volume = definition->near_volume;
+        else if (far <= distance)
+            volume = definition->far_volume;
+        else
+            volume = definition->far_volume +
+                     FloatToInt((far - distance) *
+                                           IntToFloat(definition->near_volume - definition->far_volume) / (far - near));
     }
-    if (distance <= near_distance) {
-        return (*(s32 *)((s8 *)(curve) + (0xC)));
-    }
-    if (!(far_distance <= distance)) {
-        volume_range = IntToFloat((*(s32 *)((s8 *)(curve) + (0xC))) - (*(s32 *)((s8 *)(curve) + (8))));
-        remaining_linear = far_distance - distance;
-        return (*(s32 *)((s8 *)(curve) + (8))) + FloatToInt((remaining_linear * volume_range) / (far_distance - near_distance));
-    }
-    return (*(s32 *)((s8 *)(curve) + (8)));
+    return volume;
 }

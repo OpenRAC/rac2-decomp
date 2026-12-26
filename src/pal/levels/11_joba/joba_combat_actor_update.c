@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -82,11 +83,11 @@ void joba_combat_actor_update_pal(Moby *fighter)
     }
     anim_frame = moby_get_anim_value(fighter);
     if (vars->target) {
-        *(VecQuad *)target = *(VecQuad *)(vars->target->position);
+        vec_copy(target, vars->target->position);
         heading = fast_arc_tan(vars->target->position[0] - fighter->position[0],
                                 vars->target->position[1] - fighter->position[1]);
     } else {
-        *(VecQuad *)target = *(VecQuad *)(g_hero.motion.pos);
+        vec_copy(target, g_hero.motion.pos);
         heading = fast_arc_tan(g_hero.motion.pos[0] - fighter->position[0],
                                 g_hero.motion.pos[1] - fighter->position[1]);
     }
@@ -180,7 +181,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
                     break;
                 }
             }
-        } else if (vars->aim_target == 0 || (vars->aim_target->state == 0xFE || (vars->aim_target->state == 0xFD || vars->aim_target->state < 2))) {
+        } else if (vars->aim_target == 0 || (vars->aim_target->state == MOBY_FREE || (vars->aim_target->state == MOBY_DELETED || vars->aim_target->state < 2))) {
             vars->aim_target = 0;
         }
         if (!joba_turn_toward_group_entity_pal(fighter)) {
@@ -191,7 +192,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         joba_damage_objects_in_radius(fighter, (int)scratch, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
                           g_fighter_hit_param_a, g_fighter_hit_param_c, g_fighter_hit_param_e);
         if (distance < 2.7f && delta < 0.3490659f) moby_set_state(fighter, 11, -1);
-        if (fighter->state_time > ((s32)(g_fighter_state_timeout) * 5 + 2) / 6) moby_set_state(fighter, 6, -1);
+        if (fighter->state_time > PAL_FRAMES(g_fighter_state_timeout)) moby_set_state(fighter, 6, -1);
         break;
     case 9:
         if (flag_set_first_pending(fighter)) {
@@ -214,7 +215,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
                     break;
                 }
             }
-        } else if (vars->aim_target == 0 || (vars->aim_target->state == 0xFE || (vars->aim_target->state == 0xFD || vars->aim_target->state < 2))) {
+        } else if (vars->aim_target == 0 || (vars->aim_target->state == MOBY_FREE || (vars->aim_target->state == MOBY_DELETED || vars->aim_target->state < 2))) {
             vars->aim_target = 0;
         }
         if (vars->aim_target) {

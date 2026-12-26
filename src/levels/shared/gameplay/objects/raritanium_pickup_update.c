@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,12 +9,12 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "structs/pad.h"
 
 extern CheckpointState g_level_l08_checkpoint;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct { int duration; int timer; float progress; } PickupState;
-extern int g_pad_pressed_flags[];
 extern float g_hud_l08_bar_threshold __attribute__((sda));
 extern float g_raritanium_pickup_blend __attribute__((sda));
 extern float g_raritanium_pickup_start_progress __attribute__((sda));
@@ -64,7 +65,7 @@ void raritanium_pickup_update(Moby *object)
         float value;
         vehicle = g_hero.ship_moby;
         if (vehicle == 0 || vehicle->oclass != MOBY_CLASS_MINING_VEHICLE ||
-            vehicle->state == 254 || vehicle->state == 253 ||
+            vehicle->state == MOBY_FREE || vehicle->state == MOBY_DELETED ||
             g_hero.state.current != HERO_STATE_RIDE)
             return;
         vehicle_vars = vehicle->pvars;
@@ -74,7 +75,7 @@ void raritanium_pickup_update(Moby *object)
             *(float *)((u8 *)vehicle_vars + 0x68) = value;
             *(u8 **)((u8 *)vehicle_vars + 0x6c) = object;
         }
-        if (!(value < g_hud_l08_bar_threshold) || !(*g_pad_pressed_flags & 0x80))
+        if (!(value < g_hud_l08_bar_threshold) || !(g_pad_state.held & PAD_SQUARE))
             return;
         { Moby *activeVehicle = g_hero.ship_moby;
         if (activeVehicle == 0 || (activeVehicle->seq != 2 && activeVehicle->next_seq != 2))
@@ -82,7 +83,7 @@ void raritanium_pickup_update(Moby *object)
         FastVecSub(pull, g_hero.motion.pos, object->position);
         FastVecScale(pull, pull, 0.1f);
         pull[2] = 0;
-        clamp_vector_length(pull, pull, g_pickup_pull_scale * 0.0166666675f);
+        clamp_vector_length(pull, pull, g_pickup_pull_scale * PER_SEC(1));
         FastVecAdd(object->position, object->position, pull);
         if (!fast_dec_word_timer(&vars->timer))
             return;

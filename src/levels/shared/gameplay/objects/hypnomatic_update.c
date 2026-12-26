@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/hoverbomb_gun.h"
@@ -92,8 +93,8 @@ char *spark_move_projectile(Moby *moby)
     EffectLightRecord *light;
     int light_index;
     float dot;
-    moby->rot[0] = FastAddRotations(moby->rot[0], 0.0523598865f);
-    moby->rot[1] = fast_subtract_rotations(moby->rot[1], 0.0130899716f);
+    moby->rot[0] = FastAddRotations(moby->rot[0], PER_SEC(DEG(180)));
+    moby->rot[1] = fast_subtract_rotations(moby->rot[1], PER_SEC(DEG(45)));
     moby->rot[3] = 0;
     euler_rotation_basis(moby->rot_rows, moby->rot);
     qcopy(saved, moby->position);
@@ -205,10 +206,10 @@ void spark_spawn_orbiting_record(Moby *self, Moby *target, int count)
             float max_scale, min_scale;
             float max_dist, min_dist;
             *(char **)(p + 0x8C) = self;
-            (data->delay)++;
+            data->delay++;
             qcopy(p + 0x20, position);
-            min_angle = -3.14159274101257324219f;
-            max_angle = 3.14159274101257324219f;
+            min_angle = -PI;
+            max_angle = PI;
             min_scale = 0.001f;
             max_scale = 0.005f;
             min_dist = 3.25f;
@@ -345,13 +346,13 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
             continue;
         slot->owner_A0 = moby;
         out = (float *)(&slot->prefix_00[64]);
-        (ctx->trail_count)++;
-        slot->f_50 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_54 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_58 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_74 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_78 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_7C = math_random_float_range(-3.14159274f, 3.14159274f);
+        ctx->trail_count++;
+        slot->f_50 = math_random_float_range(-PI, PI);
+        slot->f_54 = math_random_float_range(-PI, PI);
+        slot->f_58 = math_random_float_range(-PI, PI);
+        slot->f_74 = math_random_float_range(-PI, PI);
+        slot->f_78 = math_random_float_range(-PI, PI);
+        slot->f_7C = math_random_float_range(-PI, PI);
         slot->f_5C = math_random_signed_float_range(0.1f, 0.5f);
         slot->f_60 = math_random_signed_float_range(0.1f, 0.5f);
         slot->f_64 = math_random_signed_float_range(0.1f, 0.5f);
@@ -406,9 +407,9 @@ void part_l00_spawn_spark_burst_2(float *position, float *direction, int count, 
         if (!spin)
             spin--;
         angles[3] = 0;
-        angles[1] = math_random_float_range(-1.57079637f, 1.57079637f);
-        angles[0] = math_random_float_range(-1.57079637f, 1.57079637f);
-        angles[2] = math_random_float_range(-1.57079637f, 1.57079637f);
+        angles[1] = math_random_float_range(-(PI / 2), PI / 2);
+        angles[0] = math_random_float_range(-(PI / 2), PI / 2);
+        angles[2] = math_random_float_range(-(PI / 2), PI / 2);
         euler_rotation_basis(matrix, angles);
         matrix_mul_vec3(velocity, direction, matrix);
 
@@ -484,10 +485,10 @@ float moby_aim_at_target(Moby *moby, char *state, char *start_block, char *extra
     char scratch[0x50];
     float angle;
 
-    *(VecQuad *)scratch = *(VecQuad *)start_block;
+    vec_copy(scratch, start_block);
     angle = vec_get_heading_angle(moby, (float *)scratch, extra);
     *(int *)(scratch + 0x40) = 0;
-    math_approach_target_with_direction_mode(scratch + 0x40, angle, state + 0xB4, *(float *)(state + 0x14), *(float *)(state + 0x18), 3.14159274f, 0);
+    math_approach_target_with_direction_mode(scratch + 0x40, angle, state + 0xB4, *(float *)(state + 0x14), *(float *)(state + 0x18), PI, 0);
     *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = *(float *)(state + 0xB4);
     euler_rotation_basis(scratch + 0x10, scratch);
@@ -565,7 +566,7 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     euler_to_matrix(matrix, quat);
     FastVecSub(off, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(off, off, 0.5f);
-    matrix[12] = *(float *)(pos) + off[0];
+    matrix[12] = *(float *)pos + off[0];
     matrix[13] = *(float *)(pos + 4) + off[1];
     matrix[14] = *(float *)(pos + 8) + off[2];
     matrix[15] = 1.0f;
@@ -597,7 +598,7 @@ void part_spawn_random_spark_rays(char *effect, char *origin_position, float rad
     char *origin_ptr = origin;
     int i;
 
-    *(VecQuad *)origin_ptr = *(VecQuad *)origin_position;
+    vec_copy(origin_ptr, origin_position);
     i = 0x13;
     do {
         vec_random_direction(ray_point, radius, radius);
@@ -636,7 +637,7 @@ void tracked_state_update(unsigned char *moby) {
         break;
     case 1:
         self->rot[1] = FastAddRotations(
-            self->rot[1], vars->unk_008 * 0.000290888245f);
+            self->rot[1], vars->unk_008 * DEG_PER_SEC(1));
         moby_update_attached_transforms(self, (unsigned char *)vars + 0x30);
         break;
     }
@@ -688,8 +689,8 @@ void part_l00_spawn_spark_shower(char *unused, char *position)
         shade_high = (shade << 8) | 0x7f000000U;
         color_bits = (shade << 16) | shade_high;
         shade = color_bits | shade;
-        vec_random_direction(local, 1.6666668670950457453728e-05f,
-                6.6666672937572002410889e-03f);
+        vec_random_direction(local, 0.000016666669f,
+                0.0066666673f);
         particle = SpawnSpinningSparkParticle(position, 0.3f, 1.0f, 1.01f, 0, local, speed, shade, 1);
         if (particle != 0) {
             char *extra = particle->data;

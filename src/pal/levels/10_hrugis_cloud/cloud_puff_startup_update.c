@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/particles.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ void cloud_puff_startup_update_pal(u8 *object) {
         g_cloud_puff_index = part_l00_alloc_effect_slot_2(moby->position, 40.0f, zero, zero, zero, 1.0f);
     case 1:
         moby->rot[2] =
-            FastAddRotations(moby->rot[2], 0.011780974f);
+            FastAddRotations(moby->rot[2], PAL_SPEED(0.009817478f));
         break;
     default:
         break;

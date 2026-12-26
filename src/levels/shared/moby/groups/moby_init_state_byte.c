@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/robot_guard.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -54,7 +55,7 @@ void pulsing_group_update(Moby *moby) {
     Moby *entity;
     L12Kind348 *entityVars;
 
-    wave = FastAddRotations(vars->f348, 0.2094395458f);
+    wave = FastAddRotations(vars->f348, PER_SEC(DEG(720)));
     vars->f348 = wave;
     wave = FastSin(wave);
     vars->f34C = wave * 0.5f + 0.5f;

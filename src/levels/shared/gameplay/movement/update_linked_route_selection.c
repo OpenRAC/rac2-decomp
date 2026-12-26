@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -59,7 +60,7 @@ void UpdateLinkedRouteSelection(Moby *object)
     if (state->homeRoute == -1)
         return;
 
-    if (g_current_map_index == 11) {
+    if (g_current_map_index == LEVEL_JOBA) {
         if (state->route == g_route_path_table[state->homeRoute] && state->animFrame >= 186 &&
             state->animFrame < 205 && state->f70C >= 5) {
             state->route = g_route_path_table[state->f708];
@@ -91,7 +92,7 @@ void UpdateLinkedRouteSelection(Moby *object)
         }
     }
 
-    if (g_current_map_index == 4) {
+    if (g_current_map_index == LEVEL_BARLOW) {
         if (state->route == g_route_path_table[state->homeRoute] && state->animFrame >= 426 &&
             state->animFrame < 432 && state->f70C >= 6 && IsPointInCuboid(object->position, state->f1A0)) {
             state->route = g_route_path_table[state->f708];

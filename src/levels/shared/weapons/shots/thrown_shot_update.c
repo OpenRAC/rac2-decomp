@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/thrown_shot.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -77,7 +78,7 @@ void thrown_shot_update(Moby *self)
             self->state = 2;
             qcopy(scratch.v, vars);
             vec_clear_128(vars);
-            vec_scale_to_length(scratch.v, scratch.v, 0.033333335f);
+            vec_scale_to_length(scratch.v, scratch.v, PER_SEC(2));
             make_hit_descriptor(message.raw, self, 0x210000, scratch.v,
                           (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
             *(unsigned char *)(message.raw + 24) = 1;
@@ -123,7 +124,7 @@ void thrown_shot_update(Moby *self)
             self->state = 4;
             scratch.params = g_thrown_shot_query_params;
             message.query.exclude = (QueryExclude){vars->hit_object, 0};
-            SelectBestTargetInCone(self->position, self->rot_rows, 6.2831855f, 6.2831855f, &count,
+            SelectBestTargetInCone(self->position, self->rot_rows, 2 * PI, 2 * PI, &count,
                           message.query.targets, 3, &message.query.exclude,
                           10.0f, 0.0f, 0.0f, 0, &scratch.params);
             for (i = 0; i < count; i++) {

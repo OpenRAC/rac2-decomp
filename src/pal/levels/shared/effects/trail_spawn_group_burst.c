@@ -60,10 +60,10 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
             {
                 int choice = math_random_int_below(6);
                 WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                ca = gfx_swap_packed_color_channels(colors_a.unk_000[choice], entry->level != 0);
+                ca = gfx_swap_packed_color_channels(colors_a.colors[choice], entry->level != 0);
                 choice = math_random_int_below(6);
                 entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                cb = gfx_swap_packed_color_channels(colors_b.unk_000[choice], entry->level != 0);
+                cb = gfx_swap_packed_color_channels(colors_b.colors[choice], entry->level != 0);
             }
             t0 = math_random_int_range(12, 17);
             t1 = math_random_int_range(21, 25);

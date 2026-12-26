@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/swinging.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -20,15 +21,15 @@ void swinging_update(Moby *moby) {
     case 0:
         moby->update_dist = 0xFF;
         vars->start_angle = moby->rot[0];
-        vars->goal_angle = FastAddRotations(moby->rot[0], 0.78539824f);
+        vars->goal_angle = FastAddRotations(moby->rot[0], DEG(45));
         moby->state = 1;
         moby->state_time = 0;
         return;
     case 1:
         if (flag_set_first_pending(moby))
             PlayMobySound(0, 0, moby);
-        math_approach_target_with_direction_mode(moby->rot, vars->goal_angle, (u8 *)vars + 4, 0.00087266474f, 0.00087266474f,
-                      0.10471977f, 0);
+        math_approach_target_with_direction_mode(moby->rot, vars->goal_angle, (u8 *)vars + 4, DEG_PER_SEC(3), DEG_PER_SEC(3),
+                      PER_SEC(DEG(360)), 0);
         ticks = moby->state_time;
         if (ticks < 0x79) {
             next_ticks = ticks + 1;
@@ -40,8 +41,8 @@ void swinging_update(Moby *moby) {
     case 3:
         if (flag_set_first_pending(moby))
             PlayMobySound(0, 0, moby);
-        math_approach_target_with_direction_mode(moby->rot, vars->start_angle, (u8 *)vars + 4, 0.00087266474f,
-                      0.00087266474f, 0.10471977f, 0);
+        math_approach_target_with_direction_mode(moby->rot, vars->start_angle, (u8 *)vars + 4, DEG_PER_SEC(3),
+                      DEG_PER_SEC(3), PER_SEC(DEG(360)), 0);
         ticks = moby->state_time;
         if (ticks < 0x79) {
             next_ticks = ticks + 1;

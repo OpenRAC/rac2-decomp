@@ -19,8 +19,8 @@ void part_update_fade_record_pal(u8 *object)
         vec_transform_or_copy((char *)vec_ptr, (char *)vec_ptr);
     }
     *(f32 *)(rec + 0xC) = *(f32 *)(rec + 0xC) + *(f32 *)(extra + 4);
-    if (*(s32 *)(extra) < 5) {
+    if (*(s32 *)extra < 5) {
         *(unsigned int *)(rec + 4) = (*(unsigned int *)(rec + 4) & 0xFFFFFF)
-            | ((unsigned int)(*(s32 *)(extra) * 127 / 5) << 24);
+            | ((unsigned int)(*(s32 *)extra * 127 / 5) << 24);
     }
 }

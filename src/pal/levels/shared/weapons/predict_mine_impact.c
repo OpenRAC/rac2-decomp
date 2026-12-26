@@ -37,8 +37,8 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
         return 0;
     qcopy(previous, object->position);
     if (object->state == 1) {
-        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
-        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.361968f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.361968f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
         position[2] = 0;
         FastVecAdd(position, position, g_hero.motion.pos);
         position[2] = position[2] + 0.49082f;
@@ -63,7 +63,7 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
     {
         Moby *moby = g_hero.moby;
 
-        *(VecQuad *)probe = *(VecQuad *)moby->position;
+        vec_copy(probe, moby->position);
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
             if (GetCollHitMaterial() != 0 && g_collision_result.surface > 0) {
@@ -101,7 +101,7 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
             float *camera = g_camera_l00_position;
             char *impact = motion + 0x10;
 
-            *(VecQuad *)(motion + 0x20) = *(VecQuad *)g_collision_result.normal.f;
+            vec_copy(motion + 0x20, g_collision_result.normal.f);
             FastVecSub(previous, impact, camera);
             FastVecScale(previous, previous, 0.95f);
             FastVecAdd(impact, previous, camera);

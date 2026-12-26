@@ -3,6 +3,8 @@
  * (vars->base_z = follower + 0x18 at setup) passed to moby_bob where USA v1.01 passes -1.0f.
  */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -93,7 +95,7 @@ void target_l00_follower_update_us2(Moby *follower)
             }
         }
         BuildObjectAttachmentTransforms(follower, vars->track, 100, vars->group_b, vars->group, vars->unk_18, 8, 0);
-        if (g_current_map_index[0] == 2 && vars->group_b != -1) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && vars->group_b != -1) {
             turn_entry = g_turn_state_table[vars->group_b];
             do {
                 id = *turn_entry & 0x7FFF;
@@ -138,7 +140,7 @@ void target_l00_follower_update_us2(Moby *follower)
                 part_spawn_bolt_pickups(vars->child, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
                 snd_play_from_class_bank(0, 0, vars->child, 0xE9B);
                 here = *(FollowerColorVec *)follower->position;
-                part_spawn_random_spark_rays((char *)vars->child, (char *)&here, 1.5f, 0.116666675f);
+                part_spawn_random_spark_rays((char *)vars->child, (char *)&here, 1.5f, PER_SEC(7));
                 SpawnExplosion(vars->child + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
                 for (reset_entry = g_level_reloc_record[vars->group];
                      reset_entry != 0 && ((s16)reset_entry[-1] >= 0 || reset_entry == g_level_reloc_record[vars->group]); reset_entry++) {
@@ -166,12 +168,12 @@ void target_l00_follower_update_us2(Moby *follower)
         if (fast_bsphere_check(vars, 500.0f) == -1)
             return;
         if (vars->unk_34 > 0.0f)
-            moby_bob(follower, &vars->unk_20, &vars->unk_24, vars->unk_30, vars->unk_34 * 0.000290888245f, vars->base_z);
+            moby_bob(follower, &vars->unk_20, &vars->unk_24, vars->unk_30, vars->unk_34 * DEG_PER_SEC(1), vars->base_z);
         if (vars->unk_3C > 0.0f)
-            moby_wobble(follower, &vars->unk_28, &vars->unk_2C, vars->unk_38 * 0.017453294f, vars->unk_3C * 0.000290888245f,
-                          0.0058177654f);
-        follower->rot[2] = FastAddRotations(follower->rot[2], vars->spin * 0.000290888245f);
-        vars->angle = FastAddRotations(vars->angle, vars->spin * 0.000290888245f);
+            moby_wobble(follower, &vars->unk_28, &vars->unk_2C, vars->unk_38 * DEG(1), vars->unk_3C * DEG_PER_SEC(1),
+                          PER_SEC(DEG(20)));
+        follower->rot[2] = FastAddRotations(follower->rot[2], vars->spin * DEG_PER_SEC(1));
+        vars->angle = FastAddRotations(vars->angle, vars->spin * DEG_PER_SEC(1));
         moby_update_attached_transforms(follower, vars->track);
         break;
     }

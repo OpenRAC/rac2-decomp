@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -21,10 +22,10 @@ extern char *part_init_shared_effect_object(int, int);
    line 1511 (key 2000 + 1511) if it is idle, and picks the item's model. */
 void BeginPreviewTransition_pal(void)
 {
-    g_object_preview_state.frames = ((s32)(g_preview_frame_count) * 5 + 2) / 6;
+    g_object_preview_state.frames = PAL_FRAMES(g_preview_frame_count);
     g_object_preview_state.rate = 1.0f / IntToFloat(g_object_preview_state.frames);
     qcopy(g_object_preview_state.from, g_hero.motion.pos);
-    qcopy(g_object_preview_state.unk_020, g_hero.motion.rot);
+    qcopy(g_object_preview_state.hero_rot, g_hero.motion.rot);
     g_object_preview_state.state = 0;
     if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
         /* key before selection: the second store of the pair then holds the

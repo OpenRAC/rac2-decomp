@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/collectable_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -41,7 +42,7 @@ void collectable_pickup_update_pal(Moby *moby)
     case 2:
         if ((moby->flags ^ 1) & 1) {
             scale = FastVecLength(moby->rot_rows);
-            ApproachValue(&scale, 0, 0.080000006f);
+            ApproachValue(&scale, 0, PAL_SPEED(PER_SEC(4)));
             inverse = 2.0f - scale;
             vec_scale_to_length(moby->rot_rows, moby->rot_rows, scale);
             vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], scale);
@@ -52,7 +53,7 @@ void collectable_pickup_update_pal(Moby *moby)
             }
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
-        if ((g_game_l06_frame_counter ^ 1) & 1) (vars->frames)++;
+        if ((g_game_l06_frame_counter ^ 1) & 1) vars->frames++;
         if (fast_dec_word_timer((int *)&vars->timer)) {
             ApproachValue(&vars->alpha, 0, 0.060000002f);
             if (vars->alpha <= 0) DeleteMoby(moby);

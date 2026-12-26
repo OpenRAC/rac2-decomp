@@ -1,16 +1,15 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
 
 extern MenuSystem g_menu_system;
-extern int g_menu_input_flags;
-extern int g_menu_input_flags;
 extern int menu_update_progressive_scan_screen_pal(int);
 
 /* Handles input for a menu page: confirms the selection, closes on a button press, otherwise passes the buttons on (PAL). */
 int progressive_scan_page_update_pal(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -64,7 +65,7 @@ void ship_move_riders_along_path(Moby *moby)
   refresh_moby_spatial_bounds(child);
   path_state->pathpos[i]+=vars->fly_height;
   if(path_state->pathpos[i]>=(f32)path[0]) path_state->pathpos[i]-=(f32)path[0];
-  step=g_ship_rider_turn_step*0.000290888245f;
+  step=g_ship_rider_turn_step*DEG_PER_SEC(1);
   for(joint_index=0;joint_index<8;joint_index++) *(f32 *)(state+0x15b4+joint_index*0x20)=FastAddRotations(*(f32 *)(state+0x15b4+joint_index*0x20),step);
   FastVecSub(delta,child->position,oldpos);
   moby_ride_from_poses(state+0x20,delta,oldrot,child->rot);

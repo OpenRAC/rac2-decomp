@@ -1,5 +1,7 @@
 /* cam_update_hero_targets_pal, the PAL copy of cam_update_hero_targets: the same C, where lit 0.024f becomes 0.0288f. */
 #include "common.h"
+#include "pal_units.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -46,24 +48,24 @@ void cam_update_hero_targets_pal(void) {
     case 0:
         *(float *)(g_hero_l03 + 0x258) = 0.8f;
         *(float *)(g_hero_l03 + 0x25C) = 0.7f;
-        *(float *)(g_hero_l03 + 0x260) = 0.449999988079071f;
+        *(float *)(g_hero_l03 + 0x260) = 0.45f;
         break;
     case 1:
-        *(float *)(g_hero_l03 + 0x258) = 0.599999964237213f;
-        *(float *)(g_hero_l03 + 0x25C) = 0.450000017881394f;
+        *(float *)(g_hero_l03 + 0x258) = 0.59999996f;
+        *(float *)(g_hero_l03 + 0x25C) = 0.45000002f;
         *(float *)(g_hero_l03 + 0x260) = 0.3f;
         break;
     }
     {
         Hero *hero = g_hero_l03;
-        if (hero->state.control_mode == 4) {
-            if (hero->takeoff_frame < hero->state_timer && !(hero->past_jump_apex))
+        if (hero->state.control_mode == HERO_MODE_JUMP) {
+            if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
                 hero->capsule_bottom_target = hero->jump_capsule_bottom;
-        } else if (hero->state.current == 6) {
+        } else if (hero->state.current == HERO_STATE_FALL) {
             hero->capsule_bottom_target = 0.5f;
-        } else if (hero->state.current == 4) {
-            hero->capsule_top_target = 0.350000023841858f;
-        } else if (hero->state.current == 0x7C) {
+        } else if (hero->state.current == HERO_STATE_CROUCH) {
+            hero->capsule_top_target = PER_SEC(21);
+        } else if (hero->state.current == HERO_STATE_FREEZE_IN_WATER) {
             hero->capsule_radius_target = 0.8f;
         }
     }
@@ -76,7 +78,7 @@ void cam_update_hero_targets_pal(void) {
         Hero *hero = g_hero_l03;
         ApproachValue(settings, hero->capsule_top_target, 0.024f);
         ApproachValue(settings + 1, hero->capsule_bottom_target, 0.024f);
-        math_spring_float_to_goal(settings + 5, settings + 6, hero->capsule_radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
+        math_spring_float_to_goal(settings + 5, settings + 6, hero->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
     }
 }
 

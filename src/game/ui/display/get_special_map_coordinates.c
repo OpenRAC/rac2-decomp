@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "game/ui.h"
 #include "game/moby.h"
@@ -30,21 +31,21 @@ int GetSpecialMapCoordinates(float unused_x, float unused_y, float *x, float *y,
 {
     int found = 0;
     if (g_map_point_flag) {
-        if (g_current_map_index == 2) {
+        if (g_current_map_index == LEVEL_MAKTAR_NEBULA) {
             *x = g_map_point_x_default_a;
             *y = absolute_D_001A9670[1];
             found = 1;
-        } else if (g_current_map_index == 11) {
+        } else if (g_current_map_index == LEVEL_JOBA) {
             *x = g_map_point_x_default_b;
             *y = absolute_D_001A9678[1];
             found = 1;
         }
     }
-    if (g_current_map_index == 7 && moby_get_current_variant_index() >= 0 && moby_get_current_variant_index() < 4) {
+    if (g_current_map_index == LEVEL_SIBERIUS && moby_get_current_variant_index() >= 0 && moby_get_current_variant_index() < 4) {
         found = 1;
         *x = g_map_variant_point_x[moby_get_current_variant_index() * 2];
         *y = g_map_variant_point_y[moby_get_current_variant_index() * 2];
-    } else if (g_current_map_index == 20) {
+    } else if (g_current_map_index == LEVEL_YEEDIL) {
         if (g_map_mode == 2) {
             found = 1;
             *x = g_map_point_x_default_c;

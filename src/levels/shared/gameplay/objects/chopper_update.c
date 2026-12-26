@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,7 +10,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 typedef struct { int first,second,third; } AllocationOffsets;
-extern unsigned int g_pad_pressed_flags;
 extern unsigned char g_chopper_weapon_index;
 extern void weapon_update_target_lock(void *), weapon_release_shot_slots(void);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
@@ -66,7 +66,7 @@ void chopper_update(Moby *object)
         } else g_hero.weapon_cooldown=40;
         if(object->state==1) {
             if(fast_dec_float_timer((float *)(ctx+0xC)) && allowed &&
-               (g_pad_pressed_flags & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames>=23 &&
+               (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames>=23 &&
                (g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) && get_ammo(22)) {
                 { WeaponRow *w=(WeaponRow *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
                 *(float *)((u8 *)ctx + 0xC)=1.0f/w->shots_per_second; }
@@ -75,7 +75,7 @@ void chopper_update(Moby *object)
             secondary=0;
             if(g_hero.state.current==HERO_STATE_AIMED_ATTACK && !g_hero.anim_changing && math_is_below_plane_within_depth(33.0f)) secondary=get_ammo(22)!=0;
             if(g_hero.state.control_mode==HERO_MODE_JUMP && allowed && !g_hero.frames_since_landing &&
-               *(float *)((u8 *)ctx + 0xC)==0.0f && (g_pad_pressed_flags&0x20) && g_hero.items[0].ready_frames>=23 && get_ammo(22)) {
+               *(float *)((u8 *)ctx + 0xC)==0.0f && (g_pad_state.held&PAD_CIRCLE) && g_hero.items[0].ready_frames>=23 && get_ammo(22)) {
                 start_equipped_item_animation();
                 other=g_hero.held_item_anim_blend[0];
                 if(other) {

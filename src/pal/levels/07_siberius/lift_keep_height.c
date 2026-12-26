@@ -21,7 +21,7 @@ void lift_keep_height_pal(Moby *moby)
 {
     SimplePlatformVars *vars = moby->pvars;
     Moby *lift = g_moby_l07_array[0] + (vars->linked_moby << 8);
-    f32 height_diff = moby->position[1] - g_shooter_mount_table[0][vars->cuboid_index].unk_034;
+    f32 height_diff = moby->position[1] - g_shooter_mount_table[0][vars->cuboid_index].y;
     f32 step, saved_yaw;
     f32 max_step = 0.20000002f;
     u8 *lift_parent;

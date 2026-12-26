@@ -5,13 +5,12 @@
 #include "game/gameplay.h"
 
 extern MenuSystem g_menu_system;
-extern int g_menu_input_flags;
 extern int resident_widescreen_screen_update(int);
 
 /* Handles input for a menu page: confirms the selection, closes on a button press, otherwise passes the buttons on (PAL). */
 int widescreen_page_update_pal(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }

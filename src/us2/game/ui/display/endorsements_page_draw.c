@@ -1,12 +1,12 @@
 #include "common.h"
 
+#include "structs/pad.h"
 #include "structs/ui_us2.h"
 extern s32 g_scroll_list_repeat_timer __attribute__((sda));
 extern s32 g_paged_screen_title_y __attribute__((sda));
 extern UiState *g_ui;
 extern s32 g_screen_width;
 extern f32 g_menu_alpha_scale;
-extern struct { s32 w0; s32 w1; s32 w2; } g_pad_menu_flags;
 void SetupGifPaging(s32);
 void DoGifPaging(void);
 void text_draw_right_aligned_small(s32, s32, u64, s32, s32);
@@ -30,7 +30,7 @@ s32 endorsements_page_draw_us2(void) {
     pulse_color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 0x19, 0, 0);
     if (g_scroll_list_repeat_timer > 0) {
         color = 0x80F0F0F0;
-        if (!(g_pad_menu_flags.w0 & 0x8000)) {
+        if (!(g_pad_state.held_unmasked & PAD_LEFT)) {
             color = pulse_color;
         }
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4B), color, 216.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);
@@ -38,7 +38,7 @@ s32 endorsements_page_draw_us2(void) {
     }
     if (g_scroll_list_repeat_timer < 6) {
         color = 0x80F0F0F0;
-        if (!(g_pad_menu_flags.w0 & 0x2000)) {
+        if (!(g_pad_state.held_unmasked & PAD_RIGHT)) {
             color = pulse_color;
         }
         gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x4A), color, 295.0f, 373.0f, 1.0f, g_menu_alpha_scale * 0.8f, depth);

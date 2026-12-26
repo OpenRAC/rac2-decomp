@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spring_holder.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -27,8 +28,8 @@ void held_platform_move_by_input(Moby *moby)
         /* b and c first hold the angles for the rotation basis; b is later the velocity change
            and c a joint position. */
         *(VecQuad *)c=0;
-        c[2]=FastAddRotations(g_camera_l03_yaw,g_held_platform_turn_degrees*0.017453294f);
-        *(VecQuad *)(b)=*(VecQuad *)(c);
+        c[2]=FastAddRotations(g_camera_l03_yaw,g_held_platform_turn_degrees*DEG(1));
+        vec_copy((b), (c));
         euler_rotation_basis(scratch.m,b);
         qcopy(target_velocity,(&g_hero.stick_x));
         if(FastVecLength(target_velocity)>0.0f && g_hero.state.current==HERO_STATE_RIDE) {
@@ -63,10 +64,10 @@ void held_platform_move_by_input(Moby *moby)
     b[2]=0;
     held_moby=vars->contact;
     if(held_moby) {
-        if(*(short *)(held_moby+0xaa)==0xb85 /* moby class 2949 */) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.000277777785f);
-        else vec_clamp_length(b,g_held_platform_other_clamp_scale*0.000277777785f);
+        if(*(short *)(held_moby+0xaa)==0xb85 /* moby class 2949 */) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00027777778f);
+        else vec_clamp_length(b,g_held_platform_other_clamp_scale*PER_SEC_SQ(1));
     } else {
-        vec_clamp_length(b,g_held_platform_clamp_scale*0.000277777785f);
+        vec_clamp_length(b,g_held_platform_clamp_scale*PER_SEC_SQ(1));
     }
     FastVecAdd(((u8 *)vars + 0xE0),((u8 *)vars + 0xE0),b);
     FastVecAdd(moby->position,moby->position,((u8 *)vars + 0xE0));

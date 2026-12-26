@@ -42,7 +42,6 @@ void clock_decimal_to_bcd(unsigned char *clock) {
 }
 
 
-/* rac1-decomp src/core/0012CC90.c: func_0012D5D0 */
 /*
  * Tick the sceCdCLOCK at s (binary fields: [5] day, [6] month, [7] year)
  * forward by one day, with a working copy of the 12-byte month-length
@@ -57,32 +56,32 @@ void clock_decimal_to_bcd(unsigned char *clock) {
  * the later byte load stays. (This C is exact under 2.95.3 as well.)
  */
 /* Moves a clock date forward by one day, handling month length, leap years and year wrap. */
-void clock_advance_day(unsigned char *s) {
+/* rac1-decomp src/core/mpeg/ipu.c: scf_add_day() */
+void clock_advance_day(unsigned char *clock) {
     Cfg12 days;
-    unsigned char m;
-    int y = s[7];
+    unsigned char month;
+    int year = clock[7];
 
     days = r1_D_00153D40;
-    s[5] = s[5] + 1;
-    if ((y & 3) == 0) {
-        days.b[1] = 0x1D;
+    clock[5] = clock[5] + 1;
+    if ((year & 3) == 0) {
+        days.b[1] = 29;
     }
-    if (s[5] > days.b[s[6] - 1]) {
-        s[5] = 1;
-        s[6] = s[6] + 1;
-        m = s[6];
-        if (m == 13) {
-            if (s[7] == 0x63) {
-                s[7] = 0;
+    if (clock[5] > days.b[clock[6] - 1]) {
+        clock[5] = 1;
+        clock[6] = clock[6] + 1;
+        month = clock[6];
+        if (month == 13) {
+            if (clock[7] == 99) {
+                clock[7] = 0;
             } else {
-                s[7] = s[7] + 1;
+                clock[7] = clock[7] + 1;
             }
-            s[6] = 1;
+            clock[6] = 1;
         }
     }
 }
 
-/* rac1-decomp src/core/0012CC90.c: func_0012D688 */
 /*
  * Tick the sceCdCLOCK at s back by one day: the same month-length table,
  * the day counting down to 0 rolls the month back (1 -> 12) and the year
@@ -97,25 +96,26 @@ void clock_advance_day(unsigned char *s) {
  * into retail's single `sb`. Exact under both compilers.
  */
 /* Moves a clock date back by one day, handling month length, leap years and year wrap. */
-void clock_rewind_day(unsigned char *s) {
+/* rac1-decomp src/core/mpeg/ipu.c: scf_sub_day() */
+void clock_rewind_day(unsigned char *clock) {
     Cfg12 days;
-    int y = s[7];
+    int year = clock[7];
 
     days = r1_D_00153D40;
-    s[5] = s[5] - 1;
-    if ((y & 3) == 0) {
-        days.b[1] = 0x1D;
+    clock[5] = clock[5] - 1;
+    if ((year & 3) == 0) {
+        days.b[1] = 29;
     }
-    if (s[5] == 0) {
-        if (--s[6] == 0) {
-            if (s[7] == 0) {
-                s[7] = 0x63;
+    if (clock[5] == 0) {
+        if (--clock[6] == 0) {
+            if (clock[7] == 0) {
+                clock[7] = 99;
             } else {
-                s[7] = s[7] - 1;
+                clock[7] = clock[7] - 1;
             }
-            s[6] = 0xC;
+            clock[6] = 12;
         }
-        s[5] = days.b[s[6] - 1];
+        clock[5] = days.b[clock[6] - 1];
     }
 }
 
@@ -263,12 +263,10 @@ void snd_PauseAllSoundsInGroup(int groups) {
 }
 
 /* Lets every sound in GROUPS go on. */
+/* rac1-decomp src/core/sound/989snd.c: snd_ContinueAllSoundsInGroup() */
 void snd_ContinueAllSoundsInGroup(int groups) {
-  int auStack_20[4];
-
-  auStack_20[0] = groups;
-  snd_SendIOPCommandNoWait(SND_CMD_CONTINUE_GROUPS, 4, (int)auStack_20, 0, 0);
-  return;
+    int local = groups;
+    snd_SendIOPCommandNoWait(SND_CMD_CONTINUE_GROUPS, 4, &local, 0, 0);
 }
 
 /* Asks whether the sound with HANDLE still plays; the answer goes to CALLBACK. */

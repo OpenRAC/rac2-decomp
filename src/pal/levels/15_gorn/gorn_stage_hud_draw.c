@@ -11,7 +11,7 @@
 #include "globals/gorn_challenge_vars.h"
 
 /* gorn_stage_hud_draw_pal (DrawGornStageHud): the Gorn stage HUD, ported from DrawHrugisMissionHud
-   (draw_hrugis_mission_hud.c). The mission text for the current stage, the ship's health and ammo bars,
+   draw_hrugis_mission_hud.c. The mission text for the current stage, the ship's health and ammo bars,
    the weapon icons and the three corner sprites.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests

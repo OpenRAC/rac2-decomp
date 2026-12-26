@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -50,7 +51,7 @@ void racer_update_engine_sounds_pal(Moby *moby, HoverbikeRacerVars *vars)
         float limit;
         /* Same line on purpose: under -g a line note between the load and the
          * division adds a second nop. */
-        amount = elapsed / (limit = 0.54f);
+        amount = elapsed / (limit = PAL_SPEED(0.45f));
         original = amount;
         limit = 0.85f;
         if (amount < limit) {

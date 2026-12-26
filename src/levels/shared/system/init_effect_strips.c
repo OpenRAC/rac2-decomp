@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* InitEffectStrips is a unit of its own: it needs common.h's qcopy, which the -G0
@@ -51,8 +52,8 @@ void InitEffectStrips(void *object, void *position, int unused)
 
         qcopy(g_lightning_arc_points + strip * 80, position);
         FastVecScale(delta, g_hero.facing, 32.0f);
-        math_apply_axis_rotation_to_quat(delta, delta, ((char *)&g_hero + 0x760) - 32, -(math_random_float_range(10.0f, 24.0f) * 0.017453294f));
-        angle = math_random_float_range(22.0f, 30.0f) * 0.017453294f;
+        math_apply_axis_rotation_to_quat(delta, delta, ((char *)&g_hero + 0x760) - 32, -(math_random_float_range(10.0f, 24.0f) * DEG(1)));
+        angle = math_random_float_range(22.0f, 30.0f) * DEG(1);
         if (strip == 5)
             math_apply_axis_rotation_to_quat(delta, delta, ((char *)&g_hero + 0x760) - 16, -angle);
         else

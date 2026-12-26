@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/audio.h"
@@ -8,7 +9,6 @@
 /* Four option bytes precede the audio toggle and two volume words.
  * Offset accesses preserve the absolute loads and stores of these settings. */
 extern unsigned char g_subtitles_option[] __attribute__((sda));
-extern struct { int w0, w1, w2; } g_pad_menu_flags;
 extern float g_sound_screen_offset_a __attribute__((sda));
 extern float g_sound_screen_offset_c __attribute__((sda));
 extern float g_sound_screen_offset_b, g_sound_screen_offset_d;
@@ -34,7 +34,7 @@ int sound_screen_update(UiSoundScreen *object, int flags)
     } else if (flags & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
         object->selected = (object->selected + 1) % 3;
-    } else if (g_pad_menu_flags.w0 & 0x8000) {
+    } else if (g_pad_state.held_unmasked & PAD_LEFT) {
         switch (object->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 0xC) - 3;
@@ -47,7 +47,7 @@ int sound_screen_update(UiSoundScreen *object, int flags)
             break;
         }
         }
-    } else if (g_pad_menu_flags.w0 & 0x2000) {
+    } else if (g_pad_state.held_unmasked & PAD_RIGHT) {
         switch (object->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 0xC) + 3;

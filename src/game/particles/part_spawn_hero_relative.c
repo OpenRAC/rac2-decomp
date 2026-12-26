@@ -18,8 +18,8 @@ Particle *part_spawn_hero_relative(void *position, void *velocity, int color, u8
 
     if (particle != 0) {
         glow = (FlyingGlow *)particle->data;
-        *(VecQuad *)particle->position = *(VecQuad *)position;
-        *(VecQuad *)glow->velocity = *(VecQuad *)velocity;
+        vec_copy(particle->position, position);
+        vec_copy(glow->velocity, velocity);
         glow->follows_hero = follows_hero;
         if (follows_hero == 1) {
             glow->hero_offset[0] = particle->position[0] - g_hero.motion.pos[0];

@@ -10,7 +10,7 @@ typedef struct EndakoState {
     /* 0x038 */ u8 pad_038[0xC];
     /* 0x044 */ s16 count;
     /* 0x046 */ u8 pad_046[0x14A];
-    /* 0x190 */ u8 *unk_190;
+    /* 0x190 */ u8 *light_moby;
     /* 0x194 */ u8 *unk_194;
 } EndakoState;
 

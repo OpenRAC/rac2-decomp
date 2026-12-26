@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* moby_steer_heading_to_aim: -G8 unit. The two globals are read both absolutely and through $gp, so
@@ -53,7 +54,7 @@ void moby_steer_heading_to_aim(Moby *obj)
         g_vehicle_steer_damping_sda = 1.0f - angle_cos;
         if (angle_cos > 0.75f)
             g_vehicle_steer_active_flag = 1;
-        angle_cos = 1.5707964f - FastArcSin(angle_cos);
+        angle_cos = (PI / 2) - FastArcSin(angle_cos);
         angle_cos = angle_cos * 0.1f;
         FastVecScale(turn_quat, turn_axis, FastSin(angle_cos));
         turn_quat[3] = FastCos(angle_cos);

@@ -23,6 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 extern s8 *g_joba_moby_list_head;
@@ -50,32 +51,32 @@ void moby_update_class_specials(s32 param) {
         do {
             class_id = moby->oclass;
             switch (class_id) {
-            case 0xCB: /* Decoy */
+            case MOBY_CLASS_DECOY: /* Decoy */
                 ref_L11_00447360_02(moby, param, 0x10000, moby->position, ref_L11_00447360_01, 100.0f);
                 break;
-            case 0xE7D: /* Sheep */
+            case MOBY_CLASS_SHEEP: /* Sheep */
                 ref_L11_00447360_11(moby);
                 break;
-            case 0xEB0: /* Dark Sheep */
+            case MOBY_CLASS_DARK_SHEEP: /* Dark Sheep */
                 ref_L11_00447360_12(moby);
                 break;
-            case 0xCB2: /* Synthenoid */
+            case MOBY_CLASS_SYNTHENOID: /* Synthenoid */
                 ref_L11_00447360_06(moby);
                 break;
-            case 0xB02: /* Kilonoid */
+            case MOBY_CLASS_KILONOID: /* Kilonoid */
                 ref_L11_00447360_05(moby);
                 break;
-            case 0x1366: /* Miniturret */
+            case MOBY_CLASS_MINITURRET: /* Miniturret */
                 ref_L11_00447360_07(moby);
                 break;
-            case 0x1367: /* Megaturret */
+            case MOBY_CLASS_MEGATURRET: /* Megaturret */
                 ref_L11_00447360_08(moby);
                 break;
             case 0x326: /* moby class 806 */
                 ref_L11_00447360_03(moby);
                 break;
-            case 0xA5C: /* Shield Charger */
-            case 0x1192: /* Tesla Barrier */
+            case MOBY_CLASS_SHIELD_CHARGER: /* Shield Charger */
+            case MOBY_CLASS_TESLA_BARRIER: /* Tesla Barrier */
                 ref_L11_00447360_04(moby);
                 break;
             case 0xE20: /* moby class 3616 */
@@ -88,7 +89,7 @@ void moby_update_class_specials(s32 param) {
             case 0xB06:
             case 0xB09:
             case 0xCC0 ... 0xCC9:
-            case 0xCDB: /* Ammo */
+            case MOBY_CLASS_AMMO: /* Ammo */
                 ref_L11_00447360_09(moby);
                 break;
             default:

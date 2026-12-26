@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
@@ -20,7 +21,7 @@ char *yeedil_boss_spawn_minion_at_point(Moby *moby) {
     YeedilBossVars *state=moby->pvars;
     char *points=g_path_point_tables[state->area_path];
     int i,best=-1;
-    float angle,limit=3.1415927f;
+    float angle,limit=PI;
     for(i=0;i<6;i++) {
         char *p=points+0x10+i*0x10;
         if (state->stage==0 && i!=0 && i!=3) continue;

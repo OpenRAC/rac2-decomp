@@ -25,7 +25,7 @@ void part_update_attached_spark_emitter_pal(char *p) {
  if(FastDecTimer((short *)(p+10)) || (*(short *)(p+0xA)<8 && color_decrease_alpha(p+4,16))) {part_kill(p);return;}
  if(*(short *)(q+0x1C)==1)part_spawn_orbit_spark(0,p+16,0,0,8,0,*(signed char *)(p+7),0);
  else {
-  v[0]=*(float *)(q);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
+  v[0]=*(float *)q;v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
   child=part_spawn_orbit_spark(*(int *)(q+0xC),p+16,0,0,8,0,*(signed char *)(p+7),v);
   if(child) *(short *)(child+0x38)=*(short *)(q+0x18);
  }

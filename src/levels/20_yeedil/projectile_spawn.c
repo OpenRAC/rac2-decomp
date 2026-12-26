@@ -12,10 +12,10 @@ char *projectile_l20_spawn(char *owner, char *position, char *direction, float r
 
     if (moby != 0) {
         *(int *)&moby->parent = (int)owner;
-        *(VecQuad *)moby->position = *(VecQuad *)position;
+        vec_copy(moby->position, position);
         vars = moby->pvars;
         moby->update_dist = 0xFF;
-        *(VecQuad *)vars->velocity = *(VecQuad *)direction;
+        vec_copy(vars->velocity, direction);
         vars->radius = radius;
         vars->life = 0x12C;
     }

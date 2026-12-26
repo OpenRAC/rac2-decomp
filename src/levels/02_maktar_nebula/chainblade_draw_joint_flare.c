@@ -29,13 +29,13 @@ void chainblade_draw_joint_flare(char *self, int joint) {
     unsigned int color;
 
     moby_transform_joint_to_world(self, joint, origin);
-    *(VecQuad *)originCopy = *(VecQuad *)origin;
+    vec_copy(originCopy, origin);
     moby_transform_joint_point(self, joint, matrix);
     transform_vector(offset, &g_single_flare_local_offset, matrix);
     FastVecAdd(origin, origin, offset);
     FastVecSub(toCamera, g_camera_l02_position, origin);
     vec_scale_to_length(toCamera, toCamera, 1.0f);
-    *(VecQuad *)facing = *(VecQuad *)matrix;
+    vec_copy(facing, matrix);
     facingDot = FastVecDot(toCamera, facing);
     if (g_single_flare_facing_threshold < facingDot) {
         color = g_single_flare_color;

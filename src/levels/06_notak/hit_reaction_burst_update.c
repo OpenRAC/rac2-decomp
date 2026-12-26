@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -65,7 +66,7 @@ void hit_reaction_burst_update(char *moby) {
             float unit = 1.0f;
             PlayMobySound(0,0,moby);
             frame.random.q=0;
-            frame.random.f[2]=0.050000004f;
+            frame.random.f[2]=PER_SEC(3);
             FastVecSub(&frame.direction,g_camera_l06_state.pos,&frame.pos);
             vec_scale_to_length(&frame.direction,&frame.direction,unit);
             part_spawn_blast_effect_moby(moby,moby+0x10,&frame.direction,5.0f);
@@ -81,10 +82,10 @@ void hit_reaction_burst_update(char *moby) {
         return;
     case 3:
         if (fast_dec_word_timer(vars)) {moby[0x20]=2; return;}
-        math_step_value_toward_target(moby+0x18, &vars->speed, vars->height, 0.027777778f, 0.027777778f, 0.33333334f);
-        ((Moby *)moby)->rot[0]=FastAddRotations(((Moby *)moby)->rot[0],math_random_int_range(-10,10)*0.017453294f);
-        ((Moby *)moby)->rot[1]=FastAddRotations(((Moby *)moby)->rot[1],math_random_int_range(-10,10)*0.017453294f);
-        ((Moby *)moby)->rot[2]=FastAddRotations(((Moby *)moby)->rot[2],math_random_int_range(-5,25)*0.017453294f);
+        math_step_value_toward_target(moby+0x18, &vars->speed, vars->height, PER_SEC_SQ(100), PER_SEC_SQ(100), PER_SEC(20));
+        ((Moby *)moby)->rot[0]=FastAddRotations(((Moby *)moby)->rot[0],math_random_int_range(-10,10)*DEG(1));
+        ((Moby *)moby)->rot[1]=FastAddRotations(((Moby *)moby)->rot[1],math_random_int_range(-10,10)*DEG(1));
+        ((Moby *)moby)->rot[2]=FastAddRotations(((Moby *)moby)->rot[2],math_random_int_range(-5,25)*DEG(1));
         velocity=&vars->velocity;
         vec_scale_to_length(velocity,velocity,vars->speed);
         break;
@@ -99,8 +100,8 @@ void hit_reaction_burst_update(char *moby) {
     frame.random.f[1]=math_random_float_range(-1.0f,1.0f);
     frame.random.f[2]=math_random_float_range(-1.0f,1.0f);
     frame.direction.q=frame.random.q;
-    vec_scale_to_length(&frame.direction,&frame.direction,math_random_float_range(0.1f,0.2f)*0.016666668f);
-    vec_scale_to_length(&frame.pos,velocity,-math_random_float_range(0.0016666668f,0.016666668f));
+    vec_scale_to_length(&frame.direction,&frame.direction,math_random_float_range(0.1f,0.2f)*PER_SEC(1));
+    vec_scale_to_length(&frame.pos,velocity,-math_random_float_range(0.0016666668f,PER_SEC(1)));
     FastVecAdd(&frame.direction,&frame.direction,&frame.pos);
     vec_scale_to_length(&frame.pos,velocity,math_random_float_range(0.0f,1.0f)*speed);
     FastVecAdd(&frame.pos,&frame.pos,position);

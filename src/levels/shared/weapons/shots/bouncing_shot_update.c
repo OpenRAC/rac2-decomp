@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/move_query.h"
 #include "pvars/shot_spawn.h"
 #include "structs/weapon_row.h"
@@ -71,7 +72,7 @@ void bouncing_l00_shot_update(Moby *self)
         qcopy(work.old.f, self->position);
         FastVecAdd(self->position, self->position, shot);
         part_steer_effect_direction(shot->effect_slot, shot, 0);
-        vec_add_object_direction_scaled(self->position, shot, 0.004055555909872055f);
+        vec_add_object_direction_scaled(self->position, shot, 0.004055556f);
         fast_dec_word_timer(&shot->trail);
         if (shot->trail) {
             for (i = 0; i < 3; i++) {
@@ -79,8 +80,8 @@ void bouncing_l00_shot_update(Moby *self)
                 EffectParticle *particle;
                 float x;
                 float f;
-                float third = 0.33329999446868896f;
-                *(VecQuad *)work.tmp.f = *(VecQuad *)self->position;
+                float third = 0.3333f;
+                vec_copy(work.tmp.f, self->position);
                 LerpVector4(work.params.point.f, work.old.f, work.tmp.f, IntToFloat(i) * third);
                 id = math_random_int_below(6);
                 if (math_random_int_below(2)) {
@@ -171,14 +172,14 @@ void bouncing_l00_shot_update(Moby *self)
             work.tmp.f[2] = 0;
             FastVecCross(work.tmp.f, work.tmp.f, work.normal.f);
             vec_scale_to_length(work.tmp.f, work.tmp.f, 1.0f);
-            math_build_axis_angle_quat(shot->axis.f, work.tmp.f, math_random_float_range(0.05235988646745682f, 0.10471977293491364f));
+            math_build_axis_angle_quat(shot->axis.f, work.tmp.f, math_random_float_range(PER_SEC(DEG(180)), PER_SEC(DEG(360))));
             PlayMobySound(1, 0, self);
             shot->bounces += 1;
             if (shot->bounces >= 4) {
                 qcopy(self->position, g_collision_position);
                 self->state = 1;
                 shot->unk_20 = g_bouncing_shot_timer;
-                speed = g_bouncing_shot_fade_radius * 0.05235988646745682f;
+                speed = g_bouncing_shot_fade_radius * PER_SEC(DEG(180));
                 if (shot->mode) {
                     speed *= g_bouncing_shot_speed_scale;
                 }
@@ -188,7 +189,7 @@ void bouncing_l00_shot_update(Moby *self)
                 FastVecSub(shot, shot, work.step.f);
                 vec_scale_to_length(shot, shot, speed);
                 qcopy(shot->axis.f, work.tmp.f);
-                shot->axis.f[3] = 0.05235988646745682f;
+                shot->axis.f[3] = PER_SEC(DEG(180));
             }
         }
         break;

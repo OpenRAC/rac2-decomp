@@ -87,10 +87,10 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
                     result=0;
                     if(*health<=slot->zero && g_health_drain_attacker) {
                         FastVecScale(backwards,slot->object+0xc0,-1.0f);
-                        vec_scale_to_length(damage.push.f,damage.push.f,0.0016666668234393f);
+                        vec_scale_to_length(damage.push.f,damage.push.f,0.0016666668f);
                         g_health_drain_attacker->owner=slot->owner;
                         make_hit_descriptor(damage.push.f,g_health_drain_attacker,0x810000,backwards,0.001f);
-                        *(VecQuad *)damage.push.f=*(VecQuad *)backwards;
+                        vec_copy(damage.push.f, backwards);
                         damage.push.f[3]=HIT_PUSH_MARK;
                         damage.has_push=1;
                         damage.kind=5;

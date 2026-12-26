@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -31,14 +32,14 @@ void spark_spawn_targeted_pal(Moby *self, Moby *target, int count)
         slot = (char *)(pool + i * 0xA0);
         if (*(int *)(slot + 0x8C) == 0) {
             *(char **)(slot + 0x8C) = self;
-            (data->frames)++;
+            data->frames++;
             qcopy(slot + 0x20, position);
-            *(float *)(slot + 0x40) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 0x44) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 0x48) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 0x64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 0x68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 0x6C) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(slot + 0x40) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(slot + 0x44) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(slot + 0x48) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(slot + 0x64) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(slot + 0x68) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(slot + 0x6C) = math_random_float_range(-3.1415927f, 3.1415927f);
             *(float *)(slot + 0x4C) = math_random_signed_float_range(0.001f, 0.05f);
             *(float *)(slot + 0x50) = math_random_signed_float_range(0.001f, 0.05f);
             *(float *)(slot + 0x54) = math_random_signed_float_range(0.001f, 0.05f);
@@ -162,7 +163,7 @@ void spark_update_targeted_pal(Moby *owner)
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub(offset, slot->pos, slot->start);
-            vec_scale_to_length(offset, offset, 0.040000003f);
+            vec_scale_to_length(offset, offset, PAL_SPEED(PER_SEC(2)));
             damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0];
             make_hit_descriptor(&packet, owner, 0x210000, offset, damage);
             packet.kind = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/space_shot.h"
 #include "structs/moby.h"
@@ -47,7 +48,7 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
             spark_position[2] = center[2] + math_random_signed_float_range(0.0f, spread);
             angle_a = math_random_angle();
             angle_b = math_random_angle();
-            vec_build_spherical_offset(velocity, 0.05000000447034836f, angle_a, angle_b);
+            vec_build_spherical_offset(velocity, PER_SEC(3), angle_a, angle_b);
             particle = SpawnSpinningSparkParticle(spark_position, 0.0f, 1.0f, 1.0f, math_random_int_range(-3, 3), velocity, size * 210000.0f, 0x7FFFFFFF, 0);
             if (particle) {
                 char *particle_data = particle->data;

@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -29,6 +30,6 @@ void part_update_anchored_fade(Particle *particle)
         part_kill(particle);
     } else {
         /* Alpha 127 at 6 frames left, 0 at the end. */
-        particle->color = (FloatToInt(particle->timer * 21.166668f) << 24) | PARTICLE_RGB;
+        particle->color = (FloatToInt(particle->timer * PER_SEC(1270)) << 24) | PARTICLE_RGB;
     }
 }

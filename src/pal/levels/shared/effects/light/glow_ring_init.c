@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/race_item_box.h"
 #include "pvars/rotating_effect.h"
 #include "structs/moby.h"
@@ -25,7 +26,7 @@ void glow_l04_ring_init_pal(Moby *moby) {
     vars->rate[3] = 2.5f;
     delay = (int *)((unsigned char *)vars + 0x34);
     for (j = 0; j < 4; j++) {
-        delay[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
+        delay[j] = PAL_FRAMES(0x3F + j * 0x40);
     }
     vars->size[0] = 2.0f;
     vars->size[1] = 2.5f;
@@ -44,7 +45,7 @@ void glow_ring_update_pal(Moby *moby)
     float src[4];
     int i;
 
-    *(VecQuad *)src = *(VecQuad *)moby->position;
+    vec_copy(src, moby->position);
     src[2] += 0.25f;
     FastVecSub(point, g_glow_ring_pulse_away_point, src);
     vec_scale_to_length(point, point, -0.3f);
@@ -86,7 +87,7 @@ void glow_ring_init_variant_pal(Moby *moby) {
     vars->phase_step[3] = 2.5f;
     delay = (int *)((unsigned char *)vars + 0x30);
     for (j = 0; j < 4; j++) {
-        delay[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
+        delay[j] = PAL_FRAMES(0x3F + j * 0x40);
     }
     vars->size[0] = 2.0f;
     vars->size[1] = 2.5f;

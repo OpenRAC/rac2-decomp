@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -11,7 +12,7 @@ extern void update_equipment_pieces_pal(void *);
 extern void gfx_draw_state_nine_pulsing_quad_pal(void *);
 
 /* mob_list_update_flags_pal, the PAL copy of mob_list_update_flags: the same C, with a game-state
-   test before the 0xFA0 mob's call and its angle 0.0610865355f becoming 0.07330384f. */
+   test before the 0xFA0 mob's call and its angle 0.061086535f becoming 0.07330384f. */
 void mob_list_update_flags_pal(void) {
     int i;
 
@@ -30,6 +31,6 @@ void mob_list_update_flags_pal(void) {
                 math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
-    if (g_current_map_index == 9 && ref_L09_002F8FD8_00.mode == 1)
+    if (g_current_map_index == LEVEL_DOBBO && ref_L09_002F8FD8_00.mode == 1)
         gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad_pal, *(void **)((char *)&ref_L09_002F8FD8_00 + 0x194));
 }

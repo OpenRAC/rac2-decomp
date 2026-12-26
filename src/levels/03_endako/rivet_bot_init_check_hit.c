@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -18,21 +19,21 @@ void rivet_bot_init_check_hit(Moby *self) {
 
     if (self->state == 0) {
         st->info.look_range = FloatToInt(20.0f);
-        st->info.look_height = FloatToInt(14.399999618530273f);
+        st->info.look_height = FloatToInt(14.4f);
         st->reaction.state = 7;
-        st->reaction.bounce = 0.4000000059604645f;
+        st->reaction.bounce = 0.4f;
         st->reaction.behavior = 3;
         st->reaction.radius = 0.5f;
         st->reaction.height = 0.5f;
         st->reaction.min_height = self->position[2] - 2.0f;
         st->move.flags |= 0x15;
-        st->move.arrive_distance = 0.05000000074505806f;
+        st->move.arrive_distance = 0.05f;
         st->move.clearance = 0.25f;
         st->move.radius = 0.5f;
         st->move.max_step_up = 0.75f;
         st->move.max_step_down = 0.75f;
-        st->move.max_slope = 0.7853982448577881f;
-        st->move.walk_angle = 0.523598849773407f;
+        st->move.max_slope = DEG(45);
+        st->move.walk_angle = DEG(30);
         st->info.weight = 3;
         st->move.ground_material = -1;
         st->slot = -1;
@@ -50,9 +51,9 @@ void rivet_bot_init_check_hit(Moby *self) {
             self->shadow_range = 0x2D;
         }
     }
-    st->move.max_speed = g_rivet_bot_rate_c * 0.01666666753590107f;
-    st->move.accel = g_rivet_bot_rate_a * 0.00027777778450399637f;
-    st->move.braking = g_rivet_bot_rate_b * 0.00027777778450399637f;
+    st->move.max_speed = g_rivet_bot_rate_c * PER_SEC(1);
+    st->move.accel = g_rivet_bot_rate_a * PER_SEC_SQ(1);
+    st->move.braking = g_rivet_bot_rate_b * PER_SEC_SQ(1);
     if (moby_apply_damage_to_object(self, &st->reaction.fade.timer, 0))
         rivet_bot_mark_stream(self);
     weapon_select_aim_target(self, st->aim_target, 16.0f, 0.0f, 0, 0);

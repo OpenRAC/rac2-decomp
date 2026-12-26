@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/collision.h"
 #include "pvars/path_follower_ai.h"
@@ -120,7 +123,7 @@ void armed_enemy_finish_frame(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
     FastDecTimer((short *)&state->timer);
     if (self->state_time < 0xFFFF)
-        (self->state_time)++;
+        self->state_time++;
     if ((int)(void *)state->child != 0) {
         moby_copy_joint_transform_to_object(self, (void *)state->child, 2, 0);
         state->child->flags &= 0xFFFD;
@@ -235,9 +238,9 @@ void level_update_moby_list_effects(void) {
         if (mob->type == 0xD54 /* moby class 3412 */)
             UpdateEquipmentPieces(mob);
         if (mob != 0 && mob->type == 0xFA0 /* moby class 4000 */ && mob->p68 != 0)
-            math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+            math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == 2 && g_mob_list.mode == 2)
+    if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_mob_list.mode == 2)
         gfx_add_draw_callback_first(cutscene_draw_intro_overlays, 0);
 }
 
@@ -259,7 +262,7 @@ void debris_update_with_sparks(Moby *moby) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -267,7 +270,7 @@ void debris_update_with_sparks(Moby *moby) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     part_emit_sparkle(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
@@ -291,7 +294,7 @@ void debris_update_with_sparks(Moby *moby) {
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_collision_l02_result.point.f[2];
@@ -303,10 +306,10 @@ void debris_update_with_sparks(Moby *moby) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -318,13 +321,13 @@ void debris_update_with_sparks(Moby *moby) {
             Moby *hit;
             hit = g_collision_l02_result.moby;
             if (hit) {
-                if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     model = g_collision_l02_result.moby;
                     if (((int)model->update) != g_debris_l02_model_id || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &g_collision_l02_result.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
                     }
                 }
@@ -333,7 +336,7 @@ void debris_update_with_sparks(Moby *moby) {
                     moby->command = 1;
                     qcopy(moby->position, &g_collision_l02_result.point);
                     reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
                 }
             }
@@ -359,7 +362,7 @@ void debris_l02_update(Moby *moby) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -380,12 +383,12 @@ void debris_l02_update(Moby *moby) {
     frame.packet.source_class = (u16)moby->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         hit = g_collision_l02_result.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer < 0x122) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 model = g_collision_l02_result.moby;
                 if (((int)model->update) != g_debris_l02_model_id || model->oclass == 0x336) {
                     moby->command = 1;
@@ -395,7 +398,7 @@ void debris_l02_update(Moby *moby) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
                 }
             }
@@ -404,7 +407,7 @@ void debris_l02_update(Moby *moby) {
                 moby->command = 1;
                 qcopy(position, &g_collision_l02_result.point);
                 reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
             }
         }
@@ -473,7 +476,7 @@ int armed_enemy_try_close_attack(Moby *object) {
                             *(float *)(((char *)state->partner) + 0x14) - object->position[1]);
     }
     if (dist < 4.0f) {
-        if (FastDiffRots(ang, object->rot[2]) < 0.26179942f) {
+        if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {
             if (math_random_int_below(5) == 0) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)
@@ -538,10 +541,10 @@ void armed_enemy_release_held_object(Moby *self, VecQuad *pos) {
 
     *(VecQuad *)copy = *pos;
     if (self->in_view != 0 && (void *)state->child != 0) {
-        vec_random_direction((char *)vec, 0.10000000894069672f, 0.16666667163372040f);
+        vec_random_direction((char *)vec, PER_SEC(6), PER_SEC(10));
         FastVecAdd(vec, vec, g_zero_l02_vector);
         part_spawn_flying_fragment(self, 0x9D8, state->child->position, state->child->rot,
-                    0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.0027777778450399637f);
+                    0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, PER_SEC_SQ(10));
     }
     DeleteMoby((void *)state->child);
     state->child = 0;
@@ -553,8 +556,8 @@ void armed_enemy_setup(Moby *self, int delay) {
 
     state->unk_2F6 = 0;
     state->info.health = (float)state->info.max_health;
-    moby_set_controller_speed_limits(0.0055555556900799274f, 0.10333333909511566f, 0.0034906589426100254f,
-                0.41887909173965454f);
+    moby_set_controller_speed_limits(PER_SEC_SQ(20), PER_SEC(6.2f), DEG(0.2f),
+                PER_SEC(DEG(1440)));
     moby_set_state(self, 3, 1);
     if (self->next_seq != 0)
         anim_start_blended(self, 0, 0, 0xA);
@@ -594,7 +597,7 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
     float vec[4];
 
     if ((void *)state->child != 0) {
-        *(VecQuad *)vec = *(VecQuad *)state->child->position;
+        vec_copy(vec, state->child->position);
         armed_enemy_release_held_object(self, (VecQuad *)vec);
     }
     if (state->joint3_part.attached == 0) {
@@ -602,7 +605,7 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
         AttachManipulator(self, 3, &state->joint3_part);
         state->joint3_part.scale.f[0] = state->joint3_part.scale.f[1] = state->joint3_part.scale.f[2] = 0.0001f;
         state->joint3_part.scale_on = 1;
-        vec_random_direction((char *)vec, 0.016666668f, 0.050000004f);
+        vec_random_direction((char *)vec, PER_SEC(1), PER_SEC(3));
         part_spawn_masked_debris(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     self->collision = 0;
@@ -623,7 +626,7 @@ void armed_enemy_pick_point_near_target(Moby *self, char *target_point) {
 
     angle = fast_arc_tan(self->position[0] - *(float *)target_point,
                           self->position[1] - *(float *)(target_point + 4));
-    angle += math_random_float_range(-0.78539824f, 0.78539824f);
+    angle += math_random_float_range(-DEG(45), DEG(45));
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = self->pvars;
     qcopy(state->goal, target_point);

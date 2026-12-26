@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -39,7 +41,7 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
         qcopy_nc(vars->upper_position,moby->position);
         qcopy_nc(vars->lower_position,vars->upper_position);
         vars->lower_position[2]=vars->upper_position[2]-vars->travel;
-        vars->delay_left=(((int)(vars->delay) * 5 + 2) / 6);
+        vars->delay_left=PAL_FRAMES(vars->delay);
         moby->state=1;
         vars->sound_id=-1;
         vars->speed=0;
@@ -84,7 +86,7 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
         } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
             (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
             { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
-            math_step_value_toward_target(&moby->position[2],&vars->speed,vars->lower_position[2],0.0028000001f,0.0024f,0.120000005f);
+            math_step_value_toward_target(&moby->position[2],&vars->speed,vars->lower_position[2],PAL_ACCEL(PER_SEC_SQ(7)),PAL_ACCEL(PER_SEC_SQ(6)),0.120000005f);
         } else {
             voice_index=vars->sound_id;
             if(voice_index!=-1) { VoicePoolRow *sound = VOICE_ROW(voice_index); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(voice_index); }
@@ -92,13 +94,13 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
         }
         break;
     case 3:
-        math_step_value_toward_target(&moby->position[2],&vars->speed,vars->upper_position[2],0.0028000001f,0.0024f,0.120000005f);
+        math_step_value_toward_target(&moby->position[2],&vars->speed,vars->upper_position[2],PAL_ACCEL(PER_SEC_SQ(7)),PAL_ACCEL(PER_SEC_SQ(6)),0.120000005f);
         if(moby->position[2]>=vars->upper_position[2]) {
             if(vars->has_camera) { cam_end_override(vars->camera); vars->has_camera=0; }
             voice_index=vars->sound_id;
             if(voice_index!=-1) { VoicePoolRow *sound = VOICE_ROW(voice_index); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(voice_index); }
             vars->sound_id=-1;
-            if(!hero_is_current_selected_id(moby)) { vars->delay_left=(((int)(vars->delay) * 5 + 2) / 6); --vars->uses_left; moby->state=1; }
+            if(!hero_is_current_selected_id(moby)) { vars->delay_left=PAL_FRAMES(vars->delay); --vars->uses_left; moby->state=1; }
         } else {
             { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
         }

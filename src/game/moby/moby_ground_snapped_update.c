@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -70,7 +71,7 @@ void moby_ground_snapped_update(Moby *object)
             data->push_position[2] -= data->gravity;
         else
             object->position[2] -= data->gravity;
-        gravity = data->gravity + 0.0027222223579883575f;
+        gravity = data->gravity + PER_SEC_SQ(9.8f);
         data->gravity = gravity < 0.3f ? gravity : 0.3f;
     }
 }

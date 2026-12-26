@@ -40,7 +40,7 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
     if (point != 0)
         *(VecQuad *)origin = *point;
     else
-        *(VecQuad *)origin = *(VecQuad *)self->position;
+        vec_copy(origin, self->position);
     aim->moby = g_hero.moby;
     qcopy(aim->position, g_hero.motion.near_ground_point);
     aim->kind = 0;
@@ -86,8 +86,8 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
         for (i = 1; i <= g_projectile_moby_index_list[0]; i++) {
             mob = g_moby_pool_start + (g_projectile_moby_index_list[i] << 8);
             if (mob != 0 && mob->oclass == MOBY_CLASS_DECOY
-                && mob->state != 0xFE
-                && mob->state != 0xFD
+                && mob->state != MOBY_FREE
+                && mob->state != MOBY_DELETED
                 && mob->state == 3
                 && weapon_is_target_in_range(mob, (char *)origin, range, height)) {
                 float distance = weapon_rate_aim_target(self, mob);
@@ -112,8 +112,8 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
         for (i = 1; i <= g_explosion_moby_index_list[0]; i++) {
             mob = g_moby_pool_start + (g_explosion_moby_index_list[i] << 8);
             if (mob != 0 && mob->oclass == MOBY_CLASS_DARK_SHEEP
-                && mob->state != 0xFE
-                && mob->state != 0xFD
+                && mob->state != MOBY_FREE
+                && mob->state != MOBY_DELETED
                 && weapon_is_target_in_range(mob, (char *)origin, range, height)) {
                 float distance = weapon_rate_aim_target(self, mob);
                 if (distance < best_distance) {

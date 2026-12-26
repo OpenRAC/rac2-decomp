@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/render.h"
 #include "game/text.h"
 #include "vector_math.h"
@@ -57,7 +58,7 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags,
 void DrawMuseumStatusGauge_us2(Moby *obj) {
     DrawMuseumStatusGaugeVars *s = obj->pvars;
     unsigned long tex;
-    float scale = 0.017453294f, delta, absdelta, angle;
+    float scale = DEG(1), delta, absdelta, angle;
     int n, lo, hi, i, j;
 
     unsigned long flags, mode;
@@ -82,7 +83,7 @@ void DrawMuseumStatusGauge_us2(Moby *obj) {
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
     tex = tex_get_effect_descriptor_us2(g_effect_texture_base_c + s->unk_64);
     angle = g_gauge_angle_scale * (FastVecLength(s) * scale);
-    angle /= g_vehicle_turn_speed * 0.016666668f;
+    angle /= g_vehicle_turn_speed * PER_SEC(1);
     angle = FastAddRotations(angle, g_gauge_angle_rate * scale);
     AppendRotatedSpriteQuad(g_gauge_l30_screen_x + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);

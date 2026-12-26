@@ -1,9 +1,11 @@
 #include "names.h"
 #include "structs/camera.h"
 /* flyer_steer_pal, the PAL copy of flyer_steer: the same C, where 1.0f / 6.0f becomes
-   0.20000002f; 0.000290888245f becomes 0.0003490659f; and the two timer values stored at 0x440 take
+   0.20000002f; 0.00029088825f becomes 0.0003490659f; and the two timer values stored at 0x440 take
    the 50 Hz scale. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -49,11 +51,11 @@ void flyer_steer_pal(Moby *moby)
    else if(distance>g_flyer_max_distance) change=1;
    if(fast_dec_word_timer((s32 *)&vars->turn_side)) {
     change=1;
-    vars->turn_side=((s32)(FloatToInt(math_interpolate_between_limits(5,15,(f32)g_flyer_interp_min,(f32)g_flyer_interp_max))) * 5 + 2) / 6;
-    vars->turn_side+=((s32)(math_random_int_range(0,60)) * 5 + 2) / 6;
+    vars->turn_side=PAL_FRAMES(FloatToInt(math_interpolate_between_limits(5,15,(f32)g_flyer_interp_min,(f32)g_flyer_interp_max)));
+    vars->turn_side+=PAL_FRAMES(math_random_int_range(0,60));
    }
    if(change) {
-    step=math_random_float_range(10.0f,40.0f)*0.017453294f;
+    step=math_random_float_range(10.0f,40.0f)*DEG(1);
     angle=fast_arc_tan(moby->position[0]-g_camera_l07_state.pos[0],moby->position[1]-g_camera_l07_state.pos[1]);
     if(fast_subtract_rotations(angle,g_camera_l07_state.rot[2])*step>0.0f) step=-step;
     angle=FastAddRotations(g_camera_l07_state.rot[2],step);
@@ -63,8 +65,8 @@ void flyer_steer_pal(Moby *moby)
     FastVecAdd(vars->move_goal,vars->move_goal,vars->aim.position);
    }
   }
-  vars->hover_phase=FastAddRotations(vars->hover_phase,g_flyer_turn_rate*0.0003490659f);
+  vars->hover_phase=FastAddRotations(vars->hover_phase,g_flyer_turn_rate*PAL_SPEED(DEG_PER_SEC(1)));
   angle=FastSin(vars->hover_phase);
-  vars->move_goal[2]=g_shooter_mount_table[vars->mount_index].unk_038+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
+  vars->move_goal[2]=g_shooter_mount_table[vars->mount_index].z+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
  }
 }

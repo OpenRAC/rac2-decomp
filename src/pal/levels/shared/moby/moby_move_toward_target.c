@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
@@ -40,7 +41,7 @@ int moby_move_toward_target_pal(Moby *moby,u8 *config,float *target,void *out,fl
         move[1]=FastSin(moby->rot[2])**(float *)(config + 0x10);
     }
     if (*(int *)(config + 0x38)&1) move[2]=0;
-    else { move[2]=*(float *)(config + 0x18); *(float *)(config + 0x18)-=0.0036000002f; }
+    else { move[2]=*(float *)(config + 0x18); *(float *)(config + 0x18)-=PAL_ACCEL(0.0025f); }
     height=moby->position[2]+0.04f;
     FastVecAdd(test,moby->position,move);
     test[2]=moby->position[2]-*(float *)(config + 0x30);

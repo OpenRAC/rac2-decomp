@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak_missile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -40,8 +41,8 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
         n = 3;
         do { qcopy(dst, src); src++; dst++; } while (--n >= 0);
         math_approach_target_with_braking(&state->speed, 1.0f, 1.0f,
-                      g_snivelak_shot_angles * 0.00027777778f,
-                      g_snivelak_shot_times * 0.016666668f);
+                      g_snivelak_shot_angles * PER_SEC_SQ(1),
+                      g_snivelak_shot_times * PER_SEC(1));
         if (obj->next_seq != 1) anim_start_blended(obj, 1, 0, 1);
         obj->scale = obj->pclass->scale * g_snivelak_shot_size_factor;
     }

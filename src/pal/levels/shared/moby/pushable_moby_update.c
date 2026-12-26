@@ -1,14 +1,15 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "structs/hero.h"
-/* pushable_moby_update_pal, the PAL copy of pushable_moby_update: the same C, where 0.5333333611f
-   becomes 0.64000005f; 0.01388888899f becomes 0.020000001f; 0.2666666806f becomes 0.32000002f;
-   0.06666667014f becomes 0.080000006f; 0.00555555569f becomes 0.008f; 0.1333333403f becomes
-   0.16000001f; 0.002777777845f becomes 0.004f. */
+/* pushable_moby_update_pal, the PAL copy of pushable_moby_update: the same C, where 0.53333336f
+   becomes 0.64000005f; 0.013888889f becomes 0.020000001f; 0.26666668f becomes 0.32000002f;
+   0.06666667f becomes 0.080000006f; 0.0055555557f becomes 0.008f; 0.13333334f becomes
+   0.16000001f; 0.0027777778f becomes 0.004f. */
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
@@ -96,13 +97,13 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
         vec_scale_to_length(&delta, &delta, gain);
         FastVecAdd(&delta, &delta, motionHero.motion.pos);
         if (state->flags & 4) {
-            gain = vec_distance_xy(moby->position, &delta) * 0.64000005f;
-            accel = 0.020000001f;
-            limit = 0.32000002f;
+            gain = vec_distance_xy(moby->position, &delta) * PAL_SPEED(PER_SEC(32));
+            accel = PAL_ACCEL(PER_SEC_SQ(50));
+            limit = PAL_SPEED(PER_SEC(16));
         } else {
-            gain = vec_distance_xy(moby->position, &delta) * 0.080000006f;
-            accel = 0.008f;
-            limit = 0.16000001f;
+            gain = vec_distance_xy(moby->position, &delta) * PAL_SPEED(PER_SEC(4));
+            accel = PAL_ACCEL(PER_SEC_SQ(20));
+            limit = PAL_SPEED(PER_SEC(8));
         }
         if (limit < gain) {
             gain = limit;
@@ -116,7 +117,7 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
         state->velocity.f[1] += change.f[1];
     } else {
         speed = FastVecLength(state);
-        ApproachValue(&speed, 0, 0.004f);
+        ApproachValue(&speed, 0, PAL_ACCEL(PER_SEC_SQ(10)));
         vec_scale_to_length(state, state, speed);
     }
     if (0.001f < FastVecLength(state)) {
@@ -133,7 +134,7 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
                 moby->position[2] = ground;
                 MotionLandingSpeed(&state->velocity.f[2], 0, 0);
             } else {
-                state->velocity.f[2] -= 0.008f;
+                state->velocity.f[2] -= PAL_ACCEL(PER_SEC_SQ(20));
             }
         }
         if (!(state->flags & 4) && vec_distance_xy(moby->position, motionHero.motion.pos) < radius + 2.5f) {
@@ -149,7 +150,7 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
             }
         }
         turn.q = 0;
-        turn.f[2] = 0.7853982449f;
+        turn.f[2] = DEG(45);
         FastVecAdd(moby->position, moby->position, state);
         qcopy(&delta, moby->position);
         delta.f[2] += 0.25f;

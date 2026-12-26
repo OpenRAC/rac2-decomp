@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +22,6 @@ typedef struct MuseumBeamTweakUpdateVars {
     /* 0x1C */ s32 unk_1C;
 } MuseumBeamTweakUpdateVars;
 
-extern long g_pad_pressed_flags __attribute__((nosda));
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, char *, int, int, int);
 extern unsigned int g_beam_l30_quad_color;
@@ -110,12 +110,12 @@ void museum_beam_tweak_update_pal(Moby *obj) {
     case 1:
         if (vars->cuboid_index_04 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
             ForceClaimNotice(1,0x1338,1);
-            { long buttons = g_pad_pressed_flags;
+            { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
               if ((buttons & 3) == 3) moby_set_state(obj,2,-1); }
         }
         if (vars->cuboid_index_08 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08)) {
             ForceClaimNotice(1,0x1343,1);
-            { long buttons = g_pad_pressed_flags;
+            { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
               if ((buttons & 3) == 3) moby_set_state(obj,3,-1); }
         }
         break;

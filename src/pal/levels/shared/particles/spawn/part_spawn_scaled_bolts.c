@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 
 
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -20,7 +21,7 @@ void part_spawn_scaled_bolts_pal(Moby *object, s32 multiplier, f32 height) {
         mode = 3;
     i = g_current_map_index;
     if (i > 25)
-        i = 25;
+        i = LEVEL_WUPASH_NEBULA;
     v = g_bolt_amount_by_level[i] * multiplier - 1;
     part_spawn_bolt_pickups_pal(object, v, v, mode, -1, 0, height);
 }

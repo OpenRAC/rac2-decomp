@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
+#include "core/gs/gs_env.h"
+#include "core/gs/gs_regs.h"
 
 /* libgraph StoreImage packet construction, adapted from the public RAC1
  * reconstruction src/core/00122818.c (GPL-3.0), revision bbb526cb.
@@ -40,28 +42,30 @@ typedef struct {
     SdTrxdir trxdir; long trxdiraddr;
 } SdStoreImage __attribute__((aligned(16)));
 
+typedef int u128_sd __attribute__((mode(TI)));
+
 /* Builds the command packet that reads an image back from graphics memory. */
-int sceGsSetDefStoreImage(SdStoreImage *packet, short sbp, short sbw, short spsm, short x, short y, short w, short h)
-{
-    packet->vifcode[0] = 0;
-    *(unsigned long *)&packet->finish = 0;
-    packet->vifcode[1] = 0x06008000;
-    packet->vifcode[2] = 0x13000000;
-    packet->vifcode[3] = VIF_DIRECT(6);
-    *(VecQuad *)&packet->giftag = (VecQuad)0;
-    packet->giftag.NLOOP = 5;
-    packet->giftag.EOP = 1;
-    packet->giftag.NREG = 1;
-    packet->giftag.REGS0 = 0xE;
-    *(unsigned long *)&packet->bitbltbuf = (unsigned long)sbp | ((unsigned long)sbw << 16) | ((unsigned long)spsm << 24);
-    packet->bitbltbufaddr = 0x50;
-    *(unsigned long *)&packet->trxpos = (unsigned long)x | ((unsigned long)y << 16);
-    packet->trxposaddr = 0x51;
-    *(unsigned long *)&packet->trxreg = (unsigned long)w | ((unsigned long)h << 32);
-    packet->trxregaddr = 0x52;
-    packet->finishaddr = 0x61;
-    *(unsigned long *)&packet->trxdir = 1;
-    packet->trxdiraddr = 0x53;
+/* rac1-decomp src/core/gs/load_image.c: sceGsSetDefStoreImage() */
+int sceGsSetDefStoreImage(GsStoreImage *sp, short sbp, short sbw, short spsm, short x, short y, short w, short h) {
+    sp->vifcode[0] = 0;
+    sp->finish = 0;
+    sp->vifcode[1] = 0x06008000; /* MSKPATH3: no images from the EE meanwhile */
+    sp->vifcode[2] = 0x13000000; /* FLUSHA: wait until the GIF is done */
+    sp->vifcode[3] = 0x50000006; /* DIRECT: six quadwords for the GS */
+    *(u128_sd *)&sp->giftag = (u128_sd)0;
+    sp->giftag.NLOOP = 5;
+    sp->giftag.EOP = 1;
+    sp->giftag.NREG = 1;
+    sp->giftag.REGS0 = GIF_REGS_AD;
+    *(unsigned long *)&sp->bitbltbuf = (unsigned long)sbp | ((unsigned long)sbw << 16) | ((unsigned long)spsm << 24);
+    sp->bitbltbufaddr = GS_REG_BITBLTBUF;
+    sp->trxpos = (unsigned long)x | ((unsigned long)y << 16);
+    sp->trxposaddr = GS_REG_TRXPOS;
+    *(unsigned long *)&sp->trxreg = (unsigned long)w | ((unsigned long)h << 32);
+    sp->trxregaddr = GS_REG_TRXREG;
+    sp->finishaddr = GS_REG_FINISH;
+    sp->trxdir = 1;
+    sp->trxdiraddr = GS_REG_TRXDIR;
     CpuSync();
     return 7;
 }

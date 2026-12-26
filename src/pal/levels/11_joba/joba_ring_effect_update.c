@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -51,16 +52,16 @@ void joba_ring_effect_update_pal(Moby *obj)
             azimuth = fast_arc_tan(point[0] - obj->position[0], point[1] - obj->position[1]);
             elevation = fast_arc_tan(vec_distance_xy(obj->position, point),
                                       point[2] - obj->position[2]);
-            azimuth = fast_subtract_rotations(azimuth, state->f9C * 0.017453294f);
+            azimuth = fast_subtract_rotations(azimuth, state->f9C * DEG(1));
             elevation = fast_subtract_rotations(elevation,
-                                      math_random_signed_float_range(state->fA4, state->fA0) * 0.017453294f);
+                                      math_random_signed_float_range(state->fA4, state->fA0) * DEG(1));
             if (state->max_elevation < elevation)
                 elevation = state->max_elevation;
             if (elevation < state->min_elevation)
                 elevation = state->min_elevation;
 
             radius = fast_vec_dist(obj->position, point);
-            step = math_random_signed_float_range(state->f98 * 0.020000001f, state->f94 * 0.020000001f);
+            step = math_random_signed_float_range(state->f98 * PAL_SPEED(PER_SEC(1)), state->f94 * PAL_SPEED(PER_SEC(1)));
             radius += step;
             if (state->max_radius < radius)
                 radius = state->max_radius;

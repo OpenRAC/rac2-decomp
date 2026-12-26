@@ -56,7 +56,7 @@ void coll_update_ground_contact(Moby *self, Ctl *ctl, void *target, void *newpos
     }
     position = self->position;
     if (changed) {
-        *(VecQuad *)position = *(VecQuad *)newpos;
+        vec_copy(position, newpos);
         coll_probe_ground_ahead(self, ctl);
         dist = fast_vec_dist(position, g_arena_anchor_pos);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/particles.h"
 #include "game/math.h"
@@ -77,7 +78,7 @@ int small_list_menu_set_selected(UiSmallListMenu *object, int arg)
 {
     UiOptionList *child = &object->list;
     option_list_update(child, arg);
-    option_list_set_position(child, (object->position)[0], (object->position)[1]);
+    option_list_set_position(child, object->position[0], object->position[1]);
     return 0;
 }
 
@@ -119,9 +120,8 @@ void list_menu_noop_hook(void)
 /* Draws the selection cursor, playing a sound if a direction button was pressed. */
 void list_menu_draw_cursor(char *object)
 {
-    extern int g_menu_input_flags;
     int *slot;
-    if (g_menu_input_flags & 0x5000)
+    if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
     object += 0xE4;
     slot = widget_get_colors(object);

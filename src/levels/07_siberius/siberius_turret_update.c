@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/fuse.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -47,13 +48,13 @@ void siberius_turret_update(u8 *moby)
         break;
     case 3: {
         s32 period, tick;
-        swing_update_yaw((s8 *)moby, g_turret_yaw_rate * 0.0002908882452175f);
+        swing_update_yaw((s8 *)moby, g_turret_yaw_rate * DEG_PER_SEC(1));
         period = g_turret_period;
         tick = g_frame_l07_counter;
         if (tick % period == 0) {
             matrix_mul_vec3(position, g_turret_l07_muzzle_offset, ((Moby *)moby)->rot_rows);
             FastVecAdd(position, position, ((Moby *)moby)->position);
-            vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * 0.0166666675359f);
+            vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * PER_SEC(1));
             PlayMobySound(0, 0, (char *)moby);
             spark_shot_spawn(moby, position, velocity, state->info.damage);
         }

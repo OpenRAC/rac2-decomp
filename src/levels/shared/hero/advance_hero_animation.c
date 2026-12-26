@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -83,7 +84,7 @@ void AdvanceHeroAnimation(void)
                 hero_clear_queued_anim();
                 anim_sync_second_to_main();
             } else if (g_hero.anim_loop_frame != -1 && g_hero.queued_anim_frame < obj->next_frame) {
-                g_hero.anim_frame_rate = 0.33333334f;
+                g_hero.anim_frame_rate = PER_SEC(20);
                 obj->anim_time = 0.0f;
                 obj->next_frame = g_hero.anim_loop_frame;
                 *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));

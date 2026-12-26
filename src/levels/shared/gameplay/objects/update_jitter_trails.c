@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -36,7 +37,7 @@ void UpdateJitterTrails(unsigned char *object)
             sign = 1.0f;
             for (j = 1; j < 5; j++) {
                 FastVecSub(&axis, &D_L00_0023D9E0_1[i][j - 1], &g_camera_l00_position);
-                angle = math_random_float_range(0.17453295f, 0.78539824f) * sign;
+                angle = math_random_float_range(DEG(10), DEG(45)) * sign;
                 sign = -sign;
                 math_apply_axis_rotation_to_quat(&direction, &direction, &axis, angle);
                 FastVecAdd(&g_trail_points[i][j], &D_L00_0023D9E0_1[i][j - 1], &direction);

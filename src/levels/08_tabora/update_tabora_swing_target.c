@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -25,8 +26,8 @@ void UpdateTaboraSwingTarget(Moby *obj)
         if (vars->handle_1E8 == -1 || (rand() & 1)) {
             qcopy(vars->wander_point, vars->spawn_position);
         } else {
-            lo = -3.1415927f;
-            hi = 3.1415927f;
+            lo = -PI;
+            hi = PI;
             r = 3.0f;
             vars->wander_point[0] = FastCos(math_random_float_range(lo, hi)) * r;
             c = FastSin(math_random_float_range(lo, hi));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/sway_path.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -20,15 +21,15 @@ void sway_apply_wobble(Moby *moby) {
 
     if ((char *)soundRecord->voice.moby != moby || soundRecord->voice.state == VOICE_FREE)
         vars->sound = PlayMobySound(1, 4, moby);
-    *(VecQuad *)moby->position = *(VecQuad *)vars->path_position;
-    *(VecQuad *)moby->rot = *(VecQuad *)vars->path_rotation;
-    phase = FastAddRotations(vars->phase_148, 0.008726648f);
+    vec_copy(moby->position, vars->path_position);
+    vec_copy(moby->rot, vars->path_rotation);
+    phase = FastAddRotations(vars->phase_148, PER_SEC(DEG(30)));
     vars->phase_148 = phase;
     moby->rot[0] += FastSin(phase) * 0.05f;
-    phase = FastAddRotations(vars->phase_144, 0.0145444125f);
+    phase = FastAddRotations(vars->phase_144, DEG_PER_SEC(50));
     vars->phase_144 = phase;
     moby->rot[1] += FastSin(phase) * 0.05f;
-    phase = FastAddRotations(vars->phase_140, 0.020362178f);
+    phase = FastAddRotations(vars->phase_140, DEG_PER_SEC(70));
     vars->phase_140 = phase;
     moby->position[2] += FastSin(phase) * 0.25f;
 }

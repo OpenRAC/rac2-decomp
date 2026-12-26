@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/vaporizer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -27,7 +28,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
     VaporizerVars *state = moby->pvars;
 
     char *beam;
-    float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * 0.016666668f;
+    float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PER_SEC(1);
     int mode;
     char *model;
     char *collision;
@@ -43,7 +44,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
     mode = 0;
     if (g_hero.item_mode) {
         mode = 1;
-        math_compute_aim_direction((char *)velocity, (char *)origin, speed, 128.0f, 0.34906590f);
+        math_compute_aim_direction((char *)velocity, (char *)origin, speed, 128.0f, DEG(20));
     } else if (g_hero.aim_target) {
         vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, speed);
     }
@@ -51,7 +52,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
         Moby *target = (void *)state->target;
         if ((target && g_hero.item_mode) || (g_hero.aim_target && !g_hero.item_mode)) {
             if (target)
-                qcopy(targetPosition, (target->position));
+                qcopy(targetPosition, target->position);
             else
                 /* lq ignores the low four address bits: this reads the quadword holding +0xBF8. */
                 qcopy(targetPosition, &g_hero.aim_target);

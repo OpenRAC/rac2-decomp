@@ -1,5 +1,6 @@
 /* lift_l02_update_pal, the PAL copy of lift_l02_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename lift_apply_wobble becomes lift_apply_wobble_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -188,7 +189,7 @@ void lift_l02_update_pal(Moby *object)
             if (object->next_seq)
                 anim_start_blended_pal(object, 0, 0, 37);
         }
-        ApproachValue(&state->unk_CC, g_lift_target_speed * 0.020000001f, g_lift_accel_step * 0.00040000002f);
+        ApproachValue(&state->unk_CC, g_lift_target_speed * PAL_SPEED(PER_SEC(1)), g_lift_accel_step * PAL_ACCEL(PER_SEC_SQ(1)));
         vec_scale_to_length(&delta, object->rot_rows, state->unk_CC);
         delta.f[2] = 0.0f;
         FastVecAdd(&state->start_position, &state->start_position, &delta);
@@ -204,13 +205,13 @@ void lift_l02_update_pal(Moby *object)
             coll_sweep_from_object(object, &point, layer, g_lift_sweep_radius[0], 1.0f, 1.0f, 0, 1, 0);
         } while (++i < count);
         qcopy_nc(&point, g_camera_l02_position);
-        point.f[2] += 0.020000001f;
+        point.f[2] += PAL_SPEED(PER_SEC(1));
         qcopy_nc(&aim, (g_camera_l02_position + 0x10));
         distance = vec_distance_xy(&point, g_hero.motion.pos);
         target = fast_arc_tan(distance, g_hero.motion.pos[2] - point.f[2]);
-        StepAngleTowardTarget(aim.f + 1, 0, -target, 0.015707966f);
+        StepAngleTowardTarget(aim.f + 1, 0, -target, PAL_SPEED(PER_SEC(DEG(45))));
         target = fast_arc_tan(g_hero.motion.pos[0] - point.f[0], g_hero.motion.pos[1] - point.f[1]);
-        StepAngleTowardTarget(aim.f + 2, 0, target, 0.031415932f);
+        StepAngleTowardTarget(aim.f + 2, 0, target, PAL_SPEED(PER_SEC(DEG(90))));
         object_copy_vector_to_selected(&point);
         cam_set_state_rotation(&aim);
         {
@@ -221,7 +222,7 @@ void lift_l02_update_pal(Moby *object)
                 object->state_time = stored;
             }
             if (previous >= 101)
-                ApproachValue(g_grab_highlight_level, 1.0f, 0.040000003f);
+                ApproachValue(g_grab_highlight_level, 1.0f, PAL_SPEED(PER_SEC(2)));
             else {
                 s32 slot;
                 VoicePoolRow *sound_record;
@@ -265,7 +266,7 @@ void lift_l02_update_pal(Moby *object)
         break;
     }
     case 3:
-        ApproachValue(g_grab_highlight_level, 0.0f, 0.040000003f);
+        ApproachValue(g_grab_highlight_level, 0.0f, PAL_SPEED(PER_SEC(2)));
         if (g_grab_highlight_level[0] <= 0.0f) {
             state->unk_CC = 0.0f;
             moby_set_state(object, 1, -1);

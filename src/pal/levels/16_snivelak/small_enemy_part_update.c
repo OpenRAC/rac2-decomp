@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -39,9 +40,9 @@ void small_enemy_part_update_pal(Moby *moby)
         state->reaction.height = 0.5f;
         state->move.max_step_up = 0.5f;
         state->move.max_step_down = 0.5f;
-        state->move.max_slope = 3.141593f;
-        state->move.walk_angle = 0.52359885f;
-        moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.00062831864f, 0.04188791f);
+        state->move.max_slope = DEG(180);
+        state->move.walk_angle = DEG(30);
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC_SQ(90)), 0.04188791f);
         state->move.flags |= 2;
         if (state->info.max_health == 0) {
             state->info.max_health = 1;

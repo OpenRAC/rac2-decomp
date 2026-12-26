@@ -1,6 +1,8 @@
 /* hopping_enemy_update_pal, the PAL copy of hopping_enemy_update: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
 #include "structs/hero.h"
@@ -42,11 +44,11 @@ void hopping_enemy_update_pal(Moby *obj) {
     switch (obj->behavior) {
     case HOPPING_ENEMY_IS_CALM:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.0072000003f,0.080000006f,0.010053098f,0.5026549f);
-            vars->move.anim_base_speed=g_hopping_enemy_alt_hop_rate*0.020000001f;
-            vars->move.braking=0.0096f;
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(0.005f),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(1440))));
+            vars->move.anim_base_speed=g_hopping_enemy_alt_hop_rate*PAL_SPEED(PER_SEC(1));
+            vars->move.braking=PAL_ACCEL(0.006666667f);
             vars->move.arrive_distance=0.5f;
-            vars->react_timer=((s32)(math_random_int_range(0,30)) * 5 + 2) / 6;
+            vars->react_timer=PAL_FRAMES(math_random_int_range(0,30));
         }
         if (vars->sees_hero==1 && FastDecTimer(&vars->react_timer)) {
             if (math_random_int_below(3)) moby_set_state(obj,HOPPING_ENEMY_CHASES,HOPPING_ENEMY_FIGHTS);
@@ -55,13 +57,13 @@ void hopping_enemy_update_pal(Moby *obj) {
             if (math_random_int_below(2)) moby_set_state(obj,HOPPING_ENEMY_LOOKS_LONGER,HOPPING_ENEMY_IS_ALERT);
             else moby_set_state(obj,HOPPING_ENEMY_LOOKS,HOPPING_ENEMY_IS_ALERT);
             vars->is_alert=0;
-            if (vars->alert_timer<250) vars->alert_timer=((s32)(math_random_int_range(480,600)) * 5 + 2) / 6;
+            if (vars->alert_timer<250) vars->alert_timer=PAL_FRAMES(math_random_int_range(480,600));
         }
         break;
     case HOPPING_ENEMY_IS_ALERT:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.0072000003f,0.080000006f,0.025132746f,1.2566373f);
-            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.020000001f;
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(0.005f),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(1)),PAL_SPEED(DEG(60)));
+            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*PAL_SPEED(PER_SEC(1));
             vars->move.arrive_distance=0.05f;
         }
         if (vars->sees_hero==1) moby_set_state(obj,HOPPING_ENEMY_CHASES,HOPPING_ENEMY_FIGHTS);
@@ -69,15 +71,15 @@ void hopping_enemy_update_pal(Moby *obj) {
         break;
     case HOPPING_ENEMY_FIGHTS:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.0072000003f,0.080000006f,0.025132746f,1.2566373f);
-            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.020000001f;
-            vars->move.braking=0.0096f;
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(0.005f),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(1)),PAL_SPEED(DEG(60)));
+            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*PAL_SPEED(PER_SEC(1));
+            vars->move.braking=PAL_ACCEL(0.006666667f);
             vars->move.arrive_distance=0.05f;
-            vars->react_timer=((s32)(math_random_int_range(0,30)) * 5 + 2) / 6;
+            vars->react_timer=PAL_FRAMES(math_random_int_range(0,30));
         }
         if (vars->sees_hero!=1 && FastDecTimer(&vars->react_timer)) {
             moby_set_state(obj,HOPPING_ENEMY_CHOOSES,HOPPING_ENEMY_IS_ALERT);
-            vars->alert_timer=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;
+            vars->alert_timer=PAL_FRAMES(math_random_int_range(580,600));
         }
         break;
     case HOPPING_ENEMY_IS_HIT:
@@ -91,7 +93,7 @@ void hopping_enemy_update_pal(Moby *obj) {
             if (vars->sees_hero==1) moby_set_state(obj,HOPPING_ENEMY_CHASES,HOPPING_ENEMY_FIGHTS);
             else {
                 moby_set_state(obj,HOPPING_ENEMY_CHOOSES,HOPPING_ENEMY_IS_ALERT);
-                vars->alert_timer=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;
+                vars->alert_timer=PAL_FRAMES(math_random_int_range(580,600));
             }
         }
         break;
@@ -102,7 +104,7 @@ void hopping_enemy_update_pal(Moby *obj) {
         if (flag_set_first_pending(obj)) {
             int choice=!math_random_int_below(4);
             if (obj->next_seq!=choice) anim_start_blended_pal(obj,choice,0,8);
-            vars->idle_timer=((s32)(math_random_int_range(60,120)) * 5 + 2) / 6;
+            vars->idle_timer=PAL_FRAMES(math_random_int_range(60,120));
         }
         if (obj->next_seq==1) {
             if (obj->anim_flags&2) anim_start_blended_pal(obj,0,0,17);
@@ -185,7 +187,7 @@ void hopping_enemy_update_pal(Moby *obj) {
         break;
     case HOPPING_ENEMY_CHASES:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended_pal(obj,6,0,4);
-        if (!(obj->state_time&3)) vars->side=(float)moby_count_group_side_from_object(obj,(int)g_hero.moby,-1)*0.087266475f;
+        if (!(obj->state_time&3)) vars->side=(float)moby_count_group_side_from_object(obj,(int)g_hero.moby,-1)*DEG(5);
         moby_step_shared_movement_pal(obj,&vars->aim,1);
         moby_turn_toward_target_limited(obj);
         if (vars->move.target_distance<=1.25f) moby_set_state(obj,HOPPING_ENEMY_BITES,-1);

@@ -10,7 +10,7 @@ int moby_is_spot_free_of_blockers(Moby *object)
     int count;
     int i;
     char *entry;
-    *(VecQuad *)position = *(VecQuad *)object->position;
+    vec_copy(position, object->position);
     count=coll_process_hit(position, 5.0f, 0, object, 0);
     if (count != 0) {
     for (i=0;i<count;i++) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -38,10 +39,10 @@ void vaporizer_add_chain_joint_pal(Moby *object, char *position)
     int offset = index * 0x30;
     entry = (char **)((state->point_index << 2) + (int)table);
     qcopy(((L00Joint *)(offset + (int)*entry))->position, position);
-    ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * 0.017453294f * g_vaporizer_joint_angle_step);
-    ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * 0.017453294f;
+    ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * DEG(1) * g_vaporizer_joint_angle_step);
+    ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * DEG(1);
     ((L00Joint *)(offset + (int)*entry))->length = g_vaporizer_joint_length;
-    ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * 0.020000001f;
+    ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * PAL_SPEED(PER_SEC(1));
     vaporizer_set_chain_joint_offset(*entry, index);
     ((unsigned short)state->length)++;
 }

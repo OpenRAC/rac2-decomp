@@ -64,19 +64,19 @@ void UpdateWaveMesh_pal(Moby *object)
         qcopy(g_water_wave_position, g_hero.motion.pos);
         g_water_wave_position[3] = 48.0f;
         g_hero.dive_lockout = 5;
-        angle = (float)(g_frame_l12_counter[0] % 360) * 0.017444444820284843f - 3.140000104904175f;
+        angle = (float)(g_frame_l12_counter[0] % 360) * 0.017444445f - 3.14f;
         g_water_wave_position[2] = FastSin(angle) * 0.25f + 59.5f;
-        data->offset += ((data->step) * 1.2f);
+        data->offset += (data->step * 1.2f);
         if (data->offset >= 8.0f)
             data->offset -= 8.0f;
-        wave0 = FastSin(data->phase_a * 3.141590118408203f) * 0.001f;
-        wave1 = FastSin(data->phase_b * 3.141590118408203f) * 0.001f;
-        wave2 = FastSin(data->phase_c * 3.141590118408203f) * 0.001f;
-        wave3 = FastSin(data->phase_d * 3.141590118408203f) * 0.001f;
-        wave4 = FastSin(data->phase_a * 3.141590118408203f) * 0.001f;
-        wave5 = FastSin(data->phase_b * 3.141590118408203f) * 0.001f;
-        wave6 = FastSin(data->phase_c * 3.141590118408203f) * 0.001f;
-        wave7 = FastSin(data->phase_d * 3.141590118408203f) * 0.001f;
+        wave0 = FastSin(data->phase_a * 3.14159f) * 0.001f;
+        wave1 = FastSin(data->phase_b * 3.14159f) * 0.001f;
+        wave2 = FastSin(data->phase_c * 3.14159f) * 0.001f;
+        wave3 = FastSin(data->phase_d * 3.14159f) * 0.001f;
+        wave4 = FastSin(data->phase_a * 3.14159f) * 0.001f;
+        wave5 = FastSin(data->phase_b * 3.14159f) * 0.001f;
+        wave6 = FastSin(data->phase_c * 3.14159f) * 0.001f;
+        wave7 = FastSin(data->phase_d * 3.14159f) * 0.001f;
         for (i = 0; i < 21; i++) {
             float *vertex = g_barrier_vertex_table[i];
 

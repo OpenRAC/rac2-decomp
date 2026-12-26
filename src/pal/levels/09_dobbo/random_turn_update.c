@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
@@ -20,10 +21,10 @@ void random_turn_update_pal(Moby *moby) {
     case 1:
         if (moby->behavior != 0) {
             moby->rot[1] = FastAddRotations(
-                moby->rot[1], -((float)moby->command * 0.0003490659f));
+                moby->rot[1], -((float)moby->command * PAL_SPEED(DEG_PER_SEC(1))));
         } else {
             moby->rot[1] = FastAddRotations(
-                moby->rot[1], (float)moby->command * 0.0003490659f);
+                moby->rot[1], (float)moby->command * PAL_SPEED(DEG_PER_SEC(1)));
         }
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui_pal.h"
 #include "game/audio.h"
 #include "game/ui.h"
@@ -46,7 +47,6 @@ void progressive_scan_screen_init_pal (UiToggleScreen *menu, UiPool *owner)
 extern void prompt_bar_update_pal(void *);
 extern void bar_set_value(void *, int);
 extern unsigned char g_subtitles_option[] __attribute__((sda));
-extern struct { int w0, w1, w2; } g_pad_menu_flags;
 extern float g_sound_screen_offset_a __attribute__((sda));
 extern float g_sound_screen_offset_c __attribute__((sda));
 extern float g_sound_screen_offset_b, g_sound_screen_offset_d;
@@ -72,7 +72,7 @@ int sound_screen_update_pal(UiSoundScreen *menu, int pad_flags)
     } else if (pad_flags & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
         menu->selected = (menu->selected + 1) % 3;
-    } else if (g_pad_menu_flags.w0 & 0x8000) {
+    } else if (g_pad_state.held_unmasked & PAD_LEFT) {
         switch (menu->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 0xC) - 3;
@@ -85,7 +85,7 @@ int sound_screen_update_pal(UiSoundScreen *menu, int pad_flags)
             break;
         }
         }
-    } else if (g_pad_menu_flags.w0 & 0x2000) {
+    } else if (g_pad_state.held_unmasked & PAD_RIGHT) {
         switch (menu->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 0xC) + 3;

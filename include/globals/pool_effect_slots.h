@@ -12,7 +12,7 @@ typedef struct PoolEffectSlots {
     /* 0x04C */ f32 speed[3];
     /* 0x058 */ f32 amplitude[3];
     /* 0x064 */ f32 angle2[3];
-    /* 0x070 */ f32 unk_070[3];
+    /* 0x070 */ f32 speeds[3];
     /* 0x07C */ f32 amplitude2[3];
     /* 0x088 */ s32 fade;
     /* 0x08C */ void *owner;

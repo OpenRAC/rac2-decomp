@@ -27,7 +27,7 @@ void BlendCameraPose(Moby *object)
     float startAngle,endAngle,startLength,endLength,startHeight,endHeight,angle,length;
     float *position;
     if (state->linked_moby==-1) return;
-    if (state->grow<1.0f) math_step_value_toward_target(&state->grow,1.0f,(float *)&state->grow_speed,0.0001850000117f,0.0001850000117f,0.01110000070f);
+    if (state->grow<1.0f) math_step_value_toward_target(&state->grow,1.0f,(float *)&state->grow_speed,0.00018500001f,0.00018500001f,0.011100001f);
     euler_rotation_basis(local.source,state->rotation);
     if (state->grow<1.0f) {
         startAngle=fast_arc_tan(g_cam_blend_start_offset[0],g_cam_blend_start_offset[1]);
@@ -36,11 +36,11 @@ void BlendCameraPose(Moby *object)
         endLength=vec_length_xy(g_cam_blend_end_offset);
         startHeight=g_cam_blend_start_offset[2]; endHeight=g_cam_blend_end_offset[2];
         angle=math_move_angle_toward_target(startAngle,endAngle,state->grow);
-        length=(endLength-startLength)*(state->grow)+startLength;
+        length=(endLength-startLength)*state->grow+startLength;
         local.position[0]=FastCos(angle)*length;
         local.position[1]=FastSin(angle)*length;
         local.position[2]=0.0f;
-        local.position[2]=(endHeight-startHeight)*(state->grow)+startHeight;
+        local.position[2]=(endHeight-startHeight)*state->grow+startHeight;
     } else { qcopy(local.position,g_cam_blend_end_offset); }
     position=local.position;
     matrix_mul_vec3(position,position,local.source);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/pulsing_platform_linked.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -23,7 +24,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
     case 0:
         state->ride.flags |= 4;
         entity->state = 1;
-        state->wave_phase = 3.1415927410125732f;
+        state->wave_phase = PI;
         state->phase = 0;
         g_pulsing_platform_linked_counter = 0;
         qcopy(state->home, entity->position);
@@ -39,16 +40,16 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
                 state->sound = PlayMobySound(0, 4, entity);
             }
             entity->state = 2;
-            state->wave_phase = 3.1415927410125732f;
+            state->wave_phase = PI;
             state->phase = 0;
         }
         break;
     }
     case 2: {
         VoicePoolRow *sound_slot;
-        state->phase += 0.05235988646745682f;
-        state->wave_phase = FastAddRotations(state->wave_phase, 0.05235988646745682f);
-        if (state->phase >= 3.1415927410125732f) {
+        state->phase += PER_SEC(DEG(180));
+        state->wave_phase = FastAddRotations(state->wave_phase, PER_SEC(DEG(180)));
+        if (state->phase >= PI) {
             if (state->sound != -1) {
                 sound_slot = VOICE_ROW(state->sound);
                 if ((u8 *)sound_slot->voice.moby == entity && sound_slot->voice.state)
@@ -78,9 +79,9 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
     }
     case 4: {
         VoicePoolRow *sound_slot;
-        state->phase += 0.05235988646745682f;
-        state->wave_phase = FastAddRotations(state->wave_phase, 0.05235988646745682f);
-        if (state->phase >= 6.2831854820251465f) {
+        state->phase += PER_SEC(DEG(180));
+        state->wave_phase = FastAddRotations(state->wave_phase, PER_SEC(DEG(180)));
+        if (state->phase >= 2 * PI) {
             if (state->sound != -1) {
                 sound_slot = VOICE_ROW(state->sound);
                 if ((u8 *)sound_slot->voice.moby == entity && sound_slot->voice.state)
@@ -88,7 +89,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
             }
             state->sound = -1;
             entity->state = 1;
-            state->wave_phase = 3.1415927410125732f;
+            state->wave_phase = PI;
             state->phase = 0;
             qcopy(entity->position, state->home);
         } else {

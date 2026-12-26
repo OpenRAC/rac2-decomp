@@ -18,7 +18,7 @@ int creature_push_out_of_coll(Moby *object, MoveController *record) {
     initial.q = 0;
     initial.f[2] = record->clearance + *(float *)record;
     offset.q = (VecQuad)initial.q;
-    matrix_mul_vec3((float *)&offset, (float *)&offset, (float *)(object->rot_rows));
+    matrix_mul_vec3((float *)&offset, (float *)&offset, (float *)object->rot_rows);
     FastVecAdd(&position, origin, &offset);
     if (!coll_test_point(&position, record->flags & 2, object, *(float *)record)) {
         result = 0;

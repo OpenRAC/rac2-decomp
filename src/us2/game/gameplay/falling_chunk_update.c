@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/particles.h"
@@ -45,7 +46,7 @@ void falling_chunk_update_us2(Moby *moby)
     case 1:
         qcopy(old, moby->position);
         FastVecAdd(moby->position, moby->position, state);
-        state->velocity[2]-=0.003055555745959282f;
+        state->velocity[2]-=PER_SEC_SQ(11);
         moby->rot[1]=FastAddRotations(moby->rot[1], state->pitch_speed);
         moby->rot[2]=FastAddRotations(moby->rot[2], state->yaw_speed);
         coll_get_ground_height_at_position(moby->position, hit);
@@ -64,7 +65,7 @@ void falling_chunk_update_us2(Moby *moby)
             else {
                 if (state->lock_mode) {
                     moby->position[2]+=1;
-                    *(VecQuad *)velocity = *(VecQuad *)((Moby *)moby)->position;
+                    vec_copy(velocity, ((Moby *)moby)->position);
                     part_spawn_ground_impact_effect(velocity);
                     moby->position[2]-=1;
                     SampleSurfaceHeightMap(&moby->position[2], velocity, moby->position[0], moby->position[1], moby->position[2]);
@@ -78,7 +79,7 @@ void falling_chunk_update_us2(Moby *moby)
     case 2:
         qcopy(old, moby->position);
         FastVecAdd(moby->position, moby->position, state);
-        state->velocity[2]-=0.003055555745959282f;
+        state->velocity[2]-=PER_SEC_SQ(11);
         moby->rot[1]=FastAddRotations(moby->rot[1], state->pitch_speed);
         moby->rot[2]=FastAddRotations(moby->rot[2], state->yaw_speed);
         hero_check_under_falling_object_us2(moby);
@@ -87,7 +88,7 @@ void falling_chunk_update_us2(Moby *moby)
             moby->state=3;
             state->timer=80;
             moby->position[2]+=1;
-            *(VecQuad *)position = *(VecQuad *)((Moby *)moby)->position;
+            vec_copy(position, ((Moby *)moby)->position);
             part_spawn_ground_impact_effect(position);
             moby->position[2]-=1;
             SampleSurfaceHeightMap(&moby->position[2], velocity, moby->position[0], moby->position[1], moby->position[2]);
@@ -99,7 +100,7 @@ void falling_chunk_update_us2(Moby *moby)
         qcopy(old, moby->position);
         FastVecAdd(moby->position, moby->position, state);
         FastVecScale(state, state, 0.8f);
-        state->velocity[2]-=0.002444444689899683f;
+        state->velocity[2]-=0.0024444447f;
         moby->rot[1]=FastAddRotations(moby->rot[1], state->pitch_speed);
         moby->rot[2]=FastAddRotations(moby->rot[2], state->yaw_speed);
         fast_vec_dist(old, moby->position);
@@ -119,7 +120,7 @@ void falling_chunk_update_us2(Moby *moby)
         velocity[1]=math_random_float_range(low, high);
         velocity[2]=math_random_float_range(low, 2);
         velocity[3]=0;
-        vec_scale_to_length(velocity, velocity, math_random_float_range(0.06666667f, 0.13333334f)*scale);
+        vec_scale_to_length(velocity, velocity, math_random_float_range(PER_SEC(4), PER_SEC(8))*scale);
         part_spawn_bubble(moby->position, velocity, math_random_float_range(0.05f, 0.1f)*210000.0f, height);
         if (fast_dec_word_timer(&state->timer)) moby->state=4;
         break;

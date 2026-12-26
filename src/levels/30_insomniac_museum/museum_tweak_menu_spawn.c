@@ -15,7 +15,7 @@ char *museum_tweak_menu_spawn(Moby *owner)
     int i;
 
     if (menu != 0) {
-        *(VecQuad *)menu->position = *(VecQuad *)owner->position;
+        vec_copy(menu->position, owner->position);
         menu->parent = owner;
         menu->update_dist = 0xFF;
         for (i = 0; i < 16; i++) {

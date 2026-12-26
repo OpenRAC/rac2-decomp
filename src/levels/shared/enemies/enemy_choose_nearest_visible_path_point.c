@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
@@ -13,6 +14,7 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "pvars/spatial_trigger.h"
 
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 
@@ -105,8 +107,8 @@ void group_try_claim_attack_slot(Moby *moby) {
         if (owner != 0) {
             u8 ownerState = owner->state;
 
-            if (ownerState != 0xFE) {
-                if (ownerState != 0xFD) {
+            if (ownerState != MOBY_FREE) {
+                if (ownerState != MOBY_DELETED) {
                     if (ownerIndex != (((s32)self - mobyBase) >> 8))
                         return;
                 }
@@ -177,14 +179,18 @@ void trigger_apply_settings_to_object(int index, L12Settings *settings, int enab
     }
 }
 
-/* Applies a trigger's settings to every object in one group list. */
-void trigger_apply_settings_to_group(s32 a0, s32 settings, s32 groupId, s32 enable) {
-    s16 *ids = g_moby_l12_group_lists[groupId];
+/* An entry of rilgar_moby_groups: the number of a moby, and a mark on the last one. */
+#define GROUP_MOBY(entry) ((entry) & 0x7FFF)
+#define GROUP_GOES_ON(entry) ((s16)(entry) >= 0)
 
-    if (ids != 0) {
+/* Applies a trigger's settings to every object in one group list. */
+/* rac1-decomp src/overlays/shared/trigger_switches_and_hoverboard.c: apply_spatial_trigger_to_moby_list() */
+void trigger_apply_settings_to_group(Moby *trigger_moby, SpatialTriggerVars *trigger, int group, int inside) {
+    u16 *entry = g_moby_l12_group_lists[group];
+    if (entry != 0) {
         do {
-            trigger_apply_settings_to_object(*(u16 *)ids & 0x7FFF, settings, enable);
-        } while (*ids++ >= 0);
+            trigger_apply_settings_to_object(GROUP_MOBY(*entry), trigger, inside);
+        } while (GROUP_GOES_ON(*entry++));
     }
 }
 
@@ -271,10 +277,10 @@ void hopping_enemy_play_death_blast(Moby *obj) {
     offset.f[2] = 0.75f;
     matrix_mul_vec3(pos, &offset, obj->rot_rows);
     FastVecAdd(pos, pos, obj->position);
-    part_spawn_explosion_with_sparks(obj, pos, -1, 0.3330000042915344f, 0.0f);
+    part_spawn_explosion_with_sparks(obj, pos, -1, 0.333f, 0.0f);
     FastVecSub(dir, obj->position, g_hero.motion.pos);
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
-    vec_scale_to_length(dir, dir, 0.10000000894069672f);
+    vec_scale_to_length(dir, dir, PER_SEC(6));
     color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;
     part_spawn_masked_debris(obj, color & 0x1F, dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     DeleteMoby(obj);

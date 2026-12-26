@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -94,7 +95,7 @@ void follower_l05_update_pal(Moby *owner)
         follower_set_push_vector(owner,&v);
         if (follower_has_reached_target(owner)) {
             follower_set_state(owner,5);
-            vars->state_timer=((s32)(math_random_int_range(300,600)) * 5 + 2) / 6;
+            vars->state_timer=PAL_FRAMES(math_random_int_range(300,600));
         }
         break;
     case 5:

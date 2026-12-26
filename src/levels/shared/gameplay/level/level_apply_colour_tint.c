@@ -22,6 +22,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "enums/level.h"
 #include "structs/moby.h"
 
 extern void ref_L09_003F9040_00(s8 *, s32, s32, s32);
@@ -38,7 +39,7 @@ void level_apply_colour_tint(Moby *moby) {
     s32 packed_value;
 
     switch (g_current_map_index) {
-    case 8:
+    case LEVEL_TABORA:
         packed_value = g_moby_tint_rgb_map8;
         alpha_mask = 0xFF000000;
         if ((packed_value & alpha_mask) != 0) {
@@ -46,7 +47,7 @@ void level_apply_colour_tint(Moby *moby) {
         }
         color_word = g_moby_tint_colour_word_map8;
         goto block_9;
-    case 20:
+    case LEVEL_YEEDIL:
         packed_value = g_moby_tint_rgb_map20;
         alpha_mask = 0xFF000000;
         if ((packed_value & alpha_mask) != 0) {
@@ -58,7 +59,7 @@ void level_apply_colour_tint(Moby *moby) {
     return;
 block_9:
     if ((color_word & alpha_mask) != 0) {
-        (moby->glow_color) = color_word;
-        (moby->flags) = (moby->flags) | 0x10;
+        moby->glow_color = color_word;
+        moby->flags = moby->flags | 0x10;
     }
 }

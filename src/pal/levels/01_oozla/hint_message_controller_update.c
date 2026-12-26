@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
@@ -154,7 +155,7 @@ void hint_message_controller_update_pal(Moby *moby) {
             }
         }
     }
-    if ((!g_progress_statistics[9].count || (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_progress_statistics[9].last_time) > 90000U) &&
+    if ((!g_progress_statistics[9].count || (u32)(PAL_FRAMES(g_frame_counter) - g_progress_statistics[9].last_time) > 90000U) &&
         ((g_subtitle_history.f98 & (1U << g_current_map_index)) < 1U))
         subtitle_request_voice_line_pal(0x9b5, 12);
     if (!g_subtitle_history.f9c && IsPointInCuboid(g_hero.motion.pos, vars->area[0]) && !g_progress_statistics[1].count)
@@ -169,20 +170,20 @@ void hint_message_controller_update_pal(Moby *moby) {
     if (IsPointInCuboid(g_hero.motion.pos, vars->area[4]))
         g_subtitle_history.fc0 = 0xffff;
     if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid(g_hero.motion.pos, vars->repeatArea) && !g_subtitle_history.fc0) {
-        if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= ((s32)g_frame_counter * 5 + 2) / 6 - 2U) {
+        if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= PAL_FRAMES(g_frame_counter) - 2U) {
             g_subtitle_history.fc2++;
             if (g_subtitle_history.fc2 >= 150) {
                 subtitle_request_voice_line_pal(0x9b9, 16);
                 g_subtitle_history.fc2 = 0;
             }
         } else {
-            if (g_subtitle_history.fc4 < ((s32)g_frame_counter * 5 + 2) / 6)
-                g_subtitle_history.fc4 = ((s32)g_frame_counter * 5 + 2) / 6;
+            if (g_subtitle_history.fc4 < PAL_FRAMES(g_frame_counter))
+                g_subtitle_history.fc4 = PAL_FRAMES(g_frame_counter);
             g_subtitle_history.fc2 = 0;
         }
     }
     if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid(g_hero.motion.pos, vars->lateArea) &&
-        (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history.fe8) > 3000U)
+        (u32)(PAL_FRAMES(g_frame_counter) - g_subtitle_history.fe8) > 3000U)
         subtitle_request_voice_line_pal(0x9bc, 19);
     if (IsPointInCuboid(g_hero.motion.pos, vars->completeArea0) ||
         IsPointInCuboid(g_hero.motion.pos, vars->completeArea1)) {
@@ -199,7 +200,7 @@ void hint_message_controller_update_pal(Moby *moby) {
         !g_subtitle_history.f2b8 && !g_game_flag_table.flags7b.bits.bit1)
         g_progress_statistics[37].count = 0;
     if (IsPointInCuboid(g_hero.motion.pos, vars->weaponArea) &&
-        (!g_progress_statistics[37].count || (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_progress_statistics[37].last_time) > 60000U) &&
+        (!g_progress_statistics[37].count || (u32)(PAL_FRAMES(g_frame_counter) - g_progress_statistics[37].last_time) > 60000U) &&
         g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.state.current != HERO_STATE_DYING &&
         ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&vars->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)

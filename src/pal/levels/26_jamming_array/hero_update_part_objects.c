@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -56,23 +59,23 @@ void hero_update_part_objects_pal(void) {
             math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.07330384f);
     }
-    if (g_current_map_index[0] == 26 && g_hero_part_state.mode == 0 && g_hero_part_state.timer < 217) {
+    if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_hero_part_state.mode == 0 && g_hero_part_state.timer < 217) {
         object = g_hero_part_state.parts[3];
         moby_transform_joint_point(object, 0, (char *)transform);
         object += 0x10;
         qcopy((transform + 3), object);
         for (j = 0; j < 8; j++) {
             transform_vector(&position, g_part_offset_positions[j & 1], transform);
-            vec_scale_to_length(&velocity, transform, 0.080000006f);
+            vec_scale_to_length(&velocity, transform, PAL_SPEED(PER_SEC(4)));
             velocity.f[3] = g_part_acceleration_params_gp;
             qzero_nc(&acceleration);
             acceleration.f[3] = g_part_acceleration_params[1];
             color = FastTweenColor(g_part_color_range_gp, g_part_color_range[1], math_random_float_range(0.0f, 1.0f));
             {
                 unsigned int rgb = color & 0xFFFFFF;
-                kind = (math_random_int_range(g_part_kind_range_gp, g_part_kind_range[1]) * 5 + 2) / 6;
-                duration = (math_random_int_range(g_part_kind_range[2], g_part_kind_range[3]) * 5 + 2) / 6;
-                size = (math_random_int_range(g_part_kind_range[4], g_part_kind_range[5]) * 5 + 2) / 6;
+                kind = PAL_FRAMES(math_random_int_range(g_part_kind_range_gp, g_part_kind_range[1]));
+                duration = PAL_FRAMES(math_random_int_range(g_part_kind_range[2], g_part_kind_range[3]));
+                size = PAL_FRAMES(math_random_int_range(g_part_kind_range[4], g_part_kind_range[5]));
                 effect = part_spawn_trail(&position, &velocity, &acceleration, color, rgb,
                                        kind, duration, size, -1);
                 if (effect) effect->draw_range = FloatToInt(2.0f) - 16;

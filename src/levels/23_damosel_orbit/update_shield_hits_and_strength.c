@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -76,13 +77,13 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                         float speed;
                         Moby *child;
 
-                        angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f,
+                        angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * DEG(1),
                                               g_camera_l23_state.rot[2]);
-                        speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
+                        speed = math_random_float_range(2.0f, 4.0f) * PER_SEC(1);
                         vec[0] = FastCos(angle) * speed;
                         vec[1] = FastSin(angle) * speed;
                         vec[2] = 0.0f;
-                        vec[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
+                        vec[2] = math_random_float_range(5.0f, 8.0f) * PER_SEC(1);
                         child = cam_moby_create(moby, 1, moby->oclass, i, moby->position,
                                               moby->rot, vec, 90.0f, 15.0f, 0xFF);
                         if (child != 0)

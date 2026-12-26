@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_path_actor.h"
 #include "pvars/endako_respawning_enemy.h"
 #include "pvars/laser_bot.h"
@@ -136,7 +137,7 @@ void endako_boss_blend_parts(Moby *entity) {
 
     if (state->unk_0D1 == 0) AttachManipulator(entity, 7, (u8 *)state + 0xD0);
     build_axis_rotation_quaternion((u8 *)state + 0xE0, 2, state->rotor_angle);
-    state->rotor_angle = fast_subtract_rotations(state->rotor_angle, 0.41597018f);
+    state->rotor_angle = fast_subtract_rotations(state->rotor_angle, DEG_PER_SEC(1430));
     joint_turn_update(entity, &state->joint0_turn, 0, 0.03f, 0.3f);
     joint_turn_update(entity, &state->joint1_turn, 1, 0.03f, 0.3f);
 }
@@ -237,7 +238,7 @@ u32 path_check_point_reached(Moby *entity) {
     PathEntryEntry *entry = g_path_l03_entry_table[state->path];
     u32 local[4];
 
-    if (point_in_path_xy(sub, entry->unk_010, entry->unk_000)) {
+    if (point_in_path_xy(sub, entry->points, entry->point_count)) {
         if (path_push_point_away(state->path, sub, local,
                         state->move.radius) == 0)
             return 1;
@@ -273,7 +274,7 @@ void rivet_bot_move_along_path(Moby *entity) {
     side = FastVecDot(delta, along);
     if (vec_distance_xy(state->aim.position, point) < 6.0f) {
         float target = (side < 0.0f);
-        ApproachValue(&state->path_distance, target, 0.016666668f);
+        ApproachValue(&state->path_distance, target, PER_SEC(1));
     }
     if (fast_vec_dist(entity->position, point) >= 0.5f) {
         u8 *sound = g_sound_l03_slot_table + state->slot * 0x70;

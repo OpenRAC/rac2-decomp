@@ -26,7 +26,7 @@ int FindNearbyRecordContact(void *position, int **owner, float *target, int *con
     float distance;
     int i;
 
-    *(VecQuad *)local = *(VecQuad *)position;
+    vec_copy(local, position);
     here = local;
     for (i = 0; i < g_nearby_entry_count; i++) {
         if (excluded && g_nearby_entries[i].owner == excluded) continue;

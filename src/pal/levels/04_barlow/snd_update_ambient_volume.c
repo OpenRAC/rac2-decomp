@@ -55,7 +55,7 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
         if((unsigned char *)slot->voice.owner_context!=moby || !slot->voice.state) {
             if(fast_dec_word_timer(&ambient->timer)) {
                 ambient->handle=snd_start_from_table_entry(ambient->sound,flags,moby,volume);
-                if(ambient->maxTime>0) ambient->timer=(ambient->minTime+math_random_int_below(ambient->maxTime-ambient->minTime))*5e+01f;
+                if(ambient->maxTime>0) ambient->timer=(ambient->minTime+math_random_int_below(ambient->maxTime-ambient->minTime))*50.0f;
             } else ambient->handle=-1;
         }
         if(ambient->handle!=-1) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -93,7 +94,7 @@ void turret_update_bob_aim_pal(Moby *moby) {
     if (moby->in_view) {
         qcopy(moby->position, state->last_position);
         r = g_turret_bob_phase;
-        r = FastAddRotations(state->phase, r * 0.0003490659f);
+        r = FastAddRotations(state->phase, r * PAL_SPEED(DEG_PER_SEC(1)));
         state->phase = r;
         r = FastSin(r);
         {
@@ -102,7 +103,7 @@ void turret_update_bob_aim_pal(Moby *moby) {
             part_queue_ground_shadow(moby, amount);
         }
     }
-    if (((moby->flags) ^ 1) & 1) {
+    if ((moby->flags ^ 1) & 1) {
         turret_turn_toward_target_pal(moby);
     }
 }
@@ -127,9 +128,9 @@ float turret_move_toward_target_pal(Moby *moby) {
     FastVecSub(b0, state->goal, state->last_position);
     speed = FastVecLength(state->move.velocity);
     f = FastVecLength(b0);
-    math_approach_target_with_braking(&speed, f, g_turret_move_accel * 0.00040000002f,
-                  g_turret_move_accel * 0.00040000002f,
-                  g_turret_move_max_speed * 0.020000001f);
+    math_approach_target_with_braking(&speed, f, g_turret_move_accel * PAL_ACCEL(PER_SEC_SQ(1)),
+                  g_turret_move_accel * PAL_ACCEL(PER_SEC_SQ(1)),
+                  g_turret_move_max_speed * PAL_SPEED(PER_SEC(1)));
     vec_scale_to_length(state->move.velocity, b0, speed);
     qcopy(src, v);
     hero_set_control_motion_and_step(moby, state->move.velocity);
@@ -139,14 +140,14 @@ float turret_move_toward_target_pal(Moby *moby) {
     a = b1[1] * -gain;
     state->yaw = a;
     state->pitch = b1[0] * gain;
-    if (a > 0.78539824f) {
-        state->yaw = 0.78539824f;
-    } else if (a < -0.78539824f) {
-        state->yaw = -0.78539824f;
+    if (a > DEG(45)) {
+        state->yaw = DEG(45);
+    } else if (a < -DEG(45)) {
+        state->yaw = -DEG(45);
     }
     pitch = state->pitch;
-    if (pitch > 0.78539824f) {
-        state->pitch = 0.78539824f;
+    if (pitch > DEG(45)) {
+        state->pitch = DEG(45);
     } else if (pitch < 0.0f) {
         state->pitch = 0.0f;
     }

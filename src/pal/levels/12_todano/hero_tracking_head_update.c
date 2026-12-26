@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -40,7 +41,7 @@ void hero_tracking_head_update_pal(Moby *moby) {
     case 2: {
         float *target;
 
-        yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]), moby->rot[2]), 1.5707964897155762f);
+        yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]), moby->rot[2]), DEG(90));
         target = &g_hero.motion;
         pitch = fast_arc_tan(vec_distance_xy(target, moby->position), moby->position[2] - g_hero.motion.pos[2]);
         if (vec_distance_xy(moby->position, target) > 20.0f) {
@@ -70,7 +71,7 @@ void hero_tracking_head_update_pal(Moby *moby) {
         DeleteMoby(moby);
         return;
     }
-    if (math_fabs(fast_subtract_rotations(yaw, vars->yaw)) > g_tracking_head_max_yaw * 0.017453294f) {
+    if (math_fabs(fast_subtract_rotations(yaw, vars->yaw)) > g_tracking_head_max_yaw * DEG(1)) {
         VoicePoolRow *effect = VOICE_ROW(vars->effect_id);
 
         if ((u8 *)effect->voice.moby != moby || !effect->voice.state)
@@ -86,10 +87,10 @@ void hero_tracking_head_update_pal(Moby *moby) {
         }
         vars->effect_id = -1;
     }
-    acceleration = 0.0432f;
-    math_approach_target_with_direction_mode(&vars->yaw, yaw, &vars->yaw_velocity, 0, 0.0025132746f, 0.0025132746f, 0.12566373f);
-    damping = 0.43200004f;
-    math_approach_target_with_direction_mode(&vars->pitch, pitch, &vars->pitch_velocity, 0, 0.0025132746f, 0.0025132746f, 0.12566373f);
+    acceleration = PAL_ACCEL(0.03f);
+    math_approach_target_with_direction_mode(&vars->yaw, yaw, &vars->yaw_velocity, 0, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))));
+    damping = PAL_ACCEL(0.3f);
+    math_approach_target_with_direction_mode(&vars->pitch, pitch, &vars->pitch_velocity, 0, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))));
     half_pitch = vars->pitch * 0.5f;
     half_yaw = vars->yaw * 0.5f;
     vars->unk_068 = half_yaw;

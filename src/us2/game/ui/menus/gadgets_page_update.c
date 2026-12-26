@@ -7,8 +7,6 @@
 
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
-extern int g_menu_input_flags;
-extern int g_menu_input_flags;
 extern short g_sequence_active_flag;
 extern MenuGrid g_menu_cursor_object;
 extern MenuFlagTarget *g_menu_flag_target;
@@ -20,7 +18,7 @@ int gadgets_page_update_us2(void)
     int local[4];
     int first = menu_get_setting_value();
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
 
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -35,10 +36,10 @@ void chickenbot_state_machine_update(Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby, 0.005f, 0.06666667f, 0.006981317885220051f,
-                         0.41887909173965454f);
-            vars->move.anim_base_speed = 0.06666667f;
-            vars->move.braking = 0.006666666828095913f;
+            moby_set_controller_speed_limits(moby, 0.005f, PER_SEC(4), DEG(0.4f),
+                         PER_SEC(DEG(1440)));
+            vars->move.anim_base_speed = PER_SEC(4);
+            vars->move.braking = 0.006666667f;
             vars->move.arrive_distance = 0.5f;
             vars->timer = math_random_int_range(0, 30);
         }
@@ -63,9 +64,9 @@ void chickenbot_state_machine_update(Moby *moby)
         break;
     case 1:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby, 0.005f, 0.06666667f, 0.01745329424738884f,
-                         1.047197699546814f);
-            vars->move.anim_base_speed = 0.06666667f;
+            moby_set_controller_speed_limits(moby, 0.005f, PER_SEC(4), DEG(1),
+                         DEG(60));
+            vars->move.anim_base_speed = PER_SEC(4);
             vars->move.arrive_distance = 0.05f;
         }
         if (vars->sees_target == 1) {
@@ -75,10 +76,10 @@ void chickenbot_state_machine_update(Moby *moby)
         break;
     case 2:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby, 0.005f, 0.06666667f, 0.01745329424738884f,
-                         1.047197699546814f);
-            vars->move.anim_base_speed = 0.06666667f;
-            vars->move.braking = 0.006666666828095913f;
+            moby_set_controller_speed_limits(moby, 0.005f, PER_SEC(4), DEG(1),
+                         DEG(60));
+            vars->move.anim_base_speed = PER_SEC(4);
+            vars->move.braking = 0.006666667f;
             vars->move.arrive_distance = 0.05f;
             vars->timer = math_random_int_range(0, 30);
         }
@@ -218,7 +219,7 @@ void chickenbot_state_machine_update(Moby *moby)
         if (flag_set_first_pending(moby) && moby->next_seq != 6)
             anim_start_blended(moby, 6, 0, 5);
         if (!(moby->state_time & 3))
-            vars->unk_31C = moby_count_group_side_from_object(moby, (int)g_hero.moby, -1) * 0.087266475f;
+            vars->unk_31C = moby_count_group_side_from_object(moby, (int)g_hero.moby, -1) * DEG(5);
         moby_run_entry_hook_by_mode(moby, vars->aim.position, 1);
         turret_clamp_aim_yaw_pitch(moby);
         if (vars->move.target_distance <= 1.25f)

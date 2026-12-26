@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/render.h"
 #include "game/particles.h"
 
@@ -51,9 +52,9 @@ void part_spawn_object_sparks(Moby *moby, float rise)
     int i;
 
     for (i = 0; i < OBJECT_SPARK_COUNT; i++) {
-        from[0] = math_random_float_range(-0.016666668f, 0.016666668f);
-        from[1] = math_random_float_range(-0.016666668f, 0.016666668f);
-        from[2] = rise + math_random_float_range(-0.004166667f, 0.004166667f);
+        from[0] = math_random_float_range(-PER_SEC(1), PER_SEC(1));
+        from[1] = math_random_float_range(-PER_SEC(1), PER_SEC(1));
+        from[2] = rise + math_random_float_range(-PER_SEC_SQ(15), PER_SEC_SQ(15));
         from[3] = 0.4f;
         qcopy(to, from);
         to[3] = 0.6f;

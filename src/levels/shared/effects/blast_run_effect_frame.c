@@ -34,7 +34,7 @@ void blast_run_effect_frame(Moby *obj)
         DeleteMoby(obj);
         return;
     }
-    *(VecQuad *)local = *(VecQuad *)obj->position;
+    vec_copy(local, obj->position);
     *(float *)(local + 0xC) = 2.0f;
     r = fast_bsphere_check(local, 100.0f);
     if (r == -1)

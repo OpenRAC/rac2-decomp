@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -76,7 +77,7 @@ void UpdateChildMobyStream_pal(Moby *moby)
 
     for (i = 0; i < 5; i++) {
         offset = offsets[i];
-        offset += 0.10000001f;
+        offset += PAL_SPEED(PER_SEC(5));
         if (offset > end)
             offset = start;
         offsets[i] = offset;

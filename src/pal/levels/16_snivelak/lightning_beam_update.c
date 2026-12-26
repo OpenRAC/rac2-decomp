@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/snivelak_lightning_beam.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -66,7 +67,7 @@ active:
     switch (object->state) {
     case 0:
         start_vendor_beam_pulse_pal(object);
-        state->timer = (*(int *)&state->off_frames * 5 + 2) / 6;
+        state->timer = PAL_FRAMES(*(int *)&state->off_frames);
         object->state = 1;
         state->unk_624 = 2.5f;
         state->unk_008 = 1;

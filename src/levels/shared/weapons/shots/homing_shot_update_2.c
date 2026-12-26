@@ -47,8 +47,8 @@ void homing_l00_shot_update_2(Moby *obj)
     qcopy(previous, obj->position);
     target = (void *)state->target;
     if (target) {
-        if (target->state == 0xFE) goto clear_target;
-        if (target->state == 0xFD || weapon_can_target_object(target)) goto clear_target;
+        if (target->state == MOBY_FREE) goto clear_target;
+        if (target->state == MOBY_DELETED || weapon_can_target_object(target)) goto clear_target;
         {
             { float *t = delta;
             FastVecSub(t, state->target->position, obj->position);

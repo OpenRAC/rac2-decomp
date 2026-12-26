@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -18,7 +19,7 @@ void part_update_falling_pal(Particle *part)
     int cell_x, cell_y;
     float height;
 
-    if (g_current_map_index == 15) {
+    if (g_current_map_index == LEVEL_GORN) {
         if (f[6] < floor_z) {
             part_kill(part);
             return;
@@ -73,7 +74,7 @@ void part_spawn_glow_pal(void *source, int alpha)
     part->shape = 0;
     texture = *g_part_tex_glow;
     *(int *)(part->data) = alpha;
-    part->size = 63000.00390625f;
+    part->size = 63000.004f;
     part->spin = 0xA0;
     part->timer = 0x16;
     part->texture = texture;

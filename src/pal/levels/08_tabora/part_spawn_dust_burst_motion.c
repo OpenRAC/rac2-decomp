@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -31,18 +32,18 @@ void part_spawn_dust_burst_motion_pal(Moby *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-PI, PI));
             offset[0] = x * math_random_float_range(min_radius, max_radius);
-            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-PI, PI));
             y *= math_random_float_range(min_radius, max_radius);
             offset[1] = y;
             offset[2] = 0;
             matrix_mul_vec3(offset, offset, moby->rot_rows);
             {
-                float range = speed * ((max_radius - FastVecLength(offset)) * 0.020000001f) / max_radius;
+                float range = speed * ((max_radius - FastVecLength(offset)) * PAL_SPEED(PER_SEC(1))) / max_radius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range * 0.25f, range));
             }
-            velocity[2] += math_random_float_range(rise * 0.25f, rise) * 0.020000001f;
+            velocity[2] += math_random_float_range(rise * 0.25f, rise) * PAL_SPEED(PER_SEC(1));
             if (moby->state == 5) {
                 qcopy(motion, vars->reaction.velocity);
                 motion[2] = 0;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
@@ -31,8 +33,8 @@ void mob_list_update_flags_us2(void) {
         if (mob->oclass == 0xD54)
             UpdateEquipmentPieces_us2(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && (u32)mob->pvars != 0)
-            math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
+            math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == 9 && ref_L09_002F8FD8_00.mode == 1)
+    if (g_current_map_index == LEVEL_DOBBO && ref_L09_002F8FD8_00.mode == 1)
         gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad, *(void **)((char *)&ref_L09_002F8FD8_00 + 0x194));
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
@@ -6,9 +8,23 @@
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/save.h"
 #include "game/ui.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "globals/hero_moby_default.h"
+#include "globals/view_params.h"
 #include "globals/player_bolts.h"
+#include "globals/shop_close_table.h"
+#include "globals/shop_preview_data.h"
+#include "structs/disc_table.h"
 #include "structs/vendor.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
+
 
 /* Resident record reached through a fixed core symbol: the retail body keeps
    the base in a register and addresses every field by displacement. */
@@ -16,22 +32,14 @@
 #define RAC2_T_RESIDENT138180_F2144BF3D
 #endif
 
+
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
-#include "structs/camera.h"
-#include "structs/vector.h"
+#include "globals/scene_playback_state.h"
 
-/* The table of contents read into 0x14B540: a base sector, then sector/size pairs, two per
-   entry. The extent of the pairs is not known, so the buffer stays incomplete. */
-typedef struct { int sector; int size; } TocFile;
-typedef struct {
-    int header;
-    int base;
-    TocFile files[0];
-} Toc;
-#define TOC_002F5D40 ((Toc *)g_disc_table)
 
 #undef TOC_002F5D40
+
 
 /* Plays the current FMV (g_movie_size, set up by mpeg_begin_movie_playback). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
@@ -48,6 +56,10 @@ typedef union {
 
 extern VendorState g_vendor_menu_state;
 
+
+extern VendorState g_vendor_menu_state;
+/* Its address is one `la` (assembler lui/addiu pair), not a split %hi/%lo: retail
+   schedules the pair as one insn ahead of dst + 0x220. */
 extern PlayerBolts g_player_bolts MACRO_ADDR;
 
 extern int g_shop_right_hold_timer, g_shop_left_hold_timer;
@@ -64,7 +76,7 @@ void UpdateShopMenuInput_pal(void)
     if (state->buy_step) return;
     {
         PadState *input = (PadState *)&g_pad_state;
-        if ((input->pressed_unmasked & 0x2000) ||
+        if ((input->pressed_unmasked & PAD_RIGHT) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
             if (state->row_scroll < 57) {
                 int moved = 0;
@@ -92,7 +104,7 @@ void UpdateShopMenuInput_pal(void)
     {
         PadState *input = (PadState *)&g_pad_state;
         VendorState *state;
-        if ((input->pressed_unmasked & 0x8000) ||
+        if ((input->pressed_unmasked & PAD_LEFT) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
             state = &g_vendor_menu_state;
             if (state->row_scroll >= -56) {
@@ -121,8 +133,8 @@ void UpdateShopMenuInput_pal(void)
     {
         PadState *input = (PadState *)&g_pad_state;
         VendorState *state;
-        if (((input->pressed_unmasked & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
-            ((input->pressed_unmasked & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
+        if (((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
+            ((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
              g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].price != 0)) {
                 state = &g_vendor_menu_state;
                 if (state->mode == 0) {
@@ -153,5 +165,3 @@ rejected:
 finish:
     if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) shop_close_sub_menu_pal();
 }
-
-extern void UpdateShopMenuInput_pal(void);

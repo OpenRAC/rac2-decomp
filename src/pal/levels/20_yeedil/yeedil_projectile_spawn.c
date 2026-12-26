@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
@@ -31,7 +32,7 @@ char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction,
         state->lifetime = lifetime;
         state->unk_1C = extra_value;
         state->timer = 0x32;
-        state->gravity = math_random_float_range(10.0f, 20.0f) * 0.00040000002f;
+        state->gravity = math_random_float_range(10.0f, 20.0f) * PAL_ACCEL(PER_SEC_SQ(1));
     }
     return projectile;
 }
@@ -47,8 +48,8 @@ void turret_turn_toward_target_pal(Moby *moby) {
     char *p = &moby->rot[2];
     float a = state->aim.position[0] - moby->position[0];
     float b = state->aim.position[1] - moby->position[1];
-    float c = g_turret_small_turn_step * 6.981318e-06f;
-    float d = g_turret_turn_step * 0.0003490659f;
+    float c = g_turret_small_turn_step * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+    float d = g_turret_turn_step * PAL_SPEED(DEG_PER_SEC(1));
     float r;
 
     r = fast_arc_tan(a, b);

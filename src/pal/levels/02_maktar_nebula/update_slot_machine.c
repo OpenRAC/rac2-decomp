@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hit_info.h"
 #include "structs/impact.h"
 #include "game/moby.h"
@@ -66,8 +67,8 @@ void UpdateSlotMachine_pal(Moby *moby) {
     init_state->reel[2] = zero;
     init_state->reel[1] = zero;
     init_state->reel[0] = zero;
-    rate = (float *)(state->rates);
-    for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * 0.020000001f;
+    rate = (float *)state->rates;
+    for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * PAL_SPEED(PER_SEC(1));
     if (math_random_int_below(2)) moby->flags |= MOBY_MIRRORED;
     else moby->flags &= ~MOBY_MIRRORED;
     moby->flags |= MOBY_TAKES_HITS;

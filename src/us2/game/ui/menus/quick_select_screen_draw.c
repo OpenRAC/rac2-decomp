@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui_us2.h"
 #include "game/math.h"
 #include "game/moby.h"
 
 
-extern int g_menu_input_flags[];
 extern UiState *g_ui[] __attribute__((sda));
 extern int *widget_get_colors(void *);
 extern float *widget_get_scale(void *);
@@ -33,7 +33,7 @@ void quick_select_screen_draw_us2(UiQuickSelectScreen *self)
     float *scale;
     int *color;
     if (self->enabled) {
-        if (g_menu_input_flags[0]&0xF000) math_ping_pong_blend_values(0,0,1,1,1);
+        if (g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values(0,0,1,1,1);
         highlight=&self->cursor; arrow_left=&self->ring_back; arrow_right=&self->ring_frame;
         color=widget_get_colors(highlight);
         cursor=&self->ring_cursor;

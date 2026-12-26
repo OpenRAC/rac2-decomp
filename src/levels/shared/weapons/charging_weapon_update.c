@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -18,6 +19,7 @@
  * count and timer share a stack record, which keeps the timer's address out of a
  * register that would be issued ahead of the list's address. g_game_l00_mode is
  * declared plain: its macro load uses one register for the lui and the lw. */
+#include "structs/pad.h"
 #include "pvars/charging_weapon.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -33,7 +35,6 @@ extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *,
 
 
 extern int g_game_l00_mode;
-extern int g_pad_held_flags __attribute__((nosda));
 extern int g_charging_weapon_initial_value __attribute__((sda));
 extern unsigned char g_charging_weapon_index __attribute__((nosda));
 extern float g_weapon_effect_scale __attribute__((nosda));
@@ -67,7 +68,7 @@ void charging_weapon_update(Moby *object)
     FastVecAdd(base, base, object->position);
     fast_dec_float_timer(vars);
     if (object->state == 1) {
-        if (g_game_l00_mode || g_hero.item_use_locked || !(g_pad_held_flags & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 23) {
+        if (g_game_l00_mode || g_hero.item_use_locked || !(g_pad_state.pressed & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 23) {
             return;
         }
         if (get_ammo(-1)) {
@@ -120,7 +121,7 @@ void charging_weapon_update(Moby *object)
         hits.timer = (int *)&vars->charging_weapon_initial;
         FastMemZero16(list, 128);
         ReleaseDeadOrExpiredSlots(object);
-        SelectBestTargetInCone(object->position, v, 3.1415929794311523f, 1.047197699546814f, &hits.count, list, 32, 0, 40.0f, 0.0f, 0.0f, 0, 0);
+        SelectBestTargetInCone(object->position, v, DEG(180), DEG(60), &hits.count, list, 32, 0, 40.0f, 0.0f, 0.0f, 0, 0);
         for (i = 0; i < hits.count; i++) {
             TargetInfo *p;
             int active;
@@ -134,7 +135,7 @@ void charging_weapon_update(Moby *object)
                     active = 0;
                 }
             }
-            if (list[i] && *(unsigned char *)((u8 *)(list[i]) + 32) != 254 && *(unsigned char *)((u8 *)(list[i]) + 32) != 253) {
+            if (list[i] && *(unsigned char *)((u8 *)list[i] + 32) != 254 && *(unsigned char *)((u8 *)list[i] + 32) != 253) {
                 if (*(short *)(list[i] + 0xaa) == MOBY_CLASS_SWAMP_MONSTER_I_ARM) {
                     *(unsigned char *)((u8 *)(list[i]) + 0x95) = 9;
                 }

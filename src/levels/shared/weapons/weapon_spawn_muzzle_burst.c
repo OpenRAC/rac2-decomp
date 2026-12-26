@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -37,12 +38,12 @@ void weapon_spawn_muzzle_burst(Moby *object)
     FastVecAdd(&position,object->position,&local);
     angle=0.0f;
     object->command=6;
-    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],0.3490659f);
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],DEG(20));
     qcopy(&start,&saved);
     for(i=0;i<10;i++) {
         BurstParticle *p;
-        angle=FastAddRotations(angle,math_random_float_range(0.0f,0.6283186f));
-        speed=math_random_float_range(0.10000001f,0.3f);
+        angle=FastAddRotations(angle,math_random_float_range(0.0f,DEG(36)));
+        speed=math_random_float_range(PER_SEC(6),0.3f);
         FastVecScale(&velocity,&start,speed);
         p=part_spawn_streak_effect(&position,&velocity);
         if(p) {
@@ -64,15 +65,15 @@ void weapon_spawn_muzzle_burst(Moby *object)
             vec_rotate_by_quaternion(&start,&saved,&matrix);
         }
     }
-    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],g_muzzle_burst_rotation_degrees*0.017453294f);
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],g_muzzle_burst_rotation_degrees*DEG(1));
     angle=0.0f;
     qcopy(&start,&saved);
     qzero_nc(&offset);
     if(g_hero.grounded_frames) FastVecScale(&offset,(Vec4A *)g_hero.motion.displacement,1.7f);
     for(i=9;i>=0;i--) {
         char *p;
-        angle=FastAddRotations(angle,math_random_float_range(0.0f,0.6283186f));
-        speed=math_random_float_range(g_muzzle_burst_speed_min*0.016666668f,g_muzzle_burst_speed_max*0.016666668f);
+        angle=FastAddRotations(angle,math_random_float_range(0.0f,DEG(36)));
+        speed=math_random_float_range(g_muzzle_burst_speed_min*PER_SEC(1),g_muzzle_burst_speed_max*PER_SEC(1));
         FastVecScale(&velocity,&start,speed);
         FastVecAdd(&velocity,&velocity,&offset);
         kind=g_muzzle_burst_kind;

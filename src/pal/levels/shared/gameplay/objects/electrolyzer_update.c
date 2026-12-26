@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -48,14 +49,14 @@ void electrolyzer_update_pal(Moby *object)
         qcopy(&position,&g_camera_l00_position.position);
         qcopy(&angles,&g_camera_l00_position.angles);
         euler_rotation_basis(matrix,angles.f);
-        if((unsigned int)g_pad_state.held&PAD_TRIANGLE)ApproachValue(state,-0.8000001f,0.0028000001f);
-        else if((unsigned int)g_pad_state.held&PAD_CROSS)ApproachValue(state,0.8000001f,0.0028000001f);
+        if((unsigned int)g_pad_state.held&PAD_TRIANGLE)ApproachValue(state,-PAL_SPEED(PER_SEC(40)),PAL_ACCEL(PER_SEC_SQ(7)));
+        else if((unsigned int)g_pad_state.held&PAD_CROSS)ApproachValue(state,PAL_SPEED(PER_SEC(40)),PAL_ACCEL(PER_SEC_SQ(7)));
         vec_scale_to_length(&movement,matrix,state->speed);
         FastVecAdd(&position,&position,&movement);
-        step=g_electrolyzer_turn_step*6.981318e-06f;
+        step=g_electrolyzer_turn_step*PAL_ACCEL(DEG_PER_SEC_SQ(1));
         if(g_hero.stick_magnitude>0.1f)step*=g_hero.stick_magnitude;
-        ApproachValue(&state->turn,-g_hero.stick_x*0.062831864f,step);
-        ApproachValue(&state->pitch,-g_hero.stick_y*0.062831864f,step);
+        ApproachValue(&state->turn,-g_hero.stick_x*PAL_SPEED(PER_SEC(DEG(180))),step);
+        ApproachValue(&state->pitch,-g_hero.stick_y*PAL_SPEED(PER_SEC(DEG(180))),step);
         gravity_get_up_direction(&position,&forward,1);
         FastVecCross(&cross,matrix,&forward);
         pitch=state->pitch;

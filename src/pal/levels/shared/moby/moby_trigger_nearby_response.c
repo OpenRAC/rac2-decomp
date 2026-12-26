@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -41,7 +42,7 @@ void moby_trigger_nearby_response_pal(char *object)
     node = (Node *)g_moby_l00_list_head;
     if (node == 0)
         return;
-    step = 0.01745329424738884f;
+    step = DEG(1);
     while (1) {
         mode = node->mode;
         if (mode == 0xFE)

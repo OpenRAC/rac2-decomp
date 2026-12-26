@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/render.h"
@@ -30,14 +32,14 @@ void saur_beast_update_base_pal(Moby *moby) {
   d->info.look_range=FloatToInt(20.0f);
   d->info.look_height=FloatToInt(12.8f);
   d->reaction.state=26; d->reaction.small_anim=11; d->reaction.big_anim=11; d->reaction.death_anim=13;
-  d->reaction.speed=0.120000005f; d->reaction.rise_speed=0.080000006f; d->reaction.gravity=0.006f;
+  d->reaction.speed=0.120000005f; d->reaction.rise_speed=PAL_SPEED(PER_SEC(4)); d->reaction.gravity=0.006f;
   d->reaction.fall_gravity=0.012f; d->reaction.drag=0.006f;
   d->reaction.behavior=3; d->reaction.radius=0.5f; d->reaction.height=0.5f; d->reaction.bounce=0.4f;
   d->reaction.small_top_time=-1; d->reaction.small_land_time=-1; d->reaction.big_top_time=-1; d->reaction.big_land_time=-1;
   d->reaction.death_top_time=-1; d->reaction.death_land_time=-1; d->reaction.ignores_small=1;
-  d->move.radius=1; d->move.clearance=0.25f; d->move.max_step_up=0.6f; d->move.max_step_down=0.6f; d->move.max_slope=1.48353004f;
-  d->move.walk_angle=1.48353004f; d->move.gravity=0.002f;
-  moby_set_controller_speed_limits(moby,0.0032000002f,0.080000006f,0.0016755164f,0.12566373f);
+  d->move.radius=1; d->move.clearance=0.25f; d->move.max_step_up=0.6f; d->move.max_step_down=0.6f; d->move.max_slope=DEG(85);
+  d->move.walk_angle=DEG(85); d->move.gravity=PAL_ACCEL(PER_SEC_SQ(5));
+  moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
   qcopy(d->home,moby->position);
   d->beam_width=1.25f; d->glow_size=d->start_glow_size; d->glow_frames=10;
   d->timer=math_random_int_range(100,583);
@@ -49,7 +51,7 @@ void saur_beast_update_base_pal(Moby *moby) {
  if(moby->in_view && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
  if(moby->behavior!=3) {
   float height=coll_probe_ground_height_below(moby->position,0,0.5f);
-  moby->position[2]-=1.3760002f;
+  moby->position[2]-=PAL_SPEED(1.1466668f);
   if(moby->position[2]<height) moby->position[2]=height;
  }
  hit_state=moby_apply_damage_to_object_pal(moby,&d->reaction.fade.timer,0);
@@ -58,7 +60,7 @@ void saur_beast_update_base_pal(Moby *moby) {
   if(target_moby) {int type=target_moby->oclass; if(type!=0x47 && type!=0xdd9 && type!=0xd1b && type!=0xce7 && type!=MOBY_CLASS_JOBIAN_SAUR_BEAST && type) g_enemy_spawn_enabled=0;}
   d->roar_count=0;
   if(d->light_slot>=0) {gfx_free_point_light(d->light_slot);d->light_slot=-1;}
-  if(hit_state==5) {*(s32 *)d->reaction.spin=0;d->reaction.spin[1]=1.0053098f;}
+  if(hit_state==5) {*(s32 *)d->reaction.spin=0;d->reaction.spin[1]=PAL_SPEED(PER_SEC(DEG(2880)));}
   if((int)d->target) {
    switch(hit_state) {
    case 1: break;
@@ -69,7 +71,7 @@ void saur_beast_update_base_pal(Moby *moby) {
   saur_beast_flag_id_list(moby);
   if(!moby->behavior) {
    if(d->start_path!=-1) {moby_set_state(moby,12,1);anim_play_on_self_and_owner(moby,4,3,0,10);}
-   else {moby_set_state(moby,11,1);d->call_delay=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;anim_play_on_self_and_owner(moby,6,5,0,8);}
+   else {moby_set_state(moby,11,1);d->call_delay=PAL_FRAMES(math_random_int_range(580,600));anim_play_on_self_and_owner(moby,6,5,0,8);}
   }
  }
  d->attack_kind=hero_check_distance_zones(moby,&d->zone_target,d->far_zone,d->near_zone,d->pos_override,d->near_distance,0);

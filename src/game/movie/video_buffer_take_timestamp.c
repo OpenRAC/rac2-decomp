@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "structs/movie.h"
 /* Kept separate so existing wrappers retain external call bindings. */
 typedef struct Timestamp {
     long pts;
@@ -31,39 +32,48 @@ static inline int ts_dist(int a, int size) {
     return a % size;
 }
 
+/* The registers of the EE that the C code uses itself. */
+#define HW_REG(address) (*(volatile unsigned int *)(address))
+#define DMA_TO_IPU_ADDRESS 0x1000B410
+#define IPU_POSITION 0x10002020 /* bits 0 to 6: the bit it reads; 8 to 11 and 16 to 17: rows in its input */
+/* IPU_POSITION: the bit in the 16 bytes that the IPU reads, and how many times 16 bytes it has read ahead. */
+#define IPU_BIT(position) ((position) & 127)
+#define IPU_READ_AHEAD(position) ((((position) >> 16) & 3) + (((position) >> 8) & 15))
+
 /* Looks up the queued timestamp covering the data the decoder is reading now, returns it (both
    fields -1 if none) and marks the entry used. Always returns 1. */
-int VideoBufferTakeTimestamp(VideoBuffer *video_buffer, Timestamp *timestamp) {
-    unsigned int madr = D4_MADR;
-    unsigned int ipu_bp = IPU_BP;
-    int bit_position = *(unsigned int *)((char *)video_buffer + 0x38) & 0x7F;
-    int buffer_size = video_buffer->count << 11;
+/* rac1-decomp src/game/movie/vibuf.c: viBufGetTs() */
+int VideoBufferTakeTimestamp(ViBuf *buf, TimeStamp *stamp) {
+    unsigned int address = HW_REG(DMA_TO_IPU_ADDRESS);
+    unsigned int position = HW_REG(IPU_POSITION);
+    int bit = IPU_BIT(buf->ipu_position);
+    int size = buf->slot_count << VI_SLOT_LOG2;
     int found = 0;
-    int read_offset;
-    int queued_count;
-    int queue_end;
+    int pos;
+    int used;
+    int next;
     int i;
 
-    madr -= (((ipu_bp >> 16) & 3) + ((ipu_bp >> 8) & 0xF)) << 4;
-    WaitSema(video_buffer->sema);
-    timestamp->pts = -1;
-    timestamp->dts = -1;
-    madr += bit_position >> 3;
-    madr += buffer_size;
-    read_offset = (madr - video_buffer->base) % buffer_size;
-    queued_count = video_buffer->f58;
-    queue_end = video_buffer->f5C;
-    for (i = 0; i < queued_count && !found; i++) {
-        int index = (queue_end - queued_count + video_buffer->ntbl + i) % video_buffer->ntbl;
-        if (ts_dist(read_offset + buffer_size - ((Timestamp *)video_buffer->tbl)[index].pos, buffer_size) < ((Timestamp *)video_buffer->tbl)[index].len) {
+    address -= IPU_READ_AHEAD(position) << 4;
+    WaitSema(buf->sema);
+    stamp->pts = -1;
+    stamp->dts = -1;
+    address += bit >> 3;
+    address += size;
+    pos = (address - buf->data) % size;
+    used = buf->used_stamps;
+    next = buf->next_stamp;
+    for (i = 0; i < used && !found; i++) {
+        int number = (next - used + buf->stamp_count + i) % buf->stamp_count;
+        if (ts_dist(pos + size - buf->stamps[number].pos, size) < buf->stamps[number].len) {
             found = 1;
-            timestamp->pts = ((Timestamp *)video_buffer->tbl)[index].pts;
-            timestamp->dts = ((Timestamp *)video_buffer->tbl)[index].dts;
-            ((Timestamp *)video_buffer->tbl)[index].pts = -1;
-            ((Timestamp *)video_buffer->tbl)[index].dts = -1;
-            video_buffer->f58 -= (video_buffer->f58 < 2) ? video_buffer->f58 : 1;
+            stamp->pts = buf->stamps[number].pts;
+            stamp->dts = buf->stamps[number].dts;
+            buf->stamps[number].pts = -1;
+            buf->stamps[number].dts = -1;
+            buf->used_stamps -= (buf->used_stamps < 2) ? buf->used_stamps : 1;
         }
     }
-    SignalSema(video_buffer->sema);
+    SignalSema(buf->sema);
     return 1;
 }

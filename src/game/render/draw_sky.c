@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 
@@ -13,7 +14,7 @@ void draw_sky(void)
 {
     gfx_resident_table_reset();
     g_sky_shell_heights = g_sky_shell_heights_2;
-    if (g_current_map_index == 0)
+    if (g_current_map_index == LEVEL_ARANOS_TUTORIAL)
         gfx_update_sky_shell_heights();
     else
         gfx_update_all_view_transforms();

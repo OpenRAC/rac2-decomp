@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -48,7 +49,7 @@ void tether_animate_strands_pal(Moby *moby) {
     vec_scale_to_length(direction, direction, 1.0f);
     if (state->target) {
         FastVecCross(delta, direction, g_hero.gravity_dir);
-        math_apply_axis_rotation_to_quat(direction, direction, delta, 0.17453295f);
+        math_apply_axis_rotation_to_quat(direction, direction, delta, DEG(10));
     }
     FastVecScale(tangent, direction, length);
     qcopy(g_tether_strand_points[0][0], state->start);
@@ -100,7 +101,7 @@ void tether_animate_strands_pal(Moby *moby) {
         g_tether_strand_heights[i] = height;
         strand_point = g_tether_strand_points[0][i];
         strand_point[82] += height;
-        height = FastAddRotations(fast_arc_tan(delta[0], delta[1]), 1.5707965f);
+        height = FastAddRotations(fast_arc_tan(delta[0], delta[1]), DEG(90));
         lateral = g_tether_lateral_amplitude * FastCos(lateral_angle);
         sideways[0] = FastCos(height) * lateral;
         sideways[1] = FastSin(height) * lateral;
@@ -110,8 +111,8 @@ void tether_animate_strands_pal(Moby *moby) {
     }
     }
     qcopy(state->end, g_tether_strand_points[0][19]);
-    oscillation = math_random_signed_float_range(0.52359885f, 1.0471977f);
-    phase = math_random_float_range(-0.52359885f, 1.0471977f);
+    oscillation = math_random_signed_float_range(DEG(30), DEG(60));
+    phase = math_random_float_range(-DEG(30), DEG(60));
     FastVecScale(toward, direction, ((g_tether_toward_scale) * 1.2f));
     math_apply_axis_rotation_to_quat(toward, toward, g_hero.basis[1], phase);
     math_apply_axis_rotation_to_quat(toward, toward, g_hero.basis[2], oscillation);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -37,8 +38,8 @@ MobyView *part_l00_spawn_spinning_debris_pal(VecQuad *position, VecQuad *state_v
         moby->state20 = 0;
         qcopy(&moby->position, position);
         *(VecQuad *)vars = *state_vector;
-        lo = -3.1415927f;
-        hi = 3.1415927f;
+        lo = -PI;
+        hi = PI;
         *(int *)(vars + 0x14) = 0;
         *(int *)(vars + 0x10) = 0x19;
         *(int *)(vars + 0x18) = 0xFA;

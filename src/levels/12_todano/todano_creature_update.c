@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -81,11 +82,11 @@ void todano_creature_update(Moby *moby) {
         vars->reaction.big_anim = 8;
         vars->reaction.death_anim = 9;
         vars->reaction.tumble_anim = 10;
-        vars->reaction.speed = 0.100000009f;
-        vars->reaction.rise_speed = 0.0666666701f;
-        vars->reaction.gravity = 0.00416666688f;
-        vars->reaction.fall_gravity = 0.00833333377f;
-        vars->reaction.drag = 0.00416666688f;
+        vars->reaction.speed = PER_SEC(6);
+        vars->reaction.rise_speed = PER_SEC(4);
+        vars->reaction.gravity = PER_SEC_SQ(15);
+        vars->reaction.fall_gravity = PER_SEC_SQ(30);
+        vars->reaction.drag = PER_SEC_SQ(15);
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0.5f;
         vars->reaction.bounce = 0.4f;
@@ -101,12 +102,12 @@ void todano_creature_update(Moby *moby) {
         vars->move.radius = 0.3f;
         vars->move.max_step_up = 1;
         vars->move.max_step_down = 1;
-        vars->move.walk_angle = 0.261799425f;
-        vars->move.gravity = 0.00555555569f;
+        vars->move.walk_angle = DEG_PER_SEC(900);
+        vars->move.gravity = PER_SEC_SQ(20);
         vars->move.area_path = -1;
-        vars->move.max_slope = 3.14159012f;
+        vars->move.max_slope = 3.14159f;
         vars->move.flags |= 1;
-        moby_set_controller_speed_limits(moby, 0.00333333341f, 0.100000009f, 0.00349065894f, 0.209439546f);
+        moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG(0.2f), PER_SEC(DEG(720)));
         qcopy(vars->pad_760, moby->position);
         FastVecSub(vars->seat_offset, moby->position, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x30);
         matrix_mul_vec3(vars->seat_offset, vars->seat_offset, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x40);

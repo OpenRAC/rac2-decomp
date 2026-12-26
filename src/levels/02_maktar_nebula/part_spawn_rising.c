@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -28,7 +29,7 @@ void part_spawn_rising(char *point, int count) {
     int i;
 
     *(VecQuad *)vel = 0;
-    *(VecQuad *)pos = *(VecQuad *)point;
+    vec_copy(pos, point);
     pos[2] += g_rising_particle_height_offset;
     pos[3] = 0;
     FastVecSub(tmp, g_camera_l02_position, pos);
@@ -37,7 +38,7 @@ void part_spawn_rising(char *point, int count) {
     FastVecAdd(pos, pos, tmp);
     for (i = 0; i < count; i++) {
         vec_add_random_offset(pos, g_rising_particle_jitter);
-        vel[2] = math_random_float_range(g_rising_particle_speed_min, g_rising_particle_speed_max) * 0.016666668f;
+        vel[2] = math_random_float_range(g_rising_particle_speed_min, g_rising_particle_speed_max) * PER_SEC(1);
         enemy_spawn_record(pos, vel, g_rising_particle_spawn_record, (void *)math_random_int_below(2), 1);
     }
 }

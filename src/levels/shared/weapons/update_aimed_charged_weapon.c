@@ -2,6 +2,7 @@
  * advances the charge/recovery cycle and spawns a projectile toward a target.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,14 +45,14 @@ void UpdateAimedChargedWeapon(Moby *obj) {
     Moby *hit = 0;
     WeaponVars *vars = obj->pvars;
     WeaponRow *material = (WeaponRow *)&g_weapon_l01_table[g_charged_beam_weapon_index].is_weapon;
-    float speed = material->shot_speed * 0.016666668f;
+    float speed = material->shot_speed * PER_SEC(1);
     int i, enabled, count;
     switch (obj->state) {
     case 0: {
         int i;
         if (obj->next_seq != 0 || (obj->anim_flags&2)) anim_start_blended(obj,1,0,0);
         AttachManipulator(obj,0,&vars->origin);
-        vars->timer=0.36666667f;
+        vars->timer=PER_SEC(22);
         vars->unknown=-1;
         vars->charge=0;
         vars->angle=0;
@@ -99,7 +100,7 @@ void UpdateAimedChargedWeapon(Moby *obj) {
         } else g_hero.weapon_cooldown=40;
         moby_transform_joint_to_world(obj,0,&origin);
         if (g_hero.aim_target) vec_compute_object_to_target(g_hero.aim_target,&origin,&velocity,speed);
-        else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
+        else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,DEG(10),DEG(10),20,DEG(45),DEG(45));
         if (vars->timer==0 && hit && get_ammo(-1)) {
             TargetInfo *extra;
             /* The copy only writes target; no scalar local or source field aliases it. */
@@ -184,7 +185,7 @@ void UpdateAimedChargedWeapon(Moby *obj) {
             break;
         }
         if (obj->in_view) gfx_queue_draw_callback(plasma_coil_draw_beams,obj);
-        vars->angle=fast_subtract_rotations(vars->angle,vars->charge*0.3141593f);
+        vars->angle=fast_subtract_rotations(vars->angle,vars->charge*DEG(18));
         vars->sine=FastSin(vars->angle*0.5f);
         vars->cosine=FastCos(vars->angle*0.5f);
         break;

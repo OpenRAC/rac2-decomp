@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -90,11 +91,11 @@ void chain_creature_fire_projectile_pal(struct RotorObject *obj)
     vec_scale_to_length(offset, matrix[2], -0.3f);
     FastVecAdd(pos, pos, offset);
 
-    vec_random_direction(jitter, 0.020000001f, 0.060000002f);
-    jitter[2] = -0.10000001f;
+    vec_random_direction(jitter, PAL_SPEED(PER_SEC(1)), 0.060000002f);
+    jitter[2] = -PAL_SPEED(PER_SEC(5));
     qcopy_nc(velocity, jitter);
     FastVecSub(to_target, state->aim, pos);
-    vec_scale_to_length(to_target, to_target, 0.40000004f);
+    vec_scale_to_length(to_target, to_target, PAL_SPEED(PER_SEC(20)));
     FastVecAdd(velocity, velocity, to_target);
 
     projectile = moby_find_active_in_group(state->projectile_class);

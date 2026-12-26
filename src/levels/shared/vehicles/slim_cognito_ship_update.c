@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/slim_cognito2.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -21,8 +22,8 @@ void slim_cognito_ship_update(Moby *object)
         break;
     case 2:
         math_step_value_toward_target(&object->position[2], &vars->velocity, vars->goal_z, 0.0f,
-                     g_slim_ship_turn_rate * 0.00027777778450399637f,
-                     g_slim_ship_accel * 0.01666666753590107f);
+                     g_slim_ship_turn_rate * PER_SEC_SQ(1),
+                     g_slim_ship_accel * PER_SEC(1));
         if (object->position[2] <= vars->goal_z) {
             vars->velocity = 0.0f;
             if (fast_dec_word_timer(&vars->timer) != 0)
@@ -31,8 +32,8 @@ void slim_cognito_ship_update(Moby *object)
         break;
     case 3:
         ApproachValue(&vars->velocity,
-                     g_slim_ship_accel * 0.01666666753590107f,
-                     g_slim_ship_speed * 0.00027777778450399637f);
+                     g_slim_ship_accel * PER_SEC(1),
+                     g_slim_ship_speed * PER_SEC_SQ(1));
         object->position[2] += vars->velocity;
         if (object->in_view == 0) {
             object->collision = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,7 +37,7 @@ void moby_explode_pal(u8 *moby, int arg1, int arg2) {
     snd_play_from_class_bank(sound_base + math_random_int_below(3), 0, obj, sound_bank);
     part_spawn_explosion_with_sparks_pal(obj, obj->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, obj);
-    vec_scale_to_length(velocity, owned_slot->push, 0.28000003f);
+    vec_scale_to_length(velocity, owned_slot->push, PAL_SPEED(PER_SEC(14)));
     part_spawn_masked_debris_pal(obj, 3, velocity, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
     DeleteMoby(obj);
 }

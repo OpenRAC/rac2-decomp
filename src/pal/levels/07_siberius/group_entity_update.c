@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -48,7 +49,7 @@ void group_entity_update_pal(Moby *moby)
         entity_move_to_tracked_height_pal(moby,vec,0,1);
         break;
     case 3:
-        if(flag_set_first_pending(moby)) vars->height_offset=math_random_signed_float_range(g_group_entity_turn_range[0],g_group_entity_turn_range[1])*0.01745329424738884f;
+        if(flag_set_first_pending(moby)) vars->height_offset=math_random_signed_float_range(g_group_entity_turn_range[0],g_group_entity_turn_range[1])*DEG(1);
         if(entity_move_to_tracked_height_pal(moby,vars->aim.position,vars->height_offset,1)<2) moby_set_state(moby,4,-1);
         break;
     case 4:
@@ -70,7 +71,7 @@ void group_entity_update_pal(Moby *moby)
         if(moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,5,-1);
         break;
     case 9: {
-        float tolerance=0.10000001f;
+        float tolerance=PAL_SPEED(PER_SEC(5));
         FastVecSub(vec,vars->platform_rotation,moby->position);
         if(FastVecLength(vec)>tolerance) vec_clamp_length(vec,tolerance);
         else moby_set_state(moby,10,-1);
@@ -83,8 +84,8 @@ void group_entity_update_pal(Moby *moby)
         len[1]=FastVecLength(moby->rot_rows);
         len[0]=FastVecLength(moby->rot_rows[2]);
         {
-            float accel=g_group_entity_accel_param*0.00040000002f;
-            float speed_limit=g_group_entity_speed_param*0.020000001f;
+            float accel=g_group_entity_accel_param*PAL_ACCEL(PER_SEC_SQ(1));
+            float speed_limit=g_group_entity_speed_param*PAL_SPEED(PER_SEC(1));
             math_step_value_toward_target(len,1,vars->pad_254,accel,accel,speed_limit);
             if(len[0]>g_group_entity_length_threshold) math_step_value_toward_target(&len[1],1,&vars->pad_254[4],accel,accel,speed_limit);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -79,15 +80,15 @@ void beam_draw_ring_and_core(Moby *moby)
             FastVecSub(quad.vertex[3], side, spoke);
             draw_world_quad(&quad, 0, 0);
             if (i < 7) {
-                math_build_axis_angle_quat(rotation, view, 0.7853981853f);
+                math_build_axis_angle_quat(rotation, view, PI / 4);
                 vec_rotate_by_quaternion(radius, radius, rotation);
             }
         }
     }
     alpha = IntToFloat(state->unk_0A) * state->unk_24;
     {
-        float first = FastAddRotations(state->angle_28, g_beam_ring_first_angle_deg * 0.017453294f);
-        float secondStep = g_beam_ring_step_angle_deg * 0.017453294f;
+        float first = FastAddRotations(state->angle_28, g_beam_ring_first_angle_deg * DEG(1));
+        float secondStep = g_beam_ring_step_angle_deg * DEG(1);
         state->angle_28 = first;
         state->angle_2C = FastAddRotations(state->angle_2C, secondStep);
     }

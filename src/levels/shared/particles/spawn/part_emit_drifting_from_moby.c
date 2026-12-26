@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ void part_emit_drifting_from_moby(Moby *moby)
 
     if (moby->in_view != 0) {
         down.q = 0;
-        down.f[2] = -(math_random_float_range(1.0f, 2.0f) * 0.016666668f /* 1 / 60 */);
+        down.f[2] = -(math_random_float_range(1.0f, 2.0f) * PER_SEC(1) /* 1 / 60 */);
         velocity.q = (VecQuad)down.q;
         moby_transform_joint_to_world(moby, 0, &position);
         part_spawn_object_relative_particle(moby, &position, &velocity, &g_drift_particle_desc_a, 1);

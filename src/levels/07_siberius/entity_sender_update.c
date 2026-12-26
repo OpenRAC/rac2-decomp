@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_entity_sender.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,7 +39,7 @@ void entity_sender_update(Moby *moby)
     unsigned char *target;
     float angle, size, speed;
     const float lift = 0.05f;
-    const float turn = 0.0002908882457f;
+    const float turn = DEG_PER_SEC(1);
     int color, life;
     switch (moby->state) {
     case 0:
@@ -76,7 +77,7 @@ void entity_sender_update(Moby *moby)
                 }
             } else if (!count) moby_set_state(moby,3,-1);
         }
-        ApproachValue(&vars->fade,1.0f,0.05000000447f);
+        ApproachValue(&vars->fade,1.0f,PER_SEC(3));
         {
             float delta = g_sender_delta_param;
             delta = turn * delta;
@@ -105,7 +106,7 @@ void entity_sender_update(Moby *moby)
         break;
     case 3:
         if (flag_set_first_pending(moby) && moby->next_seq) anim_start_blended(moby,0,0,20);
-        ApproachValue(&vars->fade,0,0.05000000447f);
+        ApproachValue(&vars->fade,0,PER_SEC(3));
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
         if (moby->seq==moby->next_seq && vars->fade<=0) moby->flags|=MOBY_NO_UPDATE;
         break;

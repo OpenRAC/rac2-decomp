@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/particles.h"
 /* Advances the phase and restores the complete saved position before the height update. */
@@ -22,7 +23,7 @@ void turret_update_bob_aim(Moby *moby) {
     if (moby->in_view) {
         qcopy(moby->position, state->last_position);
         phase = g_turret_bob_phase;
-        phase = FastAddRotations(state->phase, phase * 0.000290888245f);
+        phase = FastAddRotations(state->phase, phase * DEG_PER_SEC(1));
         state->phase = phase;
         phase = FastSin(phase);
         {
@@ -31,7 +32,7 @@ void turret_update_bob_aim(Moby *moby) {
             part_queue_ground_shadow(moby, amount);
         }
     }
-    if (((moby->flags) ^ 1) & 1) {
+    if ((moby->flags ^ 1) & 1) {
         turret_turn_toward_target(moby);
     }
 }

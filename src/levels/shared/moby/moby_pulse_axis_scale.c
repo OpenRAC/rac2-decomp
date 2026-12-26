@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "pvars/color.h"
 #include "pvars/emit_explosion_particles.h"
@@ -100,9 +101,9 @@ void moby_pulse_axis_scale(Moby *object)
 
     data = object->pvars;
     euler_rotation_basis(object->rot_rows, object->rot);
-    x = FastSin(data->angle) * 0.15f + 0.35000002f;
-    y = FastSin(data->angle_2) * 0.15f + 0.35000002f;
-    z = FastSin(data->angle_3) * 0.15f + 0.35000002f;
+    x = FastSin(data->angle) * 0.15f + PER_SEC(21);
+    y = FastSin(data->angle_2) * 0.15f + PER_SEC(21);
+    z = FastSin(data->angle_3) * 0.15f + PER_SEC(21);
     FastVecScale(object->rot_rows, object->rot_rows, x);
     FastVecScale(object->rot_rows[1], object->rot_rows[1], y);
     FastVecScale(object->rot_rows[2], object->rot_rows[2], z);
@@ -525,8 +526,8 @@ void color_l00_fade_update(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        vars->angle_limit = vars->angle_limit * 0.017453294f;
-        vars->angle_speed = vars->angle_speed * 0.00029088825f;
+        vars->angle_limit = vars->angle_limit * DEG(1);
+        vars->angle_speed = vars->angle_speed * DEG_PER_SEC(1);
         vars->target_14 = vars->blue_a << 16 | vars->green_a << 8 | vars->red_a;
         vars->target_18 = vars->blue_b << 16 | vars->green_b << 8 | vars->red_b;
         if (vars->stamp != 0) {

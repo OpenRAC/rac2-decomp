@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "pvars/coin_gated.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,7 +18,7 @@ extern char g_request_l06_queue[];
 extern char g_str_coin_door_message[];
 extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_cheats;
 extern unsigned char g_coin_door_flag NOT_SDA;
-extern int g_object_state_flags_c NOT_SDA, g_pad_held_flags NOT_SDA, g_coin_door_state;
+extern int g_object_state_flags_c NOT_SDA, g_coin_door_state;
 extern int g_player_bolts MACRO_ADDR;
 /* Only +4 is accessed; the object's real base is not known. */
 extern struct { int pad; int flag; } g_coin_door_flags MACRO_ADDR;
@@ -60,7 +62,7 @@ void coin_gated_door_update(Moby *moby)
         g_coin_door_flags.flag=0;
         moby->flags&=~MOBY_HIDDEN; moby->in_view=1;
         target[0]=456.0800f;target[1]=251.2400f;target[2]=68.9200f;
-        origin[2]=-2.094395399093628f;
+        origin[2]=-DEG(120);
         hero_reset_position_and_direction(target,origin,0,1);
         {
             int challenge = g_challenge_mode_flag;
@@ -97,7 +99,7 @@ void coin_gated_door_update(Moby *moby)
             module_call_table_handler(180);
             text_print_localized_formatted(0x27cf,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(moby);
-            if(g_pad_held_flags&0x10) {
+            if(g_pad_state.pressed&PAD_TRIANGLE) {
                 req_push_queue(g_request_l06_queue,0x4b);req_push_queue(g_request_l06_queue,7);req_push_queue(g_request_l06_queue,0x4c);req_launch_queued(g_request_l06_queue);moby_set_state(moby,5,-1);
             }
         }
@@ -146,14 +148,14 @@ void coin_gated_door_update(Moby *moby)
     active=0;
     if(moby->next_seq==2) {
         active=1;
-        if(vec_distance_xy(moby->position,(g_hero.motion.pos))<8.0f && FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
+        if(vec_distance_xy(moby->position,g_hero.motion.pos)<8.0f && FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<DEG(90)) {
             if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->look_frames=120;
             else fast_dec_word_timer(&vars->look_frames);
         } else if(vars->look_frames) {vars->look_frames=0;qcopy(vars->look_target,g_hero.motion.body_center);}
         if(fast_dec_word_timer(&vars->look_delay)) {
             vars->look_delay=FloatToInt(math_random_float_range(180,300));
-            angle=FastAddRotations(moby->rot[2],math_random_float_range(-90,90)*0.01745329424738884f);
-            vec_build_spherical_offset(vars->look_target,6,angle,math_random_float_range(0,30)*0.01745329424738884f);
+            angle=FastAddRotations(moby->rot[2],math_random_float_range(-90,90)*DEG(1));
+            vec_build_spherical_offset(vars->look_target,6,angle,math_random_float_range(0,30)*DEG(1));
             FastVecAdd(vars->look_target,vars->look_target,moby->position);
         }
         if(vars->look_frames) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
@@ -164,10 +166,10 @@ void coin_gated_door_update(Moby *moby)
         FastVecSub((char *)delta,(char *)target,(char *)origin);
         yaw=fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),moby->rot[2]);
         pitch=-fast_arc_tan(vec_length_xy((char *)delta),delta[2]);
-        if(yaw>1.5707964897155762f) yaw=1.5707964897155762f;
-        else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
-        if(pitch>0.523598849773407f) pitch=0.523598849773407f;
-        else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
+        if(yaw>DEG(90)) yaw=DEG(90);
+        else if(yaw< -DEG(90)) yaw= -DEG(90);
+        if(pitch>DEG(30)) pitch=DEG(30);
+        else if(pitch< -DEG(30)) pitch= -DEG(30);
         vars->pitch=pitch;vars->head_yaw=yaw*0.6f;vars->head_turn.goal[2]=yaw*0.4f;
     }
     if(g_cheats) vars->talk_distance=2.75f;

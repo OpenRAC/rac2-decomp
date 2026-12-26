@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs.h"
 #include "game/gameplay.h"
+#include "structs/dma_regs.h"
 
 extern int r1_D_00132EA8;
 
@@ -80,7 +81,16 @@ int sceMcSeek(int fd, int offset, int origin) {
     return result;
 }
 
-/* rac1-decomp src/core/001236F0.c: func_00123BA0 */
+/* The parts of a read that are not 64-byte aligned: the IOP sends them apart, and the end callback copies them. */
+typedef struct {
+    int n0; /* 0x00: bytes before the first aligned line */
+    int n1; /* 0x04: bytes after the last one */
+    char *dst0; /* 0x08: where they go */
+    char *dst1; /* 0x0C */
+    char buf0[64]; /* 0x10 */
+    char buf1[64]; /* 0x50 */
+} CdRecv;
+
 /*
  * Unpack a scratchpad-resident descriptor: arg0 is forced into the SPR
  * window (| 0x20000000), then two counted byte runs are copied out of
@@ -100,32 +110,33 @@ int sceMcSeek(int fd, int offset, int origin) {
  * offset instead of keeping a base pointer costs another 8.)
  */
 /* Copies the leftover bytes at the start and end of a memory card read into the caller's buffer. */
-void mc_copy_read_edge_bytes(void *desc_addr) {
-    char *desc = (char *)((unsigned int)desc_addr | 0x20000000);
+/* rac1-decomp src/core/mc/memory_card.c: mc_read_fix_align() */
+void mc_copy_read_edge_bytes(void *result) {
+    CdRecv *p = (CdRecv *)((unsigned int)result | UNCACHED_SEGMENT);
     unsigned char *src;
-    char *dst;
+    char *d;
     int i;
 
-    if (*(int *)(desc + 0x0) != 0) {
-        dst = *(char **)(desc + 0x8);
+    if (p->n0 != 0) {
+        d = p->dst0;
         i = 0;
-        if (i < *(int *)(desc + 0x0)) {
-            src = (unsigned char *)(desc + 0x10);
+        if (i < p->n0) {
+            src = (unsigned char *)p->buf0;
             do {
-                *dst++ = src[i];
+                *d++ = src[i];
                 i++;
-            } while (i < *(int *)(desc + 0x0));
+            } while (i < p->n0);
         }
     }
-    if (*(int *)(desc + 0x4) != 0) {
-        dst = *(char **)(desc + 0xC);
+    if (p->n1 != 0) {
+        d = p->dst1;
         i = 0;
-        if (i < *(int *)(desc + 0x4)) {
-            src = (unsigned char *)(desc + 0x50);
+        if (i < p->n1) {
+            src = (unsigned char *)p->buf1;
             do {
-                *dst++ = src[i];
+                *d++ = src[i];
                 i++;
-            } while (i < *(int *)(desc + 0x4));
+            } while (i < p->n1);
         }
     }
 }

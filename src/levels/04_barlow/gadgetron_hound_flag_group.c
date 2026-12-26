@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pvars/barlow_tribesman.h"
 #include "enums/game_mode.h"
 #include "pvars/barlow_effect_burst.h"
 #include "structs/moby.h"
@@ -68,9 +70,9 @@ void tribesman_flag_group(Moby *object) {
         other = (char *)(mobyPool + (*idPtr & 0x7FFF) * 256);
         if ((s8)(s8)other->state >= 0) {
             if (other->oclass == MOBY_CLASS_TRIBESMAN) {
-                char *vars = other->pvars;
-                *(u16 *)(vars + 0x276) = 1;
-                *(u32 *)(vars + 0x574) += 1;
+                BarlowTribesmanVars *vars = other->pvars;
+                vars->was_hit = 1;
+                vars->start_path_count += 1;
             }
         }
         if ((s16)*idPtr < 0)
@@ -154,7 +156,7 @@ void barlow_effect_burst_update(Moby *object)
                           g_barlow_burst_scatter_param, 1, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts(object, 5, 0.0f);
         *(VecQuad *)A = 0;
-        A[2] = 0.16666667f;
+        A[2] = PER_SEC(10);
         vec_local_offset_to_world(object, B, 0.0f, 0.0f, 4.0f);
         SpawnExplosionEffects(object, A, B, 0.0f, 0.0f, 50, 10, 10, 3.0f, 1.0f, 9.0f, 2.25f, -1, 15.0f, 1, 7,
                       -1, 0, 0x810001);

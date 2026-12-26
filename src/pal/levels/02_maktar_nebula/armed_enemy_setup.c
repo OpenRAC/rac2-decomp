@@ -1,8 +1,9 @@
 /* armed_enemy_setup_pal, the PAL copy of armed_enemy_setup: the same C, where
-   0.0055555556900799274f becomes 0.008f; 0.10333333909511566f becomes 0.124000005f;
-   0.0034906589426100254f becomes 0.005026549f; 0.41887909173965454f becomes 0.5026549f; 0xA
+   0.0055555557f becomes 0.008f; 0.10333334f becomes 0.124000005f;
+   0.003490659f becomes 0.005026549f; 0.4188791f becomes 0.5026549f; 0xA
    becomes 0x8. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
 #include "game/gameplay.h"
@@ -21,8 +22,8 @@ void armed_enemy_setup_pal(Moby *self, int delay) {
 
     state->unk_2F6 = 0;
     state->info.health = (float)state->info.max_health;
-    moby_set_controller_speed_limits(0.008f, 0.124000005f, 0.005026549f,
-                0.5026549f);
+    moby_set_controller_speed_limits(PAL_ACCEL(PER_SEC_SQ(20)), 0.124000005f, PAL_ACCEL(DEG(0.2f)),
+                PAL_SPEED(PER_SEC(DEG(1440))));
     moby_set_state(self, 3, 1);
     if (self->next_seq != 0)
         anim_start_blended_pal(self, 0, 0, 0x8);

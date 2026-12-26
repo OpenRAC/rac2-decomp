@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -43,7 +44,7 @@ void joba_walk_and_scatter_dust_pal(Moby *moby, float *target)
         origin[2] -= 0.2f;
         lifetime = 50;
         for (i = 9; i >= 0; i--) {
-            vec_random_direction(velocity, 0.0060000005f, 0.060000002f);
+            vec_random_direction(velocity, PAL_SPEED(PER_SEC(0.3f)), 0.060000002f);
             type = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
             scale = math_random_float_range(0.3f, 1.0f) * 210000.0f;
             pos[0] = origin[0] + math_random_signed_float_range(0, 0.3f);

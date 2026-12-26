@@ -34,11 +34,11 @@ void UpdateBankedOrientation(Moby *owner)
         turn_amount = FastDiffRots(old[2], obj->rot[2]);
         if (follower_get_state(owner) != 2 && follower_get_state(owner) != 12) {
             obj->rot[0] *= 0.98f;
-            obj->rot[0] += (turn_amount * -sign) * (g_follower_max_scale * 1.4137166738510132f) * 8.0f;
-            if (obj->rot[0] > 1.4137166738510132f)
-                obj->rot[0] = 1.4137166738510132f;
-            else if (obj->rot[0] < -1.4137166738510132f)
-                obj->rot[0] = -1.4137166738510132f;
+            obj->rot[0] += (turn_amount * -sign) * (g_follower_max_scale * 1.4137167f) * 8.0f;
+            if (obj->rot[0] > 1.4137167f)
+                obj->rot[0] = 1.4137167f;
+            else if (obj->rot[0] < -1.4137167f)
+                obj->rot[0] = -1.4137167f;
             mat_build_rotation_from_angles(temp, obj->rot);
             quaternion_to_rotation_basis(temp, owner->rot_rows);
         } else {

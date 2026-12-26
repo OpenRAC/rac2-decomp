@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -133,7 +135,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
             /* Read through an int-pointer view, as in SpawnerMobyUpdate;
              * vars->targets[i] here gives different registers and stack slots. */
             for (i = 0; i < 4; i++) {
-                int id = ((int *)(vars->targets))[i];
+                int id = ((int *)vars->targets)[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
                     distance = fast_vec_dist((*(L04_EE090Vec *)g_hero.motion.pos), q + 0x30);
@@ -186,13 +188,13 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         if (z != 0)
             target[2] = z;
         FastVecSub(delta, target, moby->position);
-        scale = FastVecLength(delta) * 0.012000001f;
+        scale = FastVecLength(delta) * PAL_SPEED(PER_SEC(0.6f));
         vec_scale_to_length(delta, delta, scale);
         moby_transform_joint_to_world(moby, 0, rotation);
         vec_scale_to_length(axis, delta, 0.05f);
         vec_add_random_offset(axis, 0.025f);
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, scale, -0.00392f);
-        *(VecQuad *)position = *(VecQuad *)moby->position;
+        vec_copy(position, moby->position);
         child = SpawnChildMoby(moby, position);
         child->scale = child->pclass->scale;
         vec_random_direction(position, 2.0f, 3.0f);
@@ -202,7 +204,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         *(VecQuad *)velocity = 0;
         velocity[2] = 3.0f;
         level_build_spawn_record(child, rotation, velocity, position, velocity, g_effect_default_params, 50, 0, 0);
-        vars->timer = ((s32)(vars->delay) * 5 + 2) / 6;
+        vars->timer = PAL_FRAMES(vars->delay);
         vars->fired++;
         if (++vars->shots >= 19)
             moby_set_state(moby, 2, -1);

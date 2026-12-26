@@ -1,5 +1,6 @@
 /* projectile_l09_spawn_pal, the PAL copy of projectile_l09_spawn: the same C, where scale FloatToInt(ticks). */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -50,7 +51,7 @@ char *projectile_l09_spawn_pal(void *pos, char *owner, float f, float range, flo
         FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
         length = FastVecLength(dir);
         ticks = st->range / length;
-        st->ticks = (((int)(FloatToInt(ticks)) * 5 + 2) / 6);
+        st->ticks = PAL_FRAMES(FloatToInt(ticks));
         length = IntToFloat(st->ticks);
         factor = g_projectile_spawn_factor;
         st->owner = owner;

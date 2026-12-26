@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "structs/pad.h"
 #include "structs/cuboid.h"
 
 #include "structs/voice.h"
@@ -26,7 +27,6 @@ typedef struct LiftL14ProjectionUpdateVars {
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders_pal(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
-extern unsigned int g_pad_held_flags NOT_SDA;
 extern Cuboid *g_platform_projection_table __attribute__((sda));
 extern Cuboid *g_platform_projection_table_gp SDATA(D_L14_001B268C);
 extern char g_identity_l14_matrix[] __attribute__((sda));
@@ -60,7 +60,7 @@ void lift_l14_projection_update_pal(Moby *self) {
             if (!state->unk_6C || group_is_linked_to_owner(self) || group_is_misaligned(self)) {
                 TryClaimNotice(4, 0x12EC, 1);
                 {
-                    int flags = g_pad_held_flags & 0x10;
+                    int flags = g_pad_state.pressed & PAD_TRIANGLE;
                     active = flags != 0;
                 }
             }

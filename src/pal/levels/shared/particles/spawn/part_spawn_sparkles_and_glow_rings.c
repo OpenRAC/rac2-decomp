@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -54,7 +55,7 @@ void part_spawn_sparkles_and_glow_rings_pal(Moby *moby)
     for (i = 0; i < 4; i++) {
         int ring_alpha;
         unsigned char final_alpha;
-        float t = IntToFloat(212 - ((s32)((ref_L01_003CEB00_0 + i * 20) & 255) * 5 + 2) / 6);
+        float t = IntToFloat(212 - PAL_FRAMES((ref_L01_003CEB00_0 + i * 20) & 255));
         color = FastTweenColor(g_sparkle_ring_color_start, g_sparkle_ring_color_end, math_fabs(0.5f - t * (1.0f / 212.0f)));
         ring_alpha = *(unsigned char *)&g_oozla_intro_stage;
         if (i & 2)

@@ -35,8 +35,8 @@ void lift_clamp_group_riders_wide_pal(Moby *self) {
         rider = g_moby_l14_pool + ((*list & 0x7FFF) << 8);
         if (rider == 0)
             break;
-        if ((rider->state) != 0xFE) {
-            if ((rider->state) != 0xFD) {
+        if (rider->state != MOBY_FREE) {
+            if (rider->state != MOBY_DELETED) {
                 if (rider->oclass != 0xA59) {
                     if (entity_is_flag_set((char *)rider) != 0) {
                         FastVecSub(off, rider->position, self->position);

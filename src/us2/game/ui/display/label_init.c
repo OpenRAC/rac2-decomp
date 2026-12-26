@@ -14,7 +14,7 @@ void label_init_us2(UiLabel *widget)
     widget->style = 1;
     widget->text = 0;
     *widget->base.scale = 1.0f;
-    (widget->base.scale)[1] = 1.0f;
+    widget->base.scale[1] = 1.0f;
     widget->alignment = 1;
     widget->fits = 0;
     widget->max_width = 0x200;

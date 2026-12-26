@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/wave_line.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -30,7 +31,7 @@ char *lightning_arc_spawn_pal(char *owner)
         vars = moby->pvars;
         arc_flags = g_lightning_arc_flags;
         vars->sound = -1;
-        vars->life = ((s32)(arc_flags) * 5 + 2) / 6;
+        vars->life = PAL_FRAMES(arc_flags);
         euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
         vars->point_buffer = g_lightning_arc_point_buffers + counter * 0xA0;

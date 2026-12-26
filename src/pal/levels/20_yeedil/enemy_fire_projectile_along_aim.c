@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -43,10 +45,10 @@ char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
     float spread;
     int frames;
 
-    aim_angle = 1.0471977f;
+    aim_angle = DEG(60);
     yeedil_boss_compute_shot_launch_pal(moby, (char *)&position, (char *)&velocity, &aim_angle);
     spread = aim_angle;
-    frames = (((int)(math_random_int_range(0x12C, 0x258)) * 5 + 2) / 6);
+    frames = PAL_FRAMES(math_random_int_range(0x12C, 0x258));
     return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)state->info.attack_damage[1]);
 }
 

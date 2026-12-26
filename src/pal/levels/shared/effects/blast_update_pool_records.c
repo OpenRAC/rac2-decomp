@@ -3,6 +3,7 @@
    -fno-rerun-loop-opt: the scale's divisor 6 stays in the loop. The first loop pass rejects
    it (threshold 60 * life 3 < 183 insns); a second pass would hoist it into a saved register. */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -63,7 +64,7 @@ interpolate:
             record->phase = FastAddRotations(record->phase, record->spin);
             if (object->state == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
                 record->state = 1;
-                record->duration = record->remaining = ((s32)(math_random_int_range(30, 45)) * 5 + 2) / 6;
+                record->duration = record->remaining = PAL_FRAMES(math_random_int_range(30, 45));
                 record->sizeStart = record->size;
                 record->colorStart = record->color;
                 record->offsetStart = record->offset;

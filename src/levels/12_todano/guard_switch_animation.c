@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -24,18 +25,18 @@ void guard_switch_animation(Moby *moby, s32 anim_id, s32 anim_flags, s32 blend_f
         rate1 = g_guard_anim_rate_b;
         rate2 = g_guard_anim_rate_c;
         rate3 = g_guard_anim_rate_d;
-        moby_set_controller_speed_limits(moby, rate0 * 0.00027777778f, rate1 * 0.016666668f,
-            rate2 * 4.8481375e-06f,
-            rate3 * 0.00029088824f);
+        moby_set_controller_speed_limits(moby, rate0 * PER_SEC_SQ(1), rate1 * PER_SEC(1),
+            rate2 * DEG_PER_SEC_SQ(1),
+            rate3 * DEG_PER_SEC(1));
         vars->move.turn_braking = vars->move.turn_braking * 2.0f;
     } else {
         rate0 = g_guard_switch_rate_a;
         rate1 = g_guard_switch_rate_b;
         rate2 = g_guard_anim_rate_c;
         rate3 = g_guard_anim_rate_d;
-        moby_set_controller_speed_limits(moby, rate0 * 0.00027777778f, rate1 * 0.016666668f,
-            rate2 * 4.8481375e-06f,
-            rate3 * 0.00029088824f);
+        moby_set_controller_speed_limits(moby, rate0 * PER_SEC_SQ(1), rate1 * PER_SEC(1),
+            rate2 * DEG_PER_SEC_SQ(1),
+            rate3 * DEG_PER_SEC(1));
         vars->move.turn_braking = vars->move.turn_braking * 2.0f;
     }
     if ((u32)(anim_id - 13) < 3) {
@@ -55,13 +56,13 @@ void guard_switch_animation(Moby *moby, s32 anim_id, s32 anim_flags, s32 blend_f
         vars->reaction.death_land_time = 0x13;
         vars->reaction.no_motion = 1;
     } else if (anim_id == 0x10) {
-        vars->reaction.gravity = 0.0041666669f;
+        vars->reaction.gravity = PER_SEC_SQ(15);
         vars->reaction.big_anim = 0x11;
         vars->reaction.no_motion = 0;
-        vars->reaction.speed = 0.36666667f;
-        vars->reaction.rise_speed = 0.1166666746f;
-        vars->reaction.fall_gravity = 0.008333334f;
-        vars->reaction.drag = 0.0041666669f;
+        vars->reaction.speed = PER_SEC(22);
+        vars->reaction.rise_speed = PER_SEC(7);
+        vars->reaction.fall_gravity = PER_SEC_SQ(30);
+        vars->reaction.drag = PER_SEC_SQ(15);
         vars->reaction.small_anim = 0x12;
         vars->reaction.death_anim = 0x14;
         vars->reaction.small_top_time = 5;

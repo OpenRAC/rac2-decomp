@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -93,9 +94,9 @@ void water_sheet_draw(Moby *moby) {
     side_axis.z = 0.0f;
     side_axis.w = 1.0f;
     matrix_mul_vec3(&side_axis, &side_axis, g_camera_matrix);
-    if (g_current_map_index != 13) forward_axis.z = 0.0f;
+    if (g_current_map_index != LEVEL_BOLDAN) forward_axis.z = 0.0f;
     vec_scale_to_length(&forward_axis, &forward_axis, 1.0f);
-    if (g_current_map_index != 13) side_axis.z = 0.0f;
+    if (g_current_map_index != LEVEL_BOLDAN) side_axis.z = 0.0f;
     vec_scale_to_length(&side_axis, &side_axis, 1.0f);
     vec_scale_to_length(&offset, &forward_axis, -75.0f);
     vec_scale_to_length(&side_offset, &side_axis, -87.0f);

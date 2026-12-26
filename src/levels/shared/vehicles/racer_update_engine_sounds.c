@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "game/audio.h"
@@ -21,16 +22,16 @@ void racer_update_engine_sounds(Moby *racer, HoverbikeRacerVars *vars)
         vars->scrape_voice = -1;
         vars->scrape_frames = 0;
     }
-    elapsed = vars->speed + vars->boost_speed - 0.050000004f;
+    elapsed = vars->speed + vars->boost_speed - PER_SEC(3);
     if (elapsed < 0.0f) elapsed = 0.0f;
     if (!snd_is_voice_playing_for_owner(racer, vars->sound)) {
-        if ((racer->state) == 3)
+        if (racer->state == 3)
             vars->sound = PlayMobySound(20, 5, racer);
         else
             vars->sound = PlayMobySound(0, 5, racer);
     }
     if (!snd_is_voice_playing_for_owner(racer, vars->unk_334)) {
-        if ((racer->state) == 3)
+        if (racer->state == 3)
             vars->unk_334 = PlayMobySound(21, 5, racer);
         else
             vars->unk_334 = PlayMobySound(1, 5, racer);

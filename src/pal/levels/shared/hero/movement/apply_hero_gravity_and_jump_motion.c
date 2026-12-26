@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/collision.h"
@@ -9,6 +11,7 @@
 extern void hero_apply_mode_transform(int, int, float);
 extern int hero_slot_item_id(int index);
 /* ApplyHeroGravityAndJumpMotion_pal, the PAL copy of ApplyHeroGravityAndJumpMotion: the same C, where scale p- becomes entries[p->index].duration. */
+#include "structs/pad.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -17,7 +20,6 @@ extern int hero_slot_item_id(int index);
 extern void hero_build_relative_point(void *, float, float, float, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern int g_pad_pressed_flags[];
 
 typedef struct {
     float initial, acceleration;
@@ -66,7 +68,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
         char *g = (char *)&g_hero;
 
         if (*(int *)(g + 0x2294) == 14) {
-            speed = 0.14000002f;
+            speed = PAL_SPEED(PER_SEC(7));
             near = 0;
             if (g_item_owned_flags[ITEM_HELI_PACK] && *(short *)(g + 0x24FC) == 0)
                 near = hero_slot_item_id(3) == ITEM_THRUSTER_PACK;
@@ -126,7 +128,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                 if (*(int *)(g + 0x1B8) < 7) {
                     len = cam_get_view_space_height(g + 0xF0);
                     if (len < speed)
-                        ApproachValue(&len, speed, 0.060000002f);
+                        ApproachValue(&len, speed, PAL_ACCEL(PER_SEC(2.5f)));
                     cam_set_view_space_height(g + 0xF0, g + 0xF0, len);
                 }
             }
@@ -136,7 +138,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
 
             if (*(float *)(g + 0x4B0) == 0.0f && *(float *)(g + 0x4B4) == 0.0f)
                 zero = 1;
-            if ((g_pad_pressed_flags[0] & 0x40) || zero ||
+            if ((g_pad_state.held & PAD_CROSS) || zero ||
                 (k = &g_hero, k->state.current == HERO_STATE_WATER_JUMP)) {
                 char *g = (char *)&g_hero;
 
@@ -171,14 +173,14 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                     HeroMotionSequence *p = (HeroMotionSequence *)(g + 0x430);
 
                     p->ticks++;
-                    while (p->index == -1 || p->ticks >= (((int)(p->entries[p->index].duration) * 5 + 2) / 6)) {
+                    while (p->index == -1 || p->ticks >= PAL_FRAMES(p->entries[p->index].duration)) {
                         p->ticks = 0;
                         p->index++;
                         if (p->entries[p->index].initial != -999999.0f)
-                            p->value = p->entries[p->index].initial * 0.00040000002f;
+                            p->value = p->entries[p->index].initial * PAL_ACCEL(PER_SEC_SQ(1));
                     }
                     if (p->ticks > 0)
-                        p->value += p->entries[p->index].acceleration * 0.00040000002f;
+                        p->value += p->entries[p->index].acceleration * PAL_ACCEL(PER_SEC_SQ(1));
                     cam_offset_point_in_view_space(g_hero.motion.velocity,
                                      g_hero.motion.velocity, p->value);
                 }

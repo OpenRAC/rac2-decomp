@@ -2,6 +2,9 @@
  * takes the 5/6 scale at its use, 0x37 becomes 0x2E and 0x46 becomes 0x3A. The 0xFA0 test takes
  * USA v2.00's `g_current_map_index != 0x33` and `wanted`. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -80,7 +83,7 @@ void level_script_update_pal(void *incoming)
             }
         }
     }
-    if (g_current_map_index != 20) return;
+    if (g_current_map_index != LEVEL_YEEDIL) return;
     if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
         {
             Hero *hero = &g_hero;
@@ -89,15 +92,15 @@ void level_script_update_pal(void *incoming)
             if (g_yeedil_state_prefix.mode == 4) {
                 *(int *)&hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
                 target = g_yeedil_state_prefix.refs.named.secondary_target;
-                lower = (g_level_script_lower_a * 5 + 2) / 6;
-                upper = (g_level_script_upper_a * 5 + 2) / 6;
+                lower = PAL_FRAMES(g_level_script_lower_a);
+                upper = PAL_FRAMES(g_level_script_upper_a);
             } else {
                 /* Same value as the store above. It leaves no instruction of its
                  * own, but it keeps owner live into this arm. */
                 *(int *)&hero->lock_moby = owner;
-                lower = (g_level_script_lower_b * 5 + 2) / 6;
+                lower = PAL_FRAMES(g_level_script_lower_b);
                 target = g_yeedil_state_prefix.refs.named.alternate;
-                upper = (g_level_script_upper_b * 5 + 2) / 6;
+                upper = PAL_FRAMES(g_level_script_upper_b);
             }
             {
                 YeedilCameraPrefix *camera = &g_yeedil_camera_prefix;
@@ -110,7 +113,7 @@ void level_script_update_pal(void *incoming)
                     moby_transform_joint_point(target,0,matrix);
                     copy_matrix3x4(g_hero_matrix,matrix);
                     value = camera->scale;
-                    value += (12.0f-value)*0.08400001f;
+                    value += (12.0f-value)*PAL_SPEED(0.07f);
                     camera->scale = value;
                     moby_transform_joint_to_world(target,0,camera);
                     vec_scale_to_length(&camera->point,g_hero_matrix,camera->scale);
@@ -146,7 +149,7 @@ void level_script_update_pal(void *incoming)
                     /* Set ahead of the load: with the division in the loop only its
                      * longer life lets loop.c move it out in the first pass. */
                     int wanted = 3;
-                    if (g_yeedil_state_prefix.mode != wanted || g_yeedil_state_prefix.state < (g_level_script_state_limit * 5 + 2) / 6)
+                    if (g_yeedil_state_prefix.mode != wanted || g_yeedil_state_prefix.state < PAL_FRAMES(g_level_script_state_limit))
                         EmitScaledObjectParticles(object);
                 }
             }

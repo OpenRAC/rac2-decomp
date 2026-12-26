@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/bobbing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,14 +20,14 @@ void bobbing_l11_platform_update(Moby *object) {
     case 0:
         PlayMobySound(0, 0, (char *)object);
         object->state = 2;
-        vars->phase = 3.1415927f;
+        vars->phase = PI;
         vars->pause_phase = 0;
-        *(VecQuad *)vars->position = *(VecQuad *)object->position;
+        vec_copy(vars->position, object->position);
         /* Continue the first half of the oscillation immediately. */
     case 2:
-        vars->pause_phase += 0.0494510047f;
-        vars->phase = FastAddRotations(vars->phase, 0.0494510047f);
-        if (vars->pause_phase >= 3.1415927f) {
+        vars->pause_phase += PER_SEC(DEG(170));
+        vars->phase = FastAddRotations(vars->phase, PER_SEC(DEG(170)));
+        if (vars->pause_phase >= PI) {
             object->state = 4;
         } else {
             vec_scale_to_length(movement, object->rot_rows, FastCos(vars->phase) + 1.0f);
@@ -34,14 +35,14 @@ void bobbing_l11_platform_update(Moby *object) {
         }
         break;
     case 4:
-        vars->pause_phase += 0.0261799432f;
-        vars->phase = FastAddRotations(vars->phase, 0.0261799432f);
-        if (vars->pause_phase >= 6.2831855f) {
+        vars->pause_phase += PER_SEC(DEG(90));
+        vars->phase = FastAddRotations(vars->phase, PER_SEC(DEG(90)));
+        if (vars->pause_phase >= 2 * PI) {
             PlayMobySound(0, 0, (char *)object);
             object->state = 2;
-            vars->phase = 3.1415927f;
+            vars->phase = PI;
             vars->pause_phase = 0;
-            *(VecQuad *)object->position = *(VecQuad *)vars->position;
+            vec_copy(object->position, vars->position);
         } else {
             vec_scale_to_length(movement, object->rot_rows, FastCos(vars->phase) + 1.0f);
             FastVecAdd(object->position, movement, vars->position);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -20,7 +21,6 @@ typedef struct {
 
 /* The hero fields SelectCurrentOrPreferredTarget reads. */
 
-extern u32 g_pad_pressed_flags[];        /* controller 1's held buttons (g_pad_state + 0x1A0) */
 extern char *SelectBestTargetInCone(void *origin, void *direction, float angle0, float angle1, int *count, Moby **candidates, int capacity, int, float range, float angle2, float angle3, int, void *config);
 
 extern Moby *D_L06_001B2820_1 __attribute__((sda));
@@ -104,9 +104,9 @@ void pair_game_destroy_objects(NODE *object)
             continue;
         if (p->oclass != key)
             continue;
-        if (p->state == 254)
+        if (p->state == MOBY_FREE)
             continue;
-        if (p->state == 253)
+        if (p->state == MOBY_DELETED)
             continue;
         if (p == g_compared_object)
             continue;
@@ -144,9 +144,9 @@ void moby_update_same_class(void *object)
             continue;
         if (p->oclass != key)
             continue;
-        if (p->state == 254)
+        if (p->state == MOBY_FREE)
             continue;
-        if (p->state == 253)
+        if (p->state == MOBY_DELETED)
             continue;
         if (p == g_compared_object)
             continue;
@@ -188,7 +188,7 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     int j;
 
     current = g_hero.lock_target;
-    if (current && current->state != 0xFE && current->state != 0xFD) {
+    if (current && current->state != MOBY_FREE && current->state != MOBY_DELETED) {
         info = moby_get_target_info(current);
         if (info && *info > 0.0f)
             return g_hero.lock_target;
@@ -197,11 +197,11 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     SelectBestTargetInCone(origin, direction, angle0, angle1, &count, candidates, 20, 0, range, angle2, angle3, 0, 0);
 
     /* The preferred moby first. */
-    if (g_hero.grounded_frames && !g_hero.air_frames && (g_pad_pressed_flags[0] &g_hero.items[0].button_mask)
-        && preferred && preferred->state != 0xFE && preferred->state != 0xFD) {
+    if (g_hero.grounded_frames && !g_hero.air_frames && (g_pad_state.held &g_hero.items[0].button_mask)
+        && preferred && preferred->state != MOBY_FREE && preferred->state != MOBY_DELETED) {
         for (i = 0; i < count; ++i) {
             candidate = candidates[i];
-            if (candidate && candidate->state != 0xFE && candidate->state != 0xFD
+            if (candidate && candidate->state != MOBY_FREE && candidate->state != MOBY_DELETED
                 && candidate == preferred && candidate->oclass == MOBY_CLASS_RECEIVER_BOT) {
                 vars = candidate->pvars;
                 if ((vars->flags3B1 & 0x80) && vars->f20 > 0.0f) {
@@ -216,7 +216,7 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     /* Then the first target in range. */
     for (j = 0; j < count; ++j) {
         fallback = candidates[j];
-        if (fallback && fallback->state != 0xFE && fallback->state != 0xFD
+        if (fallback && fallback->state != MOBY_FREE && fallback->state != MOBY_DELETED
             && fallback->oclass == MOBY_CLASS_RECEIVER_BOT) {
             fallbackVars = fallback->pvars;
             if ((fallbackVars->flags3B1 & 0x80) && fallbackVars->f20 > 0.0f) {

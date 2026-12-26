@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/miniturret_glove.h"
@@ -25,8 +26,8 @@ void miniturret_l00_glove_update(Moby *self)
     moby_transform_joint_to_world(self, 0, muzzlePos);
     aimPosPtr = aimPos;
     reach  =  g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
-    CalculateAimedLaunchVelocity(aimPosPtr, muzzlePos, 0, 1.5f, reach, 0.25f, 0.003055555745959282f, 0);
-    vars->has_hit = coll_trace_projectile_to_impact(muzzlePos, aimPosPtr, vars, vars->normal, self, 0, 0, 0.003055555745959282f);
+    CalculateAimedLaunchVelocity(aimPosPtr, muzzlePos, 0, 1.5f, reach, 0.25f, PER_SEC_SQ(11), 0);
+    vars->has_hit = coll_trace_projectile_to_impact(muzzlePos, aimPosPtr, vars, vars->normal, self, 0, 0, PER_SEC_SQ(11));
     ready = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) ready = 0;

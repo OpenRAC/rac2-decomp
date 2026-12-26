@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -43,11 +44,11 @@ void cam_moby_init_tracking_pal(Moby *obj, int mode, int index, void *a, void *b
     qcopy(p, a);
     qcopy(p->unk_10, b);
     p->unk_38 = 0.45f;
-    p->unk_3C = 0.040000003f;
+    p->unk_3C = PAL_SPEED(PER_SEC(2));
     p->unk_40 = 0.5f;
-    p->unk_44 = 0.015707966f;
-    p->unk_48 = angle*0.00040000002f;
-    p->unk_4C = 0.0025132746f;
+    p->unk_44 = PAL_SPEED(PER_SEC(DEG(45)));
+    p->unk_48 = angle*PAL_ACCEL(PER_SEC_SQ(1));
+    p->unk_4C = PAL_ACCEL(DEG_PER_SEC(6));
     p->unk_34 = 150;
     ((char *)p)[0x5e] = tag;
     ((char *)p)[0x5d] = mode;

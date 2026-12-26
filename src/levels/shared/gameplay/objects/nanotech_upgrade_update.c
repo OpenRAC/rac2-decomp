@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/nanotech_upgrade.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -69,7 +71,7 @@ void nanotech_upgrade_update(Moby *moby) {
             DeleteMoby(moby);
             return;
         }
-        if (g_current_map_index == 5 && g_nanotech_upgrade_moby == 0 && (scan = g_nanotech_scan_list) != 0) {
+        if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby == 0 && (scan = g_nanotech_scan_list) != 0) {
             s32 id = 0xFBF /* moby class 4031 */;     /* in posPtr register: retail compares with `xor`, not `xori` */
             found = 0;
             do {
@@ -90,15 +92,15 @@ void nanotech_upgrade_update(Moby *moby) {
         posPtrCopy = posPtr;
         if (distance < 1.5f)
             moby->state = 2;
-        if (g_current_map_index == 5 && g_nanotech_upgrade_moby != 0) {
+        if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby != 0) {
             if (fast_vec_dist(g_nanotech_upgrade_moby + 0x10, posPtrCopy) < 3.0f)
                 moby->state = 2;
         }
         pos0 = posPtrCopy;
-        vars->spin[0] = FastAddRotations(vars->spin[0], g_nanotech_spin_rate * 0.00029088825f);
-        vars->spin[1] = FastAddRotations(vars->spin[1], g_nanotech_spin_rates[0] * 0.00029088825f);
-        vars->spin[2] = FastAddRotations(vars->spin[2], g_nanotech_spin_rates[1] * 0.00029088825f);
-        vars->spin[3] = FastAddRotations(vars->spin[3], g_nanotech_spin_rates[2] * 0.00029088825f);
+        vars->spin[0] = FastAddRotations(vars->spin[0], g_nanotech_spin_rate * DEG_PER_SEC(1));
+        vars->spin[1] = FastAddRotations(vars->spin[1], g_nanotech_spin_rates[0] * DEG_PER_SEC(1));
+        vars->spin[2] = FastAddRotations(vars->spin[2], g_nanotech_spin_rates[1] * DEG_PER_SEC(1));
+        vars->spin[3] = FastAddRotations(vars->spin[3], g_nanotech_spin_rates[2] * DEG_PER_SEC(1));
         euler_rotation_basis(matrix, vars->spin);
         src = (f32 (*)[4])&g_nanotech_offset_matrix;
         i = 3;

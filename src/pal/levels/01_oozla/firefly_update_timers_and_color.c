@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -28,7 +30,7 @@ void firefly_update_timers_and_color_pal(Moby *moby)
     if (moby->command != 0) {
         moby->command = 0;
         if (state->unk_238 < 167) {
-            state->unk_238 = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+            state->unk_238 = PAL_FRAMES(math_random_int_range(300, 360));
         }
     }
     if (state->aim.found != 1) {
@@ -48,10 +50,10 @@ void firefly_update_timers_and_color_pal(Moby *moby)
     }
     if (state->spark_effect != 0 && moby->state < 9) {
         target = 0x8040E0F0;
-        color = FastTweenColor(color, target, 0.060000002f);
+        color = FastTweenColor(color, target, PAL_SPEED(0.05f));
     } else {
         target = 0x00404040;
-        color = FastTweenColor(color, target, 0.096f);
+        color = FastTweenColor(color, target, PAL_SPEED(0.08f));
     }
     red = color & 0xFF;
     green = (color >> 8) & 0xFF;

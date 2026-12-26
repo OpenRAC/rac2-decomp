@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 
-extern float g_stick_axis_x NOT_SDA;
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern float g_cam_follow_min_distance __attribute__((sda));
 
@@ -23,7 +23,7 @@ int cam_follow_constrain_distance(char *object, void *input, int constrained, in
     }
     length = FastVecLength(vector);
     if (g_hero.vehicle_mode != HERO_AS_GIANT_CLANK) {
-        if (math_fabs(g_stick_axis_x) > 0.05f && preserve) {
+        if (math_fabs(g_pad_state.analog[RIGHT_X]) > 0.05f && preserve) {
             length -= g_cam_follow_distance_margin;
             *(short *)(controller + 0x34) = 0x884;
         }

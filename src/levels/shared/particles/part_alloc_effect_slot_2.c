@@ -40,7 +40,7 @@ int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, flo
     }
     slot = &g_effect_slot_records[i];
     light = &g_light_table[i];
-    *(VecQuad *)light->position = *(VecQuad *)position;
+    vec_copy(light->position, position);
     light->position[3] = radius;
     light->color[0] = red;
     light->color[1] = green;

@@ -43,7 +43,7 @@ loop_3:
     if (sceSifBindRpc(g_iop_remote_rpc_client, 0x80000003, 0) < 0) {
         result = -1;
     } else {
-        if ((*(s32 *)((char *)(g_iop_remote_rpc_client) + (0x24))) == 0) {
+        if ((*(s32 *)((char *)g_iop_remote_rpc_client + 0x24)) == 0) {
             goto block_1;
         }
         g_iop_remote_cmd_state = 0;

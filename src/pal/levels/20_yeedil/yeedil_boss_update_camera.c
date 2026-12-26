@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -43,12 +44,12 @@ void yeedil_boss_update_camera_pal(Moby *moby)
     dir_x = dir_vec[0];
     work += 0x1C0;
     dir_angle = fast_arc_tan(dir_x, dir_vec[1]);
-    dir_angle = FastAddRotations(dir_angle, 3.1415927f);
+    dir_angle = FastAddRotations(dir_angle, PI);
     angle_diff = fast_subtract_rotations(hero_angle, dir_angle);
     math_approach_target_with_direction_mode((char *)&angle_diff, 0.0f,
-                   g_yeedil_camera_small_angle * 6.981318e-06f,
-                   g_yeedil_camera_small_angle * 6.981318e-06f,
-                   g_yeedil_camera_angle * 0.0003490659f, vars + 0x17F0, 0);
+                   g_yeedil_camera_small_angle * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+                   g_yeedil_camera_small_angle * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+                   g_yeedil_camera_angle * PAL_SPEED(DEG_PER_SEC(1)), vars + 0x17F0, 0);
     *(float *)(work + 0x1C) = 1.0f;
     *(float *)(work + 0x14) = -*(float *)(vars + 0x17F0);
 }

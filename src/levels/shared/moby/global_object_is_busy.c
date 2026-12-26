@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/hero_state.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "pvars/placement_object.h"
 #include "structs/moby.h"
@@ -85,9 +88,9 @@ void nearby_typed_objects_notify(Moby *arg)
     for (o = D_L00_001B1EA8_1[0]; o != 0; o = o->next) {
         unsigned char state = o->state;
 
-        if (state == 0xFE)
+        if (state == MOBY_FREE)
             return;
-        if (state == 0xFD)
+        if (state == MOBY_DELETED)
             return;
         if (o == 0 || (int)o->pclass == 0 || *(short *)((int)o->pclass + 70) != 0x13)
             continue;
@@ -96,7 +99,6 @@ void nearby_typed_objects_notify(Moby *arg)
     }
 }
 
-extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_requested_l00_game_mode;
 extern int g_hero_action_blocked_flag;
@@ -115,7 +117,7 @@ extern void object_run_effect_if_active(char *arg);
 void placement_object_update(Moby *obj)
 {
     float pos[4], offset[4], normal[4];
-    char *hit;
+    Moby *hit;
     int surface, blocked, ready;
     PlacementObjectVars *ctx = obj->pvars;
 
@@ -124,8 +126,8 @@ void placement_object_update(Moby *obj)
         g_placement_object_current = 0;
     moby_transform_joint_to_world(obj, 0, pos);
     ctx->is_shown = 0;
-    CalculateAimedLaunchVelocity(offset, pos, 0, 1.6f, g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f, 0.13333334f, 0.0030555557f, 0);
-    ctx->has_hit = coll_trace_projectile_to_impact(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0030555557f);
+    CalculateAimedLaunchVelocity(offset, pos, 0, 1.6f, g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f, PER_SEC(8), PER_SEC_SQ(11), 0);
+    ctx->has_hit = coll_trace_projectile_to_impact(pos, offset, ctx, ctx->normal, obj, &hit, &surface, PER_SEC_SQ(11));
     blocked = weapon_get_group(surface);
     if (g_game_l00_mode != GAME_MODE_PLAY || g_requested_l00_game_mode != -2)
         ctx->is_shown = 1;
@@ -137,12 +139,12 @@ void placement_object_update(Moby *obj)
         int state = g_hero.state.current;
         Moby *attached;
 
-        if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
-            || state == 116 || state == 129) {
+        if (state == HERO_STATE_GRIND_JUMP || state == HERO_STATE_GRIND_HURT || state == HERO_STATE_GRIND || state == HERO_STATE_GRIND_RAIL_TRANSFER || state == HERO_STATE_GRIND_ATTACK || state == HERO_STATE_FALL
+            || state == HERO_STATE_FATAL_FALL || state == HERO_STATE_BOUNCE_JUMP) {
             ctx->is_shown = 1;
         } else if (((attached = g_hero.ground_moby) != 0
                     && (attached->oclass == MOBY_CLASS_TAXI || attached->oclass == 0xB21 /* moby class 2849 */))
-                   || (hit != 0 && (*(short *)(hit + 0xAA) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 0xAA) == 0xB5B /* moby class 2907 */))) {
+                   || (hit != 0 && (hit->oclass == 0xB21 /* moby class 2849 */ || hit->oclass == 0xB5B /* moby class 2907 */))) {
             ctx->is_shown = 1;
         } else {
             moby_get_facing_direction(ctx, normal);
@@ -166,7 +168,7 @@ void placement_object_update(Moby *obj)
         ctx->has_hit = 0;
     case 1: {
 
-        if ((g_pad_held_flags & g_hero.items[0].button_mask) && ready && !g_hero.item_use_locked
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && ready && !g_hero.item_use_locked
             && !ctx->is_shown) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_hero.move_lock_timer = 120;

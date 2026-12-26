@@ -30,8 +30,8 @@ void lift_clamp_group_riders_pal(Moby *self) {
         e = g_moby_l14_pool + ((*p & 0x7FFF) << 8);
         if (e == 0)
             break;
-        if ((e->state) != 0xFE) {
-            if ((e->state) != 0xFD) {
+        if (e->state != MOBY_FREE) {
+            if (e->state != MOBY_DELETED) {
                 if (entity_is_flag_set((char *)e) != 0) {
                     FastVecSub(off, e->position, self->position);
                     clamped = 0;

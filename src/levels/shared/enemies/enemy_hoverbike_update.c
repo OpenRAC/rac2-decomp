@@ -60,27 +60,27 @@ void enemy_hoverbike_update(Moby *bike)
         if ((((u8 *)(void *)vars->target))[0x20] == 1 || (((u8 *)(void *)vars->target))[0x20] == 4 || (((u8 *)(void *)vars->target))[0x20] == 0)
             return;
         if ((((u8 *)(void *)vars->target))[0x20] == 2 && (u8)((((u8 *)(void *)vars->target))[0xBC] - 5) < 2)
-            (vars->place_penalty)++;
+            vars->place_penalty++;
     }
     switch (bike->state) {
     case 0:
         if (coll_test_point(bike->position, 4, bike, vars->radius))
             *(VecQuad *)bike->position = g_collision_quad;
-        *(VecQuad *)vars->saved_position = *(VecQuad *)bike->position;
-        *(VecQuad *)vars->saved_rotation = *(VecQuad *)bike->rot;
+        vec_copy(vars->saved_position, bike->position);
+        vec_copy(vars->saved_rotation, bike->rot);
         dst = ((u8 *)vars->left_trail);
-        phases = (f32 *)(vars->phases);
+        phases = (f32 *)vars->phases;
         racer_compute_route_lengths(bike);
         bike->state = 1;
         vars->info.aim_height = 0;
-        axis_row0 = g_hoverbike_axes.unk_000[0];
-        axis_row1 = g_hoverbike_axes.unk_000[1];
-        axis_row2 = g_hoverbike_axes.unk_000[2];
+        axis_row0 = g_hoverbike_axes.rows[0];
+        axis_row1 = g_hoverbike_axes.rows[1];
+        axis_row2 = g_hoverbike_axes.rows[2];
         bike->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         bike->lod_dist = 1;
-        u.axes.unk_000[0] = axis_row0;
-        u.axes.unk_000[1] = axis_row1;
-        u.axes.unk_000[2] = axis_row2;
+        u.axes.rows[0] = axis_row0;
+        u.axes.rows[1] = axis_row1;
+        u.axes.rows[2] = axis_row2;
         scale = bike->scale / bike->pclass->scale;
         src = (u8 *)&u.axes;
         for (i = 2; i >= 0; i--) {
@@ -126,7 +126,7 @@ void enemy_hoverbike_update(Moby *bike)
                 bike->state = 2;
             }
         }
-        (bike->state_time)++;
+        bike->state_time++;
         break;
     case 4:
         bike->anim_speed = 0;

@@ -11,10 +11,17 @@
 typedef struct HoverbikeRacerVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ MoveController move;
-    /* 0x110 */ u8 pad_110[0x88];
+    /* 0x110 */ u8 pad_110[0xC];
+    /* 0x11C */ f32 unk_11C;
+    /* 0x120 */ s32 unk_120;
+    /* 0x124 */ s32 unk_124;
+    /* 0x128 */ u8 pad_128[0x38];
+    /* 0x160 */ s32 unk_160;
+    /* 0x164 */ u8 pad_164[0x34];
     /* 0x198 */ s32 start_moby;
     /* 0x19C */ s32 second_moby;
-    /* 0x1A0 */ u8 pad_1A0[0x8];
+    /* 0x1A0 */ s32 unk_1A0;
+    /* 0x1A4 */ void *unk_1A4;
     /* 0x1A8 */ s32 primary;
     /* 0x1AC */ s32 branches[4];
     /* 0x1BC */ s32 links[4];
@@ -105,7 +112,8 @@ typedef struct HoverbikeRacerVars {
     /* 0x4B0 */ s32 unk_4B0;
     /* 0x4B4 */ u8 pad_4B4[0x10];
     /* 0x4C4 */ void *bomb;
-    /* 0x4C8 */ u8 pad_4C8[0x10];
+    /* 0x4C8 */ f32 bump_roll; /* it rolls to this side after a collision */
+    /* 0x4CC */ u8 pad_4CC[0xC];
     /* 0x4D8 */ s32 unk_4D8;
     /* 0x4DC */ s32 unk_4DC;
     /* 0x4E0 */ MobyTrail trail;

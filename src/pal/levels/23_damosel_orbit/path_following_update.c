@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -39,14 +40,14 @@ void path_following_update_pal(Moby *moby)
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=(void *)vars->target;
-    arrived=target==(g_hero.motion.pos) ? vars->sees_hero : IsPathClear(moby,moby->position,target);
+    arrived=target==g_hero.motion.pos ? vars->sees_hero : IsPathClear(moby,moby->position,target);
     if (arrived==0 && vars->allow_mode==0 && vars->has_side==0) vars->allow_mode=1;
     if (vars->has_side == 0) {
         allow=1;
         allow_mode=(u16)vars->allow_mode;
         if (vars->allow_mode==2) allow=0;
         else if (vars->allow_mode==4) { if (arrived) allow=0; }
-        else if ((void *)vars->target==(g_hero.motion.pos) && vars->sees_hero!=0) allow=0;
+        else if ((void *)vars->target==g_hero.motion.pos && vars->sees_hero!=0) allow=0;
         else {
             if (allow_mode==0 && arrived!=0) allow=0;
             else allow = vars->allow_mode==3 ? 0 : allow;
@@ -55,7 +56,7 @@ void path_following_update_pal(Moby *moby)
             if (enemy_probe_ahead_point_pal(moby)) {
                 qcopy(destination, vars->follow_point);
                 qcopy(vars->last_position, moby->position);
-                vars->timer_26E=((s32)(g_enemy_timer_base+math_random_int_range(-g_enemy_timer_base/2,g_enemy_timer_base/2))*5+2)/6;
+                vars->timer_26E=PAL_FRAMES(g_enemy_timer_base+math_random_int_range(-g_enemy_timer_base/2,g_enemy_timer_base/2));
             }
         } else {
             {
@@ -84,7 +85,7 @@ void path_following_update_pal(Moby *moby)
                 base=g_enemy_timer_base;
                 vars->allow_mode=0;
                 vars->unk_326=1;
-                vars->timer_26E=((s32)(g_enemy_timer_base+math_random_int_range(-base/2,base/2))*5+2)/6;
+                vars->timer_26E=PAL_FRAMES(g_enemy_timer_base+math_random_int_range(-base/2,base/2));
             }
             }
         }
@@ -142,7 +143,7 @@ void path_following_update_pal(Moby *moby)
                 if (next<0) path_choose_next_piece((char *)moby,g_path_end_masks[g_path_piece_table[vars->path_end]].first,1,1);
                 else {
                     path_index=g_path_piece_table[vars->path_end];
-                    if (next>=*(int *)((u8 *)(g_path_lists[path_index]))) {
+                    if (next>=*(int *)((u8 *)g_path_lists[path_index])) {
                         path_choose_next_piece((char *)moby,g_path_end_masks[path_index].last,1,1);
                     } else {
                         vars->initial_index=next;

@@ -58,7 +58,7 @@ void ship_build_trail_mesh(char *trail_source) {
         kind = 0x43;
     if (kind == -1)
         return;
-    vec_scale_to_length(end, trail_source + 0xC0, 0.05000000074505806f);
+    vec_scale_to_length(end, trail_source + 0xC0, 0.05f);
     offset = 0x30;
     dest = buffer;
     state = g_ship_trail_state;

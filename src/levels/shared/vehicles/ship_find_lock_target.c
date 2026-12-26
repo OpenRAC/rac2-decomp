@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -88,7 +89,7 @@ scan2:
             goto scan2;
         } while (0);
 scan2_done:
-        if (level_id != 20 && distance < fast_vec_dist(g_camera_l05_position, object->position))
+        if (level_id != LEVEL_YEEDIL && distance < fast_vec_dist(g_camera_l05_position, object->position))
             continue;
         if (current && current == object && g_feltzin_mission_index[0] % 3 != 0)
             return object;

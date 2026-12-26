@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -44,7 +46,7 @@ void part_spawn_timed_effect_near_anchor_pal(JobObject *object)
     u16 timer;
 
     if (FastDecTimer(&state->spawn_timer)) {
-        timer = (g_timed_effect_duration * 5 + 2) / 6;
+        timer = PAL_FRAMES(g_timed_effect_duration);
         chance = g_timed_effect_chance;
         state->spawn_timer = timer;
         if (!math_random_int_below(chance)) {
@@ -55,7 +57,7 @@ void part_spawn_timed_effect_near_anchor_pal(JobObject *object)
             FastVecAdd(position, velocity, arena_get_center_point(object));
             position[2] += 5.0f;
         } else {
-            angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
+            angle = math_random_float_range(-PI, PI);
             base = arena_get_center_point(object);
             position[0] = base[0] + g_timed_effect_radius * FastCos(angle);
             base = arena_get_center_point(object);
@@ -64,7 +66,7 @@ void part_spawn_timed_effect_near_anchor_pal(JobObject *object)
         }
         *(VecQuad *)acceleration = 0;
         acceleration[2] = g_timed_effect_gravity * 0.020000001f;
-        *(VecQuad *)velocity = *(VecQuad *)acceleration;
+        vec_copy(velocity, acceleration);
         joba_swirl_effect_create_pal(object, velocity, position, state->health, (float)state->f34, 1.0f,
                           550.0f);
     }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "enums/level.h"
 #include "globals/followed_points_state.h"
 
 #include "structs/moby.h"
@@ -56,7 +57,7 @@ void moby_build_followed_points(void) {
     Vec2 *q;
     int i;
 
-    if (g_current_map_index != 7)
+    if (g_current_map_index != LEVEL_SIBERIUS)
         return;
 
     obj = 0;
@@ -72,32 +73,32 @@ void moby_build_followed_points(void) {
         break;
     }
     if (idx != -1 && obj != 0) {
-        if (g_followed_points_state.unk_18C[idx] != 0) {
-            g_followed_points_state.unk_050 = &g_followed_points_matrix;
+        if (g_followed_points_state.colors[idx] != 0) {
+            g_followed_points_state.matrix = &g_followed_points_matrix;
             p = g_followed_points_matrix.m;
             q = (Vec2 *)&g_followed_point_vec;
 
             vec_fast_to_int_helper((u8 *)obj->cur_frame_data + 0x10, buf);
             quaternion_to_rotation_basis(buf, mat);
-            scale = obj->scale / (obj->pclass)->scale;
+            scale = obj->scale / obj->pclass->scale;
 
             for (i = 0; i < 4; i++) {
                 matrix_mul_vec3(p, q, mat);
                 FastVecScale(p, p, scale);
-                FastVecAdd(p, p, (Vec2 *)(obj->position));
+                FastVecAdd(p, p, (Vec2 *)obj->position);
                 p++;
                 q++;
             }
 
-            ((L07Mat *)g_followed_points_state.unk_050)->f68 = g_followed_points_state.unk_18C[idx];
+            ((L07Mat *)g_followed_points_state.matrix)->f68 = g_followed_points_state.colors[idx];
         }
     }
     if (g_followed_points_state.type == 2) {
         if (g_followed_points_state.timer >= 0x62D)
-            g_followed_points_state.unk_050 = 0;
+            g_followed_points_state.matrix = 0;
     }
     if (g_followed_points_state.type == 3) {
         if (g_followed_points_state.timer < 0x50)
-            g_followed_points_state.unk_050 = 0;
+            g_followed_points_state.matrix = 0;
     }
 }

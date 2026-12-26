@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -22,7 +24,6 @@ extern u8 g_request_l18_queue[];
 extern GameFlagTable g_game_flag_table;
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
-extern int g_pad_held_flags NOT_SDA;
 extern u8 g_mover_trigger_flag;
 extern u8 g_purchase_level_index NOT_SDA;
 extern u8 g_cheats;
@@ -111,7 +112,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
             module_call_table_handler(180);
             text_print_localized_formatted(0x132D, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_held_flags & 16) && req_push_queue(g_request_l18_queue, 0x91)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l18_queue, 0x91)) {
                 req_launch_queued(g_request_l18_queue);
                 moby_set_state(obj, 6, -1);
                 moby_mark_table_entry_flagged((*(&obj->mission)));
@@ -180,7 +181,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(obj->rot[2],
                           fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
-                                        g_hero.motion.body_center[1] - obj->position[1])) < 1.5707965f) {
+                                        g_hero.motion.body_center[1] - obj->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 state->timer_114 = 120;
             else
@@ -191,9 +192,9 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         }
         if (fast_dec_word_timer(&state->timer_118)) {
             state->timer_118 = FloatToInt(math_random_float_range(180, 300));
-            random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90, 90) * 0.017453294f);
+            random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90, 90) * DEG(1));
             pitch = math_random_float_range(0, 30);
-            vec_build_spherical_offset(state->label_position, 6, random_yaw, pitch * 0.017453294f);
+            vec_build_spherical_offset(state->label_position, 6, random_yaw, pitch * DEG(1));
             FastVecAdd(state->label_position, state->label_position, obj->position);
         }
         if (state->timer_114) {
@@ -209,14 +210,14 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         FastVecSub(delta, target, position);
         yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), obj->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-        if (yaw > 1.5707965f)
-            yaw = 1.5707965f;
-        else if (yaw < -1.5707965f)
-            yaw = -1.5707965f;
-        if (pitch > 0.52359885f)
-            pitch = 0.52359885f;
-        else if (pitch < -0.52359885f)
-            pitch = -0.52359885f;
+        if (yaw > DEG(90))
+            yaw = DEG(90);
+        else if (yaw < -DEG(90))
+            yaw = -DEG(90);
+        if (pitch > DEG(30))
+            pitch = DEG(30);
+        else if (pitch < -DEG(30))
+            pitch = -DEG(30);
         state->pitch = pitch;
         state->head_yaw = yaw * 0.6f;
         state->head_turn.goal[2] = yaw * 0.4f;

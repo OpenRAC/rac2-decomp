@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/particles/keyframes.h"
@@ -22,8 +23,8 @@ void part_spawn_upward(Moby *moby)
         matrix_mul_vec3(position, g_upward_particle_offset, moby->rot_rows);
         FastVecAdd(position, position, moby->position);
         vec_add_random_offset(position, 0.5f);
-        vec_scale_to_length(velocity, velocity, math_random_float_range(8.0f, 12.0f) * 0.016666668f /* 1 / 60 */);
-        vec_add_random_offset(velocity, 0.06666667f);
+        vec_scale_to_length(velocity, velocity, math_random_float_range(8.0f, 12.0f) * PER_SEC(1) /* 1 / 60 */);
+        vec_add_random_offset(velocity, PER_SEC(4));
         adds = math_random_int_below(2);
         enemy_spawn_record(position, velocity, &g_upward_particle_settings, (void *)adds,
                            math_random_int_range(-2, 2));

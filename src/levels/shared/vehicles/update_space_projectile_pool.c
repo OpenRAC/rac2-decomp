@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -64,7 +65,7 @@ void UpdateSpaceProjectilePool(void *unused)
             g_camera_l05_state.shake[0].frames_max = 0;
             if (math_random_int_below(6) && (target=*(u8 **)(&state->target)) && target->oclass == 0xFBF) {
                 sound = VOICE_ROW(g_marker_sound_handle);
-                if (((u8 *)sound->voice.moby != target || !sound->voice.state) && g_current_map_index != 10)
+                if (((u8 *)sound->voice.moby != target || !sound->voice.state) && g_current_map_index != LEVEL_HRUGIS_CLOUD)
                     g_marker_sound_handle = snd_play_from_class_bank(14,0,(char *)target,0xFBF);
             }
             hero_apply_damage(1.0f);

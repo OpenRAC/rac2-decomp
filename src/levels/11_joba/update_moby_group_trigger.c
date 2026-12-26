@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/moby.h"
 #include "structs/voice.h"
 #include "vector_math.h"
 #include "structs/impact.h"
@@ -71,7 +73,7 @@ extern void DeleteMoby(void *moby);
     }
 
 /* A live member: the query's result is read before the member is tested. */
-#define MEMBER_ALIVE(m) ((m) && (m)->state != 254 && (m)->state != 253 && health > 0.0f)
+#define MEMBER_ALIVE(m) ((m) && (m)->state != MOBY_FREE && (m)->state != MOBY_DELETED && health > 0.0f)
 
 /* Plays the group controller's destruction: throws debris along the given vector, spawns an
    explosion with sparks at its position and marks the moby as spawned. */
@@ -138,7 +140,7 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
         }
         event = moby_get_hit(self, 0x10000, 0);
         if (event) {
-            vec_scale_to_length(vec, self->target, 0.4166666865f);
+            vec_scale_to_length(vec, self->target, PER_SEC(25));
             if ((*(JobaGroupMoby **)(&event->source))->type == 0xDD9 /* moby class 3545 */) {
                 short *entries, *list;
                 PlayMobySound(0, 0, self);

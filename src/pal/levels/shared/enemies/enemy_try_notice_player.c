@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 /* enemy_try_notice_player_pal, the PAL copy of enemy_try_notice_player: the same C, with 50 Hz rate constants and the 5/6 scale on g_enemy_timer_reset_value. */
@@ -24,8 +26,8 @@ int enemy_try_notice_player_pal(Moby *moby) {
     switch (moby->oclass) {
     case 0xEC0: /* moby class 3776 */
         if (vec_distance_xy(moby->position, vars->aim.position) < g_enemy_notice_distance && !vars->take_over_timer && !g_hero_frozen_flag && g_player_l18_state.state.current != HERO_STATE_STAND_STILL) {
-            moby_set_controller_speed_limits(moby, vars->attack_accel * 0.00040000002f, vars->attack_speed * 0.020000001f, vars->attack_turn_accel * 6.981318e-06f, vars->attack_turn_speed * 0.0003490659f);
-            vars->state_timer = (g_enemy_timer_reset_value * 5 + 2) / 6;
+            moby_set_controller_speed_limits(moby, vars->attack_accel * PAL_ACCEL(PER_SEC_SQ(1)), vars->attack_speed * PAL_SPEED(PER_SEC(1)), vars->attack_turn_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1)), vars->attack_turn_speed * PAL_SPEED(DEG_PER_SEC(1)));
+            vars->state_timer = PAL_FRAMES(g_enemy_timer_reset_value);
             moby_start_or_forward_anim_pal(moby, 10, 0, 10.0f);
             moby_set_state(moby, 6, -1);
             return 1;

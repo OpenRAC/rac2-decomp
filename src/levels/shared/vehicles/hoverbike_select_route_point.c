@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,7 +27,7 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
     f32 route_length;
     u8 *route;
 
-    if ((s32)ref_L04_00400D48_00 == 0x28 || g_current_map_index == 4) {
+    if ((s32)ref_L04_00400D48_00 == 0x28 || g_current_map_index == LEVEL_BARLOW) {
         if (*(s32 *)(rider_vars + 0x314) == -1) {
             bike->route = g_route_path_table[bike->path];
         } else if (g_race_challenge_table[g_hoverbike_race_index].flags & 4) {
@@ -40,7 +41,7 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
         point_index = ref_L04_00400D48_02(racer, bike->route, 1);
     }
     if (snap_to_point != 0) {
-        *(VecQuad *)racer->position = *(VecQuad *)(bike->route + point_index * 16 + 0x10);
+        vec_copy(racer->position, bike->route + point_index * 16 + 0x10);
     }
     point_dist = IntToFloat(point_index);
     point_dist = point_dist * *(f32 *)(bike->route + 0x1C);
@@ -122,7 +123,7 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
     }
 
     if (clamp) {
-        if ((int)ref_L04_00400AB0_00 == 40 || g_current_map_index == 4) {
+        if ((int)ref_L04_00400AB0_00 == 40 || g_current_map_index == LEVEL_BARLOW) {
             Route *route6;
 
             if (moby->oclass == 0xBBC /* moby class 3004 */) {
@@ -134,7 +135,7 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
             }
             if (path == route6 && best >= 105 && best < 124)
                 best = 124;
-        } else if (g_current_map_index == 11) {
+        } else if (g_current_map_index == LEVEL_JOBA) {
             Route *route0;
             Route *route7;
             Route *route2;

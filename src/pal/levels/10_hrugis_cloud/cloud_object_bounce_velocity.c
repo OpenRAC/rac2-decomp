@@ -15,12 +15,12 @@ extern Vec4 g_probe_hit_vector;
 void cloud_object_bounce_velocity_pal(Moby *object)
 {
     Vec4 direction;
-    CloudObjectVars *work=(object->pvars),*hit;
+    CloudObjectVars *work=object->pvars,*hit;
     if(!coll_test_point(object->position,16,object,0.8f))return;
     hit=g_tether_l10_hit_result;
-    if(hit && (*(s16 *)((char *)(hit)+0xAA))==0xFBF) {
+    if(hit && (*(s16 *)((char *)hit+0xAA))==0xFBF) {
         if(!g_cloud_boss_actor)return;
-        direction.q=(*(VecQuad *)((char *)(g_cloud_boss_actor)+0xC0));
+        direction.q=(*(VecQuad *)((char *)g_cloud_boss_actor+0xC0));
         vec_scale_to_length(&direction,&direction,0.32000002f);
         (*(VecQuad *)work->direction)=direction.q;
     }else {

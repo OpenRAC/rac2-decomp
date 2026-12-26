@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/colliding_trail_projectile.h"
 #include "structs/hero.h"
 
@@ -38,7 +39,7 @@ char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
         ((Moby *)object)->update_dist = 255;
         ((Moby *)object)->draw_dist = 255;
         state->spin = ref_L00_003DBF50_01();
-        state->spin_speed = ref_L00_003DBF50_02(0.44680437f, 0.75398237f);
+        state->spin_speed = ref_L00_003DBF50_02(0.44680437f, PAL_SPEED(DEG(36)));
         state->save_record = parent->oclass;
         state->has_hit = 0;
         qcopy(object->position, pos);

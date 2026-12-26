@@ -13,7 +13,7 @@ void gfx_append_point_and_color(char *src, int *src4, char *dst16, int *dst4, in
     int i = *count;
 
     if (i < 0x46) {
-        *(VecQuad *)(dst16 + i * 16) = *(VecQuad *)src;
+        vec_copy(dst16 + i * 16, src);
         dst4[i] = *src4;
         (*count)++;
     }

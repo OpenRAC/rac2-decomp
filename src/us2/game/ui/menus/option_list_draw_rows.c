@@ -16,10 +16,10 @@ void option_list_draw_rows_us2(UiOptionList *menu)
     float *position=widget_get_position(&menu->label);
     int i=0;
     MenuColors colors, first, second;
-    position[0]=(menu->position)[0];
+    position[0]=menu->position[0];
     for(i=0;i<menu->count;i++) {
         int offset=i*20;
-        position[1]=(float)(menu->first_y+menu->row_height*i)+(menu->position)[1];
+        position[1]=(float)(menu->first_y+menu->row_height*i)+menu->position[1];
         widget_set_scale(&menu->label,*(float *)(offset+(unsigned int)menu->rows),0.0f,0.0f,0.0f);
         if(*(int *)(offset+(unsigned int)menu->rows+4)==0x307a) position[1]+=3.0f;
         if(menu->text_is_pointer) label_set_text(&menu->label,*(int *)(offset+(unsigned int)menu->rows+4));

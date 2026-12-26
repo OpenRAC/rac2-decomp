@@ -63,7 +63,7 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
         angle = IntToFloat(i);
         angle /= IntToFloat(31);
         vec_scale_to_length(offset, rowD, g_vehicle_probe_radius);
-        angle *= 1.57079637f;
+        angle *= 1.5707964f;
         sine = FastSin(angle);
         if (!negative)
             sine = -sine;

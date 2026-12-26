@@ -1,5 +1,6 @@
 /* lightning_strands_update_pal, the PAL copy of lightning_strands_update: the same C, where scale g_strand_periods[g]. */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -42,7 +43,7 @@ void lightning_strands_update_pal(Moby *object)
     for (strand = 0; strand < 4; strand++) {
         if (FastDecTimer(&g_strand_timers[strand])) {
             g_strand_alphas[strand] = 0;
-            g_strand_timers[strand] = (((int)(g_strand_periods[strand]) * 5 + 2) / 6);
+            g_strand_timers[strand] = PAL_FRAMES(g_strand_periods[strand]);
             qcopy(point, state + 0x30);
             point[0] += math_random_float_range(-0.5f, 0.5f);
             point[1] += math_random_float_range(-0.5f, 0.5f);

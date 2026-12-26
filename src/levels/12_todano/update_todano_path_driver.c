@@ -1,5 +1,6 @@
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -110,7 +111,7 @@ void UpdateTodanoPathDriver(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         path = g_path_zone_table[state->path0];
         math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
-                     0.013888889f,0.0013888889225199819f,0.33333334f);
+                     PER_SEC_SQ(50),PER_SEC_SQ(5),PER_SEC(20));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts(self);
         state->rotation[1] *= -0.333f;
@@ -153,7 +154,7 @@ void UpdateTodanoPathDriver(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         path = g_path_zone_table[state->path1];
         math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
-                     0.0013888889225199819f,0.0013888889225199819f,0.33333334f);
+                     PER_SEC_SQ(5),PER_SEC_SQ(5),PER_SEC(20));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts(self);
         state->rotation[1] *= -0.333f;
@@ -190,9 +191,9 @@ void UpdateTodanoPathDriver(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         path = g_path_zone_table[state->path2];
         math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
-                     g_driver_turn_speed*0.00027777778f,
-                     g_driver_turn_speed*0.00027777778f,
-                     g_driver_move_speed*0.016666668f);
+                     g_driver_turn_speed*PER_SEC_SQ(1),
+                     g_driver_turn_speed*PER_SEC_SQ(1),
+                     g_driver_move_speed*PER_SEC(1));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts(self);
         state->rotation[1] *= -0.333f;
@@ -224,11 +225,11 @@ void UpdateTodanoPathDriver(Moby *self)
     if (self->state != 7) {
         qcopy(self->position,state->position);
         qcopy(self->rot,state->rotation);
-        state->phase0 = FastAddRotations(state->phase0,g_driver_tilt_x_speed*0.00029088825f);
-        self->rot[0] = FastAddRotations(g_driver_tilt_x_amplitude*(FastSin(state->phase0)*0.017453294f),state->rotation[0]);
-        state->phase1 = FastAddRotations(state->phase1,g_driver_tilt_y_speed*0.00029088825f);
-        self->rot[1] = FastAddRotations(g_driver_tilt_y_amplitude*(FastSin(state->phase1)*0.017453294f),state->rotation[1]);
-        state->phase2 = FastAddRotations(state->phase2,g_driver_bob_speed*0.00029088825f);
+        state->phase0 = FastAddRotations(state->phase0,g_driver_tilt_x_speed*DEG_PER_SEC(1));
+        self->rot[0] = FastAddRotations(g_driver_tilt_x_amplitude*(FastSin(state->phase0)*DEG(1)),state->rotation[0]);
+        state->phase1 = FastAddRotations(state->phase1,g_driver_tilt_y_speed*DEG_PER_SEC(1));
+        self->rot[1] = FastAddRotations(g_driver_tilt_y_amplitude*(FastSin(state->phase1)*DEG(1)),state->rotation[1]);
+        state->phase2 = FastAddRotations(state->phase2,g_driver_bob_speed*DEG_PER_SEC(1));
         self->position[2] += g_driver_bob_amplitude*FastSin(state->phase2);
     }
 }

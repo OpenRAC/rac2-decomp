@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
@@ -208,7 +209,7 @@ void hud_init(char *hud, UiState *font, UiPool *context)
         icon_widget = (char *)self + (i * 0x3C + 0x604);
         icon_init(icon_widget, name_buf, context);
         widget_set_visible(icon_widget, 0);
-        icon_angle = FastAddRotations((f32)i * 2.0f * 0.39269909f - 3.14159274f, 1.57079637f);
+        icon_angle = FastAddRotations((f32)i * 2.0f * 0.3926991f - PI, PI / 2);
         icon_x = (s32)(FastCos(icon_angle) * 82.14f) + 109;
         widget_set_position(icon_widget, icon_x, (s32)(FastSin(icon_angle) * 76.442f) + 189, 0.0f, 0.0f);
         widget_set_scale(icon_widget, 32.0f, 32.0f, 0.0f, 0.0f);
@@ -239,7 +240,7 @@ void hud_init(char *hud, UiState *font, UiPool *context)
     keyframes_set_loop(&self->ring_slot_fade, 0);
     keyframes_set_setter(&self->ring_slot_fade, &self->color_setter);
     keyframes_start(&self->ring_slot_fade, -1);
-    keyframes_set_speed(&self->ring_slot_fade, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(&self->ring_slot_fade, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(&self->ring_slot_fade, 0);
 
     keyframes_init(&self->ring_slot_scale, context);
@@ -251,7 +252,7 @@ void hud_init(char *hud, UiState *font, UiPool *context)
     keyframes_set_loop(&self->ring_slot_scale, 0);
     keyframes_set_setter(&self->ring_slot_scale, &self->float_setter);
     keyframes_start(&self->ring_slot_scale, -1);
-    keyframes_set_speed(&self->ring_slot_scale, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(&self->ring_slot_scale, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(&self->ring_slot_scale, 0);
 
     keyframes_init(&self->ring_icon_fade, context);
@@ -265,7 +266,7 @@ void hud_init(char *hud, UiState *font, UiPool *context)
     keyframes_set_loop(&self->ring_icon_fade, 0);
     keyframes_set_setter(&self->ring_icon_fade, &self->color_setter);
     keyframes_start(&self->ring_icon_fade, -1);
-    keyframes_set_speed(&self->ring_icon_fade, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(&self->ring_icon_fade, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(&self->ring_icon_fade, 0);
 
     keyframes_init(&self->ring_frame_fade, context);
@@ -278,7 +279,7 @@ void hud_init(char *hud, UiState *font, UiPool *context)
     keyframes_set_loop(&self->ring_frame_fade, 0);
     keyframes_set_setter(&self->ring_frame_fade, &self->color_setter);
     keyframes_start(&self->ring_frame_fade, -1);
-    keyframes_set_speed(&self->ring_frame_fade, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(&self->ring_frame_fade, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(&self->ring_frame_fade, 0);
 
     keyframes_init(&self->ring_frame_scale, context);
@@ -290,7 +291,7 @@ void hud_init(char *hud, UiState *font, UiPool *context)
     keyframes_set_loop(&self->ring_frame_scale, 0);
     keyframes_set_setter(&self->ring_frame_scale, &self->float_setter);
     keyframes_start(&self->ring_frame_scale, -1);
-    keyframes_set_speed(&self->ring_frame_scale, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(&self->ring_frame_scale, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(&self->ring_frame_scale, 0);
 
     keyframes_init(&self->ring_show, context);
@@ -302,7 +303,7 @@ void hud_init(char *hud, UiState *font, UiPool *context)
     keyframes_set_loop(&self->ring_show, 0);
     keyframes_set_setter(&self->ring_show, &self->float_setter);
     keyframes_start(&self->ring_show, -1);
-    keyframes_set_speed(&self->ring_show, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(&self->ring_show, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(&self->ring_show, 0);
 
     morph_init(&self->ammo_panel_morph, context);

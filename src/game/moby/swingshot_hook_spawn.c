@@ -37,22 +37,22 @@ s32 swingshot_hook_spawn(Moby *owner, f32 follow_distance) {
     hook = CreateMoby(MOBY_CLASS_SWINGSHOT_HOOK);
     if (hook != 0) {
         hook_vars = ((s32)hook->pvars);
-        (*(f32 *)((s8 *)(hook_vars) + (4))) = follow_distance;
-        (*(s32 *)((s8 *)(hook_vars) + (0))) = owner;
-        (hook->update_dist) = 0xFF;
-        (hook->draw_dist) = 0xFF;
+        (*(f32 *)((s8 *)hook_vars + 4)) = follow_distance;
+        (*(s32 *)((s8 *)hook_vars + 0)) = owner;
+        hook->update_dist = 0xFF;
+        hook->draw_dist = 0xFF;
         ((s8)hook->in_view) = 1;
         set_moby_color(hook, 0x80, 0x80, 0x80);
         moby_transform_joint_to_world(owner, 0, (int)hook->position);
         (*(VecQuad *)hook->rot_rows) = (*(VecQuad *)owner->rot_rows);
         (*(VecQuad *)hook->rot_rows[1]) = (*(VecQuad *)owner->rot_rows[1]);
         (*(VecQuad *)hook->rot_rows[2]) = (*(VecQuad *)owner->rot_rows[2]);
-        if ((hook->next_seq) != 0) {
+        if (hook->next_seq != 0) {
             anim_start_blended(hook, 0, 0, 0xA);
         }
         refresh_moby_spatial_bounds(hook);
         ((s8)hook->state) = 0;
-        (hook->flags) = (hook->flags) | 4;
+        hook->flags = hook->flags | 4;
     }
     return hook;
 }

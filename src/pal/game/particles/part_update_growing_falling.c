@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "structs/vector.h"
 extern void Fc3cb9262_FUN_00282CC0(char *a, char *b, char *c);
@@ -16,11 +17,11 @@ void part_update_growing_falling_pal(char *self)
     float growth;
     float fall_speed;
 
-    growth = *(float *)(state + 0x10) + 1.0000000474974513053894e-03f;
-    fall_speed = *(float *)(state + 8) - 0.0043200003f;
+    growth = *(float *)(state + 0x10) + 0.001f;
+    fall_speed = *(float *)(state + 8) - PAL_ACCEL(0.003f);
     *(float *)(state + 0x10) = growth;
     *(float *)(state + 8) = fall_speed;
-    size = *(float *)(state + 0x14) * growth * 2.1000000000000000000000e+05f;
+    size = *(float *)(state + 0x14) * growth * 210000.0f;
     velocity = *(VecQuad *)state;
     *(float *)(self + 0xC) = size;
     Fc3cb9262_FUN_00282CC0(self + 16, self + 16, (char *)&velocity);

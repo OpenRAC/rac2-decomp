@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -123,7 +124,7 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
     if (pv->f18 & 8) {
         f32 n;
         pv->f16++;
-        n = p->f0C - (IntToFloat((u8)pv->pad19[0]) * 8437.5f - IntToFloat((u8)pv->pad19[0]) * 937.5f) * 0.10000001f;
+        n = p->f0C - (IntToFloat((u8)pv->pad19[0]) * 8437.5f - IntToFloat((u8)pv->pad19[0]) * 937.5f) * PAL_ACCEL(0.06944445f);
         p->f0C = n;
         if (n <= 0.0f) {
         kill:
@@ -131,17 +132,17 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
             return;
         }
     } else {
-        p->f0C = p->f0C + (IntToFloat((u8)pv->pad19[0]) * 8437.5f - IntToFloat((u8)pv->pad19[0]) * 937.5f) * 0.080000006f;
+        p->f0C = p->f0C + (IntToFloat((u8)pv->pad19[0]) * 8437.5f - IntToFloat((u8)pv->pad19[0]) * 937.5f) * PAL_ACCEL(0.055555556f);
     }
     f = IntToFloat(pv->f14);
     s = f * 0.0004266667f + 0.08f;
     if (s < 0.0f) s = 0.0f;
     if (0.08f < s) s = 0.08f;
     if (pv->f18 & 8) {
-        s = s / ((f32)pv->f16 * 0.142857149243355f + 1.0f);
+        s = s / ((f32)pv->f16 * 0.14285715f + 1.0f);
     }
     p->f04 = (p->f04 & 0xFFFFFF) | (FloatToInt(s * 256.0f) << 24);
-    pv->z = pv->z + 0.011520001f;
+    pv->z = pv->z + PAL_ACCEL(0.008f);
     t = pv->f14;
     if (21 < t || (pv->f18 & 8)) {
         pv->x = pv->x * 0.95f;
@@ -151,7 +152,7 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
     g = -1.0f;
     if (fm & 1) g = 1.0f;
     if (fm & 8) {
-        pv->z = pv->z + 0.011520001f;
+        pv->z = pv->z + PAL_ACCEL(0.008f);
         f = IntToFloat(pv->f16);
         pv->t = pv->t + g * (-0.012f) / f;
     } else {

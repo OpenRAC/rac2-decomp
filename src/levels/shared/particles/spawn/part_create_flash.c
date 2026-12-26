@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/explosion.h"
 #include "structs/camera_view.h"
 #include "structs/moby.h"
@@ -73,7 +74,7 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference,
                                                           g_camera_l16_state.matrix[0]));
-                if (1.5707963705f - angle < 0.4537856579f) {
+                if ((PI / 2) - angle < DEG(26)) {
                     vars->has_flash = 1;
                 } else {
                     vars->has_flash = 0;

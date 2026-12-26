@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -8,7 +9,7 @@
 
 /* Copies one 16-byte quadword from src to dst. */
 static __inline__ void GornCopyQuad(void *dst, void *src) {
-    *(VecQuad *)dst = *(VecQuad *)src;
+    vec_copy(dst, src);
 }
 
 
@@ -40,7 +41,7 @@ void SpawnLinkedPart(Moby *moby, int slot) {
             part_pvars = part->pvars;
             spawn_position = part_pvars + 0x420;
             velocity = part_pvars + 0x410;
-            scale_vector(spawn_position, point, moby->scale * 0.0009765599970705807f);
+            scale_vector(spawn_position, point, moby->scale * 0.00097656f);
             matrix_mul_vec3(spawn_position, spawn_position, rotation);
             FastVecAdd(spawn_position, spawn_position, position);
             part->update_dist = no_link;
@@ -48,7 +49,7 @@ void SpawnLinkedPart(Moby *moby, int slot) {
             part->scale = moby->scale;
             part->flags |= MOBY_OWN_MATRIX;
             FastVecSub(velocity, spawn_position, position);
-            vec_scale_to_length(velocity, velocity, 0.26666668f);
+            vec_scale_to_length(velocity, velocity, PER_SEC(16));
             GornCopyQuad(part->rot_rows, rotation);
             GornCopyQuad(part->rot_rows[1], moby->rot_rows[1]);
             GornCopyQuad(part->rot_rows[2], moby->rot_rows[2]);

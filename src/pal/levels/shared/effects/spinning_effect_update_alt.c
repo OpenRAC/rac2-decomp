@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -45,7 +46,7 @@ void spinning_effect_update_alt_pal(Moby *moby) {
     else ctl->player_distance = 2000.0f;
     if (moby->state == 0) {
         qzero(rot);
-        rot[2] = 0.022689285f;
+        rot[2] = PAL_SPEED(PER_SEC(DEG(65)));
         euler_rotation_basis(scratch.early.matrix, rot);
         multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch.early.matrix);
         gravity_get_up_direction(moby->position, ctl->direction, 0);

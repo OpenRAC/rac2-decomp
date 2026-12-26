@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -59,14 +60,14 @@ void DrawShrinkingMobyRings(Moby *moby)
         FastVecSub(g_hero.motion.platform_delta,moby->position,((char *)&g_hero + 0x100)-0x80);
         g=((char *)&g_hero + 0x100)-0x100;
         *(int *)((u8 *)g + 0x108)=0;
-        vec_clamp_length(g_hero.motion.platform_delta,0.01666666753590107f);
+        vec_clamp_length(g_hero.motion.platform_delta,PER_SEC(1));
         ring_radius=pvars->ring_radius;
         t=1.15f-ring_radius; if(t<0)t=0;
         {float fade=(0.2f-ring_radius)*5; if(fade<0)fade=0; g_hero_l01_reach_timer_a=fade;}
         half_height=t+0.1f;
         if(moby->state!=7 && moby->state!=8) {
             if(ring_radius<0.65f) {
-                float frame=ring_radius*1.5384615659713745f;
+                float frame=ring_radius*1.5384616f;
                 g->scale_sequence_step=1;
                 g->body_scale[1]=frame;g->body_scale[0]=frame;g->body_scale[2]=2-frame;
             } else g->scale_sequence_step=0;
@@ -105,7 +106,7 @@ void DrawShrinkingMobyRings(Moby *moby)
         }
     }
     }
-    *(VecQuad *)rot=0;rot[2]=0.19634954631328583f;
+    *(VecQuad *)rot=0;rot[2]=0.19634955f;
     euler_rotation_basis(transform,rot);
     gfx_transform_and_draw_entries(quads,4,transform,32,moby_rotation);
 }

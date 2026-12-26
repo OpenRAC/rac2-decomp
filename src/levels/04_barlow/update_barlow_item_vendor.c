@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
 #include "pvars/barlow_item_vendor.h"
@@ -15,12 +16,12 @@
 #include "game/text.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "structs/pad.h"
 
 extern CheckpointState g_level_l04_state;
 extern CheckpointState g_level_l04_checkpoint;
 
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
-extern unsigned g_pad_held_flags NOT_SDA;
 extern u32 g_scene_played_bits[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
@@ -119,7 +120,7 @@ void UpdateBarlowItemVendor(Moby *object)
             target.f[1] = 366.81f;
             target.f[2] = 63.0f;
             qcopy(&rotation, object->rot);
-            rotation.f[2] = FastAddRotations(rotation.f[2],3.1415929794311523f);
+            rotation.f[2] = FastAddRotations(rotation.f[2],DEG(180));
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
             object->in_view = 1;
@@ -145,7 +146,7 @@ void UpdateBarlowItemVendor(Moby *object)
             module_call_table_handler(180);
             text_print_localized_formatted(0x279f,(&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)object);
-            if (g_pad_held_flags & 16) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue((u8 *)g_request_l04_queue,60);
                 req_launch_queued(g_request_l04_queue);
                 moby_set_state(object,5,-1);
@@ -166,7 +167,7 @@ void UpdateBarlowItemVendor(Moby *object)
             target.f[1] = 366.81f;
             target.f[2] = 63.0f;
             qcopy(&rotation, object->rot);
-            rotation.f[2] = FastAddRotations(rotation.f[2],-1.5707964897155762f);
+            rotation.f[2] = FastAddRotations(rotation.f[2],-DEG(90));
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
             object->in_view = 1;
@@ -209,10 +210,10 @@ void UpdateBarlowItemVendor(Moby *object)
         if (((u8 *)object)[0x43] == 1) {
             float distance, angle;
             facing = 1;
-            distance = vec_distance_xy(object->position,(g_hero.motion.pos));
+            distance = vec_distance_xy(object->position,g_hero.motion.pos);
             if (distance < 8.0f) {
                 angle = fast_arc_tan(g_hero.motion.body_center[0]-object->position[0],g_hero.motion.body_center[1]-object->position[1]);
-                if (FastDiffRots(object->rot[2],angle) < 1.5707964897155762f) {
+                if (FastDiffRots(object->rot[2],angle) < DEG(90)) {
                     if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 120;
                     else fast_dec_word_timer((int *)&vars->timer_114);
                 } else goto stopTracking;
@@ -220,24 +221,24 @@ void UpdateBarlowItemVendor(Moby *object)
 stopTracking:
                 if (vars->timer_114) {
                     vars->timer_114 = 0;
-                    qcopy(vars->look_target, ((g_hero.motion.body_center)));
+                    qcopy(vars->look_target, g_hero.motion.body_center);
                 }
             }
             if (fast_dec_word_timer((int *)&vars->timer_118)) {
-                float turn = 0.01745329424738884f;
+                float turn = DEG(1);
                 vars->timer_118 = FloatToInt(math_random_float_range(180.0f,300.0f));
                 angle = FastAddRotations(object->rot[2],math_random_float_range(-90.0f,90.0f)*turn);
                 vec_build_spherical_offset(vars->look_target,6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
                 FastVecAdd(vars->look_target,vars->look_target,object->position);
             }
             if (vars->timer_114 != 0) {
-                qcopy(&target, ((g_hero.motion.body_center)));
+                qcopy(&target, g_hero.motion.body_center);
                 smoothing = 0.04f;
             } else qcopy(&target, vars->look_target);
         }
     } else {
         object->anim_speed = 0.0f;
-        object->rot[0] = -0.0872664749622345f;
+        object->rot[0] = -DEG(5);
     }
     if (facing) {
         float yaw, pitch;
@@ -246,10 +247,10 @@ stopTracking:
         FastVecSub(&difference,&target,&rotation);
         yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),object->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&difference),difference.f[2]);
-        if (yaw > 1.5707964897155762f) yaw = 1.5707964897155762f;
-        else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
-        if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;
-        else if (pitch < -0.523598849773407f) pitch = -0.523598849773407f;
+        if (yaw > DEG(90)) yaw = DEG(90);
+        else if (yaw < -DEG(90)) yaw = -DEG(90);
+        if (pitch > DEG(30)) pitch = DEG(30);
+        else if (pitch < -DEG(30)) pitch = -DEG(30);
         vars->pitch = pitch;
         vars->head_yaw = yaw*0.6f;
         vars->head_turn.goal[2] = yaw*0.4f;

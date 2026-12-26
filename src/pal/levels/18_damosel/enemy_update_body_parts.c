@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "game/particles.h"
 #include "game/animation.h"
@@ -29,9 +30,9 @@ void enemy_update_body_parts_pal(u8 *moby) {
     u8 *vars = obj->pvars;
     gfx_update_color_fade_pal(moby, vars + 0x50);
     joint_turn_update(obj, vars + 0x680, 1, 0.0432f,
-                  0.43200004f);
+                  PAL_ACCEL(0.3f));
     joint_turn_update(obj, vars + 0x600, 0, 0.0432f,
-                  0.43200004f);
+                  PAL_ACCEL(0.3f));
     value_set_and_smooth_pal(obj, vars + 0x770, 2, 1, 2.5f);
     if (obj->state_time <= 0xFFFEu) {
         obj->state_time = obj->state_time + 1;

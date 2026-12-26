@@ -1,5 +1,6 @@
 /* KEPT: built with -G8, as retail reads g_moby_group_count and g_turret_part_scale through $gp. */
 #include "structs/three_part_turret.h"
+#include "units.h"
 #include "names.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -45,7 +46,7 @@ void three_part_turret_init_update(Moby *moby)
         vars->voice = 1;
         vars->rotor_angle = 0;
         vars->ticks = 0;
-        vars->walk_angle *= 0.01745329424738884f; /* to radians */
+        vars->walk_angle *= DEG(1); /* to radians */
         {
             f32 *start = vars->start_position;
 
@@ -58,31 +59,31 @@ void three_part_turret_init_update(Moby *moby)
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0.5f;
         vars->walk_settings.clearance = 0.5f;
-        vars->reaction.gravity = 0.004166666883975267f;
-        vars->reaction.bounce = 0.4000000059604645f;
+        vars->reaction.gravity = PER_SEC_SQ(15);
+        vars->reaction.bounce = 0.4f;
         vars->reaction.small_top_time = -1;
         vars->reaction.small_land_time = -1;
         vars->reaction.big_top_time = -1;
         vars->reaction.big_land_time = -1;
         vars->reaction.death_top_time = -1;
-        vars->walk_settings.max_step_up = 0.4000000059604645f;
+        vars->walk_settings.max_step_up = 0.4f;
         vars->reaction.state = TURRET_HURT;
         vars->reaction.behavior = TURRET_BEHAVIOR_HURT;
         vars->reaction.small_anim = 19;
         vars->reaction.big_anim = 21;
         vars->reaction.death_anim = 23;
         vars->reaction.tumble_anim = 24;
-        vars->reaction.speed = 0.10000000894069672f;
-        vars->reaction.rise_speed = 0.06666667014360428f;
-        vars->reaction.fall_gravity = 0.008333333767950535f;
-        vars->reaction.drag = 0.004166666883975267f;
+        vars->reaction.speed = PER_SEC(6);
+        vars->reaction.rise_speed = PER_SEC(4);
+        vars->reaction.fall_gravity = PER_SEC_SQ(30);
+        vars->reaction.drag = PER_SEC_SQ(15);
         vars->reaction.death_land_time = -1;
-        vars->walk_settings.radius = 0.800000011920929f;
-        vars->walk_settings.max_step_down = 0.4000000059604645f;
-        vars->walk_settings.max_slope = 1.134464144706726f;
-        vars->walk_settings.walk_angle = 0.523598849773407f;
-        vars->walk_settings.gravity = 0.0055555556900799274f;
-        moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f, 0.0011635529808700085f, 0.10471977293491364f);
+        vars->walk_settings.radius = 0.8f;
+        vars->walk_settings.max_step_down = 0.4f;
+        vars->walk_settings.max_slope = DEG(65);
+        vars->walk_settings.walk_angle = DEG(30);
+        vars->walk_settings.gravity = PER_SEC_SQ(20);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         qcopy(vars->unk_200, position);
         vars->height_speed = 0;
         vars->unk_210 = 1.0f;
@@ -161,7 +162,7 @@ void three_part_turret_init_update(Moby *moby)
     if (hit_result) {
         if (hit_result == 5) {
             vars->reaction.spin[0] = 0;
-            vars->reaction.spin[1] = 0.8377581834793091f; /* 48 degrees */
+            vars->reaction.spin[1] = PER_SEC(DEG(2880)); /* 48 degrees */
         }
         three_part_turret_alert_group(moby);
         /* 4: the hit killed it. The next one of its group may attack. */

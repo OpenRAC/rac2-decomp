@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -20,7 +21,7 @@ void moby_update_glow_pulse_timers(Moby *object)
     RangedEnemyVars *state = object->pvars;
     float phase;
     if (object->in_view) {
-        state->glow_phase = FastAddRotations(state->glow_phase, g_glow_pulse_rate_b * 0.0002908882452175021f);
+        state->glow_phase = FastAddRotations(state->glow_phase, g_glow_pulse_rate_b * DEG_PER_SEC(1));
         phase = FastSin(state->glow_phase) * 4.0f + 4.0f;
         if (phase > 1.0f)
             phase = 1.0f;
@@ -28,7 +29,7 @@ void moby_update_glow_pulse_timers(Moby *object)
             phase = 0.0f;
         object->glow_color = FastTweenColor(g_glow_tween_colors[0], g_glow_tween_colors[1], phase);
         if (state->attached_moby) {
-            state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * 0.0002908882452175021f);
+            state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * DEG_PER_SEC(1));
             *(int *)(((char *)state->attached_moby) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
         }
     }

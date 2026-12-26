@@ -5,7 +5,7 @@
 
 /* The record of g_hoverbike_axes: axis rows. */
 typedef struct HoverbikeAxes {
-    /* 0x000 */ VecQuad unk_000[3];
+    /* 0x000 */ VecQuad rows[3];
 } HoverbikeAxes;
 
 #endif

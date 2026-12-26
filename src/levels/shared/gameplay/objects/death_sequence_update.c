@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -25,7 +26,7 @@ void death_sequence_update(Moby *self)
 
     switch (self->state) {
     case 0:
-        anim_start_immediate(self, 0, math_random_int_below(*(u8 *)(((u8 *)self->pclass->seqs[0]) + 0x10)));
+        anim_start_immediate(self, 0, math_random_int_below(self->pclass->seqs[0]->nframes));
         moby_set_state(self, 1, -1);
         break;
     case 1:
@@ -44,7 +45,7 @@ void death_sequence_update(Moby *self)
                               -1, 0x16, 0xFFFF, 0xFF, 0);
         SpawnExplosion(self->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
         v.q = 0;
-        v.f[2] = 0.20000002f;
+        v.f[2] = PER_SEC(12);
         SpawnTintedEffects(self, self->position, 6.0f, 0x14, 0, &v, 3.0f, 1.5f, 0x80804040, 7.0f, 0);
         DeleteMoby(effect);
         DeleteMoby(self);

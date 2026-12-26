@@ -101,7 +101,7 @@ void BuildObjectAttachmentTransforms(Moby *object, AttachmentEntry *entries, int
                     entries[count].attachment = attachment;
                     if (entries[count].joint == 255) {
                         work.vectors[1].q = *(VecQuad *)(tie_item + 0x30);
-                        work.vectors[2].q = *(VecQuad *)(tie_item);
+                        work.vectors[2].q = *(VecQuad *)tie_item;
                         entries[count].joint = coll_find_closest_joint_record(attachment, joints, joint_count, &work.vectors[1], &work.vectors[2], work.matrix, inverse);
                     }
                 }

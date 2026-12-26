@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/animation.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -67,7 +68,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
                           path->points[1].f[1] - path->points[0].f[1]);
     moby->position.q = start.q;
     qzero_nc(&moby->rotation);
-    moby->rotation.f[2] = FastAddRotations(angle, 1.5707965f);
+    moby->rotation.f[2] = FastAddRotations(angle, DEG(90));
     vars->heading_speed = 0;
     vars->pitch_speed = 0;
 
@@ -94,7 +95,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
         link->position.f[2] = moby->position.f[2];
         link->rotation.f[2] = FastAddRotations(fast_arc_tan(hitch.f[0] - link->position.f[0],
                                                           hitch.f[1] - link->position.f[1]),
-                                            1.5707965f);
+                                            DEG(90));
         link->rotation.f[1] = 0;
         func_PAL_002A0F68(link);
         refresh_moby_spatial_bounds(link);
@@ -133,7 +134,7 @@ int UpdatePathFollowerChain_pal(Moby *obj)
         return 0;
     path = g_path_l17_table[ctx->path];
     length = IntToFloat(*(int *)path) * *(float *)(path + 0x1C);
-    ctx->phase += ctx->phase_speed * 0.020000001f;
+    ctx->phase += ctx->phase_speed * PAL_SPEED(PER_SEC(1));
     if (length < ctx->phase)
         ctx->phase = length - ctx->phase;
     anim_sample_key_track(ctx->phase, *(float *)(path + 0x1C),
@@ -144,11 +145,11 @@ int UpdatePathFollowerChain_pal(Moby *obj)
     anim_sample_key_track(phase, *(float *)(path + 0x1C), path, &index, &fraction, &target);
     heading = &obj->rot[2];
     pitch = &obj->rot[1];
-    low = 0.00062831864f;
-    middle = 0.0012566373f;
-    high = 0.062831864f;
+    low = PAL_ACCEL(DEG_PER_SEC_SQ(90));
+    middle = PAL_ACCEL(DEG_PER_SEC(3));
+    high = PAL_SPEED(PER_SEC(DEG(180)));
     angle = FastAddRotations(fast_arc_tan(target.f[0] - obj->position[0],
-                                      target.f[1] - obj->position[1]), 1.5707965f);
+                                      target.f[1] - obj->position[1]), DEG(90));
     math_approach_target_with_direction_mode(heading, angle, &ctx->yaw_velocity, 0, low, middle, high);
     angle = fast_arc_tan(vec_distance_xy(obj->position, &target),
                          target.f[2] - obj->position[2]);
@@ -160,9 +161,9 @@ int UpdatePathFollowerChain_pal(Moby *obj)
 
     while (next) {
         float *next_heading, *next_pitch;
-        low = 0.0012566373f;
-        middle = 0.0025132746f;
-        high = 0.12566373f;
+        low = PAL_ACCEL(DEG_PER_SEC(3));
+        middle = PAL_ACCEL(DEG_PER_SEC(6));
+        high = PAL_SPEED(PER_SEC(DEG(360)));
         flash = (g_flash_frame_counter[0] + next->uid) % 50 < 12;
         next->glow_color = flash ? 0x80FFFFFF : 0x80404040;
         next_ctx = next->pvars;
@@ -180,7 +181,7 @@ int UpdatePathFollowerChain_pal(Moby *obj)
         vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - ctx->shorten);
         FastVecAdd(next->position, &delta, next->position);
         angle = FastAddRotations(fast_arc_tan(desired.f[0] - next->position[0],
-                                          desired.f[1] - next->position[1]), 1.5707965f);
+                                          desired.f[1] - next->position[1]), DEG(90));
         math_approach_target_with_direction_mode(next_heading, angle, next_ctx + 0x18, 0, low, middle, high);
         angle = fast_arc_tan(vec_distance_xy(next->position, &desired),
                              desired.f[2] - next->position[2]);

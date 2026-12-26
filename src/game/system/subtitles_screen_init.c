@@ -23,7 +23,7 @@ void subtitles_screen_init(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_subtitles_screen_prompt_ids);
     text = GetLocalizedString(0x2D99);
@@ -52,7 +52,7 @@ void controls_screen_init(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_controls_screen_prompt_ids);
     text = GetLocalizedString(0x2D61);
@@ -81,7 +81,7 @@ void vibration_screen_init(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_vibration_screen_prompt_ids);
     text = GetLocalizedString(0x2D61);
@@ -111,7 +111,7 @@ void single_toggle_d_init(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_single_toggle_d_prompt_ids);
     text = GetLocalizedString(0x2D61);
@@ -141,7 +141,7 @@ void single_toggle_e_init(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_single_toggle_e_prompt_ids);
     text = GetLocalizedString(0x2D61);
@@ -172,7 +172,7 @@ void list_page_init(UiListPage *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     widget = &object->list;
     prompt_bar_init(child, argument, g_list_page_prompt_ids);
@@ -209,7 +209,7 @@ void sound_screen_init(UiSoundScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     widget = &object->first_bar;
     secondWidget = &object->second_bar;

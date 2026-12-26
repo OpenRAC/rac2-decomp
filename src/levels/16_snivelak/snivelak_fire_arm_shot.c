@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -36,12 +37,12 @@ void snivelak_fire_arm_shot(Moby *moby)
         moby_transform_joint_point(*(u8 **)((u32)children + (state->gun_side << 2)), 0, matrix);
         children = (u8 **)((u32)children + (state->gun_side << 2));
         anim_start_blended(*children, 1, 0, 3);
-        *(VecQuad *)origin = *(VecQuad *)(matrix + 0xC);
+        vec_copy(origin, matrix + 0xC);
         vec_scale_to_length(forward, matrix, 20.0f);
         FastVecAdd(forward, forward, origin);
-        *(VecQuad *)hero = *(VecQuad *)(g_snivelak_target + 0x10);
+        vec_copy(hero, g_snivelak_target + 0x10);
         hero[2] += 2.0f;
-        degree = 0.017453294f;
+        degree = DEG(1);
         angle = fast_arc_tan(moby->position[0] - *(float *)(g_snivelak_target + 0x10), moby->position[1] - *(float *)(g_snivelak_target + 0x14));
         spread = math_random_signed_float_range(0.0f, g_snivelak_arm_spread_a);
         angle = FastAddRotations(angle, spread * degree);
@@ -51,11 +52,11 @@ void snivelak_fire_arm_shot(Moby *moby)
         snivelak_spawn_shot_from_matrix(moby, origin, 180);
         index = (state->gun_side + 1) & 1;
         state->gun_side = index;
-        *(VecQuad *)child = *(VecQuad *)g_snivelak_child_template;
+        vec_copy(child, g_snivelak_child_template);
         if (index) child[1] = -child[1];
         matrix_mul_vec3(child, child, ((u8 *)state->body) + 0xC0);
         FastVecAdd(child, child, ((u8 *)state->body) + 0x10);
-        *(VecQuad *)target = *(VecQuad *)(g_snivelak_target + 0x10);
+        vec_copy(target, g_snivelak_target + 0x10);
         target[2] += 4.0f;
         if (CollLine(child, target, 2, state->body, 0))
             state->gun_side = (state->gun_side + 1) & 1;

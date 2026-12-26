@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -47,9 +48,9 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
         vars->stopFrame = 30;
         vars->selected = 2;
         vars->sound = -1;
-        vars->targetAngle = FastAddRotations(moby_ptr->rot[2], 1.5707964897155762f);
+        vars->targetAngle = FastAddRotations(moby_ptr->rot[2], DEG(90));
         if (vars->direction)
-            vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], 1.5707964897155762f);
+            vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], DEG(90));
         anim_start_blended(moby_ptr, 1, 0, 0);
         moby_set_state(moby_ptr, 1, -1);
         {
@@ -79,10 +80,10 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
             vars->sound = PlayMobySound(0, 4, moby_ptr);
         if (!vars->direction)
             math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->targetAngle, &vars->turnSpeed,
-                         0.0001939255f, 0.0001939255f, 0.06981318444013596f, 0);
+                         DEG_PER_SEC_SQ(40), DEG_PER_SEC_SQ(40), PER_SEC(DEG(240)), 0);
         else
             math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->targetAngle, &vars->turnSpeed,
-                         0.0001939255f, 0.0001939255f, 0.06981318444013596f, 0);
+                         DEG_PER_SEC_SQ(40), DEG_PER_SEC_SQ(40), PER_SEC(DEG(240)), 0);
         euler_rotation_basis(moby_ptr->rot_rows, moby_ptr->rot);
         {
             int i;
@@ -93,10 +94,10 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 /* oldPos is a separate stack vector; subsequent accesses use part. */
                 qcopy_nc(old_pos, part + 0x10);
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);
-                *(VecQuad *)(part + 0x10) = *(VecQuad *)part_pos;
-                *(VecQuad *)rot = *(VecQuad *)(part + 0xF0);
+                vec_copy(part + 0x10, part_pos);
+                vec_copy(rot, part + 0xF0);
                 if (vars->direction)
-                    *(float *)(part + 0xF8) = FastAddRotations(moby_ptr->rot[2], 0.00872664712369442f);
+                    *(float *)(part + 0xF8) = FastAddRotations(moby_ptr->rot[2], 0.008726647f);
                 FastVecSub(delta, part + 0x10, old_pos);
                 if (vars->selected == i && vars->direction)
                     moby_ride_from_poses(part_vars + 0x20, delta, rot, part + 0xF0);
@@ -132,15 +133,15 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 STUB_printf(g_str_debug_stub_message);
                 vars->selected = 0;
             }
-            vars->targetAngle = FastAddRotations(moby_ptr->rot[2], 1.5707964897155762f);
+            vars->targetAngle = FastAddRotations(moby_ptr->rot[2], DEG(90));
             if (vars->direction)
-                vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], 1.5707964897155762f);
+                vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], DEG(90));
             moby_set_state(moby_ptr, 1, -1);
             moby_ptr->position[2] = vars->initialHeight;
             moby_ptr->anim_speed = 1.0f / 3;
         } else if (vars->timer < 25) {
             moby_ptr->position[2] = vars->initialHeight;
-            moby_ptr->position[2] += -FastSin(IntToFloat(vars->timer) * 0.1256636083126068f) * 0.25f;
+            moby_ptr->position[2] += -FastSin(IntToFloat(vars->timer) * 0.12566361f) * 0.25f;
         }
         {
             int i;
@@ -150,7 +151,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 part_vars = *(char **)(part + 0x68);
                 qcopy_nc(old_pos, part + 0x10);
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);
-                *(VecQuad *)(part + 0x10) = *(VecQuad *)part_pos;
+                vec_copy(part + 0x10, part_pos);
                 FastVecSub(delta, part + 0x10, old_pos);
                 moby_ride_from_poses(part_vars + 0x20, delta, part + 0xF0, part + 0xF0);
             }

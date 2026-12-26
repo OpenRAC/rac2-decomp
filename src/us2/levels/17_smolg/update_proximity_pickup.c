@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "globals/entity_base_gp.h"
@@ -59,13 +60,13 @@ void UpdateProximityPickup_us2(Moby *moby)
             if (!bits) {
                 position=moby->position;
                 {
-                    moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
+                    moby->rot[2]=FastAddRotations(moby->rot[2],DEG(5));
                     n=1;
                     do {
                         size=math_random_float_range(2.0f,5.0f);
                         sign=math_random_int_below(2); if(sign==0)--sign;
                         ang=math_random_angle();
-                        speed=math_random_float_range(0.3490659f,1.5358899f);
+                        speed=math_random_float_range(DEG(20),DEG(88));
                         scale=math_random_float_range(0.05f,0.1f);
                         vec_build_spherical_offset(vel,scale,ang,speed);
                         qcopy(pos,position);

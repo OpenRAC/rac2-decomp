@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -58,9 +59,9 @@ void endako_breakable_update(Moby *moby) {
         moby_compute_local_point(moby, center, 0, 0, moby->scale*20.0f);
         for (i = 0; i < 4; i++) {
             float velocity[4] __attribute__((aligned(16)));
-            velocity[0] = (i / 2 * 2 - 1) * 0.033333335f;
-            velocity[1] = (i % 2 * 2 - 1) * 0.033333335f;
-            velocity[2] = 0.06666667f;
+            velocity[0] = (i / 2 * 2 - 1) * PER_SEC(2);
+            velocity[1] = (i % 2 * 2 - 1) * PER_SEC(2);
+            velocity[2] = PER_SEC(4);
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
             SpawnTintedEffects(moby, center, 0.25f, 6, 1, velocity, 5, 0.75f, 0x50404040, 1.25f, 0);
         }

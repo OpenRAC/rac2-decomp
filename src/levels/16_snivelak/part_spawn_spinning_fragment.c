@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -13,14 +14,14 @@ char *part_spawn_spinning_fragment(s32 owner, char *position, char *velocity, s3
     FragmentShockwaveVars *st;
     if (obj) {
         moby_init_child_from_parent(obj, owner);
-        *(VecQuad *)obj->position = *(VecQuad *)position;
-        vec_random_direction(obj->rot, -3.141592741012573f, 3.141592741012573f);
+        vec_copy(obj->position, position);
+        vec_random_direction(obj->rot, -PI, PI);
         euler_rotation_basis(obj->rot_rows, obj->rot);
         st = obj->pvars;
         obj->flags |= MOBY_OWN_MATRIX;
         vec_random_direction(st->side, 1.0f, 1.0f);
-        vec_set_direction_with_complement(st->side, st->side, math_random_signed_float_range(180.0f, 360.0f) * 0.01745329424738884f);
-        *(VecQuad *)st->velocity = *(VecQuad *)velocity;
+        vec_set_direction_with_complement(st->side, st->side, math_random_signed_float_range(180.0f, 360.0f) * DEG(1));
+        vec_copy(st->velocity, velocity);
         st->speed = speed;
         st->kind = kind;
         st->life = life;

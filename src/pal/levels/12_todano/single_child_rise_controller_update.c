@@ -1,12 +1,14 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/moby.h"
 
 extern CheckpointState g_level_l12_checkpoint;
 /* single_child_rise_controller_update_pal, the PAL copy of single_child_rise_controller_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; scale g_rise_controller_duration; scale g_rise_controller_duration / 2. */
-#include "structs/moby.h"
 
 extern s32 linked_moby_is_finished(u8 *);
 extern void linked_moby_trigger_burst_pal(u8 *);
@@ -70,7 +72,7 @@ void single_child_rise_controller_update_pal(Moby *self)
 
     case 4: {
         s32 index;
-        vars->f4 = vars->f4 + 0.002f;
+        vars->f4 = vars->f4 + PAL_ACCEL(PER_SEC_SQ(5));
         self->position[2] = self->position[2] + vars->f4;
         index = vars->f0;
         if (index != -1) {
@@ -86,7 +88,7 @@ void single_child_rise_controller_update_pal(Moby *self)
         if (fast_dec_word_timer(&vars->fC) != 0)
             return;
         moby_set_state((u8 *)self, 3, -1);
-        vars->fC = (((int)(g_rise_controller_duration) * 5 + 2) / 6);
+        vars->fC = PAL_FRAMES(g_rise_controller_duration);
         return;
 
     case 3: {
@@ -119,7 +121,7 @@ void single_child_rise_controller_update_pal(Moby *self)
         }
 Destroy:
         DeleteMoby(self);
-        } else if (vars->fC == (((int)(g_rise_controller_duration / 2) * 5 + 2) / 6)) {
+        } else if (vars->fC == PAL_FRAMES(g_rise_controller_duration / 2)) {
             if (vars->f0 != -1)
                 ((Moby *)g_moby_list_start)[vars->f0].state = 4;
         }

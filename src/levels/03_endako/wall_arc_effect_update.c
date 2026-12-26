@@ -1,5 +1,6 @@
 
 #include "common.h"
+#include "units.h"
 #include "pvars/wall_arc.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -47,7 +48,7 @@ void wall_arc_effect_update(Moby *moby) {
         SpawnExplosion(moby->position, 0.75f, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20);
         PlayMobySound(0,0,moby);
         moby_compute_local_point(moby,&a,moby->scale*12,moby->scale*-15,moby->scale*20);
-        b.f[0]=0; b.f[1]=-0.050000004f; b.f[2]=0;
+        b.f[0]=0; b.f[1]=-PER_SEC(3); b.f[2]=0;
         matrix_mul_vec3(&b,&b,moby->rot_rows);
         SpawnTintedEffects(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
         moby_compute_local_point(moby,&a,moby->scale*-12,moby->scale*-15,moby->scale*20);

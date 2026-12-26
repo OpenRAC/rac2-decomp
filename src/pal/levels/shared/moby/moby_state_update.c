@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -65,7 +66,7 @@ void moby_state_update_pal(Moby *object)
         object->draw_dist=0x113;
         object->flags|=MOBY_TAKES_HITS;
         qcopy_nc(state->origin,object->position);
-        speed=g_moby_pulse_speed_a*0.0003490659f;
+        speed=g_moby_pulse_speed_a*PAL_SPEED(DEG_PER_SEC(1));
         state->amount=0.0f;
         state->sound=-1;
         state->angular_speed=speed;
@@ -170,11 +171,11 @@ remove:
     }
     if (object->in_view) {
         if (object->state==2) {
-            rate=FastAddRotations(state->angle,g_moby_pulse_speed_b*0.0003490659f);
+            rate=FastAddRotations(state->angle,g_moby_pulse_speed_b*PAL_SPEED(DEG_PER_SEC(1)));
             state->angle=rate;
             object->glow_color=PulseColor(g_moby_pulse_colors[2],g_moby_pulse_colors[3],rate);
         } else {
-            rate=FastAddRotations(state->angle,g_moby_pulse_speed_a*0.0003490659f);
+            rate=FastAddRotations(state->angle,g_moby_pulse_speed_a*PAL_SPEED(DEG_PER_SEC(1)));
             state->angle=rate;
             object->glow_color=PulseColor(colorFirst[0],g_moby_pulse_colors[1],rate);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/guided_rocket.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -21,13 +22,13 @@ float missile_steer_toward_target(Moby *object,void *target,void *up)
     dot=FastVecDot(state,difference);
     length=FastVecLength(state)*FastVecLength(difference);
     if(length==0.0f) return fraction;
-    angle=1.57079637f-FastArcSin(dot/length);
-    if(math_fabs(angle)>2.879793644f) {
+    angle=(PI / 2)-FastArcSin(dot/length);
+    if(math_fabs(angle)>DEG_PER_SEC(9900)) {
         FastVecCross(fallback,state,up); FastVecCross(axis,fallback,state);
     }
     vec_scale_to_length(axis,axis,1.0f);
     step=math_step_spring_damper_stored(&state->fraction,0.0f,angle*0.5f,ratio*0.025f,0.3f,0.0f);
-    fraction=state->fraction*57.29577255f;
+    fraction=state->fraction*57.295773f;
     if(fraction>1.0f) fraction=1.0f;
     FastVecScale(axis,axis,FastSin(step)); axis[3]=FastCos(step);
     vec_rotate_by_quaternion(state,state,axis);

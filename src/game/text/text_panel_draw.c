@@ -35,32 +35,32 @@ void text_panel_draw(UiTextBox *panel)
                  (int)((panel->position)[1] + (float)panel->half_height), 0xfffff0, colors);
     corner = g_text_panel_corner_offset;
     edge = g_text_panel_edge_offset;
-    widget_set_position(cornerPiece, ((panel->position)[0] - (float)panel->half_width) - corner.x,
-                      ((panel->position)[1] - (float)panel->half_height) - corner.y, 0.0f, 0.0f);
+    widget_set_position(cornerPiece, (panel->position[0] - (float)panel->half_width) - corner.x,
+                      (panel->position[1] - (float)panel->half_height) - corner.y, 0.0f, 0.0f);
     widget_set_scale(cornerPiece, -1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(cornerPiece);
-    widget_set_position(cornerPiece, (panel->position)[0] + (float)panel->half_width + corner.x + 1.0f,
-                      ((panel->position)[1] - (float)panel->half_height) - corner.y, 0.0f, 0.0f);
+    widget_set_position(cornerPiece, panel->position[0] + (float)panel->half_width + corner.x + 1.0f,
+                      (panel->position[1] - (float)panel->half_height) - corner.y, 0.0f, 0.0f);
     widget_set_scale(cornerPiece, 1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(cornerPiece);
-    widget_set_position(edgePiece, (panel->position)[0] + (float)panel->half_width + edge.x,
-                       ((panel->position)[1] - (float)panel->half_height) - edge.y, 0.0f, 0.0f);
+    widget_set_position(edgePiece, panel->position[0] + (float)panel->half_width + edge.x,
+                       (panel->position[1] - (float)panel->half_height) - edge.y, 0.0f, 0.0f);
     widget_set_scale(edgePiece, 1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(edgePiece);
-    widget_set_position(edgePiece, ((panel->position)[0] - (float)panel->half_width) - edge.x + 1.0f,
-                       ((panel->position)[1] - (float)panel->half_height) - edge.y, 0.0f, 0.0f);
+    widget_set_position(edgePiece, (panel->position[0] - (float)panel->half_width) - edge.x + 1.0f,
+                       (panel->position[1] - (float)panel->half_height) - edge.y, 0.0f, 0.0f);
     widget_set_scale(edgePiece, -1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(edgePiece);
-    widget_set_position(edgePiece, (panel->position)[0] + (float)panel->half_width + edge.x,
-                       (((panel->position)[1] - (float)panel->half_height) - edge.y) + panel->height, 0.0f, 0.0f);
+    widget_set_position(edgePiece, panel->position[0] + (float)panel->half_width + edge.x,
+                       ((panel->position[1] - (float)panel->half_height) - edge.y) + panel->height, 0.0f, 0.0f);
     widget_set_scale(edgePiece, 1.0f, -1.0f, 0.0f, 0.0f);
     sprite_draw(edgePiece);
-    widget_set_position(edgePiece, (((panel->position)[0] - (float)panel->half_width) - edge.x) + 1.0f,
-                       (((panel->position)[1] - (float)panel->half_height) - edge.y) + panel->height, 0.0f, 0.0f);
+    widget_set_position(edgePiece, ((panel->position[0] - (float)panel->half_width) - edge.x) + 1.0f,
+                       ((panel->position[1] - (float)panel->half_height) - edge.y) + panel->height, 0.0f, 0.0f);
     widget_set_scale(edgePiece, -1.0f, -1.0f, 0.0f, 0.0f);
     sprite_draw(edgePiece);
-    centerX = (panel->position)[0];
-    centerY = (panel->position)[1];
+    centerX = panel->position[0];
+    centerY = panel->position[1];
     text = g_text_panel_text_offsets;
     textX = (int)((centerX - (float)panel->half_width) + (float)panel->text_x);
     textY = (int)(centerY - (float)panel->half_height);

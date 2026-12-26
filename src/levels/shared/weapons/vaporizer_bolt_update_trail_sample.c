@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/vector.h"
@@ -28,7 +29,7 @@ int vaporizer_bolt_update_trail_sample(Moby *object)
     if (*(float *)((base + state->point_index * 0x60) + 0x54) >= 4.0f) *(float *)((base + state->point_index * 0x60) + 0x54) -= 4.0f;
     *(float *)((base + state->point_index * 0x60) + 0x58) += g_vaporizer_trail_scale_step;
     if (*(float *)((base + state->point_index * 0x60) + 0x58) >= 4.0f) *(float *)((base + state->point_index * 0x60) + 0x58) -= 4.0f;
-    vec_scale_to_length((char *)&step,state,g_vaporizer_trail_step_speed * 0.016666668f);
+    vec_scale_to_length((char *)&step,state,g_vaporizer_trail_step_speed * PER_SEC(1));
     FastVecAdd((base + state->point_index * 0x60),(base + state->point_index * 0x60),(char *)&step);
     FastVecAdd((base + state->point_index * 0x60)+0x10,(base + state->point_index * 0x60)+0x10,(char *)&step);
     return 1;

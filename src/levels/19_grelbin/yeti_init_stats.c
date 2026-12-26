@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeti.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -27,7 +28,7 @@ int yeti_init_stats(Moby *moby)
         moby->in_view = 0;
         moby->collision = 0;
         vars->unk_268 = 0;
-        vars->turn_speed = math_random_signed_float_range(5.0f, 25.0f)*0.0174532942474f;
+        vars->turn_speed = math_random_signed_float_range(5.0f, 25.0f)*DEG(1);
         qcopy(vars->range, moby->position);
         vars->reaction.state = 25;
         vars->reaction.behavior = 3;
@@ -48,9 +49,9 @@ int yeti_init_stats(Moby *moby)
         vars->move.radius = 1.0f;
         vars->move.max_step_up = 0.75f;
         vars->move.max_step_down = 0.75f;
-        vars->move.max_slope = 1.57079648972f;
-        vars->move.walk_angle = 0.52359885f;
-        moby_set_controller_speed_limits(moby, 0.0033333334f, 0.10000001f, 0.00698131788522f, 0.8377582f);
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
+        moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG(0.4f), PER_SEC(DEG(2880)));
         moby_set_state(moby, 1, 0);
         if (moby->next_seq != 12) anim_start_blended(moby, 12, 0, 0);
     }

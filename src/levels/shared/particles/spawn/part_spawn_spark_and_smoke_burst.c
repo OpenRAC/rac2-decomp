@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -66,7 +67,7 @@ void part_spawn_spark_and_smoke_burst(s32 owner, VecQuad *drift, s32 is_quiet, s
         vectors.velocity[2] += ref_L04_0040BED0_07(0.01f, 0.02f);
         ref_L04_0040BED0_02(&vectors.drift, &vectors.drift, 0.6f);
         ref_L04_0040BED0_00(&vectors, &vectors, &vectors.drift);
-        ref_L04_0040BED0_08(owner, &vectors, 15, 0.0027777778f, intensity, 0x7FFFFFFF);
+        ref_L04_0040BED0_08(owner, &vectors, 15, PER_SEC_SQ(10), intensity, 0x7FFFFFFF);
     }
     if (is_quiet == 0) {
         piece_index = 0;

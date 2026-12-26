@@ -53,5 +53,5 @@ void trail_advance_samples(Moby *moby) {
     }
     mat_get_euler_angles(moby->rot_rows, moby->rot);
     mat_build_rotation_from_angles((u8 *)trail + 0x100 + trail->trail_index * 16, moby->rot);
-    *(VecQuad *)((u8 *)trail + 0x80 + trail->trail_index * 16) = *(VecQuad *)moby->position;
+    vec_copy((u8 *)trail + 0x80 + trail->trail_index * 16, moby->position);
 }

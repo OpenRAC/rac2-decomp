@@ -140,8 +140,8 @@ void prison_gate_update_pal(PrisonEntity *self)
     }
 
     if (self->mode == 2) {
-        temp[0] = FastCos(self->angle - 1.57079649f) * 0.36f;
-        temp[1] = FastSin(self->angle - 1.57079649f) * 0.36f;
+        temp[0] = FastCos(self->angle - 1.5707965f) * 0.36f;
+        temp[1] = FastSin(self->angle - 1.5707965f) * 0.36f;
         temp[2] = 0;
         FastVecAdd(self->pos, self->pos, temp);
         qcopy(front, self->pos);
@@ -153,8 +153,8 @@ void prison_gate_update_pal(PrisonEntity *self)
         temp[0] = FastCos(self->angle) * 0.8f;
         temp[1] = FastSin(self->angle) * 0.8f;
         temp[2] = 0;
-        temp[0] = FastCos(self->angle + 3.14159298f) * 0.8f;
-        temp[1] = FastSin(self->angle + 3.14159298f) * 0.8f;
+        temp[0] = FastCos(self->angle + 3.141593f) * 0.8f;
+        temp[1] = FastSin(self->angle + 3.141593f) * 0.8f;
         temp[2] = 0;
         FastVecAdd(left, left, left_offset);
         FastVecAdd(right, right, right_offset);

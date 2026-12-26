@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/impact.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -29,7 +31,7 @@ typedef struct {
     int flag;
 } Global;
 extern char g_turret_debris_vectors[];
-extern int g_snivelak_voice_cue_count, g_pad_held_flags __attribute__((nosda));
+extern int g_snivelak_voice_cue_count;
 extern unsigned short g_turret_stage_value __attribute__((nosda)), g_turret_target_id __attribute__((nosda));
 extern char *g_moby_instance_table;
 extern int g_snivelak_target, g_snivelak_turret_state;
@@ -84,10 +86,10 @@ void snivelak_turret_update_us2(Moby *self) {
             break;
         }
         if (math_fabs(self->position[2] - vars->home[2] + g_turret_angle_offset) > 0.01f)
-            math_step_value_toward_target(&self->position[2], &vars->height_speed, vars->home[2] - g_turret_angle_offset, 0.0005555555690079927f, 0.0005555555690079927f, 0.03333333507180214f);
+            math_step_value_toward_target(&self->position[2], &vars->height_speed, vars->home[2] - g_turret_angle_offset, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(2));
         if (vec_distance_xy(self->position, g_hero.motion.pos) > g_turret_hero_range) {
-            angle = FastAddRotations(fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]), 3.1415927410125732f);
-            math_approach_target_with_direction_mode(&self->rot[2], (float *)(&vars->turn_velocity), angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
+            angle = FastAddRotations(fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]), PI);
+            math_approach_target_with_direction_mode(&self->rot[2], (float *)(&vars->turn_velocity), angle, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
         }
         break;
     case 2:
@@ -96,9 +98,9 @@ void snivelak_turret_update_us2(Moby *self) {
             vars->turn_offset = 0;
         }
         angle = fast_arc_tan(*(float *)((u8 *)((char *)((vars->second_index << 8) + (int)g_moby_instance_table)) + 0x10) - self->position[0], *(float *)((u8 *)((char *)((vars->second_index << 8) + (int)g_moby_instance_table)) + 0x14) - self->position[1]);
-        math_step_value_toward_target(&self->position[2], &vars->height_speed, vars->home[2], 0.0016666667070239782f, 0.0016666667070239782f, 0.10000000894069672f);
-        math_approach_target_with_direction_mode(&self->rot[2], (float *)(&vars->turn_velocity), angle, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, 0);
-        if (math_fabs(fast_subtract_rotations(self->rot[2], angle)) < 0.174532949924469f) {
+        math_step_value_toward_target(&self->position[2], &vars->height_speed, vars->home[2], PER_SEC_SQ(6), PER_SEC_SQ(6), PER_SEC(6));
+        math_approach_target_with_direction_mode(&self->rot[2], (float *)(&vars->turn_velocity), angle, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)), 0);
+        if (math_fabs(fast_subtract_rotations(self->rot[2], angle)) < DEG(10)) {
             if (vars->handle != -1) {
                 VoicePoolRow *effect = VOICE_ROW(vars->handle);
                 if ((char *)effect->voice.moby == self && effect->voice.state)
@@ -110,7 +112,7 @@ void snivelak_turret_update_us2(Moby *self) {
             if ((char *)effect->voice.moby != self || !effect->voice.state) vars->handle =
                 PlayMobySound(4, 4, self);
         }
-        if (math_fabs(self->position[2] - vars->home[2]) <= vars->height_speed && FastDiffRots(self->rot[2], angle) <= 0.0872664749622345f)
+        if (math_fabs(self->position[2] - vars->home[2]) <= vars->height_speed && FastDiffRots(self->rot[2], angle) <= DEG(5))
             moby_set_state(self, 3, -1);
         g_turret_target_id = 0xffff;
         turret_set_camera_matrices(self);
@@ -122,7 +124,7 @@ void snivelak_turret_update_us2(Moby *self) {
         break;
     case 3:
         hud_add_moby_marker(self, 0x600fff0f, 0, 0x26, -1, 4, 1.0f, 0.0f, 90.0f);
-        if ((g_pad_held_flags & 16) || g_hero.state.current != HERO_STATE_RIDE) {
+        if ((g_pad_state.pressed & PAD_TRIANGLE) || g_hero.state.current != HERO_STATE_RIDE) {
             turret_reset_camera_state(self);
             moby_set_state(self, 4, -1);
             if (vars->handle != -1) {

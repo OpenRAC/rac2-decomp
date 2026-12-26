@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "pvars/level_marker.h"
 #include "structs/voice.h"
@@ -79,7 +80,7 @@ void level_marker_update_fading_pal(Moby *moby)
             if ((u8 *)entry->voice.moby == moby && entry->voice.state)
                 snd_stop_voice(index);
         }
-        vars->glow -= 0.060000002f;
+        vars->glow -= PAL_SPEED(0.05f);
         vars->sound = -1;
         if (vars->glow < 0.0f)
             moby->state = 3;

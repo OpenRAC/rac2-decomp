@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,7 +34,7 @@ void boss_turn_gun_toward_target(Moby *moby) {
         if (state->joint22_part.attached == 0)
             AttachManipulator(moby, 0x22, &state->joint22_part);
         build_axis_rotation_quaternion(state->joint22_part.quat.f, 2, state->gun_turn);
-        state->gun_turn = fast_subtract_rotations(state->gun_turn, g_gun_turn_speed_degrees * 0.00029088825f);
+        state->gun_turn = fast_subtract_rotations(state->gun_turn, g_gun_turn_speed_degrees * DEG_PER_SEC(1));
     } else if (state->hatch_index != -1) {
         FastVecSub((char *)aimDir, state->aim_end, state->aim_start);
         vec_scale_to_length((char *)aimDir, (char *)aimDir, 10.0f);
@@ -42,7 +43,7 @@ void boss_turn_gun_toward_target(Moby *moby) {
         FastVecSub((char *)aimDir, (char *)aimPoint, state->aim_start);
         vec_scale_to_length((char *)aimDir, (char *)aimDir, 1.0f);
         moby_transform_joint_point(moby, state->hatch_index + 1, (char *)jointMatrix);
-        *(VecQuad *)jointDir = *(VecQuad *)(jointMatrix + 4);
+        vec_copy(jointDir, jointMatrix + 4);
         if (FastVecDot((char *)jointDir, (char *)aimDir) < 0.95f) {
             FastVecCross((char *)turnAxis, (char *)jointDir, (char *)aimDir);
             vec_scale_to_length((char *)upDir, state->up, 1.0f);
@@ -53,7 +54,7 @@ void boss_turn_gun_toward_target(Moby *moby) {
             if (state->joint22_part.attached == 0)
                 AttachManipulator(moby, 0x22, &state->joint22_part);
             build_axis_rotation_quaternion(state->joint22_part.quat.f, 2, state->gun_turn);
-            state->gun_turn = fast_subtract_rotations(state->gun_turn, -(turnSpeed * 0.00029088825f));
+            state->gun_turn = fast_subtract_rotations(state->gun_turn, -(turnSpeed * DEG_PER_SEC(1)));
         }
     }
 }

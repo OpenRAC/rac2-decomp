@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "globals/camera_def_entry.h"
@@ -56,7 +57,7 @@ void cam_set_from_trigger_model_pal(Self *self)
     ent->f30 = math_fabs(g_cam_trigger_model_param_a);
     ent->f34 = g_cam_trigger_model_param_b;
     model = ent->model;
-    *(VecQuad *)ent->v60 = *(VecQuad *)model->mE0;
+    vec_copy(ent->v60, model->mE0);
     vec_scale_to_length(side, model->mC0, ent->f28);
     vec_scale_to_length(up, ent->model->mE0, ent->f2C);
     FastVecAdd(sum, up, side);
@@ -70,5 +71,5 @@ void cam_set_from_trigger_model_pal(Self *self)
     FastVecCross(self->m10, self->m0, axis);
     vec_scale_to_length(self->m10, self->m10, 1.0f);
     FastVecCross(self->m20, self->m10, self->m0);
-    ent->f24 = (((int)(g_cam_trigger_model_flags) * 5 + 2) / 6);
+    ent->f24 = PAL_FRAMES(g_cam_trigger_model_flags);
 }

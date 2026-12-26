@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -67,12 +68,12 @@ void timed_particle_emitter_update_pal(Emitter *self)
 
     vec_transform_or_copy(self->pos, self->pos);
     cam_update_screen_fade_pal();
-    state->angles[0] = FastAddRotations(state->angles[0], g_effect_spin_speed_a * 0.01745329424738884f);
-    state->angles[1] = FastAddRotations(state->angles[1], g_effect_spin_speed_b * 0.01745329424738884f);
-    state->angles[2] = FastAddRotations(state->angles[2], 0.00436332356184721f);
-    state->angles[3] = FastAddRotations(state->angles[3], -0.00436332356184721f);
-    state->angles[4] = FastAddRotations(state->angles[4], g_effect_spin_speed_c * 0.01745329424738884f);
-    state->angles[5] = FastAddRotations(state->angles[5], g_effect_spin_speed_d * 0.01745329424738884f);
+    state->angles[0] = FastAddRotations(state->angles[0], g_effect_spin_speed_a * 0.017453294f);
+    state->angles[1] = FastAddRotations(state->angles[1], g_effect_spin_speed_b * 0.017453294f);
+    state->angles[2] = FastAddRotations(state->angles[2], 0.0043633236f);
+    state->angles[3] = FastAddRotations(state->angles[3], -0.0043633236f);
+    state->angles[4] = FastAddRotations(state->angles[4], g_effect_spin_speed_c * 0.017453294f);
+    state->angles[5] = FastAddRotations(state->angles[5], g_effect_spin_speed_d * 0.017453294f);
     FastDecTimer(&state->timer2);
     FastDecTimer(&state->timer3);
     fast_dec_word_timer(&state->f40);
@@ -84,19 +85,19 @@ void timed_particle_emitter_update_pal(Emitter *self)
 
     gfx_register_final_draw_callback((void *)draw_moby_glow_sprites_pal, self);
 
-    if (state->timer2 >= ((g_effect_timer_limit - 6) * 5 + 2) / 6) {
+    if (state->timer2 >= PAL_FRAMES(g_effect_timer_limit - 6)) {
         for (i = 0; i < 20; i++) {
             float angle1, angle2;
             int id;
 
             FastVecScale(vec_a, self->dirC0, math_random_float_range(g_effect_dir_speed_min, g_effect_dir_speed_max) * 0.020000001f);
-            angle1 = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
-            angle2 = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
+            angle1 = math_random_signed_float_range(0.26179942f, 1.3962636f);
+            angle2 = math_random_signed_float_range(0.26179942f, 1.3962636f);
             math_build_axis_angle_quat(vec_c, self->dirD0, angle1);
             vec_rotate_by_quaternion(vec_b, vec_a, vec_c);
             math_build_axis_angle_quat(vec_c, self->dirC0, angle2);
             vec_rotate_by_quaternion(vec_b, vec_b, vec_c);
-            id = (math_random_int_range(g_emitter_trail_life_min, g_emitter_trail_life_max) * 5 + 2) / 6;
+            id = PAL_FRAMES(math_random_int_range(g_emitter_trail_life_min, g_emitter_trail_life_max));
             vec_add_transformed_or_copy(vec_b, vec_b, self->pos);
             part_spawn_trail_2(self->pos, vec_b, id, g_effect_trail_speed_scale * 0.00040000002f);
         }
@@ -105,7 +106,7 @@ void timed_particle_emitter_update_pal(Emitter *self)
     if ((unsigned)((unsigned short)state->timer2 - 11) < 22) {
         float z, x, speed;
 
-        z = math_random_float_range(-0.9599311947822571f, -1.396263599395752f);
+        z = math_random_float_range(-0.9599312f, -1.3962636f);
         x = math_random_angle();
         vec_build_spherical_offset(vec_a, math_random_float_range(0.0f, 0.5f) * 0.020000001f, x, z);
         speed = math_random_float_range(0.25f, 0.75f) * 210000.0f;
@@ -156,7 +157,7 @@ void timed_particle_emitter_update_pal(Emitter *self)
             if (spark) {
                 char *ext = spark->data;
 
-                spark->timer = (math_random_int_range(8, 25) * 5 + 2) / 6;
+                spark->timer = PAL_FRAMES(math_random_int_range(8, 25));
                 spark->draw_range = FloatToInt(4.0f) + 64;
                 *(int *)(ext + 4) = 2;
                 ext[0xA] = math_random_int_range(80, 127);

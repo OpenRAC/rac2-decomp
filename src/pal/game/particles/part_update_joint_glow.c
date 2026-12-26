@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -61,7 +62,7 @@ void part_update_joint_glow_pal(char *p)
         }
     }
     *(int *)(p + 4) = (*(int *)(p + 4) & 0xFFFFFF) + (FloatToInt(ALPHA * 256.0f) << 24);
-    EASE += (1.0f - EASE) * 0.21000001f;
+    EASE += (1.0f - EASE) * PAL_SPEED(0.175f);
     if (JOINT != -1) {
         moby_transform_joint_to_world(*(void **)q, JOINT, pos);
         FastVecSub(delta, g_camera_eye_state, pos);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -36,10 +37,10 @@ void museum_firing_gadget_update_pal(Moby *obj) {
         break;
     case 1:
         if(moby_get_hit(obj,0x10000,0)) {
-            float frame_time=0.020000001f;
+            float frame_time=PAL_SPEED(PER_SEC(1));
             float angle_scale;
             FastVecSub(fx.v,obj->position,g_hero.motion.pos);
-            angle_scale=0.0003490659f;
+            angle_scale=PAL_SPEED(DEG_PER_SEC(1));
             vec_set_length_xy(fx.v,fx.v,g_museum_gadget_move_scale*frame_time);
             fx.v[2]=g_museum_gadget_lift_speed*frame_time;
             set_vector_unit_z(fx.up);

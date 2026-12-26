@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/math.h"
@@ -8,6 +9,7 @@
 #include "game/particles.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "moby_classes.h"
 #include "globals/tutorial_probe_context.h"
 
 #include "structs/pad.h"
@@ -66,7 +68,7 @@ void cutscene_update_frame_pal(void) {
     hero_l00_update_frame_2_pal();
     part_update_all();
     { int t; ++((SequenceState *)&g_tutorial_probe_context)->frame; t = ++g_tutorial_probe_context.timer; if (t < 15) {
-        ApproachValue(&g_level_black_fade, 0.0f, 0.20000002f);
+        ApproachValue(&g_level_black_fade, 0.0f, PAL_SPEED(PER_SEC(10)));
         if (g_level_black_fade > 1.0f) g_level_black_fade = 1.0f;
     }
     }
@@ -114,7 +116,7 @@ void cutscene_update_frame_pal(void) {
                 id = object->oclass;
                 if (id == 0 || id == 0xF6B) level_setup_glow_effects_pal(object, 0);
                 id = object->oclass;
-                if (id == 10 || id == 0x1159 || id == 0x57 || id == 0xD6B) update_moby_pulsing_glow_effects_pal(object);
+                if (id == 10 || id == 0x1159 || id == MOBY_CLASS_CLANK || id == 0xD6B) update_moby_pulsing_glow_effects_pal(object);
             }
         }
     }

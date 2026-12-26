@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/barlow_linked_fade.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -41,7 +42,7 @@ void barlow_linked_fade_out_update(Moby *obj)
     if (obj->state == 2) {
         f32 height = obj->position[2];
         if (height >= 30.0f)
-            obj->position[2] = height - 0.28333336f;
+            obj->position[2] = height - PER_SEC(17);
         if (obj->position[2] < 30.0f)
             obj->state = 4;
     }

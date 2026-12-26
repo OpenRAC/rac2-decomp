@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "structs/moby.h"
+#include "structs/queued_sprite.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -28,53 +30,63 @@
 extern s32 GetEffectTextureDescriptor(s32);
 extern void AppendRotatedSpriteQuad(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
 
-/* Draws a sprite on screen at the given position, as one image, a spread of copies, or a 2x2 tile set. */
-void gfx_draw_screen_sprite(s8 *sprite, f32 screen_x, f32 screen_y)
-{
-    f32 offsets[2][4];
-    s32 texture;
-    s32 type;
-    s32 i;
-    f32 angle;
-    f32 base_size;
+#define SPRITE_SIZE 40.0f /* pixels for a size of 1 */
+#define SPRITE_TEXELS 63 /* of its texture; the last row and column are left out */
+#define SPRITE_DEPTH 0xFFFFF3 /* in front of everything */
 
-    base_size = 40.0f;
-    texture = GetEffectTextureDescriptor((*(s32 *)((s8 *)(sprite) + (0x18))));
-    type = (*(s32 *)((s8 *)(sprite) + (0x2C)));
-    angle = (*(f32 *)((s8 *)(sprite) + (0x1C)));
-    switch (type) {
-    case 0:
-        if ((*(s16 *)((s8 *)(sprite) + (0x26))) > 0) {
-            i = 0;
-            do {
-                AppendRotatedSpriteQuad(screen_x, screen_y, base_size * (*(f32 *)((s8 *)(sprite) + (0x10))), base_size * (*(f32 *)((s8 *)(sprite) + (0x10))), angle, 63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 0, 0, 0.0f, 0.0f);
-                i++;
-                angle = FastAddRotations(angle, (*(f32 *)((s8 *)(sprite) + (0x28))));
-            } while (i < (*(s16 *)((s8 *)(sprite) + (0x26))));
+/* Draws a sprite on screen at the given position, as one image, a spread of copies, or a 2x2 tile set. */
+/* rac1-decomp src/game/render/effects.c: draw_queued_sprite() */
+void gfx_draw_screen_sprite(void *queued, float x, float y) {
+    float scale = SPRITE_SIZE;
+    QueuedSprite *sprite = (QueuedSprite *)queued;
+    int texture = GetEffectTextureDescriptor(sprite->texture);
+    int shape = sprite->shape;
+    float angle = sprite->angle;
+    float size;
+    int i;
+
+    switch (shape) {
+        case SPRITE_FAN:
+            for (i = 0; i < sprite->count; i++) {
+                AppendRotatedSpriteQuad(x, y, scale * sprite->size, scale * sprite->size, angle, SPRITE_TEXELS,
+                                           SPRITE_TEXELS, texture, SPRITE_DEPTH, sprite->color, 0, 0, 0.0f, 0.0f);
+                angle = FastAddRotations(angle, sprite->angle_step);
+            }
+            break;
+        case SPRITE_FOUR_QUARTERS: {
+            float offsets[6]; /* up at 0, to the side at 4 */
+
+            offsets[0] = FastSin(angle) * scale * sprite->size;
+            offsets[1] = FastCos(angle) * scale * sprite->size;
+            offsets[4] = FastCos(angle) * scale * sprite->size;
+            offsets[5] = FastSin(angle) * -scale * sprite->size;
+
+            size = sprite->size * scale;
+            AppendRotatedSpriteQuad(x, y, size, size, angle, SPRITE_TEXELS, SPRITE_TEXELS, texture, SPRITE_DEPTH,
+                                       sprite->color, 0, 0, 0.0f, 0.0f);
+
+            size = sprite->size;
+            size *= scale;
+            AppendRotatedSpriteQuad(x + offsets[4], y + offsets[5], size, size, angle, SPRITE_TEXELS, SPRITE_TEXELS,
+                                       texture, SPRITE_DEPTH, sprite->color, 1, 0, 0.0f, 0.0f);
+
+            size = sprite->size;
+            size *= scale;
+            AppendRotatedSpriteQuad(x - offsets[0], y - offsets[1], size, size, angle, SPRITE_TEXELS, SPRITE_TEXELS,
+                                       texture, SPRITE_DEPTH, sprite->color, 0, 1, 0.0f, 0.0f);
+
+            size = sprite->size;
+            size *= scale;
+            AppendRotatedSpriteQuad(x + offsets[4] - offsets[0], y + offsets[5] - offsets[1], size, size, angle,
+                                       SPRITE_TEXELS, SPRITE_TEXELS, texture, SPRITE_DEPTH, sprite->color, 1, 1, 0.0f,
+                                       0.0f);
+            break;
         }
-        break;
-    case 1:
-        offsets[0][0] = FastSin(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
-        offsets[0][1] = FastCos(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
-        offsets[1][0] = FastCos(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
-        offsets[1][1] = FastSin(angle) * -base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
-        ((void (*)(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32))AppendRotatedSpriteQuad)(
-            screen_x, screen_y, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, angle,
-            63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 0, 0, 0.0f, 0.0f);
-        ((void (*)(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32))AppendRotatedSpriteQuad)(
-            screen_x + offsets[1][0], screen_y + offsets[1][1], (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, angle,
-            63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 1, 0, 0.0f, 0.0f);
-        ((void (*)(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32))AppendRotatedSpriteQuad)(
-            screen_x - offsets[0][0], screen_y - offsets[0][1], (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, angle,
-            63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 0, 1, 0.0f, 0.0f);
-        ((void (*)(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32))AppendRotatedSpriteQuad)(
-            (screen_x + offsets[1][0]) - offsets[0][0], (screen_y + offsets[1][1]) - offsets[0][1], (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size,
-            (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, angle, 63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 1, 1, 0.0f, 0.0f);
-        break;
-    case 2:
-        ((void (*)(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32))AppendRotatedSpriteQuad)(
-            screen_x, screen_y, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, angle,
-            63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 0, 0, 0.5f, 0.5f);
-        break;
+        case SPRITE_ONE:
+            size = sprite->size;
+            size *= scale;
+            AppendRotatedSpriteQuad(x, y, size, size, angle, SPRITE_TEXELS, SPRITE_TEXELS, texture, SPRITE_DEPTH,
+                                       sprite->color, 0, 0, 0.5f, 0.5f);
+            break;
     }
 }

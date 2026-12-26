@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -28,13 +29,13 @@ char *debris_l01_spawn_piece_pal(Moby *parent,int kind,void *position,void *rota
         *(float *)(state+0x40)=math_random_angle();
         *(float *)(state+0x38)=speed;
         if(kind==0xA28) {
-            *(float *)(state+0x44)=0.349065899848938f;
-            if(speed==0.0f) *(float *)(state+0x38)=math_random_float_range(9.0f,15.0f)*0.00040000002f;
+            *(float *)(state+0x44)=0.3490659f;
+            if(speed==0.0f) *(float *)(state+0x38)=math_random_float_range(9.0f,15.0f)*PAL_ACCEL(PER_SEC_SQ(1));
             *(float *)(state+0x3C)=math_random_float_range(-3.0f,-1.5f)*0.020000001f;
         } else {
-            *(float *)(state+0x44)=1.5707964897155762f;
+            *(float *)(state+0x44)=1.5707965f;
             if(!math_random_int_below(1)) *(float *)(state+0x44)=-*(float *)(state+0x44);
-            if(*(float *)(state+0x38)==0.0f) *(float *)(state+0x38)=math_random_float_range(9.0f,12.0f)*0.00040000002f;
+            if(*(float *)(state+0x38)==0.0f) *(float *)(state+0x38)=math_random_float_range(9.0f,12.0f)*PAL_ACCEL(PER_SEC_SQ(1));
             *(float *)(state+0x3C)=math_random_float_range(-100.0f,-200.0f)*0.020000001f;
         }
         moby->collision=0;
@@ -47,16 +48,16 @@ char *debris_l01_spawn_piece_pal(Moby *parent,int kind,void *position,void *rota
                 euler_rotation_basis(matrix,rotation);
                 matrix_mul_vec3(direction,dimensions,matrix);
                 angle=fast_arc_tan(direction[0],direction[1]);
-                angle=FastAddRotations(angle,math_random_float_range(-1.047197699546814f,1.047197699546814f));
+                angle=FastAddRotations(angle,math_random_float_range(-DEG(60),DEG(60)));
             }
-            magnitude=math_random_float_range(0.7f,1.8f)*0.020000001f;
+            magnitude=math_random_float_range(0.7f,1.8f)*PAL_SPEED(PER_SEC(1));
             temp[0]=FastCos(angle)*magnitude;
             temp[1]=FastSin(angle)*magnitude;
             temp[2]=0;
             qcopy(state,temp);
         } else qcopy(state,velocity);
         if(FastVecLength(spin)==0.0f) {
-            temp[2]=math_random_float_range(0.015707966f,0.03839725f);
+            temp[2]=math_random_float_range(PAL_SPEED(PER_SEC(DEG(45))),PAL_SPEED(DEG_PER_SEC(110)));
             qcopy(state+0x10,temp);
         } else qcopy(state+0x10,spin);
         if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+0xC)==0.0f) {

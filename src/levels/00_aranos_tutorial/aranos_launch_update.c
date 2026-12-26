@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -143,7 +144,7 @@ void aranos_launch_update(LaunchMoby *obj) {
             snd_start_in_slot(0x17, 0, 0);
             g_aranos_launch_state = 0;
         }
-        angle = FastAddRotations(ctx->child->rotation.f[2], 3.1415927f);
+        angle = FastAddRotations(ctx->child->rotation.f[2], PI);
         g_scene_vector[0] = FastCos(angle) * 0.6f;
         g_scene_vector[1] = FastSin(angle) * 0.6f;
         g_scene_vector[2] = 0.0f;
@@ -175,7 +176,7 @@ void aranos_launch_update(LaunchMoby *obj) {
         if (path->count - 1 < ctx->pointIndex)
             ctx->pointIndex = path->count - 1;
         FastVecSub(&offset, &path->points[ctx->pointIndex], &ctx->child->position);
-        vec_scale_to_length(&offset, &offset, ctx->speed * 0.016666668f);
+        vec_scale_to_length(&offset, &offset, ctx->speed * PER_SEC(1));
         FastVecAdd(&ctx->child->position, &ctx->child->position, &offset);
         break;
     case 4:

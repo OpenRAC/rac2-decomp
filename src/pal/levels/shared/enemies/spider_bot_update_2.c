@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 
 #include "structs/moby.h"
@@ -13,7 +15,6 @@ extern float g_spider_bot_timer_rate __attribute__((sda)), g_ground_probe_distan
 extern int g_spider_bot_moby __attribute__((sda)), g_spider_bot_state_value __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
 extern int g_bolt_counter_base[] MACRO_ADDR;
-extern int g_pad_held_flags[];
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern char *g_follow_camera_object[];
 extern char g_hero_l00_velocity[], g_collision_result[];
@@ -111,8 +112,8 @@ void spider_l01_bot_update_pal(Moby *object)
             break;
         }
         object->scale += 0.01f;
-        if (object->scale > 0.0181099995970726f)
-            object->scale = 0.0181099995970726f;
+        if (object->scale > 0.01811f)
+            object->scale = 0.01811f;
         qcopy(oldpos, object->position);
         ref_L00_003DD6A8_03(object->position, object->position, data);
         ref_L00_003DD6A8_13(g_spider_bot_effect_slot[0], data, 0);
@@ -155,7 +156,7 @@ void spider_l01_bot_update_pal(Moby *object)
             object->state = 9;
             *(int *)(data + 0x20) = 8;
         }
-        if (g_pad_held_flags[0] & 0x20) {
+        if (g_pad_state.pressed & PAD_CIRCLE) {
             object->state = 9;
             *(int *)(data + 0x20) = 8;
         }
@@ -225,7 +226,7 @@ void spider_l01_bot_update_pal(Moby *object)
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
                 ref_L00_003DD6A8_11();
                 *(int *)(data + 0x20) = 0;
-            } else *(int *)(data + 0x20) = ((s32)g_spider_bot_state_value * 5 + 2) / 6;
+            } else *(int *)(data + 0x20) = PAL_FRAMES(g_spider_bot_state_value);
             *(int *)(data + 0x24) = 0;
         }
         break;

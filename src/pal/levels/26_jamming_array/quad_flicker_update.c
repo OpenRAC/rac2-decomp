@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ void quad_flicker_update_pal(char *moby_arg) {
                 float phase;
 
                 j = i + 1;
-                phase = vars->f[i] + g_flicker_rate * 0.020000001f;
+                phase = vars->f[i] + g_flicker_rate * PAL_SPEED(PER_SEC(1));
                 vars->f[i] = phase;
                 if (1.0f < phase) {
                     phase = phase - 1.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -38,9 +39,9 @@ void DrawRotatingGroupInstances_pal(u8 *object)
     sphere[0] = 30.0f;
     sphere[3] = 1.0f;
     *(VecQuad *)projected = 0;
-    phase = IntToFloat(g_frame_l16_counter % 1000) * 0.00083333335f;
-    projected[2] = (phase + phase) * 3.1415927f - 3.1415927f;
-    *(VecQuad *)angles = *(VecQuad *)projected;
+    phase = IntToFloat(g_frame_l16_counter % 1000) * PER_SEC_SQ(3);
+    projected[2] = (phase + phase) * PI - PI;
+    vec_copy(angles, projected);
     euler_to_matrix(rotation, angles);
     list = g_group_l16_id_lists[object[0x21]];
     while (object[0x21] != 255 && object[0x21] <= g_group_id_limit && list &&

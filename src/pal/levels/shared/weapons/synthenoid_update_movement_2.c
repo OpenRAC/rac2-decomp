@@ -69,8 +69,8 @@ void synthenoid_l00_update_movement_pal_2(Moby *object, char *state)
                                0.0025132746f, 0.0012566373f, 0.2303835f);
         else
             ref_L00_003D4548_02(object, target + 0x10, state + 0x30,
-                               g_keep_near_yaw_rate * 6.981318e-06f,
-                               g_keep_near_pitch_rate * 6.981318e-06f,
+                               g_keep_near_yaw_rate * 6.981318e-6f,
+                               g_keep_near_pitch_rate * 6.981318e-6f,
                                g_keep_near_turn_rate * 0.0003490659f);
         ref_L00_003D4548_03(difference, difference, 0.048f);
         ref_L00_003D4548_00(difference, difference, state + 0x10);

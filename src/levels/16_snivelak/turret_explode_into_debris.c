@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rotation_cycle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -26,7 +27,7 @@ void turret_explode_into_debris(Moby *moby) {
     part_spawn_blast_effect_moby(moby, moby->position, buf0, 0.0f);
     PlayMobySound(0, 0, moby);
     for (i = 0; i < 5; i++) {
-        vec_random_direction(buf1, 0.0833333358168602f, 0.25f);
+        vec_random_direction(buf1, PER_SEC(5), 0.25f);
         *(f32 *)(buf1 + 8) = math_fabs(*(f32 *)(buf1 + 8));
         classId = moby->oclass;
         speed = math_random_signed_float_range(90.0f, 180.0f);
@@ -79,7 +80,7 @@ void rotation_cycle_update(Moby *self) {
         break;
     case 4:
         if (vars->frames < 180) {
-            self->rot[0] = FastAddRotations(self->rot[0], 0.0872664749622345f);
+            self->rot[0] = FastAddRotations(self->rot[0], DEG(5));
             vars->frames += 5;
         } else moby_set_state(self, 2, -1);
         break;
@@ -92,7 +93,7 @@ void rotation_cycle_update(Moby *self) {
         break;
     case 5:
         if (vars->frames > 0) {
-            self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0872664749622345f);
+            self->rot[0] = fast_subtract_rotations(self->rot[0], DEG(5));
             vars->frames -= 5;
         } else {
             self->command = vars->unk_24;

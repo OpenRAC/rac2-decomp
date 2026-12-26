@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/miniturret.h"
 #include "structs/vector.h"
@@ -92,7 +93,7 @@ void miniturret_update(Moby *object) {
         qcopy(&oldPosition, object->position);
         FastVecAdd(object->position, object->position, state);
         part_steer_effect_direction((signed char)state->effect_slot, state, 0);
-        vec_add_object_direction_scaled(object->position, state, g_miniturret_move_speed * 0.00027777778450399637f);
+        vec_add_object_direction_scaled(object->position, state, g_miniturret_move_speed * PER_SEC_SQ(1));
         vec_transform_or_copy(object->position, object->position);
         excluded[0] = 0;
         excluded[1] = 0xC5A; /* Miniturret Glove */
@@ -104,10 +105,10 @@ void miniturret_update(Moby *object) {
         query.mode = 2;
         query.radius = 0.1f;
         query.response = g_miniturret_query_response;
-        query.friction = 0.5555555820465088f;
+        query.friction = PER_SEC_SQ(2000);
         query.flags0 = 0;
         query.flags1 = 0;
-        query.tolerance = 0.07400000095367432f;
+        query.tolerance = 0.074f;
         query.active = 1;
         query.enabled = 1;
         collision = CollideSweptSphere(&query);
@@ -126,7 +127,7 @@ void miniturret_update(Moby *object) {
                 }
                 response = weapon_get_group(query.surface);
                 if (response == 2) {
-                    state->unk_08 = -0.02500000223517418f;
+                    state->unk_08 = -PER_SEC(1.5f);
                     object->state = 7;
                     if (!query.surface) {
                         RippleDisturb(g_ripple_param_a, g_ripple_param_b[0], 1, object->position[0], object->position[1], 0.5f, -0.35f);

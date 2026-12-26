@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 #include "vector_math.h"
@@ -38,21 +39,21 @@ int weapon_wheel_draw_pal(char *menu)
     if(fade_out>1.0f) fade_out=1.0f; else if(fade_out<0.0f) fade_out=0.0f;
     alpha=FloatToInt(fade_in*128.0f);
     i=0;
-    x=(*(int *)((char *)(menu)+0x50)); y=(*(int *)((char *)(menu)+0x54));
+    x=(*(int *)((char *)menu+0x50)); y=(*(int *)((char *)menu+0x54));
     hud_screen_position(menu,&x,&y);
     for(;i<g_radial_slot_count;i++) {
-        FastAddRotations(((float)i*2.0f*3.1415927f)/(float)g_radial_slot_count-3.1415927f,1.5707964f);
-        if((*(int *)((char *)(menu)+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
+        FastAddRotations(((float)i*2.0f*PI)/(float)g_radial_slot_count-PI,(PI / 2));
+        if((*(int *)((char *)menu+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
             float phase=(float)(i+7);
             if(phase>7.0f) phase-=8.0f;
             hud_select_ring_slot_pal(&g_ui->hud.hud,1,phase);
         }
         if((*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
             char *data=(char *)&g_ui->hud.hud.meter.experience.width;
-            (*(int *)((char *)(data)+0x7a8c))=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
+            (*(int *)((char *)data+0x7a8c))=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
         }
     }
-    selected=(*(int *)((char *)(menu)+0x74));
+    selected=(*(int *)((char *)menu+0x74));
     if(selected>=0 && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0)) && !g_notice_owner) {
         int weapon_id=g_weapon_menu_slots[selected], value;
         float opacity;
@@ -101,5 +102,5 @@ int weapon_wheel_draw_pal(char *menu)
             } else text_draw_centered_small_scaled(x+105,text_y,color,text,-1,0.8f);
         }
     }
-    return (*(int *)((char *)(menu)+0x58));
+    return (*(int *)((char *)menu+0x58));
 }

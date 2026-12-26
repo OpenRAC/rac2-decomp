@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -41,14 +42,14 @@ void UpdateChargedWeapon_pal(Moby *moby) {
     Moby *hit = 0;
     ChargeWeaponVars *vars = moby->pvars;
     WeaponRow *material = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index].is_weapon;
-    float speed = material->shot_speed * 0.020000001f;
+    float speed = material->shot_speed * PAL_SPEED(PER_SEC(1));
     int i, enabled, count;
     switch (moby->state) {
     case 0: {
         int i;
         if (moby->next_seq != 0 || (moby->anim_flags&2)) anim_start_blended_pal(moby,1,0,0);
         AttachManipulator(moby,0,&vars->origin);
-        vars->timer=0.36666667f;
+        vars->timer=PER_SEC(22);
         vars->unknown=-1;
         vars->charge=0;
         vars->angle=0;
@@ -96,7 +97,7 @@ void UpdateChargedWeapon_pal(Moby *moby) {
         } else g_hero.weapon_cooldown=33;
         moby_transform_joint_to_world(moby,0,&origin);
         if (g_hero.aim_target) vec_compute_object_to_target(g_hero.aim_target,&origin,&velocity,speed);
-        else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
+        else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,DEG(10),DEG(10),20,DEG(45),DEG(45));
         if (vars->timer==0 && hit && get_ammo(-1)) {
             TargetInfo *extra;
             /* The copy only writes target; no scalar local or source field aliases it. */
@@ -181,7 +182,7 @@ void UpdateChargedWeapon_pal(Moby *moby) {
             break;
         }
         if (moby->in_view) ref_L00_003E8180_00(plasma_coil_draw_beams_pal,moby);
-        vars->angle=fast_subtract_rotations(vars->angle,vars->charge*0.37699118f);
+        vars->angle=fast_subtract_rotations(vars->angle,vars->charge*PAL_SPEED(DEG(18)));
         vars->sine=FastSin(vars->angle*0.5f);
         vars->cosine=FastCos(vars->angle*0.5f);
         break;

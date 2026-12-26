@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,19 +35,19 @@ int tether_swing_entity_pal(Moby *moby) {
     heading = moby->rot[2];
     if (FastDiffRots(moby->rot[2],
                       fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
-                                    g_hero.motion.pos[1] - moby->position[1])) < 1.5707964f)
-        heading = FastAddRotations(heading, 3.1415927f);
+                                    g_hero.motion.pos[1] - moby->position[1])) < (PI / 2))
+        heading = FastAddRotations(heading, PI);
     point = ((char *)state->velocity);
-    vec_build_spherical_offset(v0, state->radius, heading, tilt * 0.01745329424738884f);
+    vec_build_spherical_offset(v0, state->radius, heading, tilt * DEG(1));
     entity_pos = entity->position;
     FastVecSub(v1, v0, point);
-    vec_clamp_length(v1, g_tether_swing_velocity_limit * 0.00040000002f);
+    vec_clamp_length(v1, g_tether_swing_velocity_limit * PAL_ACCEL(PER_SEC_SQ(1)));
     FastVecAdd(point, point, v1);
     FastVecAdd(entity_pos, entity_pos, point);
     FastVecSub(v2, entity_pos, moby->position);
     v2[2] = 0;
     if (0.0f < FastVecDot(point, v2)) {
-        *(VecQuad *)point = *(VecQuad *)v0;
+        vec_copy(point, v0);
         return 1;
     }
     return 0;

@@ -13,8 +13,8 @@ typedef struct CamOverrideSlots {
     /* 0x018 */ u8 unk_018;
     /* 0x019 */ u8 unk_019;
     /* 0x01A */ s16 unk_01A;
-    /* 0x01C */ u8 unk_01C;
-    /* 0x01D */ u8 unk_01D;
+    /* 0x01C */ u8 kind;
+    /* 0x01D */ u8 active;
     /* 0x01E */ u8 unk_01E;
     /* 0x01F */ u8 unk_01F;
     /* 0x020 */ u8 pad_020[0x10];

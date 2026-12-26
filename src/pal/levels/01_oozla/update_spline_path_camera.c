@@ -1,6 +1,7 @@
 /* UpdateSplinePathCamera_pal, the PAL copy of UpdateSplinePathCamera: the same C, where 0.016666668f becomes
    0.020000001f; SetHeroMoveState becomes SetHeroMoveState_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -54,7 +55,7 @@ void UpdateSplinePathCamera_pal(Camera *camera)
     }
     path = g_path_l01_table[path_config->path];
     qcopy(old, camera->pos);
-    done = Spline_AdvanceByDistance(path, camera->pos, &motion->segment, vars + 0x44, 0, path_config->speed * 0.020000001f);
+    done = Spline_AdvanceByDistance(path, camera->pos, &motion->segment, vars + 0x44, 0, path_config->speed * PAL_SPEED(PER_SEC(1)));
     if (motion->stop && FastDecTimer(vars + 0x56)) done = 1;
     if (path_config->finished) done = 1;
     if (done) {
@@ -74,7 +75,7 @@ void UpdateSplinePathCamera_pal(Camera *camera)
             along += motion->distance;
             for (k = motion->segment; k < keys->point[i + 1]; ++k) total += *(float *)(path + k * 16 + 0x1c);
             cam_set_value_target(0, 3, math_cosine_blend(keys->fov[i],
-                keys->fov[i + 1], along / total) * 0.017453294f, 0.005f, 0.2f, 0);
+                keys->fov[i + 1], along / total) * DEG(1), 0.005f, 0.2f, 0);
         }
     }
     motion->travelled += fast_vec_dist(old, camera->pos);

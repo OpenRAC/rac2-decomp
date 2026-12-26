@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/animation.h"
@@ -7,6 +8,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/text.h"
+#include "structs/pad.h"
 #include "globals/vendor_price_table.h"
 
 #include "pvars/bolt_purchase.h"
@@ -18,7 +20,7 @@ extern u8 g_level_flag_bytes[] MACRO_ADDR, g_price_flag_block[] MACRO_ADDR, g_ch
 #define g_price_use_high_flag g_price_flag_block[7]
 extern s32 g_message_switch_busy_flags[] MACRO_ADDR;
 #define BUSY g_message_switch_busy_flags[1]
-extern s32 g_object_state_flags_g NOT_SDA, g_pad_held_flags NOT_SDA;
+extern s32 g_object_state_flags_g NOT_SDA;
 extern s32 g_player_bolts MACRO_ADDR;
 extern s32 g_spark_effect_state MACRO_ADDR, g_linked_moby_base MACRO_ADDR, g_moby_l17_pool MACRO_ADDR;
 extern u8 g_request_l17_queue[];
@@ -82,21 +84,21 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
     case 3:
         {
             s32 bolts = g_player_bolts;
-            if (g_price_use_high_flag ? g_vendor_l17_price_table.unk_034 < bolts : g_vendor_l17_price_table.unk_030 < bolts) {
+            if (g_price_use_high_flag ? g_vendor_l17_price_table.price_high < bolts : g_vendor_l17_price_table.price < bolts) {
                 moby_set_state(obj, 4, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x1329, g_price_use_high_flag ? g_vendor_l17_price_table.unk_034 : g_vendor_l17_price_table.unk_030, -1);
+            text_print_localized_formatted(0x1329, g_price_use_high_flag ? g_vendor_l17_price_table.price_high : g_vendor_l17_price_table.price, -1);
             level_apply_index_for_key(obj);
         }
         break;
     case 4:
         {
             s32 bolts = g_player_bolts;
-            if (g_price_use_high_flag ? bolts < g_vendor_l17_price_table.unk_034 : bolts < g_vendor_l17_price_table.unk_030) {
+            if (g_price_use_high_flag ? bolts < g_vendor_l17_price_table.price_high : bolts < g_vendor_l17_price_table.price) {
                 module_call_table_handler(180);
                 moby_set_state(obj, 3, -1);
                 break;
@@ -104,9 +106,9 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x132A, g_price_use_high_flag ? g_vendor_l17_price_table.unk_034 : g_vendor_l17_price_table.unk_030, -1);
+            text_print_localized_formatted(0x132A, g_price_use_high_flag ? g_vendor_l17_price_table.price_high : g_vendor_l17_price_table.price, -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l17_queue, 0x8a)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l17_queue, 0x8a)) {
                 req_push_queue(g_request_l17_queue, 0x12);
                 req_push_queue(g_request_l17_queue, 0x8b);
                 req_launch_queued(g_request_l17_queue);
@@ -155,7 +157,7 @@ destroy:
         active = 1;
         if (vec_distance_xy((int)obj->position, g_hero.motion.pos) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
-                                                         g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
+                                                         g_hero.motion.body_center[1] - obj->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > .01f) ((BoltPurchaseVars *)data)->look_frames = 120;
             else fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->look_frames);
         } else if (((BoltPurchaseVars *)data)->look_frames) {
@@ -164,8 +166,8 @@ destroy:
         }
         if (fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->look_delay)) {
             ((BoltPurchaseVars *)data)->look_delay = FloatToInt(math_random_float_range(180.f, 300.f));
-            ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
-            pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
+            ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * DEG(1));
+            pitch = math_random_float_range(0.f, 30.f) * DEG(1);
             vec_build_spherical_offset((int)((BoltPurchaseVars *)data)->unk_100, 6.f, ang, pitch);
             FastVecAdd((int)((BoltPurchaseVars *)data)->unk_100, (int)((BoltPurchaseVars *)data)->unk_100, (int)obj->position);
         }
@@ -183,8 +185,8 @@ destroy:
         FastVecSub(&delta, &target, &raised);
         yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), obj->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
-        if (yaw > 1.5707964897155762f) yaw = 1.5707964897155762f;
-        else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
+        if (yaw > DEG(90)) yaw = DEG(90);
+        else if (yaw < -DEG(90)) yaw = -DEG(90);
         if (pitch > .52359885f) pitch = .52359885f;
         else if (pitch < -.52359885f) pitch = -.52359885f;
         ((BoltPurchaseVars *)data)->pitch = pitch;

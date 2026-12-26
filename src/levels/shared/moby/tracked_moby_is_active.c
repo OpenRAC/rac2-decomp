@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/colliding_trail_projectile.h"
 #include "pvars/meteor_gun.h"
 #include "pvars/small_projectile.h"
@@ -125,7 +126,7 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
         ((Moby *)object)->update_dist = 255;
         ((Moby *)object)->draw_dist = 255;
         state->spin = ref_L00_003DBF50_01();
-        state->spin_speed = ref_L00_003DBF50_02(0.3723369836807251f, 0.6283186078071594f);
+        state->spin_speed = ref_L00_003DBF50_02(PER_SEC(DEG(1280)), DEG(36));
         state->save_record = parent->oclass;
         state->has_hit = 0;
         qcopy(object->position, pos);

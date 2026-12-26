@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -67,11 +68,11 @@ void UpdateHeroAimAndTransitions(void)
                 if (yawScale > 0.6f) yawScale = 0.6f;
                 if (pitchScale > 0.6f) pitchScale = 0.6f;
             }
-            limit = -g_pad_state.analog[0] * 0.0002908882452175021f * g_look_sensitivity_a * pitchScale;
-            rate = g_pad_state.analog[1] * 0.0002908882452175021f * g_look_sensitivity_b * yawScale;
+            limit = -g_pad_state.analog[0] * DEG_PER_SEC(1) * g_look_sensitivity_a * pitchScale;
+            rate = g_pad_state.analog[1] * DEG_PER_SEC(1) * g_look_sensitivity_b * yawScale;
             if (g_invert_aim_option) rate = -rate;
             if (hit) {
-                float cap = g_look_sensitivity_b * 0.0002908882452175021f;
+                float cap = g_look_sensitivity_b * DEG_PER_SEC(1);
                 cam_set_view_space_height(local, g_hero.motion.resolved_velocity, 0.0f);
                 if (math_fabs(g_pad_state.analog[0]) < 1.0f) {
                     float correction = FastVecDot(local, g_cam_follow_matrix + 0x10);
@@ -92,19 +93,19 @@ void UpdateHeroAimAndTransitions(void)
             }
             value = math_fabs(g_hero.view_pitch_rate);
             if (math_fabs(rate) < value || g_hero.view_pitch_rate * rate < 0.0f)
-                ApproachValue(&g_hero.view_pitch_rate, rate, g_aim_rate_scale_b * 4.848137450608192e-06f);
+                ApproachValue(&g_hero.view_pitch_rate, rate, g_aim_rate_scale_b * DEG_PER_SEC_SQ(1));
             else
-                ApproachValue(&g_hero.view_pitch_rate, rate, g_look_rate_scale_b * (yawScale * 4.848137450608192e-06f));
+                ApproachValue(&g_hero.view_pitch_rate, rate, g_look_rate_scale_b * (yawScale * DEG_PER_SEC_SQ(1)));
             value = math_fabs(g_hero.view_yaw_rate);
             if (math_fabs(limit) < value || g_hero.view_yaw_rate * limit < 0.0f)
-                ApproachValue(&g_hero.view_yaw_rate, limit, g_aim_rate_scale_a * 4.848137450608192e-06f);
+                ApproachValue(&g_hero.view_yaw_rate, limit, g_aim_rate_scale_a * DEG_PER_SEC_SQ(1));
             else
-                ApproachValue(&g_hero.view_yaw_rate, limit, g_look_rate_scale_a * (pitchScale * 4.848137450608192e-06f));
+                ApproachValue(&g_hero.view_yaw_rate, limit, g_look_rate_scale_a * (pitchScale * DEG_PER_SEC_SQ(1)));
         }
         yaw = FastAddRotations(yaw, g_hero.view_yaw_rate);
         pitch = FastAddRotations(pitch, g_hero.view_pitch_rate);
         if (!g_hero_locked_flag) yaw = FastAddRotations(yaw, g_hero.motion.platform_carry[3]);
-        pitchBound = 1.483529999f;
+        pitchBound = DEG(85);
         if (pitch > pitchBound) { pitch = pitchBound; g_hero.view_pitch_rate = 0; }
         else if (pitch < -pitchBound) { g_hero.view_pitch_rate = 0; pitch = -pitchBound; }
         aim = g_hero.view_dir;
@@ -116,10 +117,10 @@ void UpdateHeroAimAndTransitions(void)
             CameraSystem *camera = &g_camera_l00_state;
             hero->locked_on = 2;
             hero->motion.move_yaw = camera->rot[2];
-            camera = (CameraSystem *)(camera->matrix[0]);
+            camera = (CameraSystem *)camera->matrix[0];
             qcopy(aim - 0x1350, camera);
             hero->motion.yaw_rate = hero->saved_yaw_rate;
-            hero_steer_heading(0, 0.037f, 0.25f, 0.2036217749f);
+            hero_steer_heading(0, 0.037f, 0.25f, DEG_PER_SEC(700));
         }
     }
     if (hero_is_action_allowed() || ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= g_hero_aim_min_timer)) {

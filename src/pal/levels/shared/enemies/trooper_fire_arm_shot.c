@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -29,7 +31,7 @@ void trooper_fire_arm_shot_pal(Moby *moby)
         close = 0;
     if (!(int)state->torso || !FastDecTimer(&state->shot_timer))
         return;
-    side = (moby->state_time / (((s32)(g_trooper_anim_period) * 5 + 2) / 6)) & 1;
+    side = (moby->state_time / PAL_FRAMES(g_trooper_anim_period)) & 1;
     shift = side ? 5 : 4;
     if ((state->torso->parts_left >> shift) & 1) {
         if (!enemy_check_line_of_sight(moby, 1, 0, state->shoots_up != 0))
@@ -42,21 +44,21 @@ void trooper_fire_arm_shot_pal(Moby *moby)
         if (parent->state == MOBY_DELETED)
             return;
         {
-            state->shot_timer = ((s32)(g_trooper_anim_period) * 5 + 2) / 6;
+            state->shot_timer = PAL_FRAMES(g_trooper_anim_period);
             moby_transform_joint_to_world(((Parts9708 *)state)->parts[side], 0, pos);
             FastVecSub(dir, state->aim.position, pos);
-            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.020000001f);
+            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * PAL_SPEED(PER_SEC(1)));
             if (!close && !state->shoots_up) {
-                if (dir[2] > 0.040000003f)
-                    dir[2] = 0.040000003f;
-                else if (dir[2] < -0.040000003f)
-                    dir[2] = -0.040000003f;
+                if (dir[2] > PAL_SPEED(PER_SEC(2)))
+                    dir[2] = PAL_SPEED(PER_SEC(2));
+                else if (dir[2] < -PAL_SPEED(PER_SEC(2)))
+                    dir[2] = -PAL_SPEED(PER_SEC(2));
             }
-            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.020000001f);
+            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * PAL_SPEED(PER_SEC(1)));
             PlayMobySound(1, 0, state->torso);
             moby_spawn_aimed_effect(moby, (float)state->info.damage, dir, pos);
         }
         return;
     }
-    state->shot_timer = ((s32)(g_trooper_anim_period) * 5 + 2) / 6;
+    state->shot_timer = PAL_FRAMES(g_trooper_anim_period);
 }

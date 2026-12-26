@@ -1,6 +1,8 @@
 /* UpdateSteeringInput_pal, the PAL copy of UpdateSteeringInput: the same C, where the roll and combo
    timers scale to 50 Hz (the tunables are read as ints) and roll_inverse is stored before roll_delay. */
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -83,11 +85,11 @@ void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
     vertical = g_pad_state.analog[3];
     if (math_fabs(vertical) < g_ship_stick_deadzone) {
         if (vertical == 0.0f) {
-            if (g_pad_state.held & 0x1000) {
+            if (g_pad_state.held & PAD_UP) {
                 vertical = -g_ship_vertical_input_ramp;
                 g_ship_vertical_input_ramp += g_ship_input_ramp_step;
                 if (g_ship_vertical_input_ramp > 1.0f) g_ship_vertical_input_ramp = 1.0f;
-            } else if (g_pad_state.held & 0x4000) {
+            } else if (g_pad_state.held & PAD_DOWN) {
                 vertical = g_ship_vertical_input_ramp;
                 g_ship_vertical_input_ramp += g_ship_input_ramp_step;
                 if (g_ship_vertical_input_ramp > 1.0f) g_ship_vertical_input_ramp = 1.0f;
@@ -106,11 +108,11 @@ void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
             vertical = (vertical + g_ship_stick_deadzone) / (1.0f - g_ship_stick_deadzone);
     }
     if (horizontal == 0.0f) {
-        if (g_pad_state.held & 0x8000) {
+        if (g_pad_state.held & PAD_LEFT) {
             horizontal = g_ship_horizontal_input_ramp;
             g_ship_horizontal_input_ramp += g_ship_input_ramp_step;
             if (g_ship_horizontal_input_ramp > 1.0f) g_ship_horizontal_input_ramp = 1.0f;
-        } else if (g_pad_state.held & 0x2000) {
+        } else if (g_pad_state.held & PAD_RIGHT) {
             horizontal = -g_ship_horizontal_input_ramp;
             g_ship_horizontal_input_ramp += g_ship_input_ramp_step;
             if (g_ship_horizontal_input_ramp > 1.0f) g_ship_horizontal_input_ramp = 1.0f;
@@ -120,7 +122,7 @@ void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
     } else {
         g_ship_horizontal_input_ramp = 0.0f;
     }
-    if ((g_current_map_index != 5 && g_current_map_index != 10) || !hero_get_state_value_b()) {
+    if ((g_current_map_index != LEVEL_FELTZIN_SYSTEM && g_current_map_index != LEVEL_HRUGIS_CLOUD) || !hero_get_state_value_b()) {
         if (horizontal < 0.0f) horizontal = -(horizontal * horizontal);
         else horizontal = horizontal * horizontal;
         if (vertical < 0.0f) vertical = -(vertical * vertical);
@@ -134,7 +136,7 @@ void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
     }
     *(VecQuad *)axis = 0;
     axis[3] = axis[2] = 1.0f;
-    if (state->mode < 2 && ((g_pad_state.pressed & 3) || path_is_touching_linked_point(obj))) {
+    if (state->mode < 2 && ((g_pad_state.pressed & (PAD_L2 | PAD_R2)) || path_is_touching_linked_point(obj))) {
         if (math_fabs(FastVecDot(axis, obj)) < 0.7f)
             state->mode = 2;
     }
@@ -159,21 +161,21 @@ void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
         roll->roll_direction = 0;
     if (roll->roll_delay == 0) {
         if (((ShipPad *)&g_pad_state)->input.buttons & 0xC) {
-            roll->roll_timer = ((s32)(g_ship_roll_timer_value) * 5 + 2) / 6;
+            roll->roll_timer = PAL_FRAMES(g_ship_roll_timer_value);
             roll->roll_inverse = 1.0f / IntToFloat(roll->roll_timer);
-            roll->roll_delay = roll->roll_timer + ((s32)(g_ship_roll_delay_offset) * 5 + 2) / 6;
-            if (g_pad_state.held & 4) roll->roll_direction = -1;
+            roll->roll_delay = roll->roll_timer + PAL_FRAMES(g_ship_roll_delay_offset);
+            if (g_pad_state.held & PAD_L1) roll->roll_direction = -1;
             else roll->roll_direction = 1;
             if (g_cheat_mirrored_levels) roll->roll_direction = roll->roll_direction == -1 ? 1 : -1;
         }
     } else {
         FastDecTimer(&roll->roll_delay);
     }
-    if (FastDecTimer(&roll->combo_delay) && g_ship_combo_enabled && g_current_map_index != 20) {
-        if ((g_pad_state.held & 3) == 3 || (g_pad_state.held & 0xC) == 0xC) {
-            roll->combo_delay = ((s32)(g_ship_combo_delay) * 5 + 2) / 6;
+    if (FastDecTimer(&roll->combo_delay) && g_ship_combo_enabled && g_current_map_index != LEVEL_YEEDIL) {
+        if ((g_pad_state.held & (PAD_L2 | PAD_R2)) == 3 || (g_pad_state.held & (PAD_L1 | PAD_R1)) == 0xC) {
+            roll->combo_delay = PAL_FRAMES(g_ship_combo_delay);
             g_ship_state = 7;
-            roll->combo_timer = ((s32)(g_ship_roll_duration) * 5 + 2) / 6;
+            roll->combo_timer = PAL_FRAMES(g_ship_roll_duration);
             roll->combo_inverse = 1.0f / IntToFloat(roll->combo_timer);
         }
     }

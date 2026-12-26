@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -69,9 +71,9 @@ void sheep_board_update_pal(Moby *obj)
 
     board = obj->pvars;
     if (0.0f < board->drop)
-        ApproachValue(&board->drop, 0.0f, 0.0050000004f);
+        ApproachValue(&board->drop, 0.0f, PAL_SPEED(PER_SEC_SQ(15)));
     else
-        ApproachValue(&board->drop, -0.2f, 0.00040000002f);
+        ApproachValue(&board->drop, -0.2f, PAL_SPEED(0.00033333333f));
     all = 1;
     for (scan = 0; scan < 24; scan++) {
         if ((((Tile *)g_sheep_board_tiles[scan])->flags ^ 1) & 1) {
@@ -92,16 +94,16 @@ void sheep_board_update_pal(Moby *obj)
     if (board->timer != 0 && board->timer % 5 == 0)
         PlayMobySound(0, 0, g_sheep_board_tiles[0]);
     fast_dec_word_timer(&board->timer);
-    *(VecQuad *)base = *(VecQuad *)g_sheep_board_base_vector;
+    vec_copy(base, g_sheep_board_base_vector);
     base[1] += board->x - board->drop;
     base[2] += board->y;
     if (board->sway == 0.0f)
-        board->sway = g_sheep_board_sway_speed * 0.020000001f;
+        board->sway = g_sheep_board_sway_speed * PAL_SPEED(PER_SEC(1));
     board->y += board->sway;
     if (g_sheep_board_y_limit < board->y)
-        board->sway = -(g_sheep_board_sway_speed * 0.020000001f);
+        board->sway = -(g_sheep_board_sway_speed * PAL_SPEED(PER_SEC(1)));
     else if (board->y < -g_sheep_board_y_limit)
-        board->sway = g_sheep_board_sway_speed * 0.020000001f;
+        board->sway = g_sheep_board_sway_speed * PAL_SPEED(PER_SEC(1));
 
     hit = 0;
     for (i = 0; i < 24; i++) {
@@ -141,12 +143,12 @@ void sheep_board_update_pal(Moby *obj)
                 blend = 1.0f;
             else if (blend < 0.0f)
                 blend = 0.0f;
-            board->liftTimer = (math_lerp_int(1, 0xF0, blend) * 5 + 2) / 6;
+            board->liftTimer = PAL_FRAMES(math_lerp_int(1, 0xF0, blend));
             vec_a.q = 0;
             vec_a.f[2] = 0.05f;
             matrix_mul_vec3(vec_a.f, vec_a.f, g_sheep_board_tiles[count] + 0xC0);
             FastVecAdd(vec_a.f, vec_a.f, g_sheep_board_tiles[count] + 0x10);
-            vec_scale_to_length(vec_b, g_sheep_board_tiles[count] + 0xC0, g_sheep_board_velocity_length * 0.020000001f);
+            vec_scale_to_length(vec_b, g_sheep_board_tiles[count] + 0xC0, g_sheep_board_velocity_length * PAL_SPEED(PER_SEC(1)));
             hoverbomb_create_projectile(g_sheep_board_tiles[count], vec_a.f, vec_b);
         }
     }

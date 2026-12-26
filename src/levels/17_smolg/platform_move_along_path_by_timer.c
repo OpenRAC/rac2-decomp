@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/two_trigger_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +22,7 @@ void platform_move_along_path_by_timer(Moby *moby, int *path, float duration) {
         vars->phase -= 1.0f;
         return;
     }
-    phase = (vars->phase * 3.141593f) / (duration * 60.0f);
+    phase = (vars->phase * DEG(180)) / (duration * 60.0f);
     eased = (1.0f - FastCos(phase)) * 0.5f;
     index = FloatToInt(IntToFloat(path[0] - 1) * eased);
     fraction = IntToFloat(path[0] - 1) * eased - IntToFloat(index);

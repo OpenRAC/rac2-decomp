@@ -3,7 +3,6 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-extern int g_menu_input_flags;
 typedef struct {
     char reserved00[0x14];
     char *source;
@@ -18,7 +17,7 @@ extern int level_l00_call_module_handler_with_arg(int);
 int pad_l00_update_input_callback_6_pal(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         int value = *(int *)(g_pause_input_state.source + 0xE0);
         if (value != 0)

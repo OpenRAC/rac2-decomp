@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -16,7 +17,7 @@ void path_enemy_refresh_timer_pal(Moby *moby) {
     PathFollowerAiVars *vars = moby->pvars;
 
     if (FastDecTimer(&vars->refresh_delay) != 0) {
-        vars->refresh_delay = (((int)(math_random_int_range(D_L02_gp10B0, g_path_enemy_refresh_range)) * 5 + 2) / 6);
+        vars->refresh_delay = PAL_FRAMES(math_random_int_range(D_L02_gp10B0, g_path_enemy_refresh_range));
         PlayMobySound(1, 0, moby);
     }
 }

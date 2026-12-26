@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -39,7 +40,7 @@ void hero_setup_attached_object_transform_pal(void)
 
     if (special && !hero_probe_ground_slope_ahead()) {
         g_hero.aim_yaw = D_L00_001B8C80_A508.z;
-        g_hero.aim_pitch = FastAddRotations(-D_L00_001B8C80_A508.y, 0.12217305600643158f);
+        g_hero.aim_pitch = FastAddRotations(-D_L00_001B8C80_A508.y, DEG(7));
     }
 
     object = g_hero.items[0].moby;
@@ -51,7 +52,7 @@ void hero_setup_attached_object_transform_pal(void)
 
     object->state = 10;
     record = object->pvars;
-    if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > 0.6632251739501953f
+    if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > DEG(38)
         && !g_hero.wall_is_crate)
         *(short *)(record + 0x76) = 1;
 
@@ -78,7 +79,7 @@ void hero_setup_attached_object_transform_pal(void)
 
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.46000004f;
-    if (g_hero.motion.platform_speed < 0.40000004f) {
+    if (g_hero.motion.platform_speed < PAL_SPEED(PER_SEC(20))) {
         moby_trail_start(object, ((u8 *)(&g_hero.wrench_trail)));
         moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
         moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);

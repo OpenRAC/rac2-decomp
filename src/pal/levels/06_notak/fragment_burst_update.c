@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ void fragment_burst_update_pal(Moby *moby)
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)moby->rot_rows[1], -0.040000003f);
+        FastVecScale(impulse, (char *)moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
         part_spawn_debris_mask_pal((char *)moby, 3, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
@@ -60,7 +61,7 @@ void debris_burst_on_hit_pal(Moby *moby)
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects_pal(moby, moby->position, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
                       0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 0.0f, 15.0f);
-        vec_random_direction(local, 0.040000003f, 0.080000006f);
+        vec_random_direction(local, PAL_SPEED(PER_SEC(2)), PAL_SPEED(PER_SEC(4)));
         local[2] = math_fabs(local[2]);
         piece = cam_moby_create_pal(moby, 1, moby->oclass, 6, moby->position, moby->rot,
                           local, 1, math_random_signed_float_range(20.0f, 45.0f), 15.0f);

@@ -54,7 +54,7 @@ void cam_set_from_trigger_model(Self *camera)
     settings->f30 = math_fabs(g_cam_trigger_model_param_a);
     settings->f34 = g_cam_trigger_model_param_b;
     model = settings->model;
-    *(VecQuad *)settings->v60 = *(VecQuad *)model->mE0;
+    vec_copy(settings->v60, model->mE0);
     vec_scale_to_length(back_offset, model->mC0, settings->f28);
     vec_scale_to_length(rise_offset, settings->model->mE0, settings->f2C);
     FastVecAdd(point, rise_offset, back_offset);

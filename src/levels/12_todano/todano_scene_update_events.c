@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -62,7 +63,7 @@ void todano_scene_update_events(void)
         if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS) {
             char *p = ((Moby *)obj)->pvars;
             if (p) {
-                math_store_angle_update_result(obj, p + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
+                math_store_angle_update_result(obj, p + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }
@@ -80,7 +81,7 @@ void todano_scene_update_events(void)
         moby_transform_joint_to_world(emitter, 5, &pos_b);
         lerp_vector(&pos_a, &pos_a, &pos_b, 0.5f);
         zero_vec.q = 0;
-        zero_vec.f[2] = -(math_random_float_range(g_scene_random_min, g_scene_random_max[0]) * 0.016666668f);
+        zero_vec.f[2] = -(math_random_float_range(g_scene_random_min, g_scene_random_max[0]) * PER_SEC(1));
         vel_buf.q = zero_vec.q;
         if (g_frame_l12_counter[0] & 1) {
             part_spawn_scaling(&pos_a, vel_ptr, g_scene_spawn_param_a, g_scene_spawn_param_b[0], math_random_int_range(18, 22),
@@ -134,7 +135,7 @@ void todano_scene_update_events(void)
             qcopy(&pos_b, &pos_a);
             vec_add_random_offset(&pos_b, 0.3f);
             FastVecSub(vel_ptr, &pos_b, &pos_a);
-            vec_scale_to_length(vel_ptr, vel_ptr, math_random_float_range(0.0f, 1.0f) * 0.016666668f);
+            vec_scale_to_length(vel_ptr, vel_ptr, math_random_float_range(0.0f, 1.0f) * PER_SEC(1));
             part_l00_spawn_spinning(&pos_b, vel_ptr, 300);
         }
         break;

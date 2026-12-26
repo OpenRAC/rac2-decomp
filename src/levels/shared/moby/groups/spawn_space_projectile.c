@@ -34,12 +34,12 @@ void SpawnSpaceProjectile(u8 *object, int color, int mode, float rate, int effec
             else
                 moby_transform_joint_to_world(object, joint, p->target);
         } else {
-            *(VecQuad *)p->target = *(VecQuad *)position;
+            vec_copy(p->target, position);
         }
-        *(VecQuad *)direction = *(VecQuad *)(*(u8 **)(state + 0x120) + 0xC0);
+        vec_copy(direction, *(u8 **)(state + 0x120) + 0xC0);
         vec_scale_to_length(direction, direction, speed);
         FastVecAdd(p->origin, *(u8 **)(state + 0x120) + 0x10, direction);
-        *(VecQuad *)p->previous = *(VecQuad *)p->target;
+        vec_copy(p->previous, p->target);
         FastVecSub(p->velocity, p->origin, p->target);
         vec_scale_to_length(p->velocity, p->velocity, 2.0f);
         FastVecAdd(p->position, p->velocity, p->previous);

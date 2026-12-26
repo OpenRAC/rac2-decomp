@@ -3,6 +3,8 @@
  * by 6/5 (0.0040555 by 36/25), 16 becomes 13, and the two fire loops count up.
  */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -39,19 +41,19 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
 
     inner = g_explosion_l16_inner_scale * state->spread * 210000.0f;
     outer = g_explosion_l16_outer_scale * state->spread * 210000.0f;
-    effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x388EF7, 0, 100, 0, inner, outer, 0.0f, 0);
+    effect = part_spawn_gravity_fade(object->position, g_particle_template, PAL_FRAMES(g_explosion_l16_flash_life), 0x388EF7, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
         effect[2] = g_part_tex_l16_by_type.fire_colors[0];
-    effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x14F700, 0, 100, 0, inner, outer, 0.0f, 0);
+    effect = part_spawn_gravity_fade(object->position, g_particle_template, PAL_FRAMES(g_explosion_l16_flash_life), 0x14F700, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
         effect[2] = g_part_tex_l16_by_type.fire_colors[0];
     for (na = 0; na < 2; na++) {
-        effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(object->position, g_particle_template, PAL_FRAMES(g_explosion_l16_flash_life), 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
             effect[2] = g_part_tex_l16_by_type.fire_colors[5];
     }
     for (nb = 0; nb < 2; nb++) {
-        effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(object->position, g_particle_template, PAL_FRAMES(g_explosion_l16_flash_life), 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
             effect[2] = g_part_tex_l16_by_type.fire_colors[6];
     }
@@ -72,9 +74,9 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * state->spread;
         velocity[2] = speed * 0.020000001f;
-        part_spawn_fading_drift(position, velocity, ((s32)(lifetime) * 5 + 2) / 6, 0xFF7F40, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 1);
+        part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0xFF7F40, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 1);
         {
-            u8 *effect = part_spawn_fading_drift(position, velocity, ((s32)(lifetime) * 5 + 2) / 6, 0x20FF00, -(phase * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.00584f, 0);
+            u8 *effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x20FF00, -(phase * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.00584f, 0);
             if (effect)
                 effect[2] = g_part_tex_l16_by_type.material[0];
         }
@@ -96,7 +98,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * state->spread;
         velocity[2] = speed * 0.020000001f;
-        part_spawn_fading_drift(position, velocity, ((s32)(lifetime) * 5 + 2) / 6, 0x20FF00, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 5);
+        part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x20FF00, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 5);
     }
     for (ng = 0; ng < state->unk_28; ng++) {
         float heading, angle, size, speed;
@@ -115,23 +117,23 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * state->spread;
         velocity[2] = speed * 0.020000001f;
-        part_spawn_fading_drift(position, velocity, ((s32)(lifetime) * 5 + 2) / 6, 0x64FF30, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 3);
+        part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x64FF30, phase, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 3);
     }
     for (nh = 0; nh < state->unk_30; nh++) {
         float roll, turn;
         speed = math_random_float_range(15.0f, 20.0f) * state->spread * 0.020000001f;
         FastVecScale(position, object->rot_rows, speed);
-        roll = math_random_signed_float_range(0.261799425f, 1.3962636f);
-        turn = math_random_signed_float_range(0.261799425f, 1.3962636f);
+        roll = math_random_signed_float_range(0.26179942f, 1.3962636f);
+        turn = math_random_signed_float_range(0.26179942f, 1.3962636f);
         math_build_axis_angle_quat(rotation, object->rot_rows[1], roll);
         vec_rotate_by_quaternion(velocity, position, rotation);
         math_build_axis_angle_quat(rotation, object->rot_rows, turn);
         vec_rotate_by_quaternion(velocity, velocity, rotation);
-        part_spawn_trail_2_pal(object->position, velocity, ((s32)(math_random_int_range(20, 35)) * 5 + 2) / 6, 0.00584f);
+        part_spawn_trail_2_pal(object->position, velocity, PAL_FRAMES(math_random_int_range(20, 35)), 0.00584f);
     }
     if (state->unk_34) {
         *(Quad *)velocity = 0;
-        velocity[2] = state->spread * 0.16000001f;
+        velocity[2] = state->spread * PAL_SPEED(PER_SEC(8));
         *(Quad *)position = *(Quad *)velocity;
         part_spawn_shockwave_ring_pal(object, object->position, position, 13, 0, 0, 255, 40, state->spread * 3.5f);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
@@ -38,7 +39,7 @@ void cam_path_init(Camera *camera) {
         motion->scale = 1.5f;
         motion->flags = 0;
         if (*(int *)(settings + 0x30) == 3) motion->scale = 0.5f;
-        motion->angle = 0.20943953f;
+        motion->angle = DEG(12);
     }
     status = &camera->activation;
     {

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 #include "pvars/large_spark_trail.h"
@@ -33,11 +35,11 @@ char *large_spark_trail_create_pal(char *origin, char *direction, VecQuad *posit
         object->state = 0;
         velocity = ((char *)vars->velocity);
         object_pos = object->position;
-        vec_scale_to_length(velocity, direction, 0.40000004f);
+        vec_scale_to_length(velocity, direction, PAL_SPEED(PER_SEC(20)));
         *(VecQuad *)object_pos = *position;
         vec_scale_to_length(&offset, velocity, -0.25f);
         FastVecAdd(vars->position, origin, &offset);
-        lifetime = (int)((s32)(g_large_spark_trail_lifetime) * 5 + 2) / 6;
+        lifetime = (int)PAL_FRAMES(g_large_spark_trail_lifetime);
         vars->lifetime = lifetime;
         lifetime_f = IntToFloat(lifetime);
         vars->owner = owner;

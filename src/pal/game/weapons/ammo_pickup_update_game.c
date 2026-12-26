@@ -126,7 +126,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         s32 *counts;
         phase = g_game_time[0]%60;
         alpha=(f32)object->alpha;
-        f=FastCos((f32)phase*0.104719676f-3.1415901f);
+        f=FastCos((f32)phase*0.104719676f-3.14159f);
         pulse=FloatToInt(f*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,5.0f);
         object->alpha=FloatToInt(alpha);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -13,10 +15,10 @@
  * option puts the 00414AD8 bc1f target on the nop at 00414BF8, as retail. Without the liveness
  * option flow keeps $fp live after reload and reorg annuls the slot of the branch at 004147A8
  * (bnel where retail has bne, same slot `addiu $fp,$s7,0x10`; docs/COMPILER-NOTES.md).
- * g_race_bike_mode and g_hoverboard_debug_flag are sda ($gp); *(float *)g_hero.motion.move_yaw and g_pad_pressed_flags are NOT_SDA (absolute);
+ * g_race_bike_mode and g_hoverboard_debug_flag are sda ($gp); *(float *)g_hero.motion.move_yaw and g_pad_state.held are NOT_SDA (absolute);
  * g_moby_l04_pool is plain (unsplit -G8 macro load); g_effect_default_params is MACRO_ADDR (unsplit la).
  * Source notes:
- *  - x is one float reused for the sink factor, the saved *(float *)(object + 0xF0) and the case-2 pitch (all retail
+ *  - x is one float reused for the sink factor, the saved object->rot[0] and the case-2 pitch (all retail
  *    $f21); yaw stays a separate block-local.
  *  - object + 0xC0, object + 0x10 and st + 0x2A0 are written as expressions at every use: gcse's PRE
  *    makes retail's reaching-register copies, and a local pseudo would block $s5 for st and object.
@@ -27,6 +29,7 @@
  *  - The block-scope `extern int g_hoverboard_debug_flag;` in one arm is a second declaration without the sda
  *    flag, which gives retail's absolute read there.
  */
+#include "structs/pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,7 +39,6 @@
 extern u8 g_hover_config[];
 extern u8 g_hover_target_buffer[];
 extern VecQuad g_hover_debug_quad;
-extern int g_pad_pressed_flags NOT_SDA;
 extern int g_hoverboard_debug_flag __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
 extern u8 *g_moby_l04_pool;
@@ -96,9 +98,9 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
             if (GetCollHitMaterial() == 0 && st->is_airborne == 0) {
                 u8 *axis_ptr;
                 float yaw, z;
-                if (st->speed > 0.23000002f) {
+                if (st->speed > PAL_SPEED(PER_SEC(11.5f))) {
                     idle = 0;
-                    ApproachValue(&st->speed, 0.23000002f, 0.0046f);
+                    ApproachValue(&st->speed, PAL_SPEED(PER_SEC(11.5f)), 0.0046f);
                 }
                 st->start_delay = 0;
                 FastVecScale(&vec_70, object->rot_rows, 0.95f);
@@ -119,8 +121,8 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                 qcopy(&vec_D0, &vec_B0);
                 qcopy(&vec_E0, &vec_A0);
                 yaw = object->rot[2];
-                vec_C0.f[0] = FastCos(yaw) * math_random_float_range(0.038000003f, 0.080000006f);
-                vec_C0.f[1] = FastSin(yaw) * math_random_float_range(0.038000003f, 0.080000006f);
+                vec_C0.f[0] = FastCos(yaw) * math_random_float_range(PAL_SPEED(PER_SEC_SQ(114)), PAL_SPEED(PER_SEC(4)));
+                vec_C0.f[1] = FastSin(yaw) * math_random_float_range(PAL_SPEED(PER_SEC_SQ(114)), PAL_SPEED(PER_SEC(4)));
                 vec_C0.f[2] = st->speed * 0.5f;
                 if (math_random_int_below(FloatToInt(1.0f / st->speed) - 1) == 0) {
                     if (st->speed >= 0.1f) {
@@ -161,12 +163,12 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
             g_race_bike_mode = 0;
         }
         if (idle) {
-            if ((g_pad_pressed_flags & 0x40) || object->state == 3) {
-                math_spring_float_to_goal(&st->speed, &st->speed_change, 0.40000004f,
-                              g_race_bike_mode != 0 ? 0.015840001f : 0.031680003f, 0.72f,
-                              g_race_bike_mode != 0 ? 0.020000001f : 0.040000003f);
+            if ((g_pad_state.held & PAD_CROSS) || object->state == 3) {
+                math_spring_float_to_goal(&st->speed, &st->speed_change, PAL_SPEED(PER_SEC(20)),
+                              g_race_bike_mode != 0 ? PAL_ACCEL(0.011f) : PAL_ACCEL(0.022f), PAL_ACCEL(0.5f),
+                              g_race_bike_mode != 0 ? PAL_ACCEL(PER_SEC_SQ(50)) : PAL_ACCEL(PER_SEC_SQ(100)));
             } else {
-                ApproachValue(&st->speed, 0.060000002f, 0.004f);
+                ApproachValue(&st->speed, 0.060000002f, PAL_ACCEL(PER_SEC_SQ(10)));
             }
         }
         speed = st->speed + st->boost_speed;
@@ -174,9 +176,9 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
         speed = 0.0f;
     }
     grip = st->speed * 2.4999998f;
-    damping = 0.023040002f;
+    damping = PAL_ACCEL(0.016f);
     if (grip > 1.0f) grip = 1.0f;
-    limit = math_lerp_float(0.06981318f, st->unk_338 != 0 ? 0.019896757f : 0.026179943f, grip);
+    limit = math_lerp_float(0.06981318f, st->unk_338 != 0 ? PAL_SPEED(DEG_PER_SEC(57)) : PAL_SPEED(DEG_PER_SEC(75)), grip);
     factor = (1.0f - grip) + 1.0f;
     if (factor > 1.9f) factor = 1.9f;
     if (g_race_bike_mode != 0) {
@@ -190,8 +192,8 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
     damping = factor * damping;
     if (object->command == 5) {
         if (object->state != 3) limit = limit * g_hero.stick_magnitude;
-        if (limit < 3.4906592e-05f) limit = 3.4906592e-05f;
-        math_approach_with_velocity(&object->rot[2], g_hero.motion.move_yaw, &st->yaw_change, damping, 0.43200004f, limit, 0);
+        if (limit < PAL_SPEED(PER_SEC(DEG(0.1f)))) limit = PAL_SPEED(PER_SEC(DEG(0.1f)));
+        math_approach_with_velocity(&object->rot[2], g_hero.motion.move_yaw, &st->yaw_change, damping, PAL_ACCEL(0.3f), limit, 0);
     }
     if (g_race_bike_mode != 0) {
         if (st->push_frames != 0 && st->push_is_added != 0) {
@@ -229,9 +231,9 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
             if (st->air_frames >= 38) {
                 FastVecScale(&vec_30, st->last_velocity, 0.75f);
                 add_vectors(&vec_70, &vec_30, object->position);
-                vec_40.q = *(VecQuad *)(st->last_velocity);
+                vec_40.q = *(VecQuad *)st->last_velocity;
                 vec_30.f[2] = object->position[2];
-                vec_40.f[2] = 0.020000001f;
+                vec_40.f[2] = PAL_ACCEL(PER_SEC_SQ(50));
                 FastVecScale(&vec_40, &vec_40, 0.85f);
                 part_spawn_spark_and_smoke_burst_pal(&vec_30, &vec_40, 0, object, st->speed);
                 part_l04_spawn_burst_pal(&vec_30, &vec_40, 8, 1);
@@ -249,7 +251,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                 x = 1.0f - (sink + 0.35f) * 2.857143f;
                 if (x > 1.0f) x = 1.0f;
                 if (x < 0.0f) x = 0.0f;
-                st->landing_frames = (((int)((int)(x * 5.0f) + 15) * 5 + 2) / 6);
+                st->landing_frames = PAL_FRAMES((int)(x * 5.0f) + 15);
                 if (x < 0.5f) x = 0.5f;
                 st->is_landing = 1;
                 st->landing_pitch = x * 0.06f;
@@ -268,16 +270,16 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
         vec_scale_to_length(st->up, g_hover_direction_vec, 1.0f);
         mat_aim_with_spring(object->rot_rows, object->rot, &st->tilt_change, st->up, 0.03f, 0.3f, 0.0f);
     } else {
-        vec_build_spherical_offset(st->up, 1.0f, FastAddRotations(object->rot[2], 3.1415927f), 0.99483776f);
+        vec_build_spherical_offset(st->up, 1.0f, FastAddRotations(object->rot[2], PI), DEG(57));
         mat_aim_with_spring(object->rot_rows, object->rot, &st->tilt_change, st->up, 0.03f, 0.3f, 0.0f);
     }
     object->rot[0] = x;
     math_step_angle_offset(object, st, 0.15f, 0.004f);
-    *(VecQuad *)(st->last_velocity) = *(VecQuad *)(st->velocity);
+    vec_copy(st->last_velocity, st->velocity);
     st->fall_speed = st->last_velocity[2];
     {
     int result = resolve_vehicle_movement_collisions_pal(object, object->position, st->velocity, st->last_velocity, &vec_30, &vec_50, st->up, &flag, 1, &flag2,
-                                   st->speed + st->boost_speed, st->moved, 0.20000002f, st->move.clearance, st->move.radius);
+                                   st->speed + st->boost_speed, st->moved, PAL_SPEED(PER_SEC(10)), st->move.clearance, st->move.radius);
     if (result != 0) {
         if (g_race_bike_mode != 0) FastVecScale(st->velocity, st->velocity, 0.85f);
         if (flag2 != 0)
@@ -290,11 +292,11 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                 u8 *target = g_moby_l04_pool + (st->linked_moby << 8);
                 float a = fast_subtract_rotations(object->rot[2], fast_arc_tan(vec_30.f[0] - object->position[0], vec_30.f[1] - object->position[1]));
                 int dir;
-                if (a > 0.52359885f && a < 2.617994f) {
+                if (a > DEG(30) && a < DEG(150)) {
                     dir = 3;
                 } else {
                     dir = 5;
-                    if (a < -0.52359885f && a > -2.617994f) dir = 4;
+                    if (a < -DEG(30) && a > -DEG(150)) dir = 4;
                 }
                 if (st->rider_lean_frames != 0 && st->rider_lean_anim == dir) {
                     st->rider_lean_frames = 25;
@@ -337,7 +339,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                 break;
             }
             vec_30.f[2] = object->position[2] + 0.05f;
-            part_spawn_spark_and_smoke_burst_pal(&vec_30, (Vec4 *)(st->velocity), flag, object, st->speed);
+            part_spawn_spark_and_smoke_burst_pal(&vec_30, (Vec4 *)st->velocity, flag, object, st->speed);
             break;
         case 2:
             if (st->unk_4D8 == 0) {
@@ -377,9 +379,9 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                                 L04_HoverTarget *hit = (L04_HoverTarget *)g_hover_target_buffer;
                                 float hit_angle;
                                 x = fast_arc_tan(hit->v[2], vec_length_xy(hit->v));
-                                hit_angle = FastAddRotations(fast_arc_tan(hit->v[0], hit->v[1]), 3.1415927f);
+                                hit_angle = FastAddRotations(fast_arc_tan(hit->v[0], hit->v[1]), PI);
                                 FastDiffRots(fast_arc_tan(vec_80.f[0], vec_80.f[1]), hit_angle);
-                                if (x > 1.2217306f) height = 0.0f;
+                                if (x > DEG(70)) height = 0.0f;
                             }
                         }
                     }
@@ -398,7 +400,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
     {
         VecQuad q = *(VecQuad *)object->position;
         *(VecQuad *)&g_hero.motion = q;
-        *(VecQuad *)g_hero.motion.rot = *(VecQuad *)object->rot;
+        vec_copy(g_hero.motion.rot, object->rot);
         Hero_ProbeGround(q);
     }
 }

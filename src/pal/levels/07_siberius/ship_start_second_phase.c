@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/animation.h"
@@ -43,13 +44,13 @@ void ship_start_second_phase_pal(Moby *moby, s32 group)
     g_music_state.queued_secondary_track = (vars->music_track & 0x3FFF) + 3000;
     g_music_state.queued_volume = 0;
     math_approach_target_with_braking((s32 *)&vars->fly_height, 400.0f - g_ship_second_phase_pos, 5.0f,
-                  g_ship_approach_minutes_param * 0.00040000002f, g_ship_fade_seconds_param * 0.020000001f);
+                  g_ship_approach_minutes_param * PAL_ACCEL(PER_SEC_SQ(1)), g_ship_fade_seconds_param * PAL_SPEED(PER_SEC(1)));
     vars->unk_16B0 = 0;
     vars->mode = group;
     vars->engine_scale = 1.0f;
     vars->unk_16BC = 0;
     hero_reset_position_and_direction_pal(&g_ship_second_phase_hero_rot, &g_ship_second_phase_hero_pos, 0x6F, 1);
-    *(VecQuad *)hero_pos = *(VecQuad *)&g_hero.motion;
+    vec_copy(hero_pos, &g_hero.motion);
     hero_pos[2] = hero_pos[2] + 1.0f;
     qzero_nc(camera_rotation);
     origin = &g_ship_second_phase_camera_origin;

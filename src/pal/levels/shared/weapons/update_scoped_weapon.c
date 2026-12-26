@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/point_light.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -118,7 +119,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
             FastVecAdd(vec_a, vec_a, g_camera_l00_position);
             if (CollLine(g_camera_l00_position, vec_a, 0x10, (s32)g_hero.moby, 0) != 0) {
                 Moby *hit = (u8 *)g_hit_l00_result[0];
-                if (hit != 0 && (hit->in_view) != 0) {
+                if (hit != 0 && hit->in_view != 0) {
                     float *health = moby_get_target_info(hit);
                     if (moby_is_in_special_class_range(hit) != 0
                         || (health != 0 && *health > 0.0f && hit->pclass != 0
@@ -145,11 +146,11 @@ void UpdateScopedWeapon_pal(Moby *moby)
     case 0: {
         float max;
         scope->zoomed = 0;
-        scope->reload = 0.36666667f;
+        scope->reload = PER_SEC(22);
         moby->state = 3;
         max = fast_arc_tan(1.0f, g_fast_math_ratio[0]) * 2.0f;
         scope->zoom_max = max;
-        scope->zoom = max + (0.17453295f - max) * 0.25f;
+        scope->zoom = max + (DEG(10) - max) * 0.25f;
         g_zoom_saved_param_a = g_zoom_fov_value_b;
         g_zoom_saved_param_b = g_zoom_fov_value_c;
         g_zoom_saved_param_c = g_zoom_fov_value_d;
@@ -190,7 +191,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
         if (g_hero.lock_target != 0)
             g_hero.aim_target = g_hero.lock_target;
         if (g_hero.item_mode != 0) {
-            if ((g_pad_state.held & PAD_R1) && scope->zoom > 0.17453295f) {
+            if ((g_pad_state.held & PAD_R1) && scope->zoom > DEG(10)) {
                 SoundSlot *s = VOICE_ROW(scope->sound);
                 if ((u8 *)s->p[0x88 / 4] != moby || s->b[0x74] == 0)
                     scope->sound = PlayMobySound(2, 4, moby);
@@ -213,8 +214,8 @@ void UpdateScopedWeapon_pal(Moby *moby)
             }
             if (scope->zoom > scope->zoom_max)
                 scope->zoom = scope->zoom_max;
-            else if (scope->zoom < 0.17453295f)
-                scope->zoom = 0.17453295f;
+            else if (scope->zoom < DEG(10))
+                scope->zoom = DEG(10);
             cam_set_value_target(0, 3, scope->zoom, 0.02f, 0.2f, 0.0f);
             gfx_update_frame_time_scales(0);
         } else {
@@ -227,17 +228,17 @@ void UpdateScopedWeapon_pal(Moby *moby)
             scope->sound = -1;
             if (scope->zoomed != 0) {
                 float max = scope->zoom_max;
-                scope->zoom = max + (0.17453295f - max) * 0.25f;
+                scope->zoom = max + (DEG(10) - max) * 0.25f;
                 cam_set_value_target(0, 3, max, 0.005f, 0.2f, 0.0f);
                 scope->zoomed = 0;
                 g_render_state_word = 0xE0;
                 gfx_update_frame_time_scales(1);
             }
         }
-        t = (scope->zoom - 0.17453295f) / (scope->zoom_max - 0.17453295f);
+        t = (scope->zoom - DEG(10)) / (scope->zoom_max - DEG(10));
         g_zoom_fov_value_b = (g_zoom_saved_param_a - 0.03f) * t + 0.03f;
         g_zoom_fov_value_c = (g_zoom_saved_param_b - 0.4f) * t + 0.4f;
-        g_zoom_fov_value_a = (g_zoom_saved_param_d - 0.010471977f) * t + 0.010471977f;
+        g_zoom_fov_value_a = (g_zoom_saved_param_d - DEG_PER_SEC(36)) * t + DEG_PER_SEC(36);
         if (g_hero.item_use_locked == 0 && (g_pad_state.pressed & g_hero.items[0].button_mask) && fire) {
             if (weapon_spend_ammo(-1, 1) != 0) {
                 start_equipped_item_animation_pal();

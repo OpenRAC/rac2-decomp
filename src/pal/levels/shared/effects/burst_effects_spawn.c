@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "structs/camera.h"
@@ -61,19 +62,19 @@ void burst_effects_spawn_pal(Moby *object, void *up)
             FastVecAdd(velocity, velocity, position);
             inner = g_explosion_l00_inner_scale * state->scale * 210000.0f;
             outer = g_explosion_l00_outer_scale * state->scale * 210000.0f;
-            effect = part_spawn_gravity_fade(velocity, g_default_vector, (g_explosion_l00_particle_kind * 5 + 2) / 6, 0x388EF7, 0, 100, 0,
+            effect = part_spawn_gravity_fade(velocity, g_default_vector, PAL_FRAMES(g_explosion_l00_particle_kind), 0x388EF7, 0, 100, 0,
                 inner, outer, 0.0f, 0);
             if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[0];
-            effect = part_spawn_gravity_fade(velocity, g_default_vector, (g_explosion_l00_particle_kind * 5 + 2) / 6, 0xF7, 0, 100, 0,
+            effect = part_spawn_gravity_fade(velocity, g_default_vector, PAL_FRAMES(g_explosion_l00_particle_kind), 0xF7, 0, 100, 0,
                 inner, outer, 0.0f, 0);
             if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[0];
             for (i = 0; i < 2; i++) {
-                effect = part_spawn_gravity_fade(velocity, g_default_vector, (g_explosion_l00_particle_kind * 5 + 2) / 6, 0x388EF7, 0,
+                effect = part_spawn_gravity_fade(velocity, g_default_vector, PAL_FRAMES(g_explosion_l00_particle_kind), 0x388EF7, 0,
                     127, 0, inner, outer, 0.0f, 0);
                 if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[5];
             }
             for (i = 0; i < 2; i++) {
-                effect = part_spawn_gravity_fade(velocity, g_default_vector, (g_explosion_l00_particle_kind * 5 + 2) / 6, 0x388EF7, 0,
+                effect = part_spawn_gravity_fade(velocity, g_default_vector, PAL_FRAMES(g_explosion_l00_particle_kind), 0x388EF7, 0,
                     127, 0, inner, outer, 0.0f, 0);
                 if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[6];
             }
@@ -100,10 +101,10 @@ void burst_effects_spawn_pal(Moby *object, void *up)
             velocity[2] = 0.0f;
             speed = math_random_float_range(3.0f, 12.0f) * state->scale * 2.0f;
             velocity[2] = speed * 0.020000001f;
-            part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x148EF7, phase, 127, 127,
+            part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x148EF7, phase, 127, 127,
                 size * 210000.0f, state->scale * 2100.0f, 0.00584f, 1);
             phase *= 2;
-            effect = part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x1E1EF7, -phase, 48, 48,
+            effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x1E1EF7, -phase, 48, 48,
                 size * 1260000.0f, state->scale * 4200.0f, 0.00584f, 0);
             if (effect) effect[2] = g_part_tex_l00_by_type.spark_colors[0];
         }
@@ -128,7 +129,7 @@ void burst_effects_spawn_pal(Moby *object, void *up)
             velocity[2] = 0.0f;
             speed = math_random_float_range(3.0f, 12.0f) * state->scale * 2.0f;
             velocity[2] = speed * 0.020000001f;
-            part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x328EF7, phase, 127, 127,
+            part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x328EF7, phase, 127, 127,
                 size * 210000.0f, state->scale * 2100.0f, 0.00584f, 5);
         }
     }
@@ -152,15 +153,15 @@ void burst_effects_spawn_pal(Moby *object, void *up)
             velocity[2] = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * state->scale;
             velocity[2] = speed * 0.020000001f;
-            part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x1EF7, phase, 127, 127,
+            part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x1EF7, phase, 127, 127,
                 size * 210000.0f, state->scale * 2100.0f, 0.00584f, 3);
         }
     }
     if (state->enabled34) {
         *(VecQuad *)velocity = 0;
         velocity[2] = state->scale * 0.16000001f;
-        *(VecQuad *)position = *(VecQuad *)velocity;
-        part_spawn_shockwave_ring(object, object->position, position, (16 * 5 + 2) / 6, 0, 0, 255, 40,
+        vec_copy(position, velocity);
+        part_spawn_shockwave_ring(object, object->position, position, PAL_FRAMES(16), 0, 0, 255, 40,
             state->scale * 3.5f);
     }
     {
@@ -185,9 +186,9 @@ void burst_effects_spawn_pal(Moby *object, void *up)
                 BurstParticle *particle = (BurstParticle *)effect;
                 BurstPayload *payload = &particle->payload;
                 effect[3] = 0x44;
-                particle->lifetime = (math_random_int_range(40, 70) * 5 + 2) / 6;
+                particle->lifetime = PAL_FRAMES(math_random_int_range(40, 70));
                 particle->rate = FloatToInt(4.0f) + 64;
-                payload->size = IntToFloat((math_random_int_range(1, 10) * 5 + 2) / 6);
+                payload->size = IntToFloat(PAL_FRAMES(math_random_int_range(1, 10)));
                 payload->kind = 3;
                 payload->alpha = 127;
                 payload->fade = particle->lifetime;

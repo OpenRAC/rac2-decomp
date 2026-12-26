@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/aimed_projectile_launcher.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -32,7 +33,7 @@ void UpdateAimedProjectileLauncher_pal(Moby *actor)
     settings = g_fin_query_settings;
     target = SelectBestTargetInCone(actor->position, g_hero.facing, &found_count, 0, 0, 0,
                           0.3926991f, 0.7853982f, 11.1f, 0.0f, 0.0f, 0, &settings);
-    CalculateAimedLaunchVelocity(direction, position, target, 1.5f, g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 10.0f, 0.20000002f, 0.0044f, 0);
+    CalculateAimedLaunchVelocity(direction, position, target, 1.5f, g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 10.0f, PAL_SPEED(PER_SEC(10)), 0.0044f, 0);
     ready = 1;
     state->unk_24 = coll_trace_projectile_to_impact_pal(position, direction, state, state->unk_10, actor, 0, 0, 0.0044f);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "enums/level.h"
 #include "globals/scene_marker_state.h"
 
 extern s32 g_current_map_index;
@@ -16,7 +17,7 @@ void hrugis_update_scene_markers_pal(void) {
     u8 *obj;
     u8 *dst, *src;
 
-    if (g_current_map_index != 10) {
+    if (g_current_map_index != LEVEL_HRUGIS_CLOUD) {
         return;
     }
     low = -1;

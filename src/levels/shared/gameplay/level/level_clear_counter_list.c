@@ -5,6 +5,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "structs/vector.h"
 
 
 extern int g_counter_list_head;
@@ -63,25 +64,32 @@ int level_release_matching_resource(int value) {
 extern unsigned char *g_collision_cylinder_table;
 
 
+/* A box of the level (level_cuboids), or a place with a direction. */
+typedef struct LevelCuboid {
+    Vec4 axis[3]; /* 0x00 half of each side */
+    Vec4 pos; /* 0x30 of its middle */
+    u8 inverse[48]; /* 0x40 from a place in the level to one in the box */
+    Vec4 rot; /* 0x70 */
+} LevelCuboid;
+
 /* Screens the 128-byte record the index picks out of the resident object table: runs the
    caller's transform through the record's two matrices and accepts only when the remaining
    length is under 1 and the record's own z direction stays inside [-1, 1]. */
-int coll_point_inside_record_volume(void *transform, int index)
-{
-    unsigned char *entry;
-    float b1[4];
-    float b2[4];
-
-    if (index < 0)
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: is_point_in_cylinder() */
+int coll_point_inside_record_volume(void *pos, int number) {
+    Vec4A offset;
+    Vec4A in_shape;
+    LevelCuboid *shape;
+    if (number < 0) {
         return 0;
-    entry = g_collision_cylinder_table + (index << 7);
-    FastVecSub(b1, transform, entry + 0x30);
-    *(int *)((unsigned char *)b1 + 0xC) = 0;
-    matrix_mul_vec3(b2, b1, entry + 0x40);
-    if (vec_length_xy(b2) < 1.0f) {
-        if (*(float *)((unsigned char *)b2 + 8) >= -1.0f) {
-            if (*(float *)((unsigned char *)b2 + 8) <= 1.0f)
-                return 1;
+    }
+    shape = g_collision_cylinder_table + number * sizeof(LevelCuboid);
+    FastVecSub(&offset, pos, &shape->pos);
+    offset.w = 0;
+    matrix_mul_vec3(&in_shape, &offset, shape->inverse);
+    if (vec_length_xy(&in_shape) < 1.0f) {
+        if (-1.0f <= in_shape.z && in_shape.z <= 1.0f) {
+            return 1;
         }
     }
     return 0;

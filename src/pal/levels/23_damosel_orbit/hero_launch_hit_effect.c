@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -39,7 +40,7 @@ void hero_launch_hit_effect_pal(Moby *moby, float radius, int unused1, int side)
     moby_transform_joint_point(vars->target_moby, side, (char *)&v.b);
     transform_vector((char *)&v.c, (char *)&v.c, (char *)&v.b);
     FastVecSub((char *)&v.d, (char *)&v.a, (char *)&v.c);
-    vec_scale_to_length((char *)&v.d, (char *)&v.d, g_mothership_hit_speed * 0.020000001f);
+    vec_scale_to_length((char *)&v.d, (char *)&v.d, g_mothership_hit_speed * PAL_SPEED(PER_SEC(1)));
     fast_shot_create_child_pal(moby, (char *)&v.d, (char *)&v.c, 0, radius);
     snd_play_from_class_bank(3, 0, moby, 0x7E5);
 }

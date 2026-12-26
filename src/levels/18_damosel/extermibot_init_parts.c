@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -36,9 +37,9 @@ void extermibot_init_parts(Moby *moby) {
     s->info.morph = 1;
     s->move.clearance = 0.4f;
     s->move.radius = 1.25f;
-    s->move.gravity = 0.0027777778f;
+    s->move.gravity = PER_SEC_SQ(10);
     s->move.max_step_down = s->move.max_step_up = 0.375f;
-    s->move.max_slope = 1.5707965f;
+    s->move.max_slope = DEG(90);
     if (s->area != -1) s->move.area_path = s->area;
 
     s->target_7C0 = CreateMoby(MOBY_CLASS_EXTERMIBOT_TORSO);
@@ -55,7 +56,7 @@ void extermibot_init_parts(Moby *moby) {
         {
             float *next_value;
             i = 0;
-            next_value = values.unk_000;
+            next_value = values.values;
             for (; i < 15; i++) {
                 float max_health = IntToFloat(s->info.max_health);
                 float value = *next_value++;
@@ -85,10 +86,10 @@ void extermibot_init_parts(Moby *moby) {
                 angles_b = (u8 *)s + 0x660;
                 angles_a = (u8 *)s + 0x650;
                 for (j = 1; j >= 0; j--) {
-                    vec_random_direction(angles_a, -3.1415927f, 3.1415927f); angles_a += 0xA0;
-                    vec_random_direction(angles_b, -3.1415927f, 3.1415927f); angles_b += 0xA0;
-                    vec_random_direction(angle_speeds_a, 0.2327106f, 0.290888249874115f); angle_speeds_a += 0xA0;
-                    vec_random_direction(angle_speeds_b, 0.2327106f, 0.290888249874115f); angle_speeds_b += 0xA0;
+                    vec_random_direction(angles_a, -PI, PI); angles_a += 0xA0;
+                    vec_random_direction(angles_b, -PI, PI); angles_b += 0xA0;
+                    vec_random_direction(angle_speeds_a, DEG_PER_SEC(800), DEG_PER_SEC(1000)); angle_speeds_a += 0xA0;
+                    vec_random_direction(angle_speeds_b, DEG_PER_SEC(800), DEG_PER_SEC(1000)); angle_speeds_b += 0xA0;
                     vec_random_direction(amplitudes_a, 1, 1.7f); amplitudes_a += 0xA0;
                     vec_random_direction(amplitudes_b, 1, 1.7f); amplitudes_b += 0xA0;
                 }

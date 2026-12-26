@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,13 +45,13 @@ void ship_start_second_phase(Moby *moby, s32 group)
     g_music_state.queued_secondary_track = (vars->music_track & 0x3FFF) + 3000;
     g_music_state.queued_volume = 0;
     math_approach_target_with_braking((s32 *)&vars->fly_height, 400.0f - g_ship_second_phase_pos, 5.0f,
-                  g_ship_approach_minutes_param * 0.00027777778f, g_ship_fade_seconds_param * 0.016666668f);
+                  g_ship_approach_minutes_param * PER_SEC_SQ(1), g_ship_fade_seconds_param * PER_SEC(1));
     vars->unk_16B0 = 0;
     vars->mode = group;
     vars->engine_scale = 1.0f;
     vars->unk_16BC = 0;
     hero_reset_position_and_direction(&g_ship_second_phase_hero_rot, &g_ship_second_phase_hero_pos, 0x6F, 1);
-    *(VecQuad *)eye_pos = *(VecQuad *)&g_hero.motion;
+    vec_copy(eye_pos, &g_hero.motion);
     eye_pos[2] = eye_pos[2] + 1.0f;
     qzero_nc(look_angles);
     camera_origin = &g_ship_second_phase_camera_origin;

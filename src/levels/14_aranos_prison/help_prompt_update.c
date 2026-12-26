@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "structs/usage_stat.h"
 #include "structs/world_quad.h"
@@ -386,7 +388,6 @@ extern int g_lift_scene_count __attribute__((sda));
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
 extern short g_current_music_id[];
-extern int g_pad_held_flags;
 extern u8 g_lift_scene_flag;
 
 extern void moby_activate_group_entities(void *);
@@ -451,7 +452,7 @@ void lift_scene_update(Moby *moby) {
             level_l00_call_module_handler_with_arg_10((int)g_lift_module_handler_arg, 1);
             g_lift_scene_mode = 2;
             g_lift_scene_count = 8;
-            if (g_pad_held_flags & 0x10)
+            if (g_pad_state.pressed & PAD_TRIANGLE)
                 moby_set_state(moby, 2, -1);
         }
         break;
@@ -492,7 +493,7 @@ void lift_scene_update(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             PrisonLiftEntity *beam;
             lift_request_start(panel);
-            if (guard != 0 && (guard->state) != 0xFE && (guard->state) != 0xFD)
+            if (guard != 0 && guard->state != MOBY_FREE && guard->state != MOBY_DELETED)
                 DeleteMoby(guard);
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->target = 0;
@@ -518,7 +519,7 @@ void lift_scene_update(Moby *moby) {
             beam->flags = (beam->flags & ~0x41) | 0x1000;
             beam->target = *(int *)(beam->info + 0x10);
             qcopy(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x30);
-            if (g_hero.vehicle_mode == 1)
+            if (g_hero.vehicle_mode == HERO_AS_CLANK)
                 hero_reset_carried_objects(0);
             hero_reset_position_and_direction(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x70, 0, 1);
             lift_set_moving_state(panel);
@@ -559,7 +560,7 @@ void lift_scene_update(Moby *moby) {
     }
     if (state->fade_timer != 0) {
         fast_dec_word_timer(&state->fade_timer);
-        state->volume = FastSin((float)state->fade_timer * 1.5707964f / (float)state->fade_length);
+        state->volume = FastSin((float)state->fade_timer * (PI / 2) / (float)state->fade_length);
         gfx_add_draw_callback_third((void (*)(void *))snd_queue_level_jingle, moby);
     }
 }
@@ -625,10 +626,10 @@ void actor_update_walk_motion(Moby *self) {
     FastVecSub(delta, self->position, state->start_position);
     qcopy(state->start_position, self->position);
     if (self->behavior == 1) {
-        state->parts_angle = FastAddRotations(state->parts_angle, 0.2094395459f);
+        state->parts_angle = FastAddRotations(state->parts_angle, PER_SEC(DEG(720)));
         enemy_attach_turn_child_parts(state->parts_angle, self, &state->body_parts, 1, delta);
     } else {
-        state->parts_angle = FastAddRotations(state->parts_angle, 0.01163553074002266f);
+        state->parts_angle = FastAddRotations(state->parts_angle, PER_SEC(DEG(40)));
         enemy_attach_turn_child_parts(state->parts_angle, self, &state->body_parts, 0, delta);
     }
     joint_turn_set_cheat_scale(self, &state->joint7_turn, 7, 1, 2.0f);
@@ -778,8 +779,8 @@ void sliding_l14_gate_update(PrisonEntity *self)
     }
 
     if (self->mode == 2) {
-        work_vec[0] = FastCos(self->angle - 1.57079649f) * 0.3f;
-        work_vec[1] = FastSin(self->angle - 1.57079649f) * 0.3f;
+        work_vec[0] = FastCos(self->angle - DEG(90)) * 0.3f;
+        work_vec[1] = FastSin(self->angle - DEG(90)) * 0.3f;
         work_vec[2] = 0;
         FastVecAdd(self->pos, self->pos, work_vec);
         qcopy(front, self->pos);
@@ -791,8 +792,8 @@ void sliding_l14_gate_update(PrisonEntity *self)
         work_vec[0] = FastCos(self->angle) * 0.8f;
         work_vec[1] = FastSin(self->angle) * 0.8f;
         work_vec[2] = 0;
-        work_vec[0] = FastCos(self->angle + 3.14159298f) * 0.8f;
-        work_vec[1] = FastSin(self->angle + 3.14159298f) * 0.8f;
+        work_vec[0] = FastCos(self->angle + DEG(180)) * 0.8f;
+        work_vec[1] = FastSin(self->angle + DEG(180)) * 0.8f;
         work_vec[2] = 0;
         FastVecAdd(left, left, left_offset);
         FastVecAdd(right, right, right_offset);
@@ -822,7 +823,7 @@ void sliding_l14_gate_update(PrisonEntity *self)
 /* Wraps an angle into the range of one full turn. */
 float math_wrap_angle_full_turn(float x)
 {
-    return FloatFraction(x * 0.15915494f) * 6.2831855f;
+    return FloatFraction(x * 0.15915494f) * (2 * PI);
 }
 
 /* Builds a camera-facing quad and rotates its texture coordinates about their center. */
@@ -868,10 +869,10 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     FastVecCross(up, right, forward);
     FastVecScale(offset, forward, distance);
     FastVecAdd(center, center, offset);
-    matrix.unk_000[0] = g_billboard_matrix.unk_000[0];
-    matrix.unk_000[1] = g_billboard_matrix.unk_000[1];
-    matrix.unk_000[2] = g_billboard_matrix.unk_000[2];
-    matrix.unk_000[3] = g_billboard_matrix.unk_000[3];
+    matrix.rows[0] = g_billboard_matrix.rows[0];
+    matrix.rows[1] = g_billboard_matrix.rows[1];
+    matrix.rows[2] = g_billboard_matrix.rows[2];
+    matrix.rows[3] = g_billboard_matrix.rows[3];
     corner = quad.corners;
     matrix_row = (float (*)[4])&matrix;
     for (j = 3; j >= 0; j--, corner++) {

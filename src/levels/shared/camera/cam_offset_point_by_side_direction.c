@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -196,7 +197,7 @@ void cam_project_vector_onto_view_plane(char *dst, char *src)
     hero_base = g_hero_state_vector_view;
     switch (*(unsigned char *)(hero_base + 0x22C3)) {
     case 0:
-        *(VecQuad *)dst = *(VecQuad *)src;
+        vec_copy(dst, src);
         *(int *)(dst + 8) = 0;
         break;
     case 1:
@@ -305,7 +306,7 @@ void cam_scale_view_space_height(char *dst, char *src, float k)
     int view_mode = *(unsigned char *)(hero_base + 0x22C3);
 
     if (view_mode == 0) {
-        *(VecQuad *)dst = *(VecQuad *)src;
+        vec_copy(dst, src);
         *(float *)(dst + 8) = *(float *)(dst + 8) * k;
         return;
     }
@@ -564,8 +565,8 @@ void UpdateHeroAttachment(void)
 
             if (flags & 16)
                 rate = 20.0f;
-            rate *= 0.00027777778f;
-            ApproachValue(&height, 0.0f, blend * 0.0069444445f);
+            rate *= PER_SEC_SQ(1);
+            ApproachValue(&height, 0.0f, blend * PER_SEC_SQ(25));
             ApproachValue(&length, 0.0f, rate * blend);
             vec_set_length_xy((char *)delta, (int)&g_hero_state_platform_view.platform_delta, length);
             delta[2] = height;
@@ -664,9 +665,9 @@ void level_fade_glow_colors(void)
     node = (Node *)g_hero_state_record.p1360;
     if (node != 0) {
         if (g_glow_fade_mode == 2)
-            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, 0.020362177863717079f);
+            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, DEG_PER_SEC(70));
         else
-            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, 0.034906592220067978f);
+            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, PER_SEC(DEG(120)));
         node->field120 = FastTweenColor(0xd2d2d2, 0x285050,
                                  FastSin(g_hero_state_record.f250C) * 0.5f + 0.5f);
     }
@@ -676,15 +677,15 @@ void level_fade_glow_colors(void)
             float angle;
             int target_color;
 
-            angle = FastAddRotations(g_hero_state_record.f2510, 0.049451004713773727f);
+            angle = FastAddRotations(g_hero_state_record.f2510, PER_SEC(DEG(170)));
             g_hero_state_record.f2510 = angle;
             target_color = 0x1ee628;
-            if (angle > 0.0f && angle < 1.9198623895645142f) {
+            if (angle > 0.0f && angle < DEG(110)) {
                 target_color = 0x1e1ed2;
             }
-            node->field120 = FastTweenColor(node->field120, target_color, 0.070000000298023224f);
+            node->field120 = FastTweenColor(node->field120, target_color, 0.07f);
         } else {
-            g_hero_state_record.f2510 = FastAddRotations(g_hero_state_record.f2510, 0.026179943233728409f);
+            g_hero_state_record.f2510 = FastAddRotations(g_hero_state_record.f2510, PER_SEC(DEG(90)));
             node->field120 = FastTweenColor(0x1e1ed2, 0x1e1e50,
                                      FastSin(g_hero_state_record.f2510) * 0.5f + 0.5f);
         }
@@ -692,10 +693,10 @@ void level_fade_glow_colors(void)
     if (g_hero_state_record.p1368 != 0) {
         if (g_game_l00_mode == GAME_MODE_CUTSCENE)
             math_store_angle_update_result((int)g_hero_state_record.p1368, &g_hero_state_record.f2514, 0xdcdcdc, 0x323232,
-                    0.026179943233728409f);
+                    PER_SEC(DEG(90)));
         else
             math_store_angle_update_result((int)g_hero_state_record.p1368, &g_hero_state_record.f2514, 0xdcdcdc, 0x323232,
-                    0.040724355727434158f);
+                    DEG_PER_SEC(140));
     }
 }
 
@@ -774,7 +775,7 @@ int hero_is_action_allowed(void)
         return 0;
     if (g_follow_camera_object != 0 && *(short *)(g_follow_camera_object + 0x86) == 5)
         return 0;
-    if (g_hero.vehicle_mode != 0 || g_hero.state.control_mode == 0x14 ||
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET || g_hero.state.control_mode == HERO_MODE_DYING ||
         g_hero.health.hp == 0)
         return 0;
     value = g_hero.state.current;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 
 #include "pvars/lightning_strip_call_ctor.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ void *energy_strip_create_pal(void *position, void *direction, s32 duration, s32
         object->in_view = 1;
         object->state = 0;
         state->unk_2C = kind;
-        state->duration = ((s32)(duration) * 5 + 2) / 6;
+        state->duration = PAL_FRAMES(duration);
         state->unk_14 = first;
         state->unk_18 = second;
         state->third = third;

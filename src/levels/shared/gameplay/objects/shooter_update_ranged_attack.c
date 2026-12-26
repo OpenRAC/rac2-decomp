@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -22,7 +23,6 @@ extern u16 g_enemy_timer_reset_value __attribute__((sda)), g_shooter_cooldown_re
 extern u16 g_shooter_cooldown __attribute__((sda));
 extern u8 g_shooter_burst_count __attribute__((sda));
 extern int g_shooter_burst_delay_min __attribute__((sda)), g_shooter_burst_delay_max __attribute__((sda));
-extern u32 g_pad_pressed_flags[];
 extern char g_str_debug_stub[];
 extern int enemy_aim_at_target(void *);
 extern u8 *shooter_fire_shot(void *, int);
@@ -40,7 +40,7 @@ int shooter_update_ranged_attack(Moby *object)
                 moby_step_at_own_position(object);
             else moby_l01_turn_toward_target(object, state->target);
         } else {
-            if (g_pad_pressed_flags[1] & 0x80) state->cooldown = g_enemy_timer_reset_value;
+            if (g_pad_state.pressed & PAD_SQUARE) state->cooldown = g_enemy_timer_reset_value;
             FastDecTimer((short *)&state->cooldown);
         }
         if (object->position[2] < state->unk_90) {
@@ -92,7 +92,7 @@ int shooter_update_ranged_attack(Moby *object)
             {
                 int controlled = object->command;
                 if (controlled == 1) {
-                    changed = (g_pad_pressed_flags[0] & 0x80) ? changed : controlled;
+                    changed = (g_pad_state.held & PAD_SQUARE) ? changed : controlled;
                 } else if (((u8 *)state)[0x39D] == 0) moby_start_or_forward_anim(object, 12, 0, 10.0f);
             }
             break;

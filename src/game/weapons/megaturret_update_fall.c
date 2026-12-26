@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -19,9 +20,9 @@ void megaturret_update_fall(void *obj)
     void *vars = moby->pvars;
     VecQuad oldPosition;
 
-    *(VecQuad *)&oldPosition = *(VecQuad *)posPtr;
+    vec_copy(&oldPosition, posPtr);
     FastVecAdd(posPtr, posPtr, vars);
-    vec_add_object_direction_scaled(posPtr, vars, g_megaturret_speed * 2.7777778e-05f);
+    vec_add_object_direction_scaled(posPtr, vars, g_megaturret_speed * PER_SEC_SQ(0.1f));
     if (CollLine(&oldPosition, posPtr, 0x10, moby, 0) != 0)
         moby->state = 8;
 }

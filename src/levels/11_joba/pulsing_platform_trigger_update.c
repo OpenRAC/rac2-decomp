@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/pulsing_platform_trigger.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
     switch (self->state) {
     case 0:
         self->state = 1;
-        vars->wave_phase = 3.1415927410125732f;
+        vars->wave_phase = PI;
         vars->phase = 0;
         g_pulsing_platform_trigger_counter = 0;
         qcopy(vars->home,self->position);
@@ -38,19 +39,19 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
         if (vars->has_target && target->state == 2 &&
             g_pulsing_platform_trigger_counter == FloatToInt(vars->start_delay*15.0f)) {
             self->state = 2;
-            vars->wave_phase = 3.1415927410125732f;
+            vars->wave_phase = PI;
             vars->phase = 0;
         }
         break;
     case 2: {
         s32 handle;
-        *(f32 *)&vars->phase += 0.05235988646745682f;
-        vars->wave_phase = FastAddRotations(vars->wave_phase,0.05235988646745682f);
+        *(f32 *)&vars->phase += 0.052359886f;
+        vars->wave_phase = FastAddRotations(vars->wave_phase,PER_SEC(DEG(180)));
         handle = vars->handle;
         sound_slot = g_sound_l11_slot_table + handle * 0x70;
         if (*(u8 **)(sound_slot+0x88) != self || !*(u8 *)(sound_slot+0x74))
             vars->handle = PlayMobySound(0,4,self);
-        if (*(f32 *)&vars->phase >= 6.2831854820251465f) {
+        if (*(f32 *)&vars->phase >= 2 * PI) {
             if (target->state != 2) {
                 self->state = 1;
                 if (vars->handle != -1) {
@@ -61,7 +62,7 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
                 vars->handle = -1;
             }
             vars->phase = 0;
-            vars->wave_phase = 3.1415927410125732f;
+            vars->wave_phase = PI;
             qcopy(self->position,vars->home);
         } else {
             vec_scale_to_length(offset,self->rot_rows[1],-(FastCos(vars->wave_phase)+1.0f)*2.2f);

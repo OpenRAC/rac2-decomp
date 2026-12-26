@@ -1,6 +1,7 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
-/* spawn_opposed_particles_pal, the PAL copy of SpawnOpposedParticles: the same C, where scale (u32)a3; wrap (u32)a1 (((int)({e}) * 5 + 2) / 6). */
+/* spawn_opposed_particles_pal, the PAL copy of SpawnOpposedParticles: the same C, where scale (u32)a3; wrap (u32)a1 PAL_FRAMES({e}). */
 #include "structs/vector.h"
 
 extern void *part_spawn_ground_effect(void *, u32, u32, f32, f32, u32, s32, void *, f32, s32);
@@ -18,7 +19,7 @@ void spawn_opposed_particles_pal(void *position, void *ticks_a, void *color_a, v
     spin_sign = math_random_int_below(2);
     if (spin_sign == 0)
         spin_sign--;
-    part_spawn_ground_effect(&v, (((int)((u32)ticks_a) * 5 + 2) / 6), (u32)color_a, size * 0.3f, size, 0, spin_sign, g_zero_l02_vector, 0.0f, 0);
+    part_spawn_ground_effect(&v, PAL_FRAMES((u32)ticks_a), (u32)color_a, size * 0.3f, size, 0, spin_sign, g_zero_l02_vector, 0.0f, 0);
     if (ticks_b != 0 && color_b != 0)
-        part_spawn_ground_effect(&v, (((int)((u32)ticks_b) * 5 + 2) / 6), (u32)color_b, size * 0.04f, size * 0.4f, 1, -spin_sign, g_zero_l02_vector, 0.0f, 0);
+        part_spawn_ground_effect(&v, PAL_FRAMES((u32)ticks_b), (u32)color_b, size * 0.04f, size * 0.4f, 1, -spin_sign, g_zero_l02_vector, 0.0f, 0);
 }

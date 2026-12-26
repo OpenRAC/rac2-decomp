@@ -22,8 +22,8 @@ int moby_transform_point_and_rotation_by_parent(void *unused, Moby *object, void
     char *target = (char *)moby_get_ride((unsigned char *)object);
 
     if (target == 0) {
-        *(VecQuad *)outPosition = *(VecQuad *)position;
-        *(VecQuad *)outRotation = *(VecQuad *)rotation;
+        vec_copy(outPosition, position);
+        vec_copy(outRotation, rotation);
         return 0;
     }
     euler_to_matrix((char *)&targetMatrix, target);

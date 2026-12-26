@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -17,7 +19,6 @@ extern int g_game_l19_mode[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern UsageStat g_subtitle_history[];
-extern int g_pad_held_flags NOT_SDA;
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
 extern char g_infiltrator_ball_value[] __attribute__((sda));
 extern int g_infiltrator_state_flags[] __attribute__((sda));
@@ -68,7 +69,7 @@ void infiltrator_ball_update(Moby *moby)
         InitializePathPuzzle(moby);
         moby->flags |= MOBY_OWN_MATRIX;
         ComputePathPuzzleTurn(moby);
-        moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
+        moby_set_state(moby, g_current_map_index[0] == LEVEL_JOBA ? 1 : 3, -1);
         break;
     case 1:
         if (g_frame_counter[0] - g_subtitle_history[154].last_time > 1080 || !g_subtitle_history[154].last_time)
@@ -147,10 +148,10 @@ void infiltrator_ball_update(Moby *moby)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
             goto destroy;
         }
-        (moby->state_time)--;
+        moby->state_time--;
         break;
     }
-    if (g_pad_held_flags & 16) {
+    if (g_pad_state.pressed & PAD_TRIANGLE) {
         if (moby->state == 5)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
     destroy:

@@ -50,7 +50,7 @@ void part_throw_spark_fan(Moby *moby, float lo, float hi) {
         pull[3] = 0.01f;
         colorA = FastTweenColor(g_spark_fan_colors_a[0], g_spark_fan_colors_a[1], math_random_float_range(0.0f, 1.0f));
         colorB = FastTweenColor(g_spark_fan_colors_b[0], g_spark_fan_colors_b[1], math_random_float_range(0.0f, 1.0f));
-        *(VecQuad *)sparkPos = *(VecQuad *)origin;
+        vec_copy(sparkPos, origin);
         vec_add_random_offset(sparkPos, 0.25f);
         part_spawn_trail(sparkPos, velocity, pull, colorA, colorB, partA, partB, partC, 0x1003C);
     } while (--i >= 0);

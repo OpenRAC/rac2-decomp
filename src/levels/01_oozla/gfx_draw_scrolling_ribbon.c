@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -135,7 +136,7 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
         quad.uv[3][1]=quad.uv[2][1]=texture_v+1.0f;
         while(progress<1.0f) {
             int rgb = 0xFFFFFF;
-            fade=math_ease_out_quad(FastSin(progress*3.14159274f))*128.0f;
+            fade=math_ease_out_quad(FastSin(progress*PI))*128.0f;
             quad.colors[0]=quad.colors[1]=quad.colors[2];
             color=FloatToInt((g_ribbon_alpha_scale*fade)* pvars->unk_AC);
             quad.colors[2]=quad.colors[3]=(quad.colors[0]&rgb)|(color<<24);

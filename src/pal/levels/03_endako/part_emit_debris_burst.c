@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 /* part_emit_debris_burst_pal, the PAL copy of part_emit_debris_burst: the same C, where rename cam_moby_create becomes cam_moby_create_pal; expr 0.016666668f becomes 0.020000001f; wrap math_random_int_range(g_debris_burst_count_range, D_L03_001B0638_1[1]) (((i; rename part_spawn_cloud becomes part_spawn_cloud_pal. */
@@ -55,18 +57,18 @@ void part_emit_debris_burst_pal(Moby *obj)
         particle_vector[0] = math_random_signed_float_range(0.0f, 0.5f);
         particle_vector[1] = math_random_signed_float_range(0.0f, 1.4f);
         particle_vector[2] = math_random_float_range(0.3f, 1.5f);
-        *(VecQuad *)(vector) = *(VecQuad *)(particle_vector);
+        vec_copy((vector), (particle_vector));
         matrix_mul_vec3(vector, vector, obj->rot_rows);
         FastVecAdd(vector, vector, obj->position);
         size = math_random_float_range(g_debris_burst_size_range, D_L03_001B0628_1[1])*210000.0f;
-        spin = math_random_float_range(g_debris_burst_spin_range, D_L03_001B0620_1[1])*0.00040000002f;
+        spin = math_random_float_range(g_debris_burst_spin_range, D_L03_001B0620_1[1])*PAL_ACCEL(PER_SEC_SQ(1));
         angle = math_random_float_range(0.0f, 1.0f);
         color = FastTweenColor(g_debris_burst_color_pair, D_L03_001B0630_1[1], angle);
         alpha = color>>24;
-        count = (((int)(math_random_int_range(g_debris_burst_count_range, D_L03_001B0638_1[1])) * 5 + 2) / 6);
+        count = PAL_FRAMES(math_random_int_range(g_debris_burst_count_range, D_L03_001B0638_1[1]));
         *(VecQuad *)vertical_velocity = 0;
         vertical_velocity[2] = math_random_float_range(0.0f, g_debris_burst_rise_speed*(0.020000001f));
-        *(VecQuad *)(particle_vector) = *(VecQuad *)(vertical_velocity);
+        vec_copy((particle_vector), (vertical_velocity));
         color&=0xffffff;
         particle = part_spawn_cloud_pal(vector, particle_vector, count, alpha, color, math_random_int_below(3)-1, size, 500.0f, 1.0f, spin, 0.0f);
         if (particle) {

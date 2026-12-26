@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/cheat.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -278,7 +279,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     if (ledgeHero.cooldown) return 0;
     can_grab=0;
     if (ledgeHero.vehicle==0) {
-        if ((ledgeHero.control==4 && (ledgeHero.pastApex || cam_get_view_space_height((char *)&ledgeHero+0xf0)<0.05833333730697632f)) || ledgeHero.control==2 || ledgeHero.state==8 || ledgeHero.state==25 || ledgeHero.state==26) can_grab=1;
+        if ((ledgeHero.control==4 && (ledgeHero.pastApex || cam_get_view_space_height((char *)&ledgeHero+0xf0)<PER_SEC(3.5f))) || ledgeHero.control==2 || ledgeHero.state==8 || ledgeHero.state==25 || ledgeHero.state==26) can_grab=1;
         if (ledgeHero.state==14 && ledgeHero.frame<37.0f) can_grab=0;
     }
     if (out != (char *)&ledgeHero+0x550) can_grab=1;
@@ -299,7 +300,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         FastVecAdd(probe_bottom,probe_bottom,probe_step);
         if(CollLine(probe_top,probe_bottom,4,ledgeHero.moby,0)) {
             material=GetCollHitMaterial();
-            if(material!=9 && material!=12 && material!=0 && cam_get_view_space_angle(ledgeHit.normal)<0.349065899848938f) found=1;
+            if(material!=9 && material!=12 && material!=0 && cam_get_view_space_angle(ledgeHit.normal)<DEG(20)) found=1;
         }
         if(found) break;
     }
@@ -353,7 +354,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         }
         if(!found_wall) return 0;
         length=FastVecDot((char *)&ledgeHero,wall_normal);
-        if(!(length<FastCos(1.134464144706726f))) return 0;
+        if(!(length<FastCos(DEG(65)))) return 0;
         step=0.03f;
         max=2.4f;
         qcopy(edge_point,top_point);
@@ -626,7 +627,7 @@ void ClipHeroVelocityAgainstWall(int force)
         if (CollLine(origin, endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_l01_hit.count > 0)
             slope = cam_get_view_space_angle(g_collision_l01_hit.normal);
     }
-    if (slope >= 0.8726647f || material == 8 || material == 12) {
+    if (slope >= DEG(50) || material == 8 || material == 12) {
         float dot;
         char *hero = g_hero_l01_state_block;
 
@@ -796,18 +797,18 @@ int coll_test_point_against_shapes(char *point, int shape_index, char *shape_b, 
 }
 
 /* Moves an offset through two rotation matrices and writes the result relative to an origin. */
-void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a, void *rotation_b) {
-    float matrix_a[0x10];
-    float matrix_b[0x10];
+/* rac1-decomp src/overlays/shared/pivot_reorientation.c: reorient_position_about_pivot() */
+void mat_transform_offset_two_matrices(void *pos, void *out, void *pivot, void *old_rot, void *new_rot) {
+    float back[16];
+    float turn[16];
     float offset[4];
-
-    euler_to_matrix(matrix_a, rotation_a);
-    matrix_from_basis_rows(matrix_a, matrix_a);
-    euler_to_matrix(matrix_b, rotation_b);
-    FastVecSub(offset, source, origin);
-    transform_vector(offset, offset, matrix_a);
-    transform_vector(offset, offset, matrix_b);
-    FastVecAdd(result, offset, origin);
+    euler_to_matrix(back, old_rot);
+    matrix_from_basis_rows(back, back); /* the transpose: takes the old turn off */
+    euler_to_matrix(turn, new_rot);
+    FastVecSub(offset, pos, pivot);
+    transform_vector(offset, offset, back);
+    transform_vector(offset, offset, turn);
+    FastVecAdd(out, offset, pivot);
 }
 
 /* Turns a local offset into a world point using the moby's matrix and position. */
@@ -876,13 +877,13 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         vec_scale_to_length(&delta, &delta, gain);
         FastVecAdd(&delta, &delta, &motionHero.position);
         if (state->flags & 4) {
-            gain = vec_distance_xy(moby + 0x10, &delta) * 0.5333333611f;
-            accel = 0.01388888899f;
-            limit = 0.2666666806f;
+            gain = vec_distance_xy(moby + 0x10, &delta) * PER_SEC(32);
+            accel = PER_SEC_SQ(50);
+            limit = PER_SEC(16);
         } else {
-            gain = vec_distance_xy(moby + 0x10, &delta) * 0.06666667014f;
-            accel = 0.00555555569f;
-            limit = 0.1333333403f;
+            gain = vec_distance_xy(moby + 0x10, &delta) * PER_SEC(4);
+            accel = PER_SEC_SQ(20);
+            limit = PER_SEC(8);
         }
         if (limit < gain) {
             gain = limit;
@@ -896,7 +897,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         state->velocity.f[1] += change.f[1];
     } else {
         speed = FastVecLength(state);
-        ApproachValue(&speed, 0, 0.002777777845f);
+        ApproachValue(&speed, 0, PER_SEC_SQ(10));
         vec_scale_to_length(state, state, speed);
     }
     if (0.001f < FastVecLength(state)) {
@@ -913,7 +914,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
                 *(float *)(moby + 0x18) = ground;
                 MotionLandingSpeed(&state->velocity.f[2], 0, 0);
             } else {
-                state->velocity.f[2] -= 0.00555555569f;
+                state->velocity.f[2] -= PER_SEC_SQ(20);
             }
         }
         if (!(state->flags & 4) && vec_distance_xy(moby + 0x10, &motionHero.position) < radius + 2.5f) {
@@ -929,7 +930,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
             }
         }
         turn.q = 0;
-        turn.f[2] = 0.7853982449f;
+        turn.f[2] = DEG(45);
         FastVecAdd(moby + 0x10, moby + 0x10, state);
         qcopy(&delta, moby + 0x10);
         delta.f[2] += 0.25f;
@@ -1039,7 +1040,7 @@ void glow_flicker_update(void *moby, float *phase, int active) {
     if (bytes[0x23] == 0 && active == 0)
         return;
 
-    wave = FastAddRotations(*phase, 0.14544412f);
+    wave = FastAddRotations(*phase, DEG_PER_SEC(500));
     *phase = wave;
     wave = FastSin(wave);
     color = FastTweenColor(0x8000C020, 0x80008000, (wave + 0.5f) * 0.5f);
@@ -1248,7 +1249,7 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
     float life;
     int texture;
 
-    *(VecQuad *)velocity = *(VecQuad *)vec;
+    vec_copy(velocity, vec);
     particle = part_alloc(0);
     if (particle != 0) {
         alpha = 0;
@@ -1273,7 +1274,7 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
             speed = math_random_float_range(20.0f, 30.0f);
             break;
         }
-        *(VecQuad *)scaled = *(VecQuad *)velocityPtr;
+        vec_copy(scaled, velocityPtr);
         vec_scale_to_length(scaled, scaled, speed);
         particle->kind = kind;
         particle->color0 = ((alpha >> 2) << 24) | 0x606060;

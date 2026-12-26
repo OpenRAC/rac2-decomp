@@ -17,7 +17,7 @@ void part_spawn_spinning_effect_record(void *position, void *velocity, u32 life,
     VecQuad velocity_copy;
 
     if (particle != 0) {
-        *(VecQuad *)particle->position = *(VecQuad *)position;
+        vec_copy(particle->position, position);
         emitter = (SparkEmitting *)particle->data;
         particle->color = 0x50502010;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.5f, 4);

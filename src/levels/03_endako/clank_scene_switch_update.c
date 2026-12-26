@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -169,7 +170,7 @@ void clank_scene_switch_update(Moby *moby)
         return;
     }
     {
-        vars->phase = FastAddRotations(vars->phase, 0.10762865096330643f);
+        vars->phase = FastAddRotations(vars->phase, DEG_PER_SEC(370));
         state = FastTweenColor(0x808C8C8C, 0x80282828,
             FastSin(vars->phase) * 0.5f + 0.5f);
         moby->glow_color = FastTweenColor(moby->glow_color, state, 0.15f);

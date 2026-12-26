@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* part_spawn_spark_side_pal, the PAL copy of part_spawn_spark_side: the same C, where the particle count
    n gets the 50 Hz scale. Built with -g: the line label before the div.s gives retail's two nops. */
@@ -25,7 +26,7 @@ void part_spawn_spark_side_pal(u8 *moby) {
     if (!(math_random_float_range(0.0f, 1.0f) < g_spark_spawn_chance)) {
         kind = 0;
     }
-    count = (math_random_int_range(g_spark_side_count_ranges[kind * 2], g_spark_side_count_ranges[kind * 2 + 1]) * 5 + 2) / 6;
+    count = PAL_FRAMES(math_random_int_range(g_spark_side_count_ranges[kind * 2], g_spark_side_count_ranges[kind * 2 + 1]));
     matrix_mul_vec3(pos, g_spark_side_offsets[side], moby + 0xC0);
     FastVecAdd(pos, pos, moby + 0x10);
     FastVecSub(step, g_spark_side_offsets[(side + 1) & 1], g_spark_side_offsets[side]);

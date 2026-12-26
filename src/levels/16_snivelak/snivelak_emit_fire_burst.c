@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -28,13 +29,13 @@ void snivelak_emit_fire_burst(char *moby) {
     float fall[4];
     s32 i;
     float speed;
-    float rate = 0.016666668f;
+    float rate = PER_SEC(1);
 
     for (i = 0; i < 2; i++) {
         *(VecQuad *)fall = 0;
         speed = math_random_float_range(g_snivelak_fire_speed_min, g_snivelak_fire_speed_max);
         fall[2] = -(speed * rate);
-        *(VecQuad *)velocity = *(VecQuad *)fall;
+        vec_copy(velocity, fall);
         moby_transform_joint_to_world(moby, i, position);
         if (g_frame_l16_counter & 1) {
             part_spawn_scaling(position, velocity, g_snivelak_fire_big_param_a, g_snivelak_fire_big_param_b, math_random_int_range(0x12, 0x16), g_snivelak_fire_big_end_param, -10, 1);

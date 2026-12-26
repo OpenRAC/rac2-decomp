@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -22,7 +24,6 @@ extern int g_enemy_timer_reset_value __attribute__((sda)), g_shooter_cooldown_re
 extern int g_shooter_cooldown __attribute__((sda));
 extern u8 g_shooter_burst_count __attribute__((sda));
 extern int g_shooter_burst_delay_min __attribute__((sda)), g_shooter_burst_delay_max __attribute__((sda));
-extern u32 g_pad_pressed_flags[];
 extern char g_str_debug_stub[];
 extern int moby_step_at_own_position_factor_pal(void *, float);
 extern int moby_step_at_own_position_pal(void *);
@@ -48,7 +49,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
                 moby_step_at_own_position_pal(moby);
             else moby_l01_turn_toward_target_pal(moby, vars->target);
         } else {
-            if (g_pad_pressed_flags[1] & 0x80) vars->cooldown = (g_enemy_timer_reset_value * 5 + 2) / 6;
+            if (g_pad_state.pressed & PAD_SQUARE) vars->cooldown = PAL_FRAMES(g_enemy_timer_reset_value);
             FastDecTimer((short *)&vars->cooldown);
         }
         if (moby->position[2] < vars->unk_90) {
@@ -61,7 +62,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
             if (moby->command != 1) {
                 moby_apply_pending_speed_limits_pal(moby);
                 changed = 1;
-                vars->delay = (g_shooter_cooldown_reset * 5 + 2) / 6;
+                vars->delay = PAL_FRAMES(g_shooter_cooldown_reset);
                 moby_start_or_forward_anim_pal(moby, 2, 0, 10.0f);
                 moby_set_state(moby, 4, 6);
             } else changed = 1;
@@ -100,15 +101,15 @@ int shooter_update_ranged_attack_pal(Moby *moby)
             {
                 int controlled = moby->command;
                 if (controlled == 1) {
-                    changed = (g_pad_pressed_flags[0] & 0x80) ? changed : controlled;
+                    changed = (g_pad_state.held & PAD_SQUARE) ? changed : controlled;
                 } else if (((u8 *)vars)[0x39D] == 0) moby_start_or_forward_anim_pal(moby, 12, 0, 10.0f);
             }
             break;
         case 12:
             if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 changed = 1;
-                vars->delay = (math_random_int_range(g_shooter_burst_delay_min, g_shooter_burst_delay_max) * 5 + 2) / 6;
-                vars->cooldown = (g_shooter_cooldown * 5 + 2) / 6;
+                vars->delay = PAL_FRAMES(math_random_int_range(g_shooter_burst_delay_min, g_shooter_burst_delay_max));
+                vars->cooldown = PAL_FRAMES(g_shooter_cooldown);
                 moby_start_or_forward_anim_pal(moby, (rand() & 1) | 4, 0, 10.0f);
                 moby_set_state(moby, 2, 6);
             }

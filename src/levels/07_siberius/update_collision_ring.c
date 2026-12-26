@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -61,7 +62,7 @@ void UpdateCollisionRing(Moby *object)
     f32 angle, life, step;
 
     for (i = 0; i < 32; i++) {
-        angle = (f32)(i * 2) * 0.09817477f - 3.1415927f;
+        angle = (f32)(i * 2) * 0.09817477f - PI;
         frame.points[i].f[0] = FastCos(angle) * state->unk_24;
         frame.points[i].f[1] = FastSin(angle) * state->unk_24;
         frame.points[i].f[2] = 0.0f;

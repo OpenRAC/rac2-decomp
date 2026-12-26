@@ -1,14 +1,15 @@
 #include "common.h"
-#include "game/hero.h"
-#include "game/moby.h"
-#include "game/render.h"
-#include "game/gameplay.h"
-#include "globals/water_header_slots.h"
-
 #include "pvars/water_patch.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "globals/water_header_slots.h"
 
+/* Counts and masks have unknown owning extents; these GP address views do not
+ * give them invented small array bounds. The initializer consumes six masks. */
 extern int g_water_patch_slot_counts[] SDATA(D_L20_001B2330);
 extern u16 g_water_patch_masks[] SDATA(D_L20_001B2338);
 extern int g_water_patch_slot_count __attribute__((sda));
@@ -19,10 +20,9 @@ extern u8 g_water_patch_parameters[];
 extern int g_water_patch_buffer[];
 extern WaterHeaderSlots g_water_header_slots[];
 extern void level_start_fixed_effect(void);
-extern void water_init_object_pal(u8 *);
-extern void water_update_controller_pal(char *);
+
 typedef struct {
-    int count, active_count;
+    int count, activeCount;
     u8 *tiles;
     u8 *parameters;
     u16 *masks;
@@ -35,7 +35,7 @@ typedef struct {
     void (*enqueue)(void (*)(void *), void *);
 } WaterContext;
 
-/* Runs a patch of water (moby class 4685). It builds and draws the water tiles and turns on the objects linked to it. (PAL) */
+/* Runs a patch of water (moby class 4685). It builds and draws the water tiles and turns on the objects linked to it. */
 void water_patch_update_pal(Moby *object)
 {
     WaterContext context;
@@ -46,8 +46,8 @@ void water_patch_update_pal(Moby *object)
     int *child;
     int absent;
 
-    if (controller != 0 && controller->oclass == 0x45 &&
-        controller->state != 0xFE && controller->state != 0xFD &&
+    if (controller != 0 && controller->oclass == 0x45 /* moby class 69 */ &&
+        controller->state != MOBY_FREE && controller->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;
@@ -58,7 +58,7 @@ void water_patch_update_pal(Moby *object)
         count = g_water_patch_slot_counts[state->slot_index];
     count += state->extra_splashes;
     context.count = 6;
-    context.active_count = count;
+    context.activeCount = count;
     context.slotCount = &g_water_patch_slot_count;
     context.used = &g_water_patch_used;
     context.tiles = g_water_tile_grid;
@@ -80,7 +80,7 @@ void water_patch_update_pal(Moby *object)
     case 2:
         absent = -1;
         water_advance_controller_state((u8 *)&context);
-        child = (int *)(state->children);
+        child = (int *)state->children;
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
                 moby_set_flag_bit(g_group_l20_member_table + (*child << 8), state->enable);

@@ -36,7 +36,7 @@ void part_spawn_spark_effect_pal(char *position, char *matrix, float speed)
         FB(p,9)=FloatToInt(4.0f)+64;
         FB(p,3)=72; FB(p,1)=0; FB(p,8)=0;
         FB(p,2)=FB(g_spark_effect_byte,0);
-        FF(q,4)=math_random_float_range(0.0f,0.02234560064971447f)+0.00001f;
+        FF(q,4)=math_random_float_range(0.0f,0.0223456f)+0.00001f;
         FF(p,12)=math_random_float_range(10080.0f,19950.0f);
         FF(q,8)=0.0f; FS(p,10)=210; FF(q,12)=1.0f;
         qzero_nc(velocity);

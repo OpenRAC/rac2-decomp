@@ -1,10 +1,12 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/animation.h"
 #include "vector_math.h"
 #include "game/math.h"
 
+#include "enums/level.h"
 #include "pvars/chickenbot.h"
 #include "structs/moby.h"
 
@@ -26,7 +28,7 @@ void enemy_init_pal(Moby *obj) {
     char *entry;
     int hit;
     if (obj->state == 0) {
-        if (g_current_map_index[0] == 26) {
+        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY) {
             if (g_tether_lock_active == 0) return;
             coll_get_ground_distance_below(obj->position, obj, obj->position);
             vars->on_planet = 1;
@@ -45,7 +47,7 @@ void enemy_init_pal(Moby *obj) {
         if (*(short *)(entry + 0x30)) {
             vars->move.area_path = vars->path = **(int **)(entry + 0x3c);
         } else vars->path = -1;
-        vars->body_scale = func_002A7878_range(1.0f, 1.332999945f);
+        vars->body_scale = func_002A7878_range(1.0f, 1.333f);
         obj->scale = obj->pclass->scale * vars->body_scale;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(6.4f);
@@ -57,20 +59,20 @@ void enemy_init_pal(Moby *obj) {
         vars->move.arrive_distance = 0.05f;
         vars->reaction.state = 11;
         vars->info.weight = 3;
-        vars->info.aim_height = 0.3330000043f;
+        vars->info.aim_height = 0.333f;
         vars->move.clearance = vars->body_scale * 0.2f;
         vars->move.radius = vars->body_scale * 0.3f;
         vars->move.max_step_down = 0.4f;
-        vars->move.max_slope = 1.57079649f;
-        vars->move.walk_angle = 0.52359885f;
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
         vars->move.flags |= 0x280;
-        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * 0.01745329425f;
+        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
         vars->move.weave_min_frames = 100;
         vars->move.weave_max_frames = 150;
         vars->move.walk_anim = 7;
         vars->move.run_anim = 6;
         vars->move.max_anim_speed = 3.0f;
-        vars->move.anim_base_speed = 0.080000006f;
+        vars->move.anim_base_speed = PAL_SPEED(PER_SEC(4));
         vars->angle = math_random_angle();
         if (vars->unk_214) {
             obj->collision = 0;
@@ -112,6 +114,6 @@ void moby_reset_turn_place_pal(Moby *a0) {
     if (n <= 0xFFFE)
         a0->state_time = n + 1;
     q = p + 0x260;
-    joint_turn_update(a0, q, 0, 0.0432f, 0.43200004f);
-    value_set_and_smooth_pal(a0, q, 0, 1.79999995231628417968750f, 1);
+    joint_turn_update(a0, q, 0, 0.0432f, PAL_ACCEL(0.3f));
+    value_set_and_smooth_pal(a0, q, 0, 1.8f, 1);
 }

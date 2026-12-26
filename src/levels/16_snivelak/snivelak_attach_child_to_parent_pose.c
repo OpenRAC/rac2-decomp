@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/impact.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_activation.h"
@@ -137,14 +139,14 @@ s32 snivelak_boss_update(Moby *moby)
 
     vars = moby->pvars;
     if (moby->state == 0) {
-        if (g_current_map_index[0] == 0x10
+        if (g_current_map_index[0] == LEVEL_SNIVELAK
             && (moby->uid == 0x27 || moby->uid == 0x114))
             vars->third_part_lost = 1;
         if (vars->third_part_lost != 0)
             vars->highest_z = moby->position[2] + 300.0f;
         vars->reaction.state = 8;
         vars->reaction.behavior = 3;
-        vars->reaction.bounce = 0.15000001f;
+        vars->reaction.bounce = 0.15f;
         vars->path_point = 0;
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0.5f;
@@ -153,18 +155,18 @@ s32 snivelak_boss_update(Moby *moby)
             vars->info.health = 5.0f;
         }
         speedB = vars->speed_b;
-        speedA = (speedB + speedB) * 0.00027777778f;
-        speedB = speedB * 0.016666668f;
+        speedA = (speedB + speedB) * PER_SEC_SQ(1);
+        speedB = speedB * PER_SEC(1);
         vars->move.radius = 0;
         vars->move.flags = vars->move.flags | 0x17;
         vars->info.morph = 1;
         vars->move.arrive_distance = 0.5f;
         vars->move.clearance = 1.0f;
-        vars->move.max_step_up = 0.40000001f;
-        vars->move.max_step_down = 0.40000001f;
-        vars->move.max_slope = 1.5707965f;
-        vars->move.walk_angle = 1.5533432f;
-        moby_set_controller_speed_limits(moby, speedA, speedB, 0.0017453295f, 0.20943955f);
+        vars->move.max_step_up = 0.4f;
+        vars->move.max_step_down = 0.4f;
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(89);
+        moby_set_controller_speed_limits(moby, speedA, speedB, DEG_PER_SEC(6), PER_SEC(DEG(720)));
         moby_set_state(moby, 1, 0);
         if (moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0);
@@ -178,7 +180,7 @@ s32 snivelak_boss_update(Moby *moby)
         }
     }
     moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
-                  g_snivelak_angle_rate * 0.00029088825f, -1.0f);
+                  g_snivelak_angle_rate * DEG_PER_SEC(1), -1.0f);
     gfx_update_color_fade(moby, &vars->reaction.fade.timer);
     hit = moby_get_hit(moby, 0x10000, 0);
     if (FastDecTimer(&vars->info.hit_timer) == 0)
@@ -195,7 +197,7 @@ s32 snivelak_boss_update(Moby *moby)
     damage = moby_update_aim_target_strength(moby, hit);
     moby->hit_slot = MOBY_NO_HIT;
     vars->info.health = vars->info.health - damage;
-    if ((float)vars->info.max_health * 0.33000001f <= damage || vars->info.health <= 0.0f) {
+    if ((float)vars->info.max_health * 0.33f <= damage || vars->info.health <= 0.0f) {
         if (moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 3);
         moby_set_state(moby, 9, 3);
@@ -277,13 +279,13 @@ void turret_l16_aim_at_hero(Moby *moby)
         moby_transform_joint_to_world(moby, 1, partPos);
         FastVecSub(partPos, target, partPos);
         value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(partPos), partPos[2]), moby->rot[1]);
-        if (value > 0.523598849773407f) value = 0.523598849773407f;
-        else if (value < -0.523598849773407f) value = -0.523598849773407f;
+        if (value > DEG(30)) value = DEG(30);
+        else if (value < -DEG(30)) value = -DEG(30);
         state->joint1_turn.goal[1] = value;
         scale = 0.5f;
     } else {
         scale = 0.085f;
-        state->joint0_turn.goal[2] = FastAddRotations(state->joint0_turn.rot[2], 0.523598849773407f);
+        state->joint0_turn.goal[2] = FastAddRotations(state->joint0_turn.rot[2], DEG(30));
     }
     joint_turn_update(moby, &state->joint0_turn, 0, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
     joint_turn_update(moby, &state->joint1_turn, 1, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);

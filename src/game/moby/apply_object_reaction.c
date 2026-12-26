@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "vector_math.h"
@@ -109,8 +110,8 @@ play:
         } else {
             valid = 0;
         }
-        state->spin[0] = 0.104719773f;
-        state->spin[1] = 0.418879092f;
+        state->spin[0] = PER_SEC(DEG(360));
+        state->spin[1] = PER_SEC(DEG(1440));
         break;
     }
     gfx_start_color_fade(object, state);
@@ -135,7 +136,7 @@ play:
             vec_scale_to_length(projected, forward, -vertical * length);
             FastVecAdd(state->velocity, state->velocity, projected);
         } else {
-            moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.7853982448577881f, 4.0f);
+            moby_steer_toward_nearby(object, vector, vector, 5.0f, DEG(45), 4.0f);
             if (vec_length_xy(vector) < 1.0f)
                 vec_set_length_xy(vector, vector, 1.0f);
             if (vector[2] < 1.0f)

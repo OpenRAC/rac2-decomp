@@ -1,5 +1,7 @@
 /* part_spawn_fragment_fan_and_smoke_pal, the PAL copy of part_spawn_fragment_fan_and_smoke: the same C, where expr 0.016666668f becomes 0.020000001f; scale g_fragment_cloud_life; rename part_spawn_cloud becomes part_spawn_cloud_pal. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -34,12 +36,12 @@ void part_spawn_fragment_fan_and_smoke_pal(Moby *moby)
     matrix_mul_vec3(base, base, moby->rot_rows);
     FastVecAdd(origin, moby->position, base);
     moby->command = 5;
-    math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], 0.34906590f);
+    math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], DEG(20));
     qcopy(direction, base);
     for (count = 0; count < 20; count++) {
         char *fragment;
-        angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186078f));
-        FastVecScale(velocity, direction, math_random_float_range(0.120000005f, 0.36f));
+        angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
+        FastVecScale(velocity, direction, math_random_float_range(0.120000005f, PAL_SPEED(0.3f)));
         fragment = part_spawn_streak_effect(origin, velocity);
         if (fragment) {
             char *tail = fragment + 0x30;
@@ -61,7 +63,7 @@ void part_spawn_fragment_fan_and_smoke_pal(Moby *moby)
         }
     }
     angle = 0.0f;
-    math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], g_fragment_fan_angle * 0.017453294f);
+    math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], g_fragment_fan_angle * DEG(1));
     qcopy(direction, base);
     qzero_nc(drift);
     if (g_hero.grounded_frames)
@@ -70,11 +72,11 @@ void part_spawn_fragment_fan_and_smoke_pal(Moby *moby)
         unsigned int color;
         int spin;
         float size;
-        angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186078f));
+        angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
         FastVecScale(velocity, direction, math_random_float_range(g_fragment_speed_min * (0.020000001f),
                                                        g_fragment_speed_max * (0.020000001f)));
         FastVecAdd(velocity, velocity, drift);
-        color = (((int)(g_fragment_cloud_life) * 5 + 2) / 6);
+        color = PAL_FRAMES(g_fragment_cloud_life);
         spin = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         jitter[0] = origin[0] + math_random_signed_float_range(0.0f, g_fragment_jitter_range);
         jitter[1] = origin[1] + math_random_signed_float_range(0.0f, g_fragment_jitter_range);

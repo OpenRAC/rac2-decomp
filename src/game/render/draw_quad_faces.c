@@ -2,6 +2,7 @@
  * alone, and the second loop's table base uses the _1 alias so its %hi stays out of PRE. The initial
  * values fix the order and bucket count of the PRE expressions, which sets the two spill slots. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -124,8 +125,8 @@ void DrawQuadFaces(Moby *object)
     phase = D_00235D00_1;
     face = 136;
     do {
-        phase->u = FastAddRotations(phase->u, 0.6283186078071594f);
-        phase->v = FastAddRotations(phase->v, 0.3141593039035797f);
+        phase->u = FastAddRotations(phase->u, DEG(36));
+        phase->v = FastAddRotations(phase->v, DEG(18));
         phase++;
         face--;
     } while (face >= 0);

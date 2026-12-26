@@ -4,6 +4,7 @@
  * after the hoisted copies, which sched needs to issue the copy first.
  */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/moby.h"
@@ -92,7 +93,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
             if (object->next_seq != 10)
                 anim_start_blended_pal(object, 10, 0, 8);
             object->command = 0;
-            moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.0008377582f, 0.062831864f);
+            moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(2)), PAL_SPEED(PER_SEC(DEG(180))));
             robot_pick_random_walk_target(object, arena_get_camera_point(object->parent));
             object->state_time = 10000;
         }
@@ -113,7 +114,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
             } else if (object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 8);
         }
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
-        if (FastDiffRots(object->rot[2], angle) > 2.7925272f)
+        if (FastDiffRots(object->rot[2], angle) > DEG(160))
             flamethrower_robot_save_state_turn(object);
         goal = ((u8 *)state->flame_goal);
         if (!object->command && vec_distance_xy(object->position, goal) < 0.5f)
@@ -153,7 +154,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
     case 6:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != 9) anim_start_blended_pal(object, 9, 0, 8);
-            moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.005026549f, 0.5026549f);
+            moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
         }
         moby_step_at_own_position_factor_pal(object, heading);
         /* Fall through: both states leave when the movement flag is set. */
@@ -163,13 +164,13 @@ void flamethrower_l02_robot_update_pal(Moby *object)
         break;
     case 7:
         if (flag_set_first_pending(object)) {
-            moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.0008377582f, 0.062831864f);
+            moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(2)), PAL_SPEED(PER_SEC(DEG(180))));
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 12);
         }
         if (object->seq != 13 && vec_distance_xy(object->position, g_hero.motion.pos) < 15.0f &&
-            FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1])) < 1.5707965f) {
+            FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1])) < DEG(90)) {
             if (object->next_seq != 13) anim_start_blended_pal(object, 13, 0, 8);
-            moby_set_controller_speed_limits(object, 0.0016000001f, 0.040000003f, 0.0008377582f, 0.062831864f);
+            moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(2)), PAL_SPEED(PER_SEC(DEG(180))));
         } else if (vec_distance_xy(object->position, g_hero.motion.pos) > 2.8f) {
             if (!robot_turn_toward_target_pal(object))
                 moby_turn_toward_target_and_step_pal((char *)object, target.f, state->turn_direction);
@@ -178,7 +179,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
             moby_step_controller_pal(object, object->position, angle);
         }
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
-        if (FastDiffRots(object->rot[2], angle) > 2.7925272f)
+        if (FastDiffRots(object->rot[2], angle) > DEG(160))
             flamethrower_robot_save_state_turn(object);
         if (object->seq == 13) {
             bounds[1].q = 0;
@@ -196,7 +197,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
                 moby_transform_joint_to_world((char *)object, 4, (char *)&effect);
                 vec_scale_to_length(&near_point, bounds + 1, 0.85f);
                 vec_scale_to_length(&far_point, bounds + 1, 1.6f);
-                vec_scale_to_length(&velocity, matrix + 1, 0.3f);
+                vec_scale_to_length(&velocity, matrix + 1, PAL_SPEED(0.25f));
                 vec_scale_to_length(bounds + 1, bounds + 1, 3.0f);
                 FastVecAdd(&near_point, &near_point, &effect);
                 FastVecAdd(&far_point, &far_point, &effect);

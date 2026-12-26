@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -44,7 +46,6 @@ extern float g_platform_turn_rate __attribute__((sda));
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
 
-extern int g_pad_held_flags NOT_SDA;
 extern u8 g_platform_l17_sound_flag_2[];
 extern int ride_platform_is_carrying(void *);
 extern void table_set_entry_field(void *, int);
@@ -146,14 +147,14 @@ void UpdateRidePlatform_us2(u8 *object)
         break;
     case 3:
         math_approach_target_with_direction_mode(&moby->rot[1], 0.0f, &data->pitch_speed,
-                     g_platform_stop_angle_rate * 4.848137450608192e-06f,
-                     g_platform_stop_angle_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
+                     g_platform_stop_angle_rate * DEG_PER_SEC_SQ(1),
+                     g_platform_stop_angle_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         math_approach_target_with_direction_mode(moby->rot, 0.0f, &data->yaw_speed,
-                     g_platform_turn_rate * 4.848137450608192e-06f,
-                     g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
+                     g_platform_turn_rate * DEG_PER_SEC_SQ(1),
+                     g_platform_turn_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
             TryClaimNotice(10, 0x133F, 1);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 data->progress = 0;
                 moby->state = 4;
                 data->point = 1;
@@ -175,11 +176,11 @@ void UpdateRidePlatform_us2(u8 *object)
         break;
     case 6:
         math_approach_target_with_direction_mode(&moby->rot[1], 0.0f, &data->pitch_speed,
-                     g_platform_stop_angle_rate * 4.848137450608192e-06f,
-                     g_platform_stop_angle_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
+                     g_platform_stop_angle_rate * DEG_PER_SEC_SQ(1),
+                     g_platform_stop_angle_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         math_approach_target_with_direction_mode(moby->rot, 0.0f, &data->yaw_speed,
-                     g_platform_turn_rate * 4.848137450608192e-06f,
-                     g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
+                     g_platform_turn_rate * DEG_PER_SEC_SQ(1),
+                     g_platform_turn_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         exit_row = (PlatformPathRow *)data->exit_paths;
         if (exit_row->paths[moby->command] != -1 &&
             fast_vec_dist(moby->position, g_hero.motion.pos) > 15.0f) {
@@ -190,14 +191,14 @@ void UpdateRidePlatform_us2(u8 *object)
         goto updateSound;
     case 8:
         math_approach_target_with_direction_mode(&moby->rot[1], 0.0f, &data->pitch_speed,
-                     g_platform_stop_angle_rate * 4.848137450608192e-06f,
-                     g_platform_stop_angle_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
+                     g_platform_stop_angle_rate * DEG_PER_SEC_SQ(1),
+                     g_platform_stop_angle_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         math_approach_target_with_direction_mode(moby->rot, 0.0f, &data->yaw_speed,
-                     g_platform_turn_rate * 4.848137450608192e-06f,
-                     g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
+                     g_platform_turn_rate * DEG_PER_SEC_SQ(1),
+                     g_platform_turn_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
         if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
             TryClaimNotice(10, 0x133F, 1);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 data->progress = 0;
                 moby->state = 9;
                 data->point = g_path_l17_table[data->middle_paths[moby->command]]->count - 2;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -44,7 +45,7 @@ extern int g_subtitle_total_length[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_price_flags[] __attribute__((sda));
 extern GameFlagTable g_game_flag_table;
-extern u32 g_glow_class_flags, g_pad_held_flags;
+extern u32 g_glow_class_flags;
 extern int g_item_l19_price_table[];
 extern u8 g_request_l19_queue[];
 
@@ -110,7 +111,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x132F, (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]), -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l19_queue, 0x9A);
                 req_launch_queued(g_request_l19_queue);
                 moby_set_state(moby, 3, -1);
@@ -160,7 +161,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x1331, (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]), -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l19_queue, 0x99);
                 req_launch_queued(g_request_l19_queue);
                 moby_set_state(moby, 6, -1);
@@ -216,7 +217,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
             if (flag_is_byte_set()) {
                 text_print_localized_formatted(0x1333, g_player_bolts[9], g_player_bolts[9] * 30000, -1);
                 level_apply_index_for_key(moby);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += g_player_bolts[9] * 30000;
                     g_player_bolts[9] = 0;
@@ -227,7 +228,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
             } else {
                 text_print_localized_formatted(0x1333, g_player_bolts[9], g_player_bolts[9] * 3000, -1);
                 level_apply_index_for_key(moby);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += g_player_bolts[9] * 3000;
                     g_player_bolts[9] = 0;

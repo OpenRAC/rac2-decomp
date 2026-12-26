@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
@@ -27,12 +28,12 @@ void part_spawn_sparkle_drift_pal(Moby *moby)
         moby_transform_joint_to_world(moby, 0, &position);
     }
     i = 2;
-    vec_random_direction(&drift_a, g_sparkle_drift_a_min * 0.020000001f, g_sparkle_drift_a_max * 0.020000001f);
+    vec_random_direction(&drift_a, g_sparkle_drift_a_min * PAL_SPEED(PER_SEC(1)), g_sparkle_drift_a_max * PAL_SPEED(PER_SEC(1)));
     alpha = g_sparkle_l01_alpha_2;
     part_spawn_hero_relative(&position, &drift_a, g_sparkle_particle_type_a, alpha, math_random_int_below(255), 0, g_sparkle_scale_a);
     do {
         i--;
-        vec_random_direction(&drift_b, g_sparkle_drift_b_min * 0.020000001f, g_sparkle_drift_b_max * 0.020000001f);
+        vec_random_direction(&drift_b, g_sparkle_drift_b_min * PAL_SPEED(PER_SEC(1)), g_sparkle_drift_b_max * PAL_SPEED(PER_SEC(1)));
         FastVecAdd(&drift_a, &drift_a, &drift_b);
         alpha = g_sparkle_l01_alpha_2;
         part_spawn_hero_relative(&position, &drift_a, g_sparkle_particle_type_b, alpha, math_random_int_below(255), 0, g_sparkle_scale_b);

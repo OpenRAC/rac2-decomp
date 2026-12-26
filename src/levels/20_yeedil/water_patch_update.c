@@ -47,7 +47,7 @@ void water_patch_update(Moby *object)
     int absent;
 
     if (controller != 0 && controller->oclass == 0x45 /* moby class 69 */ &&
-        controller->state != 0xFE && controller->state != 0xFD &&
+        controller->state != MOBY_FREE && controller->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;
@@ -80,7 +80,7 @@ void water_patch_update(Moby *object)
     case 2:
         absent = -1;
         water_advance_controller_state((u8 *)&context);
-        child = (int *)(state->children);
+        child = (int *)state->children;
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
                 moby_set_flag_bit(g_group_l20_member_table + (*child << 8), state->enable);

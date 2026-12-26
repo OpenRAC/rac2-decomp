@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -79,7 +80,7 @@ void actor_init_pal(Moby *moby)
 
     vars->b70 = 8;
     vars->iA8 = 4;
-    vars->f80 = 0.080000006f;
+    vars->f80 = PAL_SPEED(PER_SEC(4));
     vars->b71 = 0x11;
     vars->f7C = 0.120000005f;
     vars->f84 = 0.006f;
@@ -107,14 +108,14 @@ void actor_init_pal(Moby *moby)
     vars->f114 = 0.5f;
     vars->f118 = 0.5f;
     vars->f11C = 0.5f;
-    vars->f140 = 0.2617994248867035f;
+    vars->f140 = DEG_PER_SEC(900);
     vars->f13C = 0.008f;
     vars->i14C = -1;
-    vars->f120 = 3.141590118408203f;
+    vars->f120 = 3.14159f;
     moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f,
-                0.005026549f, 0.25132746f);
+                PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
 
-    vars->f740 = vars->f740 * 0.01745329424738884f;
+    vars->f740 = vars->f740 * DEG(1);
     vars->p158 = vars->area680;
     vars->p15C = vars->area600;
     if (vars->i738 != -1)

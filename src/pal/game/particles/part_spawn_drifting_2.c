@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 /* part_spawn_drifting_2_pal, the PAL copy of part_spawn_drifting_2: the same C, with the life and timer scaled for 50 Hz, the
@@ -23,7 +24,7 @@ char *part_spawn_drifting_2_pal(char *pos, char *velocity, int life)
         p->texture = g_part_tex_drifting_table[0][0];
         p->size = math_random_float_range(g_drift_speed_range_low, g_drift_speed_range_high) * 105000.0f;
         p->spin = math_random_int_below(255);
-        p->timer = ((s32)(life) * 5 + 2) / 6;
+        p->timer = PAL_FRAMES(life);
         p->color = 0x40808080;
         qcopy(p->position, pos);
         qcopy(state, velocity);
@@ -35,7 +36,7 @@ char *part_spawn_drifting_2_pal(char *pos, char *velocity, int life)
             float min;
             float max;
             *(int *)(state + 0x14) = random;
-            timer = ((s32)(life / 2) * 5 + 2) / 6;
+            timer = PAL_FRAMES(life / 2);
             min = g_drift_gravity_min;
             max = min + scale;
             *(int *)(state + 0x10) = timer;

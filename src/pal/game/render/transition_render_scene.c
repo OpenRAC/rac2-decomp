@@ -78,7 +78,7 @@ void transition_render_scene_pal(void) {
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);
         DrawTexturedQuad(0x2C, g_screen_height-0x60, 64, 64, 0, 0, 64, 64, 0x80808080ULL, GetEffectTextureDescriptor(3));
         y = (float)((g_screen_height-0x40)<<4);
-        angle = (g_frame_counter_3%55)*-0.11423972994f;
+        angle = (g_frame_counter_3%55)*-0.11423973f;
         DrawRotatedSprite(1216.0f, y, 272.0f, 272.0f, angle, 64, 64, GetEffectTextureDescriptor(4));
         if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME) g_transition_force_flag = 25;
         else g_transition_force_flag = g_transition_force_flag-1;

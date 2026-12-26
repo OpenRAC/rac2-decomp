@@ -1,8 +1,10 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "structs/camera.h"
-/* part_spawn_scatter_pal, the PAL copy of part_spawn_scatter: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (math_random_int_range(1, 10)); scale two arguments; rewrap math_random_int_range((((int)(g_scatter_particle_value_min) * 5 + 2) / 6),D; rewrap 0x44; rewrap (particle != 0). */
+/* part_spawn_scatter_pal, the PAL copy of part_spawn_scatter: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (math_random_int_range(1, 10)); scale two arguments; rewrap math_random_int_range(PAL_FRAMES(g_scatter_particle_value_min),D; rewrap 0x44; rewrap (particle != 0). */
 #include "structs/moby.h"
 
 extern CameraSystem g_camera_l22_state;
@@ -32,14 +34,14 @@ void part_spawn_scatter_pal(Moby *moby, int joint, int position_arg, float radiu
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
     speed = math_random_float_range(radius * 0.020000001f, radius * 2 * 0.020000001f);
-    tilt = math_random_signed_float_range(0, 1.396263599395752f);
-    yaw = FastAddRotations(heading, math_random_signed_float_range(0, 1.5707964897155762f));
+    tilt = math_random_signed_float_range(0, DEG(80));
+    yaw = FastAddRotations(heading, math_random_signed_float_range(0, DEG(90)));
     vec_build_spherical_offset(velocity, speed, yaw, tilt);
     particle = part_spawn_spinning_spark_pal(0, 1.0f, 1.01f, radius * 210000.0f,
                              point, -1, velocity, 0x101010, 0);
-    if (((int)((particle != 0)) * 5 + 2) / 6) {
+    if (PAL_FRAMES(particle != 0)) {
         particle->blend = 0x44;
-        particle->timer = (((int)(math_random_int_range(g_scatter_particle_value_min,g_scatter_particle_value_max)) * 5 + 2) / 6);
+        particle->timer = PAL_FRAMES(math_random_int_range(g_scatter_particle_value_min,g_scatter_particle_value_max));
         particle->draw_range = FloatToInt(4.0f) + 0x60;
         data = particle->data;
         *(float *)(data + 0x1C) = IntToFloat(((int)((math_random_int_range(1, 10))) * 5 + 2) / 6);

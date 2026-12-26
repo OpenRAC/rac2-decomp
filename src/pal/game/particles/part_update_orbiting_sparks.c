@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -30,7 +31,7 @@ void part_update_orbiting_sparks_pal(Moby *owner)
             vec_scale_to_length((float *)other, (float *)position, 1.0f);
             FastVecAdd(position, position, owner->position);
             *(float *)(position + 0x20) += 0.75398237f;
-            if (*(float *)(position + 0x20) >= 6.2831854820251465f) {
+            if (*(float *)(position + 0x20) >= (2 * PI)) {
                 *(int *)(position + 0x24) = 0;
                 --data->player;
             }

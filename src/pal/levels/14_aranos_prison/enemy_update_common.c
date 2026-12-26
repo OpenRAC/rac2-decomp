@@ -1,5 +1,7 @@
 /* enemy_update_common_pal, the PAL copy of enemy_update_common: the same C, with the rates scaled for 50 Hz. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -45,17 +47,17 @@ int enemy_update_common_pal(Moby *moby)
         DAMAGE(vars)->f3c = 0.15f;
         DAMAGE(vars)->hit_anim_mode = 2;
         DAMAGE(vars)->f34 = DAMAGE(vars)->f30 = 1.0f;
-        turn = g_enemy_turn_degrees * 0.017453294f;
+        turn = g_enemy_turn_degrees * DEG(1);
         DAMAGE(vars)->f40 = moby->position[2] - 3.0f;
         ((ClimbingEnemyVars *)vars)->move.clearance = 0.3f;
         ((ClimbingEnemyVars *)vars)->move.radius = 1.0f;
         ((ClimbingEnemyVars *)vars)->move.max_speed = 0.120000005f;
-        ((ClimbingEnemyVars *)vars)->move.braking = ((ClimbingEnemyVars *)vars)->move.accel = 0.0072000003f;
-        ((ClimbingEnemyVars *)vars)->move.turn_braking = ((ClimbingEnemyVars *)vars)->move.turn_accel = 0.005026549f;
-        ((ClimbingEnemyVars *)vars)->move.max_slope = 3.1415927f;
+        ((ClimbingEnemyVars *)vars)->move.braking = ((ClimbingEnemyVars *)vars)->move.accel = PAL_ACCEL(0.005f);
+        ((ClimbingEnemyVars *)vars)->move.turn_braking = ((ClimbingEnemyVars *)vars)->move.turn_accel = PAL_ACCEL(DEG(0.2f));
+        ((ClimbingEnemyVars *)vars)->move.max_slope = PI;
         *(float *)(vars + 0x12C) = math_random_int_below(2) ? -turn : turn;
-        ((ClimbingEnemyVars *)vars)->move.weave_min_frames = ((s32)(g_enemy_u16_param_a) * 5 + 2) / 6;
-        ((ClimbingEnemyVars *)vars)->move.weave_max_frames = ((s32)(g_enemy_u16_params[0]) * 5 + 2) / 6;
+        ((ClimbingEnemyVars *)vars)->move.weave_min_frames = PAL_FRAMES(g_enemy_u16_param_a);
+        ((ClimbingEnemyVars *)vars)->move.weave_max_frames = PAL_FRAMES(g_enemy_u16_params[0]);
         ((ClimbingEnemyVars *)vars)->info.morph = 1;
         qcopy(((ClimbingEnemyVars *)vars)->goal, moby->position);
         ((ClimbingEnemyVars *)vars)->is_at_top = 1;

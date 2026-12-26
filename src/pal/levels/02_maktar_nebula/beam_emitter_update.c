@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "pvars/maktar_beam_emitter.h"
 #include "structs/moby.h"
@@ -69,9 +70,9 @@ void beam_emitter_update_pal(Moby *moby) {
         }
         value = vec_distance_xy(moby->position, g_camera_l02_position);
         if (value > 64.0f)
-            ApproachValue(&vars->power, 0.0f, 0.020000001f);
+            ApproachValue(&vars->power, 0.0f, PAL_SPEED(PER_SEC(1)));
         else
-            ApproachValue(&vars->power, 1.0f, 0.020000001f);
+            ApproachValue(&vars->power, 1.0f, PAL_SPEED(PER_SEC(1)));
         if (vars->power != 0.0f)
             gfx_add_draw_callback_first((void *)beam_draw_wavy_to_target_pal, moby);
         contact = moby_get_hit(moby, 0x10000, 0);
@@ -99,9 +100,9 @@ void beam_emitter_update_pal(Moby *moby) {
         break;
     }
     vars->angle = FastAddRotations(vars->angle, 0.06981318f);
-    vars->angle_2 = FastAddRotations(vars->angle_2, -0.12566373f);
+    vars->angle_2 = FastAddRotations(vars->angle_2, -PAL_SPEED(PER_SEC(DEG(360))));
     moby->position[2] = FastSin(vars->angle) * 0.5f + vars->base_z;
-    value = vars->fall + -0.080000006f;
+    value = vars->fall + -PAL_SPEED(PER_SEC(4));
     vars->fall = value;
     if (value > 1.0f)
         vars->fall = value - 1.0f;

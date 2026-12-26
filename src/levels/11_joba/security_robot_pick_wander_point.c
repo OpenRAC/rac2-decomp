@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/security_robot.h"
 #include "vector_math.h"
@@ -12,7 +13,7 @@ void security_robot_pick_wander_point(Moby *object, char *point)
     if (state->active != 0) {
         float dx = object->position[0] - *(float *)(point + 0x0);
         float dy = object->position[1] - *(float *)(point + 0x4);
-        float base = fast_arc_tan(dx, dy) + math_random_float_range(-0.17453295f, 0.17453295f);
+        float base = fast_arc_tan(dx, dy) + math_random_float_range(-DEG(10), DEG(10));
         float scale = 15.0f;
         float height_jitter;
 
@@ -24,7 +25,7 @@ void security_robot_pick_wander_point(Moby *object, char *point)
     } else {
         float dx = object->position[0] - *(float *)(point + 0x0);
         float dy = object->position[1] - *(float *)(point + 0x4);
-        float base = fast_arc_tan(dx, dy) + math_random_float_range(-0.78539825f, 0.78539825f);
+        float base = fast_arc_tan(dx, dy) + math_random_float_range(-DEG(45), DEG(45));
         float scale = math_random_float_range(-2.0f, 2.0f) + 8.0f;
 
         qcopy(state->goal, point);

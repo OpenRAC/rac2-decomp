@@ -1,6 +1,7 @@
 /* pickup_update_interactive_pal, the PAL copy of pickup_update_interactive: the same C, where UpdateEquipmentPieces
    becomes update_equipment_pieces_pal; 0x2798 becomes 0x12ea. */
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -23,7 +24,6 @@ extern unsigned int g_equipment_bits __attribute__((sda));
 extern Vec4 g_camera_l00_position;
 extern char g_hero_position[];
 
-extern unsigned int g_pad_held_flags;
 extern char g_hero_moby_default[];
 extern int g_pickup_request_pending __attribute__((sda));
 extern void update_equipment_pieces_pal(void *);
@@ -77,7 +77,7 @@ void pickup_update_interactive_pal(Moby *object) {
     if (object->flags & MOBY_HIDDEN) private->unk_0C = 0;
     if (private->unk_0C) {
         available = TryClaimNotice(2, 0x12ea, 1) != 0;
-        if ((g_pad_held_flags & 0x10) && available) {
+        if ((g_pad_state.pressed & PAD_TRIANGLE) && available) {
             offset.q = 0;
             angles.q = 0;
             offset.f[0] = 1.48f;

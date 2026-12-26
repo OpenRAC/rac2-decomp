@@ -65,8 +65,8 @@ void bouncer_update_l06_us2(Moby *object) {
         if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) allowed = 0;
     }
     else g_hero.weapon_cooldown = 40;
-    CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055555909872055f, aim, origin, target, 0);
-    state->result = coll_trace_projectile_to_impact(0.004055555909872055f, origin, aim, state, state->f10, object, 0, 0);
+    CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055556f, aim, origin, target, 0);
+    state->result = coll_trace_projectile_to_impact(0.004055556f, origin, aim, state, state->f10, object, 0, 0);
     was_running = ref_US2_L06_00446438_00 > 0.0f;
     fast_dec_float_timer(&ref_US2_L06_00446438_00);
     if (was_running && ref_US2_L06_00446438_00 <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);

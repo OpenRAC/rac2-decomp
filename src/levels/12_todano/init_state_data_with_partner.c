@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/trooper.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
@@ -23,7 +24,7 @@ extern void guard_switch_animation(void *,int,int,int);
 void InitStateDataWithPartner(Moby *creature) {
     TrooperVars *vars=creature->pvars;
     Moby *torso;
-    TrooperTorsoVars *torso_vars; InitBytes init_bytes=g_guard_init_bytes; float attach_pos[4]; int child_index,byte_index; u8 *parameters; float acceleration; int animation=9; float slow=0.004166666883975267f;
+    TrooperTorsoVars *torso_vars; InitBytes init_bytes=g_guard_init_bytes; float attach_pos[4]; int child_index,byte_index; u8 *parameters; float acceleration; int animation=9; float slow=PER_SEC_SQ(15);
     creature->scale*=g_guard_child_scale;
     vars->reaction.state=14;
     vars->reaction.behavior=animation;
@@ -31,10 +32,10 @@ void InitStateDataWithPartner(Moby *creature) {
     vars->reaction.big_anim=17;
     vars->reaction.death_anim=20;
     vars->reaction.tumble_anim=255;
-    vars->reaction.speed=0.36666667461395264f;
-    vars->reaction.rise_speed=0.11666667461395264f;
+    vars->reaction.speed=PER_SEC(22);
+    vars->reaction.rise_speed=PER_SEC(7);
     vars->reaction.gravity=slow;
-    vars->reaction.fall_gravity=0.008333333767950535f;
+    vars->reaction.fall_gravity=PER_SEC_SQ(30);
     vars->reaction.drag=slow;
     vars->reaction.bounce=0.4f;
     vars->reaction.small_top_time=5;
@@ -58,12 +59,12 @@ void InitStateDataWithPartner(Moby *creature) {
     vars->info.unk_0F=8;
     vars->info.look_range=FloatToInt(25.0f);vars->info.look_height=FloatToInt(16.0f);
     { float value_a,value_b,value_c,value_d;
-    acceleration=g_guard_acceleration*0.00027777778450399637f;
+    acceleration=g_guard_acceleration*PER_SEC_SQ(1);
     vars->move.walk_anim=12;vars->move.run_anim=11;
-    value_b=g_guard_anim_rate_b*0.01666666753590107f;value_c=g_guard_anim_rate_c*0.000004848137454391923f;
-    value_d=g_guard_anim_rate_d*0.0002908882452175021f;value_a=g_guard_anim_rate_a*0.00027777778450399637f;
+    value_b=g_guard_anim_rate_b*PER_SEC(1);value_c=g_guard_anim_rate_c*DEG_PER_SEC_SQ(1);
+    value_d=g_guard_anim_rate_d*DEG_PER_SEC(1);value_a=g_guard_anim_rate_a*PER_SEC_SQ(1);
     vars->move.radius=0.7f;vars->move.clearance=0.5f;vars->move.max_step_up=0.5f;vars->move.max_step_down=0.5f;
-    vars->move.max_slope=0.7853982448577881f;vars->move.walk_angle=0.349065899848938f;
+    vars->move.max_slope=DEG(45);vars->move.walk_angle=DEG(20);
     vars->move.gravity=acceleration;
     moby_set_controller_speed_limits(creature,value_a,value_b,value_c,value_d); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;

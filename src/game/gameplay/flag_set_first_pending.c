@@ -100,7 +100,7 @@ void moby_rotate_about_point(Moby *self, VecQuad *point, float x, float y, float
     transform_vector(&work.current, &work.initial, work.matrix);
     FastVecSub(&work.delta, &work.previous, &work.current);
     FastVecAdd(self->position, self->position, &work.delta);
-    mat_get_euler_angles((float *)work.matrix, (float *)(self->rot));
+    mat_get_euler_angles((float *)work.matrix, (float *)self->rot);
 }
 
 

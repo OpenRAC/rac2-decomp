@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/ui.h"
+#include "structs/movie.h"
 
 extern int DIntr(void);
 extern void SignalSema(int);
@@ -16,7 +17,6 @@ extern int sceMpegAddStrCallback();
 extern void mpeg_vibuf_get_free_regions(int *owner, int *first_address, int *first_count,
                          int *second_address, int *second_count);
 
-extern int mpeg_vibuf_get_queued_bytes(unsigned char *owner);
 
 
 extern int voBufIsFull(unsigned char *);
@@ -24,57 +24,54 @@ extern int voBufIsFull(unsigned char *);
 
 extern void EIntr(void);
 
+
 /* Rounds the waiting byte count up to a whole 2048-byte sector. */
-void mpeg_vibuf_align_pending_bytes(u8 *buf) {
-    WaitSema(*(s32 *)(buf + 0x40));
-    *(s32 *)(buf + 0x14) = (*(s32 *)(buf + 0x14) + 0x7ff) / 0x800 * 0x800;
-    SignalSema(*(s32 *)(buf + 0x40));
+/* rac1-decomp src/game/movie/vibuf.c: viBufFlush() */
+void mpeg_vibuf_align_pending_bytes(ViBuf *buf) {
+    WaitSema(buf->sema);
+    buf->new_bytes = ((buf->new_bytes + VI_SLOT_SIZE - 1) / VI_SLOT_SIZE) * VI_SLOT_SIZE;
+    SignalSema(buf->sema);
 }
 
 typedef struct { unsigned long long first, second; int offset, count; } Transfer;
 
-extern int viBufModifyPts(void *, Transfer *);
 
 /* a % b as a helper: once inlined, its zero-divisor check is tested against $0 */
 static inline int ring_mod(int a, int b) { return a % b; }
 
-/* viBufModifyPts : walks the transfer ring, trimming one message out of the slots */
-int viBufModifyPts(void *owner, Transfer *message)
-{
-    char *self = (char *)owner;
-    Transfer *slot;
-    int index = (*(int *)(self + 0x5C) - *(int *)(self + 0x58) + *(int *)(self + 0x54)) %
-                *(int *)(self + 0x54);
-    int unit = *(int *)(self + 0x8) << 11;
-    int go = 1;
 
-    if (*(int *)(self + 0x58) > 0) {
-        while (go && (slot = *(Transfer **)(self + 0x50) + index)->count != 0 &&
-                     message->count != 0) {
-            if (ring_mod(slot->offset + unit - message->offset, unit) < message->count) {
-                int take = message->offset + message->count - slot->offset;
-                if (slot->count < take) {
-                    take = slot->count;
+/* viBufModifyPts : walks the transfer ring, trimming one message out of the slots */
+/* rac1-decomp src/game/movie/vibuf.c: viBufModifyPts() */
+int viBufModifyPts(ViBuf *buf, TimeStamp *new_stamp) {
+    int i = (buf->next_stamp - buf->used_stamps + buf->stamp_count) % buf->stamp_count;
+    int size = buf->slot_count << VI_SLOT_LOG2;
+    int goes_on = 1;
+    TimeStamp *stamp;
+
+    if (buf->used_stamps > 0) {
+        while (goes_on && (stamp = &buf->stamps[i])->len != 0 && new_stamp->len != 0) {
+            if (ring_mod(stamp->pos + size - new_stamp->pos, size) < new_stamp->len) {
+                int overlap = new_stamp->pos + new_stamp->len - stamp->pos;
+                if (stamp->len < overlap) {
+                    overlap = stamp->len;
                 }
-                slot->offset = (slot->offset + take) % unit;
-                slot->count = slot->count - take;
-                if (slot->count == 0) {
-                    if ((long long)slot->first >= 0) {
-                        slot->first = -1;
-                        slot->second = -1;
-                        slot->offset = 0;
-                        slot->count = 0;
+                stamp->pos = (stamp->pos + overlap) % size;
+                stamp->len -= overlap;
+                if (stamp->len == 0) {
+                    if (stamp->pts >= 0) {
+                        stamp->pts = -1;
+                        stamp->dts = -1;
+                        stamp->pos = 0;
+                        stamp->len = 0;
                     }
-                    *(int *)(self + 0x58) = (*(int *)(self + 0x58) - 1 < 0) ?
-                                             0 : *(int *)(self + 0x58) - 1;
+                    buf->used_stamps = (buf->used_stamps - 1 < 0) ? 0 : buf->used_stamps - 1;
                 }
             } else {
-                go = 0;
+                goes_on = 0;
             }
-            index = (index + 1) % *(int *)(self + 0x54);
+            i = (i + 1) % buf->stamp_count;
         }
     }
-
     return 0;
 }
 
@@ -112,24 +109,23 @@ int mpeg_vibuf_add_timestamp(void *owner, Transfer *message, int unusedArg)
 
 
 /* Calls an engine helper and returns 1. */
-s32 mpeg_add_stream_callback(void) {
-    sceMpegAddStrCallback();
+/* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
+int mpeg_add_stream_callback(VideoDec *dec, int type, int number, int (*callback)(void *, void *, void *), void *arg) {
+    sceMpegAddStrCallback(dec, type, number, (int)callback, (int)arg);
     return 1;
 }
 
 /* Passes the free-space query on to the video buffer inside the decoder. */
-void mpeg_dec_get_free_regions(unsigned char *owner, int *first_address, int *first_count,
-                  int *second_address, int *second_count)
-{
-    mpeg_vibuf_get_free_regions((int *)(owner + 0x48), first_address, first_count,
-                 second_address, second_count);
+/* rac1-decomp src/game/movie/videodec.c: videoDecBeginPut() */
+void mpeg_dec_get_free_regions(VideoDec *dec, unsigned char **first, int *first_size, unsigned char **second, int *second_size) {
+    mpeg_vibuf_get_free_regions(&dec->input, first, first_size, second, second_size);
 }
 
-extern void mpeg_vibuf_add_pending_bytes(u8 *, s32);
 
 /* Forwards the byte count to the object's transfer buffer. */
-void mpeg_dec_add_pending_bytes(char *object, s32 count) {
-    mpeg_vibuf_add_pending_bytes((u8 *)object + 0x48, count);
+/* rac1-decomp src/game/movie/videodec.c: videoDecBeginPut() */
+void mpeg_dec_add_pending_bytes(VideoDec *dec, unsigned char **first, int *first_size, unsigned char **second, int *second_size) {
+    mpeg_vibuf_add_pending_bytes(&dec->input, first, first_size, second, second_size);
 }
 
 /* Measured target: byte-identical across all 27 levels. */
@@ -140,9 +136,10 @@ extern int mpeg_vibuf_stop_dma(void *);
 extern int mpeg_return_one(void *);
 
 /* Shuts down the video decoder's buffer and then the decoder itself. */
-int mpeg_dec_shutdown(u8 *decoder) {
-    mpeg_vibuf_stop_dma(decoder + 0x48);
-    mpeg_return_one(decoder);
+/* rac1-decomp src/game/movie/videodec.c: videoDecDelete() */
+int mpeg_dec_shutdown(VideoDec *dec) {
+    mpeg_vibuf_stop_dma(&dec->input);
+    mpeg_return_one(dec);
     return 1;
 }
 
@@ -170,9 +167,9 @@ int mpeg_dec_add_timestamp(char *object, unsigned long long first, unsigned long
 }
 
 /* Returns how many bytes are waiting in the decoder's video buffer. */
-int mpeg_dec_get_queued_bytes(unsigned char *owner)
-{
-    return mpeg_vibuf_get_queued_bytes(owner + 0x48);
+/* rac1-decomp src/game/movie/videodec.c: videoDecBeginPut() */
+int mpeg_dec_get_queued_bytes(VideoDec *dec, unsigned char **first, int *first_size, unsigned char **second, int *second_size) {
+    return mpeg_vibuf_get_queued_bytes(&dec->input, first, first_size, second, second_size);
 }
 
 
@@ -245,7 +242,6 @@ extern int mpeg_read_indirect_word(void *);
 extern void sceMpegReset(void *);
 extern int mpeg_set_output_buffer(void *, void *, int);
 extern void *mpeg_vobuf_get_next_frame(char *);
-extern void mpeg_vobuf_advance_write(u8 *);
 extern void mpeg_build_frame_packet(void *, void *, int, int, int);
 
 /* Main video decode loop: waits for a free output frame, decodes into it, and passes it on until stopped. */
@@ -367,11 +363,13 @@ s32 voBufIsFull(u8 *a0) {
     return (*(u32 *)(a0 + 0xC) ^ *(u32 *)(a0 + 0x10)) < 1;
 }
 
+
 /* Marks the next output frame as filled and moves to the following one. */
-void mpeg_vobuf_advance_write(u8 *pool) {
+/* rac1-decomp src/game/movie/vobuf.c: voBufIncCount() */
+void mpeg_vobuf_advance_write(VoBuf *buf) {
     DIntr();
-    *(s32 *)(*(u8 **)(pool+4) + *(s32 *)(pool+8) * 0x138c0) = 2;
-    *(volatile s32 *)(pool+0xc) += 1;
-    *(volatile s32 *)(pool+8) = (*(volatile s32 *)(pool+8) + 1) % *(s32 *)(pool+0x10);
+    *(int *)(buf->packets + buf->put * VO_PACKET_SIZE) = VO_FRAME_READY;
+    buf->count++;
+    buf->put = (buf->put + 1) % buf->size;
     EIntr();
 }

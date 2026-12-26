@@ -3,9 +3,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "enums/level.h"
 #include "globals/weather_camera_step.h"
-/* update_weather_particles_pal, the PAL copy of UpdateWeatherParticles: the same C, where 0.01666666753590107f
-   becomes 0.020000001f; 0.033333335070610046f becomes 0.040000003f; part_pick_random_wind_and_count becomes
+/* update_weather_particles_pal, the PAL copy of UpdateWeatherParticles: the same C, where 0.016666668f
+   becomes 0.020000001f; 0.033333335f becomes 0.040000003f; part_pick_random_wind_and_count becomes
    part_pick_random_wind_and_count_pal; part_spawn_weather becomes part_l01_spawn_burst_2_pal. */
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -50,7 +51,7 @@ void update_weather_particles_pal(Moby *moby)
     g_weather_hero_ptr = g_weather_saved_word;
     level = g_current_map_index[0];
     switch (level) {
-    case 12: case 19: case 512: special = 1; break;
+    case LEVEL_TODANO: case LEVEL_GRELBIN: case 512: special = 1; break;
     default: special = 0; break;
     }
     switch (special) {
@@ -78,7 +79,7 @@ void update_weather_particles_pal(Moby *moby)
         if (fast_dec_float_timer(g_wind_change_delay))
             part_pick_random_wind_and_count_pal(special);
         FastVecSub(delta, g_camera_l01_position, vars + 0x30);
-        g_weather_l01_camera_step.vec = *(VecQuad *)(delta);
+        g_weather_l01_camera_step.vec = *(VecQuad *)delta;
         x = g_breakable_alpha_check_a[0] - g_weather_fade_start;
         y = g_breakable_alpha_check_b[0] - g_weather_blend_start;
         count = g_wind_particle_count;
@@ -94,11 +95,11 @@ void update_weather_particles_pal(Moby *moby)
         origin[2] = ((Hero *)(g_camera_l01_position - 0x140))->motion.resolved_velocity_xy[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset, length, z, floor, scale;
-            *(VecQuad *)(pos) = *(VecQuad *)(origin);
-            offset = FastCos(math_random_float_range(0.0f, 6.2831854820251465f));
+            vec_copy((pos), (origin));
+            offset = FastCos(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, g_weather_offset_range);
             pos[0] += offset;
-            offset = FastSin(math_random_float_range(0.0f, 6.2831854820251465f));
+            offset = FastSin(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, g_weather_offset_range);
             pos[1] += offset;
             FastVecSub(velocity, pos, ((Hero *)(g_camera_l01_position - 0x140))->motion.resolved_velocity_xy);
@@ -137,11 +138,11 @@ void update_weather_particles_pal(Moby *moby)
             velocity[1] = g_wind_y[0] + math_random_float_range(-jitter, jitter);
             velocity[2] = -(speed * 0.020000001f);
             velocity[3] = 0.0f;
-            *(VecQuad *)(pos) = *(VecQuad *)(origin);
-            offset = FastCos(math_random_float_range(0.0f, 6.2831854820251465f));
+            vec_copy((pos), (origin));
+            offset = FastCos(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, 8.0f);
             pos[0] += offset;
-            offset = FastSin(math_random_float_range(0.0f, 6.2831854820251465f));
+            offset = FastSin(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, 8.0f);
             pos[1] += offset;
             g_falling_part_floor_height = ((Hero *)(g_camera_l01_position - 0x140))->motion.resolved_velocity_xy[2] - g_weather_floor_offset;
@@ -159,30 +160,30 @@ void update_weather_particles_pal(Moby *moby)
         goto finish;
     }
     if (extras) {
-        *(VecQuad *)(origin) = *(VecQuad *)(g_camera_l01_position);
+        vec_copy((origin), (g_camera_l01_position));
         vec_add_offset(origin, origin, 30.0f, ((Hero *)(g_camera_l01_position - 0x140))->motion.platform_carry[2], ((Hero *)(g_camera_l01_position - 0x140))->motion.platform_carry[1]);
         origin[2] = ((Hero *)(g_camera_l01_position - 0x140))->motion.resolved_velocity_xy[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset;
-            *(VecQuad *)(pos) = *(VecQuad *)(origin);
-            offset = FastCos(math_random_float_range(0.0f, 6.2831854820251465f));
+            vec_copy((pos), (origin));
+            offset = FastCos(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, 30.0f);
             pos[0] += offset;
-            offset = FastSin(math_random_float_range(0.0f, 6.2831854820251465f));
+            offset = FastSin(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, 30.0f);
             pos[1] += offset;
             part_spawn_ground_impact_effect(pos);
         }
-        *(VecQuad *)(origin) = *(VecQuad *)(g_camera_l01_position);
+        vec_copy((origin), (g_camera_l01_position));
         vec_add_offset(origin, origin, 4.0f, ((Hero *)(g_camera_l01_position - 0x140))->motion.platform_carry[2], ((Hero *)(g_camera_l01_position - 0x140))->motion.platform_carry[1]);
         origin[2] = ((Hero *)(g_camera_l01_position - 0x140))->motion.resolved_velocity_xy[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset;
-            *(VecQuad *)(pos) = *(VecQuad *)(origin);
-            offset = FastCos(math_random_float_range(0.0f, 6.2831854820251465f));
+            vec_copy((pos), (origin));
+            offset = FastCos(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, 8.0f);
             pos[0] += offset;
-            offset = FastSin(math_random_float_range(0.0f, 6.2831854820251465f));
+            offset = FastSin(math_random_float_range(0.0f, 6.2831855f));
             offset *= math_random_float_range(0.0f, 8.0f);
             pos[1] += offset;
             part_spawn_ground_impact_effect(pos);
@@ -190,5 +191,5 @@ void update_weather_particles_pal(Moby *moby)
     }
 finish:
     vars += 0x30;
-    *(VecQuad *)(vars) = *(VecQuad *)(g_camera_l01_position);
+    vec_copy((vars), (g_camera_l01_position));
 }

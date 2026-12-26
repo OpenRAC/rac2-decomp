@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/barlow_lift.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -64,15 +65,15 @@ void barlow_lift_update_pal(Moby *moby) {
         moby->state = 1;
     if (moby->state == 2) {
         f32 height = moby->position[2];
-        if (height >= 3e+01f)
-            moby->position[2] = height - 0.34000003f;
-        if (moby->position[2] < 3e+01f)
+        if (height >= 30.0f)
+            moby->position[2] = height - PAL_SPEED(PER_SEC(17));
+        if (moby->position[2] < 30.0f)
             moby->state = 4;
     }
     if (moby->state == 3) {
         math_spring_float_to_goal(&moby->position[2], (f32 *)vars, 55.0f,
-                      0.012f, 0.020000001f,
-                      0.54f);
+                      0.012f, PAL_ACCEL(PER_SEC_SQ(50)),
+                      PAL_SPEED(PER_SEC(27)));
         if (55.0f <= moby->position[2]) {
             PlayMobySound(0, 0, (char *)moby);
             vars->unk_04 = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -95,7 +96,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
             qcopy(&vars->position, &base[camera].forward[3]);
             qcopy(&vars->rotation, &base[camera].inverse[3]); }
         }
-        if (g_current_map_index[0] == 19 &&
+        if (g_current_map_index[0] == LEVEL_GRELBIN &&
             (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
             (!vars->requireHero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
@@ -104,7 +105,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
-            else if (g_current_map_index[0] == 19) SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
+            else if (g_current_map_index[0] == LEVEL_GRELBIN) SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
                                                  &g_swamp_patrol_positions[0][vars->camera].inverse[3], 1, 0, 0);
             else SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
                               &g_swamp_patrol_positions[0][vars->camera].inverse[3], 0, 0, 0);

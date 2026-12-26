@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -37,8 +38,8 @@ Moby *part_l00_spawn_spinning_debris(VecQuad *position, VecQuad *velocity)
         moby->state = 0;
         qcopy(moby->position, position);
         *(VecQuad *)vars->velocity = *velocity;
-        min_angle = -3.1415927f;
-        max_angle = 3.1415927f;
+        min_angle = -PI;
+        max_angle = PI;
         vars->unk_14 = 0;
         vars->min_life = 30;
         vars->max_life = 300;

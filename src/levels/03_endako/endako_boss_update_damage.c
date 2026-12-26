@@ -7,6 +7,7 @@
  * the death test's arms, so cse cannot share the zero constant and it is loaded twice.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -155,10 +156,10 @@ void endako_boss_update_damage(Moby *entity) {
                     i = state->stage * 2 + part;
                     bit = 1 << i;
                     local.q = 0;
-                    local.f[1] = 0.116666675f;
-                    local.f[2] = 0.083333336f;
+                    local.f[1] = PER_SEC(7);
+                    local.f[2] = PER_SEC(5);
                     if (part) {
-                        local.f[1] = -0.116666675f;
+                        local.f[1] = -PER_SEC(7);
                     }
                     matrix_mul_vec3(&local, &local, entity->rot_rows);
                     effect = cam_moby_create(entity, 1, entity->oclass, i, entity->position,

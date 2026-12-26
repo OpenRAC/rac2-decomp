@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -108,7 +109,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
         break;
     }
     case 1:
-        ctx->phase = FastAddRotations(ctx->phase, 0.10471977f);
+        ctx->phase = FastAddRotations(ctx->phase, PER_SEC(DEG(360)));
         value = FloatToInt((FastSin(ctx->phase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208)
             value = 208;
@@ -129,7 +130,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
                 frame.camera.f[0] = 246.85f;
                 frame.camera.f[1] = 198.19f;
                 frame.camera.f[2] = g_hero.motion.pos[2] + 1.5f;
-                frame.delta.f[2] = 1.5707965f;
+                frame.delta.f[2] = DEG(90);
                 frame.delta.f[0] = 0;
                 frame.delta.f[1] = 0;
                 cam_set_state_rotation(&frame.delta);
@@ -160,8 +161,8 @@ void UpdateAranosVerticalLift(Moby *moby) {
         qcopy(&frame.delta, moby->position);
         frame.delta.f[2] = ctx->target;
         if (fast_vec_dist(moby->position, &frame.delta) > 0.14f) {
-            math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], 0.0019444445f, 0.0016666667f,
-                          0.10000001f);
+            math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], PER_SEC_SQ(7), PER_SEC_SQ(6),
+                          PER_SEC(6));
             ++ctx->counter;
         } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 1.2f) {
             RELEASE();
@@ -185,7 +186,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
             if (IsPointInCuboid(g_hero.motion.pos, ctx->trigger)) {
                 if (F(obj, 0x18) - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < F(obj, 0x18))
                     break;
-                math_spring_float_to_goal(obj + 0x18, &ctx->velocity, ctx->otherTarget, 0.02f, 0.3f, 0.10000001f);
+                math_spring_float_to_goal(obj + 0x18, &ctx->velocity, ctx->otherTarget, 0.02f, 0.3f, PER_SEC(6));
                 ++ctx->counter;
             } else {
                 F(obj, 0x18) -= 0.08f;

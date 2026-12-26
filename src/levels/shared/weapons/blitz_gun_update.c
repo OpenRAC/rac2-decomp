@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/blitz_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -153,7 +154,7 @@ void blitz_gun_update(Moby *moby)
             return;
         self = owner;
         if (g_hero.aim_target) {
-            vec_compute_object_to_target(g_hero.aim_target,state->muzzle_position,(g_hero.facing),1.0f);
+            vec_compute_object_to_target(g_hero.aim_target,state->muzzle_position,g_hero.facing,1.0f);
             qcopy(g_hero.basis, g_hero.facing);
         }
         if (moby->state == 2) {
@@ -207,22 +208,22 @@ void blitz_gun_update(Moby *moby)
         } else {
             qcopy(forward, g_hero.basis);
             qcopy(up, g_hero.basis[1]);
-            FastVecScale(bias,(g_hero.basis[2]),-0.1f);
-            multiply_matrix3x3(frame,(g_hero.basis),orientation);
+            FastVecScale(bias,g_hero.basis[2],-0.1f);
+            multiply_matrix3x3(frame,g_hero.basis,orientation);
         }
         qcopy(state->aim_direction, forward);
         {
         int rayCount, rayIndex, clearIndex, restoreIndex;
         
         
-        step = 1.0471977f;
+        step = DEG(60);
         angle = 0.0f;
         rayCount = 0;
         for (clearIndex = 0; clearIndex < 20; clearIndex++) { hits[clearIndex] = 0; masks[clearIndex] = 0; }
         {
             for (rayIndex = 19; rayIndex >= 0; rayIndex--) {
-                char *hit;
-                float spread = math_random_float_range(0.01f,0.3272492588f);
+                Moby *hit;
+                float spread = math_random_float_range(0.01f,0.32724926f);
                 math_build_axis_angle_quat(rotation,(int)up,spread);
                 vec_rotate_by_quaternion(ray,forward,rotation);
                 vec_rotate_by_quaternion(rotatedBias,bias,rotation);
@@ -235,9 +236,9 @@ void blitz_gun_update(Moby *moby)
                 FastVecAdd(end,start,ray);
                 hit = beam_trace_and_apply_damage(moby,start,end,damage);
                 if (hit) {
-                    masks[rayCount] = *(int *)(hit + 0x98);
+                    masks[rayCount] = hit->collision;
                     hits[rayCount++] = hit;
-                    *(int *)(hit + 0x98) = 0;
+                    hit->collision = 0;
                 }
             }
         }

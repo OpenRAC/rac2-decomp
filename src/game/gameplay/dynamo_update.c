@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -22,7 +23,6 @@ extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
 extern char g_camera_eye_state[];
 extern int g_dynamo_launch_mode __attribute__((sda));
-extern int g_pad_held_flags __attribute__((nosda));
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern u8 g_dynamo_weapon_index __attribute__((nosda));
@@ -72,7 +72,7 @@ void dynamo_update(Moby *moby)
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, marker_position, 0x26, 0.0f, -1, 90.0f, 4);
             FastVecSub(to_target, state->target + 0x10, muzzle_position);
         }
-        if (!(g_pad_held_flags & g_hero.items[0].button_mask))
+        if (!(g_pad_state.pressed & g_hero.items[0].button_mask))
             break;
         if (state->target == 0)
             break;

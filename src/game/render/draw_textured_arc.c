@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/render.h"
 #include "vector_math.h"
 /* Emit sixteen textured annular quads between the two radii and angles. */
@@ -9,7 +10,7 @@ void DrawTexturedArc(int x,int y,int inner,int outer,int *colors,int *uv,int tex
     long depth=0xFFFFF000000000L;
     unsigned long texture=GetEffectTextureDescriptor(textureId);
     float step=(end-start)/(float)segments;
-    float angle=FastAddRotations(start,1.5707964897155762f);
+    float angle=FastAddRotations(start,DEG(90));
     float next=FastAddRotations(angle,step);
     {
         int i;

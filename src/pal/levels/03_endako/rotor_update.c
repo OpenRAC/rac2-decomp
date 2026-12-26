@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ void rotor_update_pal(char *object)
         vars->fade = 1.0f;
         break;
     case 1: {
-        f32 angle_step = 0.0003490659f;
+        f32 angle_step = PAL_SPEED(DEG_PER_SEC(1));
         f32 *speed_ptr = g_rotor_speed_table;
         f32 *ptr = vars->wobble;
         s32 i;
@@ -43,7 +44,7 @@ void rotor_update_pal(char *object)
         }
         gfx_add_draw_callback_first(rotor_draw, moby);
         if (flag_is_third_pending_set(moby) != 0) {
-            ApproachValue(&vars->fade, 0.0f, 0.040000003f);
+            ApproachValue(&vars->fade, 0.0f, PAL_SPEED(PER_SEC(2)));
             if (vars->fade <= 0.0f) {
                 moby_set_state(moby, 2, -1);
                 moby->collision = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -188,7 +189,7 @@ void joba_place_child_mobys(u8 *moby_arg) {
             break;
         case 0xDF7: /* moby class 3575 */
             part->position[2] += 0.5f;
-            drone_init_state(part, FloatToInt((f32)offset_total * 0.16666667f), 0);
+            drone_init_state(part, FloatToInt((f32)offset_total * PER_SEC(10)), 0);
             break;
         case 0xDF9: /* moby class 3577 */
             path_mover_reset(part, offset_total);

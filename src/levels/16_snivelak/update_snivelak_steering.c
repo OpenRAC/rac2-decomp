@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak_turret.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -56,14 +57,14 @@ void UpdateSnivelakSteering(Moby *object)
         g_steering_angle_settings.filtered_y = -math_fabs(g_hero.stick_y);
     ApproachValue(&g_steering_filtered_turn, g_hero.stick_x, 0.15f);
     ApproachValue(&g_steering_angle_settings.filtered_y, g_hero.stick_y, 0.15f);
-    deceleration = g_steering_decel_rate*0.000004848137451f;
+    deceleration = g_steering_decel_rate*DEG_PER_SEC_SQ(1);
     if (g_steering_filtered_turn != 0.0f) {
         if (math_fabs(g_steering_filtered_turn) >= 1.0f) {
-            acceleration = g_steering_accel_rate_alt[0]*0.000004848137451f;
-            target = g_steering_target_speed_alt[0]*((-g_steering_filtered_turn)*0.0002908882452f);
+            acceleration = g_steering_accel_rate_alt[0]*DEG_PER_SEC_SQ(1);
+            target = g_steering_target_speed_alt[0]*((-g_steering_filtered_turn)*DEG_PER_SEC(1));
         } else {
-            acceleration = g_steering_accel_rate*(math_fabs(g_steering_filtered_turn)*0.000004848137451f);
-            target = g_steering_target_speed*((-g_steering_filtered_turn)*0.0002908882452f);
+            acceleration = g_steering_accel_rate*(math_fabs(g_steering_filtered_turn)*DEG_PER_SEC_SQ(1));
+            target = g_steering_target_speed*((-g_steering_filtered_turn)*DEG_PER_SEC(1));
         }
     } else {
         acceleration = 0.0f;
@@ -79,15 +80,15 @@ void UpdateSnivelakSteering(Moby *object)
     }
     {
         float inputY = g_steering_angle_settings.filtered_y;
-        deceleration = smallRateSettings.deceleration*0.000004848137451f;
+        deceleration = smallRateSettings.deceleration*DEG_PER_SEC_SQ(1);
         if (inputY != 0.0f) {
             if (math_fabs(inputY) >= 1.0f) {
                 float turn = -g_steering_angle_settings.filtered_y;
-                acceleration = g_steering_rate_settings.high_acceleration*0.000004848137451f;
-                target = g_steering_rate_settings.high_speed*(turn*0.0002908882452f);
+                acceleration = g_steering_rate_settings.high_acceleration*DEG_PER_SEC_SQ(1);
+                target = g_steering_rate_settings.high_speed*(turn*DEG_PER_SEC(1));
             } else {
-                acceleration = smallRateSettings.low_acceleration*(math_fabs(g_steering_angle_settings.filtered_y)*0.000004848137451f);
-                target = smallRateSettings.low_speed*((-g_steering_angle_settings.filtered_y)*0.0002908882452f);
+                acceleration = smallRateSettings.low_acceleration*(math_fabs(g_steering_angle_settings.filtered_y)*DEG_PER_SEC_SQ(1));
+                target = smallRateSettings.low_speed*((-g_steering_angle_settings.filtered_y)*DEG_PER_SEC(1));
             }
         } else {
             acceleration = 0.0f;
@@ -105,8 +106,8 @@ void UpdateSnivelakSteering(Moby *object)
     if (state->turn_speed != 0.0f)
         object->rot[2] = FastAddRotations(object->rot[2], state->turn_speed);
     if (state->speed != 0.0f) {
-        local.limits.high = g_steering_limit_high_deg*0.017453294f;
-        local.limits.low = g_steering_angle_settings.min_angle*0.017453294f;
+        local.limits.high = g_steering_limit_high_deg*DEG(1);
+        local.limits.low = g_steering_angle_settings.min_angle*DEG(1);
         local.work.bounds = local.limits;
         math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.high - state->turn_offset, deceleration);
         math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.low - state->turn_offset, deceleration);
@@ -122,13 +123,13 @@ void UpdateSnivelakSteering(Moby *object)
     if (math_fabs(state->turn_speed)>0.0f || math_fabs(state->speed)>0.0f) {
         int handle = state->handle;
         VoicePoolRow *sound = VOICE_ROW(handle);
-        if (((char *)sound->voice.moby) != object || (sound->voice.state) == VOICE_FREE)
+        if (((char *)sound->voice.moby) != object || sound->voice.state == VOICE_FREE)
             state->handle = PlayMobySound(4, 4, object);
     } else {
         int handle = state->handle;
         if (handle != -1) {
             VoicePoolRow *sound = VOICE_ROW(handle);
-            if (((char *)sound->voice.moby) == object && (sound->voice.state) != VOICE_FREE)
+            if (((char *)sound->voice.moby) == object && sound->voice.state != VOICE_FREE)
                 snd_stop_voice(handle);
         }
         state->handle = -1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -153,7 +154,7 @@ void flying_l23_shot_update(Moby *moby) {
     if (vars->size[3] > g_flying_shot_vel_max_d) {
         vars->size[3] = g_flying_shot_vel_max_d;
     }
-    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_flying_shot_spin_degrees * 0.017453294f);
-    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_flying_shot_spin_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_flying_shot_spin_degrees * DEG(1));
+    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_flying_shot_spin_degrees * DEG(1));
     gfx_add_draw_callback_third((void *)blast_projectile_draw_glow, moby);
 }

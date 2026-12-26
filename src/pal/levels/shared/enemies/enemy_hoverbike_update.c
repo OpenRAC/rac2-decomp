@@ -62,27 +62,27 @@ void enemy_hoverbike_update_pal(Moby *moby)
         if (vars->target->state == 1 || vars->target->state == 4 || vars->target->state == 0)
             return;
         if (vars->target->state == 2 && (u8)(((u8 *)vars->target)[0xBC] - 5) < 2)
-            (vars->place_penalty)++;
+            vars->place_penalty++;
     }
     switch (moby->state) {
     case 0:
         if (coll_test_point(moby->position, 4, moby, vars->radius))
             *(VecQuad *)moby->position = g_collision_quad;
-        *(VecQuad *)vars->saved_position = *(VecQuad *)moby->position;
-        *(VecQuad *)vars->saved_rotation = *(VecQuad *)moby->rot;
+        vec_copy(vars->saved_position, moby->position);
+        vec_copy(vars->saved_rotation, moby->rot);
         dst = ((u8 *)vars->left_trail);
-        ph = (f32 *)(vars->phases);
+        ph = (f32 *)vars->phases;
         racer_compute_route_lengths(moby);
         moby->state = 1;
         vars->info.aim_height = 0;
-        t0 = g_hoverbike_axes.unk_000[0];
-        t1 = g_hoverbike_axes.unk_000[1];
-        t2 = g_hoverbike_axes.unk_000[2];
+        t0 = g_hoverbike_axes.rows[0];
+        t1 = g_hoverbike_axes.rows[1];
+        t2 = g_hoverbike_axes.rows[2];
         moby->flags |= 0x41;
         moby->lod_dist = 1;
-        u.axes.unk_000[0] = t0;
-        u.axes.unk_000[1] = t1;
-        u.axes.unk_000[2] = t2;
+        u.axes.rows[0] = t0;
+        u.axes.rows[1] = t1;
+        u.axes.rows[2] = t2;
         scale = moby->scale / moby->pclass->scale;
         src = (u8 *)&u.axes;
         for (i = 2; i >= 0; i--) {
@@ -108,7 +108,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
     case 3:
         if (moby->state_time == 0) {
             k = FindNearestRoutePointIndex(moby, vars->route, 1);
-            *(VecQuad *)moby->position = *(VecQuad *)(vars->route + k * 16 + 0x10);
+            vec_copy(moby->position, vars->route + k * 16 + 0x10);
             f = IntToFloat(k) * *(f32 *)(vars->route + 0x1C) +
                 (vars->near_hero != 0 ? 15.0f : 5.0f);
             vars->target_distance = f;
@@ -128,7 +128,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
                 moby->state = 2;
             }
         }
-        (moby->state_time)++;
+        moby->state_time++;
         break;
     case 4:
         moby->anim_speed = 0;

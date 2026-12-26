@@ -12,7 +12,7 @@ extern void cam_set_value_target(s32, s32, f32, f32, f32, f32);
 void cam_end_override(Moby *object) {
  (*(u8 *)((char *)object + 0x1d))=0;
  if (object->position[0]>=0.0f)
-  cam_set_value_target(0, 3, 1.1243411302566528f, 0.005f, 0.2f, 0.0f);
+  cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
 }
 
 

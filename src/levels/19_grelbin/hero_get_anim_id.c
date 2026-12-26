@@ -13,7 +13,7 @@ int hero_get_anim_id(int enabled)
 {
     unsigned char *entry;
 
-    if (g_hero.vehicle_mode == 4)
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT)
         return 13;
     if (enabled && g_hero.item_anim_held && g_hero.item_near_wall == 0) {
         entry = (unsigned char *)&g_weapon_l19_table[g_item_slot_to_record[hero_slot_item_id(0)]].is_weapon;

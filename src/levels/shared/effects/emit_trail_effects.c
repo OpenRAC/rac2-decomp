@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -27,7 +28,7 @@ void EmitTrailEffects(Moby *owner, void *pos, void *dir, float length)
     float chance, angle, inc, magnitude;
     int count, type, i;
 
-    *(VecQuad *)origin = *(VecQuad *)pos;
+    vec_copy(origin, pos);
     frame.types = g_trail_particle_types;
     frame.sizes = g_trail_particle_sizes;
     chance = math_random_float_range(0.0f, 1.0f);
@@ -39,7 +40,7 @@ void EmitTrailEffects(Moby *owner, void *pos, void *dir, float length)
     else
         count = (int)(length * 5.0f) + 2;
     type = -1;
-    inc = math_random_float_range(0.0f, 1.5707964f) + 0.1f;
+    inc = math_random_float_range(0.0f, PI / 2) + 0.1f;
     angle = math_random_float_range(0.0f, 3.926991f);
     if (chance < 0.05f)
         type = 0;
@@ -54,7 +55,7 @@ void EmitTrailEffects(Moby *owner, void *pos, void *dir, float length)
         frame.offset[2] = 0.3f;
         magnitude = FastVecDot(frame.offset, frame.step);
         FastVecScale(frame.point, frame.offset,
-            (length * 0.1f + frame.sizes.values[g_trail_size_index] * 1.05f) * 0.016666668f);
+            (length * 0.1f + frame.sizes.values[g_trail_size_index] * 1.05f) * PER_SEC(1));
         FastVecScale(frame.offset, frame.offset, 0.15f);
         FastVecAdd(frame.offset, frame.offset, origin);
         FastVecAdd(frame.offset, frame.offset, frame.bias);
@@ -62,7 +63,7 @@ void EmitTrailEffects(Moby *owner, void *pos, void *dir, float length)
         if (i == 1 && type >= 0) {
             FastVecAdd(frame.point, frame.point, dir);
             part_l04_spawn_spinning(frame.offset, frame.point, dir, frame.types.values[type], type,
-                magnitude * 0.01f + 0.05f, frame.offset[2] - 0.25f, 0.0027777778f);
+                magnitude * 0.01f + 0.05f, frame.offset[2] - 0.25f, PER_SEC_SQ(10));
         } else {
             racer_start_trail(owner, frame.point, dir, owner->position);
         }

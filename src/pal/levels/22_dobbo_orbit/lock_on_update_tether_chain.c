@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
@@ -133,8 +134,8 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
             for (t = g_nearby_l22_moby_list[0]; t != 0; t = g_nearby_l22_moby_list[++sn]) {
                 if (t != rope->first_target && t != rope->second_target) {
                     if (t != 0 && t->pclass != 0 && t->pclass->type == 5) {
-                        if (t->state != 0xFE) {
-                        if (t->state != 0xFD) {
+                        if (t->state != MOBY_FREE) {
+                        if (t->state != MOBY_DELETED) {
                             if (moby_get_target_info(t) != 0) {
                                 FastVecSub(target_pos, t->position, rope);
                                 if (g_hero_flag_a != 0) {
@@ -429,7 +430,7 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
                 an = 1;
         }
         {
-            short result = ((s32)(an) * 5 + 2) / 6;
+            short result = PAL_FRAMES(an);
             rope->u.s.unk_44 = result;
         }
     }
@@ -456,7 +457,7 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
                 bn = 1;
         }
         {
-            short result = ((s32)(bn) * 5 + 2) / 6;
+            short result = PAL_FRAMES(bn);
             rope->u.s.unk_46 = result;
         }
     }
@@ -472,7 +473,7 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
             ksize = 0.5f;
         }
         if (FastDecTimer(&g_tether_dot_timers[k]) != 0) {
-            g_tether_dot_timers[k] = ((s32)g_tether_dot_timer_resets[k] * 5 + 2) / 6;
+            g_tether_dot_timers[k] = PAL_FRAMES(g_tether_dot_timer_resets[k]);
             g_tether_dot_fades[k] = 0;
             angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
             angle1 = math_random_float_range(-1.0471977f, 0.17453295f);

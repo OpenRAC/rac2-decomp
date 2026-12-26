@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -55,7 +57,7 @@ void clank_scene_switch_update_pal(Moby *obj)
                     *(int *)(existing + 0x98) = 0;
                     *(unsigned short *)(existing + 0x34) = (*(unsigned short *)(existing + 0x34) | 0x41) & ~0x1000;
                 }
-                clank = CreateMoby(0x57);
+                clank = CreateMoby(MOBY_CLASS_CLANK);
                 moby_init_child_from_parent(clank, obj);
                 qcopy_nc(clank->position, g_linked_effect_records[vars->cuboid_index].position);
                 qcopy_nc(clank->rot, g_linked_effect_records[vars->cuboid_index].rotation);
@@ -170,7 +172,7 @@ void clank_scene_switch_update_pal(Moby *obj)
         return;
     }
     {
-        vars->phase = FastAddRotations(vars->phase, 0.12915438f);
+        vars->phase = FastAddRotations(vars->phase, PAL_SPEED(DEG_PER_SEC(370)));
         state = FastTweenColor(0x808C8C8C, 0x80282828,
             FastSin(vars->phase) * 0.5f + 0.5f);
         obj->glow_color = FastTweenColor(obj->glow_color, state, 0.18f);

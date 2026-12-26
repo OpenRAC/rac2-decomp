@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 /* snivelak_emit_smoke_sparks_pal, the PAL copy of snivelak_emit_smoke_sparks: the same C, with the tick at 50 Hz and both alphas scaled. */
@@ -22,7 +24,7 @@ extern u8 *part_spawn_hero_relative(void *, void *, s32, u32, u32, s32, float);
 void snivelak_emit_smoke_sparks_pal(u8 *moby) {
   float velocity[4];
   float pos[4];
-  float tick = 0.020000001f;
+  float tick = PAL_SPEED(PER_SEC(1));
   s32 i;
   u32 color;
   u32 alpha;
@@ -31,7 +33,7 @@ void snivelak_emit_smoke_sparks_pal(u8 *moby) {
   u8 *origin;
   origin = moby + 0x10;
   vec_random_direction(velocity, g_smoke_spark_dir_min * tick, g_smoke_spark_dir_max[0] * tick);
-  color = (((s32)(math_random_int_range(g_smoke_color_a_min, g_smoke_color_a_max[0])) * 5 + 2) / 6) & 255;
+  color = PAL_FRAMES(math_random_int_range(g_smoke_color_a_min, g_smoke_color_a_max[0])) & 255;
   random = math_random_int_below(255) & 255;
   particle = part_spawn_hero_relative(origin, velocity, g_smoke_particle_texture_a, color, random, 0, g_smoke_particle_scale_a);
   if (particle)
@@ -42,7 +44,7 @@ void snivelak_emit_smoke_sparks_pal(u8 *moby) {
     vec_random_direction(origin, 0.0f, 0.25f);
     FastVecAdd(origin, origin, moby + 0x10);
     velocity[2] = -(math_random_float_range(g_smoke_spark_speed_min[0], g_smoke_spark_speed_max[0]) * tick);
-    alpha = (((s32)(math_random_int_range(g_smoke_color_b_min[0], g_smoke_color_b_max[0])) * 5 + 2) / 6) & 255;
+    alpha = PAL_FRAMES(math_random_int_range(g_smoke_color_b_min[0], g_smoke_color_b_max[0])) & 255;
     random = math_random_int_below(255) & 255;
     particle = part_spawn_hero_relative(origin, velocity, g_smoke_particle_texture_b[0], alpha, random, 0, g_smoke_particle_scale_b[0]);
     if (particle)

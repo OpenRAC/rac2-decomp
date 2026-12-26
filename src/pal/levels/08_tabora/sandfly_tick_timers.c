@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/sandfly.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@ void sandfly_tick_timers_pal(char *moby_in) {
     if (moby->command != 0) {
         moby->command = 0;
         if (vars->life < 0xa7) {
-            vars->life = (s16)(((int)(math_random_int_range(0x12C, 0x168)) * 5 + 2) / 6);
+            vars->life = (s16)(PAL_FRAMES(math_random_int_range(0x12C, 0x168)));
         }
     }
     if (vars->attack_kind == 2) {

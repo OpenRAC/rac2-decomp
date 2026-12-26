@@ -14,5 +14,5 @@ void path_enemy_start_fall(Moby *self, char *velocity) {
     char *state = self->pvars;
 
     moby_set_state(self, 7, -1);
-    *(VecQuad *)(state + 0xF0) = *(VecQuad *)velocity;
+    vec_copy(state + 0xF0, velocity);
 }

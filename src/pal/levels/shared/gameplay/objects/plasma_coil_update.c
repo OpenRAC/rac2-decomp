@@ -96,7 +96,7 @@ void plasma_coil_update_pal(Moby *moby) {
         } else g_hero.weapon_cooldown=33;
         moby_transform_joint_to_world(moby,0,&origin);
         if (g_hero.aim_target) vec_compute_object_to_target(g_hero.aim_target,&origin,&velocity,speed);
-        else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
+        else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.78539824f,0.78539824f);
         if (vars->timer==0 && hit && get_ammo(-1)) {
             TargetInfo *extra;
             /* The copy only writes target; no scalar local or source field aliases it. */

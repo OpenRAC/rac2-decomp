@@ -308,7 +308,7 @@ void part_reset_quad_record_d(WorldQuad *record)
 /* Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. */
 void hero_check_state_repeat_helper(Moby *moby)
 {
-    if (IsPointInCuboid(g_hero_l11_position, *(int *)(moby->pvars)) == 0) return;
+    if (IsPointInCuboid(g_hero_l11_position, *(int *)moby->pvars) == 0) return;
     if (*(int *)(g_hero_l11_position + 0x2214) != 0x82) return;
     fast_dec_float_timer(g_hero_l11_position + 0x530);
     fast_dec_float_timer(g_hero_l11_position + 0x530);

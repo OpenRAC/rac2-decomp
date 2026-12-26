@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -62,9 +63,9 @@ void joba_shot_update(Moby *moby) {
  case 0: {
   pvars->info.look_range=FloatToInt(15);pvars->info.look_height=FloatToInt(4);
   {float speed, max, damping, turn, gravity, limit;
-  pvars->swerve=math_random_float_range(-pvars->swerve,pvars->swerve)*0.017453294f;
+  pvars->swerve=math_random_float_range(-pvars->swerve,pvars->swerve)*DEG(1);
   moby->update_dist=128;pvars->move.clearance=0;
-  speed=0.3f;max=0.75f;damping=0.5f;turn=1.134464144706726f;gravity=0.0027777778450399637f;limit=0.523598849773407f;
+  speed=0.3f;max=0.75f;damping=0.5f;turn=DEG(65);gravity=PER_SEC_SQ(10);limit=DEG(30);
   pvars->info.weight=3;pvars->info.aim_height=0;
   pvars->move.gravity=gravity;
   pvars->move.radius=speed;pvars->move.max_step_up=max;pvars->move.max_step_down=damping;pvars->move.max_slope=turn;pvars->move.walk_angle=limit;pvars->move.arrive_distance=0.1f;
@@ -81,7 +82,7 @@ void joba_shot_update(Moby *moby) {
   if(pvars->lifetime) {
    VecQuad *axis=&g_identity_l11_matrix;
    for(i=0;i<3;i++) {
-    *(VecQuad *)scratch.v.c=*(VecQuad *)moby->position;LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
+    vec_copy(scratch.v.c, moby->position);LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
     f=IntToFloat(g_joba_shot_lifetime);
     {
@@ -103,7 +104,7 @@ void joba_shot_update(Moby *moby) {
   FastVecAdd(moby->position,g_collision_l11_result.point.f,scratch.v.b);
   reflect_vector(pvars->move.velocity,pvars->move.velocity,g_collision_l11_result.normal.f);
   PlayMobySound(1,0,moby);
-  if(moby->state==2) {float bounce;moby->state=3;bounce=g_joba_shot_bounce_scale;(pvars->bounces)++;FastVecScale(pvars->move.velocity,pvars->move.velocity,bounce);}
+  if(moby->state==2) {float bounce;moby->state=3;bounce=g_joba_shot_bounce_scale;pvars->bounces++;FastVecScale(pvars->move.velocity,pvars->move.velocity,bounce);}
   if((s16)pvars->bounces>=g_joba_shot_max_bounces) moby->state=5;
   break;
  case 4: {
@@ -123,9 +124,9 @@ void joba_shot_update(Moby *moby) {
  case 5: {
   float f,t;
   if(flag_set_first_pending(moby)) {
-   moby->command=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
+   moby->command=0;f=math_random_float_range(15,40)*DEG(1);if(math_random_int_below(2))f=-f;
    t=g_joba_shot_float_param;
-   pvars->swerve=f;moby_set_controller_speed_limits(moby,(t+t)*0.00027777778450399637f,t*0.01666666753590107f,0.0011635529808700085f,0.10471977293491364f);
+   pvars->swerve=f;moby_set_controller_speed_limits(moby,(t+t)*PER_SEC_SQ(1),t*PER_SEC(1),DEG_PER_SEC(4),PER_SEC(DEG(360)));
   } else if(!moby->command) {
    center=arena_get_center_point(moby->parent);
    if(moby->position[2]<*(float *)(center+8)+g_joba_shot_height_offset) {
@@ -159,15 +160,15 @@ void joba_shot_update(Moby *moby) {
  {
   float f;
   float min,max;
-  f=vec_length_xy(pvars->move.velocity);min=0.0033333336468786f;max=0.10000000894069672f;
+  f=vec_length_xy(pvars->move.velocity);min=0.0033333336f;max=PER_SEC(6);
   if(f<min)f=min;if(f>max)f=max;
   f=f-min;
   moby->rot[1]=FastAddRotations(
-    ({float fraction=f/0.09666667878627777f;
-      (fraction*7+1)*0.017453294f;}),moby->rot[1]);
+    ({float fraction=f/0.09666668f;
+      (fraction*7+1)*DEG(1);}),moby->rot[1]);
  }
  if(moby->state>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,moby);
  if(moby->parent) {center=arena_get_center_point(moby->parent);if(moby->position[2]<*(float *)(center+8)-1){moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);}}
  if(moby_get_hit(moby,0x10000,0))moby_set_state(moby,6,-1);
- moby->hit_slot=MOBY_NO_HIT;if(moby->state_time<0xFFFF)(moby->state_time)++;
+ moby->hit_slot=MOBY_NO_HIT;if(moby->state_time<0xFFFF)moby->state_time++;
 }

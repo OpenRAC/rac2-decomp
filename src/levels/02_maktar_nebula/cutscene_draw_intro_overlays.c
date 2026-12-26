@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "globals/intro_frame_table.h"
 
@@ -35,7 +36,7 @@ void cutscene_draw_intro_overlays(void *unused) {
     int table_index, fade_frame, alpha, overlay_id, fade_out_id, extra;
     float fade_fraction;
 
-    if (g_current_map_index == 2) {
+    if (g_current_map_index == LEVEL_MAKTAR_NEBULA) {
         int first_end = 0x136, second_end = 0x17C, third_end = 0x190;
 
         frame_table = g_intro_frame_table;
@@ -43,7 +44,7 @@ void cutscene_draw_intro_overlays(void *unused) {
             if (g_mob_list.frame < 0x115) {
                 table_index = g_mob_list.frame - 0x10B;
                 if (table_index < 10)
-                    g_intro_overlay_value = frame_table.unk_000[table_index];
+                    g_intro_overlay_value = frame_table.values[table_index];
             }
         }
         overlay_id = -1;

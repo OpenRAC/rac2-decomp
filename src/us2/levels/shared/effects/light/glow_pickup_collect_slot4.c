@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/ui.h"
@@ -25,19 +27,19 @@ void glow_pickup_collect_slot4_us2(Moby *object)
         float capped;
 
         distance = fast_vec_dist((char *)g_glow_ring_draw_target_moby + 0x10, pos);
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(pos, (char *)g_glow_ring_draw_target_moby + 0x10, state + 0x40,
-                          0.008888889f, 0.0033333333f, 1.0666667f);
+                          PER_SEC_SQ(32), 0.0033333333f, PER_SEC(64));
         } else {
             if (distance < 60.0f) {
                 aim = object->pclass;
-                scaled = *(float *)(aim + 0x24) * 0.022222222f * distance;
+                scaled = *(float *)(aim + 0x24) * PER_SEC_SQ(80) * distance;
                 object->scale = scaled;
                 capped = *(float *)(aim + 0x24) * 0.3f;
                 if (capped > scaled)
                     object->scale = capped;
                 vec_spring_to_target(pos, (char *)g_glow_ring_draw_target_moby + 0x10, state + 0x40,
-                              0.0055555556f, 0.0016666667f, 0.5f);
+                              PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
             }
         }
         if (distance < 0.5f) {

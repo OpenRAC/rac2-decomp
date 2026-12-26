@@ -5,6 +5,8 @@
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -224,7 +226,7 @@ void mothership_update_pal(Moby *moby) {
         i = 0;
         g_mothership_reset_flag_b = 0;
         g_mothership_reset_flag_a = 0;
-        vars->f57C = 0.098174773f;
+        vars->f57C = 0.09817477f;
         vars->i578 = 0;
         g_enemy_relocate_count = 0;
         crowd_index = 0;
@@ -287,7 +289,7 @@ void mothership_update_pal(Moby *moby) {
         g_mothership_max_health = health * vars->f328;
         {
             float share = health * vars->f320 * 0.2f;
-            g_mothership_hit_damage_floor = share * 0.083333336f;
+            g_mothership_hit_damage_floor = share * PER_SEC(5);
             g_mothership_hit_damage_scale = share;
         }
         vars->f32C = 1.0f - (vars->f324 + vars->f320 + vars->f328);
@@ -297,9 +299,9 @@ void mothership_update_pal(Moby *moby) {
         vars->f50 = 7.0f;
         vars->f5C = 0.4f;
         vars->flags88 |= 5;
-        vars->f60 = 1.57079649f;
-        vars->f80 = 1.55334318f;
-        moby_set_controller_speed_limits(moby, 0.028f, 0.76000005f, 0.0025132746f, 0.25132746f);
+        vars->f60 = DEG(90);
+        vars->f80 = DEG(89);
+        moby_set_controller_speed_limits(moby, 0.028f, 0.76000005f, PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(720))));
         moby_set_state(moby, 2, 0);
         memset((unsigned char *)g_path_end_masks, 0, 0xFE0);
         vars->h390 = 0;
@@ -361,12 +363,12 @@ void mothership_update_pal(Moby *moby) {
         g_boss_part_age_counter++;
         g_hero.move_lock_timer = 8;
         vars->h390 = 0;
-        if (pad->pressed & 0x50) {
+        if (pad->pressed & (PAD_TRIANGLE | PAD_CROSS)) {
             g_boss_part_age_counter = 0;
             moby_set_state(moby, 1, 0);
             g_hero.move_lock_timer = 17;
             pad->pressed = 0;
-            g_boss_hud_timer = (((int)(g_mothership_init_value_a) * 5 + 2) / 6);
+            g_boss_hud_timer = PAL_FRAMES(g_mothership_init_value_a);
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x106b), -1);
         } else if (g_boss_part_age_counter < 30) {
             g_hero.state.current = HERO_STATE_IDLE;

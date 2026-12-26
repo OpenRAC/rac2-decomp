@@ -13,9 +13,9 @@ extern int g_selected_item_material __attribute__((sda));
 void gadget_screen_move_pair_pal(UiGadgetScreen *o, int buttons) {
     int index;
     if (buttons & 0x1000) {
-        snd_play_from_global_bank(3,0,0); (o->column)++; o->row=1; o->group=0;
+        snd_play_from_global_bank(3,0,0); o->column++; o->row=1; o->group=0;
     } else if (buttons & 0x4000) {
-        snd_play_from_global_bank(3,0,0); (o->column)++; o->group=1; o->row=0;
+        snd_play_from_global_bank(3,0,0); o->column++; o->group=1; o->row=0;
     } else if (buttons & 0x8000) {
         snd_play_from_global_bank(3,0,0); if (--o->column<0) o->column=1;
     } else if (buttons & 0x2000) {

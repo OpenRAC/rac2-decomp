@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -57,7 +58,7 @@ void dobbo_path_enemy_update(Moby *obj)
             vars->dobbo_timer = g_dobbo_timer_value;
             if ((u8)(s8)obj->next_seq != state)
                 anim_start_blended(obj, 2, 0, 5);
-            moby_set_controller_speed_limits(obj, 0.0066666668f, 0.06666667f, 0.8377582f, 0.8377582f);
+            moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             vars->move.area_path = vars->area;
             vars->aim_target = vars->next_path;
             moby_set_state(obj, 3, 3);
@@ -65,7 +66,7 @@ void dobbo_path_enemy_update(Moby *obj)
         break;
     case 3:
         if (!vars->aim.found && !vars->dobbo_timer) {
-            moby_set_controller_speed_limits(obj, 0.0066666668f, 0.06666667f, 0.8377582f, 0.8377582f);
+            moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
             moby_set_state(obj, 2, 2);
@@ -91,7 +92,7 @@ void dobbo_path_enemy_update(Moby *obj)
         vars->length += length / (vars->travel_time * 60.0f);
         if (length <= vars->length) {
             vars->length = length;
-            moby_set_controller_speed_limits(obj, 0.0066666668f, 0.06666667f, 0.8377582f, 0.8377582f);
+            moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             vars->move.flags &= ~4;
             moby_set_state(obj, 5, 3);
         }
@@ -105,7 +106,7 @@ void dobbo_path_enemy_update(Moby *obj)
         }
         enemy_update_wander_heading(obj, &vars->wander, &vars->move.radius);
         if (vars->is_flying) {
-            moby_set_controller_speed_limits(obj, 0.0066666668f, 0.06666667f, 0.8377582f, 0.8377582f);
+            moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             if ((u8)(s8)obj->next_seq != 2)
                 anim_start_blended(obj, 2, 0, 5);
             moby_set_state(obj, 6, -1);
@@ -151,7 +152,7 @@ void dobbo_path_enemy_update(Moby *obj)
             vars->sound = -1;
             FastVecSub(away, obj->position, g_hero.motion.pos);
             vec_transform_and_set_height(obj, away, away, 0, 0.0f);
-            vec_scale_to_length(away, away, 0.10000001f);
+            vec_scale_to_length(away, away, PER_SEC(6));
             part_spawn_masked_debris(obj, 0x3F, away, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             PlayMobySound(0, 0, obj);
             SetDeathBits(obj, 0, 3);

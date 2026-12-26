@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "vector_math.h"
@@ -47,7 +48,7 @@ void enemy_choose_next_state_pal(Moby *moby) {
     }
     choice = math_random_int_below(2) + 2;
     state->choice = choice;
-    state->timer_1810 = ((s32)(math_random_int_range(0xB4, 0x168)) * 5 + 2) / 6;
+    state->timer_1810 = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
     moby_set_state(moby, 3, 1);
 done:
     state->previous_mode = moby->behavior;

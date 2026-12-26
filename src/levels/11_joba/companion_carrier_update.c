@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -76,12 +77,12 @@ void companion_carrier_update(Moby *moby)
             tmp[3]=1.0f;
             tmp[1]=spread+spread-1.0f;
             spread+=0.333f;
-            *(VecQuad *)dir=*(VecQuad *)tmp;
+            vec_copy(dir, tmp);
             transform_vector(dir,dir,g_arena_camera_table[0]+(vars->cuboid<<7));
             {
                 float high = D_L11_001B2388_block[1];
                 float low = g_carrier_float_params;
-                hoverbike_bomb_spawn(moby,vec,dir,math_random_float_range(low,high)*0.00027777778f);
+                hoverbike_bomb_spawn(moby,vec,dir,math_random_float_range(low,high)*PER_SEC_SQ(1));
             }
         }
         moby_set_state(moby,3,-1);
@@ -92,7 +93,7 @@ void companion_carrier_update(Moby *moby)
         break;
     }
     if(active) {
-        vars->bob_phase=FastAddRotations(vars->bob_phase,0.034906592f);
+        vars->bob_phase=FastAddRotations(vars->bob_phase,PER_SEC(DEG(120)));
         sine=FastCos(vars->bob_phase);
         cosine=FastSin(vars->bob_phase);
         moby->position[2]-=vars->bob_offset;
@@ -100,7 +101,7 @@ void companion_carrier_update(Moby *moby)
         moby->position[2]+=vars->bob_offset;
         moby->rot[1]+=cosine*0.0015f;
         moby->rot[0]+=sine*0.0015f;
-        *(VecQuad *)vars->child->rot=*(VecQuad *)moby->rot;
+        vec_copy(vars->child->rot, moby->rot);
         FastVecScale(vec,moby->rot_rows[2],1.46f);
         FastVecAdd(vars->child->position,moby->position,vec);
         MobyAnimAdvance((void *)vars->child);

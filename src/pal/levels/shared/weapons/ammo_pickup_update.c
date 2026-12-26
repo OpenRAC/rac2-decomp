@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -63,12 +64,12 @@ void AmmoPickupUpdate_pal(Moby *moby)
         if(vars->unk_5C||moved) {
             if(fast_dec_word_timer(&vars->timer)) {
                 if(math_fabs(moby->position[2]-g_hero.motion.pos[2])>g_hero.reach_height)can_pickup=0;
-                else if(vec_distance_xy(moby->position,(g_hero.motion.pos))>g_hero.reach_distance)can_pickup=0;
+                else if(vec_distance_xy(moby->position,g_hero.motion.pos)>g_hero.reach_distance)can_pickup=0;
             }
         } else {
             can_pickup=0;
             if(math_fabs(moby->position[2]-g_hero.motion.pos[2])<g_hero.reach_height &&
-               vec_distance_xy(moby->position,(g_hero.motion.pos))<g_hero.reach_distance)vars->timer=3;
+               vec_distance_xy(moby->position,g_hero.motion.pos)<g_hero.reach_distance)vars->timer=3;
         }
         if(g_item_ammo_counts[vars->item] >=
            g_weapon_l00_table[g_item_slot_to_record[vars->item]].max_ammo)can_pickup=0;
@@ -95,7 +96,7 @@ check_enabled:
                 part_reset_effects_pal(sound,delta,-1);
             }
             moby_set_state(moby,2,-1);
-            vars->pull_speed=0.16000001f;
+            vars->pull_speed=PAL_SPEED(PER_SEC(8));
             vec_clear_128(vars);
             if(subtract_integer_with_clamp(g_frame_l00_counter[0]-g_sound_last_frame[0])>8) {
                 PlayMobySound(0,0,moby);g_sound_last_frame[0]=g_frame_l00_counter[0];
@@ -103,17 +104,17 @@ check_enabled:
         }
         break;
     case 2:
-        FastVecSub(to_player,moby->position,(g_hero.motion.pos));
-        matrix_mul_vec3(to_player,to_player,(g_hero.inv_rot_matrix));
+        FastVecSub(to_player,moby->position,g_hero.motion.pos);
+        matrix_mul_vec3(to_player,to_player,g_hero.inv_rot_matrix);
         target_speed=8.0f;
         if(to_player[2]>0.0f)target_speed=0.0f;
-        ApproachValue(&vars->pull_speed,target_speed,0.0096f);
+        ApproachValue(&vars->pull_speed,target_speed,PAL_ACCEL(0.006666667f));
         vec_scale_to_length(drift,(&g_hero.rot_matrix[8]),vars->pull_speed);
         FastVecAdd(moby->position,moby->position,drift);
-        FastVecAdd(moby->position,moby->position,(g_hero.motion.platform_carry));
+        FastVecAdd(moby->position,moby->position,g_hero.motion.platform_carry);
         speed=FastVecLength(vars);
-        ApproachValue(&speed,1.2800001f,0.0096f);
-        FastVecSub(to_target,(g_hero.motion.body_center),moby->position);
+        ApproachValue(&speed,PAL_SPEED(PER_SEC(64)),PAL_ACCEL(0.006666667f));
+        FastVecSub(to_target,g_hero.motion.body_center,moby->position);
         time=FastVecLength(to_target)/speed;
         if(time<25.0f)ApproachValue(&moby->scale,0.0f,moby->pclass->scale*0.04f);
         if(moby->scale==0.0f) {DeleteMoby(moby);return;}
@@ -121,7 +122,7 @@ check_enabled:
         vec_scale_to_length(vars,to_target,speed);
         FastVecAdd(moby->position,moby->position,vars);
         FastVecCross(spin_axis,(&g_hero.rot_matrix[8]),vars);
-        vec_set_direction_with_complement(spin_axis,spin_axis,0.10471977f);
+        vec_set_direction_with_complement(spin_axis,spin_axis,PAL_SPEED(DEG(5)));
         *(VecQuad *)up=0;up[2]=0.3f;
         matrix_mul_vec3(up_before,up,moby->rot_rows);
         quaternion_to_rotation_basis(spin_axis,matrix);

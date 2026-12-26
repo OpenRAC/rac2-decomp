@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -6,12 +7,13 @@
 #include "game/collision.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
+#include "structs/pad.h"
 #include "pvars/spring_holder.h"
 #include "structs/moby.h"
 
 extern f32 g_spring_holder_params[];
 extern f32 g_collision_hit_height[];
-extern s32 g_pad_held_flags[];
 extern f32 g_spring_holder_offset __attribute__((sda));
 extern f32 g_spring_holder_decay_rate __attribute__((sda));
 extern f32 g_spring_holder_length_limits[3] __attribute__((sda));
@@ -62,7 +64,7 @@ void spring_holder_update_pal(Moby *moby)
     case 1:
     case 2: {
         if (moby->state == 2) {
-            if (g_pad_held_flags[0] & 0xE0) {
+            if (g_pad_state.pressed & (PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 if (vars->contact) {
                     switch (*(s16 *)((vars->contact) + 0xAA)) {
                     case 0xB85:
@@ -90,16 +92,16 @@ void spring_holder_update_pal(Moby *moby)
         }
         math_approach_target_with_braking(&vars->velocity,
             vars->hang_z + g_spring_holder_offset - moby->position[2],
-            0.004f, 0.004f, 0.20000002f);
+            PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
         math_step_value_toward_target(&vars->length, &vars->stretch_speed,
-            0.0f, 0.004f, 0.004f, 0.40000004f);
+            0.0f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(20)));
         held_platform_move_by_input_pal(moby);
         break;
     }
     case 3: {
         Moby *contact;
 
-        vars->stretch_speed -= g_spring_holder_decay_rate * 0.00040000002f;
+        vars->stretch_speed -= g_spring_holder_decay_rate * PAL_ACCEL(PER_SEC_SQ(1));
         vars->length += vars->stretch_speed;
         if (!vars->has_sound) {
             PlayMobySound(1, 0, moby);
@@ -134,7 +136,7 @@ void spring_holder_update_pal(Moby *moby)
                     }
                     break;
                 }
-                case 0xFFD:
+                case MOBY_CLASS_MEGACORP_LASER_BOT:
                     height = contact->position[2] + 2.0f;
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
@@ -183,9 +185,9 @@ void spring_holder_update_pal(Moby *moby)
         *(f32 *)(buf + 0x20) = FastVecLength((char *)vars + 0xE0);
         distance = vec_distance_xy(buf + 0x10, buf);
         math_approach_target_with_braking(&vars->stretch_speed, *(f32 *)(buf + 8) - *(f32 *)(buf + 0x18),
-            0.008f, 0.008f, 0.20000002f);
+            PAL_ACCEL(PER_SEC_SQ(20)), PAL_ACCEL(PER_SEC_SQ(20)), PAL_SPEED(PER_SEC(10)));
         vars->length += vars->stretch_speed;
-        math_approach_target_with_braking((f32 *)(buf + 0x20), distance, 0.008f, 0.008f, 0.20000002f);
+        math_approach_target_with_braking((f32 *)(buf + 0x20), distance, PAL_ACCEL(PER_SEC_SQ(20)), PAL_ACCEL(PER_SEC_SQ(20)), PAL_SPEED(PER_SEC(10)));
         FastVecSub((char *)vars + 0xE0, buf, buf + 0x10);
         vars->velocity = 0;
         vec_clamp_length((char *)vars + 0xE0, *(f32 *)(buf + 0x20));

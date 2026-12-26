@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -115,7 +116,7 @@ void grelbin_character_look_at_update_us2(Moby *moby)
         if (vec_distance_xy(moby->position,g_hero.motion.pos) < 8.0f &&
             FastDiffRots(moby->rot[2],
                 fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],
-                             g_hero.motion.body_center[1]-moby->position[1])) < 1.5707965f) {
+                             g_hero.motion.body_center[1]-moby->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_114=120;
             else fast_dec_word_timer(&vars->timer_114);
         } else if (vars->timer_114) {
@@ -123,7 +124,7 @@ void grelbin_character_look_at_update_us2(Moby *moby)
             qcopy(vars->unk_100, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&vars->timer_118)) {
-            radians=0.017453294f;
+            radians=DEG(1);
             vars->timer_118=FloatToInt(math_random_float_range(180.0f,300.0f));
             rotation=FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*radians);
             vec_build_spherical_offset(vars->unk_100,6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
@@ -140,10 +141,10 @@ void grelbin_character_look_at_update_us2(Moby *moby)
         FastVecSub(&direction,&target,&origin);
         yaw=fast_subtract_rotations(fast_arc_tan(direction.f[0],direction.f[1]),moby->rot[2]);
         pitch=-fast_arc_tan(vec_length_xy(&direction),direction.f[2]);
-        if (yaw>1.5707965f) yaw=1.5707965f;
-        else if (yaw< -1.5707965f) yaw= -1.5707965f;
-        if (pitch>0.52359885f) pitch=0.52359885f;
-        else if (pitch< -0.52359885f) pitch= -0.52359885f;
+        if (yaw>DEG(90)) yaw=DEG(90);
+        else if (yaw< -DEG(90)) yaw= -DEG(90);
+        if (pitch>DEG(30)) pitch=DEG(30);
+        else if (pitch< -DEG(30)) pitch= -DEG(30);
         vars->pitch=pitch;
         vars->unk_68=yaw*0.6f;
         vars->unk_E8=yaw*0.4f;

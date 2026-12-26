@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
@@ -61,7 +62,7 @@ void swingshot_l03_node_update_pal(Moby *object) {
         }
         break;
     case 1:
-        if (object->oclass == 0x323 /* moby class 803 */) {
+        if (object->oclass == MOBY_CLASS_SWINGSHOT_NODE_2) {
             angle_pointer = &object->rot[2];
             angle = fast_arc_tan(g_hero_l03.position[0] - object->position[0],
                                   g_hero_l03.position[1] - object->position[1]);

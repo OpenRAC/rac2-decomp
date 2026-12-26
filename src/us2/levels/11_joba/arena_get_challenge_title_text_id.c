@@ -73,7 +73,7 @@ extern CameraSystem g_camera_l11_state;
 /* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
-   (arena_is_wave_complete.c): they reach the level's globals through $gp. */
+   arena_is_wave_complete.c: they reach the level's globals through $gp. */
 
 /* maps the class index to its measured identifier */
 /* Returns the text number of a challenge's title. (USA v2.00 text ids) */

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -53,16 +55,16 @@ void hero_update_part_objects_us2(void) {
         if (((Moby *)object)->oclass == 0xD54) UpdateEquipmentPieces_us2(object);
         if (object && *(short *)(object + 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && *(char **)(object + 0x68))
             math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
-                              (int)0x80AAAAD2, (int)0x80396464, 0.061086535f);
+                              (int)0x80AAAAD2, (int)0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index[0] == 26 && g_hero_part_state.mode == 0 && g_hero_part_state.timer < 260) {
+    if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_hero_part_state.mode == 0 && g_hero_part_state.timer < 260) {
         object = g_hero_part_state.parts[3];
         moby_transform_joint_point(object, 0, (char *)transform);
         object += 0x10;
         qcopy((transform + 3), object);
         for (j = 0; j < 8; j++) {
             transform_vector(&position, g_part_offset_positions[j & 1], transform);
-            vec_scale_to_length(&velocity, transform, 0.06666667f);
+            vec_scale_to_length(&velocity, transform, PER_SEC(4));
             velocity.f[3] = g_part_acceleration_params_gp;
             qzero_nc(&acceleration);
             acceleration.f[3] = g_part_acceleration_params[1];

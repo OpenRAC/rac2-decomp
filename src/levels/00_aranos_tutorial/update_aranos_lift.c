@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -118,7 +119,7 @@ void UpdateAranosLift(LiftObject *obj) {
         break;
     }
     case 1:
-        ctx->phase = FastAddRotations(ctx->phase, 0.10471977f);
+        ctx->phase = FastAddRotations(ctx->phase, PER_SEC(DEG(360)));
         value = FloatToInt((FastSin(ctx->phase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208) value = 208;
         else if (value < 80) value = 80;
@@ -155,7 +156,7 @@ void UpdateAranosLift(LiftObject *obj) {
         frame.delta.f[2] = ctx->upperHeight;
         if (fast_vec_dist(&obj->position, &frame.delta) > 0.14f) {
             math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, frame.delta.f[2],
-                          0.02f, 0.3f, 0.10000001f);
+                          0.02f, 0.3f, PER_SEC(6));
             ++ctx->frames;
         } else {
             if (vec_distance_xy(&obj->position, g_hero.motion.pos) > 1.2f) {
@@ -182,11 +183,11 @@ void UpdateAranosLift(LiftObject *obj) {
             if (height - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < height) {
                 if (IsPointInCuboid(g_hero.motion.pos, ctx->blockFlag)) break;
                 math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, ctx->lowerHeight,
-                              0.02f, 0.3f, 0.10000001f);
+                              0.02f, 0.3f, PER_SEC(6));
                 ++ctx->frames;
             } else {
                 math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, ctx->lowerHeight,
-                              0.0016666667f, 0.0033333334f, 0.10000001f);
+                              PER_SEC_SQ(6), 0.0033333334f, PER_SEC(6));
                 ++ctx->frames;
             }
             break;

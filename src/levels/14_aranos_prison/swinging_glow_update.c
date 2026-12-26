@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/swinging_glow.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -53,8 +54,8 @@ void swinging_glow_update(Moby *self) {
         base_glow = vars->glow;
         scaled_glow = (int)((float)base_glow * (float)vars->glow_percent * 0.01f);
         self->glow_color = (long long)(int)(0x80000000 | (scaled_glow << 16) | (scaled_glow << 8)) | base_glow;
-        if ((self->rot[2] >= 3.1415927f && !vars->swings_back) ||
-            (self->rot[1] <= -3.1415927f && vars->swings_back)) {
+        if ((self->rot[2] >= PI && !vars->swings_back) ||
+            (self->rot[1] <= -PI && vars->swings_back)) {
             moby_set_state(self, 3, -1);
             break;
         }
@@ -72,7 +73,7 @@ void swinging_glow_update(Moby *self) {
         break;
     case 3:
         if (flag_set_first_pending(self)) {
-            self->rot[2] = 3.1415927f;
+            self->rot[2] = PI;
             if (vars->pivot_moby) {
                 moby_set_flag_bit(vars->pivot_moby, 1);
             }

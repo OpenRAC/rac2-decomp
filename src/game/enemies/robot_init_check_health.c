@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
@@ -46,7 +47,7 @@ int robot_init_check_health(Moby *object)
         object->scale *= 1.1f;
         object->unk_7E |= 1;
         data->blocks.move=&data->move;
-        data->approach_angle *= 0.017453294f;
+        data->approach_angle *= DEG(1);
         data->info.look_range=FloatToInt(20.0f);
         data->info.look_height=FloatToInt(16.0f);
         if(math_random_int_below(2)==1) object->flags|=0x8000;
@@ -59,7 +60,7 @@ int robot_init_check_health(Moby *object)
         data->reaction.big_anim=21;
         data->reaction.death_anim=23;
         data->reaction.tumble_anim=24;
-        data->reaction.speed=0.10000001f;
+        data->reaction.speed=PER_SEC(6);
         data->reaction.rise_speed=1.0f/15.0f;
         data->reaction.gravity=1.0f/240.0f;
         data->reaction.fall_gravity=1.0f/120.0f;
@@ -70,12 +71,12 @@ int robot_init_check_health(Moby *object)
         data->move.radius=0.8f;
         data->move.max_step_up=0.4f;
         data->move.max_step_down=0.4f;
-        data->move.max_slope=1.134464144706726f;
-        data->move.walk_angle=0.52359885f;
-        data->move.gravity=0.0055555557f;
+        data->move.max_slope=DEG(65);
+        data->move.walk_angle=DEG(30);
+        data->move.gravity=PER_SEC_SQ(20);
         data->move.body_turns[0]=&data->left_turn;
         data->move.body_turns[1]=&data->right_turn;
-        moby_set_controller_speed_limits(object,0.0044444446f,1.0f/7.5f,0.0011635529808700085f,0.10471977f);
+        moby_set_controller_speed_limits(object,PER_SEC_SQ(16),1.0f/7.5f,DEG_PER_SEC(4),PER_SEC(DEG(360)));
         qcopy(data->wander.home,object->position);
         data->info.morph=1;
         data->fall_velocity=0;
@@ -129,7 +130,7 @@ int robot_init_check_health(Moby *object)
     status=moby_apply_damage_to_object(object,&data->reaction,0);
     if(status || special) {
         data->info.aim_height=0.5f;
-        if(status==5) {data->reaction.spin[0]=0;data->reaction.spin[1]=0.8377582f;}
+        if(status==5) {data->reaction.spin[0]=0;data->reaction.spin[1]=PER_SEC(DEG(2880));}
         group_alert_peers_type_a(object);
         if((status==4 || status==5 || special) && g_moby_group_count>=object->group && moby_count_group_not_in_state(object->group,-1)>=2) {
             list=g_moby_group_lists[object->group];
@@ -185,7 +186,7 @@ void robot_update_timers_limbs(Moby *object)
     joint_turn_update(object, first, 5, 0.03f, 0.3f);
     joint_turn_update(object, &data->right_turn, 6, 0.03f, 0.3f);
     if (object->state_time < 65535)
-        (object->state_time)++;
+        object->state_time++;
     joint_turn_set_cheat_scale(object, first, 5, 1, 2.5f);
 }
 
@@ -258,7 +259,7 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     euler_to_matrix(matrix, angles);
     FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, 0.5f);
-    matrix[12] = *(float *)(pos) + offset[0];
+    matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
@@ -455,7 +456,7 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     euler_to_matrix(matrix, angles);
     FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, 0.5f);
-    matrix[12] = *(float *)(pos) + offset[0];
+    matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
@@ -484,7 +485,7 @@ void enemy_record_position_trail(Moby *object) {
     state->trail_age = 0;
     state->trail_last = (state->trail_last + 1) % 4;
     if (state->trail_count < 4)
-        (state->trail_count)++;
+        state->trail_count++;
     mat_build_rotation_from_angles((u8 *)state + (state->trail_last * 16 + 0x420), object->rot);
     qcopy((u8 *)state + state->trail_last * 16 + 0x320,
           (char *)((int)state->blades[1] + 0x10));

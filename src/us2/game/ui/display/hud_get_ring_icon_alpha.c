@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -81,17 +83,16 @@ void hud_show_ring_us2(UiHud *hud, int value)
         F01bd4546_FUN_00349630(widget_3, 1);
         F01bd4546_FUN_00349630(widget_4, 1);
         F01bd4546_FUN_00349630(widget_5, 1);
-        F01bd4546_FUN_00349678(widget_0, *(s32 *)0x1A7B98 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(widget_1, *(s32 *)0x1A7B98 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(widget_2, *(s32 *)0x1A7B98 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(widget_3, *(s32 *)0x1A7B98 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(widget_4, *(s32 *)0x1A7B98 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(widget_5, *(s32 *)0x1A7B98 ? 0.14f : 0.116666675f);
+        F01bd4546_FUN_00349678(widget_0, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(widget_1, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(widget_2, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(widget_3, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(widget_4, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(widget_5, *(s32 *)0x1A7B98 ? 0.14f : PER_SEC(7));
     }
 }
 
 
-extern int g_menu_input_flags;
 extern float *sprite_get_frame(void *);
 
 /* Shows the colored label with a pulsing color and the given value; any d-pad input restarts the pulse. */
@@ -99,7 +100,7 @@ void hud_select_ring_slot_us2(UiHud *object, int visible, float value)
 {
     int *color;
     UiSprite *label;
-    if (g_menu_input_flags & 0xF000)
+    if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
     label = &object->ring_cursor;
     color = (int *)widget_get_colors((unsigned char *)label);

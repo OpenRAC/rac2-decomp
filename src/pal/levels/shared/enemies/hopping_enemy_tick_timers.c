@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -19,6 +20,6 @@ void hopping_enemy_tick_timers_pal(s32 moby_addr) {
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
     vars = vars + 0x280;
-    joint_turn_update(moby, vars, 0, 0.0432f, 0.43200004f);
+    joint_turn_update(moby, vars, 0, 0.0432f, PAL_ACCEL(0.3f));
     value_set_and_smooth_pal(moby, vars, 0, 1, 1.8f);
 }

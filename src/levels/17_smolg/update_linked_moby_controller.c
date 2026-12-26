@@ -26,7 +26,7 @@ void UpdateLinkedMobyController(Moby *moby)
 {
     LinkedVars *vars=moby->pvars;
     Moby *target;
-    Link *row=(Link *)(vars->links),*link;
+    Link *row=(Link *)vars->links,*link;
     int active,id,bits,half;
     float factor;
     if(vars->sound!=-1) {

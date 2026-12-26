@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/camera_point_actor.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/music.h"
@@ -93,23 +94,23 @@ void sway_update_pieces(Moby *actor) {
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(actor);
     if (fast_dec_word_timer(&state->timer) != 0) {
-        ApproachValue(&state->turn, state->turn_limit, 8.726647356525064e-4f);
+        ApproachValue(&state->turn, state->turn_limit, DEG_PER_SEC(3));
         if ((state->turn >= state->turn_limit && state->turn_limit >= 0.0f) ||
             (state->turn <= state->turn_limit && state->turn_limit <= 0.0f)) {
             state->timer = math_random_int_range(0x1E, 0x5A);
             if (0.0f < state->turn_limit)
                 state->turn_limit =
-                    -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 2.908882452175021e-4f);
+                    -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * DEG_PER_SEC(1));
             else
                 state->turn_limit =
-                    math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 2.908882452175021e-4f;
+                    math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * DEG_PER_SEC(1);
         }
     } else {
-        ApproachValue(&state->turn, 0.0f, 8.726647356525064e-4f);
+        ApproachValue(&state->turn, 0.0f, DEG_PER_SEC(3));
     }
     *(VecQuad *)angles = 0;
     angles[2] = state->turn;
-    *(VecQuad *)rotation = *(VecQuad *)angles;
+    vec_copy(rotation, angles);
     euler_rotation_basis(matrix, rotation);
     for (i = 0; i < state->frames; i++) {
         char *piece;
@@ -245,7 +246,7 @@ s32 arena_claim_enemy(Moby *actor, s32 classId, char *unused) {
     idCursor = (u16 *)listAddr;
     do {
         entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
-        if (entity != 0 && entity->state != 0xFE && entity->state != 0xFD
+        if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED
             && entity->oclass == classId && entity->state == 1) {
             entity->parent = actor;
             return arena_register_spawned_enemy(actor, entity);
@@ -277,7 +278,7 @@ char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
     idCursor = (u16 *)listAddr;
     do {
         entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
-        if (entity != 0 && entity->state != 0xFE && entity->state != 0xFD
+        if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED
             && entity->oclass == classId && entity->state == 1) {
             entity->parent = actor;
             switch (classId) {
@@ -300,7 +301,7 @@ char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
    was attached, 0 otherwise. */
 s32 arena_register_spawned_enemy(Moby *actor, Moby *enemy) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    char **slotList = (char **)(state->slots);
+    char **slotList = (char **)state->slots;
     char **slotPtr = slotList + state->spawn_slot;
     char *slotEntry = *slotPtr;
 
@@ -353,7 +354,7 @@ void arena_activate_spawn_slots(Moby *actor) {
    slot's object is in state 2 with no children left. */
 void arena_clear_spawn_slots(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    char **slotPtr = (char **)(state->slots);
+    char **slotPtr = (char **)state->slots;
     s32 i;
     s32 j;
     s32 all_done = 1;
@@ -489,7 +490,7 @@ void arena_pick_nearest_attackers(Moby *actor) {
                 flag = *(s16 *)(entity->pvars + 0x4EA);
                 break;
             }
-            if (entity != 0 && entity->state != 0xFE && entity->state != 0xFD &&
+            if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED &&
                 ((s16)kind == 0x9CA /* moby class 2506 */ || (s16)kind == 0xB22 /* moby class 2850 */) && flag != 1 &&
                 entity->state >= 4) {
                 if (best == 0) {
@@ -748,9 +749,9 @@ void arena_update_group_enemies(Moby *actor) {
         if (entity == 0)
             break;
         entityState = entity->state;
-        if (entityState == 0xFE)
+        if (entityState == MOBY_FREE)
             continue;
-        if (entityState == 0xFD)
+        if (entityState == MOBY_DELETED)
             continue;
         if (entityState < 3)
             continue;

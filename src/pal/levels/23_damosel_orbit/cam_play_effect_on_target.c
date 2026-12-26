@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 
 #include "structs/hero.h"
@@ -14,5 +15,5 @@ void cam_play_effect_on_target_pal(u8 *target,s32 flags,s32 duration,VecQuad *po
         moby_queue_hit(g_hero.moby,target,flags,&copy,settings,(f32)duration);
     else
         moby_queue_hit_default_push(g_hero.moby,target,flags,&copy,(f32)duration);
-    if((flags&4)!=0 || save!=0) g_boss_camera_timer=((s32)(g_cam_effect_saved_value_b) * 5 + 2) / 6;
+    if((flags&4)!=0 || save!=0) g_boss_camera_timer=PAL_FRAMES(g_cam_effect_saved_value_b);
 }

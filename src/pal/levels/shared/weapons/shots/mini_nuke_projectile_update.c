@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -50,7 +51,7 @@ void mini_nuke_projectile_update_pal(Moby *object) {
         vec_transform_or_copy(object->position, object->position);
         shop_trigger_current_state_effect((int)state, (int)state);
         part_steer_effect_direction(state->effect_slot, state, 0);
-        vec_add_object_direction_scaled(object->position, (float *)state, g_nuke_move_speed * 0.00040000002f);
+        vec_add_object_direction_scaled(object->position, (float *)state, g_nuke_move_speed * PAL_ACCEL(PER_SEC_SQ(1)));
         work.excluded[0] = 0;
         work.excluded[1] = 0xA5A;
         qcopy(&work.query.previous, &work.previous);

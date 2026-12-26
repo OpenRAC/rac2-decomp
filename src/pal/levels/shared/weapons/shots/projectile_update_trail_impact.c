@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -94,7 +95,7 @@ void projectile_update_trail_impact_pal(Moby *object)
         vec_scale_to_length(frame.payload.effects.point.f, state, math_random_float_range(0.0f, 1.0f) * length);
         FastVecAdd(frame.payload.effects.point.f, frame.payload.effects.point.f, object->position);
         part_spawn_cloud_pal(object->position, frame.payload.effects.velocity.f, 6, 127, 0xB0B0B0, 3,
-                      40000.0f, 1000.0f, 1.0f, -0.00039999998989515007f, 0.0f);
+                      40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
         frame.payload.effects.axis.q = 0;
         frame.payload.effects.axis.f[2] = 0.01f;
         matrix_mul_vec3(frame.payload.effects.axis.f, frame.payload.effects.axis.f, object->rot_rows);
@@ -108,7 +109,7 @@ void projectile_update_trail_impact_pal(Moby *object)
     frame.payload.impact.source_class = (u16)object->oclass;
     FastVecSub(frame.payload.impact.push.f, object->position, ((ProjectileTrailImpactVars *)state)->owner->position);
     frame.payload.impact.push.f[2] = 0.0f;
-    vec_scale_to_length(frame.payload.impact.push.f, frame.payload.impact.push.f, 2.0000002f);
+    vec_scale_to_length(frame.payload.impact.push.f, frame.payload.impact.push.f, PAL_SPEED(PER_SEC(100)));
     frame.payload.impact.push.f[3] = HIT_PUSH_MARK;
     frame.payload.impact.has_push |= 1;
     frame.payload.impact.kind = 4;

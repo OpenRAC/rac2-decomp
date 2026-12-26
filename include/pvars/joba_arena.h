@@ -14,7 +14,10 @@ typedef struct JobaArenaVars {
     /* 0x060 */ u8 unk_060;
     /* 0x061 */ u8 pad_061[0x8];
     /* 0x069 */ u8 unk_069;
-    /* 0x06A */ u8 pad_06A[0x16];
+    /* 0x06A */ u8 pad_06A[0x6];
+    /* 0x070 */ s16 unk_070;
+    /* 0x072 */ s16 unk_072;
+    /* 0x074 */ u8 pad_074[0xC];
     /* 0x080 */ f32 unk_080;
     /* 0x084 */ f32 unk_084;
     /* 0x088 */ u8 pad_088[0x4];
@@ -86,7 +89,13 @@ typedef struct JobaArenaVars {
     /* 0x1FC */ u16 spawn_timer;
     /* 0x1FE */ u8 pad_1FE[0x2];
     /* 0x200 */ u16 frames;
-    /* 0x202 */ u8 pad_202[0x9E];
+    /* 0x202 */ u8 pad_202[0x4E];
+    /* 0x250 */ f32 unk_250;
+    /* 0x254 */ u8 pad_254[0x2C];
+    /* 0x280 */ u32 unk_280;
+    /* 0x284 */ u32 unk_284;
+    /* 0x288 */ u32 unk_288;
+    /* 0x28C */ u8 pad_28C[0x14];
     /* 0x2A0 */ s16 used_ids[8];
     /* 0x2B0 */ s16 unk_2B0;
     /* 0x2B2 */ s16 unk_2B2;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "pvars/portal.h"
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
@@ -186,7 +188,6 @@ extern int g_current_map_index[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
-extern unsigned int g_pad_held_flags __attribute__((nosda));
 extern unsigned char g_message_queue[];
 extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
@@ -203,7 +204,7 @@ void portal_update(Moby *obj) {
         if (obj->next_seq != 2) anim_start_blended(obj, 2, 0, 1);
         moby_set_state(obj, 1, -1);
         obj->update_dist = 255;
-        if (g_current_map_index[0] == 26) obj->draw_dist = 255;
+        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY) obj->draw_dist = 255;
         qcopy(vars->start_position, obj->position);
         qcopy(vars->start_rotation, obj->rot);
         level_row = g_current_map_index[0] << 4;
@@ -211,7 +212,7 @@ void portal_update(Moby *obj) {
         if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
             if (vars->linked_moby) moby_set_flag_bit(g_moby_l02_pool + (vars->linked_moby << 8), 1);
         }
-        if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
             part_start_record_effect_by_index(vars->first_record, vars->second_record);
@@ -231,20 +232,20 @@ void portal_update(Moby *obj) {
                 currentLevel = g_current_map_index[0];
                 g_hero.jump_lock_timer = 2;
                 dest_level = 2;
-                if (currentLevel == 26) {
+                if (currentLevel == LEVEL_JAMMING_ARRAY) {
                     TryClaimNotice(8, 0x27b1, 1);
                 } else {
                     TryClaimNotice(8, g_moby_group_flags[obj->mission + (currentLevel << 4)] & 0x80 ? 0x27cd : 0x27b0, 1);
                     dest_level = 26;
                 }
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                     data_set_small_value_and_refresh(dest_level, 1);
                     if (dest_level == 26) g_game_flag_table[1] = 1;
                 }
             }
         }
-        if (g_current_map_index[0] == 26 && (g_moby_group_flags[0x1a0 + obj->mission] & 0x80)) {
+        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && (g_moby_group_flags[0x1a0 + obj->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
             if (req_push_queue(g_message_queue, 0xa7)) {
                 req_push_queue(g_message_queue, 4);

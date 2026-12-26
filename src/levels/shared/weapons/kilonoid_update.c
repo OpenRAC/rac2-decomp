@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/kilonoid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -90,7 +92,7 @@ void kilonoid_update(Moby *moby)
         vars->hits = 0;
         vars->unk_30 = 0;
         vars->kilonoid_state = g_kilonoid_state_value;
-        *(VecQuad *)vars->hero_position = *(VecQuad *)&g_hero.motion;
+        vec_copy(vars->hero_position, &g_hero.motion);
         {
             unsigned char *current = g_sound_state + (signed char)vars->sound_slot * 0x70;
             if (*(unsigned char **)(current+0x88) != moby || !current[0x74]) {
@@ -121,7 +123,7 @@ void kilonoid_update(Moby *moby)
         displaced = 0;
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(vars->hero_position, g_hero.motion.pos)>400.0f) displaced = 1;
         if (displaced) {
-            if (g_current_map_index == 7 && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9 /* moby class 4569 */) {
+            if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9 /* moby class 4569 */) {
                 ref_L00_003D4A20_04(scratch, g_hero.motion.pos, vars->hero_position);
                 ref_L00_003D4A20_05(moby->position, moby->position, scratch);
             } else {
@@ -132,7 +134,7 @@ void kilonoid_update(Moby *moby)
                 goto destroy;
             }
         }
-        *(VecQuad *)vars->hero_position = *(VecQuad *)&g_hero.motion;
+        vec_copy(vars->hero_position, &g_hero.motion);
         if (vars->fade_frames>20 && (moby->anim_flags&2)) {
             if (moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, ref_L00_003D4A20_07(7, 12));
             moby->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);
@@ -178,10 +180,10 @@ destroy:
         if (vars->fade_frames&1) spin_direction = -spin_direction;
         n = ref_L00_003D4A20_07(g_kilonoid_random_min, g_kilonoid_random_max);
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);
-        ref_L00_003D4A20_15(scratch, n, color, 2, spin_direction, &zero, 0, f, 0.001f, g_kilonoid_effect_size*0.00027777778f);
+        ref_L00_003D4A20_15(scratch, n, color, 2, spin_direction, &zero, 0, f, 0.001f, g_kilonoid_effect_size*PER_SEC_SQ(1));
         ((Moby *)moby)->flags |= 0x200;
         moby->alpha -= 128/g_kilonoid_fade_frames;
-        moby->rot[2] = ref_L00_003D4A20_16(moby->rot[2], 0.41887909f);
+        moby->rot[2] = ref_L00_003D4A20_16(moby->rot[2], PER_SEC(DEG(1440)));
         break;
     }
     if (moby->state) {

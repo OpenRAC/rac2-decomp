@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -118,9 +120,9 @@ void launch_platform_update_pal(Moby *self) {
             self->rot[1] = 0;
             zero = self->rot[0];
             self->position[2] = vars->rest_height;
-            vars->vertical_speed += math_random_float_range(zero, g_launch_platform_lift_max * 0.020000001f);
-            vars->spin_x = math_random_float_range(zero, g_launch_platform_spin_x_max * 0.0003490659f);
-            vars->spin_y = math_random_float_range(zero, g_launch_platform_spin_y_max * 0.0003490659f);
+            vars->vertical_speed += math_random_float_range(zero, g_launch_platform_lift_max * PAL_SPEED(PER_SEC(1)));
+            vars->spin_x = math_random_float_range(zero, g_launch_platform_spin_x_max * PAL_SPEED(DEG_PER_SEC(1)));
+            vars->spin_y = math_random_float_range(zero, g_launch_platform_spin_y_max * PAL_SPEED(DEG_PER_SEC(1)));
             self->position[2] = vars->rest_height;
         }
         {
@@ -132,7 +134,7 @@ void launch_platform_update_pal(Moby *self) {
         }
         if (self->position[2] >= vars->rest_height) {
             self->position[2] += vars->vertical_speed;
-            vars->vertical_speed -= g_launch_platform_gravity * 0.00040000002f;
+            vars->vertical_speed -= g_launch_platform_gravity * PAL_ACCEL(PER_SEC_SQ(1));
             if (vars->vertical_speed > 0.0f) {
                 self->rot[0] = FastAddRotations(vars->spin_x, self->rot[0]);
                 self->rot[1] = FastAddRotations(vars->spin_y, self->rot[1]);
@@ -147,16 +149,16 @@ void launch_platform_update_pal(Moby *self) {
     case 3:
         count = 0;
         for (protopet = protopet_count_group(vars->group, &count); protopet != 0; protopet = protopet_count_group(vars->group, &count)) {
-            vec_scale_to_length(velocity, g_launch_platform_direction, g_launch_platform_speed * 0.020000001f);
+            vec_scale_to_length(velocity, g_launch_platform_direction, g_launch_platform_speed * PAL_SPEED(PER_SEC(1)));
             matrix_mul_vec3(velocity, velocity, self->rot_rows);
-            vec_add_random_offset(velocity, g_launch_platform_jitter * 0.020000001f);
+            vec_add_random_offset(velocity, g_launch_platform_jitter * PAL_SPEED(PER_SEC(1)));
             matrix_mul_vec3(position, g_launch_platform_spawn_offset, self->rot_rows);
             FastVecAdd(position, position, self->position);
             vec_scale_to_length(offset, velocity, 0.3f);
             add_vectors(tip, position, offset);
             protopet_launch_shot(protopet, position, velocity);
             protopet->parent = self;
-            vars->spawn_timer = ((s32)math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max) * 5 + 2) / 6;
+            vars->spawn_timer = PAL_FRAMES(math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max));
         }
         SpawnExplosion(self->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
         part_spawn_masked_debris(self, 0x1FF, g_effect_color_table, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);

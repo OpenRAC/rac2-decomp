@@ -55,7 +55,7 @@ void DamageNearbyMobys(Moby *self)
                 vec_scale_to_length(&hit, &hit, 1.0f);
                 make_hit_descriptor(&hit, self, 0x830000, direction,
                               (&g_weapon_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage);
-                *(VecQuad *)hit.direction = *(VecQuad *)direction;
+                vec_copy(hit.direction, direction);
                 hit.enabled = 1;
                 hit.direction[3] = HIT_PUSH_MARK;
                 hit.kind = 5;

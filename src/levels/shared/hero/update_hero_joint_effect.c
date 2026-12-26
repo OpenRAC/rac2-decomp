@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -59,11 +60,11 @@ void UpdateHeroJointEffect(void)
             ApproachValue(&g_hero.antenna_moby->scale, g_hero.antenna_moby->pclass->scale * scale, 0.02f);
         }
     }
-    g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.049451005f);
+    g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PER_SEC(DEG(170)));
     first = 0x281414C8;
     second = 0x1E00004B;
     if (!FastDecTimer(&g_hero.antenna_flash_timer)) {
-        g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.20362177f);
+        g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, DEG_PER_SEC(700));
         switch (g_hero.antenna_flash_kind) {
         case 1: first = 0x2814C814; second = 0x1E004B00; break;
         case 2: first = 0x2814C8C8; second = 0x1E004B4B; break;

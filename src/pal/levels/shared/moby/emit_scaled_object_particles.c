@@ -25,7 +25,7 @@ void emit_scaled_object_particles_pal(Moby *object)
         return;
 
     moby_transform_joint_point(object, 0, matrix);
-    weight = FastVecLength(matrix) * 0.9746588468551636f;
+    weight = FastVecLength(matrix) * 0.97465885f;
     if (weight > 1.0f)
         weight = 1.0f;
     energy = weight * 44000.0f + 6000.0f;
@@ -65,8 +65,8 @@ void emit_scaled_object_particles_pal(Moby *object)
     }
 
     energy = weight * 25000.0f + 5000.0f;
-    radius = weight * 0.015000000596046448f + 0.01f;
-    vec_scale_to_length(velocity, matrix + 8, weight * -0.015000000596046448f + -0.01f);
+    radius = weight * 0.015000001f + 0.01f;
+    vec_scale_to_length(velocity, matrix + 8, weight * -0.015000001f + -0.01f);
 
     /* Smaller, short-lived sparks. */
     {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -89,7 +90,7 @@ void UpdatePrisonPulseEffect(Moby *self)
         s->wa8=20; s->wac=s->w14=0.8f;
         s->wb0=70; s->wb4=s->w9c=2.0f;
         for(i=0;i<32;i++) {
-            g_spark_quad_angles[i]=math_random_float_range(-3.1415927f,3.1415927f);
+            g_spark_quad_angles[i]=math_random_float_range(-PI,PI);
             g_spark_quad_progress[i]=(float)i*0.03125f;
         }
         s->wb8=71; s->wbc=1.0f;
@@ -122,5 +123,5 @@ void UpdatePrisonPulseEffect(Moby *self)
     }
     }
     s->currentScale=s->baseScale+s->pulseScale*
-        FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)s->pulseFrames));
+        FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*(2 * PI)/(float)s->pulseFrames));
 }

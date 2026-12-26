@@ -81,7 +81,7 @@ void group_swap_with_free_member(Moby *obj)
         p++;
     } while (t >= 0);
     found = moby_get_motion_data((char *)addr);
-    *(VecQuad *)parent = *(VecQuad *)found;
+    vec_copy(parent, found);
     vec_clear_128((int)found);
     found->formation_place = 0;
     parent->formation_place = 1;

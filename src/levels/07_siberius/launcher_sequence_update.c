@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -68,7 +69,7 @@ void launcher_sequence_update(char *moby_arg)
             }
             pvars->f104 = math_random_angle();
             pvars->f108 = math_random_angle();
-            *(VecQuad *)pvars->home_position = *(VecQuad *)moby->position;
+            vec_copy(pvars->home_position, moby->position);
             moby_set_state(moby, 1, -1);
             moby->collision = 0;
             moby->flags = (moby->flags | 0x41) & 0xEFFF;
@@ -122,8 +123,8 @@ void launcher_sequence_update(char *moby_arg)
                         member = g_moby_l07_array[0] + ((*id_ptr & 0x7FFF) << 8);
                         if (member == 0)
                             break;
-                        if (member->state != 0xFE) {
-                            if (member->state != 0xFD) {
+                        if (member->state != MOBY_FREE) {
+                            if (member->state != MOBY_DELETED) {
                                 switch (member->oclass) {
                                 case 0xD29 /* moby class 3369 */:
                                     PlayMobySound(0, 0, moby);
@@ -144,7 +145,7 @@ void launcher_sequence_update(char *moby_arg)
         }
     case 5: {
             SteerTowardTarget(moby);
-            ApproachValue(&pvars->exit_speed, 0.16666667f, 0.00083333335f);
+            ApproachValue(&pvars->exit_speed, PER_SEC(10), PER_SEC_SQ(3));
             pvars->exit_progress += pvars->exit_speed;
             if (30.0f < pvars->exit_progress) {
                 if (moby->in_view == 0) {

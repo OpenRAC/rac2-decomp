@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "globals/ref_l000032e4f000.h"
 
@@ -14,7 +15,7 @@ void cam_set_zoom_effect_pal(float size)
     RefL000032e4f000 *block;
     float zoom;
 
-    g_cam_zoom_effect_target = ((s32)(g_cam_zoom_effect_source) * 5 + 2) / 6;
+    g_cam_zoom_effect_target = PAL_FRAMES(g_cam_zoom_effect_source);
     zoom = size * (g_cam_zoom_scale * 1024.0f);
     block = &ref_L00_0032E4F0_00;
     block->field_22_c = 100.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 /* yeedil_boss_fire_lobbed_projectile_pal (1 place), the PAL copy of yeedil_boss_fire_lobbed_projectile with 50 Hz values: the
    per-frame scale 1/6 becomes 1/5 (0x3E4CCCCE, one ulp above 0.2f, written 0.20000002f), the
@@ -24,23 +25,23 @@ char *yeedil_boss_fire_lobbed_projectile_pal(Moby *moby)
     float aim_angle;
     float angle;
 
-    aim_angle = 0.78539825f;
+    aim_angle = DEG(45);
     yeedil_boss_compute_shot_launch_pal(moby, (char *)pos, (char *)vel, &aim_angle);
     pos[2] = pos[2] + 1.0f;
     if (aim_angle < 0.0f) {
-        if (aim_angle > -0.52359885f)
-            aim_angle = -0.52359885f;
-        else if (aim_angle < -0.78539825f)
-            aim_angle = -0.78539825f;
+        if (aim_angle > -DEG(30))
+            aim_angle = -DEG(30);
+        else if (aim_angle < -DEG(45))
+            aim_angle = -DEG(45);
     } else {
-        if (aim_angle > 0.78539825f)
-            aim_angle = 0.78539825f;
-        else if (aim_angle < 0.52359885f)
-            aim_angle = 0.52359885f;
+        if (aim_angle > DEG(45))
+            aim_angle = DEG(45);
+        else if (aim_angle < DEG(30))
+            aim_angle = DEG(30);
     }
     angle = FastAddRotations(aim_angle, moby->rot[2]);
-    vel[0] = FastCos(angle) * 0.20000002f;
-    vel[1] = FastSin(angle) * 0.20000002f;
+    vel[0] = FastCos(angle) * PAL_SPEED(PER_SEC(10));
+    vel[1] = FastSin(angle) * PAL_SPEED(PER_SEC(10));
     vel[2] = -0.04f;
     if (math_random_int_below(2) != 0) {
         FastVecScale(target_dir, vel, 75.0f);
@@ -50,6 +51,6 @@ char *yeedil_boss_fire_lobbed_projectile_pal(Moby *moby)
     FastVecAdd(target_dir, target_dir, pos);
     FastVecSub(target_dir, g_hero.motion.pos, target_dir);
     target_dir[2] = 0.0f;
-    vec_scale_to_length(target_dir, target_dir, 0.20000002f);
+    vec_scale_to_length(target_dir, target_dir, PAL_SPEED(PER_SEC(10)));
     return part_create_interpolated_emitter((int)moby, 0, pos, vel, target_dir, 0x96, 0x1F4, state->info.attack_damage[1]);
 }

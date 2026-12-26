@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
@@ -46,7 +47,7 @@ int coll_trace_projectile_to_impact(float *start, float *motion, float *destinat
             if (g_trace_collision_hit.surface > 0 || type != -1) {
                 if (type_out) *type_out = type;
                 qcopy(destination, g_trace_collision_hit.point.f);
-                if (g_current_map_index == 1 && type == 3 && g_trace_surface_height_ptr) {
+                if (g_current_map_index == LEVEL_OOZLA && type == 3 && g_trace_surface_height_ptr) {
                     destination[2] = *g_trace_surface_height_ptr;
                     qcopy(adjustment, step);
                     adjustment[2] = 0;

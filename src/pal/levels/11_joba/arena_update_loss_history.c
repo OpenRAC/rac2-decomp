@@ -39,7 +39,7 @@ void arena_update_loss_history_pal(Moby *object)
     members=g_moby_l11_table;
     do {
         member = members + ((*list & 0x7fff) << 8);
-        if (member != 0 && member->state != 254 && member->state != 253 && member->state != 1) {
+        if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->state != 1) {
             kind = member->oclass;
             if (kind == 0xd98) {
                 MemberHealth *hp = member->pvars;

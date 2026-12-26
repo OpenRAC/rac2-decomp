@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -18,7 +19,7 @@ void sliding_l18_door_update_pal(Moby *moby) {
  switch(moby->state) {
  case 0:
   qcopy(state->home,moby->position);
-  state->total_frames=(int)(state->distance/(state->speed*0.020000001f));
+  state->total_frames=(int)(state->distance/(state->speed*PAL_SPEED(PER_SEC(1))));
   vec_scale_to_length(state->step,state->direction,state->distance/(float)state->total_frames);
   moby_set_state(moby,1,-1);
   state->frames_open=0; state->is_open=0;

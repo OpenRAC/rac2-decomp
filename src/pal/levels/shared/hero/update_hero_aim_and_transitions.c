@@ -1,5 +1,7 @@
 /* UpdateHeroAimAndTransitions_pal, the PAL copy of UpdateHeroAimAndTransitions: the same C, where rename hero_get_camera_params becomes hero_get_camera_params_pal; rename hero_update_camera_block becomes hero_update_camera_block_pal; rename UpdateHeroHeldObject becomes UpdateHeroHeldObject_pal; scale g_hero_aim_min_timer. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -68,11 +70,11 @@ void UpdateHeroAimAndTransitions_pal(void)
                 if (yaw_scale > 0.6f) yaw_scale = 0.6f;
                 if (pitch_scale > 0.6f) pitch_scale = 0.6f;
             }
-            limit = -g_pad_state.analog[0] * 0.0003490659f * g_look_sensitivity_a * pitch_scale;
-            rate = g_pad_state.analog[1] * 0.0003490659f * g_look_sensitivity_b * yaw_scale;
+            limit = -g_pad_state.analog[0] * PAL_SPEED(DEG_PER_SEC(1)) * g_look_sensitivity_a * pitch_scale;
+            rate = g_pad_state.analog[1] * PAL_SPEED(DEG_PER_SEC(1)) * g_look_sensitivity_b * yaw_scale;
             if (g_invert_aim_option) rate = -rate;
             if (hit) {
-                float cap = g_look_sensitivity_b * 0.0003490659f;
+                float cap = g_look_sensitivity_b * PAL_SPEED(DEG_PER_SEC(1));
                 cam_set_view_space_height(local, g_hero.motion.resolved_velocity, 0.0f);
                 if (math_fabs(g_pad_state.analog[0]) < 1.0f) {
                     float correction = FastVecDot(local, g_cam_follow_matrix + 0x10);
@@ -93,19 +95,19 @@ void UpdateHeroAimAndTransitions_pal(void)
             }
             value = math_fabs(g_hero.view_pitch_rate);
             if (math_fabs(rate) < value || g_hero.view_pitch_rate * rate < 0.0f)
-                ApproachValue(&g_hero.view_pitch_rate, rate, g_aim_rate_scale_b * 6.981318e-06f);
+                ApproachValue(&g_hero.view_pitch_rate, rate, g_aim_rate_scale_b * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
             else
-                ApproachValue(&g_hero.view_pitch_rate, rate, g_look_rate_scale_b * (yaw_scale * 6.981318e-06f));
+                ApproachValue(&g_hero.view_pitch_rate, rate, g_look_rate_scale_b * (yaw_scale * PAL_ACCEL(DEG_PER_SEC_SQ(1))));
             value = math_fabs(g_hero.view_yaw_rate);
             if (math_fabs(limit) < value || g_hero.view_yaw_rate * limit < 0.0f)
-                ApproachValue(&g_hero.view_yaw_rate, limit, g_aim_rate_scale_a * 6.981318e-06f);
+                ApproachValue(&g_hero.view_yaw_rate, limit, g_aim_rate_scale_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
             else
-                ApproachValue(&g_hero.view_yaw_rate, limit, g_look_rate_scale_a * (pitch_scale * 6.981318e-06f));
+                ApproachValue(&g_hero.view_yaw_rate, limit, g_look_rate_scale_a * (pitch_scale * PAL_ACCEL(DEG_PER_SEC_SQ(1))));
         }
         yaw = FastAddRotations(yaw, g_hero.view_yaw_rate);
         pitch = FastAddRotations(pitch, g_hero.view_pitch_rate);
         if (!g_hero_locked_flag) yaw = FastAddRotations(yaw, g_hero.motion.platform_carry[3]);
-        pitch_bound = 1.483529999f;
+        pitch_bound = DEG(85);
         if (pitch > pitch_bound) { pitch = pitch_bound; g_hero.view_pitch_rate = 0; }
         else if (pitch < -pitch_bound) { g_hero.view_pitch_rate = 0; pitch = -pitch_bound; }
         aim = g_hero.view_dir;
@@ -117,13 +119,13 @@ void UpdateHeroAimAndTransitions_pal(void)
             CameraSystem *camera = &g_camera_l00_state;
             hero->locked_on = 2;
             hero->motion.move_yaw = camera->rot[2];
-            camera = (CameraSystem *)(camera->matrix[0]);
+            camera = (CameraSystem *)camera->matrix[0];
             qcopy(aim - 0x1350, camera);
             hero->motion.yaw_rate = hero->saved_yaw_rate;
-            hero_steer_heading(0, 0.053280003f, 0.36f, 0.24434614f);
+            hero_steer_heading(0, PAL_ACCEL(0.037f), PAL_ACCEL(0.25f), PAL_SPEED(DEG_PER_SEC(700)));
         }
     }
-    if (hero_is_action_allowed() || ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= (((int)(g_hero_aim_min_timer) * 5 + 2) / 6))) {
+    if (hero_is_action_allowed() || ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= PAL_FRAMES(g_hero_aim_min_timer))) {
         if (!g_hero.item_mode) {
             object = g_hero.items[0].moby;
             if (object && object->oclass != 0x47) {

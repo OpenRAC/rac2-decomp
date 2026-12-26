@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/camera.h"
@@ -67,11 +68,11 @@ void tether_update_pal(Moby *moby) {
             float turn_step, turn_limit;
             float angle = FastAddRotations(fast_arc_tan(
                 target->position[0] - moby->position[0],
-                target->position[1] - moby->position[1]), 3.1415927f);
-            if (FastDiffRots(angle, moby->rot[2]) > 1.5707964f)
-                angle = FastAddRotations(angle, 3.1415927f);
-            turn_step = g_tether_turn_step * 6.981318e-06f;
-            turn_limit = g_tether_turn_limit * 0.0003490659f;
+                target->position[1] - moby->position[1]), PI);
+            if (FastDiffRots(angle, moby->rot[2]) > (PI / 2))
+                angle = FastAddRotations(angle, PI);
+            turn_step = g_tether_turn_step * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+            turn_limit = g_tether_turn_limit * PAL_SPEED(DEG_PER_SEC(1));
             math_approach_target_with_direction_mode(&moby->rot[2], &state->turn_speed, 0, angle, turn_step, turn_step * 3.0f, turn_limit);
             tether_pull_entity_pal(moby);
             separation = vec_distance_xy(moby->position, g_hero.motion.pos);
@@ -81,14 +82,14 @@ void tether_update_pal(Moby *moby) {
                 distance = fast_vec_dist(moby->position, g_hero.motion.pos) - g_tether_distance_offset;
                 if (distance < 0.0f)
                     distance = 0.0f;
-                scaled_distance = distance * 0.020000001f;
+                scaled_distance = distance * PAL_SPEED(PER_SEC(1));
                 ((Moby *)target)->flags &= 0xEFFF;
-                state->radius = g_tether_speed_base * 0.020000001f + g_tether_speed_scale * scaled_distance;
+                state->radius = g_tether_speed_base * PAL_SPEED(PER_SEC(1)) + g_tether_speed_scale * scaled_distance;
                 PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 3, -1);
             } else {
                 g_hero.locked_on = 2;
-                follow_camera_turn_to_point_at(moby->position, 0.78539824f, 0.0f);
+                follow_camera_turn_to_point_at(moby->position, DEG(45), 0.0f);
                 follow_camera_start_slide();
                 follow_camera_set_lateral_spring(0.03f, 0.2f);
                 if (target->flags & MOBY_IS_TARGET)

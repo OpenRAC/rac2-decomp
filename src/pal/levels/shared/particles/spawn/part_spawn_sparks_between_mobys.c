@@ -27,11 +27,11 @@ void part_spawn_sparks_between_mobys_pal(char *from, char *to)
    if(rand()&1)
      swap16(&from, &to);
    i++;
-   *(VecQuad *)position=*(VecQuad *)(from+0x10);
+   vec_copy(position, from+0x10);
    count=FloatToInt(((math_random_float_range(g_moby_link_spark_max_life*0.5f,g_moby_link_spark_max_life)) * 5.0f + 2.0f) * 0.16666667f);
    color=count;
    FastVecSub(delta,to+0x10,position);
-   *(VecQuad *)offset=*(VecQuad *)delta;
+   vec_copy(offset, delta);
    distance=FastVecLength(offset);
    FastVecScale(offset,offset,math_random_float_range(0,0.9f));
    add_vectors(delta,position,offset);

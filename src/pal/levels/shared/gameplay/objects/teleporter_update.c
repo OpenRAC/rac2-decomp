@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,7 +23,6 @@ extern int CarryLevelIndex SDATA(D_001A79F0);
 extern int g_teleporter_timer MACRO_ADDR;
 extern int CarryMode SDATA(D_L01_001A8FF4) __attribute__((sda));
 extern int g_teleporter_mode SDATA(D_L01_001A8FF0);
-extern int g_pad_held_flags;
 extern char *g_moby_l01_table MACRO_ADDR;
 extern float g_teleporter_step_rate_a SDATA(D_L01_001AF588);
 extern float g_teleporter_step_rate_b SDATA(D_L01_001AF58C);
@@ -108,7 +108,7 @@ flags_checked:
    vars->x50=!g_hero.state.current;
    g_teleporter_timer=4; g_teleporter_mode=2;
   } else level_apply_table_entry(moby);
-  if(!(g_pad_held_flags&0x10)) break;
+  if(!(g_pad_state.pressed&PAD_TRIANGLE)) break;
   PlayMobySound(0,0,moby); moby_set_state(moby,2,-1);
   vars->x2C=0; vars->x30=-1; vars->x28=0;
   hero_start_target_state(moby->position,0,moby->rot[2]);
@@ -116,9 +116,9 @@ flags_checked:
   break;
  case 7:
   if(vars->x20<1.0f) {
-   math_step_value_toward_target(&vars->x20,&vars->x28,1.0f,g_teleporter_step_rate_a*0.000400000019f,g_teleporter_step_rate_b*0.000400000019f,g_teleporter_step_rate_c*0.0200000014f);
+   math_step_value_toward_target(&vars->x20,&vars->x28,1.0f,g_teleporter_step_rate_a*0.00040000002f,g_teleporter_step_rate_b*0.00040000002f,g_teleporter_step_rate_c*0.020000001f);
   } else if(vars->x24<1.0f) {
-   math_step_value_toward_target(&vars->x24,&vars->x2C,1.0f,g_teleporter_step_rate_a*0.000400000019f,g_teleporter_step_rate_b*0.000400000019f,g_teleporter_step_rate_c*0.0200000014f);
+   math_step_value_toward_target(&vars->x24,&vars->x2C,1.0f,g_teleporter_step_rate_a*0.00040000002f,g_teleporter_step_rate_b*0.00040000002f,g_teleporter_step_rate_c*0.020000001f);
   } else {
    PlayMobySound(1,0,moby); moby_set_state(moby,8,-1); vars->x34=0;
   }
@@ -129,11 +129,11 @@ flags_checked:
  case 2:
   result=hero_get_target_state_kind();
   if(vars->x20<1.0f) {
-   math_step_value_toward_target(&vars->x20,&vars->x28,1.0f,g_teleporter_step_rate_a*0.000400000019f,g_teleporter_step_rate_b*0.000400000019f,g_teleporter_step_rate_c*0.0200000014f);
+   math_step_value_toward_target(&vars->x20,&vars->x28,1.0f,g_teleporter_step_rate_a*0.00040000002f,g_teleporter_step_rate_b*0.00040000002f,g_teleporter_step_rate_c*0.020000001f);
   } else {
    int mode = CarryMode;
    if(vars->x24<1.0f) {
-   math_step_value_toward_target(&vars->x24,&vars->x2C,1.0f,g_teleporter_step_rate_a*0.000400000019f,g_teleporter_step_rate_b*0.000400000019f,g_teleporter_step_rate_c*0.0200000014f);
+   math_step_value_toward_target(&vars->x24,&vars->x2C,1.0f,g_teleporter_step_rate_a*0.00040000002f,g_teleporter_step_rate_b*0.00040000002f,g_teleporter_step_rate_c*0.020000001f);
   } else if(!(mode==4 && vars->x20>0.25f)) {
    if(result==2) { vars->x34=1.95f; moby_set_state(moby,3,-1); }
    else if(!result) moby_set_state(moby,4,-1);
@@ -144,7 +144,7 @@ flags_checked:
   break;
  case 3:
   if(vars->x34!=0) {
-   gfx_add_draw_callback_first(DrawShrinkingMobyRings,moby); ApproachValue(&vars->x34,0.0f,0.0800000057f); break;
+   gfx_add_draw_callback_first(DrawShrinkingMobyRings,moby); ApproachValue(&vars->x34,0.0f,0.080000006f); break;
   } else {
    Moby *other=g_moby_l01_table+(vars->target<<8);
    CarryData *od=other->pvars;
@@ -167,11 +167,11 @@ flags_checked:
    for(i=2;i>=0;i--,p++) if(*p) *(u16 *)(*p+0x34)&=0xFF7F;
   }
   if(vars->x34<1.95f) {
-   gfx_add_draw_callback_first(DrawShrinkingMobyRings,moby); ApproachValue(&vars->x34,1.95f,0.0800000057f);
+   gfx_add_draw_callback_first(DrawShrinkingMobyRings,moby); ApproachValue(&vars->x34,1.95f,0.080000006f);
   } else if(vars->x24>0) {
-   math_step_value_toward_target(&vars->x24,&vars->x28,0.0f,g_teleporter_step_rate_a*0.000400000019f,g_teleporter_step_rate_b*0.000400000019f,g_teleporter_step_rate_c*0.0200000014f);
+   math_step_value_toward_target(&vars->x24,&vars->x28,0.0f,g_teleporter_step_rate_a*0.00040000002f,g_teleporter_step_rate_b*0.00040000002f,g_teleporter_step_rate_c*0.020000001f);
   } else if(vars->x20>0) {
-   math_step_value_toward_target(&vars->x20,&vars->x2C,0.0f,g_teleporter_step_rate_a*0.000400000019f,g_teleporter_step_rate_b*0.000400000019f,g_teleporter_step_rate_c*0.0200000014f);
+   math_step_value_toward_target(&vars->x20,&vars->x2C,0.0f,g_teleporter_step_rate_a*0.00040000002f,g_teleporter_step_rate_b*0.00040000002f,g_teleporter_step_rate_c*0.020000001f);
   } else moby_set_state(moby,1,-1);
   moby_position_carried_objects(moby);
  }

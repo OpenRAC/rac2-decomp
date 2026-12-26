@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/returning_waypoint_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,8 +35,8 @@ void UpdateReturningWaypointMover(Moby *object)
     qcopy(old_rotation, object->rot);
     switch (object->state) {
     case 0:
-        *(VecQuad *)state->home = *(VecQuad *)object->position;
-        state->speed *= 0.0166666675f;
+        vec_copy(state->home, object->position);
+        state->speed *= PER_SEC(1);
         object->scale *= 1.75f;
         if (state->goal_cuboid == -1)
             STUB_printf(g_str_object_debug_state, object->oclass, object->uid);

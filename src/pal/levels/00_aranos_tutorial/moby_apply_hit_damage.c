@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -118,7 +119,7 @@ void moby_spring_away_from_player_pal(Moby *moby)
         goal = 0.0f;
     if (hero_flag == 0)
         goal = 0.0f;
-    math_spring_float_to_goal(&goal, 0.0f, &vars->side_distance, 0.0288000014f, 0.432000041f, 0.080000006f);
+    math_spring_float_to_goal(&goal, 0.0f, &vars->side_distance, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
     if (goal == 0.0f && vars->side_distance == 0.0f && ground_dist < 0.02f)
         vars->is_dying = 0;
     if (side_len < vars->side_distance)
@@ -131,7 +132,7 @@ void moby_spring_away_from_player_pal(Moby *moby)
             qcopy(moby->position, ground_point);
             vars->speed = 0.0f;
         } else {
-            fall_speed = vars->speed - 0.0096000005f;
+            fall_speed = vars->speed - 0.0096f;
             vars->speed = fall_speed;
             FastVecScale(push, facing, fall_speed);
             FastVecAdd(moby->position, push, moby->position);
@@ -142,7 +143,7 @@ void moby_spring_away_from_player_pal(Moby *moby)
             }
         }
     } else {
-        vars->speed -= 0.0096000005f;
+        vars->speed -= PAL_ACCEL(0.006666667f);
         FastVecScale(push, facing, vars->speed);
         FastVecAdd(moby->position, push, moby->position);
     }

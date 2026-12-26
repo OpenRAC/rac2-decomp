@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -19,21 +20,21 @@ extern RiseFallSparks g_rise_fall_sparks[];
    rebuilds and draws the surface grid. */
 void rise_l02_fall_moby_update_pal(Moby *object)
 {
-    char *work=(object->pvars);
+    char *work=object->pvars;
     int i,ticks;
     switch(object->state) {
     case 0:
-        if((*(int *)((char *)(work)+0x1C))<=0)(*(int *)((char *)(work)+0x1C))=20;
-        (*(int *)((char *)(work)+0x1C))=((s32)(*(int *)((char *)(work)+0x1C))*5+2)/6;
-        ticks=(*(int *)((char *)(work)+0x1C));
-        (*(int *)((char *)(work)+4))=0;
-        (*(float *)((char *)(work)+0x14))=((*(float *)((char *)(work)+0x18))+(*(float *)((char *)(work)+0x18)))/(float)ticks;
-        (*(float *)((char *)(work)+0))=(*(float *)((char *)(work)+0x18))*4/(float)(ticks*ticks);
+        if((*(int *)((char *)work+0x1C))<=0)(*(int *)((char *)work+0x1C))=20;
+        (*(int *)((char *)work+0x1C))=PAL_FRAMES(*(int *)((char *)work+0x1C));
+        ticks=(*(int *)((char *)work+0x1C));
+        (*(int *)((char *)work+4))=0;
+        (*(float *)((char *)work+0x14))=((*(float *)((char *)work+0x18))+(*(float *)((char *)work+0x18)))/(float)ticks;
+        (*(float *)((char *)work+0))=(*(float *)((char *)work+0x18))*4/(float)(ticks*ticks);
         surface_grid_build_control(object);
-        (*(int *)((char *)(work)+0x8C))=((s32)(*(int *)((char *)(work)+0x84))*5+2)/6;
-        (*(float *)((char *)(work)+0x30))=1/(*(float *)((char *)(work)+0x30));
-        (*(int *)((char *)(work)+0x98))=-1;
-        if(!(*(int *)((char *)(work)+0x40))) {
+        (*(int *)((char *)work+0x8C))=PAL_FRAMES(*(int *)((char *)work+0x84));
+        (*(float *)((char *)work+0x30))=1/(*(float *)((char *)work+0x30));
+        (*(int *)((char *)work+0x98))=-1;
+        if(!(*(int *)((char *)work+0x40))) {
             int alpha=255;
             object->update_dist=alpha;
             for(i=0;i<64;++i) {
@@ -43,27 +44,27 @@ void rise_l02_fall_moby_update_pal(Moby *object)
         }
         moby_set_state(object,1,-1);return;
     case 1:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+8))=0;(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+0x1C));}
+        if(flag_set_first_pending(object)){(*(int *)((char *)work+8))=0;(*(int *)((char *)work+0x20))=(*(int *)((char *)work+0x1C));}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,2,-1);
-        math_step_value_toward_target((float *)(work+4),(float *)(work+8),(*(float *)((char *)(work)+0x18)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0x14)));
+        math_step_value_toward_target((float *)(work+4),(float *)(work+8),(*(float *)((char *)work+0x18)),(*(float *)((char *)work+0)),(*(float *)((char *)work+0)),(*(float *)((char *)work+0x14)));
         break;
     case 2:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+0x20))=((s32)(*(int *)((char *)(work)+12))*5+2)/6;(*(float *)((char *)(work)+4))=(*(float *)((char *)(work)+0x18));}
+        if(flag_set_first_pending(object)){(*(int *)((char *)work+0x20))=PAL_FRAMES(*(int *)((char *)work+12));(*(float *)((char *)work+4))=(*(float *)((char *)work+0x18));}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,3,-1);
         break;
     case 3:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+8))=0;(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+0x1C));}
+        if(flag_set_first_pending(object)){(*(int *)((char *)work+8))=0;(*(int *)((char *)work+0x20))=(*(int *)((char *)work+0x1C));}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,4,-1);
-        math_step_value_toward_target((float *)(work+4),(float *)(work+8),0,(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0x14)));
+        math_step_value_toward_target((float *)(work+4),(float *)(work+8),0,(*(float *)((char *)work+0)),(*(float *)((char *)work+0)),(*(float *)((char *)work+0x14)));
         break;
     case 4:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+0x20))=((s32)(*(int *)((char *)(work)+16))*5+2)/6;(*(int *)((char *)(work)+4))=0;}
+        if(flag_set_first_pending(object)){(*(int *)((char *)work+0x20))=PAL_FRAMES(*(int *)((char *)work+16));(*(int *)((char *)work+4))=0;}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,1,-1);
         break;
     case 5:break;
     default:break;
     }
-    if(!(*(int *)((char *)(work)+0x40)))surface_grid_update_wave_tables_pal(object);
+    if(!(*(int *)((char *)work+0x40)))surface_grid_update_wave_tables_pal(object);
     surface_grid_update_heights(object);surface_grid_update_pal(object);surface_grid_spawn_effect_pal(object);
     gfx_add_draw_callback_second(surface_grid_draw,object);
 }

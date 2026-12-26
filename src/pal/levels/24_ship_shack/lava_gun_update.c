@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -90,7 +91,7 @@ void lava_l24_gun_update_pal(Moby *moby)
     if (((unsigned char *)moby)[0x42]==((unsigned char *)moby)[0x43] && (((unsigned char *)moby)[0x60]&2)) anim_start_blended_with_flags(moby,1,0,2,0);
     enabled=1;
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) enabled=0; }
-    else g_hero.weapon_cooldown=((s32)(40) * 5 + 2) / 6;
+    else g_hero.weapon_cooldown=PAL_FRAMES(40);
     if ((g_pad_state.held& g_hero.items[0].button_mask) && enabled && get_ammo(-1) && !g_hero.item_use_locked) {
         math_spring_float_to_goal(&vars->unk_50,&vars->unk_54,10.0f,0.009000001f,0.0024f,12.0f);
         { int divisor=10; if (vars->unk_60%divisor==0) weapon_spend_ammo(-1,1); }
@@ -133,7 +134,7 @@ void lava_l24_gun_update_pal(Moby *moby)
     }
     qcopy(vars->unk_10,vars);
     if (g_hero.state.current) math_apply_axis_rotation_to_quat(emit_vec,emit_vec,g_hero.moby->rot_rows[1],-0.09817477f);
-    if (vars->unk_50!=0) AppendVectorRingEntry(moby,vars,emit_vec,((s32)(40) * 5 + 2) / 6);
+    if (vars->unk_50!=0) AppendVectorRingEntry(moby,vars,emit_vec,PAL_FRAMES(40));
     vars->unk_58-=0.1f; if (vars->unk_58<=-8) vars->unk_58+=8;
     vars->unk_5C-=0.025f; if (vars->unk_5C<=-8) vars->unk_5C+=8;
     if (vars->unk_50!=0) { lava_gun_update_blobs(moby); lava_gun_update_ring_entries(moby); }

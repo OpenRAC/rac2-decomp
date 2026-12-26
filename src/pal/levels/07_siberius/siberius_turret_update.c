@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 
@@ -47,13 +48,13 @@ void siberius_turret_update_pal(u8 *moby)
         break;
     case 3: {
         s32 period, tick;
-        swing_update_yaw((s8 *)moby, g_turret_yaw_rate * 0.0003490659f);
+        swing_update_yaw((s8 *)moby, g_turret_yaw_rate * PAL_SPEED(DEG_PER_SEC(1)));
         period = g_turret_period;
         tick = g_frame_l07_counter;
         if (tick % period == 0) {
             matrix_mul_vec3(position, g_turret_l07_muzzle_offset, ((Moby *)moby)->rot_rows);
             FastVecAdd(position, position, ((Moby *)moby)->position);
-            vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * 0.020000001f);
+            vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * PAL_SPEED(PER_SEC(1)));
             PlayMobySound(0, 0, (char *)moby);
             spark_shot_spawn_pal(moby, position, velocity, vars->info.damage);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/ui.h"
 #include "structs/moby.h"
@@ -253,7 +254,7 @@ void cam_choose_state_from_hero_angle(Camera *camera)
         if (length_product != 0.0f) {
             dot = FastVecDot(hero_vec, camera_vec);
             angle = FastArcSin(dot / length_product);
-            if (1.3962636f <= 1.5707964f - angle) {
+            if (DEG(80) <= (PI / 2) - angle) {
                 cam_state->blend.phase = CAM_BLEND_NONE;
                 camera->transition_state = CAMERA_TRANSITION_CUT;
                 return;
@@ -269,28 +270,26 @@ void cam_choose_state_from_hero_angle(Camera *camera)
 }
 
 /* Sets up the camera blend speeds and resets its position and turning state. */
+/* rac1-decomp src/overlays/shared/camera_modes_and_scripts.c: initialize_camera_pose_springs() */
 void cam_init_blend_settings(Camera *camera) {
-    unsigned char rotation[0x40];
-    PoseCameraTurn *position_settings;
-
-    *(int *)(camera->state_buf + 0xC0) = 4;
-    position_settings = camera->state_buf + 0x30;
-    position_settings->stiffness = 0.05f;
-    position_settings->damping = 0.3f;
-    position_settings->max_speed = 1.0f;
-    position_settings->enabled = 1;
-    vec_clear_128(position_settings);
-    {
-        PoseCameraState *vars = camera->state_buf;
-
-        vars->pos_stiffness = 0.3f;
-        vars->pos_damping = 0.3f;
-        vars->pos_max_speed = 1.0f;
-        vars->pos_enabled = 1;
-        vec_clear_128(vars);
-    }
-    euler_to_matrix(rotation, camera->type_data);
-    copy_matrix3x4(camera, rotation);
+    float rows[16];
+    PoseCameraTurn *turn;
+    PoseCameraState *state;
+    ((PoseCameraState *)camera->state_buf)->unk_C0 = 4;
+    turn = &((PoseCameraState *)camera->state_buf)->turn;
+    turn->stiffness = 0.05f;
+    turn->damping = 0.3f;
+    turn->max_speed = 1.0f;
+    turn->enabled = 1;
+    vec_clear_128(turn->vel);
+    state = (PoseCameraState *)camera->state_buf;
+    state->pos_stiffness = 0.3f;
+    state->pos_damping = 0.3f;
+    state->pos_max_speed = 1.0f;
+    state->pos_enabled = 1;
+    vec_clear_128(state->pos_vel);
+    euler_to_matrix(rows, camera->type_data);
+    copy_matrix3x4(camera, rows);
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
 
@@ -329,8 +328,8 @@ void UpdateCameraTransition(Camera *object)
         cam_compute_direction_angles(saved->move.goal_polar, target, g_hero.motion.pos);
         x = fast_subtract_rotations(transition->goal_polar[0], transition->polar[0]);
         y = fast_subtract_rotations(target->rot[2], g_camera_target_rotation);
-        if ((x > 0.3490659f && y < -0.3490659f) ||
-            (x < -0.3490659f && y > 0.3490659f)) {
+        if ((x > DEG(20) && y < -DEG(20)) ||
+            (x < -DEG(20) && y > DEG(20))) {
             float zero = 0.0f;
 
             delta = transition->goal_polar[0] - transition->polar[0];
@@ -390,14 +389,13 @@ unsigned int cam_hook_return_zero(void)
 /* When the sub-object at +0x70 gains its flag word at +0x40, clears the byte at +0x89 and
    fades the block at +0x30 to a half-turn target. */
 /* Updates the camera transition and, when it finishes, fades the camera view back in. */
-void cam_pose_update(Camera *camera)
-{
-    PoseCameraMove *transition = camera->state_buf + 0xE0;
-
+/* rac1-decomp src/overlays/shared/camera_modes_and_scripts.c: update_camera_pose_with_optional_collision() */
+void cam_pose_update(Camera *camera) {
+    PoseCameraMove *move = &((PoseCameraState *)camera->state_buf)->move;
     UpdateCameraTransition(camera);
-    if (transition->collide) {
+    if (move->collide != 0) {
         camera->hit_wall = 0;
-        ResolveCameraMovementCollisions(camera->pos, 0.5f);
+        ResolveCameraMovementCollisions(&camera->pos, 0.5f);
     }
 }
 
@@ -418,7 +416,7 @@ void cam_update_angles_to_target(Camera *camera)
     *(float *)&camera->type_data[16] = FastAddRotations(*(float *)&camera->type_data[16], *(float *)(transition + 0x18));
     *(int *)camera->type_data = 0;
     *(float *)&camera->type_data[4] = FastAddRotations(*(float *)&camera->type_data[20], *(float *)&camera->type_data[28]);
-    *(float *)&camera->type_data[8] = FastAddRotations(3.14159265f, *(float *)&camera->type_data[16]);
+    *(float *)&camera->type_data[8] = FastAddRotations(3.1415927f, *(float *)&camera->type_data[16]);
     *(float *)&camera->type_data[8] = FastAddRotations(*(float *)&camera->type_data[8], *(float *)&camera->type_data[32]);
     *(int *)&camera->type_data[12] = 0;
     euler_to_matrix((char *)matrix_source, camera->type_data);
@@ -438,22 +436,22 @@ void cam_orbit_init(Camera *camera)
 
     *(int *)(transition + 0x40) = 0;
     vars = (float *)camera->state_buf;
-    vars[40] = 3.0000001192092895507812e-01f;
-    vars[41] = 3.0000001192092895507812e-01f;
+    vars[40] = 0.3f;
+    vars[41] = 0.3f;
     vars[39] = 0.0f;
     vars[42] = 0.0f;
     *(int *)(transition + 0x44) = 0;
     vars[43] = 0.0f;
-    vars[18] = 9.9000000953674316406250e-01f;
-    vars[15] = 3.9999999105930328369141e-02f;
-    vars[16] = 3.9999999105930328369141e-02f;
-    vars[17] = 3.9999999105930328369141e-02f;
-    vars[10] = 7.0000000298023223876953e-02f;
-    vars[11] = 1.0000000000000000000000e+00f;
-    vars[19] = 3.9999999105930328369141e-02f;
-    vars[12] = 7.0000000298023223876953e-02f;
-    vars[13] = 1.0000000000000000000000e+00f;
-    vars[14] = 7.0000000298023223876953e-02f;
+    vars[18] = 0.99f;
+    vars[15] = 0.04f;
+    vars[16] = 0.04f;
+    vars[17] = 0.04f;
+    vars[10] = 0.07f;
+    vars[11] = 1.0f;
+    vars[19] = 0.04f;
+    vars[12] = 0.07f;
+    vars[13] = 1.0f;
+    vars[14] = 0.07f;
 
     moby_zero_five_words((char *)vars + 0x50);
     moby_zero_five_words((char *)vars);
@@ -473,7 +471,7 @@ void cam_pick_state_from_hero_turn(Camera *camera)
                       fast_arc_tan(hero_pos->position[0] - cam_state->pos[0],
                               hero_pos->position[1] - cam_state->pos[1]));
 
-    if (value < 0.5585054f) {
+    if (value < DEG(32)) {
         value = fast_vec_dist(g_hero.motion.pos, cam_state->pos);
         if (value < 8.0f) {
             cam_state->blend.next_kind = CAM_BLEND_LERP;
@@ -533,11 +531,12 @@ extern char *r1_D_L10_0015F050 MACRO_ADDR;
 /* rac1-decomp src/overlays/shared/vendor_00299AF0.c: func_L10_002F6E10 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a50. */
 /* Marks the camera entry as locked. */
+/* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: start_path_camera() */
 void cam_lock_entry(int index) {
-    unsigned char *entry;
-    entry = *(unsigned char **)(r1_D_L10_0015F050 + index * 0x20 + 0x1C);
-    entry[0x38] = 1;
-    entry[0x39] = 0;
+    PathCameraInfo *info;
+    info = (PathCameraInfo *)((CameraDef *)r1_D_L10_0015F050)[index].info;
+    info->started = 1;
+    info->finished = 0;
 }
 
 extern char * r1_D_L10_001B0C30[];
@@ -611,7 +610,7 @@ void InitPathMotion(Camera *camera)
             if (weight > 0.0f) {
                 fov_keys[key_count] = weight;
                 if (weight > 180.0f)
-                    fov_keys[key_count] = *(float *)(fov_state + 0x30) * 57.2957763671875f;
+                    fov_keys[key_count] = *(float *)(fov_state + 0x30) * 57.295776f;
                 settings->fov_key_nodes[key_count] = i;
                 key_count++;
             }
@@ -656,31 +655,44 @@ void InitPathMotion(Camera *camera)
 
 extern int cam_is_hero_in_trigger(Camera *, char *);
 
-/* Decides whether this camera should take over, stay as it is, or give up control. */
-int cam_decide_takeover(Camera *camera, Camera *other)
-{
-    PathCameraInfo *entry = *(char **)(g_camera_def_table + camera->def_index * 0x20 + 0x1C);
+/* The parameters of camera cam in the level's table. */
+#define CAMERA_INFO(type, table, cam) ((type *)((CameraDef *)(table))[((Camera *)(cam))->def_index].info)
+/* What CameraType.check answers: whether the camera takes over from the current one */
+enum CameraCheck {
+    CAMERA_CHECK_NEVER = -1,
+    CAMERA_CHECK_RULE_DECIDES = 0, /* Camera.activation; any other number is the same */
+    CAMERA_CHECK_ALWAYS = 1
+};
+#define CAMERA_ID_PATH 19          /* flies along a path (PathCameraState) */
 
-    if (entry->finished != 0) {
-        return -1;
+/* Decides whether this camera should take over, stay as it is, or give up control. */
+/* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: path_camera_may_start() */
+int cam_decide_takeover(Camera *camera, Camera *current) {
+    PathCameraInfo *info = CAMERA_INFO(PathCameraInfo, g_camera_def_table, camera);
+    int mode;
+    int state;
+    if (info->finished != 0) {
+        return CAMERA_CHECK_NEVER;
     }
-    if (entry->started != 0 && other->id != 0x13) {
-        return 1;
+    if (info->started != 0 && current->id != CAMERA_ID_PATH) {
+        return CAMERA_CHECK_ALWAYS;
     }
-    if (other != 0 && other->transition_state == CAMERA_TRANSITION_NONE &&
-        other->priority >= camera->priority) {
-        return 0;
+    if (current != 0 && current->transition_state == CAMERA_TRANSITION_NONE &&
+        (unsigned char)current->priority >= (unsigned char)camera->priority) {
+        return CAMERA_CHECK_RULE_DECIDES;
     }
-    if (cam_is_hero_in_trigger(camera, other) == 0) {
-        return 0;
+    if (cam_is_hero_in_trigger(camera, current) == 0) {
+        return CAMERA_CHECK_RULE_DECIDES;
     }
-    if (entry->required_control_mode >= 0 && g_hero.state.control_mode != entry->required_control_mode) {
-        return 0;
+    mode = info->required_control_mode;
+    if (mode >= 0 && g_hero.state.control_mode != mode) {
+        return CAMERA_CHECK_RULE_DECIDES;
     }
-    if (entry->required_hero_state >= 0 && g_hero.state.current != entry->required_hero_state) {
-        return 0;
+    state = info->required_hero_state;
+    if (state >= 0 && g_hero.state.current != state) {
+        return CAMERA_CHECK_RULE_DECIDES;
     }
-    return 1;
+    return CAMERA_CHECK_ALWAYS;
 }
 
 /* Camera hook that does nothing. */

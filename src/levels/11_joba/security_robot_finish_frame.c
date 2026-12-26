@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/world_quad.h"
 #include "pvars/joba_turret_enemy.h"
 #include "pvars/shot.h"
@@ -269,8 +270,8 @@ void security_robot_init(Moby *object, int mode, int active) {
     state->alert_kind = 0;
     state->info.health = state->info.max_health;
     state->active = active;
-    moby_set_controller_speed_limits(object, 0.0055555556900799274f, 0.10333333909511566f,
-                  0.0034906589426100254f, 0.41887909173965454f);
+    moby_set_controller_speed_limits(object, PER_SEC_SQ(20), PER_SEC(6.2f),
+                  DEG(0.2f), PER_SEC(DEG(1440)));
     state->reaction.phase = 0;
     state->info.morph = 1;
     object->unk_7F = 0;
@@ -371,7 +372,7 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
         state->part_2B0.scale.f[2] = tiny;
         state->part_2B0.scale.f[1] = tiny;
         state->part_2B0.scale.f[0] = tiny;
-        vec_random_direction((char *)&burst_dir, 1.0f / 60.0f, 0.0500000045f);
+        vec_random_direction((char *)&burst_dir, 1.0f / 60.0f, PER_SEC(3));
         part_spawn_masked_debris(object, 0x20, (char *)&burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->collision = 0;
@@ -439,8 +440,8 @@ void smasher_robot_init(Moby *object, int mode, int active) {
     state->unk_2E = 1;
     state->unk_20 = state->unk_24;
     state->active = active;
-    moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
-                  0.0011635529808700085f, 0.10471977293491364f);
+    moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8),
+                  DEG_PER_SEC(4), PER_SEC(DEG(360)));
     object->unk_7F = 0;
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
@@ -495,11 +496,11 @@ void smasher_robot_deactivate(Moby *object) {
     if (object->in_view != 0) {
         SpawnExplosion(object->position, 0.5f, 0, 0x1E, 5, 5, 5, 0x2D, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
-        vec_random_direction(direction, 0.033333335071802139f, 0.083333335816860199f);
+        vec_random_direction(direction, PER_SEC(2), PER_SEC(5));
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris(object, 0x7F0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    slot = (char **)(state->child_parts);
+    slot = (char **)state->child_parts;
     for (i = 1; i >= 0; i--) {
         if (*slot != 0) {
             *(u16 *)(*slot + 0x34) |= 1;
@@ -546,7 +547,7 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
         vars->life_scale = life_scale;
         vars->owner = owner;
         vars->angle = math_random_angle();
-        vars->spin_speed = math_random_float_range(0.20943954586982727f, 0.6283186078071594f);
+        vars->spin_speed = math_random_float_range(PER_SEC(DEG(720)), DEG(36));
         vars->unk_20 = 0.15f;
         projectile->alpha = 0x80;
         projectile->flags |= MOBY_OWN_MATRIX;
@@ -604,8 +605,8 @@ void flamethrower_robot_init(Moby *object, int mode, int active) {
     state->was_hit = 1;
     state->info.health = state->info.max_health;
     state->active = active;
-    moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
-                  0.0011635529808700085f, 0.10471977293491364f);
+    moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8),
+                  DEG_PER_SEC(4), PER_SEC(DEG(360)));
     if (object->next_seq != 2)
         anim_start_blended(object, 2, 0, 0);
     object->unk_7F = 0;
@@ -644,7 +645,7 @@ void flamethrower_robot_deactivate(Moby *object) {
     if (object->in_view != 0) {
         SpawnExplosion(object->position, 0.5f, 0, 5, 5, 25, 20, 10, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
-        vec_random_direction(direction, 0.083333335816860199f, 0.11666667461395264f);
+        vec_random_direction(direction, PER_SEC(5), PER_SEC(7));
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris(object, 0xFF0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

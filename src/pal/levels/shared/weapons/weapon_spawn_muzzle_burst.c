@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -40,12 +42,12 @@ void weapon_spawn_muzzle_burst_pal(Moby *object)
     FastVecAdd(&position,object->position,&local);
     angle=0.0f;
     object->command=5;
-    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],0.3490659f);
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],DEG(20));
     qcopy(&start,&saved);
     for(i=0;i<10;i++) {
         BurstParticle *p;
-        angle=FastAddRotations(angle,math_random_float_range(0.0f,0.6283186f));
-        speed=math_random_float_range(0.120000005f,0.36f);
+        angle=FastAddRotations(angle,math_random_float_range(0.0f,DEG(36)));
+        speed=math_random_float_range(0.120000005f,PAL_SPEED(0.3f));
         FastVecScale(&velocity,&start,speed);
         p=part_spawn_streak_effect(&position,&velocity);
         if(p) {
@@ -67,18 +69,18 @@ void weapon_spawn_muzzle_burst_pal(Moby *object)
             vec_rotate_by_quaternion(&start,&saved,&matrix);
         }
     }
-    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],g_muzzle_burst_rotation_degrees*0.017453294f);
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],g_muzzle_burst_rotation_degrees*DEG(1));
     angle=0.0f;
     qcopy(&start,&saved);
     qzero_nc(&offset);
     if(g_hero.grounded_frames) FastVecScale(&offset,(Vec4A *)g_hero.motion.displacement,1.7f);
     for(i=0;i<10;i++) {
         char *p;
-        angle=FastAddRotations(angle,math_random_float_range(0.0f,0.6283186f));
-        speed=math_random_float_range(g_muzzle_burst_speed_min*0.020000001f,g_muzzle_burst_speed_max*0.020000001f);
+        angle=FastAddRotations(angle,math_random_float_range(0.0f,DEG(36)));
+        speed=math_random_float_range(g_muzzle_burst_speed_min*PAL_SPEED(PER_SEC(1)),g_muzzle_burst_speed_max*PAL_SPEED(PER_SEC(1)));
         FastVecScale(&velocity,&start,speed);
         FastVecAdd(&velocity,&velocity,&offset);
-        kind=((int)(g_muzzle_burst_kind) * 5 + 2) / 6;
+        kind=PAL_FRAMES(g_muzzle_burst_kind);
         mode=FloatToInt(math_random_signed_float_range(1.0f,2.0f));
         temp.x=position.x+math_random_signed_float_range(0.0f,g_muzzle_burst_jitter);
         temp.y=position.y+math_random_signed_float_range(0.0f,g_muzzle_burst_jitter);

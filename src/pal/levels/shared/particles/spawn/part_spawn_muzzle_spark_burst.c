@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "structs/moby.h"
@@ -26,12 +27,12 @@ void part_spawn_muzzle_spark_burst_pal(void *unused, void *position, void *direc
     for (i = 19; i >= 0; i--) {
         math_random_int_below(2);
         math_random_int_below(2);
-        speed = math_random_float_range(70000.0f, 1.5e+05f);
+        speed = math_random_float_range(70000.0f, 150000.0f);
         shade = math_random_int_range(10, 127);
         packed = (shade << 8) | 0x7f000000U;
         color = (shade << 16) | packed;
         shade = color | shade;
-        vec_random_direction(velocity, 2.0000003e-05f,
+        vec_random_direction(velocity, PAL_SPEED(0.000016666669f),
                 0.008f);
         spark = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, speed, position, 0, velocity, shade, 1);
         if (spark != 0) {

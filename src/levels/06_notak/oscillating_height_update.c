@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/oscillating_height.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -35,11 +36,11 @@ void oscillating_height_update(Moby *moby)
         if (parent != 0 && *(unsigned char *)(parent->pvars + 0x14) != 0)
             advance = 0;
     }
-    if (FastDiffRots(vars->phase, 0.0f) < g_oscillation_speed * 0.00029088824521750211716f ||
-        FastDiffRots(vars->phase, 3.14159297943115234375f) < g_oscillation_speed * 0.00029088824521750211716f)
+    if (FastDiffRots(vars->phase, 0.0f) < g_oscillation_speed * DEG_PER_SEC(1) ||
+        FastDiffRots(vars->phase, DEG(180)) < g_oscillation_speed * DEG_PER_SEC(1))
         PlayMobySound(0, 0, moby);
     if (advance)
-        vars->phase = FastAddRotations(vars->phase, g_oscillation_speed * 0.00029088824521750211716f);
+        vars->phase = FastAddRotations(vars->phase, g_oscillation_speed * DEG_PER_SEC(1));
     wave = FastSin(vars->phase);
     moby->position[2] = (vars->base_z - 2.0f) + (wave + wave);
 }

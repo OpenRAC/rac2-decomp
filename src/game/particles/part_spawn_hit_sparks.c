@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "units.h"
 #include "names.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -15,7 +16,7 @@ extern float g_hit_sparks_size_min __attribute__((sda));
 extern float g_hit_sparks_size_max __attribute__((sda));
 extern Particle *part_spawn_ground_effect(void *position, int life, float size_start, float size_end, unsigned int color, int picture, int spin_side, void *velocity, float gravity, int position_w);
 
-#define ANGLE_60 1.0471977f /* 60 degrees */
+#define ANGLE_60 DEG(60) /* 60 degrees */
 #define BLUE 0x7F800000
 #define WHITE 0x7F7F7F7F
 

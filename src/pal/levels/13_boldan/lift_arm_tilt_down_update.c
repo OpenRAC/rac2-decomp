@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/lift_arm.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -53,14 +54,14 @@ void lift_arm_tilt_down_update_pal(Moby *moby) {
     }
 
     if (moby->state == 1) {
-        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -0.78539824f, 0.0025132746f, 0.0025132746f, 0.04188791f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -DEG(45), PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)), 0.04188791f, 0);
     }
     if (moby->state == 2) {
-        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -1.5707965f, 0.0025132746f, 0.0025132746f, 0.04188791f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)), 0.04188791f, 0);
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(vec, moby->rot_rows[1], -0.20000002f);
+        vec_scale_to_length(vec, moby->rot_rows[1], -PAL_SPEED(PER_SEC(10)));
         FastVecAdd(moby->position, moby->position, vec);
         if (moby->state_time >= 11) {
             moby->state_time = 0;
@@ -78,7 +79,7 @@ void lift_arm_tilt_down_update_pal(Moby *moby) {
     }
     if (moby->state == 6) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(vec, moby->rot_rows[1], 0.20000002f);
+        vec_scale_to_length(vec, moby->rot_rows[1], PAL_SPEED(PER_SEC(10)));
         FastVecAdd(moby->position, moby->position, vec);
         if (moby->state_time >= 11) {
             moby->state = 0;

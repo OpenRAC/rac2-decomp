@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -127,11 +128,11 @@ void racer_reset_for_race_pal(Moby *moby) {
     float rank_step;
     unsigned char *route;
     ((unsigned char *)vars)[0xA2] = ((unsigned char *)vars)[0x9C];
-    *(VecQuad *)moby->position = *(VecQuad *)((unsigned char *)vars + 0xB0);
-    *(VecQuad *)moby->rot = *(VecQuad *)((unsigned char *)vars + 0xC0);
+    vec_copy(moby->position, (unsigned char *)vars + 0xB0);
+    vec_copy(moby->rot, (unsigned char *)vars + 0xC0);
     ((unsigned char *)vars)[0xA0] = 0;
     rank_step = IntToFloat(((unsigned char *)vars)[0xA2]-1);
-    vars->unk_134 = 0.44300002f - rank_step * 0.014f - (1.0f - (float)vars->unk_1A8*0.1f)*0.040000003f;
+    vars->unk_134 = PAL_SPEED(0.36916667f) - rank_step * 0.014f - (1.0f - (float)vars->unk_1A8*0.1f)*PAL_SPEED(PER_SEC(2));
     vars->unk_138=0;
     vars->unk_158=0;
     vars->unk_13C=0;

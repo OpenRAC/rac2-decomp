@@ -6,6 +6,8 @@
  * needs (shared constants' first uses first; 0.05 early so it gets $f0).
  */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -31,7 +33,7 @@ void guard_update_common(Moby *self)
     int hit;
 
     if (self->state == 0) {
-        if (g_current_map_index[0] == 2 && self->position[2] > 400.0f) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && self->position[2] > 400.0f) {
             if (g_aim_l14_blocked_flag == 0)
                 return;
             coll_get_ground_distance_below(self->position, self, self->position);
@@ -71,16 +73,16 @@ void guard_update_common(Moby *self)
         vars->move.clearance = vars->scale * 0.2f;
         vars->move.radius = vars->scale * 0.3f;
         vars->move.max_step_down = 0.4f;
-        vars->move.max_slope = 1.5707964897155762f;
-        vars->move.walk_angle = 0.523598849773407f;
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
         vars->move.flags |= 0x280;
-        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * 0.01745329424738884f;
+        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
         vars->move.walk_anim = 7;
         vars->move.run_anim = 6;
         vars->move.weave_min_frames = 120;
         vars->move.weave_max_frames = 180;
         vars->move.max_anim_speed = 3.0f;
-        vars->move.anim_base_speed = g_guard_frame_scale * 0.01666666753590107f;
+        vars->move.anim_base_speed = g_guard_frame_scale * PER_SEC(1);
         vars->angle = math_random_angle();
         if (vars->starts_inside != 0) {
             self->flags = (self->flags | 0x41) & ~0x1000;
@@ -93,7 +95,7 @@ void guard_update_common(Moby *self)
             if (self->next_seq != 0)
                 anim_start_blended(self, 0, 0, 0);
         }
-        *(VecQuad *)vars->home = *(VecQuad *)self->position;
+        vec_copy(vars->home, self->position);
     }
 
     if (self->in_view != 0) {

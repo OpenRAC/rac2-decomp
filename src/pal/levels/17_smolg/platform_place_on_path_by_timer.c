@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/moby.h"
 #include "pvars/triggered_anchor_mover.h"
 #include "vector_math.h"
 
@@ -20,13 +22,13 @@ void platform_place_on_path_by_timer_pal(char *moby, char *path, char *old_pos)
     s32 index;
     s32 whole;
     char *path_ref = path;
-    char *moby_ref = moby;
+    Moby *moby_ref = moby;
     TriggeredAnchorMoverVars *vars;
     char *old_ref = old_pos;
 
-    vars = *(char **)(moby_ref + 0x68);
+    vars = moby_ref->pvars;
     angle = vars->angle;
-    angle = angle * 3.1415929f;
+    angle = angle * DEG(180);
     angle = angle / ((g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f);
     value = FastCos(angle);
     progress = 1.0f - value;
@@ -37,11 +39,11 @@ void platform_place_on_path_by_timer_pal(char *moby, char *path, char *old_pos)
     index = whole;
     fraction = IntToFloat(*(s32 *)path_ref - 1) * progress - IntToFloat(index);
     if (index == *(s32 *)path_ref - 1) {
-        qcopy(moby_ref + 0x10, path_ref + (index * 16 + 0x10));
+        qcopy(moby_ref->position, path_ref + (index * 16 + 0x10));
     } else {
         FastVecSub(step, (f32 *)(path_ref + (index * 16 + 0x20)), (f32 *)(path_ref + (index * 16 + 0x10)));
         FastVecScale(step, step, fraction);
-        FastVecAdd((f32 *)(moby_ref + 0x10), step, (f32 *)(path_ref + (index * 16 + 0x10)));
+        FastVecAdd((f32 *)moby_ref->position, step, (f32 *)(path_ref + (index * 16 + 0x10)));
     }
-    vars->height_offset = *(f32 *)(moby_ref + 0x18) - *(f32 *)(old_ref + 8);
+    vars->height_offset = moby_ref->position[2] - *(f32 *)(old_ref + 8);
 }

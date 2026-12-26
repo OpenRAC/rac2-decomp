@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -47,7 +48,7 @@ void object_move_along_anim_sparks(Moby *moby, float *targetPos)
     pos[2] -= 0.2f;
     lifetime = 60;
     for (i = 9; i >= 0; i--) {
-        vec_random_direction(random, 0.005000000353902578f, 0.050000004f);
+        vec_random_direction(random, PER_SEC(0.3f), PER_SEC(3));
         sparkKind = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         brightness = math_random_float_range(0.3f, 1.0f) * 210000.0f;
         spawn[0] = pos[0] + math_random_signed_float_range(0.0f, 0.3f);

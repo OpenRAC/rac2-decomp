@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -23,5 +24,5 @@ void swamp_monster_start_claw_attack_pal(Moby *moby)
 
     moby_set_animation_and_speed(self, anim, 0, blend_frames);
     moby_set_state(self, 1, 3);
-    vars->f2DC = (g_swamp_monster_attack_b_value * 5 + 2) / 6;
+    vars->f2DC = PAL_FRAMES(g_swamp_monster_attack_b_value);
 }

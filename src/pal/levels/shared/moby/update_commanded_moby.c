@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -142,13 +143,13 @@ void update_commanded_moby_pal(Moby *object)
         vars->movement_limit = 0.5f;
         vars->movement_acceleration = 0.5f;
         vars->turn_scale = 1.5882498f;
-        vars->turn_limit = 0.523598849773407f;
+        vars->turn_limit = 0.52359885f;
         vars->movement_data = state + 0x240;
         vars->path_data = state + 0x2C0;
         vars->turn_step = 0.008f;
         moby_set_state(object, 1, 0);
         if (mob->next_seq)
-            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 0);
+            anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 0);
         if (mob->oclass == MOBY_CLASS_BRIDGEBOT) {
             for (i = 0; i < 8; i++) {
                 u16 *ids;
@@ -175,7 +176,7 @@ void update_commanded_moby_pal(Moby *object)
     if (moby_get_hit(object, 1, 0) ||
         (mob->position[2] < vars->initial_height - 10.0f &&
          mob->position[2] - 10.0f < vars->floor_height)) {
-        if (subtract_integer_with_clamp(g_bot_last_frame - g_frame_l03_counter) > ((s32)(g_bot_frame_threshold) * 5 + 2) / 6) {
+        if (subtract_integer_with_clamp(g_bot_last_frame - g_frame_l03_counter) > PAL_FRAMES(g_bot_frame_threshold)) {
             point.q = 0;
             point.f[2] = 0.5f;
             g_bot_last_frame = g_frame_l03_counter;
@@ -194,34 +195,34 @@ void update_commanded_moby_pal(Moby *object)
     if (mob->behavior == 4) g_target_counters.active++;
     if (g_subtitle_history[39].count < 65535 && mob->oclass == MOBY_CLASS_BRIDGEBOT && mob->state != 1 && moby_find_entity_nearby(object)) {
         if (g_subtitle_history[39].count != 0) {
-            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[39].last_time > 900 || g_subtitle_history[39].last_time == 0)
+            if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[39].last_time > 900 || g_subtitle_history[39].last_time == 0)
                 subtitle_request_voice_line(0x9D0, 0x27);
-            else if (g_subtitle_history[39].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[39].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            else if (g_subtitle_history[39].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[39].last_time = PAL_FRAMES(g_frame_counter);
         } else {
             g_subtitle_history[39].count++;
-            if (g_subtitle_history[39].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[39].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            if (g_subtitle_history[39].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[39].last_time = PAL_FRAMES(g_frame_counter);
             g_subtitle_history[39].level_mask = (g_subtitle_history[39].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
     if (g_subtitle_history[128].count < 65535 && mob->oclass == 0x93C /* moby class 2364 */ && mob->state != 1 && moby_find_nearest_entity_b(object)) {
         if (g_subtitle_history[128].count != 0) {
-            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[128].last_time > 900 || g_subtitle_history[128].last_time == 0)
+            if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[128].last_time > 900 || g_subtitle_history[128].last_time == 0)
                 subtitle_request_voice_line(0xA29, 0x80);
-            else if (g_subtitle_history[128].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[128].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            else if (g_subtitle_history[128].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[128].last_time = PAL_FRAMES(g_frame_counter);
         } else {
             g_subtitle_history[128].count++;
-            if (g_subtitle_history[128].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[128].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            if (g_subtitle_history[128].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[128].last_time = PAL_FRAMES(g_frame_counter);
             g_subtitle_history[128].level_mask = (g_subtitle_history[128].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
     if (g_subtitle_history[97].count < 65535 && mob->oclass == 0xA59 /* moby class 2649 */ && mob->state != 1 && moby_find_nearest_pickup_target(object)) {
         if (g_subtitle_history[97].count != 0) {
-            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[97].last_time > 900 || g_subtitle_history[97].last_time == 0)
+            if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[97].last_time > 900 || g_subtitle_history[97].last_time == 0)
                 subtitle_request_voice_line(0xA0A, 0x61);
-            else if (g_subtitle_history[97].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[97].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            else if (g_subtitle_history[97].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[97].last_time = PAL_FRAMES(g_frame_counter);
         } else {
             g_subtitle_history[97].count++;
-            if (g_subtitle_history[97].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[97].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            if (g_subtitle_history[97].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[97].last_time = PAL_FRAMES(g_frame_counter);
             g_subtitle_history[97].level_mask = (g_subtitle_history[97].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
@@ -251,7 +252,7 @@ void update_commanded_moby_pal(Moby *object)
         } else {
             moby_set_state(object, 4, 1);
             if (mob->next_seq == 0) return;
-            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 8);
+            anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 8);
         }
         break;
     case 3:
@@ -264,14 +265,14 @@ void update_commanded_moby_pal(Moby *object)
         } else {
             moby_set_state(object, 11, 2);
             if (mob->next_seq != 0)
-                anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 8);
+                anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 8);
         }
         break;
     case 2:
         if (mob->behavior != 0) {
             moby_set_state(object, 2, 0);
-            if (mob->next_seq) anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 8);
-            vars->tilt_timer = ((s32)(math_random_int_range(60, 120)) * 5 + 2) / 6;
+            if (mob->next_seq) anim_start_blended(object, 0, math_random_int_below(object->pclass->seqs[0]->nframes), 8);
+            vars->tilt_timer = PAL_FRAMES(math_random_int_range(60, 120));
             vars->tilt_pitch = 0;
             vars->tilt_yaw = 0;
         }

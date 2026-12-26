@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -27,15 +28,15 @@ void sweeper_bot_update_warning_light_pal(Moby *moby)
     switch (moby->behavior) {
     case 2:
         color = PulseColor(0x502020D0, 0x50202070, state->phase);
-        state->phase = FastAddRotations(state->phase, 0.17802362f);
+        state->phase = FastAddRotations(state->phase, PAL_SPEED(DEG_PER_SEC(510)));
         break;
     case 1:
         color = PulseColor(0x5020D0D0, 0x50207070, state->phase);
-        state->phase = FastAddRotations(state->phase, 0.17802362f);
+        state->phase = FastAddRotations(state->phase, PAL_SPEED(DEG_PER_SEC(510)));
         break;
     default:
         color = PulseColor(0x5020D020, 0x50207020, state->phase);
-        state->phase = FastAddRotations(state->phase, 0.08028516f);
+        state->phase = FastAddRotations(state->phase, PAL_SPEED(DEG_PER_SEC(230)));
         break;
     }
     if (g_frame_l03_counter < 2) moby->glow_color = color;

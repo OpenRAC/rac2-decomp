@@ -18,17 +18,17 @@ int menu_cheat_list_enter_us2(void)
     int i;
 
     for (i = 0; i < 12; i++) {
-        if (ids.unk_000[i] == -1)
+        if (ids.ids[i] == -1)
             break;
-        if (g_cheat_unlocked_flags[ids.unk_000[i]] != 0) {
-            g_cheat_list[count].unk_000 = strings.unk_000[i];
-            g_cheat_list[count].unk_004 = (int)(g_cheats + ids.unk_000[i]);
-            g_cheat_list[count].unk_008 = 0x2C5C;
-            g_cheat_list[count].unk_00C = 0x2C5D;
+        if (g_cheat_unlocked_flags[ids.ids[i]] != 0) {
+            g_cheat_list[count].name_text = strings.texts[i];
+            g_cheat_list[count].value = (int)(g_cheats + ids.ids[i]);
+            g_cheat_list[count].on_text = 0x2C5C;
+            g_cheat_list[count].off_text = 0x2C5D;
             g_cheat_list[count].unk_010 = 0;
             count++;
         }
     }
-    g_cheat_list[count].unk_000 = 0;
+    g_cheat_list[count].name_text = 0;
     return 0;
 }

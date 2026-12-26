@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "game/particles.h"
 #include "game/moby.h"
@@ -73,7 +75,7 @@ void falling_l04_debris_update_us2(Moby *obj) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -94,12 +96,12 @@ void falling_l04_debris_update_us2(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (ctx->unk_14)++;
+    ctx->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_probe_hit.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer < 0x122) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 model = g_probe_hit.moby;
                 if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
                     obj->command = 1;
@@ -109,7 +111,7 @@ void falling_l04_debris_update_us2(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
                 }
             }
@@ -118,7 +120,7 @@ void falling_l04_debris_update_us2(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_probe_hit.point);
                 reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
             }
         }

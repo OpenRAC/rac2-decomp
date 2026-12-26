@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -62,7 +63,7 @@ void swing_platform_update_pal(Moby *moby) {
     return;
     case 4:
     speed = 0.024f;
-    if (flag_set_first_pending(moby)) speed = 6e+01f;
+    if (flag_set_first_pending(moby)) speed = 60.0f;
     qzero(angles);
     angles[2] = state->unk_30[3];
     euler_rotation_basis(rotation, angles);
@@ -73,7 +74,7 @@ void swing_platform_update_pal(Moby *moby) {
     if (distance <= math_fabs(state->unk_0C)) {
         offset[1] = 0;
         moby_set_state(moby, 5, -1);
-    } else math_step_value_toward_target(offset + 1, &state->unk_0C, 0.0f, speed, speed, 1.2f);
+    } else math_step_value_toward_target(offset + 1, &state->unk_0C, 0.0f, speed, speed, PAL_SPEED(1.0f));
     matrix_mul_vec3(offset, offset, rotation);
     FastVecAdd(moby->position, state->unk_30, offset);
     return;
@@ -87,10 +88,10 @@ void swing_platform_update_pal(Moby *moby) {
     if (distance < math_fabs(state->unk_0C)) {
         state->unk_10 = 1.0f;
         moby_set_state(moby, 6, -1);
-    } else math_step_value_toward_target(&state->unk_10, &state->unk_0C, 1.0f, 0.004f, 0.004f, 0.20000002f);
+    } else math_step_value_toward_target(&state->unk_10, &state->unk_0C, 1.0f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
     lerp_vector(moby->position, state->unk_40, state->unk_30, state->unk_10);
-    moby->rot[2] = FastAddRotations(state->unk_30[3], (1.0f - state->unk_10) * 1.5707965f);
-    moby->rot[0] = (1.0f - state->unk_10) * 3.1415927f;
+    moby->rot[2] = FastAddRotations(state->unk_30[3], (1.0f - state->unk_10) * DEG(90));
+    moby->rot[0] = (1.0f - state->unk_10) * PI;
     return;
     case 7:
     if (group_are_mobys_settled(moby)) {
@@ -105,8 +106,8 @@ void swing_platform_update_pal(Moby *moby) {
     }
     return;
     case 8:
-    target_speed = (float)g_swing_platform_direction * 0.080000006f;
-    ApproachValue(&g_swing_platform_speed, target_speed, 0.0064000003f);
+    target_speed = (float)g_swing_platform_direction * PAL_SPEED(PER_SEC(4));
+    ApproachValue(&g_swing_platform_speed, target_speed, PAL_ACCEL(PER_SEC_SQ(16)));
     vec_scale_to_length(angles, moby->rot_rows[1], g_swing_platform_speed);
     if (group_update_effect_mobys(moby, angles)) {
         if (g_swing_platform_speed == target_speed) {
@@ -115,11 +116,11 @@ void swing_platform_update_pal(Moby *moby) {
             } else state->unk_20 = 0;
         } else state->unk_20 = 0;
     }
-    state->unk_14 = FastAddRotations(state->unk_14, g_swing_platform_angle_step * 0.0003490659f);
+    state->unk_14 = FastAddRotations(state->unk_14, g_swing_platform_angle_step * PAL_SPEED(DEG_PER_SEC(1)));
     state->unk_18 += g_swing_platform_speed * 0.5f;
     if (state->unk_18 > 1.0f) state->unk_18 -= 1.0f;
     else if (state->unk_18 < -1.0f) state->unk_18 += 1.0f;
-    ApproachValue(&state->unk_1C, 1.0f, 0.020000001f);
+    ApproachValue(&state->unk_1C, 1.0f, PAL_SPEED(PER_SEC(1)));
     gfx_add_draw_callback_first(gfx_draw_energy_sheet, moby);
     case 1:
     case 6:

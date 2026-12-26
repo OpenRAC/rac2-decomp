@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/falling_smoke.h"
@@ -26,7 +27,7 @@ Particle *part_l00_spawn_spinning(VecQuad *position, VecQuad *velocity, int life
         particle->timer = life;
         *(VecQuad *)particle->position = *position;
         *(VecQuad *)smoke->velocity = *velocity;
-        smoke->gravity = math_random_float_range(4.6f, 8.6f) * 0.00027777778f /* 1 / (60 * 60) */;
+        smoke->gravity = math_random_float_range(4.6f, 8.6f) * PER_SEC_SQ(1) /* 1 / (60 * 60) */;
         smoke->full_size = particle->size * 2.0f;
         smoke->spin_speed = math_random_int_range(0, 3);
         smoke->fade_frames = life / 2;

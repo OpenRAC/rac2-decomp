@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/levitator_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -53,7 +54,7 @@ void levitator_l11_pad_update(Moby *obj)
         break;
     }
     if (obj->in_view != 0) {
-        pulse = FastAddRotations(rig->pulse, 0.10471977f);
+        pulse = FastAddRotations(rig->pulse, PER_SEC(DEG(360)));
         rig->pulse = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)

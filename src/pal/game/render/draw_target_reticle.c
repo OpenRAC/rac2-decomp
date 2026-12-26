@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -69,9 +70,9 @@ void DrawTargetReticle_pal(void)
         }
     } else if (g_hero.lock_target && g_hero.reticle_fade < 1.0f) {
         ApproachValue(&g_hero.reticle_fade, 1.0f, g_target_fade_speed * (0.020000001f));
-        g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * 0.0003490659f);
+        g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * PAL_SPEED(DEG_PER_SEC(1)));
     }
-    g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * 0.0003490659f);
+    g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * PAL_SPEED(DEG_PER_SEC(1)));
     obj = g_hero.reticle_target;
     if (!obj || g_hero.reticle_fade == 0.0f) {
         return;
@@ -112,7 +113,7 @@ void DrawTargetReticle_pal(void)
             break;
         case 2:
         default:
-            angle = g_target_angle_degrees * 0.01745329424738884f;
+            angle = g_target_angle_degrees * DEG(1);
             break;
         }
         texture = GetEffectTextureDescriptor(i + 0x33);
@@ -120,11 +121,11 @@ void DrawTargetReticle_pal(void)
         size = ((g_target_size_table[i] - 1.0f) * (1.0f - g_hero.reticle_fade) + 1.0f) * scale;
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, angle, 64, 64, texture, 0xFFFFF3, color,
                       0, 0, 0.0f, 0.0f);
-        AppendRotatedSpriteQuad(offset[0], offset[1], size, size, FastAddRotations(angle, 1.57079637f), 64, 64,
+        AppendRotatedSpriteQuad(offset[0], offset[1], size, size, FastAddRotations(angle, (PI / 2)), 64, 64,
                       texture, 0xFFFFF3, color, 0, 0, 0.0f, 0.0f);
-        AppendRotatedSpriteQuad(offset[0], offset[1], size, size, FastAddRotations(angle, 3.14159274f), 64, 64,
+        AppendRotatedSpriteQuad(offset[0], offset[1], size, size, FastAddRotations(angle, PI), 64, 64,
                       texture, 0xFFFFF3, color, 0, 0, 0.0f, 0.0f);
-        AppendRotatedSpriteQuad(offset[0], offset[1], size, size, fast_subtract_rotations(angle, 1.57079637f), 64, 64,
+        AppendRotatedSpriteQuad(offset[0], offset[1], size, size, fast_subtract_rotations(angle, (PI / 2)), 64, 64,
                       texture, 0xFFFFF3, color, 0, 0, 0.0f, 0.0f);
     }
     if (max_health != 0.0f) {

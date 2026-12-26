@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -22,15 +23,15 @@ void surface_grid_update_wave_tables(Moby *object)
             int col = i % 8;
             int row = i / 8;
 
-            g_surface_grid_noise_table[i * 8] = FastSin(FloatFraction(state->wave_x * (float)col + state->wave_y * (float)row + (float)g_game_time * state->grid_scale) * 6.2831855f);
+            g_surface_grid_noise_table[i * 8] = FastSin(FloatFraction(state->wave_x * (float)col + state->wave_y * (float)row + (float)g_game_time * state->grid_scale) * (2 * PI));
         }
     }
     if (~state->surface_flags & 0x40) {
         for (i = 0; i < 64; i++)
-            g_surface_grid_noise_table[i * 8 + 1] = FastCos(FloatFraction((float)g_game_time * g_surface_grid_noise_table[i * 8 + 2] / state->wave_length) * 6.2831855f);
+            g_surface_grid_noise_table[i * 8 + 1] = FastCos(FloatFraction((float)g_game_time * g_surface_grid_noise_table[i * 8 + 2] / state->wave_length) * (2 * PI));
     }
     if (~state->surface_flags & 0x20) {
         for (i = 0; i < 64; i++)
-            g_surface_grid_noise_table[i * 8 + 4] = FastSin(FloatFraction((float)g_game_time * g_surface_grid_noise_table[i * 8 + 3]) * 6.2831855f);
+            g_surface_grid_noise_table[i * 8 + 4] = FastSin(FloatFraction((float)g_game_time * g_surface_grid_noise_table[i * 8 + 3]) * (2 * PI));
     }
 }

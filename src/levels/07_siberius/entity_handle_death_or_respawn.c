@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -45,7 +46,7 @@ void entity_handle_death_or_respawn(Moby *obj) {
     SpawnExplosion(&burst_pos, g_death_explosion_scale, 0, 0, 0, 0, 0x14, 0x2D, 1, 1, 0, 0, (s32)vars->platform, 20.0f);
     FastVecSub(impulse, pos, g_hero.motion.pos);
     impulse[2] = 0.0f;
-    vec_set_length_xy(impulse, impulse, 0.06666667f);
+    vec_set_length_xy(impulse, impulse, PER_SEC(4));
     platform = (u8 *)(s32)vars->platform;
     if (platform != 0) {
         moby_transform_point_by_attachment(obj, platform, pos, carry);

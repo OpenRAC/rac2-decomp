@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -57,7 +58,7 @@ void hk22_update_pal(Moby *object) {
             moby_transform_joint_to_world((char *)object, 0, (char *)&aim);
             PlayMobySound(0, 0, (char *)object);
             anim_start_blended_with_flags(object, 2, 0, 2, 0);
-            speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]])->shot_speed * 0.020000001f;
+            speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]])->shot_speed * PAL_SPEED(PER_SEC(1));
             if (g_hero.item_near_wall == 1) {
                 vec_scale_to_length(&velocity, object->rot_rows[1], -speed);
                 qcopy(&position, &aim);
@@ -65,7 +66,7 @@ void hk22_update_pal(Moby *object) {
                 vec_scale_to_length(&velocity, &(*g_hero.facing), speed);
                 qcopy(&position, &aim);
                 if (g_hero.item_mode)
-                    math_compute_aim_direction((char *)&velocity, (char *)&position, speed, 32.0f, 0.6981318f);
+                    math_compute_aim_direction((char *)&velocity, (char *)&position, speed, 32.0f, DEG(40));
             }
             target = 0;
             if (g_hero.aim_target) {
@@ -79,12 +80,12 @@ void hk22_update_pal(Moby *object) {
                 qcopy(&direction, g_hero.moby->rot_rows[2]);
             else
                 gravity_get_up_direction(object->position, (char *)&direction, 1);
-            math_build_axis_angle_quat(&rotation, (int)&direction, -0.122173056f);
+            math_build_axis_angle_quat(&rotation, (int)&direction, -DEG(7));
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby_pal(&position, &rotated, object, target);
             if (spawn)
                 *(unsigned char **)(spawn + 0xB8) = object;
-            math_build_axis_angle_quat(&rotation, (int)&direction, 0.122173056f);
+            math_build_axis_angle_quat(&rotation, (int)&direction, DEG(7));
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby_pal(&position, &rotated, object, target);
             if (spawn)

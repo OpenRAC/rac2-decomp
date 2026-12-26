@@ -24,12 +24,12 @@ void cam_follow_get_ease_speeds_pal(char *moby, float *out1, float *out2)
         (math_fabs(camera->side_dist)>0.0001f &&
          FastVecDot(camera->hero_delta_side,moby)<=-0.3f))) {
         state->pull_back_frames=100;
-        blend=camera->side_dist*14.285699844360352f;
+        blend=camera->side_dist*14.2857f;
         if (blend>1.0f) blend=1.0f;
         target = g_camera_player.vehicle_mode==1 ? 4.0f : state->pull_back_goal;
         value=movement->rest_distance+(target-movement->rest_distance)*blend;
         if (value>state->pull_back) state->pull_back=value;
-        follow_camera_set_distance(0,state->pull_back,0.003000000026077032f);
+        follow_camera_set_distance(0,state->pull_back,0.003f);
         *out1=g_cam_ease_speed_a_min+(g_cam_ease_speed_a_max-g_cam_ease_speed_a_min)*blend;
         *out2=g_cam_ease_speed_b_min+(g_cam_ease_speed_b_max-g_cam_ease_speed_b_min)*blend;
     } else {

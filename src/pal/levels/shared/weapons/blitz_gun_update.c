@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "pvars/blitz_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -108,14 +110,14 @@ void blitz_gun_update_pal(Moby *moby)
                 WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
                 if (g_hero.moby->next_seq == weapon->fire_anim ||
                     g_hero.state.control_mode || g_hero.item_near_wall) {
-                    { short v = ((s32)(g_blitz_startup_ticks) * 5 + 2) / 6; state->startup = v; }
-                    { short v = ((s32)(g_blitz_delay_ticks_b) * 5 + 2) / 6; state->delay = v; }
-                    { short v = ((s32)(g_blitz_cooldown_ticks_b) * 5 + 2) / 6; state->cooldown = v; }
+                    { short v = PAL_FRAMES(g_blitz_startup_ticks); state->startup = v; }
+                    { short v = PAL_FRAMES(g_blitz_delay_ticks_b); state->delay = v; }
+                    { short v = PAL_FRAMES(g_blitz_cooldown_ticks_b); state->cooldown = v; }
                     state->is_firing = 1;
                 } else {
                     state->startup = 2;
-                    { short v = ((s32)(g_blitz_delay_ticks_a) * 5 + 2) / 6; state->delay = v; }
-                    { short v = ((s32)(g_blitz_cooldown_ticks_a) * 5 + 2) / 6; state->cooldown = v; }
+                    { short v = PAL_FRAMES(g_blitz_delay_ticks_a); state->delay = v; }
+                    { short v = PAL_FRAMES(g_blitz_cooldown_ticks_a); state->cooldown = v; }
                     state->is_firing = 0;
                 }
                 start_equipped_item_animation();
@@ -128,7 +130,7 @@ void blitz_gun_update_pal(Moby *moby)
                 state->spin_2 = math_random_angle();
                 state->phase = math_random_angle();
                 {
-                    int t = ((s32)(g_blitz_ticks) * 5 + 2) / 6;
+                    int t = PAL_FRAMES(g_blitz_ticks);
                     state->ticks = t;
                     state->flash_step = 1.0f / IntToFloat(t);
                 }
@@ -155,7 +157,7 @@ void blitz_gun_update_pal(Moby *moby)
         {
         RayTail *tail = &block.tail;
         if (g_hero.aim_target) {
-            vec_compute_object_to_target(g_hero.aim_target,state->muzzle_position,(g_hero.facing),1.0f);
+            vec_compute_object_to_target(g_hero.aim_target,state->muzzle_position,g_hero.facing,1.0f);
             qcopy(g_hero.basis, g_hero.facing);
         }
         if (moby->state == 2) {
@@ -208,13 +210,13 @@ void blitz_gun_update_pal(Moby *moby)
         } else {
             qcopy(forward, g_hero.basis);
             qcopy(up, g_hero.basis[1]);
-            FastVecScale(bias,(g_hero.basis[2]),-0.1f);
-            multiply_matrix3x3(frame,(g_hero.basis),orientation);
+            FastVecScale(bias,g_hero.basis[2],-0.1f);
+            multiply_matrix3x3(frame,g_hero.basis,orientation);
         }
         qcopy(vars + 0x30, forward);
         {
         int rayCount, rayIndex, clearIndex, restoreIndex;
-        step = 1.0471977f;
+        step = DEG(60);
         angle = 0.0f;
         rayCount = 0;
         {
@@ -223,8 +225,8 @@ void blitz_gun_update_pal(Moby *moby)
         }
         {
             for (rayIndex = 19; rayIndex >= 0; rayIndex--) {
-                char *hit;
-                float spread = math_random_float_range(0.01f,0.3272492588f);
+                Moby *hit;
+                float spread = math_random_float_range(0.01f,0.32724926f);
                 math_build_axis_angle_quat(rotation,(int)up,spread);
                 vec_rotate_by_quaternion(ray,forward,rotation);
                 vec_rotate_by_quaternion(block.tail.bias,bias,rotation);
@@ -237,12 +239,12 @@ void blitz_gun_update_pal(Moby *moby)
                 FastVecAdd(end,start,ray);
                 hit = beam_trace_and_apply_damage(moby,start,end,damage);
                 if (hit) {
-                    masks[rayCount] = *(int *)(hit + 0x98);
+                    masks[rayCount] = hit->collision;
                     {
                         char **list = tail->hits;
                         list[rayCount++] = hit;
                     }
-                    *(int *)(hit + 0x98) = 0;
+                    hit->collision = 0;
                 }
             }
         }

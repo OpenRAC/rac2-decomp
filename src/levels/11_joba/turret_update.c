@@ -4,6 +4,7 @@
  * -frac2-gcse-unsplit-edges gives the mount branches their shared address setup.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -64,18 +65,18 @@ void TurretUpdate(Moby *moby) {
     if (g_enemy_freeze_flag || moby->state == 6) return;
     moby->flags &= ~4;
     moby_transform_joint_to_world(moby, 3, &seat);
-    seat.unk_000[2] += 0.4f;
+    seat.v[2] += 0.4f;
     if (moby->state >= 4) {
         if (FastDecTimer(&vars->mount_delay) != 0 && moby->command == 1 &&
             g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT && g_hero.state.current != HERO_STATE_DYING && g_hero_l11_action_block_flag == 0) {
             qcopy_nc((L11TurretMuzzleOffset *)g_hero.motion.pos, &seat);
             qcopy_nc((L11TurretMuzzleOffset *)g_hero.motion.rot, moby->rot);
-            offset.unk_000[0] = FastCos(g_hero.motion.rot[2]) * -0.4f;
-            offset.unk_000[1] = FastSin(g_hero.motion.rot[2]) * -0.4f;
-            offset.unk_000[2] = 0.0f;
+            offset.v[0] = FastCos(g_hero.motion.rot[2]) * -0.4f;
+            offset.v[1] = FastSin(g_hero.motion.rot[2]) * -0.4f;
+            offset.v[2] = 0.0f;
             FastVecAdd((L11TurretMuzzleOffset *)g_hero.motion.pos, (L11TurretMuzzleOffset *)g_hero.motion.pos, &offset);
             FastMemZero16(g_hero.motion.velocity, 0xA0);
-            if (g_pad_state.pressed & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 cam_set_mode_state(0);
                 hero_l11_set_move_state(HERO_STATE_IDLE, 1);
                 moby->command = 2;
@@ -125,7 +126,7 @@ void TurretUpdate(Moby *moby) {
                 yaw = FastAddRotations(vars->yaw_speed,
                 FastAddRotations(fast_subtract_rotations(
                     fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]),
-                    moby->rot[2]), 3.14159298f) * 0.01f) * 0.9f;
+                    moby->rot[2]), DEG(180)) * 0.01f) * 0.9f;
                 vars->yaw_speed = yaw;
                 moby->rot[2] = FastAddRotations(moby->rot[2], yaw);
             } else vars->yaw_speed = 0.0f;
@@ -137,9 +138,9 @@ void TurretUpdate(Moby *moby) {
                 PlayMobySound(2, 0, moby);
             } else {
                 beam = &g_turret_beam_table[vars->beam];
-                beam->pos[0] = tmp.unk_000[0];
-                beam->pos[1] = tmp.unk_000[1];
-                beam->pos[2] = tmp.unk_000[2];
+                beam->pos[0] = tmp.v[0];
+                beam->pos[1] = tmp.v[1];
+                beam->pos[2] = tmp.v[2];
                 n = ++vars->beam_frames;
                 if (n > 40 || !(n & 4)) {
                     beam->size = 4.0f;
@@ -153,7 +154,7 @@ void TurretUpdate(Moby *moby) {
             }
         } else {
             if (moby->position[2] < vars->rest_z) {
-                moby->position[2] += 0.016666668f;
+                moby->position[2] += PER_SEC(1);
             } else {
                 moby->position[2] = vars->rest_z;
             }
@@ -167,21 +168,21 @@ void TurretUpdate(Moby *moby) {
     case 5:
         g_sound_state.owner = moby;
         if (moby->position[2] < vars->rest_z) {
-            moby->position[2] += 0.016666668f;
+            moby->position[2] += PER_SEC(1);
         } else {
             moby->position[2] = vars->rest_z;
         }
-        tmp.unk_000[0] = g_hero.stick_x;
+        tmp.v[0] = g_hero.stick_x;
         invert = -1;
         if (g_hero_invert_flags[0]) invert = 1;
         stick_y = -g_hero.stick_y * invert;
-        tmp.unk_000[1] = stick_y;
+        tmp.v[1] = stick_y;
         len = vec_length_xy(&tmp);
         if (len > 1.0f) {
             divide_vector_xyz(&tmp, &tmp, len);
         }
-        vars->yaw_speed += -tmp.unk_000[0] * 0.0008726647356525064f;
-        if (tmp.unk_000[0] == 0.0f) vars->yaw_speed = 0.0f;
+        vars->yaw_speed += -tmp.v[0] * DEG_PER_SEC(3);
+        if (tmp.v[0] == 0.0f) vars->yaw_speed = 0.0f;
         if (vars->yaw_speed != 0.0f) {
             u8 *slot = (u8 *)&g_sound_state + vars->sound * 0x70;
             if (*(u8 **)(slot + 0x88) != moby || !slot[0x74])
@@ -194,23 +195,23 @@ void TurretUpdate(Moby *moby) {
             }
             vars->sound = -1;
         }
-        vars->pitch_speed += -tmp.unk_000[1] * 0.00031512894f;
-        if (tmp.unk_000[1] == 0.0f) vars->pitch_speed = 0.0f;
+        vars->pitch_speed += -tmp.v[1] * DEG_PER_SEC_SQ(65);
+        if (tmp.v[1] == 0.0f) vars->pitch_speed = 0.0f;
         moby->rot[2] = FastAddRotations(moby->rot[2], vars->yaw_speed);
         vars->pitch = FastAddRotations(vars->pitch, vars->pitch_speed);
-        if (vars->pitch < -0.52359885f) {
-            vars->pitch = -0.52359885f;
+        if (vars->pitch < -DEG(30)) {
+            vars->pitch = -DEG(30);
             vars->pitch_speed = 0.0f;
-        } else if (vars->pitch > 0.52359885f) {
-            vars->pitch = 0.52359885f;
+        } else if (vars->pitch > DEG(30)) {
+            vars->pitch = DEG(30);
             vars->pitch_speed = 0.0f;
         }
         vars->yaw_speed *= 0.97f;
         vars->pitch_speed *= 0.97f;
         vars->aim[1] = -vars->pitch;
         joint_turn_update(moby, vars->matrix, 2, 0.03f, 0.3f);
-        if (g_pad_state.held & 0x20) {
-            if (g_pad_state.pressed & 0x20) {
+        if (g_pad_state.held & PAD_CIRCLE) {
+            if (g_pad_state.pressed & PAD_CIRCLE) {
                 anim_start_blended(moby, vars->barrel == 0 ? 3 : 2, 0, 1);
             } else if (moby->seq == 2) {
                 if (math_fabs(moby_get_anim_value(moby) - 1.0f) <= 0.25f) {
@@ -225,17 +226,17 @@ void TurretUpdate(Moby *moby) {
                     g_camera_l11_state.shake[0].frames_max = 0;
                     vars->barrel = 0;
                     for (i = 0; i < 5; i++) {
-                        *(VecQuad *)rnd.unk_000 = 0;
-                        rnd.unk_000[0] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.unk_000[1] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.unk_000[2] = math_random_float_range(-1.0f, 1.0f);
-                        *(VecQuad *)dir.unk_000 = *(VecQuad *)rnd.unk_000;
+                        *(VecQuad *)rnd.v = 0;
+                        rnd.v[0] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.v[1] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.v[2] = math_random_float_range(-1.0f, 1.0f);
+                        vec_copy(dir.v, rnd.v);
                         vec_scale_to_length(&dir, &dir, FastVecLength(&shot) * 0.65f);
                         FastVecAdd(&dir, &shot, &dir);
-                        vec_scale_to_length(&dir, &dir, math_random_float_range(0.050000004f, 0.10000001f));
+                        vec_scale_to_length(&dir, &dir, math_random_float_range(PER_SEC(3), PER_SEC(6)));
                         part_spawn_velocity_particle(&muzzle, &dir, 0x5F2F4F6F, math_random_int_range(5, 10), 50000.0f);
                     }
-                    vec_scale_to_length(&shot, &shot, 0.008333334f);
+                    vec_scale_to_length(&shot, &shot, PER_SEC_SQ(30));
                     part_spawn_velocity_particle(&muzzle, &shot, 0x2F4F7F7F, math_random_int_range(4, 7), 500000.0f);
                 } else if (moby->anim_flags & 2) {
                     anim_start_blended(moby, 3, 0, 1);
@@ -253,17 +254,17 @@ void TurretUpdate(Moby *moby) {
                     g_camera_l11_state.shake[0].frames_max = 0;
                     vars->barrel = 1;
                     for (i = 0; i < 5; i++) {
-                        *(VecQuad *)rnd.unk_000 = 0;
-                        rnd.unk_000[0] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.unk_000[1] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.unk_000[2] = math_random_float_range(-1.0f, 1.0f);
-                        *(VecQuad *)dir.unk_000 = *(VecQuad *)rnd.unk_000;
+                        *(VecQuad *)rnd.v = 0;
+                        rnd.v[0] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.v[1] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.v[2] = math_random_float_range(-1.0f, 1.0f);
+                        vec_copy(dir.v, rnd.v);
                         vec_scale_to_length(&dir, &dir, FastVecLength(&shot) * 0.65f);
                         FastVecAdd(&dir, &shot, &dir);
-                        vec_scale_to_length(&dir, &dir, math_random_float_range(0.050000004f, 0.10000001f));
+                        vec_scale_to_length(&dir, &dir, math_random_float_range(PER_SEC(3), PER_SEC(6)));
                         part_spawn_velocity_particle(&muzzle, &dir, 0x5F2F4F6F, math_random_int_range(5, 10), 50000.0f);
                     }
-                    vec_scale_to_length(&shot, &shot, 0.008333334f);
+                    vec_scale_to_length(&shot, &shot, PER_SEC_SQ(30));
                     part_spawn_velocity_particle(&muzzle, &shot, 0x2F4F7F7F, math_random_int_range(4, 7), 500000.0f);
                 } else if (moby->anim_flags & 2) {
                     anim_start_blended(moby, 2, 0, 1);
@@ -278,12 +279,12 @@ void TurretUpdate(Moby *moby) {
             overlay_set_shared_flag();
             moby_transform_joint_to_world(moby, 2, &tmp);
             vec_build_spherical_offset(&shot, g_l11_turret_shot_radius, moby->rot[2], vars->pitch);
-            shot.unk_000[2] += g_l11_turret_shot_height_offset;
+            shot.v[2] += g_l11_turret_shot_height_offset;
             FastVecAdd(&muzzle, &tmp, &shot);
             object_copy_vector_to_selected(&muzzle);
-            dir.unk_000[0] = 0.0f;
-            dir.unk_000[1] = -vars->pitch;
-            dir.unk_000[2] = moby->rot[2];
+            dir.v[0] = 0.0f;
+            dir.v[1] = -vars->pitch;
+            dir.v[2] = moby->rot[2];
             cam_set_state_rotation(&dir);
         }
         hud_add_moby_marker(moby, 1.0f, 0xFF0F0FFF, 0, 0xD, 0.0f, -1, 90.0f, 4);

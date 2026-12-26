@@ -33,7 +33,7 @@ void sound_screen_init_pal(UiSoundScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     widget = &object->first_bar;
     second_widget = &object->second_bar;
@@ -87,7 +87,7 @@ void list_page_init_pal(UiListPage *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     widget = &object->list;
     prompt_bar_init_pal(child, argument, g_list_page_prompt_ids);
@@ -138,7 +138,7 @@ void help_log_screen_init_pal(UiHelpLogScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 208.0f;
+    object->position[1] = 208.0f;
     child = &object->prompts;
     prompt_bar_init_pal(child, argument, g_simple_page_prompt_ids);
     text = GetLocalizedString(0xC31);

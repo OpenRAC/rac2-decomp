@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -26,8 +27,8 @@ char *mini_nuke_projectile_spawn(int shooter, VecQuad *position, VecQuad *veloci
         *(VecQuad *)moby->position = *position;
         *(VecQuad *)vars = *velocity;
         moby->scale = 0.01f;
-        lo = 0.052359886f;
-        hi = 0.10471977f;
+        lo = PER_SEC(DEG(180));
+        hi = PER_SEC(DEG(360));
         spinSpeed = math_random_float_range(lo, hi);
         *(float *)(vars + 0x10) = spinSpeed;
         spinSpeed = math_random_float_range(lo, hi);

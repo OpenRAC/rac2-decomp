@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
@@ -134,8 +136,8 @@ void lock_l07_on_tether_update_pal(Moby *self)
             for (candidate = g_target_l07_list[0]; candidate != 0; candidate = g_target_l07_list[++scan_idx]) {
                 if (candidate != st->first_target && candidate != st->second_target) {
                     if (candidate != 0 && candidate->pclass != 0 && candidate->pclass->type == 5) {
-                        if (candidate->state != 0xFE) {
-                        if (candidate->state != 0xFD) {
+                        if (candidate->state != MOBY_FREE) {
+                        if (candidate->state != MOBY_DELETED) {
                             if (moby_get_target_info(candidate) != 0) {
                                 FastVecSub(target_point_a, candidate->position, st);
                                 if (g_hero_l07_lock_flag != 0) {
@@ -161,7 +163,7 @@ void lock_l07_on_tether_update_pal(Moby *self)
                                             side_len = FastVecLength(target_point_b);
                                             if (side_len == 0.0f)
                                                 continue;
-                                            side_angle = 1.5707964f - FastArcSin(cos_part / side_len);
+                                            side_angle = (PI / 2) - FastArcSin(cos_part / side_len);
                                         } else {
                                             side_angle = FastDiffRots(fast_arc_tan(candidate->position[0] - g_hero.motion.pos[0], candidate->position[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
                                         }
@@ -240,7 +242,7 @@ void lock_l07_on_tether_update_pal(Moby *self)
     vec_scale_to_length(aim_dir, aim_dir, 1.0f);
     if (st->first_target != 0 || st->second_target != 0) {
         FastVecCross(link_offset, aim_dir, g_hero.gravity_dir);
-        math_apply_axis_rotation_to_quat(aim_dir, aim_dir, link_offset, 0.17453295f);
+        math_apply_axis_rotation_to_quat(aim_dir, aim_dir, link_offset, DEG(10));
     }
     hit_something = 0;
     FastVecScale(chain_dir, aim_dir, reach);
@@ -334,7 +336,7 @@ void lock_l07_on_tether_update_pal(Moby *self)
             g_tether_heights_b[i] = height;
             g_tether_l07_link_positions[1][i].f[2] = g_tether_l07_link_positions[1][i].f[2] + height;
             {
-                float bearing = FastAddRotations(fast_arc_tan(link_offset[0], link_offset[1]), 1.5707965f);
+                float bearing = FastAddRotations(fast_arc_tan(link_offset[0], link_offset[1]), DEG(90));
                 {
                     float radial = g_tether_l07_radial_scale * FastCos(angle);
                     side_shift[0] = FastCos(bearing) * radial;
@@ -430,7 +432,7 @@ void lock_l07_on_tether_update_pal(Moby *self)
                 hit_code_a = 1;
         }
         {
-            short result = ((s32)(hit_code_a) * 5 + 2) / 6;
+            short result = PAL_FRAMES(hit_code_a);
             st->u.s.unk_44 = result;
         }
     }
@@ -457,7 +459,7 @@ void lock_l07_on_tether_update_pal(Moby *self)
                 hit_code_b = 1;
         }
         {
-            short result = ((s32)(hit_code_b) * 5 + 2) / 6;
+            short result = PAL_FRAMES(hit_code_b);
             st->u.s.unk_46 = result;
         }
     }
@@ -473,10 +475,10 @@ void lock_l07_on_tether_update_pal(Moby *self)
             ksize = 0.5f;
         }
         if (FastDecTimer(&g_tether_l07_countdown_table[k]) != 0) {
-            g_tether_l07_countdown_table[k] = ((s32)g_tether_reload_table[k] * 5 + 2) / 6;
+            g_tether_l07_countdown_table[k] = PAL_FRAMES(g_tether_reload_table[k]);
             g_tether_l07_fade_table[k] = 0;
-            angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
-            angle1 = math_random_float_range(-1.0471977f, 0.17453295f);
+            angle0 = math_random_signed_float_range(DEG(30), DEG(60));
+            angle1 = math_random_float_range(-DEG(60), DEG(10));
             FastVecScale(temp_vec, aim_dir, ksize);
             math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[2], angle0);
@@ -485,7 +487,7 @@ void lock_l07_on_tether_update_pal(Moby *self)
             FastVecAdd(&g_tether_l07_nodes[k].points[1], hit_buf.q, temp_vec);
             for (j1 = 2; j1 < 5; j1++) {
                 FastVecSub(hit_buf.q + 4, &g_tether_l07_hit_headers[k].points[j1 - 1], g_hero_position_block);
-                kf = math_random_float_range(0.17453295f, 0.9599312f) * ks;
+                kf = math_random_float_range(DEG(10), DEG(55)) * ks;
                 ks = -ks;
                 math_apply_axis_rotation_to_quat(temp_vec, temp_vec, hit_buf.q + 4, kf);
                 FastVecAdd(g_tether_l07_nodes[k].points + j1, &g_tether_l07_hit_headers[k].points[j1 - 1], temp_vec);
@@ -518,8 +520,8 @@ void lock_l07_on_tether_update_pal(Moby *self)
         }
     }
     {
-        angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
-        angle1 = math_random_float_range(-0.52359885f, 1.0471977f);
+        angle0 = math_random_signed_float_range(DEG(30), DEG(60));
+        angle1 = math_random_float_range(-DEG(30), DEG(60));
         FastVecScale(temp_vec, aim_dir, g_tether_l07_aim_scale * 1.2f);
         math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[1], angle1);
         math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[2], angle0);

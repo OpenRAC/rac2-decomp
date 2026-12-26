@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -53,7 +54,7 @@ void DrawDoubleLayerQuadMesh(Moby *object) {
                 unsigned int *entry;
                 index = FloatToInt(packet.uv[j][1] + 0.2f);
                 packet.uv[j][0] = g_effect_quad_uvs[j][0] + private[2];
-                blend = FastSin(private[0] * 3.1415927f);
+                blend = FastSin(private[0] * PI);
                 entry = &g_effect_entry_table[index];
                 packet.colors[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
             }
@@ -63,7 +64,7 @@ void DrawDoubleLayerQuadMesh(Moby *object) {
                 unsigned int *entry;
                 index = FloatToInt(packet.uv[j][1] + 0.2f);
                 packet.uv[j][0] = g_effect_quad_uvs[j][0] + private[3];
-                blend = FastSin(private[1] * 3.1415927f);
+                blend = FastSin(private[1] * PI);
                 entry = &g_effect_entry_table[index];
                 packet.colors[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
             }

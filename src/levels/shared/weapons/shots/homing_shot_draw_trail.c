@@ -66,8 +66,8 @@ void homing_shot_draw_trail(Moby *object) {
     COLORS(packet)[0] = COLORS(packet)[2];
     COLORS(packet)[1] = COLORS(packet)[3];
     COLORS(packet)[2] = COLORS(packet)[3] = 0x00801010;
-    *(VecQuad *)VERTEX(packet,0) = *(VecQuad *)VERTEX(packet,2);
-    *(VecQuad *)VERTEX(packet,1) = *(VecQuad *)VERTEX(packet,3);
+    vec_copy(VERTEX(packet,0), VERTEX(packet,2));
+    vec_copy(VERTEX(packet,1), VERTEX(packet,3));
     FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
     FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
     draw_world_quad(&packet, 0, 0);

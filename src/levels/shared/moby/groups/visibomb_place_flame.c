@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -24,7 +25,7 @@ void visibomb_place_flame(char *parent, char *context)
     if (*height>0.45f) *height=*height-0.05f;
     else if (*height<0.45f) *height=*height+0.05f;
     child=*(char **)(context+0x20);
-    child->rot[2]=-1.5707963705062866f;
+    child->rot[2]=-(PI / 2);
     euler_to_matrix(matrices+4, (*(char **)(context+0x20))+0xF0);
     copy_matrix_rotation(matrices+8,parent+0xC0);
     multiply_matrix(matrices,matrices+8,matrices+4);

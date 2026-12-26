@@ -77,7 +77,7 @@ void weapon_screen_update_marks_pal(UiWeaponScreen *menu)
     float x, y, second_x, second_y;
     u8 *flags;
     int bits;
-    int index = g_menu_item_table_first[menu->column + menu->row * 4].unk_006;
+    int index = g_menu_item_table_first[menu->column + menu->row * 4].item;
 
     if (g_item_owned_flags[index] == 0)
         return;
@@ -91,10 +91,10 @@ void weapon_screen_update_marks_pal(UiWeaponScreen *menu)
         int bits_b = flags[0] & 0x10;
         widget_set_visible(second_label, bits_b != 0);
     }
-    x = (menu->position)[0] + widget_get_position(first_label)[0] + (float)label_offset.x;
-    y = (menu->position)[1] + widget_get_position(first_label)[1] + (float)label_offset.y;
+    x = menu->position[0] + widget_get_position(first_label)[0] + (float)label_offset.x;
+    y = menu->position[1] + widget_get_position(first_label)[1] + (float)label_offset.y;
     widget_set_position(first_label, x, y, 0.0f, 0.0f);
-    second_x = (menu->position)[0] + widget_get_position(second_label)[0] + (float)label_offset.x;
-    second_y = (menu->position)[1] + widget_get_position(second_label)[1] + (float)label_offset.y;
+    second_x = menu->position[0] + widget_get_position(second_label)[0] + (float)label_offset.x;
+    second_y = menu->position[1] + widget_get_position(second_label)[1] + (float)label_offset.y;
     widget_set_position(second_label, second_x, second_y, 0.0f, 0.0f);
 }

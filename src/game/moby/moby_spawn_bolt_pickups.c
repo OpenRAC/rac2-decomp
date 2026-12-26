@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -107,18 +108,18 @@ void moby_spawn_bolt_pickups(Moby *object, int low, int high, int flags, int sur
     while(ones||fives||twenties||fifties||hundreds||fivehundreds||thousands){
         FastVecScale(position,object,0.0009765625f);
         angle=math_random_angle();
-        x=FastCos(angle)*0.01666666753590107f*math_random_float_range(0,3);
+        x=FastCos(angle)*PER_SEC(1)*math_random_float_range(0,3);
         velocity[0]=x;
-        y=FastSin(angle)*0.01666666753590107f*math_random_float_range(0,3);
+        y=FastSin(angle)*PER_SEC(1)*math_random_float_range(0,3);
         velocity[1]=y;velocity[2]=0;
-        velocity[2]=math_random_float_range(3.700000047683716f,6)*0.01666666753590107f;
+        velocity[2]=math_random_float_range(3.7f,6)*PER_SEC(1);
         half[0]=velocity[0];half[1]=velocity[1];half[2]=0;
         vec_scale_to_length(half,half,0.5f);
         FastVecAdd(position,position,half);
         position[2]+=height;
         if(surface>=0){
             duration=120;
-            if((float)math_solve_quadratic(&root_high,&root_low,-0.001500000013038516f,velocity[2]-(-0.001500000013038516f),position[2]-*(float *)(g_path_table[surface]+24))>=1 && root_high>0 && root_high<duration)duration=root_high;
+            if((float)math_solve_quadratic(&root_high,&root_low,-0.0015f,velocity[2]-(-0.0015f),position[2]-*(float *)(g_path_table[surface]+24))>=1 && root_high>0 && root_high<duration)duration=root_high;
             FastVecScale(end,velocity,duration);
             FastVecAdd(end,end,object->position);
             SegmentCrossPolyline(surface,object->position,end,hit);

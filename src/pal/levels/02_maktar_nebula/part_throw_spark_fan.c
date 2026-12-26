@@ -1,10 +1,12 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
 /* part_throw_spark_fan_pal, the PAL copy of part_throw_spark_fan: the same C, where each count runs through
-   the 50 Hz scale (x * 5 + 2) / 6 and gravity becomes 0.0036000002f. A unit of its own for the template's
+   the 50 Hz scale PAL_FRAMES(x) and gravity becomes 0.0036000002f. A unit of its own for the template's
    opt-in quadword-copy profile and scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
    config/cflags.txt). */
 
@@ -25,7 +27,7 @@ void part_throw_spark_fan_pal(u8 *moby, float speed_min, float speed_max) {
     float scale;
     int life_a, life_b, life_c;
     int color_a, color_b;
-    float gravity = 0.0036000002f;
+    float gravity = PAL_ACCEL(0.0025f);
 
     offset[0] = 0.0f;
     offset[1] = 0.0f;
@@ -50,7 +52,7 @@ void part_throw_spark_fan_pal(u8 *moby, float speed_min, float speed_max) {
         accel[3] = 0.01f;
         color_a = FastTweenColor(g_spark_fan_colors_a[0], g_spark_fan_colors_a[1], math_random_float_range(0.0f, 1.0f));
         color_b = FastTweenColor(g_spark_fan_colors_b[0], g_spark_fan_colors_b[1], math_random_float_range(0.0f, 1.0f));
-        *(VecQuad *)start = *(VecQuad *)origin;
+        vec_copy(start, origin);
         vec_add_random_offset(start, 0.25f);
         part_spawn_trail(start, velocity, accel, color_a, color_b, life_a, life_b, life_c, 0x1003C);
     } while (--i >= 0);

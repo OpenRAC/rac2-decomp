@@ -21,7 +21,7 @@ void advance_path_follower_pal(Moby *object, int use_fixed_speed) {
         qcopy(object->position, state->points + 0x10);
     }
     if (use_fixed_speed == 0) {
-        if (state->limit < 4.8e+02f) {
+        if (state->limit < 480.0f) {
             state->value += (0.03333f / state->value) * 0.00020000001f;
         } else {
             state->value += (0.03333f / state->value) * 0.000100000005f;

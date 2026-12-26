@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -80,7 +81,7 @@ void patrol_shooter_update_us2(Moby *moby)
             if (vars->sees_near == 1 || vars->sees_far == 1) {
                 if (FastDiffRots(moby->rot[2],
                         fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                    vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {
+                                    vars->aim.position[1] - moby->position[1])) < DEG(25)) {
                     moby_set_state(moby, 11, 2);
                     if (moby->next_seq != 9)
                         anim_start_blended(moby, 9, 0, 2);
@@ -176,7 +177,7 @@ void patrol_shooter_update_us2(Moby *moby)
                 pos[2] = 0.0f;
                 FastVecAdd(moby->position, (char *)pos, moby->position);
                 ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-                moby->position[2] -= 0.1666666716337204f;
+                moby->position[2] -= PER_SEC(10);
                 if (moby->position[2] < ground_height)
                     moby->position[2] = ground_height;
                 moby->position[3] = saved_w;
@@ -236,7 +237,7 @@ void patrol_shooter_update_us2(Moby *moby)
                     vars->path_point = count - 1;
                     if (FastDiffRots(moby->rot[2],
                         fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                    vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {
+                                    vars->aim.position[1] - moby->position[1])) < DEG(25)) {
                         qcopy(vars->home, moby->position);
                         moby_set_state(moby, 10, -1);
                         if (moby->next_seq != 21)
@@ -252,14 +253,14 @@ void patrol_shooter_update_us2(Moby *moby)
         break;
     case 9:
         if (moby->state_time < 2)
-            vars->turn_speed = math_random_signed_float_range(10.0f, 25.0f) * 0.01745329424738884f;
+            vars->turn_speed = math_random_signed_float_range(10.0f, 25.0f) * DEG(1);
         if (actor_steer_toward_goal(moby, vars->aim.position,
             fast_arc_tan(vars->aim.position[0] - moby->position[0],
                         vars->aim.position[1] - moby->position[1]),
             8.0f, 16.0f, vars->turn_speed)) {
             if (FastDiffRots(moby->rot[2],
                 fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                            vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {
+                            vars->aim.position[1] - moby->position[1])) < DEG(25)) {
                 moby_set_state(moby, 10, -1);
                 if (moby->next_seq != 21)
                     anim_start_blended(moby, 21, 0, 16);
@@ -300,7 +301,7 @@ void patrol_shooter_update_us2(Moby *moby)
             moby_transform_joint_to_world(moby, 0, pos);
             qcopy(target, vars->aim.position);
             FastVecSub((char *)direction, (char *)target, (char *)pos);
-            vec_scale_to_length((char *)direction, (char *)direction, 0.1666666716337204f);
+            vec_scale_to_length((char *)direction, (char *)direction, PER_SEC(10));
             vars->child_slot = -1;
             for (i = 0; i < 6; i++) {
                 if (!g_child_slot_used[i]) {
@@ -350,7 +351,7 @@ void patrol_shooter_update_us2(Moby *moby)
             if (vec_distance_xy(moby->position, vars->aim.position) < 16.0f) {
                 if (FastDiffRots(moby->rot[2],
                     fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {
+                                vars->aim.position[1] - moby->position[1])) < DEG(25)) {
                     moby_set_state(moby, 10, -1);
                     if (moby->next_seq != 21)
                         anim_start_blended(moby, 21, 0, 16);

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "pvars/debris_piece2.h"
 #include "pvars/enemy_hoverbike.h"
 #include "pvars/hoverbike_racer.h"
@@ -44,7 +47,6 @@ extern void *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 extern float vector_length_sq(void *);
 extern unsigned char *g_route_path_table[];
 extern int g_game_tick_counter[] __attribute__((sda));
-extern int g_pad_pressed_flags;
 extern float g_projection_scale_float;
 extern void moby_trail_add_copy(void *, int, int, float);
 extern void UpdateViewContext(void);
@@ -95,7 +97,7 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
     float position[4];
     float speed = vars->speed_138 + vars->effect_speed;
     float steer_term, speed_factor, steer_blend, target_roll, rate_scale;
-    if (speed < 0.083333336f) speed = 0.083333336f;
+    if (speed < PER_SEC(5)) speed = PER_SEC(5);
     steer_term = vars->turn_speed * 13.750985f;
     speed_factor = speed * 2.7088037f;
     steer_blend = vars->turn_speed * 28.647884f;
@@ -111,16 +113,16 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
         target_roll = (rate_scale - speed_factor) * steer_term + speed_factor * steer_blend;
         if (target_roll > rate_scale) target_roll = rate_scale;
         if (target_roll < -1.0f) target_roll = -1.0f;
-        target_roll *= -0.52359885f;
+        target_roll *= -DEG(30);
     }
-    math_approach_with_velocity(moby->rot, target_roll, &vars->roll_velocity, rate_scale * 0.035f, 0.45f, rate_scale * 0.027634384f, 0);
+    math_approach_with_velocity(moby->rot, target_roll, &vars->roll_velocity, rate_scale * 0.035f, 0.45f, rate_scale * DEG_PER_SEC(95), 0);
     if ((unsigned char *)vars->child) {
         Moby *child = (unsigned char *)vars->child;
         if ((child->anim_flags & 2) && child->seq) anim_start_blended(child, 0, 0, 3);
         vars->child->draw_dist = 30;
         ((unsigned char *)vars->child)[0x31] = 1;
-        *(VecQuad *)vars->child->position = *(VecQuad *)moby->position;
-        *(VecQuad *)vars->child->rot = *(VecQuad *)moby->rot;
+        vec_copy(vars->child->position, moby->position);
+        vec_copy(vars->child->rot, moby->rot);
         ((unsigned char *)vars->child)[0x30] = 0;
         MobyAnimAdvance((void *)vars->child);
         refresh_moby_spatial_bounds((void *)vars->child);
@@ -137,9 +139,9 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
     if (vars->near_hero) {
         FastVecSub(offset, vars->target->position, moby->position);
         if (vector_length_sq(offset) < 100.0f) {
-            *(VecQuad *)(offset) = *(VecQuad *)moby->position;
+            vec_copy((offset), moby->position);
             offset[2] -= 0.25f;
-            *(VecQuad *)(position) = *(VecQuad *)moby->position;
+            vec_copy((position), moby->position);
             EmitTrailEffects(moby, position, vars->velocity, vars->speed_138 + vars->effect_speed);
         }
     }
@@ -229,8 +231,8 @@ void debris_l04_piece_update(Moby *moby)
 BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *course_index) {
     BatchA_A04_u32 level = g_current_map_index[0];
     BatchA_A04_u32 count = 0;
-    if (level == 4) count = g_game_flag_table[(BatchA_A04_u32)course_index + 0x4D];
-    else if (level == 0xB) count = g_game_flag_table[(BatchA_A04_u32)course_index + 0x57];
+    if (level == LEVEL_BARLOW) count = g_game_flag_table[(BatchA_A04_u32)course_index + 0x4D];
+    else if (level == LEVEL_JOBA) count = g_game_flag_table[(BatchA_A04_u32)course_index + 0x57];
     return count;
 }
 
@@ -240,8 +242,8 @@ void race_increment_course_win_count(BatchA_A04_u8 *course_index)
 {
     BatchA_A04_u32 level = g_current_map_index[0];
 
-    if (level == 4) g_game_flag_table[(BatchA_A04_u32)course_index + 0x4D]++;
-    else if (level == 0xB) g_game_flag_table[(BatchA_A04_u32)course_index + 0x57]++;
+    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + 0x4D]++;
+    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + 0x57]++;
 }
 
 /* shared native body of family A04-table-select: reads the state-selected byte */
@@ -251,8 +253,8 @@ unsigned int race_get_course_finish_count(unsigned char *course_index)
     unsigned int level = g_current_map_index[0];
     unsigned int count = 0;
 
-    if (level == 4) count = g_game_flag_table[(unsigned int)course_index + 0x52];
-    else if (level == 0xB) count = g_game_flag_table[(unsigned int)course_index + 0x5C];
+    if (level == LEVEL_BARLOW) count = g_game_flag_table[(unsigned int)course_index + 0x52];
+    else if (level == LEVEL_JOBA) count = g_game_flag_table[(unsigned int)course_index + 0x5C];
     return count;
 }
 
@@ -262,8 +264,8 @@ void race_increment_course_finish_count(BatchA_A04_u8 *course_index)
 {
     BatchA_A04_u32 level = g_current_map_index[0];
 
-    if (level == 4) g_game_flag_table[(BatchA_A04_u32)course_index + 0x52]++;
-    else if (level == 0xB) g_game_flag_table[(BatchA_A04_u32)course_index + 0x5C]++;
+    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + 0x52]++;
+    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + 0x5C]++;
 }
 
 extern BatchA_A04_u8 *g_particle_record_pool __attribute__((sda));
@@ -297,7 +299,7 @@ void racer_reset_state(Moby *moby, int keep)
     qzero(vars->last_velocity);
     qzero((unsigned char *)vars + 0x2c0);
     qzero(vars->vec_6C0);
-    *(VecQuad *)moby->position = *(VecQuad *)&g_hero.motion;
+    vec_copy(moby->position, &g_hero.motion);
     vars->unk_76C = 0;
     vars->unk_718 = 0;
     vars->is_airborne = 0;
@@ -430,8 +432,8 @@ void part_l04_spawn_burst(VecQuad *position, VecQuad *direction, int count, int 
         sign = math_random_int_below(2);
         if (!sign) sign--;
         angle = math_random_angle();
-        pitch = math_random_float_range(0.6981318f, 1.5358899f);
-        vec_build_spherical_offset(velocity, math_random_float_range(0.012500001f, 0.025000002f), angle, pitch);
+        pitch = math_random_float_range(DEG(40), DEG(88));
+        vec_build_spherical_offset(velocity, math_random_float_range(PER_SEC(0.75f), PER_SEC(1.5f)), angle, pitch);
         *(VecQuad *)scaled = *direction;
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         if (mode) {
@@ -533,7 +535,7 @@ void racer_emit_exhaust_particles(Moby *moby)
         FastVecScale(tmp, dir, emitters->row690[i]);
         FastVecAdd(vec4, vec4, tmp);
         vec4[2] = vec4[2] + rise;
-        gfx_draw_flash_quad(vec4, row_fraction * -0.050000004f + 0.075f, 0.0f, 0.0f, 0.0f, 0.0025f, emitters->slot, 1);
+        gfx_draw_flash_quad(vec4, row_fraction * -PER_SEC(3) + 0.075f, 0.0f, 0.0f, 0.0f, 0.0025f, emitters->slot, 1);
         if (emitters->row690[i] < -0.19f) {
             emitters->row690[i] = -0.05f;
         }
@@ -641,20 +643,20 @@ void racer_update_boost(Moby *moby)
     red = g_game_tick_counter[0] % period;
     {
         float phase = (float)red;
-        wave = FastSin(((phase / angle) * 2.0f) * 3.1415927f + -3.1415927f);
+        wave = FastSin(((phase / angle) * 2.0f) * PI + -PI);
     }
     red = FloatToInt(wave * 48.0f) + 104;
     green = FloatToInt(wave * 64.0f) + 208;
     blue = FloatToInt(wave * 24.0f) + 60;
     if (green > 255) green = 255;
     if (vars->start_delay) {
-        ApproachValue(&vars->boost_speed, 0.16666669f, 0.00555555569008f);
-        ApproachValue(&vars->unk_28C, 97.0f, 0.5666667f);
+        ApproachValue(&vars->boost_speed, 0.16666669f, PER_SEC_SQ(20));
+        ApproachValue(&vars->unk_28C, 97.0f, PER_SEC(34));
         if (vars->start_delay) fast_dec_word_timer(&vars->start_delay);
         moby_trail_update((unsigned char *)vars + 0x4e0, 1);
         state = (unsigned char *)vars + 0x4e0;
     } else {
-        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->unk_338 < 30 && vars->unk_33C > 0) {
+        if ((moby->state == 3 || (g_pad_state.held & (PAD_R2 | PAD_R1))) && vars->unk_338 < 30 && vars->unk_33C > 0) {
             vars->unk_338 = 240;
             --vars->unk_33C;
             if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
@@ -668,7 +670,7 @@ void racer_update_boost(Moby *moby)
             if (vars->bomb) {
                 Moby *child = vars->bomb;
                 unsigned char *childState = child->pvars;
-                if (vars->boost_speed <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
+                if (vars->boost_speed <= PER_SEC(1)) *(int *)(childState + 0x1c0) = 0;
             }
             if (!vars->unk_640) {
                 moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
@@ -688,14 +690,14 @@ void racer_update_boost(Moby *moby)
             active = 1.0f;
             moby_trail_update(state, 1);
         }
-        ApproachValue(&vars->boost_speed, active * 0.10000001f, 0.00138888892252f);
+        ApproachValue(&vars->boost_speed, active * PER_SEC(6), PER_SEC_SQ(5));
         if (vars->boost_speed < 0.0f) vars->boost_speed = 0.0f;
-        if (active > 0.5f) ApproachValue(&vars->unk_28C, 97.0f, 0.5666667f);
-        else ApproachValue(&vars->unk_28C, 80.0f, 0.14166668f);
+        if (active > 0.5f) ApproachValue(&vars->unk_28C, 97.0f, PER_SEC(34));
+        else ApproachValue(&vars->unk_28C, 80.0f, PER_SEC(8.5f));
     }
     if (moby->state != 3) {
         float viewAngle = vars->unk_28C;
-        viewAngle *= 0.008726647f;
+        viewAngle *= DEG_PER_SEC(30);
         sine = FastSin(viewAngle);
         sine /= FastCos(viewAngle);
         g_projection_scale_float = sine;
@@ -752,7 +754,7 @@ void racer_update_boost(Moby *moby)
                 if (vars->bomb) {
                     Moby *child = vars->bomb;
                     unsigned char *childState = child->pvars;
-                    if (vars->boost_speed <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
+                    if (vars->boost_speed <= PER_SEC(1)) *(int *)(childState + 0x1c0) = 0;
                 }
                 if (!vars->unk_640) {
                     moby_trail_start(moby, (unsigned char *)vars + 0x4e0);

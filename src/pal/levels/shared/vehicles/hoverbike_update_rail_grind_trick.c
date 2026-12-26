@@ -1,5 +1,6 @@
 /* hoverbike_update_rail_grind_trick_pal, the PAL copy of hoverbike_update_rail_grind_trick: the same C, where rename homing_rocket_spawn becomes homing_rocket_spawn_pal; lit 0.010000001f becomes 0.008333334f. */
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,8 +16,6 @@ extern RaceChallengeEntry g_race_challenge_table[];
 extern int g_current_race_index __attribute__((sda));
 extern int g_race_trick_state __attribute__((sda));
 extern PadState g_pad_state;
-extern unsigned int g_pad_pressed_rail NOT_SDA;
-extern unsigned int g_pad_held_rail NOT_SDA;
 extern char g_hoverbike_trick_offset_vec[];
 extern void level_clear_leftover_flag(void *);
 /* The EE passes the float arguments in their own registers; listing the 0x22 ahead of the 0.0f
@@ -47,7 +46,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
     if (s->is_drifting != 0 && limit < s->drift_frames) {
         height = s->race_distance - *(float *)(*(u8 **)(s->leader + 0x68) + 0x11C);
         if (1.0f < height && height < 15.0f) {
-            if (s->has_crashed == 0 && math_fabs(s->steer) < 1.5707964f && s->is_airborne == 0
+            if (s->has_crashed == 0 && math_fabs(s->steer) < (PI / 2) && s->is_airborne == 0
                 && s->unk_4D8 == 0) {
                 s->route_point[0] = 0.0f;
                 s->unk_754 = 0;
@@ -66,7 +65,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
         s->boost_slot = -1;
         s->is_grinding = 0;
     }
-    (s->drift_frames)++;
+    s->drift_frames++;
     if (s->has_crashed != 1) {
         return;
     }
@@ -81,20 +80,20 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
         return;
     }
     stick = pad_read_float_history(1);
-    if (s->boost_slot == -1 && (0.9f < stick || (stick < 0.4f && (g_pad_held_rail & 0xF000)))) {
+    if (s->boost_slot == -1 && (0.9f < stick || (stick < 0.4f && (g_pad_state.raw_pressed & PAD_DIRECTIONS)))) {
         if (s->stick == -999.0f) {
             if (0.9f < stick) {
                 s->stick = ReadPadFloatHistory(1);
                 s->turn_direction = 0;
             } else {
-                unsigned int pressed = g_pad_pressed_rail;
+                unsigned int pressed = g_pad_state.raw_held;
 
                 if (pressed & 0x1000) {
-                    s->stick = -1.5707964f;
+                    s->stick = -(PI / 2);
                 } else if (pressed & 0x4000) {
-                    s->stick = 1.5707964f;
+                    s->stick = (PI / 2);
                 } else if (pressed & 0x8000) {
-                    s->stick = 3.1415927f;
+                    s->stick = PI;
                 } else {
                     s->stick = 0.0f;
                 }
@@ -106,14 +105,14 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
     if (s->boost_slot >= 0) {
         unsigned int held;
 
-        (s->boost_slot)++;
+        s->boost_slot++;
         held = g_pad_state.raw_held;
         if (held & 0x1000) {
-            stick = -1.5707964f;
+            stick = -(PI / 2);
         } else if (held & 0x4000) {
-            stick = 1.5707964f;
+            stick = (PI / 2);
         } else if (held & 0x8000) {
-            stick = 3.1415927f;
+            stick = PI;
         } else if (held & 0x2000) {
             stick = 0.0f;
         } else if (s->turn_direction == 0) {
@@ -145,7 +144,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
                 }
                 s->route_point[0] = lean;
                 if (math_fabs(lean) < 0.55f
-                    && (g_pad_state.analog[2] < 0.0f || (g_pad_state.raw_held & 0x8000))) {
+                    && (g_pad_state.analog[2] < 0.0f || (g_pad_state.raw_held & PAD_LEFT))) {
                     s->route_point[0] = -s->route_point[0];
                 }
             }
@@ -160,11 +159,11 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
             s->boost_slot = -1;
         }
     }
-    ApproachValue((float *)&s->route_point[0], 0.0f, 0.010000001f);
+    ApproachValue((float *)&s->route_point[0], 0.0f, PAL_SPEED(PER_SEC_SQ(30)));
     if (s->route_point[0] != 0.0f) {
-        ApproachValue((float *)&s->route_point[1], s->route_point[0], 0.038000003f);
+        ApproachValue((float *)&s->route_point[1], s->route_point[0], PAL_SPEED(PER_SEC_SQ(114)));
     } else {
-        ApproachValue((float *)&s->route_point[1], s->route_point[0], 0.010000001f);
+        ApproachValue((float *)&s->route_point[1], s->route_point[0], PAL_SPEED(PER_SEC_SQ(30)));
     }
     if (s->combo >= 34) {
         float yaw, pitch;
@@ -217,7 +216,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
         hud_add_moby_marker(self, limit, 2.0f, offset, 0x22, 0.0f, -1, 90.0f, 4);
     }
     if (s->route_point[1] == 0.0f && s->route_point[0] == 0.0f) {
-        (s->combo)++;
+        s->combo++;
     } else {
         s->combo = 0;
     }

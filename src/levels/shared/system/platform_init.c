@@ -30,7 +30,7 @@ void platform_init(char *moby_arg) {
     moby->flags &= ~MOBY_IS_TARGET;
     moby_set_state((u8 *)moby, 2, -1);
     rotation[1] = 0;
-    *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.0002908882452175021f;
+    *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.00029088825f;
     rotation[0] = rotation[1];
     euler_rotation_basis((char *)vars->local_rotation, (char *)rotation);
     seconds = 180.0f / g_platform_rotation_speed_degrees;

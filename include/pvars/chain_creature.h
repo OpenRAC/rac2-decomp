@@ -18,7 +18,14 @@ typedef struct ChainCreatureVars {
     /* 0x1B0 */ f32 unk_1B0[4];
     /* 0x1C0 */ f32 segments[14][4];
     /* 0x2A0 */ f32 rot_velocity[4];
-    /* 0x2B0 */ u8 pad_2B0[0x40];
+    /* 0x2B0 */ u8 pad_2B0[0x24];
+    /* 0x2D4 */ f32 unk_2D4;
+    /* 0x2D8 */ u8 pad_2D8[0x8];
+    /* 0x2E0 */ f32 unk_2E0;
+    /* 0x2E4 */ s32 unk_2E4;
+    /* 0x2E8 */ u8 pad_2E8[0x4];
+    /* 0x2EC */ s16 unk_2EC;
+    /* 0x2EE */ u8 pad_2EE[0x2];
     /* 0x2F0 */ f32 lengths[13];
     /* 0x324 */ s32 path;
     /* 0x328 */ s32 sees_target;

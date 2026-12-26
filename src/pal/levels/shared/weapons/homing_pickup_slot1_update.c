@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -20,12 +21,12 @@ void homing_pickup_slot1_update_pal(Moby *object)
     if (g_glow_ring_target_moby != 0) {
         distance = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), object->position);
 
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
-        } else if (distance < 6e+01f) {
+        } else if (distance < 60.0f) {
             float *class_data = object->pclass;
-            float new_scale = class_data[9] * 0.02222222276031971f * distance;
+            float new_scale = class_data[9] * 0.022222223f * distance;
 
             object->scale = new_scale;
             {

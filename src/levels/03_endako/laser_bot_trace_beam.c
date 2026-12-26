@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/laser_bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -36,7 +37,7 @@ void laser_bot_trace_beam(Moby *self) {
         if (CollLine(&from, &to, 0, self, hit)) {
             u8 *direction = g_collision_direction;
             u8 *ctx = direction - 0x40;
-            if (fast_arc_tan(vec_length_xy(direction), *(float *)(ctx + 0x48)) > 1.396263599395752f)
+            if (fast_arc_tan(vec_length_xy(direction), *(float *)(ctx + 0x48)) > DEG(80))
                 enabled = 1;
             qcopy(&to, direction - 0x20);
             if (*(u8 **)(ctx + 0x18)) {

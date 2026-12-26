@@ -41,7 +41,7 @@ void charge_draw_glow_sprites_pal(Moby *object)
     alpha = state->alpha << 2;
     if (alpha >= 97) alpha = 96;
     alpha = (unsigned int)(FloatToInt(FastSin(state->unk_20) * 32.0f) + alpha) << 24;
-    *(float *)((char *)state + 0x20) = FastAddRotations(state->unk_20, 0.139626354f);
+    *(float *)((char *)state + 0x20) = FastAddRotations(state->unk_20, 0.13962635f);
     color = alpha | g_charge_glow_color;
     count = g_item_ammo_counts[g_weapon_slot];
     grade_limit = object_value_to_grade_pal(object);

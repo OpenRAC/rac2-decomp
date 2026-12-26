@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+#include "moby_classes.h"
 #include "pvars/yeedil_trooper.h"
 #include "structs/moby.h"
 extern int trooper_spawn_parts(char *, int);
@@ -22,7 +23,7 @@ int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
     state = moby->pvars;
     if (create_parts != 0) {
         if ((char *)state->child_254 == 0) {
-            part = (char *)CreateMoby(0xD0E);
+            part = (char *)CreateMoby(MOBY_CLASS_MEGACORP_TROOPER_TORSO);
             if (part == 0) {
                 result = 0;
                 return result;

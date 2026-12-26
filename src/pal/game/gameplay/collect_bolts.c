@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/save.h"
 
@@ -48,7 +49,7 @@ void CollectBolts_pal(u8 *bolt) {
     if (*(u8 *)(*(u8 **)(bolt + 0x68) + 0x40) != 0 || (g_bolt_pickup_enabled != 0 && (u32)bolt < g_moby_pool_end))
         g_level_bolt_scores[g_current_map_index] += score;
     level_forward_value(0x96);
-    vec_random_direction(direction, 0.014f, 0.020000001f);
+    vec_random_direction(direction, 0.014f, PAL_SPEED(PER_SEC(1)));
     FastVecScale(pos, direction, 10.0f);
     FastVecAdd(pos, pos, bolt + 0x10);
     sign = math_random_int_below(2);

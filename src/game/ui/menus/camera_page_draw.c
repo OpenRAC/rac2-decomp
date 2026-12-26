@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
 
@@ -55,14 +56,13 @@ unsigned long long camera_page_draw(void)
 }
 
 extern MenuSystem g_menu_system;
-extern int g_menu_input_flags;
 
 extern int resident_helpdesk_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. */
 int helpdesk_page_update(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
     }

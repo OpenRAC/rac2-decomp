@@ -58,13 +58,13 @@ void RestoreSavedHeroState_pal(void) {
     g_fog_far[0] = g_level_l00_checkpoint.fog[1];
     g_fog_near_intensity[0] = g_level_l00_checkpoint.fog[2];
     g_fog_far_intensity = g_level_l00_checkpoint.fog[3];
-    if (g_level_l00_checkpoint.vehicle_mode != 0 && g_level_l00_checkpoint.vehicle_mode != 3) {
+    if (g_level_l00_checkpoint.vehicle_mode != HERO_AS_RATCHET && g_level_l00_checkpoint.vehicle_mode != HERO_AS_HOLOGUISE) {
         kind = 0;
         switch (g_level_l00_checkpoint.vehicle_mode) {
-        case 1:
+        case HERO_AS_CLANK:
             kind = 0x57;
             break;
-        case 2:
+        case HERO_AS_GIANT_CLANK:
             kind = 0x1A3;
             break;
         default:

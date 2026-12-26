@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ void ant_ring_update_pal(char *moby)
     switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
-        vars->turn_speed = math_random_signed_float_range(60.0f, 90.0f) * 0.0003490659f;
+        vars->turn_speed = math_random_signed_float_range(60.0f, 90.0f) * PAL_SPEED(DEG_PER_SEC(1));
         vars->sound = -1;
         break;
     case 1: {

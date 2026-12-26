@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
@@ -9,6 +10,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 
+#include "structs/pad.h"
 #include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,7 +19,6 @@ extern s32 hero_l03_set_move_state_us2(int, int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern void tube_start_draw_effect(void *);
 extern unsigned char g_tube_start_flags[];
-extern int g_pad_held_flags[];
 extern char *g_linked_effect_records MACRO_ADDR;
 extern float g_tube_start_spin_rate __attribute__((sda));
 extern float g_tube_start_alpha_min __attribute__((sda));
@@ -57,11 +58,11 @@ void tube_start_update_us2(Moby *moby)
         break;
     case 1:
         if (g_hero.ground_moby==moby && g_hero.grounded_frames
-            && vec_distance_xy(moby->position,(g_hero.motion.pos))<2.0f) {
+            && vec_distance_xy(moby->position,g_hero.motion.pos)<2.0f) {
             TryClaimNotice(8,0x12FB,1);
-            if (hero_is_allowed_for_mode(8) && (g_pad_held_flags[0]&0x10)) {
+            if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed&PAD_TRIANGLE)) {
                 PlayMobySound(0,0,moby);
-                angle=FastAddRotations(moby->rot[2],1.57079637f);
+                angle=FastAddRotations(moby->rot[2],(PI / 2));
                 hero_start_target_state(moby->position,0,angle);
                 coll_sweep_from_object(moby,moby->position,0x10000,0,1,0,2.5f,100.0f,1.0f);
                 moby_set_state(moby,2,-1);
@@ -82,8 +83,8 @@ void tube_start_update_us2(Moby *moby)
             old_timer = timer++;
             moby->state_time = timer;
             if (old_timer < 0xB5) break;
-            FastVecSub(pos,(g_hero.motion.pos),moby->position);
-            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero(g_hero.motion.velocity);
+            FastVecSub(pos,g_hero.motion.pos,moby->position);
+            if (FastVecDot(pos,g_hero.motion.velocity)<0.0f) qzero(g_hero.motion.velocity);
             if (moby->state_time>=0x169) {
                 moby_set_state(moby,1,-1);
                 hero_start_loader_state(0);
@@ -92,9 +93,9 @@ void tube_start_update_us2(Moby *moby)
         break;
     case 3:
         if (flag_set_first_pending(moby)) { vars->hero_blend=0; moby->update_dist=255; }
-        (moby->state_time)++;
+        moby->state_time++;
         g_hero.item_select_blocked=1;
-        ApproachValue(&vars->hero_blend,1.57079649f,0.104719773f);
+        ApproachValue(&vars->hero_blend,DEG(90),PER_SEC(DEG(360)));
         g_hero.scale_sequence_step=1;
         g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(vars->hero_blend);
         g_hero.body_scale[2]=2.0f-FastCos(vars->hero_blend);
@@ -109,7 +110,7 @@ void tube_start_update_us2(Moby *moby)
         break;
     case 4:
         if (flag_set_first_pending(moby) && vars->sets_group_flag) g_tube_start_flags[0]=1;
-        ApproachValue(&vars->hero_blend,0.0f,0.104719773f);
+        ApproachValue(&vars->hero_blend,0.0f,PER_SEC(DEG(360)));
         g_hero.scale_sequence_step=1;
         g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(vars->hero_blend);
         g_hero.body_scale[2]=2.0f-FastCos(vars->hero_blend);
@@ -135,8 +136,8 @@ void tube_start_update_us2(Moby *moby)
         }
         break;
     case 6:
-        step=g_tube_start_step*0.000277777785f;
-        rate=g_tube_start_rate*0.0166666675f;
+        step=g_tube_start_step*PER_SEC_SQ(1);
+        rate=g_tube_start_rate*PER_SEC(1);
         if (flag_set_first_pending(moby)) PlayMobySound(1,0,moby);
         scale_cursor=((char *)&vars->first_amount);
         one=1.0f;
@@ -156,8 +157,8 @@ void tube_start_update_us2(Moby *moby)
         break;
     }
     if (moby->state<5) {
-        vars->spin=FastAddRotations(vars->spin,g_tube_start_spin_rate*0.000290888245f);
-        if (*(float *)&vars->blend<1.0f) ApproachValue(&vars->blend,1.0f,0.0333333351f);
+        vars->spin=FastAddRotations(vars->spin,g_tube_start_spin_rate*DEG_PER_SEC(1));
+        if (*(float *)&vars->blend<1.0f) ApproachValue(&vars->blend,1.0f,PER_SEC(2));
         if (math_random_int_below(2)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*0.85f;

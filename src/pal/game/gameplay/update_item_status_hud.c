@@ -153,7 +153,7 @@ void update_item_status_hud_pal(Hud *self)
     {
         unsigned char state = g_hero.vehicle_mode;
         if (!state) goto hero_fallback;
-        if (state == 1)
+        if (state == HERO_AS_CLANK)
         meter_set_max_health(self->meter, 4);
         else {
 hero_fallback:
@@ -261,12 +261,12 @@ hero_fallback:
         keyframes_start(&self->hideWidgets[3], -1);
         keyframes_start(&self->hideWidgets[4], -1);
         keyframes_start(&self->hideWidgets[5], -1);
-        keyframes_set_speed(self->hideWidgets, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->hideWidgets[1], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->hideWidgets[2], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->hideWidgets[3], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->hideWidgets[4], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->hideWidgets[5], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
+        keyframes_set_speed(self->hideWidgets, g_is_pal_video[0] ? 0.14f : 0.116666675f);
+        keyframes_set_speed(&self->hideWidgets[1], g_is_pal_video[0] ? 0.14f : 0.116666675f);
+        keyframes_set_speed(&self->hideWidgets[2], g_is_pal_video[0] ? 0.14f : 0.116666675f);
+        keyframes_set_speed(&self->hideWidgets[3], g_is_pal_video[0] ? 0.14f : 0.116666675f);
+        keyframes_set_speed(&self->hideWidgets[4], g_is_pal_video[0] ? 0.14f : 0.116666675f);
+        keyframes_set_speed(&self->hideWidgets[5], g_is_pal_video[0] ? 0.14f : 0.116666675f);
     }
     if (selected && present) {
         int count;

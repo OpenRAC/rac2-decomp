@@ -1,6 +1,8 @@
 /* visibomb_create_missile_pal, the PAL copy of visibomb_create_missile: the same C, where 3000 becomes 2500;
    hero_l00_set_move_state becomes hero_l00_set_move_state_pal; 0.016666668f becomes 0.020000001f. */
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -34,7 +36,7 @@ extern int hero_l00_set_move_state_pal(int a0, int a1);
 extern char *tether_create_fin_piece(char *);
 /* Creates the active tether actor and its attachments, inheriting the hero's support frame. */
 char *visibomb_create_missile_pal(Moby *owner, char *position, float yaw, float pitch) {
-    Moby *actor = CreateMoby(0xAC);
+    Moby *actor = CreateMoby(MOBY_CLASS_VISIBOMB_MISSILE);
     TetherState *state;
     float start[4] __attribute__((aligned(16)));
     float side[4];
@@ -55,8 +57,8 @@ char *visibomb_create_missile_pal(Moby *owner, char *position, float yaw, float 
         }
         actor->rot[0] = 0;
         actor->rot[3] = 0;
-        state->matrix24 = ((float *)(g_hero.visibomb_fins));
-        state->matrix28 = ((float *)(g_hero.visibomb_fins[1]));
+        state->matrix24 = ((float *)g_hero.visibomb_fins);
+        state->matrix28 = ((float *)g_hero.visibomb_fins[1]);
         state->owner = owner;
         qcopy(actor->position, position);
         state->field08 = 0;
@@ -84,11 +86,11 @@ char *visibomb_create_missile_pal(Moby *owner, char *position, float yaw, float 
             char *attachment = tether_create_fin_piece(actor);
             float dt = g_visibomb_min_speed;
             state->attachment20 = attachment;
-            state->field48 = dt * 0.020000001f;
+            state->field48 = dt * PAL_SPEED(PER_SEC(1));
         }
         moby_copy_hero_light((u8 *)actor);
         state->field2c = PlayMobySound(0, 4, actor);
-        *(VecQuad *)(start) = *(VecQuad *)owner->position;
+        vec_copy((start), owner->position);
         start[2] = ((float *)position)[2];
         if (CollLine(start, position, 0, g_hero.moby, 0)) {
             actor->command = 1;

@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
@@ -21,7 +22,6 @@ typedef struct {
     f32 f38;
     f32 f3C;
 } V_4198;
-extern s32 g_pad_pressed_flags;
 extern s32 stub_empty_29(s32);
 extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(void *);
 
@@ -40,7 +40,7 @@ void beam_effect_update_us2(void *object) {
                     && g_hero.anim_frame >= 6.0f && g_hero.anim_frame <= 16.0f)) {
                 if (!g_hero.past_jump_apex) flag = 1;
             }
-            if (g_hero.state.current == HERO_STATE_LEVITATOR && (g_pad_pressed_flags & 0x40)) flag = 1;
+            if (g_hero.state.current == HERO_STATE_LEVITATOR && (g_pad_state.held & PAD_CROSS)) flag = 1;
             if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
                 if (g_hero.state_timer < 44) {
                     flag = 1;

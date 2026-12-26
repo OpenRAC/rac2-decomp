@@ -1,10 +1,12 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "structs/vector.h"
 
 extern void math_approach_target_with_braking(void *value, float target, float accel, float brake, float limit);
 extern void vec_clamp_length(void *vector, float max_length);
@@ -12,7 +14,6 @@ extern float vec_get_horizontal_offset_length(void *object, void *vector, void *
 extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 
 extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
-#include "structs/vector.h"
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 
@@ -45,7 +46,7 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
             moby_build_forward_vector(object, desired.f, speed);
         }
     }
-    FastVecSub(change.f, desired.f, (float *)(data->velocity));
+    FastVecSub(change.f, desired.f, (float *)data->velocity);
     vec_transform_and_set_height(object, (char *)&change, (char *)&change, 0.0f, transform);
     if (FastVecDot(&desired, data->velocity) > 0.0f)
         vec_clamp_length(change.f, data->accel);
@@ -56,7 +57,7 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
     if (!(data->flags & 4)) {
         height = gravity_get_center_distance(object->position);
         if (data->ground_height < height) {
-            moby_mix_on_inner_data((u8 *)object, (float *)(data->velocity), (float *)(data->velocity), data->gravity);
+            moby_mix_on_inner_data((u8 *)object, (float *)data->velocity, (float *)data->velocity, data->gravity);
             if (data->ground_frames == 0)
                 data->result |= 0x20;
         } else {
@@ -66,7 +67,7 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
                 vertical = data->ground_height - height;
             else if (vertical < 0.0f)
                 vertical = 0.0f;
-            math_approach_target_with_braking(&vertical, data->ground_height - height, 0.016f, 0.016f, 1.0f);
+            math_approach_target_with_braking(&vertical, data->ground_height - height, PAL_ACCEL(PER_SEC_SQ(40)), PAL_ACCEL(PER_SEC_SQ(40)), 1.0f);
             vec_transform_and_set_height(object, data->velocity, data->velocity, vertical, transform);
         }
     }

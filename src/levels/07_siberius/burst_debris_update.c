@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -48,9 +49,9 @@ void burst_debris_update(Moby *moby)
         if (flag_set_first_pending(moby))
             PlayMobySound(0, 0, moby);
         for (i = 0; i < 9; i++) {
-            velocity[0] = math_random_float_range(g_debris_velocity_range[0], g_debris_velocity_range[4]) * 0.016666667f;
-            velocity[1] = math_random_float_range(g_debris_velocity_range[1], g_debris_velocity_range[5]) * 0.016666667f;
-            velocity[2] = math_random_float_range(g_debris_velocity_range[2], g_debris_velocity_range[6]) * 0.016666667f;
+            velocity[0] = math_random_float_range(g_debris_velocity_range[0], g_debris_velocity_range[4]) * PER_SEC(1);
+            velocity[1] = math_random_float_range(g_debris_velocity_range[1], g_debris_velocity_range[5]) * PER_SEC(1);
+            velocity[2] = math_random_float_range(g_debris_velocity_range[2], g_debris_velocity_range[6]) * PER_SEC(1);
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
             child_param_a = math_random_signed_float_range(g_debris_child_param_range[0], g_debris_child_param_range[1]);
             child_param_b = math_random_float_range(g_debris_child_param_range_gp[2], g_debris_child_param_range[3]);

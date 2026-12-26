@@ -110,13 +110,13 @@ void item_screen_update_labels_pal(UiItemScreen *self)
     label_draw_pal(&self->status);
     if (self->selected == sel) {
         widget_set_visible(&self->name_label, 1);
-        widget_set_position(&self->name_label, (self->position)[0] + -117.0f,
-                      (self->position)[1] + 3.0f, 0.0f, 0.0f);
+        widget_set_position(&self->name_label, self->position[0] + -117.0f,
+                      self->position[1] + 3.0f, 0.0f, 0.0f);
         label_draw_pal(&self->name_label);
     }
     if (sel == 0) {
-        int x = (self->position)[0];
-        int y = (self->position)[1];
+        int x = self->position[0];
+        int y = self->position[1];
         AppendScreenRectPacket(x + g_grid_label_rect_left, y + g_grid_label_rect_top, x + g_grid_label_rect_right, y + g_grid_label_rect_bottom,
                       0x55F0C070, 0);
     }

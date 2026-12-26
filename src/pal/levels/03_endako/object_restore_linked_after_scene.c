@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -50,7 +51,7 @@ void clank_scene_finish_pal(Moby *moby)
     *yaw = FastAddRotations(*yaw, -1.0471977f);
     hero_reset_position_and_direction_pal(record->position, (char *)&rotation, 0, 1);
     SetHeroMode_pal(1, 0x3F, record);
-    g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], 1.0471977f);
+    g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], DEG(60));
     cam_reset_entry(vars->camera);
     script_queue_keyed_request(vars->request_key_20, -1);
     g_clank_scene_done_flag = 1;

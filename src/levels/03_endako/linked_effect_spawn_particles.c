@@ -31,7 +31,7 @@ void linked_effect_spawn_particles(Moby *moby)
                     *(VecQuad *)velocity = 0;
                     velocity[0] = math_random_float_range(-0.9f, 0.9f);
                     velocity[1] = math_random_float_range(-0.9f, 0.9f);
-                    *(VecQuad *)position = *(VecQuad *)velocity;
+                    vec_copy(position, velocity);
                     matrix_mul_vec3(position, position, g_linked_effect_records + ids->id[i] * 128);
                     FastVecAdd(position, position, g_linked_effect_records + ids->id[i] * 128 + 0x30);
                     qzero_nc(velocity);

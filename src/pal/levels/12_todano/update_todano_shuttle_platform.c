@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -55,7 +56,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
             for (delay = 0; delay < 2; delay++) {}
         }
         pushable_moby_update_pal(self, &vars->push, 1.5f, 1.5f, 0.1f, vars->extent);
-        links=(s32 *)(vars->node_ids);
+        links=(s32 *)vars->node_ids;
         for (i = 0; i < 2; i++, links++) {
             if (*links != -1)
                 moby_update_empty_alt(g_moby_list_start_gp + (*links << 8));
@@ -86,7 +87,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
             }
         }
         old_speed=vars->speed;
-        math_approach_target_with_braking(&vars->speed, distance_to_end, vars->acceleration*0.00040000002f, vars->braking*0.00040000002f, g_speed_gate_braking*0.020000001f);
+        math_approach_target_with_braking(&vars->speed, distance_to_end, vars->acceleration*PAL_ACCEL(PER_SEC_SQ(1)), vars->braking*PAL_ACCEL(PER_SEC_SQ(1)), g_speed_gate_braking*PAL_SPEED(PER_SEC(1)));
         FastVecSub(delta, &motion, self->position);
         delta[2]=0;
         vec_scale_to_length(delta, delta, vars->speed);
@@ -125,13 +126,13 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
         {
             f32 denominator = IntToFloat(50);
 
-            angle *= 6.2831855f;
+            angle *= (2 * PI);
             {
                 s32 first = g_speed_gate_first_value;
                 s32 second = g_speed_gate_second_value;
 
                 angle /= denominator;
-                self->glow_color = PulseColor(first, second, angle - 3.1415927f);
+                self->glow_color = PulseColor(first, second, angle - PI);
             }
         }
     }

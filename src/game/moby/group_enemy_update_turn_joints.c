@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "game/math.h"
@@ -21,7 +22,7 @@ void group_enemy_update_turn_joints(Moby *object)
     RobotVars *data = object->pvars;
 
     if (object->behavior != 0 && object->state != 3 && object->behavior != 5 && data->blades_stop == 0) {
-        data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * 0.017453294f);
+        data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * DEG(1));
         enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 1, g_default_effect_vector);
     } else {
         enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 0, g_default_effect_vector);

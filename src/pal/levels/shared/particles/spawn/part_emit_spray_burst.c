@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 /* part_emit_spray_burst_pal, the PAL copy of part_emit_spray_burst, worded as part_emit_spark_burst_alt_pal and built
@@ -27,17 +29,17 @@ void part_emit_spray_burst_pal(float *position, float *direction, int count) {
         sign = math_random_int_below(2);
         if (sign == 0) sign--;
         yaw = math_random_angle();
-        tilt = math_random_float_range(0.6981318f, 1.5358899f);
-        speed = math_random_float_range(g_spray_burst_dist_min * 0.020000001f, g_spray_burst_dist_max * 0.020000001f);
+        tilt = math_random_float_range(DEG(40), DEG(88));
+        speed = math_random_float_range(g_spray_burst_dist_min * PAL_SPEED(PER_SEC(1)), g_spray_burst_dist_max * PAL_SPEED(PER_SEC(1)));
         vec_build_spherical_offset(velocity, speed, yaw, tilt);
-        *(VecQuad *)scaled = *(VecQuad *)direction;
+        vec_copy(scaled, direction);
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         add_vectors(difference, velocity, scaled);
         qcopy(point, position);
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, ((s32)(g_spray_ground_effect_life) * 5 + 2) / 6, g_spray_ground_effect_left, 0, sign, velocity, 0, life * 0.1f, life, g_spray_burst_gravity);
-        part_spawn_ground_effect(point, ((s32)(g_spray_ground_effect_life) * 5 + 2) / 6, g_spray_ground_effect_right, 1, -sign, velocity, 0, life * 0.07f, life * 0.7f, g_spray_burst_gravity);
+        part_spawn_ground_effect(point, PAL_FRAMES(g_spray_ground_effect_life), g_spray_ground_effect_left, 0, sign, velocity, 0, life * 0.1f, life, g_spray_burst_gravity);
+        part_spawn_ground_effect(point, PAL_FRAMES(g_spray_ground_effect_life), g_spray_ground_effect_right, 1, -sign, velocity, 0, life * 0.07f, life * 0.7f, g_spray_burst_gravity);
     }
 }

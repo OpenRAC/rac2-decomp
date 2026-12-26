@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -28,6 +29,6 @@ void boss_spawn_joint_sparks_pal(Moby *self) {
     vec_scale_to_length(away, away, g_boss_spark_away_speed);
     FastVecAdd(position, position, away);
     vec_add_random_offset(position, g_boss_spark_jitter);
-    velocity[2] = math_random_float_range(g_boss_spark_speed_min, g_boss_spark_speed_max) * 0.020000001f;
+    velocity[2] = math_random_float_range(g_boss_spark_speed_min, g_boss_spark_speed_max) * PAL_SPEED(PER_SEC(1));
     enemy_spawn_record(position, velocity, &g_boss_spark_spawn_record, math_random_int_below(2), 1);
 }

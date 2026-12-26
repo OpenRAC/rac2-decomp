@@ -13,7 +13,7 @@ void teleporter_bind_captured_object(Moby *object, Moby *child, float x, float y
     if (child) {
         u8 *data;
         moby_set_state(object,2,-1);
-        *(VecQuad *)child->position=*(VecQuad *)object->position;
+        vec_copy(child->position, object->position);
         child->position[2]-=2.0f;
         state->x=x;
         state->y=y;

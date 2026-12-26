@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -21,10 +22,10 @@ void guard_spray_flame_sprites(Moby *moby)
 
     if (partner != 0 && partner->oclass == 0x114B /* moby class 4427 */) {
         partner_state = partner->state;
-        if (partner_state != 0xFE) {
-            if (partner_state != 0xFD) {
+        if (partner_state != MOBY_FREE) {
+            if (partner_state != MOBY_DELETED) {
                 offset.q = 0;
-                offset.f[2] = -(math_random_float_range(partner, 1.7f, 3.0f) * 0.016666668f);
+                offset.f[2] = -(math_random_float_range(partner, 1.7f, 3.0f) * PER_SEC(1));
                 origin.q = (VecQuad)offset.q;
                 FastVecAdd(&origin, &origin, &vars->move.velocity[0]);
                 moby_transform_joint_to_world(vars->torso, 5, &hand_a);

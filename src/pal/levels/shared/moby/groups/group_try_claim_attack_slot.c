@@ -22,8 +22,8 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
         if (owner != 0) {
             u8 state = owner->state;
 
-            if (state != 0xFE) {
-                if (state != 0xFD) {
+            if (state != MOBY_FREE) {
+                if (state != MOBY_DELETED) {
                     if (owner_index != (((s32)moby - moby_base) >> 8))
                         return;
                 }

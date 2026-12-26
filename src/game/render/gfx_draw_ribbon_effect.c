@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -66,7 +67,7 @@ void gfx_draw_ribbon_effect(Moby *moby) {
     endpoint.f[3] = 0.0f;
     origin.q = *(VecQuad *)moby->position;
     fade = IntToFloat(pvars->timer) * pvars->rate;
-    fade = FastSin(fade * 3.1415927f);
+    fade = FastSin(fade * PI);
     gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);
     alpha = fade * 128.0f;
     COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] =
@@ -97,8 +98,8 @@ void gfx_draw_ribbon_effect(Moby *moby) {
     COLORS(packet)[0] = COLORS(packet)[2];
     COLORS(packet)[1] = COLORS(packet)[3];
     COLORS(packet)[2] = COLORS(packet)[3] = pvars->color2;
-    *(VecQuad *)VERTEX(packet,0) = *(VecQuad *)VERTEX(packet,2);
-    *(VecQuad *)VERTEX(packet,1) = *(VecQuad *)VERTEX(packet,3);
+    vec_copy(VERTEX(packet,0), VERTEX(packet,2));
+    vec_copy(VERTEX(packet,1), VERTEX(packet,3));
     FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
     FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
     draw_world_quad(&packet, 0, 0);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -37,7 +39,7 @@ typedef struct { char pad[0x34]; u16 flags; } GrelbinObjectFlags;
     vec_build_spherical_offset(vec,distance,angle,0.0f); \
     FastVecAdd(data+0x290,data+0x290,vec); \
     { int timer=math_random_int_range(580,600); int active=g_active_yeti_count; \
-      I(data,0x230)=(((int)(timer) * 5 + 2) / 6); g_active_yeti_count=active-1; } }
+      I(data,0x230)=PAL_FRAMES(timer); g_active_yeti_count=active-1; } }
 #define DISABLE_COLLISION() { B(obj,0x31)=1; H(obj)&=0xFFFE; I(obj,0x98)=I(*(char **)(obj+0x24),0x10); SOLID(); }
 
 /* Updates a Y.E.T.I. every frame. It waits in hiding, runs toward the player, and attacks up close or with a leap. It runs away to a new spot when it is hurt. (PAL: 50 Hz timings) */
@@ -70,7 +72,7 @@ void yeti_update_pal(char *obj)
             }
         } else if(I(data,0x240) && fast_dec_word_timer(data+0x238)) {
             I(data,0x240)=0;
-            if(I(data,0x230)<250) I(data,0x230)=(((int)(math_random_int_range(480,600)) * 5 + 2) / 6);
+            if(I(data,0x230)<250) I(data,0x230)=PAL_FRAMES(math_random_int_range(480,600));
         }
         break;
     case 1:
@@ -114,7 +116,7 @@ void yeti_update_pal(char *obj)
         if(B(obj,0x60)&2) {moby_set_state(obj,8,-1); if(B(obj,0x43)!=2) anim_start_blended_pal(obj,2,0,11);}
         break;
     case 8:
-        if(flag_set_first_pending(obj)) moby_set_controller_speed_limits(obj,0.0024f,0.060000002f,0.010053098f,1.0053098f);
+        if(flag_set_first_pending(obj)) moby_set_controller_speed_limits(obj,PAL_ACCEL(PER_SEC_SQ(6)),0.060000002f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         moby_l01_turn_toward_target_pal(obj,((YetiVars *)data)->walk_goal);
         if(vec_distance_xy(obj+0x10,((YetiVars *)data)->walk_goal)<0.5f) {moby_set_state(obj,3,-1); if(B(obj,0x43)!=1) anim_start_blended_pal(obj,1,0,8);}
         break;
@@ -141,13 +143,13 @@ void yeti_update_pal(char *obj)
         break;
     case 14:
         if(flag_set_first_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.0048f,0.120000005f,0.010053098f,1.0053098f); SOLID();
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(0.0033333334f),0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880)))); SOLID();
         }
         if(vec_distance_xy(obj+0x10,(((YetiVars *)data)->aim.moby)->position)<7.0f && vec_distance_xy(obj+0x10,(((YetiVars *)data)->aim.moby)->position)>4.0f &&
-            FastDiffRots((*(float *)(obj+0xF8)),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(*(float *)(obj+0x10)),(((YetiVars *)data)->aim.position[1])-(*(float *)(obj+0x14))))<0.52359885f) {
-            moby_set_controller_speed_limits(obj,0.028800001f,0.72f,0.010053098f,1.0053098f);if(B(obj,0x43)!=4) anim_start_blended_pal(obj,4,0,8);moby_set_state(obj,15,-1);
+            FastDiffRots((*(float *)(obj+0xF8)),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(*(float *)(obj+0x10)),(((YetiVars *)data)->aim.position[1])-(*(float *)(obj+0x14))))<DEG(30)) {
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(0.02f),0.72f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));if(B(obj,0x43)!=4) anim_start_blended_pal(obj,4,0,8);moby_set_state(obj,15,-1);
         } else if(vec_distance_xy(obj+0x10,(((YetiVars *)data)->aim.moby)->position)<=3.0f &&
-            FastDiffRots((*(float *)(obj+0xF8)),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(*(float *)(obj+0x10)),(((YetiVars *)data)->aim.position[1])-(*(float *)(obj+0x14))))<0.52359885f) {
+            FastDiffRots((*(float *)(obj+0xF8)),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(*(float *)(obj+0x10)),(((YetiVars *)data)->aim.position[1])-(*(float *)(obj+0x14))))<DEG(30)) {
             if(B(obj,0x43)!=10) anim_start_blended_pal(obj,10,0,8);moby_set_state(obj,16,-1);
         } else moby_turn_toward_target_and_step_pal(obj,((YetiVars *)data)->aim.position,(((YetiVars *)data)->turn_speed));
         break;
@@ -180,11 +182,11 @@ void yeti_update_pal(char *obj)
     case 17: {
         char *target;
         if(flag_set_first_pending(obj)) {
-            vec[0]=FastCos(FastAddRotations((*(float *)(obj+0xF8)),3.141593f))*18.0f;
-            vec[1]=FastSin(FastAddRotations((*(float *)(obj+0xF8)),3.141593f))*18.0f;
+            vec[0]=FastCos(FastAddRotations((*(float *)(obj+0xF8)),DEG(180)))*18.0f;
+            vec[1]=FastSin(FastAddRotations((*(float *)(obj+0xF8)),DEG(180)))*18.0f;
             vec[2]=0.0f;
             FastVecAdd(((YetiVars *)data)->look_goal,vec,obj+0x10);
-            moby_set_controller_speed_limits(obj,0.033600003f,0.96000004f,0.010053098f,1.0053098f);
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(PER_SEC_SQ(84)),0.96000004f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         }
         { float range=moby_get_anim_value(obj);
         if(range>4.0f && range<14.0f) {

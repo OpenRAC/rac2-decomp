@@ -19,19 +19,19 @@ void scene_end_playback(void) {
 
     music_Unpause();
     data = &g_hero;
-    (data->hide_hero) = 0;
+    data->hide_hero = 0;
     stub_empty_4();
     scene = g_hero_moby_default;
     if (*(short *)(scene + 0x2A) != 0) {
         stub_empty_9(1);
-        (data->hide_hero) = 0;
+        data->hide_hero = 0;
         stub_empty_4();
         stub_empty_18();
         cam_set_transition_frames(8.0f);
         pad_clear_port_state();
     } else {
         data = scene + 0x80;
-        *(VecQuad *)liftedPoint = *(VecQuad *)data;
+        vec_copy(liftedPoint, data);
         liftedPoint[2] = FastAddRotations(liftedPoint[2], -2.3f);
         scene += 0x70;
         stub_empty_14(scene, liftedPoint, 0, 1);

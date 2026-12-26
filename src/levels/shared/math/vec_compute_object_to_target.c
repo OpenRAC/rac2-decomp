@@ -23,7 +23,7 @@ void vec_compute_object_to_target(Moby *object, char *target, char *result, f32 
         FastVecScale(buf + 0x10, object->rot_rows[2], record->aim_height);
         FastVecAdd(buf, object->position, buf + 0x10);
     } else {
-        *(VecQuad *)buf = *(VecQuad *)object->position;
+        vec_copy(buf, object->position);
     }
     FastVecSub(result, buf, target);
     vec_scale_to_length(result, result, scale);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/animation.h"
 typedef struct {
@@ -51,7 +52,7 @@ void racer_update_checkpoint_progress_pal(void *moby, Record *record)
         if (g_is_pal_video != 0) {
             seconds = frames * 0.02f;
         } else {
-            seconds = frames * 0.016666667f;
+            seconds = frames * PER_SEC(1);
         }
         time_left = record->f2d0 + record->f1b0 - seconds;
         record->f2d0 = time_left;

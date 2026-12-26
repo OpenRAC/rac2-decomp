@@ -1,4 +1,6 @@
 #include "common.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,8 +36,8 @@ void update_lamp_glow_effects_pal(Moby *object) {
     UpdateLampGlowEffectsVars *data = object->pvars;
     short kind = object->oclass;
     float distance;
-    if (kind == 0x9B7 || kind == 0x9B0 || kind == 0xD2C || kind == 0xD5C) {
-        if (g_current_map_index != 13) {
+    if (kind == MOBY_CLASS_SCENERY_SHIP || kind == 0x9B0 || kind == 0xD2C || kind == MOBY_CLASS_TRAIN_WITH_RAIL) {
+        if (g_current_map_index != LEVEL_BOLDAN) {
             VoicePoolRow *event = VOICE_ROW(data->sound);
             if ((char *)event->voice.moby != object || !event->voice.state)
                 data->sound = PlayMobySound(0, 4, object);
@@ -48,7 +50,7 @@ void update_lamp_glow_effects_pal(Moby *object) {
         }
         object->glow_color = FastTweenColor(object->glow_color, 0x50000046, 0.18f);
     }
-    if (g_current_map_index == 13 && g_hero.motion.pos[2] > 89.0f)
+    if (g_current_map_index == LEVEL_BOLDAN && g_hero.motion.pos[2] > 89.0f)
         return;
     kind = object->oclass;
     switch (kind) {
@@ -65,7 +67,7 @@ void update_lamp_glow_effects_pal(Moby *object) {
             part_spawn_object_following_effect(data->unk_50, object, 0x20804040, -1, 1, data->unk_78 * 777000.0f, 0.6f, 2, 0, data->to_camera_94);
         }
         break;
-    case 0x9B7:
+    case MOBY_CLASS_SCENERY_SHIP:
         distance = fast_vec_dist(g_camera_l02_position, object->position);
         if (distance < (float)data->to_camera_90) {
             part_spawn_object_following_effect(data->unk_30, object, 0x405696FF, -1, 0, data->unk_78 * 756000.0f, 0.5f, 2, 0, data->to_camera_90);
@@ -109,7 +111,7 @@ void update_lamp_glow_effects_pal(Moby *object) {
             part_spawn_object_following_effect(data->unk_40, object, 0x20804040, -1, 1, data->unk_78 * 777000.0f, 0.6f, 2, 0, data->to_camera_94);
         }
         break;
-    case 0xD5C:
+    case MOBY_CLASS_TRAIN_WITH_RAIL:
         distance = fast_vec_dist(g_camera_l02_position, object->position);
         if (distance < (float)data->to_camera_90) {
             part_spawn_object_following_effect(data->unk_30, object, 0x40804040, -1, 0, data->unk_78 * 756000.0f, 0.5f, 2, 0, data->to_camera_90);

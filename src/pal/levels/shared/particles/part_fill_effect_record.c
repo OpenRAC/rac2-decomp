@@ -28,7 +28,7 @@ s32 part_fill_effect_record_pal(Moby *owner, s32 value_a, s32 value_b, u8 *out, 
     *(u32 *)(out + 0x1C) = (u32)owner;
     *(f32 *)(out + 0x14) = speed_b * 0.020000001f;
     *(f32 *)(out + 0x10) = speed_a * 0.020000001f;
-    *(VecQuad *)out = *(VecQuad *)owner->position;
+    vec_copy(out, owner->position);
     *(s32 *)(out + 0x18) = value_b;
     *(s32 *)(out + 0x20) = value_a;
     return 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -19,12 +20,12 @@ void moby_push_toward_target(Moby *object, void *target)
     state = object->pvars;
     if ((void *)state->move.ground_moby != 0) {
         attachment = (u8 *)moby_get_ride((void *)state->move.ground_moby);
-        if (attachment != 0 && 0.0016666668234393f < math_fabs(*(float *)(attachment + 0x18)))
+        if (attachment != 0 && 0.0016666668f < math_fabs(*(float *)(attachment + 0x18)))
             return;
     }
     FastVecSub(delta, object->position, target);
     delta[2] = 0.0f;
-    vec_scale_to_length(delta, delta, (g_moby_l03_push_scale + g_moby_l03_push_scale) * 0.00027777778f);
+    vec_scale_to_length(delta, delta, (g_moby_l03_push_scale + g_moby_l03_push_scale) * PER_SEC_SQ(1));
     FastVecAdd(state->move.velocity, state->move.velocity, delta);
-    vec_clamp_length(state->move.velocity, g_moby_push_clamp * 0.016666668f);
+    vec_clamp_length(state->move.velocity, g_moby_push_clamp * PER_SEC(1));
 }

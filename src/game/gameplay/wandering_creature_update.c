@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -62,7 +63,7 @@ void wandering_creature_update(Moby *object)
             if (r>=20 && r<50) anim_start_blended(object,4,0,10);
             if (r>=50 && r<100) anim_start_blended(object,1,0,10);
         }
-        if (vec_distance_xy(object->position,(g_hero.motion.pos))<2 && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,2,0,10);
             object->anim_speed=0.75f;
@@ -97,7 +98,7 @@ void wandering_creature_update(Moby *object)
             object->anim_speed=0.75f;
         }
         position=object->position;
-        if (vec_distance_xy(position,(g_hero.motion.pos))<2) {
+        if (vec_distance_xy(position,g_hero.motion.pos)<2) {
             moby_set_state(object,2,-1);
             object->anim_speed=0.1f;
             anim_start_blended(object,2,0,10);
@@ -106,33 +107,33 @@ void wandering_creature_update(Moby *object)
             moby_set_state(object,1,-1);
             state->timer=math_random_int_range(400,600);
         }
-        angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-        MobySpringTurn(object, angle, (char *)state+0x58, 0.00014544412260875106f, 0.00043633237f, 0.013089972f);
-        vec_scale_to_length(temp,object->rot_rows,0.004166667f);
+        angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*DEG(1));
+        MobySpringTurn(object, angle, (char *)state+0x58, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+        vec_scale_to_length(temp,object->rot_rows,PER_SEC_SQ(15));
         FastVecAdd(dest,position,temp);
         saved=work.matrix;
         qcopy_nc(saved,position);
-        if (moby_move_over_ground(object,position,dest,0.1f,0.7f,0.25f,0.52359885f,2)) {
+        if (moby_move_over_ground(object,position,dest,0.1f,0.7f,0.25f,DEG(30),2)) {
             if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
         } else {
-            angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*0.017453294f);
-            MobySpringTurn(object, angle, (char *)state+0x58, 4.848137541557662e-05f, 0.00043633237f, 0.013089972f);
+            angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*DEG(1));
+            MobySpringTurn(object, angle, (char *)state+0x58, DEG_PER_SEC_SQ(10), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         }
         break;
     case 2:
         position=object->position;
-        if (vec_distance_xy(position,(g_hero.motion.pos))<2) {
-            angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-            MobySpringTurn(object, angle, (char *)state+0x58, 0.00014544412260875106f, 0.00043633237f, 0.013089972f);
-            vec_scale_to_length(temp,object->rot_rows,0.004166667f);
+        if (vec_distance_xy(position,g_hero.motion.pos)<2) {
+            angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*DEG(1));
+            MobySpringTurn(object, angle, (char *)state+0x58, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+            vec_scale_to_length(temp,object->rot_rows,PER_SEC_SQ(15));
             FastVecAdd(dest,position,temp);
             saved=work.matrix;
             qcopy_nc(saved,position);
-            if (moby_move_over_ground(object,position,dest,0.5f,0.7f,0.25f,0.52359885f,2)) {
+            if (moby_move_over_ground(object,position,dest,0.5f,0.7f,0.25f,DEG(30),2)) {
                 if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
             } else {
-                angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*0.017453294f);
-                MobySpringTurn(object, angle, (char *)state+0x58, 5.81776475883089e-05f, 0.00043633237f, 0.013089972f);
+                angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*DEG(1));
+                MobySpringTurn(object, angle, (char *)state+0x58, 0.000058177648f, DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
             }
         } else {
             object->anim_speed=1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/camera.h"
@@ -98,7 +99,7 @@ void flamethrower_l02_robot_update(Moby *object)
             if (object->next_seq != 10)
                 anim_start_blended(object, 10, 0, 10);
             object->command = 0;
-            moby_set_controller_speed_limits(object, 0.0044444446f, 0.13333334f, 0.0005817765f, 0.052359886f);
+            moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(2), PER_SEC(DEG(180)));
             robot_pick_random_walk_target(object, arena_get_camera_point(object->parent));
             object->state_time = 10000;
         }
@@ -119,7 +120,7 @@ void flamethrower_l02_robot_update(Moby *object)
             } else if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
         }
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
-        if (FastDiffRots(object->rot[2], angle) > 2.7925272f)
+        if (FastDiffRots(object->rot[2], angle) > DEG(160))
             flamethrower_robot_save_state_turn(object);
         goal = ((u8 *)state->flame_goal);
         if (!object->command && vec_distance_xy(object->position, goal) < 0.5f)
@@ -159,7 +160,7 @@ void flamethrower_l02_robot_update(Moby *object)
     case 6:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != 9) anim_start_blended(object, 9, 0, 10);
-            moby_set_controller_speed_limits(object, 0.0044444446f, 0.13333334f, 0.003490659f, 0.4188791f);
+            moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8), DEG(0.2f), PER_SEC(DEG(1440)));
         }
         moby_step_at_own_position_factor(object, heading);
         /* Fall through: both states leave when the movement flag is set. */
@@ -169,13 +170,13 @@ void flamethrower_l02_robot_update(Moby *object)
         break;
     case 7:
         if (flag_set_first_pending(object)) {
-            moby_set_controller_speed_limits(object, 0.0044444446f, 0.13333334f, 0.0005817765f, 0.052359886f);
+            moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(2), PER_SEC(DEG(180)));
             if (object->next_seq != 10) anim_start_blended(object, 10, 0, 15);
         }
         if (object->seq != 13 && vec_distance_xy(object->position, g_hero.motion.pos) < 15.0f &&
-            FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1])) < 1.5707965f) {
+            FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1])) < DEG(90)) {
             if (object->next_seq != 13) anim_start_blended(object, 13, 0, 10);
-            moby_set_controller_speed_limits(object, 0.0011111111f, 0.033333335f, 0.0005817765f, 0.052359886f);
+            moby_set_controller_speed_limits(object, PER_SEC_SQ(4), PER_SEC(2), DEG_PER_SEC(2), PER_SEC(DEG(180)));
         } else if (vec_distance_xy(object->position, g_hero.motion.pos) > 2.8f) {
             if (!robot_turn_toward_target(object))
                 moby_turn_toward_target_and_step((char *)object, target.f, state->turn_direction);
@@ -184,7 +185,7 @@ void flamethrower_l02_robot_update(Moby *object)
             moby_step_controller(object, object->position, angle);
         }
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
-        if (FastDiffRots(object->rot[2], angle) > 2.7925272f)
+        if (FastDiffRots(object->rot[2], angle) > DEG(160))
             flamethrower_robot_save_state_turn(object);
         if (object->seq == 13) {
             bounds[1].q = 0;

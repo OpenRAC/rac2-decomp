@@ -20,7 +20,7 @@ void grouped_object_update_by_state(Moby *moby)
     GroupedObjectVars *vars;
     Moby *player = g_hero.ship_moby;
     if (player && player->oclass == 0x45 &&
-        (unsigned char)(char)player->state != 0xFE && (unsigned char)(char)player->state != 0xFD &&
+        (unsigned char)(char)player->state != MOBY_FREE && (unsigned char)(char)player->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (vars) {

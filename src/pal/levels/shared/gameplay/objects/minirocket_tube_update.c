@@ -1,6 +1,8 @@
 /* minirocket_tube_update_pal, the PAL copy of minirocket_tube_update: the same C, where rename EmitLayeredSparks becomes EmitLayeredSparks_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_fragment_fan_and_smoke becomes part_spawn_fragment_fan_and_smoke_pal; rename weapon_spawn_muzzle_effect becomes weapon_spawn_muzzle_effect_pal; rename set_hero_animation becomes set_hero_animation_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; lit 10 becomes 12. */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
+#include "enums/hero_anim.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -88,7 +90,7 @@ void minirocket_tube_update_pal(Moby *moby)
             vars->candidateTimer = 4;
         }
         vars->aiming = 1;
-        horizontal = vertical = 0.06981317699f;
+        horizontal = vertical = DEG(4);
         if (vars->cooldown > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else
@@ -99,8 +101,8 @@ void minirocket_tube_update_pal(Moby *moby)
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
         vars->aiming = 0;
-        horizontal = 0.3141593039f;
-        vertical = 0.2967059910f;
+        horizontal = DEG(18);
+        vertical = DEG(17);
         if (g_hero.item_near_wall != 0)
             FastVecScale(&direction, &moby->rot_rows[1], -1.0f);
         else
@@ -112,7 +114,7 @@ void minirocket_tube_update_pal(Moby *moby)
 
     if (vars->target != 0) {
         float *hp = ((float *)moby_get_target_info(vars->target));
-        if (vars->target == 0 || vars->target->state == 0xFE || vars->target->state == 0xFD ||
+        if (vars->target == 0 || vars->target->state == MOBY_FREE || vars->target->state == MOBY_DELETED ||
             (hp != 0 && *hp <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
             vars->target = 0;
             vars->candidateTimer = 4;
@@ -181,9 +183,9 @@ void minirocket_tube_update_pal(Moby *moby)
                             continue;
                         if (hit == 0)
                             continue;
-                        if (hit->state == 0xFE)
+                        if (hit->state == MOBY_FREE)
                             continue;
-                        if (hit->state == 0xFD)
+                        if (hit->state == MOBY_DELETED)
                             continue;
                         if (hit->oclass == 0xC87)
                             continue;
@@ -206,7 +208,7 @@ void minirocket_tube_update_pal(Moby *moby)
             part_spawn_fragment_fan_and_smoke_pal(moby);
             weapon_spawn_muzzle_effect_pal(moby);
             if (g_hero.state.control_mode == HERO_MODE_IDLE || (g_hero.state.current == HERO_STATE_RUN && g_hero.stick_magnitude < 0.7f))
-                set_hero_animation_pal(0x36, 1, 8.0f);
+                set_hero_animation_pal(HERO_ANIM_ITEM_RELEASE, 1, 8.0f);
             else
                 start_equipped_item_animation_pal();
             anim_start_blended_pal(moby, 2, 0, 0);

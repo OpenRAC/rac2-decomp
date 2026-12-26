@@ -36,19 +36,19 @@ void part_spawn_spark_burst_pal(Moby *moby)
     F5a19df7a_FUN_0031EB00(position, 0x103080, scale, alpha, angle, 49, 2);
 
     scale = data->size;
-    scale = scale * 3.00000011920928955078125e-01f;
+    scale = scale * 0.3f;
     alpha = F5a19df7a_FUN_002A7820(80, 96);
     angle = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0xFFFFFF, scale, alpha, angle, 49, 2);
 
     scale = data->size;
-    scale = scale * 6.99999988079071044921875e-01f;
+    scale = scale * 0.7f;
     alpha = F5a19df7a_FUN_002A7820(8, 22);
     angle = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0x803010, scale, alpha, angle, 11, 2);
 
     scale = data->size;
-    scale = scale * 4.49999988079071044921875e-01f;
+    scale = scale * 0.45f;
     alpha = F5a19df7a_FUN_002A7820(32, 64);
     angle = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0x803010, scale, alpha, angle, 11, 2);

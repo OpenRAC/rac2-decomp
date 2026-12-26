@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "game/audio.h"
@@ -66,7 +67,7 @@ void cutscene_update_frame(void) {
     hero_l00_update_frame_2();
     part_update_all();
     { int t; ++((SequenceState *)&g_tutorial_probe_context)->frame; t = ++g_tutorial_probe_context.timer; if (t < 18) {
-        ApproachValue(&g_level_black_fade, 0.0f, 0.16666667f);
+        ApproachValue(&g_level_black_fade, 0.0f, PER_SEC(10));
         if (g_level_black_fade > 1.0f) g_level_black_fade = 1.0f;
     }
     }

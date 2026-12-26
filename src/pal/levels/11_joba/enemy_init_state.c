@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 
@@ -44,8 +45,8 @@ void enemy_init_state_pal(Moby *object, int mode, int active) {
     state->unk_88 = 0;
     state->unk_20 = state->unk_24;
     state->active = active;
-    moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f,
-                  0.010053098f, 0.25132746f);
+    moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+                  PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(720))));
     flags = object->flags;
     definition = object->pclass;
     cache = *(int *)(definition + 0x10);

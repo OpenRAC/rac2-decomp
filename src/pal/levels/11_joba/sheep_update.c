@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -75,12 +76,12 @@ void sheep_update_l11_pal(Moby *moby)
             if (!g_hero_locked_flag) {
                 if (math_random_int_below(2)) {
                     moby_set_state(moby,5,-1);
-                    vars->timer=(((int)(math_random_int_range(400,600)) * 5 + 2) / 6);
+                    vars->timer=PAL_FRAMES(math_random_int_range(400,600));
                     anim_start_blended_pal(moby,2,0,8);
                     moby->anim_speed=0.75f;
                 } else {
                     moby_set_state(moby,6,-1);
-                    vars->timer=(((int)(math_random_int_range(180,360)) * 5 + 2) / 6);
+                    vars->timer=PAL_FRAMES(math_random_int_range(180,360));
                     anim_start_blended_pal(moby,3,0,8);
                 }
             }
@@ -90,7 +91,7 @@ void sheep_update_l11_pal(Moby *moby)
         if (moby->anim_flags&2) anim_start_blended_pal(moby,3,0,8);
         if (fast_dec_word_timer(&vars->timer)) {
             moby_set_state(moby,1,-1);
-            vars->timer=(((int)(math_random_int_range(120,600)) * 5 + 2) / 6);
+            vars->timer=PAL_FRAMES(math_random_int_range(120,600));
             anim_start_blended_pal(moby,math_random_int_below(2),0,8);
         }
         break;
@@ -107,7 +108,7 @@ void sheep_update_l11_pal(Moby *moby)
         }
         if (fast_dec_word_timer(&vars->timer)) {
             moby_set_state(moby,1,-1);
-            vars->timer=(((int)(math_random_int_range(400,600)) * 5 + 2) / 6);
+            vars->timer=PAL_FRAMES(math_random_int_range(400,600));
         }
         heading=FastAddRotations(moby->rot[2],math_random_float_range(-30,30)*0.017453294f);
         MobySpringTurn(heading,moby,(char *)vars+0x58,0.00020943955f,0.00062831864f,0.015707966f);

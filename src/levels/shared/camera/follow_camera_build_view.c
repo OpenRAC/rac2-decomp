@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -77,7 +78,7 @@ void follow_camera_build_view(Camera *cam)
         length = FastVecLength(v3);
         if (length != 0.0f) {
             pitch = FastVecDot(cam, v3);
-            pitch = 1.5707964f - FastArcSin(pitch / length);
+            pitch = (PI / 2) - FastArcSin(pitch / length);
             FastVecCross(up, right, cam);
             if (FastVecDot(up, v3) < 0.0f) {
                 pitch = -pitch;
@@ -92,16 +93,16 @@ void follow_camera_build_view(Camera *cam)
                         ratio = 1.0f - ratio;
                     }
                     ratio = ratio + ratio;
-                    pitch_target = ratio * 0.2617994248867035f;
+                    pitch_target = ratio * DEG_PER_SEC(900);
                 }
             }
             smoothed_pitch = math_step_spring_damper_stored(&look_state->tilt_vel, look_state->tilt, pitch_target, look_state->tilt_stiffness, look_state->tilt_damping, 0.0f);
             look_state->tilt = smoothed_pitch;
             pitch = fast_subtract_rotations(pitch, smoothed_pitch);
-            if (1.2217305898666382f < pitch) {
-                pitch = 1.2217305898666382f;
-            } else if (pitch < -1.2217305898666382f) {
-                pitch = -1.2217305898666382f;
+            if (DEG(70) < pitch) {
+                pitch = DEG(70);
+            } else if (pitch < -DEG(70)) {
+                pitch = -DEG(70);
             }
             math_apply_axis_rotation_to_quat(cam, cam, right, pitch);
             vec_scale_to_length(cam, cam, 1.0f);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 
 #include "structs/weapon_row.h"
@@ -64,11 +66,11 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
     ref_L00_003D40D8_01(moby, 1, pos);
     state->alternate ^= 1;
     target_moby = ref_L00_003D40D8_02(pos, g_cam_follow_matrix, 0,
-                              g_kilonoid_aim_yaw_degrees * 0.017453294f, g_kilonoid_aim_pitch_degrees * 0.017453294f,
+                              g_kilonoid_aim_yaw_degrees * DEG(1), g_kilonoid_aim_pitch_degrees * DEG(1),
                               g_kilonoid_shot_float_param,
-                              g_kilonoid_aim_yaw_degrees * 0.017453294f, g_kilonoid_aim_pitch_degrees * 0.017453294f);
+                              g_kilonoid_aim_yaw_degrees * DEG(1), g_kilonoid_aim_pitch_degrees * DEG(1));
     if (target_moby) {
-        if ((target_moby->oclass == 0xee1 || target_moby->oclass == 0xec0
+        if ((target_moby->oclass == MOBY_CLASS_RECEIVER_BOT || target_moby->oclass == 0xec0
              || target_moby->oclass == 0xed4)
             && *(unsigned char *)(target_moby->pvars + 0x3b1) == 255) {
             state->target = 0;
@@ -119,13 +121,13 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
 
             if (--state->charges < 0)
                 state->charges = 0;
-            f = ref_L00_003D40D8_11(pos, target, 0, g_kilonoid_shot_speed * 0.020000001f,
-                                    -(g_kilonoid_projectile_speed * 0.00040000002f));
+            f = ref_L00_003D40D8_11(pos, target, 0, g_kilonoid_shot_speed * PAL_SPEED(PER_SEC(1)),
+                                    -(g_kilonoid_projectile_speed * PAL_ACCEL(PER_SEC_SQ(1))));
             ref_L00_003D40D8_04(velocity, target, pos);
             velocity[2] = 0;
-            ref_L00_003D40D8_09(velocity, velocity, g_kilonoid_shot_speed * 0.020000001f);
+            ref_L00_003D40D8_09(velocity, velocity, g_kilonoid_shot_speed * PAL_SPEED(PER_SEC(1)));
             velocity[2] = f;
-            result = ref_L00_003D40D8_12(moby, pos, velocity, 150, g_kilonoid_projectile_speed * 0.00040000002f);
+            result = ref_L00_003D40D8_12(moby, pos, velocity, 150, g_kilonoid_projectile_speed * PAL_ACCEL(PER_SEC_SQ(1)));
             ref_L00_003D40D8_13(3, 0, moby);
             *(float *)(result + 0x2c) = g_kilonoid_projectile_param;
         } else {

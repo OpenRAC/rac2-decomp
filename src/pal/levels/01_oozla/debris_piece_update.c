@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -46,7 +47,7 @@ void debris_l01_piece_update_pal(Moby *moby)
                                            state->sway * FastSin(state->sway_phase));
     moby->rot[0] += (state->target_pitch - moby->rot[0]) * 0.02f;
     if (moby->state != 2) {
-        tilt = FastCos(state->sway_phase) * 0.17453295f;
+        tilt = FastCos(state->sway_phase) * DEG(10);
         scale = g_debris_drift_scale;
         moby->rot[1] = tilt;
         saved = state->height;
@@ -58,7 +59,7 @@ void debris_l01_piece_update_pal(Moby *moby)
         if (state->height < state->floor_height)
             state->height = state->floor_height;
     } else {
-        moby->rot[1] += (0.17453295f - moby->rot[1]) * 0.1f;
+        moby->rot[1] += (DEG(10) - moby->rot[1]) * 0.1f;
     }
     pos[2] += 1.0f;
     if (CollLine(pos, moby->position, 2, moby, 0)) {

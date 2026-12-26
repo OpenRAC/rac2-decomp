@@ -36,7 +36,7 @@ int moby_step_controller(Moby *self, void *target, float amount)
     if (!(data->flags & 0x100))
         coll_check_ground_object_touch(self, data);
     {
-        VecQuad *src = (VecQuad *)(self->position);
+        VecQuad *src = (VecQuad *)self->position;
         work[0] = *src;
     }
     if (g_game_time - data->last_frame >= 2 || data->last_frame == 0) {

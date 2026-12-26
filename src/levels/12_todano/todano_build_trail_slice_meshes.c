@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/homing_follower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -44,7 +46,7 @@ void todano_build_trail_slice_meshes(void)
     int i;
     int rowOffset;
 
-    if (g_current_map_index != 12)
+    if (g_current_map_index != LEVEL_TODANO)
         return;
 
     obj = 0;
@@ -104,17 +106,17 @@ void homing_follower_update(Moby *object) {
     case 1:
         if (state->parent_index == -1 ||
             moby_is_state_two(g_homing_follower_check_moby_base + (state->parent_index << 8)) == 0) {
-            vec_scale_to_length(state->ride.step, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
+            vec_scale_to_length(state->ride.step, object->rot_rows[1], -(g_homing_follower_free_speed * PER_SEC(1)));
             object->anim_speed = g_homing_follower_free_side_speed;
         } else {
             moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (state->parent_index << 8), object->position,
                           object->rot, targetOffset, sideDir);
             targetOffset[2] = 0.0f;
             FastVecSub(push, targetOffset, object->position);
-            *(VecQuad *)targetOffset = *(VecQuad *)push;
+            vec_copy(targetOffset, push);
             targetOffset[2] = 0.0f;
-            sideDir[0] = FastCos(object->rot[2] + 4.7123895f);
-            sideDir[1] = FastSin(object->rot[2] + 4.7123895f);
+            sideDir[0] = FastCos(object->rot[2] + DEG(270));
+            sideDir[1] = FastSin(object->rot[2] + DEG(270));
             sideDir[2] = 0.0f;
             sideSpeed = FastVecDot(targetOffset, sideDir);
             push[0] = FastCos(object->rot[2]) * sideSpeed * 0.1f;

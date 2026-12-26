@@ -1,5 +1,6 @@
 /* orb_update_us2, the USA v2.00 copy of orb_update: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2. */
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/orb.h"
@@ -29,44 +30,44 @@ void orb_update_us2(Moby *object) {
     OrbVars *state;
     float vector[4] __attribute__((aligned(16)));
     float distance, speed, threshold;
-    (object->state_time)++;
-    state = (object->pvars);
-    switch ((object->state)) {
+    object->state_time++;
+    state = object->pvars;
+    switch (object->state) {
     case 0:
-        (object->alpha) = 0x50;
-        (object->flags) |= 0x800;
+        object->alpha = 0x50;
+        object->flags |= 0x800;
         moby_set_state(object,1,-1);
-        if ((object->next_seq)) anim_start_blended(object,0,0,0);
+        if (object->next_seq) anim_start_blended(object,0,0,0);
         break;
     case 1:
         if (vec_distance_xy(object->position,g_hero.motion.pos) < g_orb_pickup_distance) {
-            (state->base_speed) = g_orb_reset_value;
-            if ((object->next_seq) != 1) anim_start_blended(object,1,0,0x14);
-            (object->anim_speed) = (state->base_speed) + (state->base_speed);
+            state->base_speed = g_orb_reset_value;
+            if (object->next_seq != 1) anim_start_blended(object,1,0,0x14);
+            object->anim_speed = state->base_speed + state->base_speed;
             moby_set_state(object,2,-1);
         }
-        if ((object->in_view)) gfx_draw_glowing_spark_rings(object);
+        if (object->in_view) gfx_draw_glowing_spark_rings(object);
         break;
     case 2:
-        (state->base_speed) += (1.0f - (state->base_speed)) * g_orb_ease_rate;
-        (object->anim_speed) = (state->base_speed) + (state->base_speed);
+        state->base_speed += (1.0f - state->base_speed) * g_orb_ease_rate;
+        object->anim_speed = state->base_speed + state->base_speed;
         FastVecSub(vector,g_hero.motion.pos,object->position);
         vector[2] += 0.6f;
         distance = vec_length_xy(vector);
         threshold = 0.12f;
-        if ((object->state_time) < 180) {
-            if ((*(int *)((char *)(g_hero.motion.pos)+0x2214)) != 0x31)
-                speed = g_orb_fly_speed_near * ((state->base_speed) * 0.016666668f);
+        if (object->state_time < 180) {
+            if ((*(int *)((char *)g_hero.motion.pos+0x2214)) != 0x31)
+                speed = g_orb_fly_speed_near * (state->base_speed * PER_SEC(1));
             else {
-                speed = g_orb_fly_speed_far * ((state->base_speed) * 0.016666668f);
+                speed = g_orb_fly_speed_far * (state->base_speed * PER_SEC(1));
                 threshold = 0.8f;
             }
-        } else speed = (state->base_speed) + (state->base_speed);
+        } else speed = state->base_speed + state->base_speed;
         clamp_vector_length(vector,vector,speed);
         FastVecAdd(object->position,object->position,vector);
         if (object->scale > 0.1f || distance < threshold || distance < speed)
-            object->scale -= g_orb_shrink_rate * (object->pclass->scale);
-        if ((distance < speed && object->scale < (object->pclass->scale)*0.01f) ||
+            object->scale -= g_orb_shrink_rate * object->pclass->scale;
+        if ((distance < speed && object->scale < object->pclass->scale*0.01f) ||
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             snd_play_from_class_bank(3,0,object,0x96A);
@@ -75,7 +76,7 @@ void orb_update_us2(Moby *object) {
                 g_level_l08_state.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 if ((*(u8 *)((char *)((state->flag_owner))+0xB0)) == 0xFF ||
                     (!(g_moby_state_flags[(*(u8 *)((char *)((state->flag_owner))+0xB0))] & 0x80) &&
-                     ((*(u8 *)((char *)(g_moby_group_flags)+((*(u8 *)((char *)((state->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
+                     ((*(u8 *)((char *)g_moby_group_flags+((*(u8 *)((char *)((state->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
                     g_level_l08_checkpoint.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 {
                     u16 index = (*(u16 *)((char *)((state->flag_owner))+0xB2));

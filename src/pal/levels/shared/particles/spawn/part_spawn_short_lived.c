@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 /* part_spawn_short_lived_pal, the PAL copy of part_spawn_short_lived: the same C, where scale math_random_int_range(10, 30). */
@@ -21,7 +22,7 @@ unsigned char *part_spawn_short_lived_pal(void *position, void *velocity, int ki
         particle->size = math_random_float_range(8000.0f, 50000.0f);
         particle->spin = math_random_int_below(256);
         particle->texture = *g_part_tex_l08_short_lived;
-        lifetime = (((int)(math_random_int_range(10, 30)) * 5 + 2) / 6);
+        lifetime = PAL_FRAMES(math_random_int_range(10, 30));
         particle->timer = lifetime;
         {
             float age = IntToFloat((short)lifetime);

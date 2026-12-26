@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pvars/clank_scene.h"
 #include "pvars/ant_ring.h"
 #include "pvars/attached_effect.h"
 #include "pvars/projectile3.h"
@@ -96,7 +98,7 @@ void ant_ring_update(char *moby)
     switch (self->state) {
     case 0:
         moby_set_state(self, 1, -1);
-        vars->turn_speed = math_random_signed_float_range(60.0f, 90.0f) * 0.000290888245f;
+        vars->turn_speed = math_random_signed_float_range(60.0f, 90.0f) * DEG_PER_SEC(1);
         vars->sound = -1;
         break;
     case 1: {
@@ -185,7 +187,7 @@ extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
 void console_remote_view_cleanup(char *moby)
 {
     Moby *self = moby;
-    char *vars = self->pvars;
+    ClankSceneVars *vars = self->pvars;
     void *linked;
 
     hero_reset_carried_objects(0);
@@ -201,13 +203,13 @@ void console_remote_view_cleanup(char *moby)
     *(u8 *)0x001A7B34 = 1;
     *(u8 *)0x001A7AFA = 1;
     hero_reset_position_and_direction(self->position, self->rot, 0, 1);
-    linked = *(void **)(vars + 0x2C);
+    linked = vars->spawned;
     if (linked != 0) {
         DeleteMoby(linked);
     }
     DeleteMoby(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
     self->glow_color = 0x80468CDC;
-    script_queue_keyed_request(*(s32 *)(vars + 0x24), -1);
+    script_queue_keyed_request(vars->request_key_24, -1);
     level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
     MemcardSave(0, -1);
 }

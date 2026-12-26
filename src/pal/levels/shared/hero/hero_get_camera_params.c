@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 extern float g_look_rate_scale_a __attribute__((sda));
 extern float g_look_sensitivity_a __attribute__((sda));
@@ -13,14 +15,14 @@ int hero_get_camera_params_pal(float *height_out, float *pitch_out, float *yaw_o
 
     if (v >= 98 && v <= 100) {
         if (height_out) *height_out = g_hero.target_pose[3];
-        if (pitch_out) *pitch_out = g_look_rate_scale_a * 6.981318e-06f;
-        if (yaw_out) *yaw_out = g_look_sensitivity_a * 0.0003490659f;
+        if (pitch_out) *pitch_out = g_look_rate_scale_a * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+        if (yaw_out) *yaw_out = g_look_sensitivity_a * PAL_SPEED(DEG_PER_SEC(1));
         return 1;
     }
-    if (v == 17) {
+    if (v == HERO_STATE_WALL_JUMP) {
         if (height_out) *height_out = g_hero.motion.rot[2];
         if (pitch_out) *pitch_out = g_look_rate_scale_a * 2.0943955e-05f;
-        if (yaw_out) *yaw_out = g_look_sensitivity_a * 0.0010471977f;
+        if (yaw_out) *yaw_out = g_look_sensitivity_a * PAL_SPEED(DEG_PER_SEC(3));
         return 1;
     }
     return 0;
@@ -35,7 +37,7 @@ void hero_update_camera_block_pal(void) {
     if (g_hero.view_height == 0.0f) g_hero.view_height = 1.5f;
     target = 1.5f;
     if (g_hero.state.current == HERO_STATE_CROUCH) target = 0.75f;
-    math_step_value_toward_target(&g_hero.view_height, &g_hero.view_height_vel, target, 0.0064000003f, 0.0064000003f, 0.64000005f);
+    math_step_value_toward_target(&g_hero.view_height, &g_hero.view_height_vel, target, PAL_ACCEL(PER_SEC_SQ(16)), PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(32)));
     vec_scale_to_length(g_hero.view_pos, &g_hero.rot_matrix[8], g_hero.view_height);
     FastVecAdd(g_hero.view_pos, g_hero.view_pos, g_hero.motion.pos);
     if (g_hero.state.control_mode == HERO_MODE_QUICKSAND || g_hero.state.current == HERO_STATE_QUICKSAND_JUMP) {

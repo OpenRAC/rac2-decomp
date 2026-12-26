@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -43,7 +44,7 @@ void follower_clamp_range_spawn_sparks_pal(Moby *a0)
             for (i = 0x13; i >= 0; i--) {
                 float a = math_random_angle();
                 float b = math_random_angle();
-                vec_build_spherical_offset(w, 0.20000002f, a, b);
+                vec_build_spherical_offset(w, PAL_SPEED(PER_SEC(10)), a, b);
                 part_spawn_ground_effect(a0->position, 0x32, 0x4000FF7F, 0, 2, w, 0.2f, 1.25f, 0.0f, 0);
             }
         }

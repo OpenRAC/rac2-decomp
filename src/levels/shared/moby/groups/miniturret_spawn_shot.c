@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -75,7 +76,7 @@ char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
         work->basis[1] = work->basis[0];
-        work->f58 = 0.026179943f;
+        work->f58 = PER_SEC(DEG(90));
         work->handle = slot_alloc_for_object((unsigned char *)object, 0);
         if (work->handle == -1) {
             DeleteMoby(object);
@@ -125,7 +126,7 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
         work->basis[1] = work->basis[0];
-        work->f58 = 0.026179943f;
+        work->f58 = PER_SEC(DEG(90));
         work->owner = owner;
         work->handle = slot_alloc_for_object((unsigned char *)object, 0);
         if (work->handle == -1) {
@@ -197,8 +198,8 @@ void twin_guns_update_and_fire(char *owner)
         MobyAnimAdvance(work->objects[i]);
         refresh_moby_spatial_bounds(work->objects[i]);
     }
-    scale = g_twin_guns_speed * 0.016666668f;
-    step = g_twin_guns_step_rate * 0.00027777778f;
+    scale = g_twin_guns_speed * PER_SEC(1);
+    step = g_twin_guns_step_rate * PER_SEC_SQ(1);
     source = &g_twin_guns_source_vector;
     for (i = 0; i < 2; ++i) {
         if (i)
@@ -231,9 +232,9 @@ void twin_guns_update_and_fire(char *owner)
         } else {
             phase = IntToFloat(g_frame_l00_counter % 60);
             period = IntToFloat(60);
-            phase *= 6.2831855f;
+            phase *= 2 * PI;
             phase /= period;
-            alpha = FloatToInt(FastSin(phase - 3.1415927f) * 10.0f) + 20;
+            alpha = FloatToInt(FastSin(phase - PI) * 10.0f) + 20;
             FIELD(unsigned char, work->objects[i], 0x23) = alpha;
         }
         if (fast_dec_word_timer(&work->timers[i])
@@ -245,7 +246,7 @@ void twin_guns_update_and_fire(char *owner)
                 position.f[1] -= 0.05f;
             matrix_mul_vec3(&position, &position, work->objects[i] + 0xC0);
             FastVecAdd(&position, &position, work->objects[i] + 0x10);
-            vec_scale_to_length(&velocity, work->objects[i] + 0xC0, g_twin_guns_velocity_length * 0.016666668f);
+            vec_scale_to_length(&velocity, work->objects[i] + 0xC0, g_twin_guns_velocity_length * PER_SEC(1));
             sheep_board_create_child(work->objects[i], &position, &velocity, i);
             PlayMobySound(0, 0, work->objects[i]);
         }

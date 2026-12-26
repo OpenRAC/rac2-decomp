@@ -15,13 +15,13 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
     u16 *list;
     s32 result = 0;
     list = g_moby_l12_group_lists[id];
-    *(VecQuad *)p = *(VecQuad *)pos;
-    *(VecQuad *)t = *(VecQuad *)target;
+    vec_copy(p, pos);
+    vec_copy(t, target);
     if (!list) return 0;
     do {
         u16 packed = *list;
         Moby *object = g_moby_list_start + ((packed & 0x7FFF) << 8);
-        if (object->oclass == MOBY_CLASS_SPACE_TOURIST && (object->state) == 1) {
+        if (object->oclass == MOBY_CLASS_SPACE_TOURIST && object->state == 1) {
             u8 *state = object->pvars;
             result = 1;
             object->flags = (object->flags & 0xFFBE) | 0x1000;
@@ -29,11 +29,11 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
             qcopy(object->position, pp);
             qcopy(state + 0x740, tp);
             object->rot[2] = fast_arc_tan(tp[0] - object->position[0], tp[1] - object->position[1]);
-            *(s32 *)((char *)object + 0xF0) = 0;
-            *(s32 *)((char *)object + 0xF4) = 0;
+            object->rot[0] = 0;
+            object->rot[1] = 0;
             anim_start_blended(object, 2, 0, 2);
             object->state = 2;
-            *(f32 *)(state + 0x7AC) = math_random_float_range(5.5f, 6.5f) * 0.0166666675f;
+            *(f32 *)(state + 0x7AC) = math_random_float_range(5.5f, 6.5f) * 0.016666668f;
             *(s32 *)(state + 0x794) = 0;
             *(s32 *)(state + 0x798) = 0;
             refresh_moby_spatial_bounds(object);

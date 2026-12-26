@@ -100,7 +100,7 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
     VU1_addGSregister(GS_REG_FBA, 0); VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for(i=vars->unk_00;i<end;i++) {
         Vec4 *transform,*chosen;
-        age=g_particle_uv_offsets[i]-((g_particle_life_rates[i]) * 1.2f);
+        age=g_particle_uv_offsets[i]-(g_particle_life_rates[i] * 1.2f);
         chosen=g_particle_mirror_flags[i] ? other : basis;
         transform=chosen;
         g_particle_uv_offsets[i]=age;

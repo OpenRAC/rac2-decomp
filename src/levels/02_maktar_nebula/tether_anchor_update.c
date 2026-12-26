@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -32,7 +33,7 @@ void tether_anchor_update(Moby *actor) {
         offset = 0;
         ((float *)&offset)[1] = -1.25f;
         ((float *)&offset)[2] = -2.0f;
-        vars->angle = FastAddRotations(vars->angle, 0.05235988646745682f);
+        vars->angle = FastAddRotations(vars->angle, PER_SEC(DEG(180)));
         brightness = FloatToInt((FastSin(vars->angle) * 4.0f - 3.0f) * 208.0f);
         if (brightness > 208) brightness = 208;
         else if (brightness < 80) brightness = 80;
@@ -49,15 +50,15 @@ void tether_anchor_update(Moby *actor) {
     case 2: {
         float force, spring;
         ((Moby *)actor)->glow_color = 0xFF0CFF0C;
-        force = g_tether_anchor_force * 0.00027777778450399637f;
-        spring = vars->position * 0.00027777778450399637f * g_tether_anchor_spring;
+        force = g_tether_anchor_force * PER_SEC_SQ(1);
+        spring = vars->position * PER_SEC_SQ(1) * g_tether_anchor_spring;
         force += spring;
         vars->velocity += force;
         vars->position += vars->velocity;
         g_tether_flag_state.value = -1;
         if (vars->position > g_tether_anchor_max_position) {
             vars->position = g_tether_anchor_max_position;
-            if (vars->velocity > 0.01666666753590107f) {
+            if (vars->velocity > PER_SEC(1)) {
                 vars->velocity *= g_tether_anchor_damping;
             } else {
                 vars->velocity = 0;

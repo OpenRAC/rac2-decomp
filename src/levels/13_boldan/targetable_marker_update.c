@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/hit_info.h"
 #include "pvars/spinning_marker.h"
 #include "structs/moby.h"
@@ -44,7 +46,7 @@ void targetable_marker_update(Moby *moby)
         moby->flags|=MOBY_HIDDEN;
     goto common;
 active:
-    if (g_current_map_index==16) {
+    if (g_current_map_index==LEVEL_SNIVELAK) {
 
         qcopy(&work.position,g_hero.motion.pos);
         vec_scale_to_length(&work.offset,g_hero.moby->rot_rows[2],0.75f);
@@ -68,15 +70,15 @@ active:
 common:
     if (vars->has_started!=0.0f) {
         scale_vector(&work.position,moby,0.0009765625f);
-        vars->angle=FastAddRotations(vars->angle,g_marker_rotation_speed*0.0002908882452f);
-        vars->height+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.016666668f;
+        vars->angle=FastAddRotations(vars->angle,g_marker_rotation_speed*DEG_PER_SEC(1));
+        vars->height+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*PER_SEC(1);
         if (vars->height>1.0f) vars->height-=1.0f;
         for(i=1;i<=2;i++) {
-            value=((float *)vars)[i]+g_marker_value_speed*0.016666668f;
+            value=((float *)vars)[i]+g_marker_value_speed*PER_SEC(1);
             ((float *)vars)[i]=value;
             if(value>1.0f) ((float *)vars)[i]=value-1.0f;
         }
         gfx_add_draw_callback_first(gfx_draw_pulsing_glow_strip,moby);
-        ApproachValue(vars,1.0f,0.008333333768f);
+        ApproachValue(vars,1.0f,PER_SEC_SQ(30));
     }
 }

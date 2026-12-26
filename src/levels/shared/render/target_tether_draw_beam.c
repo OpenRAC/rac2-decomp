@@ -6,6 +6,7 @@
  * onto a divide needs -frac2-hazard-labels, and the small data needs -G8.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -147,10 +148,10 @@ void target_tether_draw_beam(Moby *moby)
     if (tether->target != 0 && tether->target->in_view != 0) {
         target_distance = vec_distance_xy(moby->position, tether->target->position);
     }
-    if (tether->length < target_distance - g_tether_grow_speed * 0.016666668f && button_held != 0) {
-        tether->length = tether->length + g_tether_grow_speed * 0.016666668f;
-    } else if (tether->length > target_distance + g_tether_shrink_speed * 0.016666668f || button_held == 0) {
-        tether->length = tether->length - g_tether_shrink_speed * 0.016666668f;
+    if (tether->length < target_distance - g_tether_grow_speed * PER_SEC(1) && button_held != 0) {
+        tether->length = tether->length + g_tether_grow_speed * PER_SEC(1);
+    } else if (tether->length > target_distance + g_tether_shrink_speed * PER_SEC(1) || button_held == 0) {
+        tether->length = tether->length - g_tether_shrink_speed * PER_SEC(1);
         if (tether->length < 0.0f) {
             tether->length = 0.0f;
         }
@@ -169,7 +170,7 @@ void target_tether_draw_beam(Moby *moby)
     if (tether->length > target_distance) {
         tether->length = target_distance;
     }
-    tether->scroll = tether->scroll + g_tether_scroll_speed * 0.016666668f;
+    tether->scroll = tether->scroll + g_tether_scroll_speed * PER_SEC(1);
     if (tether->scroll > g_tether_segment_length + g_tether_segment_length) {
         tether->scroll = tether->scroll - (g_tether_segment_length + g_tether_segment_length);
     }
@@ -212,20 +213,20 @@ void target_tether_draw_beam(Moby *moby)
                 } else if (fraction < 0.0f) {
                     fraction = 0.0f;
                 }
-                half_width = g_tether_beam_max_width * FastSin(fraction * 3.1415927f);
+                half_width = g_tether_beam_max_width * FastSin(fraction * PI);
                 if (fraction > g_tether_beam_max_width) {
                     fraction = g_tether_beam_max_width;
                 } else if (fraction < 0.01f) {
                     fraction = 0.01f;
                 }
             }
-            envelope = math_complement_power(FastSin(fraction * 3.1415927f), 2);
+            envelope = math_complement_power(FastSin(fraction * PI), 2);
             alpha = FloatToInt((odd_segment ? g_tether_alpha_b : g_tether_alpha_a) * envelope);
-            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + along * g_tether_color_phase_r), g_tether_beam_red_freq_b * 0.017453294f)) + 1.0f));
-            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_green_freq), g_tether_beam_green_freq_b * 0.017453294f)) + 1.0f));
-            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * 0.017453294f)) + 1.0f));
+            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + along * g_tether_color_phase_r), g_tether_beam_red_freq_b * DEG(1))) + 1.0f));
+            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_green_freq), g_tether_beam_green_freq_b * DEG(1))) + 1.0f));
+            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * DEG(1))) + 1.0f));
             if ((g_pad_state.held & PAD_R1) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-                alpha = FloatToInt((odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(fraction * 3.1415927f), 2));
+                alpha = FloatToInt((odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(fraction * PI), 2));
                 if (along < tether->length * 0.5f) {
                     alpha = FloatToInt(odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);
                 }

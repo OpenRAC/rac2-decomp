@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -104,14 +106,14 @@ void moby_aim_body_toward_point(Moby *object, void *target) {
     yaw = fast_arc_tan(toTarget.x, toTarget.y);
     pitch = -fast_arc_tan(vec_length_xy(&toTarget), toTarget.z);
 
-    if (yaw > 1.5707964f)
-        yaw = 1.5707964f;
-    else if (yaw < -1.5707964f)
-        yaw = -1.5707964f;
-    if (pitch > 0.7853982f)
-        pitch = 0.7853982f;
-    else if (pitch < -0.7853982f)
-        pitch = -0.7853982f;
+    if (yaw > (PI / 2))
+        yaw = PI / 2;
+    else if (yaw < -(PI / 2))
+        yaw = -(PI / 2);
+    if (pitch > (PI / 4))
+        pitch = PI / 4;
+    else if (pitch < -(PI / 4))
+        pitch = -(PI / 4);
 
     yaw = yaw * 0.5f;
     pitch = pitch * 0.5f;
@@ -155,9 +157,9 @@ int moby_count_teammates_by_side(Moby *object, float *point) {
         other = g_moby_record_base[0] + ((*entryList & 0x7FFF) << 8);
         if (other == 0)
             break;
-        if (other->state == 0xFE)
+        if (other->state == MOBY_FREE)
             continue;
-        if (other->state == 0xFD)
+        if (other->state == MOBY_DELETED)
             continue;
         if (other == object)
             continue;
@@ -225,43 +227,43 @@ void moby_pulse_tint(Moby *moby) {
         case 7:
                     tint_colors[0] = g_pulse_tint_kind_1_7_color_a;
                     tint_colors[1] = g_pulse_tint_kind_1_7_color_b[0];
-                    phase_step = g_pulse_tint_kind_1_7_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_kind_1_7_speed * DEG_PER_SEC(1);
                     goto join;
         case 8:
                     tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
                     tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
-                    phase_step = g_pulse_tint_kind_8_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_kind_8_speed * DEG_PER_SEC(1);
                     goto join;
         case 2:
                     tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
                     tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
-                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
                     goto join;
         case 3:
                     tint_colors[0] = g_pulse_tint_kind_3_color_a;
                     tint_colors[1] = g_pulse_tint_kind_3_color_b[0];
-                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
                     goto join;
         case 4:
                     tint_colors[0] = g_pulse_tint_kind_4_color_a;
                     tint_colors[1] = g_pulse_tint_kind_4_color_b[0];
-                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
                     goto join;
         case 5:
                     tint_colors[0] = g_pulse_tint_kind_5_color_a;
                     tint_colors[1] = g_pulse_tint_kind_5_color_b[0];
-                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
                     goto join;
         case 6:
                     tint_colors[0] = g_pulse_tint_kind_6_color_a;
                     tint_colors[1] = g_pulse_tint_kind_6_color_b[0];
-                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_kind_2_6_speed * DEG_PER_SEC(1);
                     goto join;
         case 0:
         default:
                     tint_colors[0] = g_pulse_tint_default_color_a;
                     tint_colors[1] = g_pulse_tint_default_color_b[0];
-                    phase_step = g_pulse_tint_default_speed * 0.00029088825f;
+                    phase_step = g_pulse_tint_default_speed * DEG_PER_SEC(1);
             join:
                     new_phase = FastAddRotations(vars->phase, phase_step);
                     vars->phase = new_phase;
@@ -311,19 +313,19 @@ void moby_turn_toward_move_direction(Moby *object) {
     if (turnValue <= 0.0f)
         return;
     turnSize = FastVecLength(vars->move.velocity);
-    if (turnSize > 0.016666668f) {
+    if (turnSize > PER_SEC(1)) {
         turnValue = fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]);
-        turnValue = FastAddRotations(turnValue, 3.14159274f);
+        turnValue = FastAddRotations(turnValue, PI);
         ref_L03_003C4240_00(object, turnValue);
     }
     ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
-                        g_turn_move_speed * 0.016666668f,
-                        g_turn_move_accel * 0.00027777778f);
+                        g_turn_move_speed * PER_SEC(1),
+                        g_turn_move_accel * PER_SEC_SQ(1));
     ref_L03_003C4240_02((void *)vars->route, object->position, &vars->route_start);
     target = (void *)vars->move.wall_moby;
     if (target != 0) {
         if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == 0x93C /* moby class 2364 */ ||
-            target->oclass == 0x964)
+            target->oclass == MOBY_CLASS_GADGEBOT)
             ref_L03_003C4240_03((void *)vars->move.wall_moby, object->position);
     }
 }

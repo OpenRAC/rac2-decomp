@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -31,7 +32,7 @@ int cam_test_trigger_volumes(Camera *camera)
         if (math_fabs(rot->pitch) > 0.01f) return 0;
     }
     /* Outside hero states 0x62 and 0x63 the hero must be almost still. */
-    if ((unsigned int)(g_hero.state.current - 0x62) >= 2 && g_hero.motion.flat_speed > 0.016666668f) return 0;
+    if ((unsigned int)(g_hero.state.current - 0x62) >= 2 && g_hero.motion.flat_speed > PER_SEC(1)) return 0;
     if (*(int *)(settings + 0xC) >= 0) {
         if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy(g_hero.motion.pos, g_aranos_launch_poses[*(int *)(settings + 0xC)].pos) < 3.0f) return 1;
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(settings + 0xC))) return 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -32,7 +33,7 @@ void DrawFiveLayerScrollingRibbons(Moby *moby)
     quad.alpha = 0x8000000044UL;
     quad.clamp = GS_CLAMP_REPEAT;
     scale = moby->scale / moby->pclass->scale;
-    vars->unk_74 -= (vars->unk_68 * 0.016666668f) / stepScale;
+    vars->unk_74 -= (vars->unk_68 * PER_SEC(1)) / stepScale;
     qzero_nc(origin);
     if (vars->unk_7C == 1) vec_scale_to_length(origin, moby->rot_rows, scale * -10.0f);
     FastVecAdd(origin, origin, moby->position);
@@ -87,7 +88,7 @@ void DrawFiveLayerScrollingRibbons(Moby *moby)
             quad.uv[1][1] = quad.uv[0][1] = scroll_v;
             quad.uv[3][1] = quad.uv[2][1] = scroll_v + 1.0f;
             while (t < 1.0f) {
-                phase = math_ease_out_quad(FastSin(t * 3.1415927f));
+                phase = math_ease_out_quad(FastSin(t * PI));
                 quad.colors[0] = quad.colors[1] = quad.colors[2];
                 {
                     int alpha = FloatToInt(phase * (vars->unk_70 * 102.4f));

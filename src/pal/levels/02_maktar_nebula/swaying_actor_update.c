@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -68,7 +69,7 @@ void swaying_actor_update_pal(Moby *moby) {
 
     if (moby->state == 0) {
         state->p18 = (char *)&state->f110;
-        sway_angle = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
+        sway_angle = math_random_float_range(15.0f, 40.0f) * DEG(1);
         state->f4B4 = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
         state->b48 = FloatToInt(15.0f);
         state->b4A = FloatToInt(12.0f);
@@ -85,8 +86,8 @@ void swaying_actor_update_pal(Moby *moby) {
         state->f114 = 0.2f;
         state->f11C = 0.4f;
         state->f4BC = 0.0f;
-        state->f120 = 1.5707965f;
-        state->f140 = 0.52359885f;
+        state->f120 = DEG(90);
+        state->f140 = DEG(30);
         state->f13C = 0.008f;
         state->b28 = 3;
         state->b2E = 1;
@@ -100,7 +101,7 @@ void swaying_actor_update_pal(Moby *moby) {
             moby->shadow_range = 0x16;
         }
     }
-    state->f4BC = FastAddRotations(state->f4BC, state->f4CC * 0.017453294f);
+    state->f4BC = FastAddRotations(state->f4BC, state->f4CC * DEG(1));
     enemy_attach_turn_child_parts_pal(state->f4BC, moby, state->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(moby, state->x4DC);
     if (moby->in_view != 0 && moby->state >= 3) {
@@ -112,7 +113,7 @@ void swaying_actor_update_pal(Moby *moby) {
             *(int *)(&hit_slot->damage) = 0;
         if (moby_apply_damage_to_object_pal(moby, state->x60, 0) == 5) {
             state->fF0 = 0;
-            state->fF4 = 1.0053098f;
+            state->fF4 = PAL_SPEED(PER_SEC(DEG(2880)));
         }
         if (moby->state >= 2 && state->b2E == 2)
             actor_tear_down_pal(moby);

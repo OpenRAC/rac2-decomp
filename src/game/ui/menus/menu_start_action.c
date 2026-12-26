@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
@@ -927,10 +928,9 @@ int menu_choice_list_update(ChoiceMenu *menu)
 /* Switches the menu draw hook to a different handler when flag 0x40 of the game flags is set. */
 int menu_select_draw_hook(void)
 {
-    extern s32 g_menu_input_flags;
     extern s32 g_menu_select_draw_hook;
     extern void func_0025E680(void);
-    if (g_menu_input_flags & 0x40)
+    if (g_pad_state.pressed_unmasked & PAD_CROSS)
         g_menu_select_draw_hook = (s32)func_0025E680;
     return 0;
 }
@@ -959,7 +959,6 @@ undefined8 save_question_leave(int object)
 }
 
 extern int g_save_menu_screen __attribute__((sda));
-extern unsigned int g_menu_input_flags;
 extern LockUpdatePauseMenuState g_lock_update_pause_menu_state;
 /* Updates the menu value from its owner and sets or clears the lock flag when certain buttons are held. */
 int save_question_update(void)
@@ -969,7 +968,7 @@ int save_question_update(void)
         return 0;
     }
     {
-        unsigned int flags = g_menu_input_flags;
+        unsigned int flags = g_pad_state.pressed_unmasked;
         if (flags & 0x20) {
             g_lock_update_pause_menu_state.clear = 0;
             g_lock_update_pause_menu_state.unk_018 = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
@@ -1078,7 +1077,7 @@ int menu_side_arrow_draw(char *object)
         *(TWO *)local = *(TWO *)g_menu_arrow_offset_b;
         text_draw_small(*(int *)(object + 0x20) - 24, *(int *)(object + 0x24) / 2 - 8, 0x80FFA888, local, -1);
         y = (float)(*(int *)(object + 0x24) * 8);
-        DrawRotatedSprite(192.0f, y, 128.0f, 256.0f, 3.1415927f, 32, 16, GetFrameTexture(GetIconFrame(0xE99D, 6)));
+        DrawRotatedSprite(192.0f, y, 128.0f, 256.0f, PI, 32, 16, GetFrameTexture(GetIconFrame(0xE99D, 6)));
     }
     DoGifPaging();
     return 2;

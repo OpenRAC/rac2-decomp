@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
@@ -31,7 +32,7 @@ void chainblade_handle_hits(Moby *self) {
         state->was_hit = 0;
         state->phase = 0;
         state->child = 0;
-        state->reaction.drag = 0.004166667f;
+        state->reaction.drag = PER_SEC_SQ(15);
         state->reaction.height = 5.0f;
         state->reaction.bounce = 0.15f;
         state->reaction.big_hit = 0.25f;
@@ -40,10 +41,10 @@ void chainblade_handle_hits(Moby *self) {
         state->move.radius = state->reaction.radius = 3.0f;
         state->move.clearance = 2.0f;
         state->move.max_step_down = state->move.max_step_up = state->move.max_anim_speed = 0.5f;
-        state->move.max_slope = 1.1344641f;
-        state->move.walk_angle = 0.52359885f;
+        state->move.max_slope = DEG(65);
+        state->move.walk_angle = DEG(30);
         state->move.arrive_distance = 0.01f;
-        state->move.gravity = 0.0055555557f;
+        state->move.gravity = PER_SEC_SQ(20);
         chainblade_reset_to_idle(self);
     }
     if (self->in_view) {

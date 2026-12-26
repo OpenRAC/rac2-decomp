@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -72,8 +74,8 @@ void hero_lift_update(Moby *obj)
         break;
     case 1:
         qcopy(pos,g_path_list[data->path] + 0x10 + data->point*16);
-        math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(pos[0]-obj->position[0],pos[1]-obj->position[1]), &data->turn, 0.0008726647356525064f, 0.0008726647356525064f, 0.05235988646745682f, 0);
-        vec_scale_to_length(step,obj->rot_rows,0.05000000447034836f);
+        math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(pos[0]-obj->position[0],pos[1]-obj->position[1]), &data->turn, DEG_PER_SEC(3), DEG_PER_SEC(3), PER_SEC(DEG(180)), 0);
+        vec_scale_to_length(step,obj->rot_rows,PER_SEC(3));
         FastVecAdd(obj->position,obj->position,step);
         if (fast_vec_dist(obj->position,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
             data->point = (data->point+math_random_int_below(*(s32 *)((u8 *)(g_path_list[data->path])))) % *(s32 *)((u8 *)(g_path_list[data->path]));
@@ -84,13 +86,13 @@ void hero_lift_update(Moby *obj)
         fast_dec_word_timer(&data->wait);
         if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
             if (data->wait == 0) {
-                *(float *)((u8 *)obj + 0xF4) = -1.5533431768417358f;
-                obj->rot[2] = FastAddRotations(g_hero_lift_angle,1.5707964897155762f);
+                *(float *)((u8 *)obj + 0xF4) = -1.5533432f;
+                obj->rot[2] = FastAddRotations(g_hero_lift_angle,DEG(90));
                 euler_rotation_basis(obj->rot_rows,obj->rot);
                 qcopy(obj->position,g_hero.motion.pos);
                 vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
                 FastVecSub(obj->position,obj->position,pos);
-                data->speed = 0.13333334028720856f;
+                data->speed = PER_SEC(8);
                 obj->flags &= 0xFFFE;
                 PlayMobySound(1,0,obj);
                 if (obj->next_seq != 2) anim_start_blended(obj,2,10,5);
@@ -117,14 +119,14 @@ void hero_lift_update(Moby *obj)
         {
             s32 level = g_current_map_index;
             obj->position[2] += data->speed;
-            if (level != 9)
-                data->speed -= 0.0027777778450399637f;
+            if (level != LEVEL_DOBBO)
+                data->speed -= PER_SEC_SQ(10);
             else
-                data->speed -= 0.0055555556900799274f;
+                data->speed -= PER_SEC_SQ(20);
         }
-        if (data->speed<0.03333333507180214f) {
+        if (data->speed<PER_SEC(2)) {
             vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
-            math_approach_target_with_direction_mode(&obj->rot[1], 1.5533431768417358f, &data->turn, 0.0034906589426100254f, 0.0034906589426100254f, 0.41887909173965454f, 0);
+            math_approach_target_with_direction_mode(&obj->rot[1], DEG(89), &data->turn, DEG(0.2f), DEG(0.2f), PER_SEC(DEG(1440)), 0);
             euler_rotation_basis(obj->rot_rows,obj->rot);
             vec_scale_to_length(step,obj->rot_rows[2],g_lift_path_offset);
             FastVecSub(delta,step,pos);

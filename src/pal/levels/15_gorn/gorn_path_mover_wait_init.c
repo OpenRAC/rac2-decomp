@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -114,8 +115,8 @@ void gorn_path_mover_init_pal(char *object) {
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
     moby->flags |= MOBY_OWN_MATRIX;
-    moby->scale = 0.20000000298023224f;
-    vars->target_distance = 12.0f;
+    moby->scale = 0.2f;
+    vars->target_distance = PAL_SPEED(10.0f);
     vars->point_index = 0;
     vars->unk_270 = 0;
     vars->fire_delay = 0;

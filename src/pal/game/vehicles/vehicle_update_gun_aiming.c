@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/voice.h"
 #include "structs/pad.h"
@@ -43,7 +44,7 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     float glow_left,glow_right,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(obj,0,&pts[1]);
     params=g_vehicle_gun_aim_params;
-    target=SelectBestTargetInCone(&pts[1],obj->rot_rows,6.2831855f,6.2831855f,&output,0,0,0,10.0f,0.0f,0.0f,0,&params);
+    target=SelectBestTargetInCone(&pts[1],obj->rot_rows,(2 * PI),(2 * PI),&output,0,0,0,10.0f,0.0f,0.0f,0,&params);
     if (!((unsigned int)g_pad_state.held&PAD_CROSS)) {
         if (target) {
             qcopy(pts,target->position);
@@ -67,7 +68,7 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
             FastVecCross(&work[2],&work[1],work);
             work[3].f[0]=0.0f;work[3].f[1]=0.0f;work[3].f[2]=0.0f;work[3].f[3]=1.0f;
             mat_get_euler_angles(work,&angles);
-            randomAngle=FastAddRotations(angles.f[2],math_random_signed_float_range(0.78539824f,1.5707965f));
+            randomAngle=FastAddRotations(angles.f[2],math_random_signed_float_range(DEG(45),DEG(90)));
             elevation = math_random_float_range(0.0f,0.4f);
             vec_build_spherical_offset(rec->goal_up,1.0f,randomAngle,elevation);
         }
@@ -84,7 +85,7 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     mat_transform_via_copy(effect+0x10,matrix);
     *(unsigned char *)(effect + 3)=1;
     *(float *)(effect + 0x30)=-7.83249f;
-    *(float *)(effect + 0x34)=1.9025599238414737e-12f;
+    *(float *)(effect + 0x34)=1.90256e-12f;
     *(float *)(effect + 0x38)=10014.4f;
     *(float *)(effect + 0xC)=1.0f;
     *(float *)(effect + 0x20)=1.0f; *(float *)(effect + 0x24)=1.0f; *(float *)(effect + 0x28)=1.0f; *(int *)(effect + 0x2C)=0;
@@ -96,15 +97,15 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
         other=manipulator_get(rec->third_light);
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
         *(float *)(effect + 0x20)=glow_left; *(float *)(other + 0x20)=glow_right;
-        g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,0.43982303f);
-        g_vehicle_gun_aim_phase_b=FastAddRotations(g_vehicle_gun_aim_phase_b,0.43982303f);
+        g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,PAL_SPEED(DEG(21)));
+        g_vehicle_gun_aim_phase_b=FastAddRotations(g_vehicle_gun_aim_phase_b,PAL_SPEED(DEG(21)));
         if (old_phase_a<0.0f && g_vehicle_gun_aim_phase_a>=0.0f) {
             moby_transform_joint_to_world(obj,2,work);
             moby_transform_joint_point(obj,2,&work[4]);
             if (target) {
                 FastVecSub(&work[1],pts,work);
-                vec_scale_to_length(&work[1],&work[1],0.3f);
-            } else vec_scale_to_length(&work[1],&work[4],0.3f);
+                vec_scale_to_length(&work[1],&work[1],PAL_SPEED(0.25f));
+            } else vec_scale_to_length(&work[1],&work[4],PAL_SPEED(0.25f));
             PlayMobySound(6,0,obj);
             SpawnRandomParticlePairs_pal(work,&work[1]);
             moby_spawn_directed_pal(obj,work,&work[1]);
@@ -113,8 +114,8 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
             moby_transform_joint_point(obj,1,&work[1]);
             if (target) {
                 FastVecSub(&work[5],pts,work);
-                vec_scale_to_length(&work[5],&work[5],0.3f);
-            } else vec_scale_to_length(&work[5],&work[1],0.3f);
+                vec_scale_to_length(&work[5],&work[5],PAL_SPEED(0.25f));
+            } else vec_scale_to_length(&work[5],&work[1],PAL_SPEED(0.25f));
             PlayMobySound(6,0,obj);
             SpawnRandomParticlePairs_pal(work,&work[5]);
             moby_spawn_directed_pal(obj,work,&work[5]);

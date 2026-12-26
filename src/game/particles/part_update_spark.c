@@ -60,7 +60,7 @@ void part_update_spark(Particle *particle)
         random_dir[0] = math_random_float_range(-1.0f, 1.0f);
         random_dir[1] = math_random_float_range(-1.0f, 1.0f);
         random_dir[2] = math_random_float_range(-1.0f, 1.0f);
-        *(VecQuad *)child_velocity = *(VecQuad *)random_dir;
+        vec_copy(child_velocity, random_dir);
         speed = FastVecLength(motion->velocity);
         child = child_velocity;
         speed *= math_random_float_range(0.15f, 0.25f);

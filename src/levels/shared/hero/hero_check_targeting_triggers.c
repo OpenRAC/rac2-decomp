@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -122,7 +124,7 @@ int hero_is_in_swing_or_grind_mode(void)
     int v = g_current_map_index_small;
     int r = 0;
     if (v >= 8) {
-        if (v < 10 || v == 19) {
+        if (v < 10 || v == LEVEL_GRELBIN) {
             if (level_is_tracked_object_of_selected_class(1) != 0 || level_is_tracked_object_of_selected_class(2) != 0)
                 r = 1;
         }
@@ -163,7 +165,7 @@ void hero_update_model_wobble(void)
 
     if (g_hero.state.current == HERO_STATE_FREEZE_IN_WATER)
         moby_wobble(g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
-                      0.174532949924469f, 0.02617994323372841f, 0.03490659222006798f);
+                      DEG(10), PER_SEC(DEG(90)), PER_SEC(DEG(120)));
     if (g_hero.grind_rolls == 0)
         return;
     if (g_hero.rail_switching != 0)
@@ -372,16 +374,16 @@ void cam_update_blend_angles(void)
     surface_distance = fast_vec_dist(((Hero *)g_hero.motion.pos), D_L00_001BF220_2);
     closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
     strength = closeness * 0.9615385f;
-    pitch_angle = strength * (-70.0f * 0.017453294f);
-    if (-30.0f * 0.017453294f < pitch_angle)
-        pitch_angle = -30.0f * 0.017453294f;
-    if (pitch_angle < (-70.0f * 0.017453294f))
-        pitch_angle = -70.0f * 0.017453294f;
+    pitch_angle = strength * (-70.0f * DEG(1));
+    if (-30.0f * DEG(1) < pitch_angle)
+        pitch_angle = -30.0f * DEG(1);
+    if (pitch_angle < (-70.0f * DEG(1)))
+        pitch_angle = -70.0f * DEG(1);
 
     yaw_angle = 0.0f;
     item_id = hero_slot_item_id(0);
     if (item_id == 27 || item_id == 44) {
-        float max_yaw = 40.0f * 0.017453294f;
+        float max_yaw = 40.0f * DEG(1);
 
         yaw_angle = strength * max_yaw;
         if (max_yaw < yaw_angle)

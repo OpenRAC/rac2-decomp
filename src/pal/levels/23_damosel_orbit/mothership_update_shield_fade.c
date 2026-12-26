@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -86,8 +87,8 @@ void mothership_update_shield_fade_pal(Moby *shield_moby) {
         g_shield_fade_counter = g_shield_fade_counter - 1;
         if (g_shield_fade_counter == -1) {
             g_shield_fade_state = 0;
-            g_shield_fade_param_a = ((s32)(g_shield_saved_value_a) * 5 + 2) / 6;
-            g_shield_fade_param_b = ((s32)(g_shield_saved_value_b) * 5 + 2) / 6;
+            g_shield_fade_param_a = PAL_FRAMES(g_shield_saved_value_a);
+            g_shield_fade_param_b = PAL_FRAMES(g_shield_saved_value_b);
         }
         qzero_nc(state->joint26_part.quat.f);
         inactive_duration = g_shield_fade_time_scale * (float)g_shield_fade_frames;

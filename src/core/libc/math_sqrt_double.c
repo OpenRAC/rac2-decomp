@@ -38,7 +38,7 @@ f64 math_sqrt_double(f64 x) {
 
     do {
         ieee_double_shape_type ew_u;
-        ew_u.value = (x);
+        ew_u.value = x;
         (high_word) = ew_u.parts.msw;
         (low_word) = ew_u.parts.lsw;
     } while (0);
@@ -136,8 +136,8 @@ f64 math_sqrt_double(f64 x) {
     high_word += (exponent << 20);
     do {
         ieee_double_shape_type iw_u;
-        iw_u.parts.msw = (high_word);
-        iw_u.parts.lsw = (low_word);
+        iw_u.parts.msw = high_word;
+        iw_u.parts.lsw = low_word;
         (result) = iw_u.value;
     } while (0);
     return result;

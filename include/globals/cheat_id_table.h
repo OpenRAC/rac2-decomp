@@ -4,7 +4,7 @@
 
 /* The record of g_cheat_id_table: IdTable. */
 typedef struct CheatIdTable {
-    /* 0x000 */ s32 unk_000[8];
+    /* 0x000 */ s32 ids[8];
 } CheatIdTable;
 
 #endif

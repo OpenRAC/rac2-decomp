@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 /* EE integer and floating-point argument banks retain their measured order. */
@@ -14,7 +15,7 @@ void debris_spawn_ring(unsigned char *moby, int count, float low, float high, fl
     if (count > 0) {
         int remaining = count;
         do {
-            angle = math_random_float_range(-3.1415927f, 3.1415927f);
+            angle = math_random_float_range(-PI, PI);
             position.f[0] = radius * FastCos(angle);
             position.f[1] = radius * FastSin(angle);
             position.f[2] = math_random_float_range(0.0f, 1.0f);

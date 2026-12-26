@@ -17,7 +17,7 @@ void part_emit_hero_water_drop(int max_head_start, int wait)
     float speed;
     int frames;
 
-    (g_hero.spray_count)++;
+    g_hero.spray_count++;
     if (wait < g_hero.spray_count) {
         position[0] = g_hero.motion.pos[0] + math_random_float_range(-0.15f, 0.15f) + g_hero.motion.displacement[0] * 8.0f;
         position[1] = g_hero.motion.pos[1] + math_random_float_range(-0.15f, 0.15f) + g_hero.motion.displacement[1] * 8.0f;

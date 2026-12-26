@@ -15,13 +15,13 @@ void iop_init_remote_buffer_server(void) {
     int i;
     sceSifInitRpc(0);
     for (;;) {
-        if (sceSifBindRpc(g_buffer_slot_queue.unk_008, 0x11, 1) < 0) {
+        if (sceSifBindRpc(g_buffer_slot_queue.rpc_client, 0x11, 1) < 0) {
             for (;;) {
             }
         }
-        while (sif_rpc_is_handle_valid(g_buffer_slot_queue.unk_008) != 0) {
+        while (sif_rpc_is_handle_valid(g_buffer_slot_queue.rpc_client) != 0) {
         }
-        if (g_buffer_slot_queue.unk_008[9] != 0) {
+        if (g_buffer_slot_queue.rpc_client[9] != 0) {
             goto bound;
         }
         /* Retail waits this many iterations before retrying an unbound server. */
@@ -30,7 +30,7 @@ void iop_init_remote_buffer_server(void) {
         }
     }
 bound:
-    sceSifCallRpc(g_buffer_slot_queue.unk_008, 2, 0, 0, 0, reply, 16, 0, 0);
+    sceSifCallRpc(g_buffer_slot_queue.rpc_client, 2, 0, 0, 0, reply, 16, 0, 0);
     g_buffer_slot_queue.start = reply[0];
     g_buffer_slot_queue.end = reply[1];
     g_buffer_slot_queue.cursor = reply[0];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -32,10 +33,10 @@ int UpdateBouncingMoby(Moby *moby) {
     int path_index;
     Rec_42550 *path_point;
 
-    ApproachValue(&self->anim_speed, 1.0f, 0.033333335f);
+    ApproachValue(&self->anim_speed, 1.0f, PER_SEC(2));
 
     if (self->prev_state == 2) {
-        StepAngleTowardTarget(&vars->grab_turn, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
+        StepAngleTowardTarget(&vars->grab_turn, 1, 0.0f, g_yeedil_grab_turn_scale * DEG_PER_SEC_SQ(30));
     }
     value = vars->move.velocity[2];
     self->position[2] += value;
@@ -72,7 +73,7 @@ int UpdateBouncingMoby(Moby *moby) {
         PlayMobySound(0, 0, self);
         velocity = vars->move.velocity[2] * -g_yeedil_jump_velocity_scale;
         vars->move.velocity[2] = velocity;
-        if (velocity < 0.016666668f) {
+        if (velocity < PER_SEC(1)) {
             vars->move.velocity[2] = 0;
             return 1;
         }

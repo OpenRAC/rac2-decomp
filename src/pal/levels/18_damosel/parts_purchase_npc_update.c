@@ -1,6 +1,7 @@
 /* parts_purchase_npc_update_pal, the PAL copy of UpdatePartsPurchaseNpc: the same C, where the timers and fades take the 50 Hz scale,
    the text ids become 0x132B to 0x132D, and the two blend calls take speed and blend times 1.44f. */
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -42,7 +43,6 @@ extern u8 g_request_l18_queue[];
 extern GameFlagTable g_game_flag_table;
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
-extern int g_pad_held_flags NOT_SDA;
 extern u8 g_mover_trigger_flag;
 extern u8 g_purchase_level_index NOT_SDA;
 extern u8 g_cheats;
@@ -129,7 +129,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
             module_call_table_handler(150);
             text_print_localized_formatted(0x132D, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_held_flags & 16) && req_push_queue(g_request_l18_queue, 0x91)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l18_queue, 0x91)) {
                 req_launch_queued(g_request_l18_queue);
                 moby_set_state(obj, 6, -1);
                 moby_mark_table_entry_flagged((*(&obj->mission)));

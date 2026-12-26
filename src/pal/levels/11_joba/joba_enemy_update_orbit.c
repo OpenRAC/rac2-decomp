@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -20,16 +21,16 @@ void joba_enemy_update_orbit_pal(u8 *moby) {
     f32 speed_limit, orbit_speed, trig_value;
     switch (enemy->seq) {
     case 1:
-        orbit_speed = vars->speed - g_joba_orbit_accel * 6.981318e-06f;
-        speed_limit = g_joba_orbit_speed_limit * 0.0003490659f;
+        orbit_speed = vars->speed - g_joba_orbit_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+        speed_limit = g_joba_orbit_speed_limit * PAL_SPEED(DEG_PER_SEC(1));
         vars->speed = orbit_speed;
         if (orbit_speed > speed_limit) vars->speed = speed_limit;
         else if (orbit_speed < -speed_limit) vars->speed = -speed_limit;
         vars->orbit_angle = FastAddRotations(vars->orbit_angle, vars->speed);
         break;
     case 2:
-        orbit_speed = vars->speed + g_joba_orbit_accel * 6.981318e-06f;
-        speed_limit = g_joba_orbit_speed_limit * 0.0003490659f;
+        orbit_speed = vars->speed + g_joba_orbit_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+        speed_limit = g_joba_orbit_speed_limit * PAL_SPEED(DEG_PER_SEC(1));
         vars->speed = orbit_speed;
         if (orbit_speed > speed_limit) vars->speed = speed_limit;
         else if (orbit_speed < -speed_limit) vars->speed = -speed_limit;
@@ -46,15 +47,15 @@ void joba_enemy_update_orbit_pal(u8 *moby) {
     }
     if (enemy->behavior == 2) {
         enemy->position[2] = g_orbit_enemy_start_z;
-        enemy->rot[1] = -1.5707964897155762f;
+        enemy->rot[1] = -DEG(90);
         *(s32 *)enemy->rot = 0;
         enemy->rot[2] = vars->orbit_angle;
         euler_rotation_basis(enemy->rot_rows, enemy->rot);
     } else if (enemy->behavior == 1) {
         enemy->position[2] = g_orbit_enemy_alt_z;
-        enemy->rot[1] = 1.5707964897155762f;
+        enemy->rot[1] = DEG(90);
         *(s32 *)enemy->rot = 0;
-        enemy->rot[2] = FastAddRotations(3.1415927410125732f, vars->orbit_angle);
+        enemy->rot[2] = FastAddRotations(PI, vars->orbit_angle);
         euler_rotation_basis(enemy->rot_rows, enemy->rot);
     }
 }

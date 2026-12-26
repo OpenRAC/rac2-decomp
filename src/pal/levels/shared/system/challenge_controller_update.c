@@ -4,7 +4,9 @@
  * buttons.word.high & 0x10 path back to state 1 restores it and runs UpdateViewContext again; the
  * other paths that restore savedBrightness leave it alone. */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
+#include "enums/hero_anim.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
@@ -237,14 +239,14 @@ void challenge_controller_update_pal(Moby *object)
         status = hero_get_target_state_kind();
         if (status == 2 && ((PlayerView *)&g_hero)->object[0x42] == ((PlayerView *)&g_hero)->object[0x43]) {
             hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 0);
-            set_hero_animation_pal(0x54, 0, 6.0f);
+            set_hero_animation_pal(HERO_ANIM_INFILTRATOR_START, 0, 6.0f);
             position.f[0] = FastCos(object->rot[2]) * 3.0f;
             position.f[1] = FastSin(object->rot[2]) * 3.0f;
             position.f[2] = 0.0f;
             moby_transform_joint_to_world(object, 0, (char *)&target);
             FastVecAdd(&position, &target, &position);
             qcopy(&rotation, object->rot);
-            rotation.f[2] = FastAddRotations(object->rot[2], 3.141593f);
+            rotation.f[2] = FastAddRotations(object->rot[2], DEG(180));
             SetCamera5Pose(&g_camera_l02_position.from, &g_camera_l02_position.to, 3, 300, 0);
             object_copy_vector_to_selected(&position);
             cam_set_state_rotation(&rotation);
@@ -273,10 +275,10 @@ void challenge_controller_update_pal(Moby *object)
         FastVecSub(g_hero.motion.platform_delta, &rotation, g_hero.motion.pos);
         g_hero.motion.platform_delta[2] = 0.0f;
         vec_clamp_length(g_hero.motion.platform_delta, 0.030000001f);
-        angle = FastAddRotations(object->rot[2], 3.1415927f);
+        angle = FastAddRotations(object->rot[2], PI);
         StepAngleTowardTarget(&g_hero.motion.rot[2], 0, angle, 0.020943955f);
         if (g_hero.anim_flags & 2)
-            set_hero_animation_pal(0x55, 0, 6.0f);
+            set_hero_animation_pal(HERO_ANIM_INFILTRATOR_LOOP, 0, 6.0f);
         position.f[0] = FastCos(object->rot[2]) * 3.0f;
         position.f[1] = FastSin(object->rot[2]) * 3.0f;
         position.f[2] = 0.0f;
@@ -301,7 +303,7 @@ void challenge_controller_update_pal(Moby *object)
         ForceClaimNotice(1, 0, 1);
         g_hero.gadget_hold_timer = 3;
         if (g_hero.anim_flags & 2)
-            set_hero_animation_pal(0x55, 0, 0.0f);
+            set_hero_animation_pal(HERO_ANIM_INFILTRATOR_LOOP, 0, 0.0f);
         moby_transform_joint_to_world(object, 0, (char *)&position);
         if (fast_vec_dist(&g_camera_l02_position.from, &position) <= 0.5f) {
             record = g_matrix_l02_record_table + state->record * 0x80;
@@ -414,8 +416,8 @@ void challenge_controller_update_pal(Moby *object)
                     cam_reset_entry(state->restoreMode);
                 script_queue_keyed_request(state->previousSelector, state->selectorMode);
                 moby_set_state((u8 *)object, 1, -1);
-            } else if (g_challenge_pad_flags && PadPressedWithin(1, 50, 0)) {
-                if (PadPressedWithin(2, 50, 0)) {
+            } else if (g_challenge_pad_flags && PadPressedWithin(PAD_L2, 50, 0)) {
+                if (PadPressedWithin(PAD_R2, 50, 0)) {
                     if (state->platformCount > 0)
                         snd_play_from_class_bank(5, 0, state->platforms[0], 0x896);
                     moby_set_state((u8 *)object, 8, -1);
@@ -650,7 +652,7 @@ void challenge_controller_update_pal(Moby *object)
             vars = *(char **)(state->rotators[i1] + 0x68);
             angle = FastDiffRots(*(float *)(vars + 0x10), *(float *)(state->rotators[i1] + 0xF8));
             if (math_fabs(angle) >= 0.08f) {
-                *(float *)(state->rotators[i1] + 0xF8) = FastAddRotations(*(float *)(state->rotators[i1] + 0xF8), 0.05235988274f);
+                *(float *)(state->rotators[i1] + 0xF8) = FastAddRotations(*(float *)(state->rotators[i1] + 0xF8), 0.052359883f);
                 euler_rotation_basis(state->rotators[i1] + 0xC0, state->rotators[i1] + 0xF0);
             } else {
                 completed++;

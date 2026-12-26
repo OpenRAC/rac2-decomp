@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -47,7 +48,7 @@ void robot_update_behavior(Moby *object)
         break;
     case 2:
         if (flag_set_first_pending(object)) {
-            moby_set_controller_speed_limits(object, 0.0022222223f, 0.06666667f, 0.006981317885220051f, 0.20943955f);
+            moby_set_controller_speed_limits(object, PER_SEC_SQ(8), PER_SEC(4), DEG(0.4f), PER_SEC(DEG(720)));
             if (object->next_seq != math_random_int_below(2))
                 anim_start_blended(object, math_random_int_below(2), 0, 10);
         } else if (state->is_hostile) {
@@ -76,7 +77,7 @@ void robot_update_behavior(Moby *object)
                 goto enter_pause;
             }
             object->command = 0;
-            moby_set_controller_speed_limits(object, 0.004166667f, 0.125f, 0.006981317885220051f, 0.20943955f);
+            moby_set_controller_speed_limits(object, PER_SEC_SQ(15), 0.125f, DEG(0.4f), PER_SEC(DEG(720)));
             if (object->next_seq != math_random_int_below(2) + 6)
                 anim_start_blended(object, math_random_int_below(2) + 6, 0, 10);
             state->patrol_point = path_measure_moby_against_entry(object->position, state->patrol_path, 0.0f);
@@ -111,7 +112,7 @@ enter_pause:
                 anim_start_blended(object, math_random_int_below(2)+2, 0, 10);
         } else if (object->command == 0 && (object->anim_flags & 2)) {
             object->command = 1;
-            moby_set_controller_speed_limits(object, 0.004166667f, 0.125f, 0.006981317885220051f, 0.20943955f);
+            moby_set_controller_speed_limits(object, PER_SEC_SQ(15), 0.125f, DEG(0.4f), PER_SEC(DEG(720)));
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
         } else if (object->command == 1) {
@@ -156,7 +157,7 @@ enter_pause:
         state->has_goal=1;
         if (vec_distance_squared_xy(object->position, state->goal)<0.25f) {
             if (state->respawns>=5) DeleteMoby(object);
-            else { (state->respawns)++; protopet_reset_to_start_anim(object); }
+            else { state->respawns++; protopet_reset_to_start_anim(object); }
         } else if (!moby_is_state_two(state->prey)) {
             moby_copy_saved_point_below(state->prey, temp);
             if (vec_distance_squared_xy(object->position, temp)<4.0f)
@@ -181,7 +182,7 @@ enter_pause:
                 SpawnExplosionEffects(object, g_explosion_effect_desc, object->position, 0.0f, 0.0f, 20, 0, 10,
                              0.0f, 0.0f, 9.0f, 1.0f, -1, 3.0f, 1, 5, -1, 0, 0x810001);
                 if (state->respawns>=4) DeleteMoby(object);
-                else { (state->respawns)++; protopet_reset_to_start_anim(object); }
+                else { state->respawns++; protopet_reset_to_start_anim(object); }
         } else if (hit&2) moby_set_state(object, object->prev_state, 2);
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/audio.h"
@@ -214,7 +215,7 @@ after:
                     }
                 }
             } else {
-                update_equipment_pieces_pal(g_scene_playback_state.unk_054);
+                update_equipment_pieces_pal(g_scene_playback_state.equipment_moby);
             }
             actor->behavior = 0xE8;
         }
@@ -233,7 +234,7 @@ after:
                 int duration = g_scene_playback_state.end;
                 int frame = g_scene_playback_state.frame;
                 if (duration - 0x28 < frame) {
-                    float shrink = (float)(duration - frame - 4) * 0.027777778f;
+                    float shrink = (float)(duration - frame - 4) * PER_SEC_SQ(100);
                     if (shrink < 0.0f)
                         shrink = 0.0f;
                     actor->scale = *(float *)((u8 *)def + 0x24) * shrink;

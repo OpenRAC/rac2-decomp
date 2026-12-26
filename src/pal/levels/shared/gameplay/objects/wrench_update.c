@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -6,7 +7,7 @@
 #include "game/hero.h"
 #include "game/collision.h"
 #include "vector_math.h"
-#include "structs/record_2c.h"
+#include "structs/hero_attack.h"
 
 #include "pvars/wrench.h"
 #include "structs/voice.h"
@@ -19,7 +20,7 @@
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
 
-extern Rec2C g_hero_l00_action_table[];
+extern HeroAttack g_hero_l00_action_table[];
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char *g_area_hit_targets __attribute__((nosda));
 extern int g_current_weapon_channel;
@@ -62,7 +63,7 @@ void wrench_update_pal(Moby *m)
     float g;
     float top;
     WeaponRow *cls;
-    Rec2C *cm;
+    HeroAttack *cm;
     int ok;
     int found;
     int hit;
@@ -130,7 +131,7 @@ void wrench_update_pal(Moby *m)
             return;
         }
         ok = 1;
-        if (g_hero.anim_changing != 0 || g_hero.anim_frame < (f32)cm->w[7] || (f32)cm->w[8] < g_hero.anim_frame) {
+        if (g_hero.anim_changing != 0 || g_hero.anim_frame < (f32)cm->hit_start_frame || (f32)cm->hit_end_frame < g_hero.anim_frame) {
             ok = 0;
         }
         found = 0;
@@ -172,10 +173,10 @@ void wrench_update_pal(Moby *m)
         moby_transform_joint_to_world(g_hero.moby, 0, g_hero.wrench_handle);
         if (g_hero.state.current == HERO_STATE_WRENCH_COMBO || g_hero.state.current == HERO_STATE_MAGNET_ATTACK || g_hero.state.current == HERO_STATE_GRIND_ATTACK) {
             yaw = fast_arc_tan(g_hero.wrench_tip[0] - g_hero.motion.pos[0], g_hero.wrench_tip[1] - g_hero.motion.pos[1]);
-            if (g_hero_l00_action_table[g_hero.attack_record].w[1] == 1) {
-                yaw = FastAddRotations(yaw, -1.57079649f);
+            if (g_hero_l00_action_table[g_hero.attack_record].swing == 1) {
+                yaw = FastAddRotations(yaw, -DEG(90));
             } else {
-                yaw = FastAddRotations(yaw, 1.57079649f);
+                yaw = FastAddRotations(yaw, DEG(90));
             }
         }
         {
@@ -185,13 +186,13 @@ void wrench_update_pal(Moby *m)
                 diff = FastDiffRots(g_hero.motion.rot[2],
                                      fast_arc_tan(g_hero.wrench_tip[0] - g_hero.motion.pos[0],
                                                    g_hero.wrench_tip[1] - g_hero.motion.pos[1]));
-                if (diff > 1.57079649f) {
+                if (diff > DEG(90)) {
                     ok = 0;
                 }
                 vec_scale_by_angle_limit((char *)vec[0]);
             }
             FastVecAdd(g_hero.wrench_tip, g_hero.wrench_handle, vec[0]);
-            if (g_hero.state.current != HERO_STATE_GRIND_ATTACK && g_hero.state.current != HERO_STATE_MAGNET_ATTACK && diff < 1.22173059f
+            if (g_hero.state.current != HERO_STATE_GRIND_ATTACK && g_hero.state.current != HERO_STATE_MAGNET_ATTACK && diff < DEG(70)
                 && g_hero.state_timer >= 9) {
                 qcopy(vec[0], g_hero.motion.pos);
                 vec[0][2] = vec[0][2] + 0.5f;
@@ -301,7 +302,7 @@ void wrench_update_pal(Moby *m)
                 g_hero.sound_slots[1] = PlayMobySound(0xB, 4, g_hero.moby);
             }
         }
-        mat_apply_offset_to_object(m, 0.0f, 0.0f, 0.48869228f);
+        mat_apply_offset_to_object(m, 0.0f, 0.0f, PAL_SPEED(DEG_PER_SEC(1400)));
         if (g_hero.wrench_hit_latch != 0 && fast_dec_word_timer(&pv->timer) != 0) {
             g_hero.wrench_hit_latch = 0;
         }
@@ -312,9 +313,9 @@ void wrench_update_pal(Moby *m)
             if (zf - top < 0.8f) {
                 top = top + 0.55f;
                 if (zf < top) {
-                    ApproachValue(&m->position[2], top, 0.080000006f);
+                    ApproachValue(&m->position[2], top, PAL_SPEED(PER_SEC(4)));
                 } else {
-                    ApproachValue(&m->position[2], top, 0.020000001f);
+                    ApproachValue(&m->position[2], top, PAL_SPEED(PER_SEC(1)));
                 }
             }
         }
@@ -421,7 +422,7 @@ void wrench_update_pal(Moby *m)
             if (t3 == 0 || *(s16 *)(t3 + 0x46) != 0x14) {
                 r = moby_get_target_info((char *)g_collision_result.moby);
                 if (r == 0 || r->attack_time == 0 || *(char **)(&r->attacker) != m) {
-                    *(VecQuad *)vec[7] = *(VecQuad *)((char *)g_collision_result.moby + 0x10);
+                    vec_copy(vec[7], (char *)g_collision_result.moby + 0x10);
                     LerpVector4(vec[6], vec[5], vec[7], 0.5f);
                     part_l00_spawn_spark_pairs_pal(vec[6], 5);
                     pv->timer = 0x19;

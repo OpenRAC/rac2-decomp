@@ -26,21 +26,21 @@ void hero_update_moby_from_hero(void)
         ref_L00_002A9600_00();
     else
         ref_L00_002A9600_01();
-    if (g_hero.vehicle_mode != 4)
+    if (g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT)
         hero_set_objects_flag_bit();
     g_hero.moby->hit_slot = 0xFF;
     mobyPtr = g_hero.moby;
-    *(VecQuad *)mobyPtr->position = *(VecQuad *)&g_hero.motion;
-    *(VecQuad *)mobyPtr->rot = *(VecQuad *)g_hero.motion.rot;
+    vec_copy(mobyPtr->position, &g_hero.motion);
+    vec_copy(mobyPtr->rot, g_hero.motion.rot);
     mem_copy_aligned(mobyPtr->rot_rows, &g_hero, 0x30);
     refresh_moby_spatial_bounds(g_hero.moby);
     if (g_hero.collision_off_frames != 0 || g_hero.moby->collision == 0)
         return;
-    *(VecQuad *)footPos = *(VecQuad *)&g_hero.motion;
+    vec_copy(footPos, &g_hero.motion);
     hero_apply_mode_transform_reversed(footPos, footPos, g_hero.capsule_bottom);
     vec_store_transformed_entry(g_hero.moby, 0, footPos, g_hero.capsule_radius, g_hero.capsule_top - g_hero.capsule_bottom);
     footHeight = g_hero.capsule_radius + 0.05f;
-    *(VecQuad *)footPos = *(VecQuad *)&g_hero.motion;
+    vec_copy(footPos, &g_hero.motion);
     hero_apply_mode_transform_reversed(footPos, footPos, footHeight);
     vec_store_transformed_entry(g_hero.moby, 1, footPos, g_hero.capsule_radius, g_hero.capsule_top - footHeight);
 }

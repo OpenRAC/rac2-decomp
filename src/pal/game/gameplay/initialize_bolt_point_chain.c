@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "structs/vector.h"
@@ -34,12 +36,12 @@ void initialize_bolt_point_chain_pal(Moby *obj) {
     Vec4 *state = obj->pvars;
     int i;
     Vec4 *points;
-    if (g_current_map_index == 1 && g_current_game_mode == GAME_MODE_CUTSCENE) state = g_beam_level_params_first;
-    if (g_current_map_index == 20 && g_current_game_mode == GAME_MODE_CUTSCENE) state = g_beam_level_params_second;
+    if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode == GAME_MODE_CUTSCENE) state = g_beam_level_params_first;
+    if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode == GAME_MODE_CUTSCENE) state = g_beam_level_params_second;
     if (g_beam_reset_flag) {
         g_beam_reset_flag = 0;
         g_lock_on_flag = 0;
-        g_lock_on_state_word = ((s32)(g_beam_copy_value) * 5 + 2) / 6;
+        g_lock_on_state_word = PAL_FRAMES(g_beam_copy_value);
         FastVecSub(&delta, state + 1, state);
         vec_scale_to_length(&step, &delta, g_beam_reach * 0.05f);
         points = g_beam_ribbon_points;

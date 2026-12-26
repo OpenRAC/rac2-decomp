@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ s32 enemy_aim_at_group_entity_in_cone_c_pal(Moby *obj)
     vec[1] = obj->position[1];
     vec[2] = obj->position[2];
     vec[3] = 2.0f;
-    *(VecQuad *)copy = *(VecQuad *)vec;
+    vec_copy(copy, vec);
     if (fast_bsphere_check(copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -58,12 +59,12 @@ s32 enemy_aim_at_group_entity_in_cone_c_pal(Moby *obj)
         if (!(vec_distance_xy(obj->position, e->position) < g_enemy_aim_range_c))
             continue;
         a = fast_arc_tan(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->rot[2], a) < g_enemy_aim_cone_deg_c * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], a) < g_enemy_aim_cone_deg_c * DEG(1)))
             continue;
         if (p == 0)
             return 0;
         FastVecSub(vec, obj->position, e->position);
-        b = g_enemy_aim_turn_deg_c * 0.017453294f;
+        b = g_enemy_aim_turn_deg_c * DEG(1);
         a = fast_arc_tan(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
         math_apply_axis_rotation_to_quat(vec, vec, ((unsigned char *)obj->rot_rows[2]),
                       fast_subtract_rotations(obj->rot[2], a) >= 0.0f ? -b : b);

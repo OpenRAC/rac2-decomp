@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -48,10 +49,10 @@ void hovering_object_update(Moby *object)
         qcopy(effect,object->position);
         effect->angle=math_random_angle();
         effect->angle_2=math_random_angle();
-        effect->spin_speed_a=math_random_signed_float_range(g_hovering_object_spin_range_a[0],g_hovering_object_spin_range_a[1])*0.00029088825f;
-        effect->spin_speed_b=math_random_signed_float_range(g_hovering_object_spin_range_b[0],g_hovering_object_spin_range_b[1])*0.00029088825f;
+        effect->spin_speed_a=math_random_signed_float_range(g_hovering_object_spin_range_a[0],g_hovering_object_spin_range_a[1])*DEG_PER_SEC(1);
+        effect->spin_speed_b=math_random_signed_float_range(g_hovering_object_spin_range_b[0],g_hovering_object_spin_range_b[1])*DEG_PER_SEC(1);
         effect->is_counted=0;
-        effect->turn_speed=0.104719773f;
+        effect->turn_speed=PER_SEC(DEG(360));
         object->frame=math_random_int_below((*(u8 **)(((u8 *)object->pclass)+0x48))[0x10]);
         effect->turn_delay=180;
         mode=math_random_int_below(2)+1;
@@ -76,7 +77,7 @@ void hovering_object_update(Moby *object)
         if(effect->hero_on_top) {
             if(g_hero.ground_moby==object && g_hero.grounded_frames) effect->hero_on_top=2;
             if(effect->hero_on_top==2) {
-                effect->fall_speed-=0.06666667f;
+                effect->fall_speed-=PER_SEC(4);
                 if(effect->area && coll_point_inside_record_volume(object->position,effect->area)) moby_set_state(object,3,-1);
             }
         }
@@ -90,8 +91,8 @@ void hovering_object_update(Moby *object)
         FastVecSub(&delta,hit,object->position);
         matrix_from_basis_rows(workspace.inverse,object->rot_rows);
         transform_vector(&delta,&delta,workspace.inverse);
-        effect->tilt_speed_x=-(clamp_float(delta.f[2],-1.0f,1.0f)*0.069813184f);
-        effect->tilt_speed_y=clamp_float(delta.f[1],-1.0f,1.0f)*0.052359886f;
+        effect->tilt_speed_x=-(clamp_float(delta.f[2],-1.0f,1.0f)*PER_SEC(DEG(240)));
+        effect->tilt_speed_y=clamp_float(delta.f[1],-1.0f,1.0f)*PER_SEC(DEG(180));
         FastVecScale(&destination,effect->origin,(float)effect->timer);
         FastVecAdd(&destination,object->position,&destination);
         if(CollLine(object->position,&destination,2,0,0)) effect->is_blocked=1;
@@ -102,7 +103,7 @@ void hovering_object_update(Moby *object)
     case 2:
         if(flag_set_first_pending(object)) PlayMobySound(0,0,object);
         delta.q=0; workspace.tilt.angles.q=0;
-        delta.f[2]=0.06666667f;
+        delta.f[2]=PER_SEC(4);
         workspace.tilt.angles.f[2]=-0.5f;
         FastVecAdd(&workspace.tilt.angles,&workspace.tilt.angles,object->position);
         if(!math_random_int_below(2)) part_l01_spawn_spark_burst(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.0066666673f,0.9f,1.04f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 /* beam_draw_ribbons_level_pal, the PAL copy of beam_draw_ribbons_level: the same C, where wrap g_ribbon_scroll_step (({e}) * 1.2f). */
@@ -40,9 +41,9 @@ void beam_draw_ribbons_level_pal(Moby *moby)
     int colour0;
     int colour1;
 
-    if (g_current_map_index == 1 && g_current_game_mode == GAME_MODE_CUTSCENE)
+    if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode == GAME_MODE_CUTSCENE)
         vars = &g_beam_level_params_first;
-    if (g_current_map_index == 20 && g_current_game_mode == GAME_MODE_CUTSCENE)
+    if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode == GAME_MODE_CUTSCENE)
         vars = &g_beam_level_params_second;
     offset = g_ribbon_uv_scroll - ((g_ribbon_scroll_step) * 1.2f);
     g_ribbon_uv_scroll = offset;
@@ -52,7 +53,7 @@ void beam_draw_ribbons_level_pal(Moby *moby)
     bottom = g_ribbon_bottom_alpha << 24;
     colour0 = top | g_ribbon_halo_color;
     colour1 = bottom | g_ribbon_bottom_color;
-    if (g_current_map_index == 20 && g_current_game_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode == GAME_MODE_CUTSCENE) {
         colour0 = top | 0xEFCD12;
         colour1 = bottom | 0xEF3212;
     }

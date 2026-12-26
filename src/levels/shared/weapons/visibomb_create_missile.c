@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -54,8 +55,8 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         }
         actor->rot[0] = 0;
         actor->rot[3] = 0;
-        state->matrix24 = ((float *)(g_hero.visibomb_fins));
-        state->matrix28 = ((float *)(g_hero.visibomb_fins[1]));
+        state->matrix24 = ((float *)g_hero.visibomb_fins);
+        state->matrix28 = ((float *)g_hero.visibomb_fins[1]);
         state->owner = owner;
         qcopy(actor->position, position);
         state->field08 = 0;
@@ -83,11 +84,11 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
             char *attachment = tether_create_fin_piece(actor);
             float dt = g_visibomb_min_speed;
             state->attachment20 = attachment;
-            state->field48 = dt * 0.016666668f;
+            state->field48 = dt * PER_SEC(1);
         }
         moby_copy_hero_light((u8 *)actor);
         state->field2c = PlayMobySound(0, 4, actor);
-        *(VecQuad *)(start) = *(VecQuad *)owner->position;
+        vec_copy((start), owner->position);
         start[2] = ((float *)position)[2];
         if (CollLine(start, position, 0, g_hero.moby, 0)) {
             actor->command = 1;

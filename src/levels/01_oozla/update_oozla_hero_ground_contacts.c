@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -50,7 +52,7 @@ void UpdateOozlaHeroGroundContacts(void)
     g_hero.ground_distance = 32.0f;
     g_hero.ground_moby = 0;
     if (g_hero.in_water_frames != 0)
-        (g_hero.in_water_frames)++;
+        g_hero.in_water_frames++;
 
     /* Cast a ray down from above the hero. */
     alongGravity = 1;
@@ -65,7 +67,7 @@ void UpdateOozlaHeroGroundContacts(void)
     g_hero.ground_sound_class = get_coll_hit_surface_kind();
     if (g_collision_l01_hit.moby != 0)
         g_hero.ground_sound_class = 0;
-    if (g_current_map_index == 7 && g_collision_l01_hit.moby != 0)
+    if (g_current_map_index == LEVEL_SIBERIUS && g_collision_l01_hit.moby != 0)
         g_hero.ground_sound_class = 1;
     g_hero.ground_type = GetCollHitMaterial();
     if (g_hero.ground_type == GROUND_WATER) {
@@ -112,7 +114,7 @@ void UpdateOozlaHeroGroundContacts(void)
             g_hero.ground_distance = -g_hero.ground_distance;
         if (g_hero.ground_distance < 0.02f) {
             g_hero.frames_off_ground = 0;
-            if (g_hero.ground_slope <= 0.87266469f || g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
+            if (g_hero.ground_slope <= DEG(50) || g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
                 g_hero.air_frames = 0;
                 g_hero.last_landed_moby = g_collision_l01_hit.moby;
             }
@@ -124,7 +126,7 @@ probed:
     if (g_hero.air_frames != 0) {
         g_hero.grounded_frames = 0;
     } else {
-        (g_hero.grounded_frames)++;
+        g_hero.grounded_frames++;
         qcopy(g_hero.last_ground_point, g_hero.ground_point);
         if (g_hero.state.current != HERO_STATE_BURN_JUMP)
             g_hero.sink_jump_count = 0;
@@ -173,12 +175,12 @@ probed:
           g_hero.state.control_mode == HERO_MODE_RUN))
         return;
     hero_compute_angles_to_local_dir(g_hero.ground_normal, &work);
-    if (-0.785398244f < work.f[1] && work.f[1] < 0.785398244f)
+    if (-DEG(45) < work.f[1] && work.f[1] < DEG(45))
         g_hero.ground_pitch = work.f[1];
-    if (-0.785398244f < work.f[0] && work.f[0] < 0.785398244f)
+    if (-DEG(45) < work.f[0] && work.f[0] < DEG(45))
         g_hero.ground_roll = work.f[0];
     for (side = 0; side < 2; side++) {
-        angle = 1.57079649f;
+        angle = DEG(90);
         if (side == 1)
             angle = -angle;
         hero_build_relative_offset(&sideStart, 0.2f, angle, 0.45f, 1);
@@ -193,9 +195,9 @@ probed:
                 g_hero.foot_height[side] = 0.0f;
             sceVu0Normalize(&sideNormal, &g_collision_l01_hit.normal);
             hero_compute_angles_to_local_dir(&sideNormal, &sideAngles);
-            if (-0.785398244f < sideAngles.f[1] && sideAngles.f[1] < 0.785398244f)
+            if (-DEG(45) < sideAngles.f[1] && sideAngles.f[1] < DEG(45))
                 g_hero.foot_pitch[side] = sideAngles.f[1];
-            if (-0.785398244f < sideAngles.f[0] && sideAngles.f[0] < 0.785398244f)
+            if (-DEG(45) < sideAngles.f[0] && sideAngles.f[0] < DEG(45))
                 g_hero.foot_roll[side] = sideAngles.f[0];
         } else {
             ((int *)g_hero.foot_height)[side] = 0;

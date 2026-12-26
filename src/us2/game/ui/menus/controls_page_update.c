@@ -3,14 +3,12 @@
 #include "structs/pad.h"
 #include "game/gameplay.h"
 
-extern int g_menu_input_flags;
-extern int g_menu_input_flags;
 extern int resident_controls_screen_update(int);
 
 /* Menu input handler: confirm keeps the selection, back or cancel closes the menu, anything else goes to the page helper. */
 int controls_page_update_us2(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }

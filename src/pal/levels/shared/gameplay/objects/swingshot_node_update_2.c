@@ -5,6 +5,7 @@
 #include "game/collision.h"
 #include "game/ui.h"
 
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -15,7 +16,6 @@ typedef struct {
     f32 f1C;
     f32 f20;
 } FollowVars;
-extern u32 g_pad_pressed_flags;
 extern unsigned int hero_l22_set_move_state_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
@@ -66,9 +66,9 @@ have:
             u8 *hook;
             moby_transform_joint_to_world(moby, 0, data->target + 0x10);
             hook = data->target;
-            *(VecQuad *)(hook + 0xC0) = *(VecQuad *)moby->rot_rows;
-            *(VecQuad *)(hook + 0xD0) = *(VecQuad *)moby->rot_rows[1];
-            *(VecQuad *)(hook + 0xE0) = *(VecQuad *)moby->rot_rows[2];
+            vec_copy(hook + 0xC0, moby->rot_rows);
+            vec_copy(hook + 0xD0, moby->rot_rows[1]);
+            vec_copy(hook + 0xE0, moby->rot_rows[2]);
         }
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SHOOT || (g_hero.state.control_mode == HERO_MODE_GRIND && g_hero.grind_hook_flying != 0)) {
             if (vars != 0) {
@@ -165,7 +165,7 @@ have:
             if (data->f20 < 0.16800001f) {
                 g_hero.grind_hook_flying = 0;
                 if (data->target != 0 && fast_vec_dist(data->target + 0x10, g_hero.motion.pos) > 3.5f) {
-                    if ((g_pad_pressed_flags & g_hero.items[0].button_mask) == 0) {
+                    if ((g_pad_state.held & g_hero.items[0].button_mask) == 0) {
                         g_hero.swingshot_released = 1;
                         hero_l22_set_move_state_pal(HERO_STATE_IDLE, 0);
                         set_hero_animation_pal(shop_get_entry_for_state(0), 0, 12.0f);

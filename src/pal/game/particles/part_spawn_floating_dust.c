@@ -1,9 +1,10 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* part_spawn_floating_dust_pal, the PAL copy of part_spawn_floating_dust: the same C, where scale lifetime / 2; wrap particle (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_below(255); rewrap lifetime. */
+/* part_spawn_floating_dust_pal, the PAL copy of part_spawn_floating_dust: the same C, where scale lifetime / 2; wrap particle PAL_FRAMES({e}); rewrap math_random_int_below(255); rewrap lifetime. */
 extern unsigned char *g_part_tex_floating_dust;
 
 /* Spawns a spinning spark particle at position with velocity that lasts lifetime frames
@@ -19,7 +20,7 @@ unsigned char *part_spawn_floating_dust_pal(VecQuad *position, VecQuad *velocity
         particle->texture = *g_part_tex_floating_dust;
         particle->size = math_random_float_range(0.05f, 0.2f) * 210000.0f;
         particle->spin = math_random_int_below(255);
-        particle->timer = (((int)(lifetime) * 5 + 2) / 6);
+        particle->timer = PAL_FRAMES(lifetime);
         *(VecQuad *)particle->position = *position;
         *(VecQuad *)motion = *velocity;
         *(float *)(motion + 0xC) = math_random_float_range(0.6f, 2.6f) * 0.00040000002f;

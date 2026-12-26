@@ -4,7 +4,7 @@
 
 /* The record of g_extermibot_part_init_values: extermibot_init_parts InitValues. */
 typedef struct ExtermibotPartInitValues {
-    /* 0x000 */ f32 unk_000[16];
+    /* 0x000 */ f32 values[16];
 } ExtermibotPartInitValues;
 
 #endif

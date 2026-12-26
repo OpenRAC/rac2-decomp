@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -8,7 +9,6 @@
 #include "game/render.h"
 #include "game/moby.h"
 extern int g_ground_check_inhibit __attribute__((sda)), g_hero_effect_inhibit;
-extern unsigned int g_pad_pressed_flags __attribute__((section(".data")));
 extern float g_camera_eye_state[];
 #define CAMERA_BASIS (&g_camera_eye_state[0x230 / 4])
 
@@ -45,7 +45,7 @@ void CalculateAimedLaunchVelocity(Vec4 *output, Vec4 *origin, Moby *targetObject
     reach=maximum;
     if(!targetObject) {
         if(g_hero.state.current==HERO_STATE_LOOK) stub_empty_8(29,1);
-        if((g_pad_pressed_flags&4)!=0 && g_hero.item_use_locked==0) {
+        if((g_pad_state.held&PAD_L1)!=0 && g_hero.item_use_locked==0) {
             vec_scale_to_length(&forward,CAMERA_BASIS,1.0f);
             projection=FastVecDot(&forward,&normal);
             FastVecScale(&temporary,&normal,projection);

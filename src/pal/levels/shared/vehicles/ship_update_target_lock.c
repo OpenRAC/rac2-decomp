@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/ship_item.h"
 #include "game/save.h"
 #include "game/moby.h"
@@ -36,7 +38,7 @@ void ship_update_target_lock_pal(Moby *object)
         state->target=0; state->next_target=0; state->unk_1C=0;
         return;
     }
-    limit=((s32)(g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active?g_ship_lock_duration_alt:g_ship_lock_duration_normal) * 5 + 2) / 6;
+    limit=PAL_FRAMES(g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active?g_ship_lock_duration_alt:g_ship_lock_duration_normal);
     target=(char *)state->target;
     if(!target) {
         char *next_target;
@@ -51,8 +53,8 @@ void ship_update_target_lock_pal(Moby *object)
         *(char * *)&state->next_target=next_target;
     } else {
         {
-            if ((u8)(target->state) == 0xfe) goto invalid;
-            if ((u8)(target->state) == 0xfd) goto invalid;
+            if ((u8)target->state == 0xfe) goto invalid;
+            if ((u8)target->state == 0xfd) goto invalid;
             health=moby_get_target_info(target);
             if(health && *health<=0.0f) {
                 invalid:
@@ -64,7 +66,7 @@ void ship_update_target_lock_pal(Moby *object)
             if(length==0.0f) goto zero_length;
             {
                 object->collision=0;
-                if(math_fabs(1.5707964f-FastArcSin(dot/length))>g_ship_lock_angle_limit*0.017453294f ||
+                if(math_fabs((PI / 2)-FastArcSin(dot/length))>g_ship_lock_angle_limit*DEG(1) ||
                    (g_feltzin_mission_index%5==0 && CollLine(g_camera_l05_position,(char *)state->target+0x10,16,(void *)state->target,0))) {
                     state->target=0; state->next_target=0; state->unk_1C=0;
                 } else { if(++state->unk_1C>limit) state->unk_1C=limit; }

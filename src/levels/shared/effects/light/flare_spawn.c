@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/tumbling_piece.h"
 #include "pvars/megarocket_cannon.h"
 #include "structs/moby.h"
@@ -138,7 +139,7 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
                 FastVecSub(difference, object->position, g_camera_l00_state.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, g_camera_l00_state.matrix[0]));
-                if (1.5707963705f - angle < 0.4537856579f)
+                if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else
                     state->flags = 0;
@@ -221,20 +222,20 @@ void tracked_target_offsets_update(char *moby)
 {
     char *slot = g_tracked_target_records;
     char *owner = moby;
-    char *target;
+    Moby *target;
     float offset[4];
     int i;
 
     for (i = 0x1D; i >= 0; i--) {
         if (*(char **)(slot + 0x18) != 0) {
             target = *(char **)(slot + 0x18);
-            gravity_get_up_direction(target + 0x10, offset, 1);
+            gravity_get_up_direction(target->position, offset, 1);
             target = *(char **)(slot + 0x18);
-            FastVecScale(offset, offset, *(float *)(target + 0xC) * 0.0008300250046886504f);
+            FastVecScale(offset, offset, target->bsphere[3] * 0.000830025f);
             target = *(char **)(slot + 0x18);
-            offset[0] += *(float *)target * 0.0009764999849721789f;
-            offset[1] += *(float *)(target + 4) * 0.0009764999849721789f;
-            offset[2] += *(float *)(target + 8) * 0.0009764999849721789f;
+            offset[0] += *(float *)target * 0.0009765f;
+            offset[1] += target->bsphere[1] * 0.0009765f;
+            offset[2] += target->bsphere[2] * 0.0009765f;
         }
         slot = slot + 0x30;
     }
@@ -307,7 +308,7 @@ void tumbling_pieces_update(Moby *moby)
         if (!fast_dec_word_timer(&active_record->time_left)) continue;
         if (*(int *)(*(char **)((char *)active_record + 0xb0) + 0x98) && !active_record->has_hit && active_record->can_hit) {
             FastVecSub(offset_vec, current_pos, start_pos);
-            vec_scale_to_length(offset_vec, offset_vec, 0.033333335f);
+            vec_scale_to_length(offset_vec, offset_vec, PER_SEC(2));
             amount = active_record->damage;
             *(int *)&moby->parent = *(int *)(*(char **)((char *)active_record + 0xcc) + 0x20);
             make_hit_descriptor(hit_event, moby, 0x210000, offset_vec, amount);

@@ -2,6 +2,7 @@
  * 0x2F3A/0x2F3B become 0x2DD0/0x2DD1, case 5 also tests *(int *)g_hero.health.hp, and two callees take v2.00's
  * names. */
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -67,7 +68,7 @@ void rotating_group_update_us2(Moby *object)
         object->draw_dist=0x113;
         object->flags|=MOBY_TAKES_HITS;
         qcopy_nc(state->origin,object->position);
-        speed=g_moby_pulse_speed_a*0.00029088825f;
+        speed=g_moby_pulse_speed_a*DEG_PER_SEC(1);
         state->amount=0.0f;
         state->sound=-1;
         state->angular_speed=speed;
@@ -172,11 +173,11 @@ remove:
     }
     if (object->in_view) {
         if (object->state==2) {
-            rate=FastAddRotations(state->angle,g_moby_pulse_speed_b*0.00029088825f);
+            rate=FastAddRotations(state->angle,g_moby_pulse_speed_b*DEG_PER_SEC(1));
             state->angle=rate;
             object->glow_color=PulseColor(g_moby_pulse_colors[2],g_moby_pulse_colors[3],rate);
         } else {
-            rate=FastAddRotations(state->angle,g_moby_pulse_speed_a*0.00029088825f);
+            rate=FastAddRotations(state->angle,g_moby_pulse_speed_a*DEG_PER_SEC(1));
             state->angle=rate;
             object->glow_color=PulseColor(colorFirst[0],g_moby_pulse_colors[1],rate);
         }

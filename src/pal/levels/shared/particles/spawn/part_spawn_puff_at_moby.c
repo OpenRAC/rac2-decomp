@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -27,7 +28,7 @@ void part_spawn_puff_at_moby_pal(char *object) {
     FastVecAdd(&origin,&origin,&direction);
     vec_add_random_offset(origin.f,g_puff_origin_jitter);
     speed=math_random_float_range(g_puff_speed_min,g_puff_speed_max);
-    velocity.f[2]=speed*0.020000001f;
+    velocity.f[2]=speed*PAL_SPEED(PER_SEC(1));
     variant=math_random_int_below(2);
     enemy_spawn_record(&origin,&velocity,&g_puff_spawn_record,(void *)variant,1);
 }

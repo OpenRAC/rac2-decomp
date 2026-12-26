@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/camera.h"
@@ -37,12 +38,12 @@ void yeedil_small_enemy_init_damage_pal(Moby *moby) {
         st->move.radius = 0.5f;
         st->move.max_step_up = 0.4f;
         st->move.max_step_down = 2.0f;
-        st->move.max_slope = 1.57079649f;
-        st->move.walk_angle = 0.785398245f;
+        st->move.max_slope = DEG(90);
+        st->move.walk_angle = DEG(45);
         {
-            float angle = math_random_signed_float_range(18.0f, 22.0f) * 0.0174532942f;
-            float speed = g_yeedil_small_speed_b * 0.020000001f;
-            float accel = g_yeedil_small_accel_a * 0.00040000002f;
+            float angle = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
+            float speed = g_yeedil_small_speed_b * PAL_SPEED(PER_SEC(1));
+            float accel = g_yeedil_small_accel_a * PAL_ACCEL(PER_SEC_SQ(1));
 
             st->move.weave_min_frames = 0x64;
             st->move.weave_max_frames = 0x96;

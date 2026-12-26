@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -87,9 +88,9 @@ extern int weapon_fire_damage_ray_pal(u8 *, void *, void *, Hit *);
 static inline void SetShake(float amount)
 {
     g_camera_l00_state.shake[0].amplitude = amount;
-    g_camera_l00_state.shake[0].frames = (30 * 5 + 2) / 6;
+    g_camera_l00_state.shake[0].frames = PAL_FRAMES(30);
     g_camera_l00_state.shake[1].amplitude = amount;
-    g_camera_l00_state.shake[1].frames = (30 * 5 + 2) / 6;
+    g_camera_l00_state.shake[1].frames = PAL_FRAMES(30);
     g_camera_l00_state.shake[0].frames_max = 0;
 }
 
@@ -135,20 +136,20 @@ void spread_weapon_update_pal(Moby *self)
     {
         u8 *moby = self;
         TurretState *state = st;
-        int large = (7 * 5 + 2) / 6;
-        int small = (4 * 5 + 2) / 6;
+        int large = PAL_FRAMES(7);
+        int small = PAL_FRAMES(4);
         int delay;
         ready = 1;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
             if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
                 ready = 0;
         } else {
-            g_hero.weapon_cooldown = (0x28 * 5 + 2) / 6;
+            g_hero.weapon_cooldown = PAL_FRAMES(0x28);
         }
-        if (self->state == 1 && g_hero.item_use_locked == 0 && st->timer == 0.0f && g_hero.items[0].ready_frames >= (0x17 * 5 + 2) / 6 && ready) {
+        if (self->state == 1 && g_hero.item_use_locked == 0 && st->timer == 0.0f && g_hero.items[0].ready_frames >= PAL_FRAMES(0x17) && ready) {
             if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
                 if (g_hero.moby->next_seq == (&g_weapon_l00_table[g_hero_weapon_id_index])->fire_anim || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
-                    delay = ((s32)(g_effect_state_param_a) * 5 + 2) / 6;
+                    delay = PAL_FRAMES(g_effect_state_param_a);
                     st->t40 = 1;
                     st->t6 = delay;
                 } else {
@@ -158,17 +159,17 @@ void spread_weapon_update_pal(Moby *self)
                 start_equipped_item_animation_pal();
                 st->handle = actuator_play_waves(g_spread_weapon_rumble_waves);
                 anim_start_blended_with_flags(self, 2, 0, 2, 0);
-                st->t4C = ((s32)(g_effect_state_param) * 5 + 2) / 6;
+                st->t4C = PAL_FRAMES(g_effect_state_param);
                 self->state = 2;
                 st->fC = math_random_angle();
-                st->t8 = ((s32)(g_effect_state_param_b) * 5 + 2) / 6;
+                st->t8 = PAL_FRAMES(g_effect_state_param_b);
                 st->f20 = 1.0f / IntToFloat(st->t8);
                 st->t8 += 2;
-                st->tA = ((s32)(g_effect_state_param_c) * 5 + 2) / 6;
+                st->tA = PAL_FRAMES(g_effect_state_param_c);
                 st->f24 = 1.0f / IntToFloat(st->tA);
-                st->t28 = ((s32)(g_effect_timer_limit_a) * 5 + 2) / 6;
+                st->t28 = PAL_FRAMES(g_effect_timer_limit_a);
                 st->f2C = 1.0f / IntToFloat(st->t28);
-                st->t44 = ((s32)(g_effect_timer_limit_b) * 5 + 2) / 6;
+                st->t44 = PAL_FRAMES(g_effect_timer_limit_b);
                 st->f48 = 1.0f / IntToFloat(st->t44);
                 st->t44 += 2;
             } else if (g_pad_state.pressed & g_hero.items[0].button_mask) {
@@ -194,7 +195,7 @@ void spread_weapon_update_pal(Moby *self)
             Moby *turret = moby;
             TurretState *shot = state;
             if (FastDecTimer(&shot->t6)) {
-                if ((turret->state) == 2) {
+                if (turret->state == 2) {
                     turret->state = 3;
                     qcopy(shot->q30, g_hero.facing);
                     a[0] = g_effect_local_pos_x;
@@ -267,7 +268,7 @@ void spread_weapon_update_pal(Moby *self)
                     float angle, spread;
 
                     turret->state = 6;
-                    shot->t4 = (0x1C * 5 + 2) / 6;
+                    shot->t4 = PAL_FRAMES(0x1C);
                     hit.flags = 0x10000;
                     hit.count = 1;
                     hit.b18 = 3;

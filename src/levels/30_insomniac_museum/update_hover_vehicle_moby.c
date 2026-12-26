@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/collision.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -56,7 +58,6 @@ extern int coll_process_hit(void *, float, int, void *, void *);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges(char *);
 extern CollisionHit g_collision_l30_result NOT_SDA;
-extern int g_pad_held_flags NOT_SDA;
 extern char g_camera_l30_position[] NOT_SDA;
 
 typedef struct {
@@ -115,7 +116,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
     case 1:
         if(moby_bounds_distance(moby,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int claimed = TryClaimNotice(7,0x2798,1)!=0;
-            if(g_pad_held_flags&16) input.active=claimed;
+            if(g_pad_state.pressed&PAD_TRIANGLE) input.active=claimed;
         }
         if(input.active) {
             hero_l00_set_move_state(HERO_STATE_RIDE,0);
@@ -135,18 +136,18 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
             hover_read_inputs_basic(&input.x,&input.y,&input.z,&input.w);
         }
         hover->throttle=input.y;
-        input.z*=0.01745329424738884f;
+        input.z*=DEG(1);
         input.z*=g_vehicle_input_z_scale;
         speed=FastVecLength(hover);
         max_speed=g_vehicle_l30_max_speed*(1.0f/60.0f);
         turn_speed_cap=g_vehicle_l30_speed_limit*(1.0f/60.0f);
         {
             float amount=input.x*((speed<turn_speed_cap?speed:turn_speed_cap)/turn_speed_cap*g_vehicle_speed_blend+(1-g_vehicle_speed_blend));
-            amount*=0.0002908882452175021f;
+            amount*=DEG_PER_SEC(1);
             hover->heading=FastAddRotations(hover->heading,g_vehicle_l30_turn_rate*amount);
         }
         {
-            float steer_radians=input.x*0.01745329424738884f;
+            float steer_radians=input.x*DEG(1);
             float target_lean=g_vehicle_lean_scale*steer_radians;
             target_lean*=g_vehicle_lean_blend*input.y+(1-g_vehicle_lean_blend);
             hover->lean+=(target_lean-moby->rotation.f[0])*g_vehicle_lean_rate;
@@ -160,13 +161,13 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
         {
             float steer_magnitude=math_fabs(input.x), speed_falloff=IntegerPower(2,(max_speed-speed)/max_speed);
             float amount=input.y+g_vehicle_steer_scale*steer_magnitude*steer_sign;
-            amount*=0.00027777778450399637f;
+            amount*=PER_SEC_SQ(1);
             amount*=g_vehicle_amount_scale;
             thrust=amount*speed_falloff;
         }
         FastVecAdd(&frame.old,&moby->position,hover);
         ground_height=coll_probe_ground_height_below(&frame.old,0,0.5f);
-        hover->velocity.f[2]-=g_vehicle_l30_gravity*0.00027777778450399637f;
+        hover->velocity.f[2]-=g_vehicle_l30_gravity*PER_SEC_SQ(1);
         if(ground_height!=0) {
             hover_z=ground_height+g_vehicle_hover_height;
             if(hover_z<frame.old.f[2]) {
@@ -224,7 +225,7 @@ physics:
             moby_transform_joint_to_world(moby,3,&frame.scratch.contact.delta);
             coll_process_hit(&frame.scratch.contact.delta, g_vehicle_contact_damage, 0, moby, frame.matrix);
         }
-        if(!input.active && *(char **)((u8 *)(&g_hero.ship_moby))==moby && (g_pad_held_flags&16))moby->state=4;
+        if(!input.active && *(char **)((u8 *)(&g_hero.ship_moby))==moby && (g_pad_state.pressed&PAD_TRIANGLE))moby->state=4;
         break;
     case 4:
         moby->flags=(int)moby->mclass->collision;
@@ -246,10 +247,10 @@ physics:
         break;
     }
     hover->baseHeight=moby->position.f[2];
-    hover->phase=FastAddRotations(hover->phase,g_vehicle_bob_speed*0.0002908882452175021f);
+    hover->phase=FastAddRotations(hover->phase,g_vehicle_bob_speed*DEG_PER_SEC(1));
     hover->bob=FastSin(hover->phase)*g_vehicle_l30_bob_amplitude;
     moby->position.f[2]+=hover->bob;
-    moby_wobble(moby,&hover->tiltX,&hover->tiltY,g_vehicle_tilt_x_degrees*0.01745329424738884f,g_vehicle_tilt_y_rate*0.0002908882452175021f,g_vehicle_tilt_z_rate*0.0002908882452175021f);
+    moby_wobble(moby,&hover->tiltX,&hover->tiltY,g_vehicle_tilt_x_degrees*DEG(1),g_vehicle_tilt_y_rate*DEG_PER_SEC(1),g_vehicle_tilt_z_rate*DEG_PER_SEC(1));
     moby->rotation.f[2]=hover->heading;
     moby->rotation.f[0]=FastAddRotations(moby->rotation.f[0],hover->lean);
     moby->rotation.f[1]=FastAddRotations(moby->rotation.f[1],hover->pitch);

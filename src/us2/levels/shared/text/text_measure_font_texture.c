@@ -1,5 +1,6 @@
 /* text_measure_font_texture_us2, the USA v2.00 copy of text_draw_fixed: the same C. */
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
@@ -59,7 +60,7 @@ BatchA_A18_s32 protopet_is_near_pickup_ready(BatchA_A18_u8 *a0, BatchA_A18_u8 *a
 
 /* protopet_is_target_close_front */
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
-   (1.5707964f, 1.57079637f and even 1.5707963705062866f all encode 0x3FC90FDB,
+   (PI / 2, (PI / 2) and even (PI / 2) all encode 0x3FC90FDB,
    retail holds 0x3FC90FDC).  Measured by sweeping spellings, COMPILER-NOTES. */
 
 extern u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);

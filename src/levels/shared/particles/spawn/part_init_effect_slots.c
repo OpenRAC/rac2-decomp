@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -54,12 +55,12 @@ void part_init_effect_slots(Moby *moby)
         anchors = g_effect_anchor_table;
         vec_scale_to_length(anchors[0], x, g_effect_anchor_init_length);
         axes = g_effect_anchor_axes;
-        *(VecQuad *)axes[0] = *(VecQuad *)z;
+        vec_copy(axes[0], z);
         y = moby->rot_rows[1];
         vec_scale_to_length(anchors[1], y, g_effect_anchor_init_length);
-        *(VecQuad *)axes[1] = *(VecQuad *)x;
+        vec_copy(axes[1], x);
         vec_scale_to_length(anchors[2], z, g_effect_anchor_init_length);
-        *(VecQuad *)axes[2] = *(VecQuad *)y;
+        vec_copy(axes[2], y);
         FastVecAdd(anchors[3], x, z);
         vec_scale_to_length(anchors[3], anchors[3], g_effect_anchor_init_length);
         FastVecCross(axes[3], anchors[3], y);
@@ -76,8 +77,8 @@ void part_init_effect_slots(Moby *moby)
         vec_scale_to_length(anchors[7], anchors[7], g_effect_anchor_init_length);
         FastVecCross(axes[7], anchors[7], z);
     }
-    yaw = math_random_float_range(0.0f, 6.2831855f);
-    pitch = math_random_float_range(-1.5707964f, 1.5707964f);
+    yaw = math_random_float_range(0.0f, 2 * PI);
+    pitch = math_random_float_range(-(PI / 2), PI / 2);
     vec_build_spherical_offset(vars->axis, 1.0f, yaw, pitch);
-    vars->axis[3] = math_random_signed_float_range(0.785398f, 1.5707964f);
+    vars->axis[3] = math_random_signed_float_range(0.785398f, PI / 2);
 }

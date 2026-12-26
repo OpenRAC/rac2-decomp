@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -54,9 +55,9 @@ void snivelak_missile_update_pal(Moby *moby)
             if (i == 0 || timing->progress[i-1] > g_snivelak_missile_progress_limit) {
                 math_step_value_toward_target(&timing->progress[i],
                     &rate[i], 1.0f,
-                    g_snivelak_shot_angles[i] * 0.00040000002f,
-                    g_snivelak_shot_angles[i] * 0.00040000002f,
-                    g_snivelak_shot_times[i] * 0.020000001f);
+                    g_snivelak_shot_angles[i] * PAL_ACCEL(PER_SEC_SQ(1)),
+                    g_snivelak_shot_angles[i] * PAL_ACCEL(PER_SEC_SQ(1)),
+                    g_snivelak_shot_times[i] * PAL_SPEED(PER_SEC(1)));
                 if (i == 2 && state->timing.progress[1] > 0.95f && moby->next_seq)
                     anim_start_blended_pal(moby, 0, 0, 17);
             }
@@ -66,7 +67,7 @@ void snivelak_missile_update_pal(Moby *moby)
         }
         StepAngleTowardTarget(&moby->rot[2], 0,
             fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
-                g_hero.motion.pos[1] - moby->position[1]), 0.25132746f);
+                g_hero.motion.pos[1] - moby->position[1]), PAL_SPEED(PER_SEC(DEG(720))));
         snivelak_emit_smoke_sparks_pal(moby);
         if (moby_get_hit(moby, 0x10000, 0) || g_snivelak_state == 2) {
             PlayMobySound(2, 0, moby);
@@ -78,8 +79,8 @@ void snivelak_missile_update_pal(Moby *moby)
             state->sound = -1;
             for (i = 0; i < 3; i++) {
                 switch (i) {
-                case 0: FastVecScale(velocity, moby->rot_rows[1], 0.18f); break;
-                case 1: FastVecScale(velocity, moby->rot_rows[1], -0.18f); break;
+                case 0: FastVecScale(velocity, moby->rot_rows[1], PAL_SPEED(0.15f)); break;
+                case 1: FastVecScale(velocity, moby->rot_rows[1], -PAL_SPEED(0.15f)); break;
                 case 2: FastVecScale(velocity, moby->rot_rows[2], 0.120000005f); break;
                 default: qzero(velocity); break;
                 }

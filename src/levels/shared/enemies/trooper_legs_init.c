@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
@@ -22,7 +23,7 @@ extern void FastVecSub(void *,void *,void *);
 void trooper_legs_init(Moby *moby) {
     TrooperVars *vars=moby->pvars;
     Moby *torso;
-    TrooperTorsoVars *torso_vars; float transform[16]; float pos[4]; int i,j; BreakableParts *parameters; u8 stage; float acceleration; int animation=9; float slow=0.004166666883975267f;
+    TrooperTorsoVars *torso_vars; float transform[16]; float pos[4]; int i,j; BreakableParts *parameters; u8 stage; float acceleration; int animation=9; float slow=PER_SEC_SQ(15);
     moby->scale*=g_trooper_legs_scale;
     vars->reaction.state=14;
     vars->reaction.behavior=animation;
@@ -30,10 +31,10 @@ void trooper_legs_init(Moby *moby) {
     vars->reaction.big_anim=17;
     vars->reaction.death_anim=20;
     vars->reaction.tumble_anim=255;
-    vars->reaction.speed=0.36666667461395264f;
-    vars->reaction.rise_speed=0.11666667461395264f;
+    vars->reaction.speed=PER_SEC(22);
+    vars->reaction.rise_speed=PER_SEC(7);
     vars->reaction.gravity=slow;
-    vars->reaction.fall_gravity=0.008333333767950535f;
+    vars->reaction.fall_gravity=PER_SEC_SQ(30);
     vars->reaction.drag=slow;
     vars->reaction.bounce=0.4f;
     vars->reaction.small_top_time=5;
@@ -58,12 +59,12 @@ void trooper_legs_init(Moby *moby) {
     vars->info.morph=1;
     vars->info.look_range=FloatToInt(25.0f);vars->info.look_height=FloatToInt(16.0f);
     { float first,second,third,fourth;
-    acceleration=g_trooper_legs_acceleration*0.00027777778450399637f;
+    acceleration=g_trooper_legs_acceleration*PER_SEC_SQ(1);
     vars->move.walk_anim=12;vars->move.run_anim=11;
-    first=g_trooper_limit_turn_a*0.00027777778450399637f;second=g_trooper_limit_turn_b*0.01666666753590107f;third=g_trooper_limit_turn_c*0.000004848137454391923f;
-    fourth=g_trooper_limit_turn_d*0.0002908882452175021f;
+    first=g_trooper_limit_turn_a*PER_SEC_SQ(1);second=g_trooper_limit_turn_b*PER_SEC(1);third=g_trooper_limit_turn_c*DEG_PER_SEC_SQ(1);
+    fourth=g_trooper_limit_turn_d*DEG_PER_SEC(1);
     vars->move.radius=0.7f;vars->move.clearance=0.5f;vars->move.max_step_up=0.5f;vars->move.max_step_down=1.0f;
-    vars->move.max_slope=0.7853982448577881f;vars->move.walk_angle=0.349065899848938f;
+    vars->move.max_slope=DEG(45);vars->move.walk_angle=DEG(20);
     vars->move.gravity=acceleration;
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;

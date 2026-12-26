@@ -186,7 +186,7 @@ void UpdateArenaController_us2(char *actor) {
             hero_reset_position_and_direction(a+0x30,a+0x70,0x6f,1);
             level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
             script_queue_keyed_request(st->music,st->volume);
-            *(VecQuad *)pos=*(VecQuad *)(g_matrix_l02_record_table[0]+st->camera*128+0x30);
+            vec_copy(pos, g_matrix_l02_record_table[0]+st->camera*128+0x30);
             pos[2]+=2.0f;
             SetCamera5Pose(pos,g_matrix_l02_record_table[0]+st->camera*128+0x70,1,0,0);
             OBJ->command=2;

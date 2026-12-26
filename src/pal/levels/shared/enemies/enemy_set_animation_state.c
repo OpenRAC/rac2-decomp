@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 
 #include "structs/moby.h"
@@ -15,12 +16,12 @@ void enemy_set_animation_state_pal(Moby *object, int state, int start_frame, int
     TrooperVars *data = object->pvars;
     STUB_printf(g_str_enemy_state_debug, object->uid, state);
     if (state == 12) {
-        moby_set_controller_speed_limits(object, g_trooper_limit_turn_a * 0.00040000002f, g_trooper_limit_turn_b * 0.020000001f,
-                      g_trooper_limit_turn_c * 6.981318e-06f, g_trooper_limit_turn_d * 0.0003490659f);
+        moby_set_controller_speed_limits(object, g_trooper_limit_turn_a * PAL_ACCEL(PER_SEC_SQ(1)), g_trooper_limit_turn_b * PAL_SPEED(PER_SEC(1)),
+                      g_trooper_limit_turn_c * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_trooper_limit_turn_d * PAL_SPEED(DEG_PER_SEC(1)));
         data->move.turn_braking += data->move.turn_braking;
     } else {
-        moby_set_controller_speed_limits(object, g_enemy_anim_limit_turn_a * 0.00040000002f, g_enemy_anim_limit_turn_b * 0.020000001f,
-                      g_trooper_limit_turn_c * 6.981318e-06f, g_trooper_limit_turn_d * 0.0003490659f);
+        moby_set_controller_speed_limits(object, g_enemy_anim_limit_turn_a * PAL_ACCEL(PER_SEC_SQ(1)), g_enemy_anim_limit_turn_b * PAL_SPEED(PER_SEC(1)),
+                      g_trooper_limit_turn_c * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_trooper_limit_turn_d * PAL_SPEED(DEG_PER_SEC(1)));
         data->move.turn_braking += data->move.turn_braking;
     }
     if ((unsigned)(state-13)<3) {
@@ -29,7 +30,7 @@ void enemy_set_animation_state_pal(Moby *object, int state, int start_frame, int
         data->reaction.small_top_time=7; data->reaction.small_land_time=19; data->reaction.big_top_time=7; data->reaction.big_land_time=19;
         data->reaction.death_top_time=7; data->reaction.death_land_time=19; data->reaction.no_motion=1;
     } else if (state==16) {
-        data->reaction.speed=0.44000003f; data->reaction.rise_speed=0.14000002f; data->reaction.gravity=0.006f;
+        data->reaction.speed=PAL_SPEED(PER_SEC(22)); data->reaction.rise_speed=PAL_SPEED(PER_SEC(7)); data->reaction.gravity=0.006f;
         data->reaction.fall_gravity=0.012f; data->reaction.drag=0.006f;
         data->reaction.small_anim=18; data->reaction.big_anim=17; data->reaction.death_anim=20;
         data->reaction.small_top_time=5; data->reaction.small_land_time=9; data->reaction.big_top_time=4; data->reaction.big_land_time=7;

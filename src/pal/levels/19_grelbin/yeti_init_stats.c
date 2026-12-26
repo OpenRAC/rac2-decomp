@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ int yeti_init_stats_pal(Moby *moby)
         moby->in_view = 0;
         moby->collision = 0;
         vars->unk_268 = 0;
-        vars->turn_speed = math_random_signed_float_range(5.0f, 25.0f)*0.0174532942474f;
+        vars->turn_speed = math_random_signed_float_range(5.0f, 25.0f)*DEG(1);
         qcopy(vars->range, moby->position);
         vars->reaction.state = 25;
         vars->reaction.behavior = 3;
@@ -50,9 +51,9 @@ int yeti_init_stats_pal(Moby *moby)
         vars->move.radius = 1.0f;
         vars->move.max_step_up = 0.75f;
         vars->move.max_step_down = 0.75f;
-        vars->move.max_slope = 1.57079648972f;
-        vars->move.walk_angle = 0.52359885f;
-        moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.010053098f, 1.0053098f);
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
         moby_set_state(moby, 1, 0);
         if (moby->next_seq != 12) anim_start_blended_pal(moby, 12, 0, 0);
     }

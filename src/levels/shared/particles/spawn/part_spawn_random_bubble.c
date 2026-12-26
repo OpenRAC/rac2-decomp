@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -96,7 +97,7 @@ void spark_particle_update(Moby *moby)
     moby->rot[0] = FastAddRotations(moby->rot[0], vars->spin[0]);
     moby->rot[1] = FastAddRotations(moby->rot[1], vars->spin[1]);
     FastVecAdd(moby->position, moby->position, vars->velocity);
-    moby_mix_on_inner_data(moby, vars->velocity, vars->velocity, 0.0040555559f);
+    moby_mix_on_inner_data(moby, vars->velocity, vars->velocity, 0.004055556f);
     if ((moby->position[0] < 0.0f) || (moby->position[1] < 0.0f) || (moby->position[2] < 0.0f)) {
         DeleteMoby(moby);
         return;
@@ -297,9 +298,9 @@ Moby *tether_create_fin_piece(Moby *owner_arg)
         moby->state = 0;
         vars->owner = owner;
         vec_clear_128(moby->rot);
-        *(VecQuad *)moby->rot_rows[0] = *(VecQuad *)owner->rot_rows[0];
-        *(VecQuad *)moby->rot_rows[1] = *(VecQuad *)owner->rot_rows[1];
-        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)owner->rot_rows[2];
+        vec_copy(moby->rot_rows[0], owner->rot_rows[0]);
+        vec_copy(moby->rot_rows[1], owner->rot_rows[1]);
+        vec_copy(moby->rot_rows[2], owner->rot_rows[2]);
         refresh_moby_spatial_bounds_from_basis(moby);
         refresh_moby_spatial_bounds(moby);
     }
@@ -329,12 +330,11 @@ typedef struct {
 } QuerySettings;
 
 #define THROW_STATE 29 /* HeroState.state in which the throw is faster and has to wait (assumed) */
-#define THROW_GRAVITY 0.003055555745959282f
+#define THROW_GRAVITY PER_SEC_SQ(11)
 #define ANGLE_22_5 0.3926991f /* 22.5 degrees */
-#define ANGLE_45 0.7853982f /* 45 degrees */
+#define ANGLE_45 (PI / 4) /* 45 degrees */
 
 extern PadState g_pad_state;
-extern unsigned int g_pad_pressed_flags;
 extern QuerySettings g_fin_query_settings;
 extern void CalculateAimedLaunchVelocity(void *out, void *from, void *target, float a3, float speed, float a5,
                                          float gravity, void *a7);
@@ -363,7 +363,7 @@ void UpdateAimedProjectileLauncher(Moby *moby)
     settings = g_fin_query_settings;
     target = SelectBestTargetInCone(moby->position, g_hero.facing, ANGLE_22_5, ANGLE_45, &found_count, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &settings);
     CalculateAimedLaunchVelocity(velocity, position, target, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 10.0f,
-                                 0.16666667f, THROW_GRAVITY, 0);
+                                 PER_SEC(10), THROW_GRAVITY, 0);
     is_ready = 1;
     vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->pad_00, vars->unk_10,
                                                        moby, 0, 0, THROW_GRAVITY);
@@ -432,7 +432,7 @@ void UpdateProjectileLauncher(Moby *moby)
 
     moby_transform_joint_to_world(moby, 0, position);
     CalculateAimedLaunchVelocity(velocity, position, 0, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 5.0f,
-                                 0.16666667f, THROW_GRAVITY, 0);
+                                 PER_SEC(10), THROW_GRAVITY, 0);
     is_ready = 1;
     vars->unk_24 = coll_trace_projectile_to_impact(position, velocity, vars->pad_00, vars->unk_10,
                                                        moby, 0, 0, THROW_GRAVITY);
@@ -449,7 +449,7 @@ void UpdateProjectileLauncher(Moby *moby)
         vars->unk_24 = 0;
         /* fall through */
     case GLOVE_WAITS:
-        if (((g_pad_pressed_flags & g_hero.items[0].button_mask) == 0) || g_hero.item_use_locked
+        if (((g_pad_state.held & g_hero.items[0].button_mask) == 0) || g_hero.item_use_locked
             || (g_hero.items[0].ready_frames < 9) || !is_ready) {
             break;
         }

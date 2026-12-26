@@ -17,12 +17,12 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
     float largest_score;
     int write_index = g_hero.item_history_index;
     {
-        Row *history = ((Row *)(g_hero.item_history));
+        Row *history = ((Row *)g_hero.item_history);
         copy_matrix3x4(history + write_index * 3, matrix);
         mat_normalize_columns(history + g_hero.item_history_index * 3);
     }
     g_hero.item_history_index = (g_hero.item_history_index + 1) % 16;
-    (g_hero.item_history_count)++;
+    g_hero.item_history_count++;
     if (g_hero.item_history_count > 16)
         g_hero.item_history_count = 16;
     if (!smooth)
@@ -34,9 +34,9 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
     else
         g_transform_history_filter_target = 11;
     if (g_hero.item_history_delay < g_transform_history_filter_target)
-        (g_hero.item_history_delay)++;
+        g_hero.item_history_delay++;
     else if (g_hero.item_history_delay > g_transform_history_filter_target)
-        (g_hero.item_history_delay)--;
+        g_hero.item_history_delay--;
     sample_count = g_hero.item_history_delay;
     if (sample_count < 2)
         sample_count = 2;
@@ -52,8 +52,8 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
         for (j = 0; j < sample_count; j++) {
             if (i != j) {
                 int sample_b = (g_hero.item_history_index + 15 - j) % 16;
-                difference_totals[i] += mat_measure_difference(((Row *)(g_hero.item_history)) + sample_a * 3,
-                                              ((Row *)(g_hero.item_history)) + sample_b * 3);
+                difference_totals[i] += mat_measure_difference(((Row *)g_hero.item_history) + sample_a * 3,
+                                              ((Row *)g_hero.item_history) + sample_b * 3);
             }
         }
     }
@@ -74,7 +74,7 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
         {
             int sample = (g_hero.item_history_index + 15 - i) % 16;
             {
-                Row *row = ((Row *)(g_hero.item_history)) + sample * 3;
+                Row *row = ((Row *)g_hero.item_history) + sample * 3;
                 Row *out;
                 for (out = sum, j = 2; j >= 0; out++, j--, row++)
                     FastVecAdd(out, out, row);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/scrolling_stream.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -87,7 +88,7 @@ void scrolling_stream_update_pal(Moby *actor)
     for (j = 0; j < 7; j++) {
         Moby *object = ((u8 **)state)[j];
         if (object != 0) {
-            float amount = g_stream_speed_current * 0.020000001f;
+            float amount = g_stream_speed_current * PAL_SPEED(PER_SEC(1));
             float *pos = object->position;
             u8 *objectState;
             amount += amount;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -10,6 +11,7 @@ extern void moby_trail_end(void *owner);
 extern void moby_trail_start(void *target, struct MobyTrail *object);
 extern void moby_trail_update(int, int);
 /* racer_update_boost_pal, the PAL copy of racer_update_boost: the same C, where rename part_l04_spawn_burst becomes part_l04_spawn_burst_pal. */
+#include "structs/pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,7 +46,6 @@ extern signed char *g_moby_l04_pool __attribute__((sda));
 extern void racer_release_sound_handles(int, unsigned char *);
 /* Integer and float arguments keep their order within each EE register bank. */
 extern int g_game_tick_counter[] __attribute__((sda));
-extern int g_pad_pressed_flags;
 extern float g_projection_scale_float;
 extern void moby_trail_add_copy(void *, float, int, int);
 extern void UpdateViewContext(void);
@@ -133,7 +134,7 @@ void racer_update_boost_pal(Moby *moby)
     red = g_game_tick_counter[0] % period;
     {
         float phase = (float)red;
-        wave = FastSin(((phase / angle) * 2.0f) * 3.1415927f + -3.1415927f);
+        wave = FastSin(((phase / angle) * 2.0f) * PI + -PI);
     }
     red = FloatToInt(wave * 48.0f) + 104;
     green = FloatToInt(wave * 64.0f) + 208;
@@ -146,7 +147,7 @@ void racer_update_boost_pal(Moby *moby)
         moby_trail_update((unsigned char *)vars + 0x4e0, 1);
         state = (unsigned char *)vars + 0x4e0;
     } else {
-        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->timer_338 < 25 && vars->unk_33C > 0) {
+        if ((moby->state == 3 || (g_pad_state.held & (PAD_R2 | PAD_R1))) && vars->timer_338 < 25 && vars->unk_33C > 0) {
             vars->timer_338 = 200;
             --vars->unk_33C;
             if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
@@ -160,7 +161,7 @@ void racer_update_boost_pal(Moby *moby)
             if (vars->unk_4C4) {
                 Moby *child = vars->unk_4C4;
                 unsigned char *child_state = child->pvars;
-                if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
+                if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(child_state + 0x1c0) = 0;
             }
             if (!vars->unk_640) {
                 moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
@@ -187,7 +188,7 @@ void racer_update_boost_pal(Moby *moby)
     }
     if (moby->state != 3) {
         float view_angle = vars->view_angle;
-        view_angle *= 0.008726647f;
+        view_angle *= DEG_PER_SEC(30);
         sine = FastSin(view_angle);
         sine /= FastCos(view_angle);
         g_projection_scale_float = sine;
@@ -244,7 +245,7 @@ void racer_update_boost_pal(Moby *moby)
                 if (vars->unk_4C4) {
                     Moby *child = vars->unk_4C4;
                     unsigned char *child_state = child->pvars;
-                    if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
+                    if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(child_state + 0x1c0) = 0;
                 }
                 if (!vars->unk_640) {
                     moby_trail_start(moby, (unsigned char *)vars + 0x4e0);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -101,7 +103,7 @@ void sheepinator_update_beam_shape(Moby *object)
         while (CollLine(temp, beam_end, 0x14, g_hero.moby, 0)) {
             char *hit;
             if (++tries >= 7) break;
-            if (g_collision_result.moby != 0 && (((Moby *)g_collision_result.moby)->oclass == 0xE7D || ((Moby *)g_collision_result.moby)->oclass == 0xEB0)) {
+            if (g_collision_result.moby != 0 && (((Moby *)g_collision_result.moby)->oclass == MOBY_CLASS_SHEEP || ((Moby *)g_collision_result.moby)->oclass == MOBY_CLASS_DARK_SHEEP)) {
                 disabled[disabled_count++] = g_collision_result.moby;
                 ((Moby *)g_collision_result.moby)->collision = 0;
                 if (disabled_count < 128) {
@@ -245,7 +247,7 @@ void sheepinator_update_beam_shape(Moby *object)
             float step, travel_fraction, rem, inv;
             float sample[4];
             if (g_sheepinator_spark_timers[kk] < g_sheepinator_beam_fade_threshold) g_sheepinator_spark_alphas[kk] -= g_sheepinator_beam_fade_step;
-            step = g_sheepinator_beam_particle_speed * 0.016666668f;
+            step = g_sheepinator_beam_particle_speed * PER_SEC(1);
             g_sheepinator_spark_ages[kk] += step;
             travel_fraction = g_sheepinator_spark_ages[kk] / g_sheepinator_beam_range;
             if (travel_fraction > 1.0f) travel_fraction = 1.0f;

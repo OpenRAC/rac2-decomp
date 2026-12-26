@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -11,7 +13,6 @@
 #include "game/audio.h"
 
 extern int *g_placement_object_current __attribute__((sda));
-extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_requested_l00_game_mode;
 extern int g_hero_action_blocked_flag;
@@ -31,7 +32,7 @@ extern void object_run_effect_if_active_pal(char *arg);
 void placement_object_update_pal(Moby *obj)
 {
     float pos[4], offset[4], normal[4];
-    char *hit;
+    Moby *hit;
     int surface, blocked, ready;
     PlacementObjectVars *ctx = obj->pvars;
 
@@ -43,7 +44,7 @@ void placement_object_update_pal(Moby *obj)
         moby_transform_joint_to_world(obj, 0, pos);
         ctx->is_shown = 0;
         CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, *(int *)(player + 0x2294) == 29 ? 11.0f : 4.5f,
-                      0.16000001f, 0.0044f);
+                      PAL_SPEED(PER_SEC(8)), 0.0044f);
     }
     ctx->has_hit = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0044f);
     blocked = weapon_get_group(surface);
@@ -63,7 +64,7 @@ void placement_object_update_pal(Moby *obj)
             ctx->is_shown = 1;
         } else if (((attached = *(char **)(player + 0x33C)) != 0
                     && (*(short *)(attached + 0xAA) == 0x330 || *(short *)(attached + 0xAA) == 0xB21))
-                   || (hit != 0 && (*(short *)(hit + 0xAA) == 0xB21 || *(short *)(hit + 0xAA) == 0xB5B))) {
+                   || (hit != 0 && (hit->oclass == 0xB21 || hit->oclass == 0xB5B))) {
             ctx->is_shown = 1;
         } else {
             moby_get_facing_direction(ctx, normal);
@@ -91,7 +92,7 @@ void placement_object_update_pal(Moby *obj)
     case 1: {
         char *player = ((u8 *)&g_hero);
 
-        if ((g_pad_held_flags & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
+        if ((g_pad_state.pressed & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
             && !ctx->is_shown) {
             if (weapon_spend_ammo(-1, 1)) {
                 *(short *)(player + 0x1E0) = 120;

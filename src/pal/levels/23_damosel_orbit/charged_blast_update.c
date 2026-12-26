@@ -182,7 +182,7 @@ void charged_blast_update_pal(Moby *moby) {
             for(i=0;i<8;i++) {
                 particle=part_spawn_short_lived_pal(moby->position,g_zero_l23_vec,127,moby);
                 if(particle) {
-                    ParticleTail *tail=(ParticleTail *)(particle->data);
+                    ParticleTail *tail=(ParticleTail *)particle->data;
                     if(i==2 && !math_random_int_below(8))particle->size=180000.0f;
                     else particle->size=math_random_float_range(80000.0f,120000.0f);
                     particle->size*=scale;particle->timer=2;

@@ -28,5 +28,5 @@ void entity_apply_corrected_pos_pal(Moby *entity, char *position)
         return;
     moby_set_state(entity, 7, -1);
     state->unk_37C = 0x32;
-    *(VecQuad *)((char *)state + 0x340) = *(VecQuad *)position;
+    vec_copy((char *)state + 0x340, position);
 }

@@ -1,5 +1,6 @@
 /* vaporizer_bolt_start_trail_sample_pal, the PAL copy of vaporizer_bolt_start_trail_sample: the same C, where the sample count is an int scaled to 50 Hz (flags in config/cflags.txt). */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -53,7 +54,7 @@ void vaporizer_bolt_start_trail_sample_pal(Moby *self)
     qcopy_nc(&slots[source->index].pos, self->position);
     FastVecAdd(&slots[source->index].a, self->position, source);
     qcopy_nc(&slots[source->index].b, &slots[source->index].a);
-    slots[source->index].count = (g_vaporizer_trail_sample_count * 5 + 2) / 6;
+    slots[source->index].count = PAL_FRAMES(g_vaporizer_trail_sample_count);
     slots[source->index].rate = 1.0f / slots[source->index].count;
     slots[source->index].t = 0;
     slots[source->index].u = 0;

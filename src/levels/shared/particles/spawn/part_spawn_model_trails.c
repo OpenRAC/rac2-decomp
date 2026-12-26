@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -22,8 +23,8 @@ typedef struct {
 } TrailColors;
 
 #define MAX_POINTS 32
-#define PER_FRAME 0.016666668f /* 1 / 60: the speeds are in units a second */
-#define TO_RADIANS 0.017453294f
+#define PER_FRAME PER_SEC(1) /* 1 / 60: the speeds are in units a second */
+#define TO_RADIANS DEG(1)
 
 extern int coll_scatter_points_in_shapes(char *moby, int limit, Vec4f *out, int mask, float density);
 extern float g_unused_trail_float_gp SDATA(D_L00_001B0660); /* points for each unit (assumed) */

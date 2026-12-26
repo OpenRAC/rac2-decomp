@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby_blocks.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -7,6 +9,9 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
 
 
 typedef struct RouteNode {
@@ -175,7 +180,7 @@ int moby_count_group_side_toward_target(Moby *object, float *target, int index) 
     do {
         entity = g_moby_l02_pool + ((*(unsigned short *)p & 0x7FFF) << 8);
         if (entity[0x20] >= 0 && entity != (char *)object) {
-            FastVecSub(vec, (float *)(entity + 0x10), (float *)(object->position));
+            FastVecSub(vec, (float *)(entity + 0x10), (float *)object->position);
             matrix_mul_vec3(vec, vec, mat);
             if (best < vec[1])
                 count--;
@@ -378,7 +383,7 @@ int moby_check_move_target_reachable(char *moby, char *offset) {
     float heading_error;
 
     if (g_tether_lock_active == 0)
-        return moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(offset), *(float *)(offset + 4)));
+        return moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)offset, *(float *)(offset + 4)));
 
     controller = moby_get_vars_word_18(moby);
     if (controller == 0)
@@ -401,7 +406,7 @@ int moby_aim_move_record_at_target(Moby *moby, char *target_position, float hori
     if (controller == 0)
         return 0;
     *(float *)(controller + 0x2C) = gravity;
-    FastVecSub((float *)(controller + 0xA0), (const float *)target_position, (const float *)(moby->position));
+    FastVecSub((float *)(controller + 0xA0), (const float *)target_position, (const float *)moby->position);
     *(int *)(controller + 0xA8) = 0;
     vec_scale_to_length((float *)(controller + 0xA0), (const float *)(controller + 0xA0), horizontal_speed);
     *(float *)(controller + 0xA8) = weapon_compute_shot_launch_speed(moby->position, target_position, 0, horizontal_speed, -gravity);
@@ -409,9 +414,6 @@ int moby_aim_move_record_at_target(Moby *moby, char *target_position, float hori
 }
 
 
-#include "structs/moby.h"
-#include "structs/hero.h"
-#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LampControllerVars {
@@ -478,7 +480,7 @@ void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *targ
             moby_build_forward_vector(object, desired.f, speed);
         }
     }
-    FastVecSub(change.f, desired.f, (float *)(data->velocity));
+    FastVecSub(change.f, desired.f, (float *)data->velocity);
     vec_transform_and_set_height(object, (char *)&change, (char *)&change, 0.0f, transform);
     if (FastVecDot(&desired, data->velocity) > 0.0f)
         vec_clamp_length(change.f, data->accel);
@@ -489,7 +491,7 @@ void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *targ
     if (!(data->flags & 4)) {
         height = gravity_get_center_distance(object->position);
         if (data->ground_height < height) {
-            moby_mix_on_inner_data((u8 *)object, (float *)(data->velocity), (float *)(data->velocity), data->gravity);
+            moby_mix_on_inner_data((u8 *)object, (float *)data->velocity, (float *)data->velocity, data->gravity);
             if (data->ground_frames == 0)
                 data->result |= 0x20;
         } else {
@@ -499,7 +501,7 @@ void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *targ
                 vertical = data->ground_height - height;
             else if (vertical < 0.0f)
                 vertical = 0.0f;
-            math_approach_target_with_braking(&vertical, data->ground_height - height, 0.011111111380159855f, 0.011111111380159855f, 1.0f);
+            math_approach_target_with_braking(&vertical, data->ground_height - height, PER_SEC_SQ(40), PER_SEC_SQ(40), 1.0f);
             vec_transform_and_set_height(object, data->velocity, data->velocity, vertical, transform);
         }
     }
@@ -527,7 +529,7 @@ void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
         hit_info = &g_scratch_vec - 0x20;
         *(int *)((char *)controller + 0x88) = *(int *)(hit_info + 0x18);
         controller->ground_shape = *(int *)(hit_info + 0x1C);
-        vec_scale_to_length((float *)(controller->ground_normal), (float *)(&g_scratch_vec + 0x20), 1.0f);
+        vec_scale_to_length((float *)controller->ground_normal, (float *)(&g_scratch_vec + 0x20), 1.0f);
     } else {
         *(int *)((char *)controller + 0x90) = 0;
         controller->ground_moby = 0;
@@ -541,7 +543,7 @@ void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
 int moby_aim_at_target_offset(Moby *object, char *target) {
     int offset[4];
 
-    FastVecSub((float *)offset, (const float *)target, (const float *)(object->position));
+    FastVecSub((float *)offset, (const float *)target, (const float *)object->position);
     return coll_update_controller(object, target, offset);
 }
 
@@ -613,7 +615,7 @@ extern void lamp_draw_all_glows(void *arg0);
 void lamp_controller_update(Moby *controller) {
     LampControllerVars *vars = controller->pvars;
 
-    if (g_current_map_index == 13) {
+    if (g_current_map_index == LEVEL_BOLDAN) {
         if (89.0f < g_hero.motion.pos[2] || g_hero.state.current == HERO_STATE_FATAL_FALL) {
             controller->update_dist = 0xFF;
             controller->flags = (controller->flags | 0x41) & 0xEFFF;
@@ -650,7 +652,7 @@ void lamp_controller_update(Moby *controller) {
             moby_set_state(controller, 2, -1);
         }
         target_update_moving_on_path(controller);
-        if (g_current_map_index != 13 || !(89.0f < g_hero.motion.pos[2]))
+        if (g_current_map_index != LEVEL_BOLDAN || !(89.0f < g_hero.motion.pos[2]))
             gfx_add_draw_callback_first(lamp_draw_all_glows, controller);
         break;
     case 2:
@@ -726,12 +728,12 @@ void lamp_draw_group_glows_a(Moby *controller) {
     float bounds[4];
     int animate;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -764,12 +766,12 @@ void scenery_ship_draw_group_glows(Moby *controller) {
     char *vars;
     int animate;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -800,12 +802,12 @@ void lamp_draw_group_glows_b(Moby *controller) {
     char *vars;
     int animate;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -837,12 +839,12 @@ void lamp_draw_group_glows_c(Moby *controller) {
     float bounds[4];
     int animate;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -858,7 +860,7 @@ void lamp_draw_group_glows_c(Moby *controller) {
                     if (*(float *)(vars + 0x1C) <= -8.0f)
                         *(float *)(vars + 0x1C) += 8.0f;
                 }
-                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804040, 0x204090, 0x17, *(float *)(vars + 0x78) * 0.3f, *(float *)(vars + 0x78) * 2.1000001f, *(float *)(vars + 0x1C));
+                DrawOrientedQuadsAtPoints(entity, vars + 0xA0, 2, 0x60804040, 0x204090, 0x17, *(float *)(vars + 0x78) * 0.3f, *(float *)(vars + 0x78) * PER_SEC(126), *(float *)(vars + 0x1C));
             }
         }
         idPtr++;
@@ -874,11 +876,11 @@ void part_draw_group_glows_a(Moby *controller) {
     Moby *entity;
     char *vars;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -907,11 +909,11 @@ void part_draw_group_glows_b(Moby *controller) {
     Moby *entity;
     char *vars;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -942,11 +944,11 @@ void part_draw_group_glows_double(Moby *controller) {
     float scaleA;
     float scaleB;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -979,12 +981,12 @@ void part_draw_group_glows_c(Moby *controller) {
     float bounds[4];
     int animate;
 
-    if ((controller->group) == 0xFF)
+    if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
-    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
+    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;

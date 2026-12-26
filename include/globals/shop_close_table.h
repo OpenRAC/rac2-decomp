@@ -4,7 +4,7 @@
 
 /* The record of g_shop_close_table: table in close. */
 typedef struct ShopCloseTable {
-    /* 0x000 */ s32 unk_000[5];
+    /* 0x000 */ s32 texts[5];
 } ShopCloseTable;
 
 #endif

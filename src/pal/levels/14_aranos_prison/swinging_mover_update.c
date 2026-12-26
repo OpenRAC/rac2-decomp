@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -44,13 +45,13 @@ void swinging_mover_update_pal(Moby *self)
     switch ((unsigned char)(s8)self->state) {
     case 0:
         self->flags |= MOBY_OWN_MATRIX;
-        vars->angle_step = 0.0087266471f;
+        vars->angle_step = DEG_PER_SEC(30);
         vars->sound = -1;
         vars->ride.flags |= 1;
         if (vars->has_child != 0) {
             qcopy(vars->second_end, self->position);
             qcopy(vars->first_end, vars->start_position);
-            vars->swing_time = 1.5707964f;
+            vars->swing_time = (PI / 2);
             moby_set_state(self, 4, -1);
         } else {
             qcopy(vars->first_end, self->position);
@@ -65,8 +66,8 @@ void swinging_mover_update_pal(Moby *self)
         FastVecSub(d2, vars->second_end, vars->pivot);
         vars->first_length = FastVecLength(d2);
         FastVecCross(vars->swing_axis, d2, d1);
-        ent = (char **)(vars->children);
-        dist = (float *)(vars->child_distances);
+        ent = (char **)vars->children;
+        dist = (float *)vars->child_distances;
         /* The four linked-entity ids are the words at st+0xD0, just before the distances at
            st+0xF0, so each one is read eight words back from its distance. */
         for (i = 3; i >= 0; i--) {
@@ -149,7 +150,7 @@ void swinging_mover_update_pal(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->swing_time < 1.5707964f) {
+        if (vars->swing_time < (PI / 2)) {
             moby_place_from_group_matrices(self, vars->angle_step);
         } else {
             if (vars->sound >= 0) {

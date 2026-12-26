@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/triggered_effect.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -25,7 +26,7 @@ void triggered_effect_update_pal(Moby *moby)
     case 2:
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
         PlayMobySound(0, 0, moby);
-        debris_spawn_ring(moby, 0x1E, 0.4f, 4.4f, 1.0f, 0.10000001f);
+        debris_spawn_ring(moby, 0x1E, 0.4f, 4.4f, 1.0f, PAL_SPEED(PER_SEC(5)));
         DeleteMoby(moby);
         break;
     }

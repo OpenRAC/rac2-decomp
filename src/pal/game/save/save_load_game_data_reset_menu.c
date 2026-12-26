@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/memcard.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -30,7 +31,7 @@ void save_load_game_data_reset_menu_pal(void)
     mem_copy_aligned(buf, g_is_pal_video, 40);
     save_load_packet(data);
     mem_copy_aligned(g_is_pal_video, buf, 40);
-    g_current_map_index = 0;
+    g_current_map_index = LEVEL_ARANOS_TUTORIAL;
     if (g_memcard_state.save_requests != 0)
         g_memcard_state.save_requests = 0;
     if (g_memcard_state.card[0].save_index >= 0)

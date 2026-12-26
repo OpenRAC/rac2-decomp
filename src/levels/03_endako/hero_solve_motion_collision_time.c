@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -84,11 +86,11 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
             FastVecScale(end, g_hero.motion.velocity, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            *(VecQuad *)direction = *(VecQuad *)&g_hero.motion;
+            vec_copy(direction, &g_hero.motion);
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0xD22, 0, 0)) {
-                if (cam_get_view_space_angle(g_collision_direction) <= 0.8726647f)
+                if (cam_get_view_space_angle(g_collision_direction) <= DEG(50))
                     height = *(float *)(g_collision_direction - 0x18);
             }
         }
@@ -114,7 +116,7 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(VecQuad *)start = *(VecQuad *)(pos);
+        vec_copy(start, (pos));
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0xD22, 0, 0)) {
             half = acceleration * -0.5f;
@@ -140,7 +142,7 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(VecQuad *)start = *(VecQuad *)(pos);
+        vec_copy(start, (pos));
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0xD22, 0, 0)) {
             half = acceleration * -0.5f;
@@ -174,10 +176,10 @@ void level_update_objects(void)
         if (object != 0 && object->oclass == MOBY_CLASS_TV_SCREENS) {
             u8 *vars = object->pvars;
             if (vars != 0)
-                math_store_angle_update_result(object, vars + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
+                math_store_angle_update_result(object, vars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
-    if (g_current_map_index != 3)
+    if (g_current_map_index != LEVEL_ENDAKO)
         return;
     if (g_endako_state.mode < 3) {
         Moby *main_object = g_endako_state.objects[1];
@@ -270,7 +272,7 @@ void flying_object_update_splash(Moby *obj) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -278,7 +280,7 @@ void flying_object_update_splash(Moby *obj) {
     part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
-    vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
+    vec_add_object_direction_scaled(position, ctx, PER_SEC_SQ(11));
     part_emit_sparkle(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
@@ -302,7 +304,7 @@ void flying_object_update_splash(Moby *obj) {
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            ctx->unk_08 = -0.025000002f;
+            ctx->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_hero_ground_collision.point.f[2];
@@ -314,10 +316,10 @@ void flying_object_update_splash(Moby *obj) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -335,7 +337,7 @@ void flying_object_update_splash(Moby *obj) {
                         obj->command = 1;
                         qcopy(obj->position, &g_hero_ground_collision.point);
                         reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
                     }
                 }
@@ -344,7 +346,7 @@ void flying_object_update_splash(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &g_hero_ground_collision.point);
                     reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
                 }
             }
@@ -371,7 +373,7 @@ void flying_object_update_bounce(Moby *obj) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -392,7 +394,7 @@ void flying_object_update_bounce(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (ctx->unk_14)++;
+    ctx->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_hero_ground_collision.moby;
         if (hit) {
@@ -407,7 +409,7 @@ void flying_object_update_bounce(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
                 }
             }
@@ -416,7 +418,7 @@ void flying_object_update_bounce(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_hero_ground_collision.point);
                 reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
             }
         }

@@ -8,7 +8,7 @@ void electric_orb_set_position_mode(Moby *moby, char *position, int mode) {
     char *dst = moby->position;
     char *state;
 
-    *(VecQuad *)dst = *(VecQuad *)position;
+    vec_copy(dst, position);
     state = moby->pvars;
     *(int *)(state + 0xC) = mode;
     *(int *)state = 5;

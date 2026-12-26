@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -74,7 +75,7 @@ void cam_path_update_cinematic(Camera *camera) {
             qcopy(position, path_points);
             if (settings->look_moby >= 0) {
                 target_moby = g_moby_array_base + (settings->look_moby << 8);
-                offset = (float *)(settings->look_offset);
+                offset = (float *)settings->look_offset;
                 v1[0] = offset[0];
                 v1[1] = offset[1];
                 v1[2] = offset[2];
@@ -134,7 +135,7 @@ void cam_path_update_cinematic(Camera *camera) {
 
         path = g_launch_path_table[settings->path];
         qcopy(va, camera->pos);
-        path_done = Spline_AdvanceByDistance(path, camera->pos, (int *)follow, &follow->segment_dist, settings->speed * 0.01666666753590107f, 0);
+        path_done = Spline_AdvanceByDistance(path, camera->pos, (int *)follow, &follow->segment_dist, settings->speed * PER_SEC(1), 0);
         if (follow->timer != 0) {
             if (FastDecTimer(&follow->timer) != 0) {
                 path_done = 1;
@@ -177,7 +178,7 @@ void cam_path_update_cinematic(Camera *camera) {
                     span_length = span_length + *(float *)(path + j2 * 16 + 0x1C);
                 }
                 fov_degrees = math_cosine_blend(fov_keys->vals[i], fov_keys->vals[i + 1], distance_into_span / span_length);
-                half_fov = fov_degrees * 0.00872664712369442f;
+                half_fov = fov_degrees * DEG_PER_SEC(30);
                 sine = FastSin(half_fov);
                 cosine = FastCos(half_fov); view_params = g_hud_float_params; *(float *)(view_params + 0xB0) = sine / cosine;
                 UpdateViewContext();
@@ -189,7 +190,7 @@ void cam_path_update_cinematic(Camera *camera) {
         follow->dist = travelled;
         if (settings->look_moby >= 0) {
             char *followed_moby = g_moby_array_base + (settings->look_moby << 8);
-            float *offset = (float *)(settings->look_offset);
+            float *offset = (float *)settings->look_offset;
             v2[0] = offset[0];
             v2[1] = offset[1];
             v2[2] = offset[2];

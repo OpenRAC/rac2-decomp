@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,7 +35,7 @@ void vehicle_end_ride(Moby *vehicle)
     level_set_game_state_pair(0, 0, 1);
     g_hero.hide_hero = 0;
     ref_L08_0041EA88_00(0, 1);
-    g_hero.motion.platform_delta[2] = 0.16666667f;
+    g_hero.motion.platform_delta[2] = PER_SEC(10);
     g_hero.ship_class = -1;
     g_hero.ship_moby = 0;
     if (vars->unk_074 != 0)

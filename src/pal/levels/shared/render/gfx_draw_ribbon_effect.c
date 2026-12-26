@@ -34,7 +34,7 @@ extern int g_ripple_grid_duration,g_ripple_grid_fade_start;
 
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away (PAL). */
 void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
-    GfxL06DrawRibbonEffectVars *data = (moby->pvars);
+    GfxL06DrawRibbonEffectVars *data = moby->pvars;
     char *base = *(char **)((data->unk_0C << 8) + (int)g_moby_l06_table + 0x68);
     char scratch[(unsigned int)data->unk_04 * 0x40];
     struct {
@@ -72,7 +72,7 @@ void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
         for (n = 0; n < data->unk_04; n++) {
             euler_to_matrix(scratch + n * 0x40, moby->rot);
             multiply_matrix(scratch + n * 0x40, scratch + n * 0x40, buffers.rotation);
-            *(VecQuad *)(scratch + n * 0x40 + 0x30) = *(VecQuad *)moby->position;
+            vec_copy(scratch + n * 0x40 + 0x30, moby->position);
             *(float *)(scratch + n * 0x40 + 0x38) += IntToFloat(n + 1) * data->unk_08;
         }
     }

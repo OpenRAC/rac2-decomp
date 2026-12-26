@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/tumbling_piece.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -111,7 +112,7 @@ void tumbling_pieces_update_pal(Moby *moby)
         if (!fast_dec_word_timer(&active_record->time_left)) continue;
         if (*(int *)(*(char **)((char *)active_record + 0xb0) + 0x98) && !active_record->has_hit && active_record->can_hit) {
             FastVecSub(offset_vec, current_pos, start_pos);
-            vec_scale_to_length(offset_vec, offset_vec, 0.040000003f);
+            vec_scale_to_length(offset_vec, offset_vec, PAL_SPEED(PER_SEC(2)));
             amount = active_record->damage;
             *(int *)&moby->parent = *(int *)(*(char **)((char *)active_record + 0xcc) + 0x20);
             make_hit_descriptor(hit_event, moby, 0x210000, offset_vec, amount);

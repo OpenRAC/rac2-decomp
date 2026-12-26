@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 extern int fast_dec_word_timer(void *);
 extern void vec_transform_or_copy(void *dest, void *source);
@@ -27,13 +28,13 @@ void part_l00_update_effect_slots_2_pal(void)
                 position[axis] = value + 8.0f;
         }
         if (*(int *)(record + 0x518) == 0) {
-            math_spring_float_to_goal((float *)(record + 0x510), 0.5f, (float *)(record + 0x51C), 0.0024f, 0.00024000001f, 0.024f);
+            math_spring_float_to_goal((float *)(record + 0x510), 0.5f, (float *)(record + 0x51C), 0.0024f, PAL_SPEED(0.0002f), 0.024f);
             if (*(float *)(record + 0x510) == 0.5f) {
                 *(int *)(record + 0x518) = 2;
                 *(int *)(record + 0x520) = 50;
             }
         } else if (*(int *)(record + 0x518) == 1) {
-            math_spring_float_to_goal((float *)(record + 0x510), 0.0f, (float *)(record + 0x51C), 0.0024f, 0.00024000001f, 0.024f);
+            math_spring_float_to_goal((float *)(record + 0x510), 0.0f, (float *)(record + 0x51C), 0.0024f, PAL_SPEED(0.0002f), 0.024f);
             if (*(float *)(record + 0x510) == 0.0f)
                 *(int *)(record + 0x514) = 0;
         } else if (fast_dec_word_timer((int *)(record + 0x520))) {

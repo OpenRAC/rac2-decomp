@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -31,7 +33,7 @@ void moby_transform_offset_to_world(Moby *moby, char *out)
     *(VecQuad *)offset = zero;
     offset[0] = g_moby_offset_x;
     offset[3] = 1.0f;
-    *(VecQuad *)rotated = *(VecQuad *)offset;
+    vec_copy(rotated, offset);
     matrix_mul_vec3(rotated, rotated, moby->rot_rows);
     FastVecAdd(out, rotated, moby->position);
 }
@@ -92,7 +94,7 @@ int trail_update_slot(Moby *self)
     slots[source->index].u += g_trail_u_scroll_step;
     if (slots[source->index].u >= 4.0f)
         slots[source->index].u -= 4.0f;
-    vec_scale_to_length(rot, source, g_trail_rotation_rate * 0.016666668f);
+    vec_scale_to_length(rot, source, g_trail_rotation_rate * PER_SEC(1));
     FastVecAdd(&slots[source->index], &slots[source->index], rot);
     FastVecAdd(&slots[source->index].a, &slots[source->index].a, rot);
     return 1;
@@ -103,7 +105,6 @@ extern unsigned char g_fireboot_debris_kind_base __attribute__((sda));
 extern int g_frame_l00_counter MACRO_ADDR;
 /* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
 typedef struct { unsigned char pad0[0xC]; int used; unsigned char pad10[4]; unsigned char id[8]; } SlotEntry1270;
-extern int g_pad_pressed_flags NOT_SDA;
 extern float g_fireboot_trail_params_a[4];
 extern float g_fireboot_trail_params_b[4];
 extern void node_free_slot(int);
@@ -112,7 +113,7 @@ extern void *part_spawn_debris_two_mode(void *,int,int,int,int,int,void *,float,
 extern void ref_L00_003B1270_0(int,int,int,void *,int);
 
 /* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
-   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_pressed_flags set
+   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_state.held set
    (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
    ref_L00_003B1270_0. */
 /* Per-frame update for the Fireboot Weapon moby: spawns trail particles at the hero while the button is held. */
@@ -138,7 +139,7 @@ void fireboot_weapon_update(Moby *moby)
         moby->state = 2;
         break;
     case 2:
-        if (g_pad_pressed_flags & g_hero.items[0].button_mask) {
+        if (g_pad_state.held & g_hero.items[0].button_mask) {
             entry = RecordHeroTrailNode(g_hero.motion.pos);
             if (entry) {
                 slot = g_trail_slot_head - 1;

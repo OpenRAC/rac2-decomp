@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -65,14 +66,14 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
                 FastVecSub(&frame.ray,&frame.ray,&frame.axis);
                 dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows);
                 { float len=FastVecLength(&frame.ray);
-                if(len!=0.0f && 1.5707964f-FastArcSin(dot/len)<1.0471977f) accepted=1; }
+                if(len!=0.0f && (PI / 2)-FastArcSin(dot/len)<DEG(60)) accepted=1; }
             }
             }
         } else {
             if(distance<2.5f) {
                 Moby *pobj=g_hero.moby;
                 angle=fast_arc_tan(candidate->position[0]-g_hero.motion.pos[0],candidate->position[1]-g_hero.motion.pos[1]);
-                if(FastDiffRots(pobj->rot[2],angle)<1.0471977f && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
+                if(FastDiffRots(pobj->rot[2],angle)<DEG(60) && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
@@ -81,12 +82,12 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
-        if(g_aim_target_max_angle_degrees*0.017453294f<angle && (definition=moby_get_target_info(candidate))!=0) {
+        if(g_aim_target_max_angle_degrees*DEG(1)<angle && (definition=moby_get_target_info(candidate))!=0) {
             radius=IntToFloat((unsigned char)definition->radius)*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }
-        if(angle<g_aim_target_max_angle_degrees*0.017453294f) {
+        if(angle<g_aim_target_max_angle_degrees*DEG(1)) {
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,moby,0)) {
@@ -103,7 +104,7 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
         }
     }
     for(i=0;i<disabled_count;++i) { Moby *disabled_moby=frame.disabled[i]; disabled_moby->collision=disabled_moby->pclass->collision; }

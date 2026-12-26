@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "pvars/countdown_explosive.h"
 #include "structs/moby.h"
@@ -37,7 +38,7 @@ void level_update_background(void) {
     gfx_resident_table_reset();
     g_level_background_ptr = (int)g_level_background_data;
 
-    if (g_current_map_index == 2)
+    if (g_current_map_index == LEVEL_MAKTAR_NEBULA)
         sky_update_effects();
     else
         gfx_update_all_view_transforms();

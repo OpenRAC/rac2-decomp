@@ -1,5 +1,6 @@
 /* DrawPathPuzzleHud_pal, the PAL copy of DrawPathPuzzleHud: the same C. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -160,7 +161,7 @@ void DrawPathPuzzleHud_pal(Moby *moby)
                         break;
                     }
                 FastVecCross(&axis, &g_puzzle_node_directions[puzzle->node], &g_puzzle_node_directions[k]);
-                vec_set_direction_with_complement(&axis, &axis, 0.17453294992446899f);
+                vec_set_direction_with_complement(&axis, &axis, DEG(10));
                 quaternion_to_rotation_basis(&axis, &rotation);
                 matrix_mul_vec3(&tip, &g_puzzle_node_directions[puzzle->node], &rotation);
                 vec_scale_to_length(&tip, &tip, 1.0f);
@@ -190,7 +191,7 @@ void DrawPathPuzzleHud_pal(Moby *moby)
 
         pulse = FastTweenColor(0x80F0C070, 0x40F0C070,
                           FastSin(IntToFloat(g_frame_l03_counter % 50) * 0.12483149f
-                                        - 3.14159274f) * half + half);
+                                        - PI) * half + half);
         numerator = IntToFloat(puzzle->amount);
         denominator = IntToFloat(g_path_puzzle_timer_max);
         left = g_path_puzzle_label_left + 2;

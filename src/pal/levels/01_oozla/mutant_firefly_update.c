@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -114,7 +116,7 @@ void mutant_firefly_update_pal(Moby *moby)
             target_height = data->lowest_z - 1.7f;
             break;
         }
-        math_step_value_toward_target(&moby->position[2], target_height, 0.010000001f, 0.006f, &data->height_speed, 0.6f);
+        math_step_value_toward_target(&moby->position[2], target_height, PAL_ACCEL(PER_SEC_SQ(25)), 0.006f, &data->height_speed, 0.6f);
         if (moby_get_anim_value(moby) < 12.0f) {
             qcopy(vec, moby->position);
             vec[2] = data->lowest_z;
@@ -127,7 +129,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 3);
                 }
-                data->wing_delay = ((s32)(math_random_int_range(0xB4, 0x168)) * 5 + 2) / 6;
+                data->wing_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
                 moby_set_state(moby, 5, -1);
                 break;
             case 1:
@@ -153,14 +155,14 @@ void mutant_firefly_update_pal(Moby *moby)
             if (moby->next_seq != 3) {
                 anim_start_blended_pal(moby, 3, 0, 3);
             }
-            data->wing_delay = ((s32)(math_random_int_range(0xB4, 0x168)) * 5 + 2) / 6;
+            data->wing_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
             moby_set_state(moby, 5, -1);
         }
         if (data->height_speed < 0.0f || data->stuck_frames >= 0xC9) {
             if (moby->next_seq != 3) {
                 anim_start_blended_pal(moby, 3, 0, 3);
             }
-            data->wing_delay = ((s32)(math_random_int_range(0xB4, 0x168)) * 5 + 2) / 6;
+            data->wing_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
             moby_set_state(moby, 5, -1);
         }
         moby->position[2] -= 0.3f;
@@ -171,16 +173,16 @@ void mutant_firefly_update_pal(Moby *moby)
         break;
     case 5:
         if (fast_dec_word_timer(&data->timer_258) != 0) {
-            data->sway_speed_x = math_random_float_range(10.0f, 180.0f) * 0.0003490659f;
-            data->timer_258 = ((s32)(math_random_int_range(0x1E, 0xB4)) * 5 + 2) / 6;
+            data->sway_speed_x = math_random_float_range(10.0f, 180.0f) * PAL_SPEED(DEG_PER_SEC(1));
+            data->timer_258 = PAL_FRAMES(math_random_int_range(0x1E, 0xB4));
         }
         if (fast_dec_word_timer(&data->timer_25C) != 0) {
-            data->sway_speed_y = math_random_float_range(60.0f, 170.0f) * 0.0003490659f;
-            data->timer_25C = ((s32)(math_random_int_range(0x3C, 0xC8)) * 5 + 2) / 6;
+            data->sway_speed_y = math_random_float_range(60.0f, 170.0f) * PAL_SPEED(DEG_PER_SEC(1));
+            data->timer_25C = PAL_FRAMES(math_random_int_range(0x3C, 0xC8));
         }
         if (fast_dec_word_timer(&data->bob_delay) != 0) {
-            data->sway_size = math_random_float_range(30.0f, 160.0f) * 0.0003490659f;
-            data->bob_delay = ((s32)(math_random_int_range(0x2D, 0x5A)) * 5 + 2) / 6;
+            data->sway_size = math_random_float_range(30.0f, 160.0f) * PAL_SPEED(DEG_PER_SEC(1));
+            data->bob_delay = PAL_FRAMES(math_random_int_range(0x2D, 0x5A));
         }
         data->sway_phase_x = FastAddRotations(data->sway_phase_x, data->sway_speed_x);
         data->sway_phase_y = FastAddRotations(data->sway_phase_y, data->sway_speed_y * FastSin(data->sway_phase_x));
@@ -205,7 +207,7 @@ void mutant_firefly_update_pal(Moby *moby)
         switch (moby->behavior) {
         case 0:
             if (data->wing_delay == 0) {
-                data->wing_delay = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
+                data->wing_delay = PAL_FRAMES(math_random_int_range(0x1E, 0x5A));
                 if (data->wing_delay >= 7 && moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 3);
                 }
@@ -217,7 +219,7 @@ void mutant_firefly_update_pal(Moby *moby)
             moby_l01_steer_toward_target_pal(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, data->bob_height + 1.7f, 1.0f);
             if (data->wing_delay == 0) {
                 moby_pick_random_home_target(moby);
-                data->wing_delay = ((s32)(math_random_int_range(0, 0)) * 5 + 2) / 6;
+                data->wing_delay = PAL_FRAMES(math_random_int_range(0, 0));
                 if (data->wing_delay >= 7 && moby->next_seq != 1) {
                     anim_start_blended_pal(moby, 1, 0, 3);
                 }
@@ -238,7 +240,7 @@ void mutant_firefly_update_pal(Moby *moby)
         data->range = 0;
         if (data->aim.found == 1 || data->unk_238 != 0) {
             if (math_random_int_below(9) == 0) {
-                data->unk_238 = ((s32)(math_random_int_range(0x12C, 0x168)) * 5 + 2) / 6;
+                data->unk_238 = PAL_FRAMES(math_random_int_range(0x12C, 0x168));
                 data->range = data->aim_range;
                 data->aim_target = data->far_record;
                 moby_set_state(moby, 7, 0);
@@ -252,7 +254,7 @@ void mutant_firefly_update_pal(Moby *moby)
         switch (moby->behavior) {
         case 0:
             if (data->wing_delay == 0) {
-                data->wing_delay = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
+                data->wing_delay = PAL_FRAMES(math_random_int_range(0x1E, 0x5A));
                 if (data->wing_delay >= 7 && moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 3);
                 }
@@ -267,7 +269,7 @@ void mutant_firefly_update_pal(Moby *moby)
             }
             if (data->wing_delay == 0) {
                 moby_pick_random_home_target(moby);
-                data->wing_delay = ((s32)(math_random_int_range(0, 0)) * 5 + 2) / 6;
+                data->wing_delay = PAL_FRAMES(math_random_int_range(0, 0));
                 if (data->wing_delay >= 7 && moby->next_seq != 1) {
                     anim_start_blended_pal(moby, 1, 0, 3);
                 }
@@ -332,7 +334,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 }
                 if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     data->wing_delay = 0x64;
-                    data->call_delay = ((s32)(math_random_int_range(0xB4, 0x104)) * 5 + 2) / 6;
+                    data->call_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x104));
                     if (moby->next_seq != 1) {
                         anim_start_blended_pal(moby, 1, 0, 3);
                     }
@@ -391,7 +393,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 3);
                 }
-                data->call_delay = ((s32)(math_random_int_range(0xB4, 0x104)) * 5 + 2) / 6;
+                data->call_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x104));
                 data->range = data->aim_range;
                 data->aim_target = data->far_record;
                 moby_set_state(moby, 7, 1);

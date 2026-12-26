@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -68,7 +69,7 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
                     HealthDrainSlotsData *slot=&g_health_drain_slots[i];
                     float *health;
                     slot->state=0;
-                    slot->timer=((s32)(g_health_drain_table[mode][id].frames*60) * 5 + 2) / 6;
+                    slot->timer=PAL_FRAMES(g_health_drain_table[mode][id].frames*60);
                     slot->unk_010=g_health_drain_table[mode][id].unk_004; slot->unk_014=((g_health_drain_table[mode][id].unk_00C) * 5.0f + 2.0f) * 0.16666667f;
                     slot->object=object;slot->owner=owner;
                     health=moby_get_target_info(object);
@@ -89,7 +90,7 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
                         vec_scale_to_length(damage.push.f,damage.push.f,0.002f);
                         g_health_drain_attacker->owner=slot->owner;
                         make_hit_descriptor(damage.push.f,g_health_drain_attacker,0x810000,backwards,0.001f);
-                        *(VecQuad *)damage.push.f=*(VecQuad *)backwards;
+                        vec_copy(damage.push.f, backwards);
                         damage.push.f[3]=HIT_PUSH_MARK;
                         damage.has_push=1;
                         damage.kind=5;

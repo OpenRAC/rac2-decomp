@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 #include "structs/particle.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -65,7 +66,7 @@ void part_init_trail_sparkle_pairs(void) {
         }
         index += 1;
         moby_get_facing_direction(g_hero.moby->position, drift);
-        vec_scale_to_length(drift, drift, -0.00277777785f);
+        vec_scale_to_length(drift, drift, -PER_SEC_SQ(10));
         FastVecAdd(point, point, drift);
     } while (index < SPARKLE_PAIR_COUNT);
 }

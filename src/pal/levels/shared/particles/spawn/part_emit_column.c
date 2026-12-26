@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -32,7 +33,7 @@ void part_emit_column_pal(Moby *object, int full_density)
     Vec4 position, scratch, to;
     BarrierPiecesVars *state = object->pvars;
     float height = state->height;
-    float count = (height * 7.2900004386901855f) * g_column_float_params_a_gp[0];
+    float count = (height * 7.2900004f) * g_column_float_params_a_gp[0];
     float step;
     float zero;
     float base_width = 2.7f;
@@ -66,8 +67,8 @@ void part_emit_column_pal(Moby *object, int full_density)
             scratch.f[3] = size;
             vec_clear_128(to.f);
             to.f[3] = size;
-            kind = ((s32)math_random_int_range(1, g_column_int_params_b_gp[0]) * 5 + 2) / 6;
-            duration = ((s32)math_random_int_range(g_column_int_params_b[1], g_column_int_params_b[2]) * 5 + 2) / 6;
+            kind = PAL_FRAMES(math_random_int_range(1, g_column_int_params_b_gp[0]));
+            duration = PAL_FRAMES(math_random_int_range(g_column_int_params_b[1], g_column_int_params_b[2]));
             part_spawn_trail(position.f, scratch.f, to.f, first_color, second_color, kind, duration,
                           50, g_column_int_params_a_gp[0]);
             ++i;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -75,7 +76,7 @@ void ship_run_sequence_events_pal(Moby *moby)
                 }
             } else {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->ship_part) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,0.0025132746f,0.0025132746f,0.12566373f);
+                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
@@ -145,7 +146,7 @@ void ship_run_sequence_events_pal(Moby *moby)
         case 5:
             if(g_ship_sequence_event_states[i]!=0) {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x110,0.0f,part_vars+0x118,0,0.0025132746f,0.0025132746f,0.12566373f);
+                math_approach_target_with_direction_mode(part_vars+0x110,0.0f,part_vars+0x118,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
                 if(*(float *)((u8 *)part_vars + 0x110)>=0) g_ship_sequence_event_states[i]=2;
             }
             break;
@@ -180,7 +181,7 @@ void ship_run_sequence_events_pal(Moby *moby)
                 }
             } else {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,0.0025132746f,0.0025132746f,0.12566373f);
+                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
             break;

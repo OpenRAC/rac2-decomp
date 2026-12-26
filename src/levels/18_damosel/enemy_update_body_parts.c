@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
@@ -46,10 +47,10 @@ void enemy_update_body_parts(u8 *moby) {
     Moby *thisMoby = moby;
     u8 *vars = thisMoby->pvars;
     gfx_update_color_fade(moby, vars + 0x50);
-    joint_turn_update(thisMoby, vars + 0x680, 1, 0.029999999329447746f,
-                  0.30000001192092896f);
-    joint_turn_update(thisMoby, vars + 0x600, 0, 0.029999999329447746f,
-                  0.30000001192092896f);
+    joint_turn_update(thisMoby, vars + 0x680, 1, 0.03f,
+                  0.3f);
+    joint_turn_update(thisMoby, vars + 0x600, 0, 0.03f,
+                  0.3f);
     joint_turn_set_cheat_scale(thisMoby, vars + 0x770, 2, 1, 2.5f);
     if (thisMoby->state_time <= 0xFFFEu) {
         thisMoby->state_time = thisMoby->state_time + 1;
@@ -291,12 +292,12 @@ float extermibot_get_turn_angle_to_point(Moby *moby, float *point)
         target = (void *)vars->target_7C0;
         angle = fast_arc_tan(point[0] - target->position[0], point[1] - target->position[1]);
         angle = FastDiffRots(target->rot[2], angle);
-        return angle - 1.5707964897155762f;
+        return angle - DEG(90);
     }
     target = (void *)vars->target_7C0;
     angle = fast_arc_tan(point[0] - target->position[0], point[1] - target->position[1]);
     angle = FastDiffRots(target->rot[2], angle);
-    return angle - 1.5707964897155762f;
+    return angle - DEG(90);
 }
 
 
@@ -326,10 +327,10 @@ s32 extermibot_is_facing_point(Moby *moby, float *point) {
     ExtermibotVars *vars = moby->pvars;
     if (vars->cable_state != 0) {
         return FastDiffRots(vars->target_7C0->rot[2], angle) <
-               0.03490658849477768f;
+               DEG(2);
     }
     return FastDiffRots(vars->target_7C0->rot[2], angle) <
-           0.00872664712369442f;
+           DEG_PER_SEC(30);
 }
 
 extern u16 *g_condition_target_lists[];
@@ -384,12 +385,12 @@ s32 extermibot_find_nearest_protopet(Moby *moby)
 
 /* Sets the turning and speed limits for slow movement. */
 void extermibot_set_slow_limits(u8 *moby) {
-    moby_set_controller_speed_limits(moby, 0.0055555557f, 0.05333334f, 0.027925272f, 0.8377582f);
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(20), 0.05333334f, DEG_PER_SEC(96), PER_SEC(DEG(2880)));
 }
 
 /* Sets the turning and speed limits for fast movement. */
 void extermibot_set_fast_limits(u8 *moby) {
-    moby_set_controller_speed_limits(moby, 0.1388889f, 0.18333334f, 0.027925272f, 0.8377582f);
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(500), PER_SEC(11), DEG_PER_SEC(96), PER_SEC(DEG(2880)));
 }
 
 extern u8 g_data_block_base[];
@@ -450,7 +451,7 @@ void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
     object->flags &= ~MOBY_NO_UPDATE;
     state->unk_7E8 = 0.5f;
     object->scale = object->pclass->scale * 0.5f;
-    if ((state->unk_7C0)) {
+    if (state->unk_7C0) {
         *(u16 *)((state->unk_7C0) + 0x34) &= 0xFFBE;
         *(u16 *)((state->unk_7C0) + 0x34) |= 0x1000;
         *(int *)((state->unk_7C0) + 0x98) = ((Moby *)state->unk_7C0)->pclass->collision;
@@ -459,7 +460,7 @@ void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
         *(float *)((state->unk_7C0) + 0x2C) = ((Moby *)state->unk_7C0)->pclass->scale *
                                  state->unk_7E8;
     }
-    if ((state->unk_7C4)) {
+    if (state->unk_7C4) {
         *(u16 *)((state->unk_7C4) + 0x34) &= 0xFFBE;
         *(u16 *)((state->unk_7C4) + 0x34) |= 0x1000;
         *(int *)((state->unk_7C4) + 0x98) = ((Moby *)state->unk_7C4)->pclass->collision;
@@ -468,7 +469,7 @@ void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
         *(float *)((state->unk_7C4) + 0x2C) = ((Moby *)state->unk_7C4)->pclass->scale *
                                  state->unk_7E8;
     }
-    if ((state->unk_7C8)) {
+    if (state->unk_7C8) {
         *(u16 *)((state->unk_7C8) + 0x34) &= 0xFFBE;
         *(u16 *)((state->unk_7C8) + 0x34) |= 0x1000;
         *(int *)((state->unk_7C8) + 0x98) = ((Moby *)state->unk_7C8)->pclass->collision;
@@ -594,12 +595,12 @@ void extermibot_fire_shot_at_target(Moby *moby)
     FastVecAdd(pos, pos, delta);
     vec_scale_to_length(delta, delta, 3.0f);
     FastVecSub(end, vars->cable_goal, delta);
-    launchHeight = weapon_compute_shot_launch_speed(pos, end, 0, 0.25f, -0.0019444444915279746f);
+    launchHeight = weapon_compute_shot_launch_speed(pos, end, 0, 0.25f, -PER_SEC_SQ(7));
     FastVecSub(vel, end, pos);
     vel[2] = 0.0f;
     vec_scale_to_length(vel, vel, 0.25f);
     vel[2] = launchHeight;
-    shot = fireball_spawn(moby, pos, vel, 30, 0.0019444444915279746f,
+    shot = fireball_spawn(moby, pos, vel, 30, PER_SEC_SQ(7),
                          (float)vars->info.attack_damage[0]);
     PlayMobySound(7, 0, moby);
     shot->scale = 0.005f;

@@ -52,9 +52,9 @@ void arena_update_group_enemies_pal(Moby *moby) {
         if (member == 0)
             break;
         state_byte = member->state;
-        if (state_byte == 0xFE)
+        if (state_byte == MOBY_FREE)
             continue;
-        if (state_byte == 0xFD)
+        if (state_byte == MOBY_DELETED)
             continue;
         if (state_byte < 3)
             continue;

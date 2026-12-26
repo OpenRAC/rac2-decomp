@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/target_follower.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ void target_l08_follower_update(Moby *moby)
         (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* vars->grow);
     moby->alpha = g_follower_moby_flag;
     target = (void *)vars->target;
-    if (!target || (target->state)==0xFE || (target->state)==0xFD) {
+    if (!target || target->state==MOBY_FREE || target->state==MOBY_DELETED) {
         DeleteMoby(moby);
         return;
     }
@@ -56,7 +57,7 @@ void target_l08_follower_update(Moby *moby)
     moby->rot[2] = fast_arc_tan(vars->goal_x-moby->position[0],vars->goal_y-moby->position[1]);
     distance = vec_distance_xy(moby->position,vars);
     distance = fast_arc_tan(distance,vars->goal_z-moby->position[2]);
-    scale = g_follower_angle_degrees*0.00029088825f;
+    scale = g_follower_angle_degrees*DEG_PER_SEC(1);
     moby->rot[1] = -distance;
     moby->rot[0] = FastAddRotations(moby->rot[0],scale);
 }

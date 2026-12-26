@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@ void hero_compute_push_direction(float angle)
     float useAngle;
     float length;
     useAngle = g_hero.motion.rot[2];
-    if (angle <= 3.1415927f)
+    if (angle <= PI)
         useAngle = angle;
     length = g_hero.ground_speed;
     if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {

@@ -13480,7 +13480,7 @@ D_L09_00260610	g_hero_state_def_table	descriptive	config/names_local.tsv
 D_L04_00276890	g_hero_state_entries	descriptive	config/names_local.tsv		
 D_L04_001B9698	g_camera_l04_yaw	descriptive	config/names_local.tsv		g_hero_l04_state_extra
 D_L18_001B9680	g_camera_l18_state	descriptive	config/names_local.tsv		g_hero_l18_state_extra
-D_00138354	g_hero_state_flags	descriptive	config/names_local.tsv		
+D_00138354	g_pad_state_no_direction	descriptive	config/names_local.tsv		g_hero_state_flags
 D_L07_001A7CD8	g_hero_l07_state_float_a	descriptive	config/names_local.tsv		
 D_L20_001A7CD8	g_hero_l20_state_float_a	descriptive	config/names_local.tsv		
 D_L07_001A7CDC	g_hero_l07_state_float_b	descriptive	config/names_local.tsv		
@@ -15485,7 +15485,7 @@ D_L01_0021D5F0	g_menu_l01_init_entries	descriptive	config/names_local.tsv
 D_L23_0021E770	g_menu_l23_init_entries	descriptive	config/names_local.tsv		
 D_L24_0021C7F0	g_menu_l24_init_entries	descriptive	config/names_local.tsv		
 D_L26_0021CCB0	g_menu_l26_init_entries	descriptive	config/names_local.tsv		
-D_00138344	g_menu_input_flags	descriptive	config/names_local.tsv		
+D_00138344	g_pad_state_pressed_unmasked	descriptive	config/names_local.tsv		g_menu_input_flags
 D_L01_002882D0	g_menu_l01_item_callback	descriptive	config/names_local.tsv		
 D_L05_0029D540	g_menu_l05_item_callback	descriptive	config/names_local.tsv		
 D_L00_001AA830	g_menu_l00_item_list	descriptive	config/names_local.tsv		
@@ -16443,17 +16443,17 @@ D_001A7428	g_pad_device_idle_flag	descriptive	config/names_local.tsv
 D_00138500	g_pad_device_state	descriptive	config/names_local.tsv		
 D_L08_001B2504	g_pad_edge_flag	descriptive	config/names_local.tsv		
 D_L07_001B1E04	g_pad_extra_flag	descriptive	config/names_local.tsv		
-D_00138324	g_pad_held_flags	descriptive	config/names_local.tsv		
-D_001386A4	g_pad_held_flags_alt	descriptive	config/names_local.tsv		
-D_00138334	g_pad_held_rail	descriptive	config/names_local.tsv		
+D_00138324	g_pad_state_pressed	descriptive	config/names_local.tsv		g_pad_held_flags
+D_001386A4	g_pad_device_state_pressed	descriptive	config/names_local.tsv		g_pad_held_flags_alt
+D_00138334	g_pad_state_raw_pressed	descriptive	config/names_local.tsv		g_pad_held_rail
 D_L00_001B19C4	g_pad_hold_frame_count	descriptive	config/names_local.tsv		
 D_L08_001A8FB4	g_pad_lock_flag	descriptive	config/names_local.tsv		
-D_00138340	g_pad_menu_flags	descriptive	config/names_local.tsv		
+D_00138340	g_pad_state_held_unmasked	descriptive	config/names_local.tsv		g_pad_menu_flags
 D_00210AFC	g_pad_poll_funcs	descriptive	config/names_local.tsv		
 D_001B1D70	g_pad_port_request_block	descriptive	config/names_local.tsv		
 D_L00_001A8FB8	g_pad_press_window	descriptive	config/names_local.tsv		
-D_00138320	g_pad_pressed_flags	descriptive	config/names_local.tsv		
-D_00138330	g_pad_pressed_rail	descriptive	config/names_local.tsv		
+D_00138320	g_pad_state_held	descriptive	config/names_local.tsv		g_pad_pressed_flags
+D_00138330	g_pad_state_raw_held	descriptive	config/names_local.tsv		g_pad_pressed_rail
 D_L00_001AA430	g_pad_raw_input_value	descriptive	config/names_local.tsv		
 D_L00_001AA440	g_pad_reset_flag_a	descriptive	config/names_local.tsv		
 D_L00_001AA444	g_pad_reset_flag_b	descriptive	config/names_local.tsv		
@@ -19382,9 +19382,9 @@ D_L16_001B1B40	g_steering_limit_high_deg	descriptive	config/names_local.tsv
 D_L16_001B1B28	g_steering_rate_settings	descriptive	config/names_local.tsv		
 D_L16_001B1B18	g_steering_target_speed	descriptive	config/names_local.tsv		
 D_L16_001B1B1C	g_steering_target_speed_alt	descriptive	config/names_local.tsv		
-D_00138288	g_stick_axis_scaled	descriptive	config/names_local.tsv		
-D_00138280	g_stick_axis_x	descriptive	config/names_local.tsv		
-D_00138284	g_stick_axis_y	descriptive	config/names_local.tsv		
+D_00138288	g_pad_state_left_x	descriptive	config/names_local.tsv		g_stick_axis_scaled
+D_00138280	g_pad_state_right_x	descriptive	config/names_local.tsv		g_stick_axis_x
+D_00138284	g_pad_state_right_y	descriptive	config/names_local.tsv		g_stick_axis_y
 D_L06_001B1A68	g_str_actor_debug_a	descriptive	config/names_local.tsv		
 D_L06_001B1AA0	g_str_actor_debug_b	descriptive	config/names_local.tsv		
 D_L06_001B0820	g_str_actor_hit_debug	descriptive	config/names_local.tsv		

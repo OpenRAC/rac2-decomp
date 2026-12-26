@@ -81,7 +81,7 @@ void path_shooter_update(Moby *obj) {
                 moby_set_state(obj,7,-1);
                 if(obj->next_seq)anim_start_blended(obj,0,0,20);
                 vars->attack_delay=120;
-                vars->back_heading=FastAddRotations(obj->rot[2],3.141590118408203f);
+                vars->back_heading=FastAddRotations(obj->rot[2],3.14159f);
             }
         }
         break;
@@ -94,7 +94,7 @@ void path_shooter_update(Moby *obj) {
 set_attack_animation:
             if(obj->next_seq!=anim_index+1)anim_start_blended(obj,anim_index+1,0,20);
             vars->anim_index=anim_index;
-            (vars->slot)++;
+            vars->slot++;
         }
         break;
     case 3:

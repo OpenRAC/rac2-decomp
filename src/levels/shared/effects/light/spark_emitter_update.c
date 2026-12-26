@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -48,9 +49,9 @@ void spark_emitter_update(Moby *self)
         FastVecAdd(origin, origin, self->position);
     }
     matrix_mul_vec3(dir0, g_spark_dir_a_gp, self->rot_rows);
-    vec_scale_to_length(dir0, dir0, speed.a * 0.016666668f);
+    vec_scale_to_length(dir0, dir0, speed.a * PER_SEC(1));
     matrix_mul_vec3(dir1, g_spark_dir_b, self->rot_rows);
-    vec_scale_to_length(dir1, dir1, speed.b * 0.016666668f);
+    vec_scale_to_length(dir1, dir1, speed.b * PER_SEC(1));
     g_spark_dir_a[1] = -g_spark_dir_a[1];
     g_spark_dir_b[1] = -g_spark_dir_b[1];
     part_spawn_spark_burst_line(origin, dir0, dir1, 12, 0, 0, 0, 15.0f);

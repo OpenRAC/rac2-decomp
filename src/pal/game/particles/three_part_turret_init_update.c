@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -52,7 +53,7 @@ void three_part_turret_init_update_pal(Moby *self)
         data->sound = 1;
         data->angle = 0;
         data->ticks = 0;
-        data->range *= 0.01745329424738884f;
+        data->range *= DEG(1);
         {
             char *spawn = (char *)data + 0x5A0;
             position = ((unsigned char *)self->position);
@@ -64,13 +65,13 @@ void three_part_turret_init_update_pal(Moby *self)
         data->unk_094 = 0.5f;
         data->unk_114 = 0.5f;
         data->unk_084 = 0.006f;
-        data->unk_09C = 0.4000000059604645f;
+        data->unk_09C = 0.4f;
         data->unk_0CC = -1;
         data->unk_0CD = -1;
         data->unk_0CE = -1;
         data->unk_0CF = -1;
         data->unk_0D2 = -1;
-        data->unk_118 = 0.4000000059604645f;
+        data->unk_118 = 0.4f;
         data->unk_070 = 15;
         data->unk_0A8 = 5;
         data->unk_071 = 19;
@@ -78,16 +79,16 @@ void three_part_turret_init_update_pal(Moby *self)
         data->unk_076 = 23;
         data->unk_077 = 24;
         data->unk_07C = 0.120000005f;
-        data->unk_080 = 0.080000006f;
+        data->unk_080 = PAL_SPEED(PER_SEC(4));
         data->unk_088 = 0.012f;
         data->unk_08C = 0.006f;
         data->unk_0D3 = -1;
-        data->unk_110 = 0.800000011920929f;
-        data->unk_11C = 0.4000000059604645f;
-        data->unk_120 = 1.134464144706726f;
-        data->unk_140 = 0.523598849773407f;
+        data->unk_110 = 0.8f;
+        data->unk_11C = 0.4f;
+        data->unk_120 = DEG(65);
+        data->unk_140 = DEG(30);
         data->unk_13C = 0.008f;
-        moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
+        moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         qcopy(data->unk_200, position);
         data->unk_250 = 0;
         data->unk_210 = 1.0f;
@@ -156,7 +157,7 @@ void three_part_turret_init_update_pal(Moby *self)
     if (state) {
         if (state == 5) {
             data->unk_0F0 = 0;
-            data->unk_0F4 = 1.0053098f;
+            data->unk_0F4 = PAL_SPEED(PER_SEC(DEG(2880)));
         }
         three_part_turret_alert_group(self);
         if ((unsigned)(state - 4) < 2 && g_moby_group_count >= (unsigned char)self->group && moby_count_group_not_in_state((unsigned char)self->group, -1) >= 2) {

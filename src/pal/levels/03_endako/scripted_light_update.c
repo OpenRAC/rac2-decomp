@@ -34,7 +34,7 @@ void scripted_light_update_pal(Moby *moby) {
                 }
             }
             if (g_endako_state.mode == 7) {
-                u8 *target = g_endako_state.unk_190;
+                u8 *target = g_endako_state.light_moby;
                 if (g_endako_state.timer >= 0x376) {
                     if (g_endako_state.timer < 0x3B3) {
                         old_count = state->ticks;

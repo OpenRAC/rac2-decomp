@@ -1,10 +1,12 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "globals/path_end_masks.h"
+#include "structs/movie.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselPartResetVars {
@@ -112,12 +114,12 @@ s32 mothership_is_single_rejected_bit(u64 mask) {
     return 0;
 }
 
-extern void module_l00_call_handler(void);
 
 /* Calls the measured shared helper and reports success. */
 /* Does nothing but call a shared helper and report that it worked. */
-s32 mothership_call_helper_return_true(void) {
-    module_l00_call_handler();
+/* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
+int mothership_call_helper_return_true(VideoDec *dec, int type, int number, int (*callback)(void *, void *, void *), void *arg) {
+    module_l00_call_handler(dec, type, number, (int)callback, (int)arg);
     return 1;
 }
 
@@ -153,7 +155,7 @@ void mothership_spring_second_measure(Moby *moby) {
     if (state->is_rising != 0)
         return;
     math_step_value_toward_target(&state->height_offset, &state->height_speed, state->height_goal,
-                  0.016666668f, 0.016666668f, 0.40833336f);
+                  PER_SEC(1), PER_SEC(1), PER_SEC(24.5f));
     state->move.braking *= 2.0f;
     if (math_fabs(state->height_offset - state->height_goal) < 0.1f) {
         state->is_rising = 1;
@@ -225,7 +227,7 @@ s32 part_spawn_effect_in_free_slot(char *obj, VecQuad *pos, s32 type, s32 effect
         if (slot != 0) {
             g_effect_pool_total++;
             g_effect_pool_counts[type]++;
-            *(VecQuad *)(slot + 0x10) = *(VecQuad *)saved;
+            vec_copy(slot + 0x10, saved);
         }
     }
     return i;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
 #include "vector_math.h"
@@ -25,7 +26,7 @@ extern void armed_enemy_drop_held_and_reset(char *, int, int);
    anti-dependence (priority 3) and the zero store at 0x2F4 goes first, as in retail; stored
    from `ang` itself, the two stores tie at priority 4 and the dying `ang` wins. The constant
    stores come out in an order of the scheduler's own (the statement order below is the
-   measured one), and 0.017453294f, 1.5707965f and 0.52359885f are retail's bits. */
+   measured one), and DEG(1), DEG(90) and DEG(30) are retail's bits. */
 /* Sets up the armed enemy on its first frame, then each frame checks for hits, plays the death animation when its health runs out and runs its partner logic. */
 void armed_enemy_update(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
@@ -37,7 +38,7 @@ void armed_enemy_update(Moby *self) {
         state->blocks.move = &state->move.radius;
         state->info.look_range = FloatToInt(15.0f);
         state->info.look_height = FloatToInt(16.0f);
-        ang = math_random_float_range(10.0f, 30.0f) * 0.017453294f;
+        ang = math_random_float_range(10.0f, 30.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
             dir = -ang;
         else
@@ -57,11 +58,11 @@ void armed_enemy_update(Moby *self) {
         state->move.radius = 1.0f;
         state->move.clearance = 0.2f;
         state->move.max_step_down = 0.3f;
-        state->move.max_slope = 1.5707965f;
-        state->move.walk_angle = 0.52359885f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
         state->timer = 0;
         state->move.arrive_distance = 0.01f;
-        state->move.gravity = 0.0055555557f;
+        state->move.gravity = PER_SEC_SQ(20);
         state->info.weight = 3;
         state->info.unk_09 = 1;
         state->info.aim_height = 0.75f;

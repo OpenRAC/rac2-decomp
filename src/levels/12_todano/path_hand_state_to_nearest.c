@@ -32,7 +32,7 @@ void path_hand_state_to_nearest(Moby *moby)
     f32 distance;
 
     if (state->woken_path != -1) {
-        *(VecQuad *)origin = *(VecQuad *)(g_path_zone_table[state->woken_path] + 0x10);
+        vec_copy(origin, g_path_zone_table[state->woken_path] + 0x10);
         bestEntity = 0;
         bestDistance = 100000.0f;
         for (entry = g_moby_l12_group_lists[moby->group];
@@ -65,7 +65,7 @@ void path_hand_state_to_nearest(Moby *moby)
             target->path = state->woken_path;
             target->was_woken = 1;
             target->wake_flags = 2;
-            target->keeps_moving = (state->keeps_moving);
+            target->keeps_moving = state->keeps_moving;
         }
     }
 }

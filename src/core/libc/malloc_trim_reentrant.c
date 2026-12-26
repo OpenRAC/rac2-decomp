@@ -72,14 +72,14 @@ s32 malloc_trim_reentrant(struct _reent *ptr, u32 pad) {
         return 0;
     } else {
         current_brk = (u8 *)MORECORE(0);
-        if (current_brk != (u8 *)(top) + top_size) {
+        if (current_brk != (u8 *)top + top_size) {
             malloc_lock_release(ptr);
             return 0;
         } else {
             new_brk = (u8 *)MORECORE(-extra);
             if (new_brk == (u8 *)MORECORE_FAILURE) {
                 current_brk = (u8 *)MORECORE(0);
-                top_size = current_brk - (u8 *)(top);
+                top_size = current_brk - (u8 *)top;
                 if (top_size >= (s64)MINSIZE) {
                     sbrked_mem = (u32)(current_brk - (u8 *)sbrk_base);
                     set_head(top, top_size | 1);

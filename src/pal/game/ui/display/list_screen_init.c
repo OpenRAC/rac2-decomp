@@ -37,8 +37,8 @@ void list_screen_init_pal(UiListScreen *obj, UiPool *pool)
         cell[3] = 0;
         cell[0] = 0;
     }
-    (obj->position)[0] = 256.0f;
-    (obj->position)[1] = 198.0f;
+    obj->position[0] = 256.0f;
+    obj->position[1] = 198.0f;
     sprite_init(obj->sprites, g_menu_widget_desc_first, pool);
     sprite_init(&obj->sprites[1], g_menu_widget_desc_second, pool);
     sprite_init(&obj->sprites[2], g_menu_widget_desc_third, pool);

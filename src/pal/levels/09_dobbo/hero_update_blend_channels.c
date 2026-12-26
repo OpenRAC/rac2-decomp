@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -18,14 +20,14 @@ void hero_l09_update_blend_channels_pal(void) {
     int hero_state_id;
     float distance;
 
-    if (g_hero.vehicle_mode == 0) {
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
         g_hero.capsule_top_target = 0.8f;
         g_hero.capsule_bottom_target = 0.7f;
         g_hero.capsule_radius_target = 0.45f;
     }
 
     mode = g_hero.state.control_mode;
-    if (mode == 4) {
+    if (mode == HERO_MODE_JUMP) {
         if (g_hero.takeoff_frame < g_hero.state_timer) {
             if (g_hero.past_jump_apex == 0) {
                 g_hero.capsule_bottom_target = g_hero.jump_capsule_bottom;
@@ -33,24 +35,24 @@ void hero_l09_update_blend_channels_pal(void) {
         }
     } else {
         hero_state_id = g_hero.state.current;
-        if (hero_state_id == 6) {
+        if (hero_state_id == HERO_STATE_FALL) {
             g_hero.capsule_bottom_target = 0.5f;
-        } else if (hero_state_id == 4) {
-            g_hero.capsule_top_target = 0.35000002384185791f;
+        } else if (hero_state_id == HERO_STATE_CROUCH) {
+            g_hero.capsule_top_target = PER_SEC(21);
         } else if ((u32)(mode - 0x11) < 2) {
             *(int *)&g_hero.capsule_top_target = 0;
             *(int *)&g_hero.capsule_bottom_target = 0;
-        } else if (hero_state_id == 0x7C) {
+        } else if (hero_state_id == HERO_STATE_FREEZE_IN_WATER) {
             g_hero.capsule_radius_target = 0.8f;
         }
     }
 
-    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == 0x12 || g_hero.state.prev2_control_mode == 0x12) goto slow;
-    if (g_hero.vehicle_mode == 0) {
+    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE || g_hero.state.prev2_control_mode == 0x12) goto slow;
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
         if (g_hero.capsule_bottom < 0.53f)
             goto slow;
     }
-    if (g_hero.state.control_mode == 0x11 || g_hero.in_water != 0) goto slow;
+    if (g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0) goto slow;
 
     distance = vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos);
     if (distance > g_hero.capsule_radius * 0.5f)
@@ -63,15 +65,15 @@ slow:
            is taken first and the runtime block is reached back from it. */
         u8 *channels = &g_hero.capsule_top;
         u8 *runtime = channels - 0x250;
-        float step = 0.024f;
+        float step = PAL_SPEED(0.02f);
         ApproachValue((float *)channels, *(float *)(runtime + 0x258), step);
         ApproachValue((float *)(channels + 4), *(float *)(runtime + 0x25C), step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),
             (float *)(channels + 0x18),
             *(float *)(runtime + 0x260),
-            0.028800001f,
-            0.43200004f,
-            0.080000006f);
+            PAL_ACCEL(0.02f),
+            PAL_ACCEL(0.3f),
+            PAL_SPEED(PER_SEC(4)));
     }
 }

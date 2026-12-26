@@ -17,7 +17,7 @@ s32 moves_page_text_update_us2(s32 menu) {
         g_choice_slide_choice = choice;
     }
     offset = choice * 4;
-    (*(s32 *)((s8 *)(menu) + (0x34))) = *(s32 *)((s8 *)&g_choice_slide_values + offset);
+    (*(s32 *)((s8 *)menu + 0x34)) = *(s32 *)((s8 *)&g_choice_slide_values + offset);
     *(s32 *)g_menu_choice_counter = choice + 1;
     return 0;
 }

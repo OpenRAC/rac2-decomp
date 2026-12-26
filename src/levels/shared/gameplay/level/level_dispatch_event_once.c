@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/moby.h"
+#include "enums/level.h"
 #include "globals/game_flag_table.h"
 
 extern GameFlagTable g_game_flag_table;
@@ -19,15 +20,15 @@ extern void level_clear_grid_bits_in_rect(int, int, int, int);
 int level_dispatch_event_once(void)
 {
     IndexMap map = g_index_map;
-    if (g_current_map_index == 2 && g_map_event_flag && ((g_game_flag_table.bits ^ 1) & 1)) {
+    if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_map_event_flag && ((g_game_flag_table.bits ^ 1) & 1)) {
         level_clear_grid_bits_in_rect(g_grid_clear_rect_a[0], g_grid_clear_rect_a[1],
                             g_grid_clear_rect_a[2], g_grid_clear_rect_a[3]);
         g_game_flag_table.bits |= 1;
-    } else if (g_current_map_index == 11 && g_map_event_flag && !(g_game_flag_table.bits & 2)) {
+    } else if (g_current_map_index == LEVEL_JOBA && g_map_event_flag && !(g_game_flag_table.bits & 2)) {
         level_clear_grid_bits_in_rect(g_grid_clear_rect_b[0], g_grid_clear_rect_b[1],
                             g_grid_clear_rect_b[2], g_grid_clear_rect_b[3]);
         g_game_flag_table.bits |= 2;
-    } else if (g_current_map_index == 7 && moby_get_current_variant_index() >= 0) {
+    } else if (g_current_map_index == LEVEL_SIBERIUS && moby_get_current_variant_index() >= 0) {
         int i = moby_get_current_variant_index();
         int bit = map.x[i];
         if ((unsigned)bit >= 8 || (((g_game_flag_table.bits >> bit) ^ 1) & 1)) {

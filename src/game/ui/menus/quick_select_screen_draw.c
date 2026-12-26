@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -7,7 +8,6 @@
 
 /* Draws the active menu, including eight widgets of each virtual-draw layout.
  * This unit disables GCSE to retain the two loops' separate cursor setup. */
-extern int g_menu_input_flags[];
 extern UiState *g_ui[] __attribute__((sda));
 extern int *widget_get_colors(void *);
 extern float *widget_get_scale(void *);
@@ -34,7 +34,7 @@ void quick_select_screen_draw(UiQuickSelectScreen *self)
     float *pos;
     int *color;
     if (self->enabled) {
-        if (g_menu_input_flags[0]&0xF000) math_ping_pong_blend_values(0,0,1,1,1);
+        if (g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values(0,0,1,1,1);
         widget214=&self->cursor; widget2A8=&self->ring_back; widget2F4=&self->ring_frame;
         color=widget_get_colors(widget214);
         cursorWidget=&self->ring_cursor;

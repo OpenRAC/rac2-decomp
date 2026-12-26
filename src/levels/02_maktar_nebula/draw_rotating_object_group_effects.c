@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -50,8 +51,8 @@ void DrawRotatingObjectGroupEffects(Moby *actor) {
     probe[3] = 1.0f;
     *(VecQuad *)point = 0;
     frame = IntToFloat(g_frame_l02_counter % 600);
-    point[0] = (frame * 0.0016666667f + frame * 0.0016666667f) * 3.1415927f - 3.1415927f;
-    *(VecQuad *)angles = *(VecQuad *)point;
+    point[0] = (frame * PER_SEC_SQ(6) + frame * PER_SEC_SQ(6)) * PI - PI;
+    vec_copy(angles, point);
     euler_to_matrix(rotation, angles);
     entry = g_entity_group_lists[actor->group];
     while (count < 32) {

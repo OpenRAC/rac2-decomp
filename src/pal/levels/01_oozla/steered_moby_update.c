@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -114,7 +115,7 @@ void steered_moby_update_pal(Moby *moby)
                 gfx_draw_vehicle_beam(moby,state);
                 *(VecQuad *)angles = 0;
                 angles[2] = g_hover_turn_rate_scale*(horizontal*0.0003490659f);
-                *(VecQuad *)start = *(VecQuad *)angles;
+                vec_copy(start, angles);
                 qzero_nc(rotation);
                 qzero_nc(basis[0]);
                 qzero_nc(matrix);
@@ -189,9 +190,9 @@ void steered_moby_update_pal(Moby *moby)
             if (g_pad_state.pressed & detonate) {
                 SpawnExplosionEffects_pal((char *)moby,velocity,explosion_at,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
                 count = coll_process_hit(moby->position,sphere_flags,moby,sphere_hit,g_hover_collision_radius);
-                *(VecQuad *)center = *(VecQuad *)moby->position;
+                vec_copy(center, moby->position);
                 moby_queue_knockback_for_nodes(moby,center,g_contact_moby_list,count,spared,0x830000,3,2,(&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
-                state->timer = (((int)(g_hover_state_flags) * 5 + 2) / 6);
+                state->timer = PAL_FRAMES(g_hover_state_flags);
                 moby->collision = 0;
                 moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
                 g_hero_misc_flag = 0;

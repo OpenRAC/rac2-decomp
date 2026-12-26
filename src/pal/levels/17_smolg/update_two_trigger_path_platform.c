@@ -57,9 +57,9 @@ void update_two_trigger_path_platform_pal(Moby *object)
     if (object->state == 0) {
         object->state = 1;
         if (state->path1 != -1)
-            *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path1] + 16);
+            vec_copy(object->position, g_path_l17_table[state->path1] + 16);
         else if (state->path2 != -1)
-            *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path2] + 16);
+            vec_copy(object->position, g_path_l17_table[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
         Moby *trigger = g_moby_l17_pool + state->trigger1 * 256;

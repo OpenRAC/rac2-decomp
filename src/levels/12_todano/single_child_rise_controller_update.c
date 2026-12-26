@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -68,7 +69,7 @@ void single_child_rise_controller_update(Moby *self)
 
     case 4: {
         s32 index;
-        vars->f4 = vars->f4 + 0.0013888889f;
+        vars->f4 = vars->f4 + PER_SEC_SQ(5);
         self->position[2] = self->position[2] + vars->f4;
         index = vars->f0;
         if (index != -1) {
@@ -98,7 +99,7 @@ void single_child_rise_controller_update(Moby *self)
             self->collision = 0;
             self->flags = (self->flags | 0x41) & 0xEFFF;
             linked_moby_trigger_burst(child);
-            vec_scale_to_length(offset, ((char *)self->rot_rows[0]), -0.10000000894069672f);
+            vec_scale_to_length(offset, ((char *)self->rot_rows[0]), -PER_SEC(6));
             part_spawn_masked_debris((char *)self, 0x3F, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             if (vars->f0 != -1) {
                 ((Moby *)g_moby_list_start)[vars->f0].flags &= 0xEFFF;

@@ -5,6 +5,7 @@
 #include "game/collision.h"
 #include "vector_math.h"
 
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "pvars/snowfall.h"
@@ -51,7 +52,7 @@ void snowfall_update(Moby *obj) {
     case 0:
         obj->update_dist = 255;
         obj->flags |= 0x100;
-        if (g_current_map_index == 7 && g_frame_l07_counter) {
+        if (g_current_map_index == LEVEL_SIBERIUS && g_frame_l07_counter) {
             part_scatter_around_camera(obj);
             moby_set_state(obj, 1, -1);
         }
@@ -61,7 +62,7 @@ void snowfall_update(Moby *obj) {
         g_snowfall_moby = (char *)obj;
         break;
     case 1:
-        if (g_current_map_index == 7 && g_cutscene_l07_active_flag == 1) {
+        if (g_current_map_index == LEVEL_SIBERIUS && g_cutscene_l07_active_flag == 1) {
             moby_set_state(obj, 2, -1);
             break;
         }
@@ -90,7 +91,7 @@ void snowfall_update(Moby *obj) {
     case 2:
         if (flag_set_first_pending(obj))
             g_snow_velocity_vec.z -= 60.0f;
-        if (g_current_map_index == 7 && g_cutscene_l07_active_flag != 1) {
+        if (g_current_map_index == LEVEL_SIBERIUS && g_cutscene_l07_active_flag != 1) {
             moby_set_state(obj, 1, -1);
             break;
         }

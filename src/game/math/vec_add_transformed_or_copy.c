@@ -19,6 +19,6 @@ void vec_add_transformed_or_copy(void *dest, void *source, void *extra)
         moby_transform_point_by_attachment((int)g_hero.moby, state, extra, &transformed);
         FastVecAdd(dest, source, &transformed);
     } else {
-        *(VecQuad *)dest = *(VecQuad *)source;
+        vec_copy(dest, source);
     }
 }

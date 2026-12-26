@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 
@@ -19,18 +20,18 @@ void hero_set_turn_rates(void)
             first = 0.01f;
     }
     if (g_hero.stick_magnitude == 1.0f) {
-        third = 0.09308424592018127f;
+        third = PER_SEC(DEG(320));
     } else {
-        third = speed * 0.06399541348218918f;
-        if (third > 0.09308424592018127f)
-            third = 0.09308424592018127f;
-        if (third < 0.03199770674109459f)
-            third = 0.03199770674109459f;
+        third = speed * DEG_PER_SEC(220);
+        if (third > PER_SEC(DEG(320)))
+            third = PER_SEC(DEG(320));
+        if (third < DEG_PER_SEC(110))
+            third = DEG_PER_SEC(110);
     }
     second = 0.27f;
     if (g_hero.run_quick_turn) {
         first = 0.035f;
-        third = 0.19489513337612152f;
+        third = PER_SEC(DEG(670));
     }
     switch (hero_slot_item_id(0)) {
     case 16:
@@ -43,11 +44,11 @@ void hero_set_turn_rates(void)
             if (speed > 0.95f) {
                 first = 0.017f;
                 second = 0.18f;
-                third = 0.1454441249370575f;
+                third = DEG_PER_SEC(500);
             } else {
                 first = speed * 0.009f;
                 second = 0.15f;
-                third = speed * 0.07853982597589493f;
+                third = speed * DEG_PER_SEC(270);
             }
         }
         break;

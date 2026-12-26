@@ -28,10 +28,10 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
         moby->behavior = 0;
         moby->state = 0;
         *(u32 *)(vars + 0x18) = (u32)owner;
-        *(VecQuad *)position = *(VecQuad *)start_pos;
-        *(VecQuad *)vars = *(VecQuad *)start_vel;
-        *(f32 *)(vars + 0x14) = turn_speed * 0.0002908882452175021f;
-        *(f32 *)(vars + 0x10) = move_speed * 0.00027777778450399637f;
+        vec_copy(position, start_pos);
+        vec_copy(vars, start_vel);
+        *(f32 *)(vars + 0x14) = turn_speed * 0.00029088825f;
+        *(f32 *)(vars + 0x10) = move_speed * 0.00027777778f;
         spin = math_random_angle();
         moby->rot[0] = spin;
         spin = math_random_angle();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -74,7 +75,7 @@ void rotating_parts_update_us2(Moby *moby)
         }
         vars->start_z = moby->position[2];
         if (vars->first_angle != 0.0f)
-            vars->first_angle *= 0.01745329424738884f;
+            vars->first_angle *= DEG(1);
         vars->first_velocity = FastSin(vars->first_angle) * vars->first_speed;
         moby->state = 1;
         break;
@@ -83,17 +84,17 @@ void rotating_parts_update_us2(Moby *moby)
             break;
         if (vars->first_step > 0.0f)
             moby_bob(moby, &vars->first_angle, &vars->first_velocity, vars->first_speed,
-                          vars->first_step * 0.0002908882452175021f, vars->start_z);
+                          vars->first_step * DEG_PER_SEC(1), vars->start_z);
         if (vars->second_step > 0.0f) {
-            moby_wobble(moby, vars->second_speed * 0.01745329424738884f, &vars->second_angle,
-                          vars->second_step * 0.0002908882452175021f, &vars->second_velocity, 0.00581776537001133f);
+            moby_wobble(moby, vars->second_speed * DEG(1), &vars->second_angle,
+                          vars->second_step * DEG_PER_SEC(1), &vars->second_velocity, PER_SEC(DEG(20)));
             if (vars->update)
                 euler_rotation_basis(moby->rot_rows, moby->rot);
         }
         if (!vars->mode) {
-            angles[0] = vars->angles[0] * 0.0002908882452175021f;
-            angles[1] = vars->angles[1] * 0.0002908882452175021f;
-            angles[2] = vars->angles[2] * 0.0002908882452175021f;
+            angles[0] = vars->angles[0] * DEG_PER_SEC(1);
+            angles[1] = vars->angles[1] * DEG_PER_SEC(1);
+            angles[2] = vars->angles[2] * DEG_PER_SEC(1);
             euler_rotation_basis(matrix, angles);
             multiply_matrix3x3(moby->rot_rows, moby->rot_rows, matrix);
             if (vars->second_step > 0.0f)
@@ -101,9 +102,9 @@ void rotating_parts_update_us2(Moby *moby)
         } else {
             i = 0;
             do {
-                angles[0] = vars->angles[0] * 0.0002908882452175021f;
-                angles[1] = vars->angles[1] * 0.0002908882452175021f;
-                angles[2] = vars->angles[2] * 0.0002908882452175021f;
+                angles[0] = vars->angles[0] * DEG_PER_SEC(1);
+                angles[1] = vars->angles[1] * DEG_PER_SEC(1);
+                angles[2] = vars->angles[2] * DEG_PER_SEC(1);
                 euler_rotation_basis(matrix, angles);
                 multiply_matrix3x3(vars->entries + i * 0x50, vars->entries + i * 0x50, matrix);
                 last_flag = *(unsigned char *)(vars->entries + i * 0x50 + 0x4A);

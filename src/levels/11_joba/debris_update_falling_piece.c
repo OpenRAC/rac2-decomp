@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/debris_falling_piece.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ void debris_update_falling_piece(u8 *moby_arg) {
     f32 value_a, value_b, fall_speed, minFall;
 
     FastVecAdd(moby->position, moby->position, (f32 *)vars);
-    fall_speed = vars->fall_speed - 0.0041666667f;
+    fall_speed = vars->fall_speed - PER_SEC_SQ(15);
     value_a = vars->velocity_x * g_debris_velocity_scale;
     value_b = vars->velocity_y * g_debris_velocity_scale;
     minFall = vars->min_fall;
@@ -31,7 +32,7 @@ void debris_update_falling_piece(u8 *moby_arg) {
     moby->rot[2] = FastAddRotations(moby->rot[2], vars->yaw_speed);
     moby->rot[0] = FastAddRotations(moby->rot[0], vars->pitch_speed * (f32)vars->direction);
     value_a = math_fabs(moby->rot[0]);
-    if (value_a > 0.78539824f)
+    if (value_a > DEG(45))
         vars->direction = -vars->direction;
     if (fast_dec_word_timer(&vars->life) != 0) {
         DeleteMoby(moby);
@@ -123,16 +124,16 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         piece->position[0] += motion[0] * 3.0f;
         piece->position[1] += motion[1] * 3.0f;
         qcopy(vars, motion);
-        piece->rot[1] = math_random_signed_float_range(0.17453295f, 0.523598849773407f);
-        piece->rot[0] = math_random_float_range(0.17453295f, 0.7853982448577881f);
-        vars->swingRate = math_random_float_range(200.0f, 370.0f) * 0.00029088825f;
+        piece->rot[1] = math_random_signed_float_range(DEG(10), DEG(30));
+        piece->rot[0] = math_random_float_range(DEG(10), DEG(45));
+        vars->swingRate = math_random_float_range(200.0f, 370.0f) * DEG_PER_SEC(1);
         vars->swingDir = -1;
         if (rand() & 1) {
             vars->swingDir = 1;
             piece->rot[1] = -piece->rot[1];
         }
         piece->rot[2] = math_random_angle();
-        vars->spinRate = -(math_random_float_range(200.0f, 550.0f) * 0.00029088825f);
+        vars->spinRate = -(math_random_float_range(200.0f, 550.0f) * DEG_PER_SEC(1));
         vars->random10 = math_random_angle();
         vars->random14 = math_random_angle();
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
@@ -140,7 +141,7 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         piece->scale *= g_debris_l11_scale_factor;
         if (g_weapon_l11_table[g_sheepinator_weapon_index[0]].level)
             piece->scale += piece->scale;
-        vars->minFall = math_random_float_range(-1.2f, -0.4f) * 0.016666668f;
+        vars->minFall = math_random_float_range(-1.2f, -0.4f) * PER_SEC(1);
         refresh_moby_spatial_bounds(piece);
         moby_copy_hero_light(piece);
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
@@ -128,11 +130,11 @@ void RunLevelLoop(void)
     if (g_hero_moby_default.reset) g_hero_moby_default.reset = 0;
     allowed = 1;
     if (g_hero_moby_default.skip || g_arena_state_flag
-        || g_current_map_index == 0 || g_current_map_index == 5 || g_current_map_index == 10 || g_current_map_index == 15
-        || (g_current_map_index > 20 && g_current_map_index != 24)
-        || (g_current_map_index == 4 && g_skill_point_zone_flag && !g_map_event_flag_a)
-        || (g_current_map_index == 9 && g_map_event_flag_b)
-        || (g_current_map_index == 14 && !g_level_event_flag_2))
+        || g_current_map_index == LEVEL_ARANOS_TUTORIAL || g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_HRUGIS_CLOUD || g_current_map_index == LEVEL_GORN
+        || (g_current_map_index > 20 && g_current_map_index != LEVEL_SHIP_SHACK)
+        || (g_current_map_index == LEVEL_BARLOW && g_skill_point_zone_flag && !g_map_event_flag_a)
+        || (g_current_map_index == LEVEL_DOBBO && g_map_event_flag_b)
+        || (g_current_map_index == LEVEL_ARANOS_PRISON && !g_level_event_flag_2))
         allowed = 0;
     if (allowed && g_hero_moby_default.flag) game_mode_begin(GAME_MODE_SPACE, GAME_MODE_COMES_BACK, 6, 0, 0);
     g_hero_moby_default.skip = 0;
@@ -260,7 +262,7 @@ void RunLevelLoop(void)
                 spriteSize = 272.0f;
                 VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
                 hud_draw_sprite(GetIconFrame(0x755d, 0), 425, 250, 64, 64, 128);
-                angle = ((float)(g_ring_animation_counter[0] % period) * -6.2831854820251465f) / (float)period;
+                angle = ((float)(g_ring_animation_counter[0] % period) * -(2 * PI)) / (float)period;
                 DrawRotatedSprite(7312.0f, 4512.0f, spriteSize, spriteSize, angle, 64, 64, GetFrameTexture(GetIconFrame(0x755d, 1)));
                 DoGifPaging();
                 if (g_save_menu_screen == 2) g_memcard_input_latch[0] = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -53,5 +54,5 @@ void hero_start_second_sway_anim_pal(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
     moby_wobble((u32)g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
-                  0.174532949924469f, 0.031415932f, 0.04188791f);
+                  DEG(10), PAL_SPEED(PER_SEC(DEG(90))), 0.04188791f);
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 #include "game/moby.h"
@@ -51,20 +53,20 @@ void hero_l20_update_frame_pal(void)
         hero_find_ledge_grab_pal(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
         UpdateHeroMotionResponseParameters_pal();
     }
-    if (g_hero.vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         if (g_hero_hazard_flag == 0) {
             if (g_hero.move_lock_timer == 0) {
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(*(int *)((int)g_hero.moby + 0x68) + 0x3BC) != 0) {
                         g_hero.health.hp = 0;
-                        hero_l20_set_move_state_pal(HERO_STATE_DEATH_145, 1);
+                        hero_l20_set_move_state_pal(HERO_STATE_RECEIVER_BOT_DYING, 1);
                     }
-                    if (g_current_map_index == 0x14) {
+                    if (g_current_map_index == LEVEL_YEEDIL) {
                         if (g_hero_frame_flag == 0) {
                             history_block = g_subtitle_history;
-                            if (((s32)g_frame_counter * 5 + 2) / 6 - *(unsigned int *)(history_block + 0x7900) >= 0x97) {
+                            if (PAL_FRAMES(g_frame_counter) - *(unsigned int *)(history_block + 0x7900) >= 0x97) {
                                 if (subtitle_request_voice_line_pal(0xA15, 0x6C) != 0) {
-                                    if (*(unsigned int *)(history_block + 0x7900) < ((s32)g_frame_counter * 5 + 2) / 6) {
+                                    if (*(unsigned int *)(history_block + 0x7900) < PAL_FRAMES(g_frame_counter)) {
                                         *(unsigned int *)(history_block + 0x7900) = ((s32)g_frame_counter * 5 + 2) / 6;
                                     }
                                 }

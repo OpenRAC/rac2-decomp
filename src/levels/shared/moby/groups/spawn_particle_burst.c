@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
@@ -21,14 +22,14 @@ void SpawnParticleBurst(Moby *moby, float *min_position, float *max_position,
     Vec4f velocity, end_velocity, position;
     int flags = 0x1003C;
     float life_scale;
-    float gravity = 0.0013888889f;
+    float gravity = PER_SEC_SQ(5);
     int first_frames, second_frames, third_frames, start_color, end_color;
     int i;
 
     for (i = 0; i < count; i++) {
-        velocity.x = math_random_float_range(min_velocity[0], max_velocity[0]) * 0.016666668f;
-        velocity.y = math_random_float_range(min_velocity[1], max_velocity[1]) * 0.016666668f;
-        velocity.z = math_random_float_range(min_velocity[2], max_velocity[2]) * 0.016666668f;
+        velocity.x = math_random_float_range(min_velocity[0], max_velocity[0]) * PER_SEC(1);
+        velocity.y = math_random_float_range(min_velocity[1], max_velocity[1]) * PER_SEC(1);
+        velocity.z = math_random_float_range(min_velocity[2], max_velocity[2]) * PER_SEC(1);
         position.x = math_random_float_range(min_position[0], max_position[0]);
         position.y = math_random_float_range(min_position[1], max_position[1]);
         position.z = math_random_float_range(min_position[2], max_position[2]);

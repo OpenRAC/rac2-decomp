@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* transfer_state_to_nearest_eligible_object_pal, the PAL copy of TransferStateToNearestEligibleObject: the same C, where the frame count stored at 0x2E0 is scaled for 50 Hz. */
 #include "pvars/trooper.h"
@@ -56,7 +57,7 @@ void transfer_state_to_nearest_eligible_object_pal(Moby *object) {
         distance = vec_distance_xy(candidate->position, &position);
         if (candidate_data == 0)
             continue;
-        if (((candidate_data->wake_flags) & 1) == 0)
+        if ((candidate_data->wake_flags & 1) == 0)
             continue;
         if (source_data->squad != -1) {
             group = trooper_legs_find_largest_value(object) + 1;
@@ -82,10 +83,10 @@ void transfer_state_to_nearest_eligible_object_pal(Moby *object) {
         best_data->woken_path = source_data->woken_path;
         best_data->sleep_area = source_data->sleep_area;
         best_data->awake_area = source_data->awake_area;
-        best_data->alert_timer = ((s32)(frame) * 5 + 2) / 6;
+        best_data->alert_timer = PAL_FRAMES(frame);
         best_data->path = source_data->woken_path;
         best_data->was_woken = 1;
-        best_data->wake_flags = ((best_data->wake_flags) | 2) & 0xFE;
+        best_data->wake_flags = (best_data->wake_flags | 2) & 0xFE;
         best_data->keeps_moving = source_data->keeps_moving;
         best->flags = best->flags & ~MOBY_NO_UPDATE;
         best_data->hidden = 1;

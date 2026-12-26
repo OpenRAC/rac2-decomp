@@ -4,6 +4,7 @@
    with -g. The state byte has no local: every test re-reads s->state, gcse's reaching register for
    those loads is what stays in $a1 unmasked, and each compare keeps its own andi. */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/camera.h"
@@ -36,7 +37,7 @@ extern float g_weapon_aim_in_level __attribute__((sda)), g_weapon_aim15_level __
 /* Switch to aiming state n: start both blends, play the sound and keep the current pose. */
 #define AIM(n, t2, t, lv, fl, snd, from, to) { float one = 1.0f; \
     s->prev = s->state; s->state = n; \
-    s->timer2 = ((s32)(t2) * 5 + 2) / 6; s->rate2 = one / IntToFloat(s->timer2); \
+    s->timer2 = PAL_FRAMES(t2); s->rate2 = one / IntToFloat(s->timer2); \
     s->timer = t; s->rate = one / IntToFloat(s->timer); \
     s->level = lv; s->flag = 0; \
     cam_compute_offset(snd, fl, lv); \
@@ -62,7 +63,7 @@ void weapon_update_held_anim_state_pal(char *moby)
     if (s->state == 2 && (g_hero.state.current == HERO_STATE_BOUNCE_JUMP || g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP)) GO(1, g_weapon_anim_ctrl2_frames)
     if (s->state != 9 && s->state != 1 && g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
         s->prev = s->state; s->state = 9;
-        s->timer2 = ((s32)(g_weapon_anim_timer2_frames) * 5 + 2) / 6;
+        s->timer2 = PAL_FRAMES(g_weapon_anim_timer2_frames);
         s->rate2 = 1.0f / IntToFloat(s->timer2);
         s->timer = 0; s->rate = 1.0f; s->level = g_weapon_anim_base_level; s->flag = 0;
         cam_compute_offset(s->sound, 1, g_weapon_anim_base_level);
@@ -75,30 +76,30 @@ void weapon_update_held_anim_state_pal(char *moby)
     }
     if (s->state == 7) {
         if (!g_hero.past_jump_apex) AIM(6, g_weapon_aim_in_frames, g_weapon_aim_out_frames, g_weapon_aim_in_level, 1, s->sound, s->a, s->b)
-        if (g_hero.state.control_mode == HERO_MODE_FALL) GO(1, ((s32)(g_weapon_anim_return_frames) * 5 + 2) / 6)
+        if (g_hero.state.control_mode == HERO_MODE_FALL) GO(1, PAL_FRAMES(g_weapon_anim_return_frames))
     }
     if (s->state == 4 && g_hero.state.control_mode != HERO_MODE_JUMP) {
         if (g_hero.state.control_mode == HERO_MODE_FALL) {
             s->prev = 4; s->state = 1;
-            s->timer = ((s32)(g_weapon_anim_return_frames) * 5 + 2) / 6; s->rate = 1.0f / IntToFloat(s->timer);
+            s->timer = PAL_FRAMES(g_weapon_anim_return_frames); s->rate = 1.0f / IntToFloat(s->timer);
             return;
         } else {
             s->prev = 4; s->state = 0;
-            s->timer = ((s32)(g_weapon_anim_return_frames) * 5 + 2) / 6; s->rate = 1.0f / IntToFloat(s->timer);
+            s->timer = PAL_FRAMES(g_weapon_anim_return_frames); s->rate = 1.0f / IntToFloat(s->timer);
             return;
         }
     }
     if (s->state == 3 && g_hero.state.current == HERO_STATE_HIGH_JUMP) AIM(6, g_weapon_aim_in_frames, g_weapon_aim_out_frames, g_weapon_aim_in_level, 1, s->sound, s->a, s->b)
     if (s->state == 5 && g_hero.state.current == HERO_STATE_JUMP_12) GO(8, g_weapon_anim_state12_frames)
-    if (s->state == 8 && g_hero.state.current != HERO_STATE_JUMP_12) GO(0, ((s32)(g_weapon_anim_state12_exit_frames) * 5 + 2) / 6)
-    if (s->state == 6 && g_hero.state.current != HERO_STATE_HIGH_JUMP) GO(0, ((s32)(g_weapon_anim_return_frames) * 5 + 2) / 6)
-    if ((s->state == 3 || s->state == 5) && g_hero.state.control_mode != HERO_MODE_JUMP) GO(0, ((s32)(g_weapon_anim_return_frames) * 5 + 2) / 6)
+    if (s->state == 8 && g_hero.state.current != HERO_STATE_JUMP_12) GO(0, PAL_FRAMES(g_weapon_anim_state12_exit_frames))
+    if (s->state == 6 && g_hero.state.current != HERO_STATE_HIGH_JUMP) GO(0, PAL_FRAMES(g_weapon_anim_return_frames))
+    if ((s->state == 3 || s->state == 5) && g_hero.state.control_mode != HERO_MODE_JUMP) GO(0, PAL_FRAMES(g_weapon_anim_return_frames))
     if ((s->state == 9 && (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.frames_off_ground >= 0x2E)) ||
         (s->state == 10 && (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.frames_off_ground >= 0x2E))) {
         float one = 1.0f;
         char *cam_blend;
         s->prev = s->state; s->state = 1;
-        s->timer = ((s32)(g_weapon_anim_return_frames) * 5 + 2) / 6;
+        s->timer = PAL_FRAMES(g_weapon_anim_return_frames);
         s->rate = one / IntToFloat(s->timer);
         cam_blend = *(char **)(moby + 0x70) + 0x20;
         *(short *)cam_blend = ((s32)(g_camera_default_frame_count) * 5 + 2) / 6;
@@ -109,6 +110,6 @@ void weapon_update_held_anim_state_pal(char *moby)
     if (s->state == 9 && g_hero.state.current != HERO_STATE_WRENCH_SLAM) GO(10, g_weapon_anim_state9_exit_frames)
     if (s->state == 10 && FastDecTimer(&s->timer2)) {
         s->prev = s->state; s->state = 0;
-        s->timer = ((s32)(g_weapon_anim_return_frames) * 5 + 2) / 6; s->rate = 1.0f / IntToFloat(s->timer);
+        s->timer = PAL_FRAMES(g_weapon_anim_return_frames); s->rate = 1.0f / IntToFloat(s->timer);
     }
 }

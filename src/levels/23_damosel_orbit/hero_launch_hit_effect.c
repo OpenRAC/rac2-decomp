@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,7 +45,7 @@ void hero_launch_hit_effect(Moby *moby, float strength, int unused1, int mirror)
     moby_transform_joint_point(vars->target_moby, mirror, (char *)&v.b);
     transform_vector((char *)&v.c, (char *)&v.c, (char *)&v.b);
     FastVecSub((char *)&v.d, (char *)&v.a, (char *)&v.c);
-    vec_scale_to_length((char *)&v.d, (char *)&v.d, g_mothership_hit_speed * 0.016666668f);
+    vec_scale_to_length((char *)&v.d, (char *)&v.d, g_mothership_hit_speed * PER_SEC(1));
     fast_shot_create_child(moby, (char *)&v.d, (char *)&v.c, 0, strength);
     snd_play_from_class_bank(3, 0, moby, 0x7E5);
 }

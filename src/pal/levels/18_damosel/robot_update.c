@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -61,16 +62,16 @@ void robot_init_pal(Moby *object) {
     state->move.clearance = 0.5f;
     state->move.max_step_up = 0.5f;
     state->move.max_step_down = 2.0f;
-    state->move.max_slope = 1.5707964897155762f;
-    moby_set_controller_speed_limits(object, 0.0048f, 0.120000005f,
-                  0.005026549f, 0.25132746f);
+    state->move.max_slope = DEG(90);
+    moby_set_controller_speed_limits(object, PAL_ACCEL(0.0033333334f), 0.120000005f,
+                  PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
     state->move.body_turns[0] = &state->first_turn;
     state->move.body_turns[1] = &state->second_turn;
     rate = math_random_float_range(5.0f, 20.0f);
     if (math_random_int_below(2) != 0)
-        spin = rate * -0.01745329424738884f;
+        spin = rate * -DEG(1);
     else
-        spin = rate * 0.01745329424738884f;
+        spin = rate * DEG(1);
     state->turn_speed = spin;
     state->move.area_path = state->area_path;
     if (state->route_path != -1)
@@ -122,7 +123,7 @@ void robot_handle_hits_pal(Moby *moby)
     }
     *(VecQuad *)zero = 0;
     zero[2] = vars->move.clearance + vars->move.radius;
-    *(VecQuad *)temp = *(VecQuad *)zero;
+    vec_copy(temp, zero);
     FastVecAdd(position, moby->position, temp);
     coll_sweep_from_object(moby, position, vars->move.radius + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);

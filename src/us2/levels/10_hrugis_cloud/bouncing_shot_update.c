@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -8,6 +9,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,7 +46,7 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -52,7 +54,7 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
     part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
-    vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
+    vec_add_object_direction_scaled(position, ctx, PER_SEC_SQ(11));
     part_emit_sparkle(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
@@ -76,7 +78,7 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            ctx->unk_08 = -0.025000002f;
+            ctx->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_bouncing_shot_coll_result.point.f[2];
@@ -88,10 +90,10 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -103,13 +105,13 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
             Moby *hit;
             hit = g_bouncing_shot_coll_result.hit;
             if (hit) {
-                if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     model = g_bouncing_shot_coll_result.hit;
                     if (((int)model->update) != g_bouncing_shot_model_ptr || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &g_bouncing_shot_coll_result.point);
                         reflect_vector(&frame.velocity, ctx, &g_bouncing_shot_coll_result.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_bouncing_shot_coll_result.normal, 1.0f);
                     }
                 }
@@ -118,7 +120,7 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &g_bouncing_shot_coll_result.point);
                     reflect_vector(&frame.velocity, ctx, &g_bouncing_shot_coll_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_bouncing_shot_coll_result.normal, 1.0f);
                 }
             }

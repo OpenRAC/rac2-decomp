@@ -109,7 +109,7 @@ int moby_is_state_one_cleared_vars(Moby *object) {
 
     result = 0;
     vars = object->pvars;
-    if (((object->state) == 1) && ((*(int *)vars) == 0) && ((vars->unk_04) == 0.0f)) {
+    if ((object->state == 1) && ((*(int *)vars) == 0) && (vars->unk_04 == 0.0f)) {
         result = 1;
     }
     return result;

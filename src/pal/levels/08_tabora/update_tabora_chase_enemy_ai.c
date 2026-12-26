@@ -7,6 +7,8 @@
 /* update_tabora_chase_enemy_ai_pal, the PAL copy of UpdateTaboraChaseEnemyAI: the same C, where nine math_random_int_range results take the 50 Hz
    scale, 0.0027222f becomes 0.00392f, 600 becomes 500 and the 360 limit becomes 300. */
 #include "common.h"
+#include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
@@ -46,7 +48,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
     switch(object->state) {
     case 0:
         herd_animal_init_pal(object);
-        if(!object || object->state==0xFE || object->state==0xFD) return;
+        if(!object || object->state==MOBY_FREE || object->state==MOBY_DELETED) return;
         break;
     case 1: {
         int trigger;
@@ -100,14 +102,14 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         }
         break;
     case 4: {
-        u8 *collision_moby;
+        Moby *collision_moby;
         Moby *ground=(Moby *)object;
         qcopy_nc(old,object->position);FastVecAdd(object->position,object->position,state+0xD0);
         *(float *)((u8 *)state + 0xD8)-=0.00392f;object->position[2]+=1.5f;
         if(CollLine(old,object->position,0,object,0)) {
             Moby *hit_moby=(u8 *)g_collision_l08_result.moby;
             if(hit_moby) {
-                if(hit_moby->oclass==0x945 || hit_moby->oclass==0x9C6) goto no_ray_response;
+                if(hit_moby->oclass==0x945 || hit_moby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_ray_response;
             }
             FastVecSub(delta,old,g_collision_l08_result.point.f);
             vec_scale_to_length(delta,delta,1.5f);FastVecAdd(object->position,object->position,delta);
@@ -116,7 +118,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         if(coll_test_point(object->position,0,object,1.5f)) {
             collision_moby=(u8 *)g_collision_l08_result.moby;
             if(collision_moby) {
-                if(*(s16 *)((u8 *)collision_moby + 0xAA)==0x945 || *(s16 *)((u8 *)collision_moby + 0xAA)==0x9C6) goto no_overlap_response;
+                if(collision_moby->oclass==0x945 || collision_moby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_overlap_response;
             } else {
                 if(object->position[2]<=*(float *)((u8 *)state + 0x434)+1.5f+0.1f && *(float *)((u8 *)state + 0xD8)<0) {
                     ground->flags|=0x1000;
@@ -205,7 +207,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
             else moved=crawler_move_toward_goal_pal(object,180,180,180,12,0.1f,4,1);
             if(moved&0x80) *(int *)((u8 *)state + 0x440)=0;
             if(!*(int *)((u8 *)state + 0x440)) {
-                crawler_choose_goal(object);*(int *)((u8 *)state + 0x440)=((s32)(math_random_int_range(20,60)) * 5 + 2) / 6;
+                crawler_choose_goal(object);*(int *)((u8 *)state + 0x440)=PAL_FRAMES(math_random_int_range(20,60));
                 if(object->next_seq!=(rand()&1))anim_start_blended_pal(object,rand()&1,0,10);
                 moby_set_state(object,7,0);
             }
@@ -239,13 +241,13 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         case 0:
             if(crawler_move_toward_goal_pal(object,360,180,180,16,0.2f,4,0.5f))(*(int *)((u8 *)state + 0x480))++;
             if(*(int *)((u8 *)state + 0x480)>60) {
-                if(vec_distance_xy(object->position,state+0x230)<6 && FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<1.5707964897155762f) {
+                if(vec_distance_xy(object->position,state+0x230)<6 && FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<1.5707965f) {
                     if(object->next_seq!=6)anim_start_blended_pal(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 } else { *(int *)((u8 *)state + 0x480)=0; blocked=1; }
             }
             if(vec_distance_xy(object->position,state+0x230)<4.2f) {
-                if(FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<1.5707964897155762f) {
+                if(FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<1.5707965f) {
                     if(object->next_seq!=6)anim_start_blended_pal(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 }

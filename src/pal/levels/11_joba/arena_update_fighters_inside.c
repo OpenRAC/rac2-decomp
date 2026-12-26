@@ -47,11 +47,11 @@ void arena_update_fighters_inside_pal(Moby *object) {
         entry = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
         if (entry == 0)
             break;
-        if ((entry->state) == 0xFE)
+        if (entry->state == MOBY_FREE)
             continue;
-        if ((entry->state) == 0xFD)
+        if (entry->state == MOBY_DELETED)
             continue;
-        if ((entry->state) < 3)
+        if (entry->state < 3)
             continue;
         if (arena_is_target_outside(object, entry, 0) == 0)
             continue;

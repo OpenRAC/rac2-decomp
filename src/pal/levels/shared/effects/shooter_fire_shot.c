@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 /* shooter_fire_shot_pal, the PAL copy of shooter_fire_shot: the same C, where rename-macro SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename func_002C27F0 becomes STUB_printf; rename func_0032C5E0 becomes moby_transform_joint_to_world; rename func_00336F00 becomes coll_sweep_from_object; rename func_0033A400 becomes SpawnExplosionEffects_pal; rename func_002FB998 becomes coll_process_hit; rename func_00308BD8 becomes vec_scale_to_length; rename func_00308AD0 becomes vec_distance_xy. */
@@ -62,7 +63,7 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
         SpawnExplosionEffects_pal(moby, g_shooter_explosion_table, pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
         coll_process_hit(pos, 16, moby, &hit, 1.0f);
     } else {
-        speed *= 0.020000001f;
+        speed *= PAL_SPEED(PER_SEC(1));
         vec_scale_to_length(hit.push.f, moby->rot_rows, speed);
         if (!moby->command) {
             float t = vec_distance_xy(pos, vars->aim.position) / speed;

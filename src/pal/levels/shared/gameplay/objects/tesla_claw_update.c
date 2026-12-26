@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/point_light.h"
 #include "structs/usage_stat.h"
 #include "game/camera.h"
@@ -100,7 +101,7 @@ void tesla_l00_claw_update_pal(Moby *actor) {
                 beam->targetAge++;
                 entry = moby_get_target_info(beam->target);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
-                if (beam->targetAge >= ((s32)(limit) * 5 + 2) / 6) {
+                if (beam->targetAge >= PAL_FRAMES(limit)) {
                     beam->target = 0;
                     beam->targetReady = 0;
                 }
@@ -110,7 +111,7 @@ void tesla_l00_claw_update_pal(Moby *actor) {
                 beam->secondaryAge++;
                 entry = moby_get_target_info(beam->secondary);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
-                if (beam->secondaryAge >= ((s32)(limit) * 5 + 2) / 6) {
+                if (beam->secondaryAge >= PAL_FRAMES(limit)) {
                     beam->secondary = 0;
                     beam->secondaryReady = 0;
                 }
@@ -188,7 +189,7 @@ void tesla_l00_claw_update_pal(Moby *actor) {
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
             if (active) {
                 if (g_statistics_table[18].count < 0xFFFF) g_statistics_table[18].count++;
-                if (g_statistics_table[18].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_statistics_table[18].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                if (g_statistics_table[18].last_time < PAL_FRAMES(g_frame_counter)) g_statistics_table[18].last_time = PAL_FRAMES(g_frame_counter);
                 g_statistics_table[18].level_mask = (g_statistics_table[18].level_mask | (1u << g_current_map_index)) | 0x80000000u;
                 start_equipped_item_animation_pal();
                 actor->state = 3;
@@ -208,9 +209,9 @@ void tesla_l00_claw_update_pal(Moby *actor) {
         if (g_hero.item_anim_frames > 58) {
             if (g_progress_statistics[26].count < 0xFFFF) g_progress_statistics[26].count++;
         }
-        if (g_progress_statistics[26].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_progress_statistics[26].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+        if (g_progress_statistics[26].last_time < PAL_FRAMES(g_frame_counter)) g_progress_statistics[26].last_time = PAL_FRAMES(g_frame_counter);
         g_progress_statistics[26].level_mask = (g_progress_statistics[26].level_mask | (1u << g_current_map_index)) | 0x80000000u;
-        if (g_hero.item_anim_frames < 25) (g_hero.short_beam_count)++;
+        if (g_hero.item_anim_frames < 25) g_hero.short_beam_count++;
         else g_hero.short_beam_count = 0;
         beam->target = 0;
         beam->secondary = 0;

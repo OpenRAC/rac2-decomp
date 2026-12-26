@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/ship_item.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -161,7 +162,7 @@ void UpdateGornController(Moby *moby)
         if (g_gorn_message_counter++ < 5 || g_challenge_mode == 2)
             break;
 
-        hero_l00_set_move_state(0x31, 0);
+        hero_l00_set_move_state(HERO_STATE_RIDE, 0);
         if (g_gorn_enabled_flag) {
             hero_set_state_value_c(on);
             g_challenge_menu_choice = LockedEntryMenuInput();

@@ -1,14 +1,15 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 extern CheckpointState g_level_l19_checkpoint;
 
-#include "structs/moby.h"
-#include "structs/hero.h"
 #include "pvars/homing_collectible.h"
 extern int g_current_map_index __attribute__((sda));
 extern Moby *g_moby_l19_array __attribute__((sda));
@@ -125,8 +126,8 @@ int leviathan_update_helper_pal(Moby *moby)
         if (!state->healthSet) {state->health=1.f;state->healthSet=1;}
         }
         state->w50=0;state->f84=0.5f;state->f54=0.2f;state->f5C=state->f58=0.75f;
-        state->f60=1.5707965f;state->f80=0.52359885f;
-        moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,0.010053098f,1.0053098f);
+        state->f60=DEG(90);state->f80=DEG(30);
+        moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         state->flags|=2;
         moby_set_state(moby,1,0);
         if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,0);
@@ -195,7 +196,7 @@ int leviathan_update_helper_pal(Moby *moby)
                 g_active_yeti_count=g_active_yeti_count-1;
                 DeleteMoby(target);
                 state->target=g_hero.moby;
-                state->targetSet=1;qcopy(state->targetPosition,(g_hero.motion.near_ground_point));
+                state->targetSet=1;qcopy(state->targetPosition,g_hero.motion.near_ground_point);
             }
         }
         moby->hit_slot=255;
@@ -210,7 +211,7 @@ int leviathan_update_helper_pal(Moby *moby)
             else state->w2F8=0;
         }
     }
-    if(g_hero.state.current==HERO_STATE_RIDE) qcopy(state->targetPosition,(g_hero.motion.pos));
+    if(g_hero.state.current==HERO_STATE_RIDE) qcopy(state->targetPosition,g_hero.motion.pos);
     other=g_leviathan_other_moby;
     while(other) {
         if(other->oclass==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && state->health>0.f) {

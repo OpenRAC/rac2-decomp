@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -39,9 +40,9 @@ void rotating_trigger_burst_update_pal(Moby *moby)
     case 2:
         *(VecQuad *)impulse = 0;
         if (vars->state_id != 0) {
-            impulse[0] = -0.20000002f;
+            impulse[0] = -PAL_SPEED(PER_SEC(10));
         } else {
-            impulse[0] = 0.20000002f;
+            impulse[0] = PAL_SPEED(PER_SEC(10));
         }
         matrix_mul_vec3(impulse, impulse, moby->rot_rows);
         part_spawn_masked_debris_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);

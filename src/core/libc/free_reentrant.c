@@ -50,7 +50,7 @@ extern u32 g_malloc_arena[];
 #define chunk_at_offset(p, s)  ((mchunkptr)(((char *)(p)) + (s)))
 
 #define inuse_bit_at_offset(p, s)                                             \
- (((mchunkptr)(((char *)(p)) + (s)))->size & PREV_INUSE)
+ (((mchunkptr)(((char *)p) + s))->size & PREV_INUSE)
 
 #define chunksize(p)          ((p)->size & ~(SIZE_BITS))
 #define set_head(p, s)        ((p)->size = (s))

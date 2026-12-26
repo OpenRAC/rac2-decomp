@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/blast_effect.h"
 #include "vector_math.h"
 extern char *g_blast_l00_pool __attribute__((sda));
@@ -64,7 +65,7 @@ char *AllocateOwnedEffectParticle(BlastRecord *rec, int mode, float amount, char
             piece->color_end = (color << 16) + (color << 8) + color;
             piece->size = piece->size_start = math_random_float_range(0.25f, 0.5f);
             piece->size_end = math_random_float_range(1.0f, 1.5f);
-            piece->speed = math_random_float_range(0.06666667f, 0.083333336f);
+            piece->speed = math_random_float_range(PER_SEC(4), PER_SEC(5));
             piece->life = piece->timer = math_random_int_range(100, 120);
             qcopy(piece, pos);
             *(int *)((char *)piece + 0x70) = 2;
@@ -80,18 +81,18 @@ zero_angle:
             piece->color_end = (color << 16) + (color << 8) + color;
             piece->size = piece->size_start = math_random_float_range(0.15f, 0.25f) * 0.5f;
             piece->size_end = math_random_float_range(0.5f, 0.8f) * 1.15f;
-            piece->speed = 0.058333337f;
+            piece->speed = PER_SEC(3.5f);
             piece->life = piece->timer = 90;
             vec_scale_to_length(offset_a, piece->owner, 0.2f);
             FastVecAdd(piece, *(char **)((char *)piece + 0x7C) + 32, offset_a);
             vec_scale_to_length(offset_b, piece->direction, 0.75f);
             FastVecAdd(piece, offset_b, piece);
-            piece->spin_end = math_random_signed_float_range(0.052359886f, 0.10471977f);
+            piece->spin_end = math_random_signed_float_range(PER_SEC(DEG(180)), PER_SEC(DEG(360)));
             *(int *)((char *)piece + 0x70) = mode;
         }
         *(float *)((char *)piece + 0x20) = 0.00055555557f;
         piece->color = piece->color_start = 0x103080;
-        piece->spin = piece->spin_start = math_random_signed_float_range(0.3141593f, 0.35633811354637146f);
+        piece->spin = piece->spin_start = math_random_signed_float_range(DEG(18), 0.3563381f);
         piece->angle = math_random_angle();
         piece->state = 0;
         return piece;

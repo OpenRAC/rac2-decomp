@@ -30,7 +30,7 @@ ObjectView *part_spawn_glow_effect_pal(char *src1, int index, f32 value)
         o->b3 = 0x44;
         o->b1 = 1;
         o->b2 = *((unsigned char *)g_part_tex_glow_effect_table + index);
-        o->b8 = FloatToInt(value * 40.7436637878418f) - 0x20;
+        o->b8 = FloatToInt(value * 40.743664f) - 0x20;
         o->f_c = 105000.0f;
         o->s_a = 0x64;
     }

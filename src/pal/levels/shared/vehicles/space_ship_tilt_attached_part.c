@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -40,14 +41,14 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
         refresh_moby_spatial_bounds((void *)vars->child);
         FastVecScale(dir, vars->ship_up, -1.0f);
         mat_align_to_dir(((char *)(void *)vars->child) + 0xC0, dir, 0);
-        vars->space_ship_tilt = ((s32)(g_space_ship_tilt_value) * 5 + 2) / 6;
+        vars->space_ship_tilt = PAL_FRAMES(g_space_ship_tilt_value);
         return;
     }
     {
         short timer = vars->space_ship_tilt;
 
         if (timer != 0) {
-            if (timer == ((s32)(g_space_ship_tilt_value) * 5 + 2) / 6)
+            if (timer == PAL_FRAMES(g_space_ship_tilt_value))
                 vars->brake = 0;
             *offset = 0;
             ((float *)offset)[0] = 1.0f;

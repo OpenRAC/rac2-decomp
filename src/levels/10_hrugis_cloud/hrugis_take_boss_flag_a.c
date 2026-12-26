@@ -47,7 +47,7 @@ void hrugis_init_group_states(Moby *group) {
         *clear_ptr = 0;
         clear_ptr -= 0x18;
     }
-    id_list = g_group_moby_id_lists[(group->group)];
+    id_list = g_group_moby_id_lists[group->group];
     if (id_list == 0)
         return;
     id_ptr = (u16 *)id_list;
@@ -70,7 +70,7 @@ void hrugis_release_group_effects(Moby *group) {
     u8 *id_list;
     u32 child_vars;
 
-    id_list = g_group_moby_id_lists[(group->group)];
+    id_list = g_group_moby_id_lists[group->group];
     if (id_list == 0)
         return;
     id_ptr = (u16 *)id_list;

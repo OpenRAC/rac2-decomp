@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_group_entity.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -48,7 +49,7 @@ void group_entity_update(Moby *moby)
         entity_move_to_tracked_height(moby,goal_pos,0,1);
         break;
     case 3:
-        if(flag_set_first_pending(moby)) vars->height_offset=math_random_signed_float_range(g_group_entity_turn_range[0],g_group_entity_turn_range[1])*0.01745329424738884f;
+        if(flag_set_first_pending(moby)) vars->height_offset=math_random_signed_float_range(g_group_entity_turn_range[0],g_group_entity_turn_range[1])*DEG(1);
         if(entity_move_to_tracked_height(moby,vars->aim.position,vars->height_offset,1)<2) moby_set_state(moby,4,-1);
         break;
     case 4:
@@ -70,7 +71,7 @@ void group_entity_update(Moby *moby)
         if(moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,5,-1);
         break;
     case 9: {
-        float tolerance=0.08333333582f;
+        float tolerance=PER_SEC(5);
         FastVecSub(goal_pos,vars->platform_rotation,moby->position);
         if(FastVecLength(goal_pos)>tolerance) vec_clamp_length(goal_pos,tolerance);
         else moby_set_state(moby,10,-1);
@@ -83,8 +84,8 @@ void group_entity_update(Moby *moby)
         lengths[1]=FastVecLength(moby->rot_rows);
         lengths[0]=FastVecLength(moby->rot_rows[2]);
         {
-            float a=g_group_entity_accel_param*0.0002777777845f;
-            float b=g_group_entity_speed_param*0.01666666754f;
+            float a=g_group_entity_accel_param*PER_SEC_SQ(1);
+            float b=g_group_entity_speed_param*PER_SEC(1);
             math_step_value_toward_target(lengths,1,vars->pad_254,a,a,b);
             if(lengths[0]>g_group_entity_length_threshold) math_step_value_toward_target(&lengths[1],1,&vars->pad_254[4],a,a,b);
         }

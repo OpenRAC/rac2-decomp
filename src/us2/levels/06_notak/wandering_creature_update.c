@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -30,11 +31,11 @@ void wandering_l06_creature_update_us2(Moby *obj)
     switch (obj->behavior) {
     case 0:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj, 0.005f, 0.06666667f, 0.0034906589f, 0.41887909f);
+            moby_set_controller_speed_limits(obj, 0.005f, PER_SEC(4), DEG(0.2f), PER_SEC(DEG(1440)));
             vars->move.braking = 0.006666667f;
             vars->move.arrive_distance = 0.5f;
         }
-        vars->move.anim_base_speed = g_creature_wander_time_b * 0.016666667f;
+        vars->move.anim_base_speed = g_creature_wander_time_b * PER_SEC(1);
         if (vars->mood == 1) {
             if (math_random_int_below(5) == 0) {
                 moby_set_state(obj,5,2);
@@ -49,20 +50,20 @@ void wandering_l06_creature_update_us2(Moby *obj)
         break;
     case 1:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj, 0.005f, 0.06666667f, 0.0034906589f, 0.41887909f);
+            moby_set_controller_speed_limits(obj, 0.005f, PER_SEC(4), DEG(0.2f), PER_SEC(DEG(1440)));
             vars->move.arrive_distance = 0.05f;
         }
-        vars->move.anim_base_speed = g_creature_wander_time_a * 0.016666667f;
+        vars->move.anim_base_speed = g_creature_wander_time_a * PER_SEC(1);
         if (vars->mood == 1) moby_set_state(obj,6,2);
         else if (!vars->call_delay) moby_set_state(obj,1,0);
         break;
     case 2:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj, 0.005f, 0.06666667f, 0.0034906589f, 0.41887909f);
+            moby_set_controller_speed_limits(obj, 0.005f, PER_SEC(4), DEG(0.2f), PER_SEC(DEG(1440)));
             vars->move.braking = 0.006666667f;
             vars->move.arrive_distance = 0.05f;
         }
-        vars->move.anim_base_speed = g_creature_wander_time_a * 0.016666667f;
+        vars->move.anim_base_speed = g_creature_wander_time_a * PER_SEC(1);
         if (vars->mood == 1) break;
         else {
             moby_set_state(obj,3,1);
@@ -123,7 +124,7 @@ void wandering_l06_creature_update_us2(Moby *obj)
         break;
     case 6:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended(obj,6,0,5);
-        if (!(obj->state_time&3)) vars->group_side = (float)moby_count_group_side_from_object(obj,(s32)vars->aim.moby,-1)*0.087266475f;
+        if (!(obj->state_time&3)) vars->group_side = (float)moby_count_group_side_from_object(obj,(s32)vars->aim.moby,-1)*DEG(5);
         actor_set_glow_effect(obj,vars->aim.position,1);
         actor_aim_head_at_hero(obj);
         if (vars->move.target_distance<=1.25f) moby_set_state(obj,7,-1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -47,7 +48,7 @@ void thrown_burst_update_pal(Moby *self)
     }
     /* Fall through to move the object on its first update. */
     case 1:
-        *(VecQuad *)previous = *(VecQuad *)self->position;
+        vec_copy(previous, self->position);
         FastVecAdd(self->position, self->position, state);
         state->velocity[2] -= 0.0044f;
         self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
@@ -64,14 +65,14 @@ void thrown_burst_update_pal(Moby *self)
             PlayMobySound(0, 0, self);
             FastVecScale(state->direction, g_coll_hit_position + 0x20, 0.0009765625f);
             vec_scale_to_length(state->direction, state->direction, 1.0f);
-            *(VecQuad *)state->origin = *(VecQuad *)g_coll_hit_position;
+            vec_copy(state->origin, g_coll_hit_position);
             if (!state->has_landed) {
                 float *v = velocity;
                 int i;
                 for (i = 7; i >= 0; i--) {
                     angle = math_random_angle();
-                    elevation = math_random_float_range(0.392699093f, 3.14159274f);
-                    vec_build_spherical_offset(v, 0.16000001f, angle, elevation);
+                    elevation = math_random_float_range(0.3926991f, PI);
+                    vec_build_spherical_offset(v, PAL_SPEED(PER_SEC(8)), angle, elevation);
                     part_spawn_white_flash_pal(self->position, v, 0, -1.0f);
                 }
             }

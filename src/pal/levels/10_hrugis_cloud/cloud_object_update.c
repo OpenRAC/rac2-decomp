@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -32,16 +33,16 @@ void cloud_object_update_pal(Moby *object)
             moby_set_state(object, 1, -1);
         break;
     case 1: {
-        float speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
+        float speed = math_random_float_range(2.0f, 4.0f) * PAL_SPEED(PER_SEC(1));
         vec_spring_to_target(object->position, g_cloud_path_points + st->path_point * 16, &st->speed,
-                      0.0012f, 0.040000003f, speed);
+                      PAL_ACCEL(PER_SEC_SQ(3)), PAL_ACCEL(PER_SEC_SQ(100)), speed);
         if (fast_vec_dist(object->position, g_cloud_path_points + st->path_point * 16) < 2.0f)
             moby_set_state(object, 2, -1);
         break;
     }
     case 2:
         vec_spring_to_target(object->position, g_cloud_target_pos, &st->speed, 0.0048f, 0.0048f,
-                      0.16000001f);
+                      PAL_SPEED(PER_SEC(8)));
         if (fast_vec_dist(object->position, g_cloud_target_pos) < 0.5f) {
             if (object->oclass == 0x1315)
                 moby_spawn_explosion_effect_pal(object->position, 0, 0, 0, 0, 15, 0, 1, 0.7f);

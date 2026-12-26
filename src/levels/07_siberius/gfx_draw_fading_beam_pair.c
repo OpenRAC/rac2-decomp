@@ -68,8 +68,8 @@ void gfx_draw_fading_beam_pair(Moby *moby)
     temp[1][3]=alpha;
     temp[0][0]=g_beam_phase_scale*phase[0];
     temp[1][0]=g_beam_phase_scale*phase[1];
-    *(VecQuad *)ends[0]=*(VecQuad *)temp[0];
-    *(VecQuad *)ends[1]=*(VecQuad *)temp[1];
+    vec_copy(ends[0], temp[0]);
+    vec_copy(ends[1], temp[1]);
     { int i,j;
     for(i=0;i<4;i++) {
         for(j=0;j<2;j++) {

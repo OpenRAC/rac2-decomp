@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -65,7 +66,7 @@ void falling_chunk_update_pal(Moby *self)
             else {
                 if (state->lock_mode) {
                     self->position[2]+=1;
-                    *(VecQuad *)velocity = *(VecQuad *)((Moby *)self)->position;
+                    vec_copy(velocity, ((Moby *)self)->position);
                     part_spawn_ground_impact_effect(velocity);
                     self->position[2]-=1;
                     SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);
@@ -88,7 +89,7 @@ void falling_chunk_update_pal(Moby *self)
             self->state=3;
             state->timer=67;
             self->position[2]+=1;
-            *(VecQuad *)position = *(VecQuad *)((Moby *)self)->position;
+            vec_copy(position, ((Moby *)self)->position);
             part_spawn_ground_impact_effect(position);
             self->position[2]-=1;
             SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);
@@ -120,7 +121,7 @@ void falling_chunk_update_pal(Moby *self)
         velocity[1]=math_random_float_range(low, high);
         velocity[2]=math_random_float_range(low, 2);
         velocity[3]=0;
-        vec_scale_to_length(velocity, velocity, math_random_float_range(0.080000006f, 0.16000001f)*scale);
+        vec_scale_to_length(velocity, velocity, math_random_float_range(PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(8)))*scale);
         part_spawn_bubble_pal(self->position, velocity, math_random_float_range(0.05f, 0.1f)*210000.0f, height);
         if (fast_dec_word_timer(&state->timer)) self->state=4;
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -39,7 +40,7 @@ void marker_update_pulse_pal(Moby *self)
     float angle;
     float blend;
 
-    angle = FastAddRotations(state->angle, 0.25132746f);
+    angle = FastAddRotations(state->angle, PAL_SPEED(PER_SEC(DEG(720))));
     state->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
     state->blend = blend;
@@ -55,8 +56,8 @@ void marker_update_pulse_pal(Moby *self)
             if (entity->in_view != 0) {
                 if (entity->oclass == 0xDB0) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
-                    if (entity->state != 0xFE) {
-                        if (entity->state != 0xFD) {
+                    if (entity->state != MOBY_FREE) {
+                        if (entity->state != MOBY_DELETED) {
                             entity_cfg = entity->pvars;
                             moby_transform_joint_point(entity, 0, &entity_cfg->vec);
                             entity_cfg->stamp = g_game_l06_frame_counter;

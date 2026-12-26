@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 #include "pvars/spark_lane.h"
@@ -38,7 +40,7 @@ void spark_emit_random_pal(Moby *obj)
         timers->phase[i] = step;
         if (step >= 1.0f) {
             timers->phase[i] = 0.0f;
-            timers->rate[i] = math_random_float_range(g_spark_rate_min, g_spark_rate_max[0]) * 0.020000001f;
+            timers->rate[i] = math_random_float_range(g_spark_rate_min, g_spark_rate_max[0]) * PAL_SPEED(PER_SEC(1));
             timers->value[i] = math_random_float_range(g_spark_value_min, g_spark_value_max[0]);
         }
         count--;
@@ -46,7 +48,7 @@ void spark_emit_random_pal(Moby *obj)
     } while (count >= 0);
     if (math_random_int_below(g_spark_emit_chance) != 0) {
         qzero_nc(&spark);
-        spark.f[2] = math_random_float_range(g_spark_l22_speed_min, g_spark_l22_speed_max[0]) * 0.020000001f;
+        spark.f[2] = math_random_float_range(g_spark_l22_speed_min, g_spark_l22_speed_max[0]) * PAL_SPEED(PER_SEC(1));
         matrix_mul_vec3(&spark, &spark, obj->rot_rows);
         angle = math_random_angle();
         radius = math_random_float_range(g_spark_radius_min, g_spark_radius_max[0]);
@@ -55,7 +57,7 @@ void spark_emit_random_pal(Moby *obj)
         aim.f[2] = 0.0f;
         matrix_mul_vec3(&aim, &aim, obj->rot_rows);
         FastVecAdd(&aim, &aim, obj->position);
-        color = ((s32)(math_random_int_range(g_spark_color_min, g_spark_color_max[0])) * 5 + 2) / 6;
+        color = PAL_FRAMES(math_random_int_range(g_spark_color_min, g_spark_color_max[0]));
         life = math_random_float_range(g_spark_life_min, g_spark_life_max[0]);
         if (math_random_int_below(2) != 0)
             particle_type = g_spark_particle_type_min;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,7 +23,7 @@ int enemy_try_notice_player(Moby *moby) {
     switch (moby->oclass) {
     case 0xEC0 /* moby class 3776 */:
         if (vec_distance_xy(moby->position, state->aim.position) < g_enemy_notice_distance && !state->take_over_timer && !g_hero_frozen_flag && g_player_l18_state.state.current != HERO_STATE_STAND_STILL) {
-            moby_set_controller_speed_limits(moby, state->attack_accel * 0.00027777778f, state->attack_speed * 0.016666668f, state->attack_turn_accel * 0.0000048481374f, state->attack_turn_speed * 0.00029088824f);
+            moby_set_controller_speed_limits(moby, state->attack_accel * PER_SEC_SQ(1), state->attack_speed * PER_SEC(1), state->attack_turn_accel * DEG_PER_SEC_SQ(1), state->attack_turn_speed * DEG_PER_SEC(1));
             state->state_timer = g_enemy_timer_reset_value;
             moby_start_or_forward_anim(moby, 10, 0, 10.0f);
             moby_set_state(moby, 6, -1);

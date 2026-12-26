@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/ui_pal.h"
 #include "game/ui.h"
 #include "game/particles.h"
@@ -80,18 +82,17 @@ void hud_show_ring_pal(UiHud *menu, int value)
         F01bd4546_FUN_00349630(slot_4, 1);
         F01bd4546_FUN_00349630(slot_5, 1);
         F01bd4546_FUN_00349630(slot_6, 1);
-        F01bd4546_FUN_00349678(slot_1, *(s32 *)0x1A7C18 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(slot_2, *(s32 *)0x1A7C18 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(slot_3, *(s32 *)0x1A7C18 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(slot_4, *(s32 *)0x1A7C18 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(slot_5, *(s32 *)0x1A7C18 ? 0.14f : 0.116666675f);
-        F01bd4546_FUN_00349678(slot_6, *(s32 *)0x1A7C18 ? 0.14f : 0.116666675f);
+        F01bd4546_FUN_00349678(slot_1, *(s32 *)0x1A7C18 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(slot_2, *(s32 *)0x1A7C18 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(slot_3, *(s32 *)0x1A7C18 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(slot_4, *(s32 *)0x1A7C18 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(slot_5, *(s32 *)0x1A7C18 ? 0.14f : PER_SEC(7));
+        F01bd4546_FUN_00349678(slot_6, *(s32 *)0x1A7C18 ? 0.14f : PER_SEC(7));
     }
 }
 
 
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
-extern int g_menu_input_flags;
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
 extern float *sprite_get_frame(void *);
 
@@ -100,7 +101,7 @@ void hud_select_ring_slot_pal(UiHud *object, int enabled, float value)
 {
     int *result;
     UiSprite *child;
-    if (g_menu_input_flags & 0xF000)
+    if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
         math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
     child = &object->ring_cursor;
     result = (int *)widget_get_colors((unsigned char *)child);

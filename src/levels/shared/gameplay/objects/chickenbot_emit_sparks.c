@@ -53,7 +53,7 @@ void chickenbot_emit_sparks(Moby *owner)
         bot = (Moby *)(g_moby_l02_pool + ((*entry & 0x7FFF) << 8));
         if (bot == 0)
             break;
-        if (bot->in_view != 0 && bot->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && bot->state != 0xFE && bot->state != 0xFD) {
+        if (bot->in_view != 0 && bot->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && bot->state != MOBY_FREE && bot->state != MOBY_DELETED) {
             bot_vars = bot->pvars;
             FastVecScale(spark_position, &offset, bot_vars->f324);
             transform_vector(spark_position, spark_position, bot_vars->m);

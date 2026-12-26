@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/hover_tank.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -13,10 +14,10 @@ void moby_ease_turn_angles(Moby *object) {
     VecQuad *dst = (VecQuad *)frame->last_position;
 
     *dst = *src;
-    moby_bob(object, &frame->bob_phase, &frame->bob_offset, 0.2f, 0.0087266480550169945f,
+    moby_bob(object, &frame->bob_phase, &frame->bob_offset, 0.2f, PER_SEC(DEG(30)),
                   frame->last_position[2]);
-    moby_wobble(object, &frame->wobble_phase, &frame->wobble_turn, 0.087266474962234497f,
-                  0.0072722062468528748f, 0.0090175354853272438f);
+    moby_wobble(object, &frame->wobble_phase, &frame->wobble_turn, DEG(5),
+                  DEG_PER_SEC(25), DEG_PER_SEC(31));
     object->rot[0] = FastAddRotations(frame->roll, object->rot[0]);
     object->rot[1] = FastAddRotations(frame->pitch, object->rot[1]);
 }

@@ -80,7 +80,7 @@ void yeti_group_spawner_update_pal(Moby *moby)
             gone = 1;
         } else {
             member = g_moby_l19_array[0] + (GROUP(0x138) << 8);
-            if (member == 0 || member->state == 0xFE || member->state == 0xFD)
+            if (member == 0 || member->state == MOBY_FREE || member->state == MOBY_DELETED)
                 gone = 1;
         }
         if (GROUP(0x64) == 1 && gone) {
@@ -140,8 +140,8 @@ void yeti_group_spawner_update_pal(Moby *moby)
                 if (member->oclass == MOBY_CLASS_YETI) {
                     member_vars = member->pvars;
                     if (*(s32 *)(member_vars + 0x26C) == 0) {
-                        if (member->state != 0xFE) {
-                            if (member->state != 0xFD)
+                        if (member->state != MOBY_FREE) {
+                            if (member->state != MOBY_DELETED)
                                 count++;
                         }
                     }

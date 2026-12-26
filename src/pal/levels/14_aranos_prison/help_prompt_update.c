@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -43,10 +44,10 @@ static inline int prisonGadgetUpgraded(int max)
 /* Shows help message MSG unless its history entry IDX says it was shown in the last 18 seconds. */
 static inline void prisonHelpTimed(int msg, int idx)
 {
-    if (((int)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[idx].last_time > 900 || !g_subtitle_history[idx].last_time)
+    if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[idx].last_time > 900 || !g_subtitle_history[idx].last_time)
         subtitle_request_voice_line(msg, idx);
-    else if (g_subtitle_history[idx].last_time < ((int)g_frame_counter * 5 + 2) / 6)
-        g_subtitle_history[idx].last_time = ((int)g_frame_counter * 5 + 2) / 6;
+    else if (g_subtitle_history[idx].last_time < PAL_FRAMES(g_frame_counter))
+        g_subtitle_history[idx].last_time = PAL_FRAMES(g_frame_counter);
 }
 
 /* The first time only records history entry IDX as seen in this level; later times show MSG. */
@@ -56,8 +57,8 @@ static inline void prisonHelp(int msg, int idx)
         prisonHelpTimed(msg, idx);
     } else {
         g_subtitle_history[idx].count++;
-        if (g_subtitle_history[idx].last_time < ((int)g_frame_counter * 5 + 2) / 6)
-            g_subtitle_history[idx].last_time = ((int)g_frame_counter * 5 + 2) / 6;
+        if (g_subtitle_history[idx].last_time < PAL_FRAMES(g_frame_counter))
+            g_subtitle_history[idx].last_time = PAL_FRAMES(g_frame_counter);
         g_subtitle_history[idx].level_mask = (g_subtitle_history[idx].level_mask | (1u << g_current_map_index)) | 0x80000000u;
     }
 }

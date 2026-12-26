@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/render.h"
@@ -44,11 +45,11 @@ void shot_spawn_fragments_pal(Moby *object) {
     for (i = 0; i < g_shot_fragment_count; i++) {
         heading = math_random_angle();
         if (state->mode != 0) {
-            elevation = math_random_float_range(0.698131799697876f, 1.3089970350265503f);
-            speed = math_random_float_range(4.0f, 12.0f) * 0.020000001f;
+            elevation = math_random_float_range(DEG(40), DEG(75));
+            speed = math_random_float_range(4.0f, 12.0f) * PAL_SPEED(PER_SEC(1));
         } else {
-            elevation = math_random_float_range(0.8726646900177002f, 1.5707964897155762f);
-            speed = math_random_float_range(4.0f, 9.0f) * 0.020000001f;
+            elevation = math_random_float_range(DEG(50), DEG(90));
+            speed = math_random_float_range(4.0f, 9.0f) * PAL_SPEED(PER_SEC(1));
         }
         vec_build_spherical_offset(direction, speed, heading, elevation);
         direction[3] = 0.0f;

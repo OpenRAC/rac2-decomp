@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "structs/moby.h"
@@ -80,7 +81,7 @@ DobboMoby *spawn_beam_link_pal(void *position, void *direction, DobboMoby *owner
         state->radius = radius;
         state->f2c = f2c;
         state->partner = partner;
-        duration = ((s32)(duration) * 5 + 2) / 6;
+        duration = PAL_FRAMES(duration);
         state->timer = duration;
         state->duration_f = IntToFloat(duration);
         state->max_distance = max_distance;

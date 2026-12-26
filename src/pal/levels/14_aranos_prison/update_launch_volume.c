@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -38,8 +39,8 @@ void UpdateLaunchVolume_pal(Moby *self) {
         rider = ((*list & 0x7FFF) << 8) + g_moby_l14_pool;
         if (rider == 0)
             break;
-        if ((rider->state) != 0xFE) {
-            if ((rider->state) != 0xFD) {
+        if (rider->state != MOBY_FREE) {
+            if (rider->state != MOBY_DELETED) {
                 FastVecSub(off, rider->position, self->position);
                 vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
                 off[3] = 1.0f;
@@ -50,7 +51,7 @@ void UpdateLaunchVolume_pal(Moby *self) {
                     entity_start_launch_to_target((char *)rider, tmp,
                                       g_platform_projection_table[state->table_index].position[2] +
                                           math_random_float_range(1.0f, 2.0f),
-                                      0.008f, 0.008f);
+                                      PAL_ACCEL(PER_SEC_SQ(20)), PAL_ACCEL(PER_SEC_SQ(20)));
                 }
             }
         }

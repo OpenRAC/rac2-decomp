@@ -33,7 +33,7 @@ void UpdateHeroMobyProbedHeightBounds(void)
         (((Moby *)g_hero.moby))->flags &= 0xfbff;
         return;
     }
-    if (g_hero.vehicle_mode == 4)
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT)
         return;
     (((Moby *)g_hero.moby))->flags |= 0x400;
     if (g_hero_locked_flag || ((((Moby *)g_hero.moby)->rot_rows[2][2]) < 0.99f && g_hero.state.control_mode != HERO_MODE_SWIM)) {
@@ -46,7 +46,7 @@ void UpdateHeroMobyProbedHeightBounds(void)
         if (CollLine(direction, ray_start, 34, 0, 0)) {
             FastVecSub(ray_end, g_hero_l00_position, (((Moby *)g_hero.moby))->position);
             (((Moby *)g_hero.moby)->height_min) = FastVecDot(ray_end, (((Moby *)g_hero.moby))->rot_rows[2]);
-            (((Moby *)g_hero.moby)->height_max) = (((Moby *)g_hero.moby)->bsphere[3]) * 0.000244140625f;
+            (((Moby *)g_hero.moby)->height_max) = (((Moby *)g_hero.moby)->bsphere[3]) * 0.00024414062f;
         } else {
             (*(int *)((char *)((Moby *)g_hero.moby) + 0x70)) = 0;
             (*(int *)((char *)((Moby *)g_hero.moby) + 0x74)) = 0;

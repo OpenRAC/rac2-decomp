@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/ship_item.h"
 #include "game/text.h"
 #include "vector_math.h"
@@ -120,13 +121,13 @@ int DrawWupashCombatHud_pal(void)
             }
             break;
         case 14:
-            if(ratio>0.666666687f) {
-                ratio-=0.666666687f;
+            if(ratio>PER_SEC(40)) {
+                ratio-=PER_SEC(40);
                 gfx_draw_scaled_object(g_hud_fill_icon_c,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,ratio*3.0f),1.0f,0.0f);
                 gfx_draw_scaled_object(g_hud_fill_icon_b,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
                 gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
-            } else if(ratio>0.333333343f) {
-                ratio-=0.333333343f;
+            } else if(ratio>PER_SEC(20)) {
+                ratio-=PER_SEC(20);
                 gfx_draw_scaled_object(g_hud_fill_icon_b,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,ratio*3.0f),1.0f,0.0f);
                 gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
             } else if(ratio>0.0f) {

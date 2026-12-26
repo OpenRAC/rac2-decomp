@@ -1,21 +1,20 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-#include "vector_math.h"
-#include "game/render.h"
-
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
-extern void func_PAL_002A0F68(void *);
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+
 extern void extermibot_beam_update_pal(void *);
 extern void DrawPairedBranchingRibbonEffects(void *);
 extern void extermibot_update_linked_parts(void *);
 extern void part_spawn_glow_flash(void *);
 extern void part_spawn_small_spark_smoke_pal(void *,int);
 extern float g_camera_l18_position[];
-extern void value_set_and_smooth_pal(void *,float *,float,int,int);
+extern void value_set_and_smooth_pal(void *, float *, int, int, float);
 
-/* Updates the Extermibot every frame: counts time, keeps the torso and beam parts attached to the body, draws its electric beam, and puffs smoke when the torso is gone. (PAL version) */
+/* Updates the Extermibot every frame: counts time, keeps the torso and beam parts attached to the body, draws its electric beam, and puffs smoke when the torso is gone. */
 void extermibot_update_parts_pal(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
@@ -72,6 +71,6 @@ void extermibot_update_parts_pal(Moby *object)
         void *child=(void *)state->child_7C4;
         state->walk_mode=0;
         if(child)
-            value_set_and_smooth_pal(child,(float *)(&state->child_turn),2.5f,5,1);
+            value_set_and_smooth_pal(child, (float *)(&state->child_turn), 5, 1, 2.5f);
     }
 }

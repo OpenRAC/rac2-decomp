@@ -67,7 +67,7 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
         motion->velocity[0]=temp[0]; motion->velocity[1]=temp[1]; motion->velocity[2]=temp[2];
         vec_scale_to_length(offset,g_coll_hit_normal,0.055f);
         FastVecAdd((char *)particle->position,(char *)(g_coll_hit_normal-8),(char *)offset);
-    } else *(VecQuad *)particle->position=*(VecQuad *)next;
+    } else vec_copy(particle->position, next);
     if (config->flags&2) {
         r=Fe617c30b_FUN_00283CE0((*(u8 *)((u8 *)particle + 4)<<8)|motion->fractional[0])* (1.0f/65535.0f);
         g=FloatToInt((float)((particle->color&0xff00)|motion->fractional[1]))*(1.0f/65535.0f);
@@ -105,7 +105,7 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
         if(config->flags&0x8000) {
             euler_to_matrix(matrix,config->owner+0xf0);
             transform_vector(temp,config,matrix);
-        } else *(VecQuad *)temp=*(VecQuad *)config;
+        } else vec_copy(temp, config);
         FastVecAdd((char *)next,(char *)next,(char *)temp);
         clamp_vector_length(next,next,config->damping);
         motion->velocity[0]=next[0];motion->velocity[1]=next[1];motion->velocity[2]=next[2];

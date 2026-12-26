@@ -21,7 +21,7 @@ void path_puzzle_draw_link_strip(Moby *moby,u32 start_color,u32 end_color,void *
  copy_matrix_rotation(matrix,moby->rot_rows);qcopy(matrix[3],moby->position);
  FastVecCross(axis,start_point,end_point);count=1;distance=FastVecDot(start_point,end_point);
  angle=FastVecLength(axis);distance=fast_arc_tan(distance,angle);
- {int n=FloatToInt(distance*11.45915412902832f);int z=0;if(n>z)count=n;}
+ {int n=FloatToInt(distance*11.459154f);int z=0;if(n>z)count=n;}
  distance/=count;distance*=0.5f;
  vec_scale_to_length(quat,axis,FastSin(distance));quat[3]=FastCos(distance);
  quaternion_to_rotation_basis(quat,rotation);vec_scale_to_length(step,axis,g_path_puzzle_strip_step);

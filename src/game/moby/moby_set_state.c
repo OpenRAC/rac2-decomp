@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "pvars/bouncing_debris2.h"
 #include "pvars/sweeping_laser.h"
@@ -131,27 +132,37 @@ f32 math_ease_out_quad(f32 t) {
 }
 
 /* Returns a random whole number from 0 up to but not including the limit. */
-s32 math_random_int_below(s32 limit) {
-    return (rand() >> 16 & 0x7fff) % limit;
+/* rac1-decomp src/game/moby/mobyutil.c: random_integer_below() */
+int math_random_int_below(int count) {
+    return ((rand() >> 16) & 0x7FFF) % count;
 }
 
 /* Returns a random whole number between low and high, both included. */
-s32 math_random_int_range(s32 low, s32 high) {
-    return (rand() >> 16 & 0x7fff) % ((high - low) + 1) + low;
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: random_int_between() */
+int math_random_int_range(int lo, int hi) {
+    return ((rand() >> 16) & 0x7FFF) % (hi - lo + 1) + lo;
 }
 
 /* Returns a random decimal number between low and high. */
-f32 math_random_float_range(f32 low, f32 high) {
-    s32 random = rand();
-    return low + (f32)(random >> 16 & 0x7FFF) * (high - low) * 3.0517578125e-05f;
+/* rac1-decomp src/game/moby/mobyutil.c: random_float_between() */
+float math_random_float_range(float a, float b) {
+    int v = rand();
+    float range = b - a;
+    v = (v >> 16) & 0x7FFF;
+    return a + (float)v * range * (1.0f / 32768.0f);
 }
 
 /* Returns a random decimal number between low and high, randomly made negative half of the time. */
-f32 math_random_signed_float_range(f32 low, f32 high) {
-    s32 random = rand();
-    f32 result = low + (f32)(random >> 16 & 0xFFF) * (high - low) * 0.000244140625f;
-    if ((random >> 16 & 1) != 0) result = -result;
-    return result;
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: randf_sym() */
+float math_random_signed_float_range(float lo, float hi) {
+    int v = rand() >> 16;
+    float range = hi - lo;
+    float value = lo + (float)(v & 4095) * range * (1.0f / 4096.0f);
+
+    if (v & 1) {
+        value = -value;
+    }
+    return value;
 }
 
 /* Returns a random angle in radians, roughly between minus pi/2 and plus pi/2. */
@@ -161,28 +172,23 @@ f32 math_random_angle(void) {
 
 /* draws two bounded random angles and an interval random value from the two float arguments, then forwards the pointer, the interval draw and both angles to a fourth callee */
 /* Picks two random angles and a random distance, then passes them to another function along with the target. */
-void part_spawn_random_direction_effect(s32 target, f32 low, f32 high) {
-    f32 x = func_002A7940_5();
-    f32 y = func_002A7940_5();
-    f32 z = func_002A7878_10(low, high);
-    vec_build_spherical_offset(target, z, x, y);
+/* rac1-decomp src/game/moby/mobyutil.c: random_spherical_offset() */
+void part_spawn_random_direction_effect(void *out, float min, float max) {
+    float yaw = func_002A7940_5();
+    float pitch = func_002A7940_5();
+
+    vec_build_spherical_offset(out, func_002A7878_10(min, max), yaw, pitch);
 }
 
 /* Writes a random direction vector with a random length between low and high. */
-void vec_random_direction(BouncingDebris2Vars *out, float low, float high)
-{
-    float length = math_random_float_range(low, high);
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: random_vector() */
+void vec_random_direction(float *out, float lo, float hi) {
+    float length = math_random_float_range(lo, hi);
     float yaw = Fc3394786_FUN_002A7940();
     float pitch = Fc3394786_FUN_002A7940();
-    float value;
-
-    value = Fc3394786_FUN_00283180(yaw) * Fc3394786_FUN_00283198(pitch);
-    value = value * length;
-    out->unk_00 = value;
-    value = Fc3394786_FUN_00283198(yaw) * Fc3394786_FUN_00283198(pitch);
-    value = value * length;
-    out->unk_04 = value;
-    out->unk_08 = Fc3394786_FUN_00283180(pitch) * length;
+    out[0] = Fc3394786_FUN_00283180(yaw) * Fc3394786_FUN_00283198(pitch) * length;
+    out[1] = Fc3394786_FUN_00283198(yaw) * Fc3394786_FUN_00283198(pitch) * length;
+    out[2] = Fc3394786_FUN_00283180(pitch) * length;
 }
 
 /* Cubic interpolation from start (t = 0) to end (t = 1), using the neighboring values before and
@@ -240,7 +246,7 @@ f32 math_cosine_blend (f32 start, f32 end, f32 t)
     return start;
   if (t == 1.0f)
     return end;
-  weight = (1.0f - FastCos (t * 3.1415927f)) * 0.5f;
+  weight = (1.0f - FastCos (t * PI)) * 0.5f;
   return start + (end - start) * weight;
 }
 
@@ -257,7 +263,7 @@ float MobySpringTurn(family_27f9_object *moby,
     float heading;
 
     angle_error = F27f9be8e_FUN_00283BE0(target_angle, moby->heading);
-    drive = angle_error * 6.3661971092224121093750e+00f;
+    drive = angle_error * 6.366197f;
     if (drive > 1.0f) {
         drive = 1.0f;
     } else {
@@ -338,14 +344,15 @@ extern char *r1_D_L01_00160058 MACRO_ADDR;
 /* rac1-decomp src/overlays/shared/mobyutil_0026E8E0.c: func_L01_0026F040 */
 // Set byte 0xBC of each entry in a negative-terminated index list.
 /* Sets one byte on every moby in a group list. */
-void moby_set_byte_on_group(int group, int value) {
+/* rac1-decomp src/overlays/shared/move_control_and_clear_path.c: set_group_command() */
+void moby_set_byte_on_group(int group, int command) {
     unsigned short *list = r1_D_L01_001ABFC0[group];
-    unsigned short *p;
+    unsigned short *number;
     if (list != 0) {
-        p = list;
+        number = list;
         do {
-            r1_D_L01_00160058[(*p & 0x7FFF) * 256 + 0xBC] = value;
-        } while (*(short *)p++ >= 0);
+            ((Moby *)r1_D_L01_00160058)[*number & 0x7FFF].command = command;
+        } while (*(short *)number++ >= 0);
     }
 }
 
@@ -409,26 +416,35 @@ float coll_get_ground_height_under_object(void *object) {
 }
 
 /* Checks a point against a convex shape and returns the number of the first edge it lies outside, or 0 if inside. */
-s32 coll_find_outside_edge_index(const f32 *point,const Vec4f *poly,s32 count) {
-    s32 i;
-    for(i=0;i<count;i++) {
-        f32 x=poly[i].x,y=poly[i].y;
-        if((poly[(i+1)%count].x-x)*(point[1]-y)-(poly[(i+1)%count].y-y)*(point[0]-x)>0.0f) return i+1;
+/* rac1-decomp src/overlays/l04_eudora/polygon_segment_xy.c: find_edge_left_of_point() */
+int coll_find_outside_edge_index(Vec4 *point, Vec4 *corners, int count) {
+    int i;
+
+    for (i = 0; i < count; i++) {
+        if ((corners[(i + 1) % count].f[0] - corners[i].f[0]) * (point->f[1] - corners[i].f[1]) -
+                (corners[(i + 1) % count].f[1] - corners[i].f[1]) * (point->f[0] - corners[i].f[0]) >
+            0.0f) {
+            return i + 1;
+        }
     }
     return 0;
 }
 
 /* Tells whether a point lies inside a flat polygon. */
-int point_in_path_xy(float *point, float *verts, int count) {
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: point_in_path_xy() */
+int point_in_path_xy(float *pos, float *points, int n) {
     int inside = 0;
     int next = 0;
-    int k;
-    for (k = 0; k < count; k++) {
-        float y1 = verts[k * 4 + 1];
+    int here;
+    for (here = 0; here < n; here++) {
+        float y = points[here * 4 + 1];
         next++;
-        if (next == count) next = 0;
-        if ((y1 < point[1] && point[1] <= verts[next * 4 + 1]) || (verts[next * 4 + 1] < point[1] && point[1] <= y1)) {
-            if (verts[k * 4] + (point[1] - verts[k * 4 + 1]) / (verts[next * 4 + 1] - verts[k * 4 + 1]) * (verts[next * 4] - verts[k * 4]) < point[0]) {
+        if (next == n)
+            next = 0;
+        if ((y < pos[1] && pos[1] <= points[next * 4 + 1]) || (points[next * 4 + 1] < pos[1] && pos[1] <= y)) {
+            if (points[here * 4] + (pos[1] - points[here * 4 + 1]) / (points[next * 4 + 1] - points[here * 4 + 1]) *
+                                       (points[next * 4] - points[here * 4]) <
+                pos[0]) {
                 inside = !inside;
             }
         }
@@ -437,15 +453,23 @@ int point_in_path_xy(float *point, float *verts, int count) {
 }
 
 /* Fills in an effect record with two numbers and a scale, then resets it. */
-void part_init_effect_record(HitInfo *record, int valueA, int valueB, float scale) { extern void vec_clear_128(void *); *(int *)((char *)record + 0x10) = valueA; record->flags = valueB; record->damage = scale; record->has_push = 0; vec_clear_128(record); }
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: initialize_hit_descriptor() */
+void part_init_effect_record(HitInfo *hit, Moby *source, int flags, float damage) {
+    hit->source = source;
+    hit->flags = flags;
+    hit->damage = damage;
+    hit->has_push = 0;
+    vec_clear_128(&hit->push);
+}
 
 /* Fills in an effect record with two numbers, a scale and a position copied from a source. */
-void make_hit_descriptor(char *record, int valueA, int valueB, float scale, Quad16 *source) {
-    *(int *)(record + 0x10) = valueA;
-    *(int *)(record + 0x14) = valueB;
-    *(float *)(record + 0x1C) = scale;
-    *(int *)(record + 0x20) = 1;
-    *(volatile VecQuad *)record = *(VecQuad *)source;
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: make_hit_descriptor() */
+void make_hit_descriptor(HitInfo *hit, Moby *source, int flags, void *push, float damage) {
+    hit->source = source;
+    hit->flags = flags;
+    hit->damage = damage;
+    hit->has_push = 1;
+    qcopy(&hit->push, push);
 }
 
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
@@ -569,7 +593,7 @@ void moby_update_ground_check(Moby *moby)
         end[2] = end[2] + 0.5f;
         if (CollLine(end, start, 0x22, 0, 0) != 0) {
             moby->height_min = g_coll_ground_height - moby->position[2];
-            moby->height_max = moby->bsphere[3] * 0.000244140625f;
+            moby->height_max = moby->bsphere[3] * 0.00024414062f;
         } else {
             moby->height_min = 0.0f;
             moby->height_max = 0.0f;
@@ -694,7 +718,7 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
     int i;
     int *target_ptr;
 
-    *(VecQuad *)&center_copy = *(VecQuad *)center;
+    vec_copy(&center_copy, center);
     if (count <= 0) return;
     for (target_ptr = targets, i = count; i != 0; i--, target_ptr++) {
         Node *target = (Node *)*target_ptr;
@@ -711,7 +735,7 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
         hit.f0 = F5621621c_FUN_00283180(angle) * push_speed;
         hit.f4 = F5621621c_FUN_00283198(angle) * push_speed;
         hit.f8 = lift_speed;
-        hit.f12 = 5.6279248046875000000000e3f;
+        hit.f12 = 5627.925f;
         F5621621c_FUN_002A8E20(*target_ptr, &hit);
     }
 }
@@ -750,12 +774,16 @@ void math_update_spring_velocity(float *velocity, float error, float acceleratio
 }
 
 /* Moves a number toward a target by at most one step and returns the remaining distance. */
-f32 ApproachValue(f32 *value, f32 target, f32 step) {
-    f32 diff = target - *value;
-    if (step < diff) diff = step;
-    else if (diff < -step) diff = -step;
-    *value = *value + diff;
-    return Ff454dd77_FUN_00282C48(target - *value);
+/* rac1-decomp src/game/moby/mobyutil.c: ApproachValue() */
+float ApproachValue(float *value, float goal, float step) {
+    float change = goal - *value;
+    if (step < change) {
+        change = step;
+    } else if (change < -step) {
+        change = -step;
+    }
+    *value = *value + change;
+    return Ff454dd77_FUN_00282C48(goal - *value);
 }
 
 /* Moves a whole number toward a target by at most one step and returns the remaining distance. */
@@ -816,7 +844,7 @@ float vec_spring_to_target(void *pos, SweepingLaserVars *target, void *speed, fl
     abs_distance = math_fabs(distance);
     if (!(abs_distance < max_speed * 0.01f))
         return distance;
-    *(VecQuad *)pos = *(VecQuad *)target->start_position;
+    vec_copy(pos, target->start_position);
     *(float *)speed = 0.0f;
     return *(float *)speed;
 }
@@ -833,10 +861,10 @@ f32 math_shortest_angle_delta(float from, s32 direction, float to)
         return base;
     {
 
-        if (math_fabs(base) <= 0.001745329471305012702941895f)
+        if (math_fabs(base) <= DEG_PER_SEC(6))
             return 0.0f;
         if (base > 0.0f)
-            return base - 6.2831859588623046875f;
-        return base + 6.2831859588623046875f;
+            return base - DEG(360);
+        return base + DEG(360);
     }
 }

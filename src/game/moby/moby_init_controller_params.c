@@ -33,14 +33,14 @@ void moby_init_controller_params(Moby *moby, char *controller, char *local_offse
     if (local_offset != 0) {
         matrix_mul_vec3(controller, local_offset, moby->rot_rows);
         FastVecAdd(controller, controller, moby->position);
-        *(VecQuad *)(controller + 0x10) = *(VecQuad *)local_offset;
+        vec_copy(controller + 0x10, local_offset);
     } else {
-        *(VecQuad *)controller = *(VecQuad *)moby->position;
+        vec_copy(controller, moby->position);
     }
     if (rotation != 0) {
-        *(VecQuad *)(controller + 0x20) = *(VecQuad *)rotation;
+        vec_copy(controller + 0x20, rotation);
     } else {
-        *(VecQuad *)(controller + 0x20) = *(VecQuad *)moby->rot;
+        vec_copy(controller + 0x20, moby->rot);
     }
     src_9c = (float *)&default_9c;
     src_90 = (float *)&default_90;

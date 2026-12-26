@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/impact.h"
 #include "pvars/timed_record.h"
@@ -78,7 +79,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
     float angle, speed;
 
     work.velocity.q = 0;
-    work.velocity.f[2] = 0.033333335f;
+    work.velocity.f[2] = PER_SEC(2);
     work.normal.q = 0;
     work.normal.f[2] = 1.0f;
     qcopy(&work.old, position);
@@ -86,7 +87,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     part_emit_sparkle(moby);
     work.packet.source = moby;
     work.packet.flags = 0x830000;
@@ -110,7 +111,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             work.position.f[0] = moby->position[0];
             work.position.f[1] = moby->position[1];
             work.position.f[2] = ((CollisionHit *)&g_collision_l22_result)->point.f[2];
@@ -122,10 +123,10 @@ void projectile_l22_update_bouncing(Moby *moby) {
             do {
                 --spark_count;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 work.spread.f[0] = FastCos(angle) * speed;
                 work.spread.f[1] = FastSin(angle) * speed;
-                work.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                work.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 spark_life = math_random_int_range(90, 120);
                 part_spawn_water_drop(&work.position, spread, math_random_int_below(2), spark_life);
             } while (spark_count >= 0);
@@ -146,7 +147,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
                         reflect_vector(&work.velocity, vars, &reread->normal);
-                        vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
+                        vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                         vec_scale_to_length(&work.normal, &reread->normal, 1.0f);
                     }
                 }
@@ -155,7 +156,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&work.velocity, vars, &collision->normal);
-                    vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
+                    vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                     vec_scale_to_length(&work.normal, &collision->normal, 1.0f);
                 }
             }
@@ -182,7 +183,7 @@ void projectile_update_motion(Moby *moby) {
     CollisionHit *collision;
 
     work.velocity.q = 0;
-    work.velocity.f[2] = 0.033333335f;
+    work.velocity.f[2] = PER_SEC(2);
     work.normal.q = 0;
     work.normal.f[2] = 1.0f;
     qcopy(&work.old, position);
@@ -203,7 +204,7 @@ void projectile_update_motion(Moby *moby) {
     work.packet.source_class = (u16)moby->oclass;
     work.packet.push.f[2] = 1.0f;
     work.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&work.old, position, 0x10, moby, (int)&work.packet)) {
         collision = ((CollisionHit *)&g_collision_l22_result);
         hit = collision->moby;
@@ -221,7 +222,7 @@ void projectile_update_motion(Moby *moby) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&work.velocity, vars, &reread->normal);
-                    vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
+                    vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                     vec_scale_to_length(&work.normal, &reread->normal, 1.0f);
                 }
             }
@@ -231,7 +232,7 @@ void projectile_update_motion(Moby *moby) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&work.velocity, vars, &collision->normal);
-                vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
+                vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                 vec_scale_to_length(&work.normal, &collision->normal, 1.0f);
             }
         }
@@ -293,7 +294,7 @@ void flyer_update_timers_anim(s32 moby) {
     if (vars->unk_211 == 0)
         AttachManipulator(moby_copy, 7, (s32)vars + 0x210);
     build_axis_rotation_quaternion((s32)vars + 0x220, 2, vars->rotor_angle);
-    vars->rotor_angle = fast_subtract_rotations(vars->rotor_angle, 0.41597018f);
+    vars->rotor_angle = fast_subtract_rotations(vars->rotor_angle, DEG_PER_SEC(1430));
 }
 
 /* Steers an object toward a target position, scaled by speed and the frame time. */
@@ -303,7 +304,7 @@ void moby_l22_steer_toward_target(s32 moby, s32 target, s32 use_offset, f32 spee
     f32 step = speed;
 
     FastVecSub(steer, (void *)target, (void *)(moby + 0x10));
-    step = step * 0.016666668f;
+    step = step * PER_SEC(1);
     vec_scale_to_length(steer, steer, step);
     if (use_offset != 0) {
         FastVecAdd(adjusted, (void *)(moby + 0x10), steer);
@@ -374,11 +375,11 @@ void part_spawn_joint_trails(u8 *moby, f32 *origin, f32 size_arg) {
         size = g_space_ship_param_y;
     }
     FastVecSub(velocity, origin, joint_pos);
-    vec_scale_to_length(velocity, velocity, 0.6666667f);
+    vec_scale_to_length(velocity, velocity, PER_SEC(40));
     part_spawn_trail_effect(joint_pos, velocity, &size);
     moby_transform_joint_to_world(moby, 3, joint_pos);
     FastVecSub(velocity, origin, joint_pos);
-    vec_scale_to_length(velocity, velocity, 0.6666667f);
+    vec_scale_to_length(velocity, velocity, PER_SEC(40));
     part_spawn_trail_effect(joint_pos, velocity, &size);
 }
 

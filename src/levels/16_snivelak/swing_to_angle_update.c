@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -53,8 +54,8 @@ void swing_to_angle_update(Moby *moby) {
         }
         break;
     case 1:
-        new_speed = g_snivelak_swing_speed + (g_snivelak_swing_accel_arcsec * 0.00000484813745060819201171398162841796875f);
-        target_angle = g_snivelak_swing_target_degrees * 0.0174532942473888397216796875f;
+        new_speed = g_snivelak_swing_speed + (g_snivelak_swing_accel_arcsec * DEG_PER_SEC_SQ(1));
+        target_angle = g_snivelak_swing_target_degrees * DEG(1);
         angle = g_snivelak_swing_angle + new_speed;
         g_snivelak_swing_speed = new_speed;
         g_snivelak_swing_angle = angle;
@@ -62,7 +63,7 @@ void swing_to_angle_update(Moby *moby) {
             g_snivelak_swing_angle = target_angle;
             final_speed = new_speed * g_snivelak_swing_bounce_factor;
             g_001B3AAC = final_speed;
-            if (ref_L16_0041EBE8_02(final_speed) < 0.000290888245217502117156982421875f) {
+            if (ref_L16_0041EBE8_02(final_speed) < DEG_PER_SEC(1)) {
                 ref_L16_0041EBE8_01(moby, 2, -1);
             }
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -26,7 +27,7 @@ void surface_grid_update_pal(Moby *object)
     float center, ceiling, blend;
     int index;
     if (state->press_frames==-1) {
-        if (FindSurfaceGridCell(object,(g_hero.motion.pos),(int *)&state->cell_x,(int *)&state->cell_y)) {
+        if (FindSurfaceGridCell(object,g_hero.motion.pos,(int *)&state->cell_x,(int *)&state->cell_y)) {
             state->press_frames=0;
             moby_set_state((u8 *)object,5,-1);
         }
@@ -62,7 +63,7 @@ void surface_grid_update_pal(Moby *object)
         if (blend>1.0f) blend=1.0f;
         index=state->surface*64+state->cell_y*8+state->cell_x;
         g_hero.motion.pos[2]=math_lerp_float(g_hero.motion.pos[2],
-            g_surface_grid_height_points[index].z-(float)state->press_frames*0.020000001f,blend);
+            g_surface_grid_height_points[index].z-(float)state->press_frames*PAL_SPEED(PER_SEC(1)),blend);
         ++state->press_frames;
     }
 }

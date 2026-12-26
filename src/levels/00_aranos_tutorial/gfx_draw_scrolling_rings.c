@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -27,7 +28,7 @@ void gfx_draw_scrolling_rings(Moby *obj) {
     frame.axis.f[1]=FastSin(obj->rot[2]);
     frame.axis.f[2]=0.0f;
     frame.axis.f[3]=1.0f;
-    step=6.283186f/(IntToFloat(9)-1.0f);
+    step=DEG(360)/(IntToFloat(9)-1.0f);
     do {
         math_build_axis_angle_quat(&frame.offset,&frame.axis,angle);
         angle+=step;
@@ -41,8 +42,8 @@ void gfx_draw_scrolling_rings(Moby *obj) {
     DrawTwoLayerPolylineRibbon(ctx,0x2B,0x2B,9,0x10400000,0x10400000,0.3f,0.6f,ctx->unk_200);
     i=0;
     point=(char *)frame.ring;
-    frame.offset.f[0]=FastCos(obj->rot[2]+3.141593f)*0.65f;
-    frame.offset.f[1]=FastSin(obj->rot[2]+3.141593f)*0.65f;
+    frame.offset.f[0]=FastCos(obj->rot[2]+DEG(180))*0.65f;
+    frame.offset.f[1]=FastSin(obj->rot[2]+DEG(180))*0.65f;
     frame.offset.f[2]=0;
     { char *input=ctx;
     for(;i<9;i++) {

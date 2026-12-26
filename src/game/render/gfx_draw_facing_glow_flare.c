@@ -45,7 +45,7 @@ void gfx_draw_facing_glow_flare(char *unused, char *pos, int color, int first, i
     euler_to_matrix(m, quat);
     FastVecSub(off, &g_active_camera.pos[0], pos);
     vec_scale_to_length(off, off, 0.5f);
-    m[12] = *(float *)(pos) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;

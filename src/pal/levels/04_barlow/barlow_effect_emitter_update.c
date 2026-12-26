@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -179,7 +180,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         vars->f80 = 0.060000002f;
         vars->f84 = 0.0044f;
         vars->f88 = 0.0044f;
-        vars->f8C = 0.00080000004f;
+        vars->f8C = PAL_ACCEL(PER_SEC_SQ(2));
         vars->f90 = 0.35f;
         vars->f94 = 0.35f;
         vars->f9C = 0.4f;
@@ -219,7 +220,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         moby->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(moby, 0x230000, 0);
-    if (hit && (hit->kind) == 8) {
+    if (hit && hit->kind == 8) {
         moby->state = 8;
         moby->command = 4;
     }
@@ -227,7 +228,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
     if (result) {
         if (result == 5) {
             vars->iF0 = 0;
-            vars->fF4 = 1.0053098f;
+            vars->fF4 = PAL_SPEED(PER_SEC(DEG(2880)));
         }
         gadgetron_hound_flag_group(moby);
     }

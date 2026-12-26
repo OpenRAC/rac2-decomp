@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -10,7 +12,6 @@
 #include "game/collision.h"
 #include "game/moby.h"
 
-extern int g_pad_pressed_flags;
 
 /* Both differ per level. The colours are one block: element 0 is the one-instruction
  * load the delay slot can take, while +4/+8/+12 are the backend's two-instruction form. */
@@ -67,8 +68,8 @@ void thermanator_l24_update(Moby *moby)
     }
     pvars->hit = 0;
     pvars->valid = 0;
-    CalculateAimedLaunchVelocity(velocity, beam_start, 0, 0.00001f, range, 0.25f, 0.0030555558f, 0);
-    coll_trace_projectile_to_impact(beam_start, velocity, pvars->endpoint, pvars->normal, moby, &pvars->hit, 0, 0.0030555558f);
+    CalculateAimedLaunchVelocity(velocity, beam_start, 0, 0.00001f, range, 0.25f, PER_SEC_SQ(11), 0);
+    coll_trace_projectile_to_impact(beam_start, velocity, pvars->endpoint, pvars->normal, moby, &pvars->hit, 0, PER_SEC_SQ(11));
     hit = pvars->hit;
     if (hit != 0) {
         if (((MobyClass *)hit->pclass)->type == 18) {
@@ -102,7 +103,7 @@ void thermanator_l24_update(Moby *moby)
         moby->state = 2;
         break;
     case 2:
-        if ((g_pad_pressed_flags & g_hero.items[0].button_mask) && pvars->hit && pvars->valid && !pvars->disabled) {
+        if ((g_pad_state.held & g_hero.items[0].button_mask) && pvars->hit && pvars->valid && !pvars->disabled) {
             start_equipped_item_animation();
             moby->state = 3;
             if (!pvars->reverse) {
@@ -119,7 +120,7 @@ void thermanator_l24_update(Moby *moby)
         }
         break;
     case 3:
-        if (!(g_pad_pressed_flags & g_hero.items[0].button_mask) || !pvars->hit || !pvars->valid || pvars->disabled) {
+        if (!(g_pad_state.held & g_hero.items[0].button_mask) || !pvars->hit || !pvars->valid || pvars->disabled) {
             cancel_hero_item_animation();
             moby->state = 2;
         } else if (fast_dec_word_timer(&pvars->countdown)) {

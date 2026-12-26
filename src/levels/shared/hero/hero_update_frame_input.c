@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
@@ -195,7 +196,7 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
         if ((u32)(hero->state.control_mode - 17) < 2) {
             height = 0.0f;
             reach = 0.7f;
-        } else if (hero->vehicle_mode == 4) height = 0.35f;
+        } else if (hero->vehicle_mode == HERO_AS_RECEIVER_BOT) height = 0.35f;
     }
     hero_build_relative_point(start, 0.0f, 0.0f, height, 1);
     hero_build_relative_point(lowerStart, 0.0f, 0.0f, height * 0.3f, 1);
@@ -219,7 +220,7 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
         Hero *hero = &g_hero;
         if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) steepness = cam_get_view_space_angle(g_hero_ground_hit.normal.f);
     }
-    if (steepness >= 0.8726647f || material == 8 || material == 12) {
+    if (steepness >= DEG(50) || material == 8 || material == 12) {
         Hero *hero = &g_hero;
         *(s32 *)&hero->moby_ahead = g_hero_ground_hit.moby;
         cam_set_view_space_height(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 0.0f);
@@ -239,11 +240,11 @@ extern BatchA_A18_s32 ref_L18_002E4090_00(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
    to play a sound. The handler's second argument is 2 if alternate is nonzero, else 1. */
 void snd_start_mode_sound(BatchA_A18_s32 alternate) {
     BatchA_A18_s32 play_arg = alternate ? 2 : 1;
-    switch ((g_hero.vehicle_mode)) {
-    case 0:
+    switch (g_hero.vehicle_mode) {
+    case HERO_AS_RATCHET:
         ref_L18_002E4090_00(0, play_arg);
         break;
-    case 4:
+    case HERO_AS_RECEIVER_BOT:
         ref_L18_002E4090_00(0x8D, play_arg);
         break;
     }
@@ -254,8 +255,9 @@ extern char g_str_font_texture[];
 
 /* Returns the scaled width of the fixed string g_str_font_texture, passing both arguments on to
    the measuring routine. */
-int text_draw_fixed(void *a0, void *a1) {
-    return text_measure_width_scaled(a0, a1, g_str_font_texture);
+/* rac1-decomp src/game/render/draw.c: measure_text_width_regular() */
+int text_draw_fixed(unsigned char *text, int count) {
+    return text_measure_width_scaled(text, count, g_str_font_texture);
 }
 
 /* Sets byte 2 of entry index in the table of 32-byte entries at moby+0x98. Returns 0 if there is
@@ -388,7 +390,7 @@ int protopet_is_action_finished(Moby *moby) {
 
     result = 0;
     vars = moby->pvars;
-    if (((unsigned short) (moby->state_time) >= 0xF1U) || ((vars->unk_294) >= (vars->unk_2A4))) {
+    if (((unsigned short) moby->state_time >= 0xF1U) || (vars->unk_294 >= vars->unk_2A4)) {
         result = 1;
     }
     return result;
@@ -410,7 +412,7 @@ BatchA_A18_s32 protopet_is_near_pickup_ready(Moby *moby, BatchA_A18_u8 *other) {
 extern float FastDiffRots(float, float);
 
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
-   (1.5707964f, 1.57079637f and even 1.5707963705062866f all encode 0x3FC90FDB,
+   (PI / 2, (PI / 2) and even (PI / 2) all encode 0x3FC90FDB,
    retail holds 0x3FC90FDC).  Measured by sweeping spellings, COMPILER-NOTES. */
 /* Tells if the target is close and in front of the object. */
 int protopet_is_target_close_front(char *self, float *point)
@@ -423,7 +425,7 @@ int protopet_is_target_close_front(char *self, float *point)
         if (vec_distance_xy(moby->position, point) < 3.2f) {
             if (FastDiffRots(moby->rot[2],
                              fast_arc_tan(target[0] - moby->position[0],
-                                           target[1] - moby->position[1])) < 1.5707965f)
+                                           target[1] - moby->position[1])) < DEG(90))
                 result = 1;
         }
     }
@@ -660,7 +662,7 @@ BatchA_A09_s32 protopet_is_in_state_substate(Moby *moby) {
 void protopet_reset_to_start_anim(Moby *moby) {
     BatchA_A18_s32 pvars = ((BatchA_A18_s32)moby->pvars);
     anim_start_blended(moby, 0, 0, 3);
-    *(BatchA_A18_s32 *)((char *)moby + 0x48) = 0;
+    *(BatchA_A18_s32 *)&moby->anim_speed = 0;
     *(unsigned short *)((char *)pvars + 0x98) = 0;
     moby->collision = 0;
     moby->flags =
@@ -992,11 +994,11 @@ void moby_apply_pending_speed_limits(Moby *moby) {
     ReceiverBotVars *pvars = moby->pvars;
     if (moby->group != 0xFF) {
         if (*(BatchA_A18_u8 *)(&pvars->unk_39D[2]) != 0) {
-            moby_set_controller_speed_limits(moby, 0.00027777778450399637f * pvars->accel,
-                          0.01666666753590107f * pvars->speed,
-                          4.848137450608192e-06f * pvars->turn_accel,
-                          0.0002908882452175021f * pvars->turn_speed);
-            fast_dec_word_timer(*(void **)(pvars->unk_388));
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(1) * pvars->accel,
+                          PER_SEC(1) * pvars->speed,
+                          DEG_PER_SEC_SQ(1) * pvars->turn_accel,
+                          DEG_PER_SEC(1) * pvars->turn_speed);
+            fast_dec_word_timer(*(void **)pvars->unk_388);
         }
     }
     *(BatchA_A18_u8 *)(&pvars->unk_39D[2]) = 0;

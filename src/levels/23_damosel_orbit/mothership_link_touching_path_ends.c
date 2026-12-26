@@ -54,7 +54,7 @@ void mothership_link_touching_path_ends(Moby *moby) {
                 if (distance[k] < 1.0f) {
                     *(u64 *)((char *)g_path_end_masks + (pvars->path_ids[i] << 4)) |= (u64)1 << j;
                     if (k == 0)
-                        *(VecQuad *)((char *)path + 0x10) = *(VecQuad *)((char *)other_path + 0x10);
+                        vec_copy((char *)path + 0x10, (char *)other_path + 0x10);
                     else
                         *(VecQuad *)((char *)path + 0x10) = *((VecQuad *)other_path + other_path[0]);
                 }

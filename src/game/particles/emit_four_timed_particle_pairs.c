@@ -26,14 +26,14 @@ extern unsigned char *g_particle_texture_table[];
    pointer, changes the bytes. */
 static __inline__ float *PairAngle(NanotechBallVars *vars, int offset)
 {
-    float *angles = (f32 *)(vars->angles);
+    float *angles = (f32 *)vars->angles;
 
     return (float *)((char *)angles + offset);
 }
 
 static __inline__ short *PairTimer(NanotechBallVars *vars, int offset)
 {
-    short *timers = (s16 *)(vars->timers);
+    short *timers = (s16 *)vars->timers;
 
     return (short *)((char *)timers + offset);
 }
@@ -50,7 +50,7 @@ int EmitFourTimedParticlePairs(Moby *moby)
     int count;
     int active = 0;
     NanotechBallVars *vars = moby->pvars;
-    short *timer = (s16 *)(vars->timers);
+    short *timer = (s16 *)vars->timers;
     int float_offset = 0;
     int timer_offset = 0;
     float base_z;
@@ -73,7 +73,7 @@ int EmitFourTimedParticlePairs(Moby *moby)
             if (TIMER(timer_offset) >= 49) {
                 active = 1;
             }
-            ANGLE(float_offset) += (*(float *)(float_offset + (char *)(g_spark_spin_table)));
+            ANGLE(float_offset) += (*(float *)(float_offset + (char *)g_spark_spin_table));
             if (ANGLE(float_offset) >= 255.0f) {
                 ANGLE(float_offset) -= 255.0f;
             } else if (ANGLE(float_offset) <= 0.0f) {
@@ -92,15 +92,15 @@ int EmitFourTimedParticlePairs(Moby *moby)
             alpha = FloatToInt(IntToFloat(full_alpha) * (1.0f - time_spent)) << 24;
             color = alpha | (color & PARTICLE_RGB);
 
-            position[2] = base_z + (*(float *)(float_offset + (char *)(g_spark_height_table)));
+            position[2] = base_z + (*(float *)(float_offset + (char *)g_spark_height_table));
             particle = part_spawn_fading(position, color, FloatToInt(ANGLE(float_offset)) & 255, g_spark_param_b, 0,
-                                         2, 1, (*(float *)(float_offset + (char *)(g_spark_size_table))) * time_spent);
+                                         2, 1, (*(float *)(float_offset + (char *)g_spark_size_table)) * time_spent);
             if (particle != 0) {
                 particle->texture = g_particle_texture_table[PAIR_TEXTURE][0];
             }
             particle = part_spawn_fading(position, alpha | 0xFFFFFF, FloatToInt(ANGLE(float_offset)) & 255,
                                          g_spark_param_b, g_spark_param_a, 2, 1,
-                                         (*(float *)(float_offset + (char *)(g_spark_size_table))) * 0.7f * time_spent);
+                                         (*(float *)(float_offset + (char *)g_spark_size_table)) * 0.7f * time_spent);
             if (particle != 0) {
                 particle->texture = g_particle_texture_table[PAIR_TEXTURE][0];
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -34,10 +35,10 @@ int hero_find_active_swingshot_node(void)
             if (*(int *)data != 0) continue;
             if (*(float *)(data + 0x20) != 0.0f &&
                 *(float *)(data + 0x20) < fast_vec_dist(g_hero.motion.pos, node->position)) continue;
-            horizontal = 0.5235988497734069824f;
+            horizontal = DEG(30);
             vertical = -1.0f;
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
-                horizontal = vertical = 0.087266474962234497f;
+                horizontal = vertical = DEG(5);
             heading = g_hero.motion.rot[2];
             if (g_hero.state.control_mode == HERO_MODE_GRIND) heading = g_hero.rail_dir_yaw;
             range = 30.0f;
@@ -53,9 +54,9 @@ int hero_find_active_swingshot_node(void)
             unsigned char *data;
             float value;
             g_hero.grapple_target = best;
-            *(VecQuad *)first = *(VecQuad *)&g_hero.motion;
+            vec_copy(first, &g_hero.motion);
             first[2] += 0.5f;
-            *(VecQuad *)second = *(VecQuad *)best->position;
+            vec_copy(second, best->position);
             data = best->pvars;
             g_hero.grapple_hangs = *(int *)(data + 8);
             value = *(float *)(data + 4);

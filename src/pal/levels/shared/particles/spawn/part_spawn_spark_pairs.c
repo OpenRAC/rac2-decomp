@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -26,9 +27,9 @@ void part_l00_spawn_spark_pairs_pal(float *position, int count)
             if (sign == 0)
                 sign = sign - 1;
             yaw = math_random_angle();
-            pitch = math_random_float_range(0.349065899848938f, 1.5358898639678955f);
+            pitch = math_random_float_range(DEG(20), 1.5358899f);
             vec_build_spherical_offset(dir, math_random_float_range(0.05f, 0.1f), yaw, pitch);
-            *(VecQuad *)save_ptr = *(VecQuad *)position;
+            vec_copy(save_ptr, position);
             position[0] = position[0] + math_random_signed_float_range(0.0f, 0.15f);
             position[1] = position[1] + math_random_signed_float_range(0.0f, 0.15f);
             position[2] = position[2] + math_random_signed_float_range(0.0f, 0.15f);

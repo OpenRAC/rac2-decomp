@@ -28,14 +28,15 @@
 
 
 /* Changes what MASK says of the sound with HANDLE: volume, pan, pitch modifier, pitch bend. */
-void snd_set_sound_params_cb(s32 handle, s32 mask, s32 volume, s32 pan, s32 pitch_mod, s32 pitch_bend, s32 callback, s32 data) {
-    s32 payload[6];
-
-    payload[0] = handle;
-    payload[4] = pitch_mod;
-    payload[1] = mask;
-    payload[2] = volume;
-    payload[3] = pan;
-    payload[5] = pitch_bend;
-    snd_SendIOPCommandNoWait(SND_CMD_SET_SOUND_PARAMS, 0x18, payload, callback, data);
+/* rac1-decomp src/core/sound/989snd.c: snd_set_sound_params_cb() */
+void snd_set_sound_params_cb(int handle, int mask, int volume, int pan, int pitch_mod, int pitch_bend, int callback,
+                             int data) {
+    int local[6];
+    local[0] = handle;
+    local[1] = mask;
+    local[2] = volume;
+    local[3] = pan;
+    local[4] = pitch_mod;
+    local[5] = pitch_bend;
+    snd_SendIOPCommandNoWait(SND_CMD_SET_SOUND_PARAMS, 24, local, callback, data);
 }

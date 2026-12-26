@@ -123,7 +123,7 @@ int coll_check_object_inside_polygon(Moby *moby)
     if (controller == 0 || *(int *)(controller + 0x3C) == -1)
         return 0;
     polygon = g_path_table[*(int *)(controller + 0x3C)];
-    position = (float *)(moby->position);
+    position = (float *)moby->position;
     if (point_in_path_xy(position, polygon + 4, *(int *)polygon)) {
         if (!path_push_point_away(*(int *)(controller + 0x3C), position, pushed_position, *(float *)controller))
             return 1;
@@ -367,7 +367,7 @@ void load_request_disc_read_break(void) {
     if (g_music_state.read_state != 0) {
         STUB_printf(g_str_disc_read_break_message);
         snd_StreamSafeCdBreak();
-        (g_music_state.break_requested) = 1;
+        g_music_state.break_requested = 1;
     }
 }
 
@@ -452,10 +452,10 @@ void load_on_disc_read_finished(s32 event) {
 
 /* Stream callback: when the call succeeded, moves the given music channel from state 2 to state
    3. */
-void music_channel_ready_callback(int result, long channel_address) {
-    short *channel_fields = (short *)(int)channel_address;
-
-    if (channel_fields != 0 && result != 0 && channel_fields[5] == 2) {
-        channel_fields[5] = 3;
+/* rac1-decomp src/game/audio/stream.c: music_channel_ready_callback() */
+void music_channel_ready_callback(int buffered, long arg) {
+    struct MusicStreamChannel *channel = (struct MusicStreamChannel *)(int)arg;
+    if (channel != 0 && buffered != 0 && channel->state == STREAM_BUFFERING) {
+        channel->state = STREAM_READY;
     }
 }

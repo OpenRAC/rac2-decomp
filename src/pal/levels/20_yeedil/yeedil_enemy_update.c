@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/yeedil_enemy.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -48,7 +49,7 @@ void yeedil_enemy_update_pal(Moby *moby)
         if ((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)) {
             moby_transform_joint_to_world(moby, 2, buf_a);
             moby_transform_joint_point(moby, 2, buf_b);
-            vec_scale_to_length(buf_c, buf_b, g_yeedil_enemy_speed * 0.020000001f);
+            vec_scale_to_length(buf_c, buf_b, g_yeedil_enemy_speed * PAL_SPEED(PER_SEC(1)));
             projectile_l09_spawn_pal(buf_a, moby, buf_c, 1, 1, (float)state->info.damage,
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }

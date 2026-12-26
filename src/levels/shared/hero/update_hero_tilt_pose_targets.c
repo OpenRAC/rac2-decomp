@@ -1,5 +1,6 @@
 /* Applies state-dependent clamps to hero pose rotation components. */
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -20,17 +21,17 @@ void UpdateHeroTiltPoseTargets(void)
         vector.f[2] = -1.0f;
         transform_vector(&vector, &vector, g_hero.inv_rot_matrix);
         cam_set_limits_second(0.013f, 0.3f);
-        limit = 0.36651918292045593f;
+        limit = DEG(21);
         if (g_hero.state.current == HERO_STATE_MAGNET_ATTACK)
-            limit = 0.087266475f;
+            limit = DEG(5);
         else if (g_hero.state.current == HERO_STATE_MAGNET_JUMP || g_hero.state.current == HERO_STATE_CROUCH)
-            limit = 0.19198623299598694f;
-        if (g_hero.item_hands && limit > 0.12217305600643158f)
-            limit = 0.12217305600643158f;
-        if ((int)g_hero.ground_moby && limit > 0.15707965195178986f)
-            limit = 0.15707965195178986f;
+            limit = DEG(11);
+        if (g_hero.item_hands && limit > DEG(7))
+            limit = DEG(7);
+        if ((int)g_hero.ground_moby && limit > DEG(9))
+            limit = DEG(9);
         if (!g_hero.item_near_wall) {
-            x = vector.f[0] * 0.6981318f;
+            x = vector.f[0] * DEG(40);
             if (x > limit) x = limit;
             else if (x < -limit) x = -limit;
             g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = x;
@@ -40,26 +41,26 @@ void UpdateHeroTiltPoseTargets(void)
                 g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[1] = -x;
             }
         }
-        y = -vector.f[1] * 0.6981318f;
+        y = -vector.f[1] * DEG(40);
         if (y > limit) y = limit;
         else if (y < -limit) y = -limit;
-        z = -vector.f[0] * 1.2217305898666382f;
+        z = -vector.f[0] * DEG(70);
         g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[0] = y;
         g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[0] = -y * 0.25f;
-        if (z > 0.994837760925293f) z = 0.994837760925293f;
-        if (z < -0.12217305600643158f) z = -0.12217305600643158f;
+        if (z > DEG(57)) z = DEG(57);
+        if (z < -DEG(7)) z = -DEG(7);
         if (vector.f[2] > 0.85f) {
-            if (z < 1.396263599395752f) z = 1.396263599395752f;
+            if (z < DEG(80)) z = DEG(80);
         } else if (vector.f[2] > 0.5f) {
-            if (z < 1.2217305898666382f) z = 1.2217305898666382f;
+            if (z < DEG(70)) z = DEG(70);
         }
-        y = vector.f[1] * 1.2217305898666382f;
+        y = vector.f[1] * DEG(70);
         g_hero_joint_eases[HERO_JOINT_TAIL_1].rot_target.f[1] = z * 0.57f;
         g_hero_joint_eases[HERO_JOINT_TAIL_2].rot_target.f[1] = z * 0.5f;
         g_hero_joint_eases[HERO_JOINT_TAIL_4].rot_target.f[1] = z * 0.35f;
         g_hero_joint_eases[HERO_JOINT_TAIL_3].rot_target.f[1] = z * 0.5f;
-        if (y > 1.2217305898666382f) y = 1.2217305898666382f;
-        else if (y < -1.2217305898666382f) y = -1.2217305898666382f;
+        if (y > DEG(70)) y = DEG(70);
+        else if (y < -DEG(70)) y = -DEG(70);
         g_hero_joint_eases[HERO_JOINT_TAIL_4].rot_target.f[0] = y;
         g_hero_joint_eases[HERO_JOINT_TAIL_1].rot_target.f[0] = y * 0.7f;
         g_hero_joint_eases[HERO_JOINT_TAIL_2].rot_target.f[0] = y * 0.7f;
@@ -77,8 +78,8 @@ void UpdateHeroTiltPoseTargets(void)
         if (g_hero.item_hands && flag) {
             g_hero_joint_eases[HERO_JOINT_ARM_2].accel = 0.05f;
             g_hero_joint_eases[HERO_JOINT_ARM_2].max_speed = 0.3f;
-            g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[1] = -0.22689282894134521f;
-            g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[1] = -0.22689282894134521f;
+            g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[1] = -DEG(13);
+            g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[1] = -DEG(13);
             g_hero_joint_eases[HERO_JOINT_ARM_1].max_speed = 0.3f;
             g_hero_joint_eases[HERO_JOINT_ARM_1].accel = 0.05f;
         }

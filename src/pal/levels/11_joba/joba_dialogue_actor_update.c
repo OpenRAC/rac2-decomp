@@ -145,7 +145,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
             FastDiffRots(moby->rot[2],
                 fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
-                              g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
+                              g_hero.motion.body_center[1] - moby->position[1])) < 1.5707965f) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 vars->timer_114 = 100;
             else
@@ -157,9 +157,9 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
         if (fast_dec_word_timer(&vars->timer_118)) {
             vars->timer_118 = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
             heading = FastAddRotations(moby->rot[2],
-                math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
+                math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             angle = math_random_float_range(0.0f, 30.0f);
-            vec_build_spherical_offset(vars->unk_100, 6.0f, heading, angle * 0.01745329424738884f);
+            vec_build_spherical_offset(vars->unk_100, 6.0f, heading, angle * 0.017453294f);
             FastVecAdd(vars->unk_100, vars->unk_100, moby->position);
         }
         if (vars->timer_114) {
@@ -177,14 +177,14 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
         FastVecSub(delta, target, origin);
         angle = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-        if (angle > 1.5707964897155762f)
-            angle = 1.5707964897155762f;
-        else if (angle < -1.5707964897155762f)
-            angle = -1.5707964897155762f;
-        if (pitch > 0.523598849773407f)
-            pitch = 0.523598849773407f;
-        else if (pitch < -0.523598849773407f)
-            pitch = -0.523598849773407f;
+        if (angle > 1.5707965f)
+            angle = 1.5707965f;
+        else if (angle < -1.5707965f)
+            angle = -1.5707965f;
+        if (pitch > 0.52359885f)
+            pitch = 0.52359885f;
+        else if (pitch < -0.52359885f)
+            pitch = -0.52359885f;
         vars->pitch = pitch;
         vars->unk_68 = angle * 0.6f;
         vars->unk_E8 = angle * 0.4f;

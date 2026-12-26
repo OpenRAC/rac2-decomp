@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -104,7 +105,7 @@ void SpawnJointParticleBursts(Moby *self, int joint, int mirror) {
     for (i = 0; i < g_chainblade_burst_particle_count; i++) {
         vec_scale_to_length(velocity, direction,
                       -((g_chainblade_burst_speed_base + math_random_float_range(0.0f, strength * g_chainblade_burst_speed_range)) *
-                        0.016666668f));
+                        PER_SEC(1)));
         vec_add_random_offset(position, g_chainblade_debris_jitter_b);
         enemy_spawn_record(position, velocity, g_chainblade_spawn_record_c, math_random_int_below(2), 1);
     }
@@ -113,12 +114,12 @@ void SpawnJointParticleBursts(Moby *self, int joint, int mirror) {
     for (i = 0; (float)i < strength * (float)g_chainblade_debris_count_scale + 2.0f; i++) {
         vec_scale_to_length(velocity, direction,
                       -((g_chainblade_debris_speed_base + math_random_float_range(0.0f, strength * g_chainblade_debris_speed_range)) *
-                        0.016666668f));
+                        PER_SEC(1)));
         vec_add_random_offset(position, g_chainblade_debris_jitter_a);
         enemy_spawn_record(position, velocity, g_chainblade_spawn_record_a, math_random_int_below(2), 1);
         vec_scale_to_length(velocity, direction,
                       -((g_chainblade_debris_speed_base + math_random_float_range(0.0f, strength * g_chainblade_debris_speed_range)) *
-                        0.016666668f));
+                        PER_SEC(1)));
         vec_add_random_offset(position, g_chainblade_debris_jitter_a);
         enemy_spawn_record(position, velocity, g_chainblade_spawn_record_b, math_random_int_below(2), 1);
     }

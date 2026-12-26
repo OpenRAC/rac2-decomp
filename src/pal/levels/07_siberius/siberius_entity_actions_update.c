@@ -1,6 +1,7 @@
 /* siberius_entity_actions_update_pal, the PAL copy of UpdateSiberiusEntityActions: the same C, where the three
  * retimed 0x344 stores (480..600 and 580..600, twice) take PAL's 50 Hz scale. */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -42,7 +43,7 @@ void siberius_entity_actions_update_pal(Moby *moby)
             if (*(int *)(vars + 0x2D0)) {
                 moby_set_state(moby, 3, 1);
                 *(int *)(vars + 0x2D0) = 0;
-                if (*(int *)(vars + 0x344) < 250) *(int *)(vars + 0x344) = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                if (*(int *)(vars + 0x344) < 250) *(int *)(vars + 0x344) = PAL_FRAMES(math_random_int_range(480, 600));
             }
             break;
         case 1:
@@ -52,7 +53,7 @@ void siberius_entity_actions_update_pal(Moby *moby)
             follow_camera_set_distance(0, g_follow_cam_distance, 0.003f);
             follow_camera_set_height(g_follow_cam_height, 0.003f);
             if (flag_set_second_pending(moby))
-                moby_set_controller_speed_limits(moby, g_entity_accel_limit*0.00040000002f, g_entity_speed_limit*0.020000001f, g_entity_turn_accel_limit*6.981318e-06f, g_entity_turn_speed_limit*0.0003490659f);
+                moby_set_controller_speed_limits(moby, g_entity_accel_limit*0.00040000002f, g_entity_speed_limit*0.020000001f, g_entity_turn_accel_limit*6.981318e-6f, g_entity_turn_speed_limit*0.0003490659f);
             if (*(int *)(vars + 0x2D4) != 1 && moby->state != 7) {
                 if (*(int *)(vars + 0x338)) moby_set_state(moby, 3, 1);
                 else moby_set_state(moby, 4, 1);
@@ -68,7 +69,7 @@ cleanup:
                 DeleteMoby(moby);
                 return;
             }
-            if (result & 2) {moby_set_state(moby, 7, 2);*(int *)(vars + 0x344) = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;}
+            if (result & 2) {moby_set_state(moby, 7, 2);*(int *)(vars + 0x344) = PAL_FRAMES(math_random_int_range(580, 600));}
             break;
         }
     }
@@ -132,7 +133,7 @@ cleanup:
         if (moby->anim_flags & 2) {
             anim_time = vec_distance_xy(moby->position, vars + 0x210);
             if (g_entity_arrive_distance+0.5f < anim_time ||
-                FastDiffRots(moby->rot[2], fast_arc_tan(*(float *)(vars + 0x210)-moby->position[0], *(float *)(vars + 0x214)-moby->position[1])) > 0.349065899848938f)
+                FastDiffRots(moby->rot[2], fast_arc_tan(*(float *)(vars + 0x210)-moby->position[0], *(float *)(vars + 0x214)-moby->position[1])) > 0.3490659f)
                 moby_set_state(moby, 6, -1);
         }
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -74,7 +75,7 @@ void energy_gate_update(Moby *object)
         }
         break;
     case 2:
-        ApproachValue(&state->visible, 0.0f, 0.016666668f);
+        ApproachValue(&state->visible, 0.0f, PER_SEC(1));
         if (state->visible <= 0.0f) {
             s32 i;
             ids = (s32 *)state;
@@ -107,8 +108,8 @@ void energy_gate_update(Moby *object)
         }
         scale_vector(scratch[0].f, object, 0.0009765625f);
         if (fast_bsphere_check(scratch[0].f, 80.0f) != -1) {
-            state->angle = FastAddRotations(state->angle, 0.040724356f);
-            state->open_progress += 0.020833334f;
+            state->angle = FastAddRotations(state->angle, DEG_PER_SEC(140));
+            state->open_progress += PER_SEC_SQ(75);
             if (state->open_progress > 1.0f)
                 state->open_progress -= 1.0f;
             {
@@ -125,11 +126,11 @@ void energy_gate_update(Moby *object)
             gfx_add_draw_callback_first(energy_gate_draw_effect, object);
         }
         if (vec_distance_xy(object->position, g_camera_l02_position) > 68.0f)
-            ApproachValue(&state->visible, 0.0f, 0.008333334f);
+            ApproachValue(&state->visible, 0.0f, PER_SEC_SQ(30));
         else
-            ApproachValue(&state->visible, 1.0f, 0.008333334f);
+            ApproachValue(&state->visible, 1.0f, PER_SEC_SQ(30));
     } else if (state->visible < 1.0f && vec_distance_xy(object->position, g_camera_l02_position) < 64.0f)
-        ApproachValue(&state->visible, 1.0f, 0.008333334f);
+        ApproachValue(&state->visible, 1.0f, PER_SEC_SQ(30));
 
     {
     s32 *out = (s32 *)scratch;

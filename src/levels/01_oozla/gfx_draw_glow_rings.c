@@ -31,9 +31,9 @@ void gfx_draw_glow_rings(Moby *moby) {
     vec_scale_to_length(ring_pos, ring_pos, -0.3f);
     vec_scale_to_length(ring_step, ring_pos, 0.1f);
     FastVecAdd(ring_pos, ring_pos, center);
-    phase = (float *)(vars->phases);
+    phase = (float *)vars->phases;
     speed = (float *)&vars->unk_30;
-    timer = (int *)(vars->timers);
+    timer = (int *)vars->timers;
     size = (float *)&vars->unk_50;
     for (i = 0; i < 4; i++) {
         float new_phase = phase[i] + speed[i];
@@ -42,8 +42,8 @@ void gfx_draw_glow_rings(Moby *moby) {
         phase[i] = new_phase;
         if (255.0f <= new_phase) phase[i] = new_phase - 255.0f;
         else if (new_phase <= 0.0f) phase[i] = new_phase + 255.0f;
-        if (fast_dec_word_timer((int *)(vars->timers) + i)) timer[i] = 255;
-        timer_fraction = IntToFloat(255 - timer[i]) * 0.003921568859368563f;
+        if (fast_dec_word_timer((int *)vars->timers + i)) timer[i] = 255;
+        timer_fraction = IntToFloat(255 - timer[i]) * 0.003921569f;
         color = FastTweenColor(g_oozla_glow_ring_color_from, g_oozla_glow_ring_color_to,
             math_fabs(0.5f - timer_fraction));
         part_spawn_fading(ring_pos, color, (unsigned char)FloatToInt(phase[i]), g_oozla_glow_ring_texture_index,

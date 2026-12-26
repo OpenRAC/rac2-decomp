@@ -1,3 +1,5 @@
+#include "names.h"
+#include "structs/pad.h"
 /*
  * Three particle updates of level 0, the nearest point on a path, and the small functions that the pages of the pause
  * menu call. The functions stay together because they are one compiled object.
@@ -9,13 +11,25 @@
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/growing_fading.h"
 #include "vector_math.h"
+#include "game/ui.h"
 #include "game/gameplay.h"
 
 
 /* ---- Particles ---- */
 
+/*
+ * KEPT: these are the shared helpers by other linker names, which are part of the object. The
+ * comment gives the name in the headers.
+ */
+
+/* Turns a vector along with what the hero stands on (assumed). */
 
 /* ---- Path ---- */
+
+
+/* Moves an index of a list by delta. With wrap it goes round, else it stops at the ends. */
+/* Moves a point along a path; returns whether it came to the end. */
+/* Gives the nearest place on a piece of a path, and returns how far it is. */
 
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
@@ -37,13 +51,7 @@ typedef struct {
 } PauseMenu;
 
 
-#define PAD_TRIANGLE 0x0010
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
-
-
 extern PauseMenu g_pause_input_state;
-extern int g_menu_input_flags; /* the pressed buttons */
 
 
 extern void SetupGifPaging(long arg);
@@ -71,7 +79,7 @@ extern int level_l00_call_module_handler_with_arg_4(int pressed);
 int pad_l00_update_input_callback_2_pal(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -108,7 +116,7 @@ unsigned long long level_l00_run_setup_return_zero_long_4_pal(void)
 int pad_l00_update_input_callback_3_pal(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -145,7 +153,7 @@ int level_l00_run_setup_return_zero_5_pal(void)
 int pad_l00_update_input_callback_4_pal(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -182,7 +190,7 @@ int level_l00_run_setup_return_zero_6_pal(void)
 int pad_l00_update_input_callback_5_pal(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -214,5 +222,3 @@ int level_l00_run_setup_return_zero_7_pal(void)
     DoGifPaging();
     return 0;
 }
-
-/* ---- Small helpers ---- */

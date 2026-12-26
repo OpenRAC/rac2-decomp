@@ -1,11 +1,12 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/camera.h"
 
-#define ANGLE_60 1.0471977f /* 60 degrees */
+#define ANGLE_60 DEG(60) /* 60 degrees */
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
 #define BLUE 0x7F800000
 #define WHITE 0x7F7F7F7F

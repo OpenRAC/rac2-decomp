@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
@@ -40,7 +41,7 @@ void hero_handle_action_input(void)
         } else if (g_hero.on_burning_ground && active) {
             if (g_hero.state.current == HERO_STATE_BURN_JUMP && !g_hero.past_jump_apex) return;
             if (g_hero.health.hp) hero_l03_set_move_state(HERO_STATE_BURN_JUMP, 1);
-            else if (g_current_map_index == 2 && g_hero_special_flag) hero_l03_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            else if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_hero_special_flag) hero_l03_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
             else if (*(int *)(((char *)g_hero.moby->pclass) + 0x1f0))
                 hero_l03_set_move_state(HERO_STATE_BURN_DEATH, 1);
             else hero_l03_set_move_state(HERO_STATE_DYING, 1);

@@ -50,7 +50,7 @@ int lane_pick_random_point_away_from_ship(char *outPoint, int requireAllowed, fl
         break;
     }
     pointIndex = math_random_int_below(*lane - 1);
-    *(VecQuad *)outPoint = *(VecQuad *)((char *)lane + pointIndex * 16 + 0x10);
+    vec_copy(outPoint, (char *)lane + pointIndex * 16 + 0x10);
     arena_push_point_out(outPoint, extra);
     return 1;
 }

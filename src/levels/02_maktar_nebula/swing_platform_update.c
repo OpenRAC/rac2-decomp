@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -67,7 +68,7 @@ void swing_platform_update(Moby *actor) {
     }
     return;
     case 4:
-    speed = 0.016666668f;
+    speed = PER_SEC(1);
     if (flag_set_first_pending(actor)) speed = 60.0f;
     qzero(angles);
     angles[2] = state->unk_30[3];
@@ -93,10 +94,10 @@ void swing_platform_update(Moby *actor) {
     if (distance < math_fabs(state->unk_0C)) {
         state->unk_10 = 1.0f;
         moby_set_state(actor, 6, -1);
-    } else math_step_value_toward_target(&state->unk_10, &state->unk_0C, 1.0f, 0.0027777778f, 0.0027777778f, 0.16666667f);
+    } else math_step_value_toward_target(&state->unk_10, &state->unk_0C, 1.0f, PER_SEC_SQ(10), PER_SEC_SQ(10), PER_SEC(10));
     lerp_vector(actor->position, state->unk_40, state->unk_30, state->unk_10);
-    actor->rot[2] = FastAddRotations(state->unk_30[3], (1.0f - state->unk_10) * 1.5707965f);
-    actor->rot[0] = (1.0f - state->unk_10) * 3.1415927f;
+    actor->rot[2] = FastAddRotations(state->unk_30[3], (1.0f - state->unk_10) * DEG(90));
+    actor->rot[0] = (1.0f - state->unk_10) * PI;
     return;
     case 7:
     if (group_are_mobys_settled(actor)) {
@@ -111,8 +112,8 @@ void swing_platform_update(Moby *actor) {
     }
     return;
     case 8:
-    target = (float)g_swing_platform_direction * 0.06666667f;
-    ApproachValue(&g_swing_platform_speed, target, 0.0044444446f);
+    target = (float)g_swing_platform_direction * PER_SEC(4);
+    ApproachValue(&g_swing_platform_speed, target, PER_SEC_SQ(16));
     vec_scale_to_length(angles, actor->rot_rows[1], g_swing_platform_speed);
     if (group_update_effect_mobys(actor, angles)) {
         if (g_swing_platform_speed == target) {
@@ -121,11 +122,11 @@ void swing_platform_update(Moby *actor) {
             } else state->unk_20 = 0;
         } else state->unk_20 = 0;
     }
-    state->unk_14 = FastAddRotations(state->unk_14, g_swing_platform_angle_step * 0.00029088825f);
+    state->unk_14 = FastAddRotations(state->unk_14, g_swing_platform_angle_step * DEG_PER_SEC(1));
     state->unk_18 += g_swing_platform_speed * 0.5f;
     if (state->unk_18 > 1.0f) state->unk_18 -= 1.0f;
     else if (state->unk_18 < -1.0f) state->unk_18 += 1.0f;
-    ApproachValue((((char *)&state->unk_1C)), 1.0f, 0.016666668f);
+    ApproachValue((((char *)&state->unk_1C)), 1.0f, PER_SEC(1));
     gfx_add_draw_callback_first(gfx_draw_energy_sheet, actor);
     case 1:
     case 6:

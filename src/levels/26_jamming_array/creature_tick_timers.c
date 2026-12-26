@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -42,11 +43,11 @@ void creature_tick_timers(Moby *moby) {
     ref_L26_003DC048_01(&vars->timer_222);
     ref_L26_003DC048_02(moby, &vars->timer_278);
     if (moby->behavior == 2) {
-        angle = ref_L26_003DC048_03(vars->angle, 0.209439546f);
+        angle = ref_L26_003DC048_03(vars->angle, PER_SEC(DEG(720)));
         vars->angle = angle;
         ref_L26_003DC048_04(moby, vars->wobble_270, 1, ref_L26_003DC048_00, angle);
     } else {
-        angle = ref_L26_003DC048_03(vars->angle, 0.0116355307f);
+        angle = ref_L26_003DC048_03(vars->angle, PER_SEC(DEG(40)));
         vars->angle = angle;
         ref_L26_003DC048_04(moby, vars->wobble_270, 0, ref_L26_003DC048_00, angle);
     }

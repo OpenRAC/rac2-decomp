@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -50,9 +51,9 @@ int hero_is_reachable_for_count(u8 *target, int minCount, f32 radius) {
     int heroState = hero->state.current;
     f32 distance;
 
-    if (heroState == 0x1C)
+    if (heroState == HERO_STATE_VISIBOMB)
         return 0;
-    if (heroState == 0x31)
+    if (heroState == HERO_STATE_RIDE)
         return 0;
     if (hero->health.hp == 0)
         return 0;
@@ -60,7 +61,7 @@ int hero_is_reachable_for_count(u8 *target, int minCount, f32 radius) {
         return 0;
     if (hero->air_frames != 0)
         return 0;
-    if (hero->state.control_mode == 3)
+    if (hero->state.control_mode == HERO_MODE_LEDGE)
         return 0;
     if (g_hero_l01_control_mode_gp != 0)
         return 0;

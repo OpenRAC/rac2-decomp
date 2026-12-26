@@ -1,10 +1,13 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/particles.h"
 #include "vector_math.h"
 
+#include "enums/level.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -144,7 +147,7 @@ void synthenoid_update_pal(Object *object)
         object->color2 = 255;
         state->count = 0;
         state->value30 = 0;
-        state->value2c = ((s32)(g_synthenoid_state_value) * 5 + 2) / 6;
+        state->value2c = PAL_FRAMES(g_synthenoid_state_value);
         qcopy(&state->last_position, g_hero.motion.pos);
         entry = (Slot *)(g_sound_state + state->slot * 112);
         if (entry->owner != object || !entry->active) {
@@ -175,7 +178,7 @@ void synthenoid_update_pal(Object *object)
         }
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP &&
             vec_dist_squared(&state->last_position, g_hero.motion.pos) > 400.0f) {
-            if (g_current_map_index == 7 && g_hero.ground_moby &&
+            if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby &&
                 (((Object *)g_hero.ground_moby))->class_id == 0x11D9) {
                 FastVecSub(&vector, g_hero.motion.pos, &state->last_position);
                 FastVecAdd(&object->position, &object->position, &vector);
@@ -199,7 +202,7 @@ void synthenoid_update_pal(Object *object)
         qcopy(&state->last_position, g_hero.motion.pos);
         if (state->timer >= 18 && (object->status & 2)) {
             if (object->anim_id != 1)
-                anim_start_blended_pal(object, 1, 0, ((s32)(math_random_int_range(7, 12)) * 5 + 2) / 6);
+                anim_start_blended_pal(object, 1, 0, PAL_FRAMES(math_random_int_range(7, 12)));
             object->anim_speed = math_random_float_range(0.95f, 1.05f);
         }
         if (state->count < state->limit && g_hero.state.control_mode != 22 &&
@@ -264,11 +267,11 @@ void synthenoid_update_pal(Object *object)
             id = math_random_int_range(g_synthenoid_id_min, g_synthenoid_id_max);
             scale = math_random_float_range(g_synthenoid_scale_min, g_synthenoid_scale_max);
             part_spawn_ground_effect(&vector, id, color, 2, direction, &matrix, 0,
-                          scale, 0.001f, g_synthenoid_effect_size * 0.00040000002f);
+                          scale, 0.001f, g_synthenoid_effect_size * PAL_ACCEL(PER_SEC_SQ(1)));
         }
         object->flags |= 0x200;
         object->alpha -= 128 / g_synthenoid_fade_frames;
-        object->angle_z = FastAddRotations(object->angle_z, 0.5026549f);
+        object->angle_z = FastAddRotations(object->angle_z, PAL_SPEED(PER_SEC(DEG(1440))));
         break;
     }
     if (object->mode) {

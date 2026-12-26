@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -52,7 +53,7 @@ void part_spawn_sparks(void *position, int count, float gravity)
             if (!side) {
                 side--;
             }
-            angle = math_random_float_range(-1.0471977f, 1.0471977f); /* 60 degrees */
+            angle = math_random_float_range(-DEG(60), DEG(60)); /* 60 degrees */
             math_apply_axis_rotation_to_quat(velocity, to_camera, axis, angle);
             vec_scale_to_length(velocity, velocity,
                                 math_random_float_range(g_spark_l00_speed_min_2, g_spark_l00_speed_max_2)

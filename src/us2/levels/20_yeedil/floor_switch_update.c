@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -25,7 +26,7 @@ void floor_l20_switch_update_us2(Moby *object)
     YeedilActivation *state = object->pvars;
     int color;
     if (!state) return;
-    state->angle = FastAddRotations(state->angle, 0.10471977f);
+    state->angle = FastAddRotations(state->angle, PER_SEC(DEG(360)));
     color = FloatToInt((FastSin(state->angle) * 4.0f - 3.0f) * 128.0f);
     if (color > 128) color = 128;
     else if (color < 32) color = 32;

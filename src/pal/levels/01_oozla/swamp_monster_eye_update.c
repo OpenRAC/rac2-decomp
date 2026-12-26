@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -77,7 +78,7 @@ void swamp_monster_eye_update_pal(Moby *moby)
             clamp_vector_length(offset,offset,0.060000002f);
             FastVecAdd(moby->position,moby->position,offset);
             angle=fast_arc_tan(vars->target_position[0]-moby->position[0],vars->target_position[1]-moby->position[1]);
-            MobySpringTurn(moby,&vars->turn_velocity,angle,0.0016755164f,0.1f,0.12566373f);
+            MobySpringTurn(moby,&vars->turn_velocity,angle,PAL_ACCEL(DEG_PER_SEC(4)),0.1f,PAL_SPEED(PER_SEC(DEG(360))));
             if (!vars->has_goal) {
                 script_queue_keyed_request(vars->request_key_D4,vars->request_DC);
                 moby->flags &= ~MOBY_IS_TARGET;
@@ -93,7 +94,7 @@ void swamp_monster_eye_update_pal(Moby *moby)
         else {
             math_closest_point_on_polygon_edge(moby->position,offset,g_path_l01_table[vars->area_path]+0x10,*(int *)g_path_l01_table[vars->area_path]);
             FastVecSub(pull,vars->start_position,moby->position);
-            vec_scale_to_length(pull,pull,0.040000003f);
+            vec_scale_to_length(pull,pull,PAL_SPEED(PER_SEC(2)));
             FastVecAdd(moby->position,moby->position,pull);
         }
         angle=FastVecLength(vars->push)-0.0044f;

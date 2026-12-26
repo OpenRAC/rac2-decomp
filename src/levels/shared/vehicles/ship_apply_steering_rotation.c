@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/vector.h"
 
 extern int g_current_map_index MACRO_ADDR;
@@ -26,7 +27,7 @@ void ship_apply_steering_rotation(void *obj, float *yaw_rate, float *pitch_rate)
     VecQuad scratch;
     float epsilon;
 
-    if (g_current_map_index != 20) {
+    if (g_current_map_index != LEVEL_YEEDIL) {
         epsilon = 1e-5f;
         if (epsilon < ref_L05_004431A0_00(*yaw_ptr)) {
             ref_L05_004431A0_01(&scratch, (char *)ship + 0x20, *yaw_ptr);

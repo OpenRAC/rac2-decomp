@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -114,7 +115,7 @@ void update_hero_item_slot_animation_blends(void)
    }
    if(needs_aim_adjustment && (!slot->active || slot->modes[1])) {
      if(slot->modes[0]==slot->modes[1] || slot->progress>0.5f) { slot->modes[0]=slot->modes[1]; slot->ids[0]=slot->ids[1]; }
-     slot->progress=0.0f; slot->speed=0.06666667f; slot->modes[1]=0; slot->ids[1]=0;
+     slot->progress=0.0f; slot->speed=PER_SEC(4); slot->modes[1]=0; slot->ids[1]=0;
      slot->scale=1.0f; slot->active=1; slot->fading=0;
    }
    if(!needs_aim_adjustment) {

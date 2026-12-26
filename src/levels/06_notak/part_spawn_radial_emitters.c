@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -44,15 +45,15 @@ void part_spawn_radial_emitters(Moby *moby) {
 
     angles = &g_radial_emitter_angles;
     remaining = 7;
-    vars = (moby->pvars);
-    handles = (s32 *)(vars->effects);
+    vars = moby->pvars;
+    handles = (s32 *)vars->effects;
     dirs = vars->directions;
     do {
         remaining -= 1;
-        yaw = ref_L06_004576C8_03(angles[0] * 0.017453294f);
+        yaw = ref_L06_004576C8_03(angles[0] * DEG(1));
         pitch_deg = angles[1];
         angles += 2;
-        ref_L06_004576C8_04(dirs, 1.0f, yaw, ref_L06_004576C8_03(pitch_deg * 0.017453294f));
+        ref_L06_004576C8_04(dirs, 1.0f, yaw, ref_L06_004576C8_03(pitch_deg * DEG(1)));
         dirs += 0x10;
         *handles = ref_L06_004576C8_05(&ref_L06_004576C8_01, &ref_L06_004576C8_02, 0x3C3C3C78, moby, 0x19, 0);
         handles += 1;

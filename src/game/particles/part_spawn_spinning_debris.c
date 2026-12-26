@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options and -fno-gcse (config/cflags.txt), for retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -38,10 +39,10 @@ Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int m
         moby->alpha = 128;
         vars = moby->pvars;
         set_moby_color(moby, 127, 127, 127);
-        *(VecQuad *)moby->position = *(VecQuad *)position;
-        *(VecQuad *)vars->velocity = *(VecQuad *)velocity;
-        slowest = 0.10471977f; /* 6 degrees */
-        fastest = 0.20943955f; /* 12 degrees */
+        vec_copy(moby->position, position);
+        vec_copy(vars->velocity, velocity);
+        slowest = PER_SEC(DEG(360)); /* 6 degrees */
+        fastest = PER_SEC(DEG(720)); /* 12 degrees */
         vars->turn_speeds[0] = math_random_float_range(slowest, fastest);
         vars->turn_speeds[1] = math_random_float_range(slowest, fastest);
         vars->timer = life;

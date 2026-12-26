@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/animation.h"
@@ -56,7 +57,7 @@ extern Vec4 g_light_table[8][2];
  * constant test (li v0,1; bnel v0,zero), so a nonzero interval never randomizes the channel. */
 #define UPDATE_COLOR(n, randomFlag, pairMask, pairValue, pauseFlag, downFlag, topFlag, bottomFlag) { int color_reset = 0; \
     if (s->interval[n] && FastDecTimer(&s->timer[n])) { \
-        s->timer[n] = ((s32)s->interval[n] * 5 + 2) / 6; \
+        s->timer[n] = PAL_FRAMES(s->interval[n]); \
         s->rgb[n] = (float)s->color[n].minimum; \
         s->flags &= ~(downFlag); \
     } \
@@ -76,7 +77,7 @@ extern Vec4 g_light_table[8][2];
                 if (high <= s->rgb[n]) { \
                     s->rgb[n] = high; \
                     if (!(s->flags & (topFlag))) s->flags ^= (downFlag); \
-                    else { s->delay[n] = ((s32)s->hold[n] * 5 + 2) / 6; s->flags = (s->flags | (pauseFlag)) ^ (downFlag); } \
+                    else { s->delay[n] = PAL_FRAMES(s->hold[n]); s->flags = (s->flags | (pauseFlag)) ^ (downFlag); } \
                 } \
             } \
         } else { \
@@ -151,7 +152,7 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
             FastVecAdd(actor->position, &origin, &offset);
         } else qcopy(actor->position, &origin);
         if (s->interval[3] && FastDecTimer(&s->timer[3])) {
-            s->timer[3] = ((s32)s->interval[3] * 5 + 2) / 6;
+            s->timer[3] = PAL_FRAMES(s->interval[3]);
             if (s->flags & 4) { radius_reset = 1; s->radius = s->minimumRadius; s->flags &= ~8; }
         }
         if (!(s->flags & 0x80000)) {
@@ -161,14 +162,14 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
                     s->radius -= s->radiusFall * 1.2f;
                     if (s->radius <= s->minimumRadius) {
                         s->radius = s->minimumRadius;
-                        if ((s->flags & 4) && !(((s32)s->interval[3] * 5 + 2) / 6)) s->flags ^= 8;
+                        if ((s->flags & 4) && !PAL_FRAMES(s->interval[3])) s->flags ^= 8;
                     }
                 } else {
                     s->radius += s->radiusRise * 1.2f;
                     if (s->maximumRadius <= s->radius) {
                         s->radius = s->maximumRadius;
                         if (!(s->flags & 1)) s->flags ^= 8;
-                        else { s->delay[3] = ((s32)s->hold[3] * 5 + 2) / 6; s->flags = (s->flags | 2) ^ 8; }
+                        else { s->delay[3] = PAL_FRAMES(s->hold[3]); s->flags = (s->flags | 2) ^ 8; }
                     }
                 }
             } else {

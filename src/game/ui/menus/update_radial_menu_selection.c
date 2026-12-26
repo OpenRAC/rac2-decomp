@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "game/gameplay.h"
@@ -50,7 +51,7 @@ reset_selection:
         if (magnitude > 0.0f) {
             if (magnitude > 0.9f) {
                 float a;
-                a = angle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / (float)g_radial_slot_count;
+                a = angle + PI + PI + (PI / 2) + PI / (float)g_radial_slot_count;
                 a = a * 0.15915494f * (float)g_radial_slot_count;
                 object->selected = (int)a % g_radial_slot_count;
             }

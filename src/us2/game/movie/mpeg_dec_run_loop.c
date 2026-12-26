@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/ui.h"
-
-/* mpeg_dec_run_loop_us2, the USA v2.00 copy of mpeg_dec_run_loop: the same C, where rename mpeg_build_frame_packet becomes mpeg_build_frame_packet_us2; rename mpeg_set_output_buffer becomes mpeg_set_output_buffer. */
+#include "structs/movie.h"
 
 
 /* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
@@ -10,36 +9,25 @@
 /* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
 
 
-extern int voBufIsFull(unsigned char *);
-
-typedef struct { unsigned long long first, second; int offset, count; } Transfer;
-
-extern int viBufModifyPts(void *, Transfer *);
-
 /* a % b as a helper: once inlined, its zero-divisor check is tested against $0 */
+static inline int ring_mod(int a, int b) { return a % b; }
+
 
 /* viBufModifyPts : walks the transfer ring, trimming one message out of the slots */
-int viBufModifyPts(void *owner, Transfer *message);
-
-int mpeg_vibuf_add_timestamp(void *owner, Transfer *message, int unused);
-
+/* Calls an engine helper and returns 1. */
+/* Passes the free-space query on to the video buffer inside the decoder. */
 /* Forwards the byte count to the object's transfer buffer. */
 /* Measured target: byte-identical across all 27 levels. */
-/* Measured target: byte-identical across all 27 levels. */
-s32 videoDecGetState(u8 *a0);
 
+/* Shuts down the video decoder's buffer and then the decoder itself. */
 extern char *g_movie_player_state[] __attribute__((sda));
-extern int mpeg_vibuf_add_timestamp(void *, Transfer *, int);
 
+/* Returns how many bytes are waiting in the decoder's video buffer. */
 /* mpeg_dec_send_packet : builds a 16-byte packet (a 4-byte header copied from g_mpeg_packet_header and a
    12-byte body), asks the object for the two memory ranges it holds, and moves them into
    the packet.  The two addresses are turned into 32-bit engine addresses. */
-typedef struct { char tag[4]; } Header;
 
-extern Header g_mpeg_packet_header;
 
-/* These wrappers have different targets in the level programs. */
-extern void mpeg_vobuf_reset(u8 *);
 extern int mpeg_dec_run_loop_us2(void *);
 extern void STUB_printf();
 extern char g_str_mpeg_dec_loop_message[];
@@ -48,13 +36,12 @@ extern int mpeg_read_indirect_word(void *);
 extern void sceMpegReset(void *);
 extern int mpeg_set_output_buffer(void *, void *, int);
 extern void *mpeg_vobuf_get_next_frame(char *);
-extern void mpeg_vobuf_advance_write(u8 *);
 extern void mpeg_build_frame_packet_us2(void *, void *, int, int, int);
 
-/* Runs the MPEG decode loop for a movie object, building frame packets until the stream ends. */
-int mpeg_dec_run_loop_us2(void *p)
+/* Main video decode loop: waits for a free output frame, decodes into it, and passes it on until stopped. */
+int mpeg_dec_run_loop_us2(void *decoder)
 {
-    int *object = p;
+    int *object = decoder;
     int result = 1;
     void *packet;
     int i;
@@ -82,15 +69,3 @@ int mpeg_dec_run_loop_us2(void *p)
     sceMpegReset(object);
     return result;
 }
-
-extern void STUB_printf(void *, int);
-
-extern char *g_movie_player_state[] __attribute__((sda));
-extern char *g_movie_player_state[] __attribute__((sda));
-extern char *g_movie_player_state[] __attribute__((sda));
-void mpeg_vobuf_reset(u8 *a0);
-
-/* lot13 -- measured bodies with sizes recorded in the catalogue. */
-s32 voBufIsFull(u8 *a0);
-
-void mpeg_vobuf_advance_write(u8 *a0);

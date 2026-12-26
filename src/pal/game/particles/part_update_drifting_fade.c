@@ -14,7 +14,7 @@ void part_update_drifting_fade_pal(unsigned char *p)
     int n;
 
     v = (char *)p + 0x20;
-    Fa2a84657_FUN_00282D48(tmp, v, 9.4999998807907104492188e-01f);
+    Fa2a84657_FUN_00282D48(tmp, v, 0.95f);
     *(float *)(v + 8) = *(float *)(v + 8) + 0.002f;
     Fa2a84657_FUN_00282CD8(tmp, (char *)p + 0x10, v);
 
@@ -27,8 +27,8 @@ void part_update_drifting_fade_pal(unsigned char *p)
         float f1;
 
         f1 = *(float *)(p + 0xC);
-        f0 = 2.1000000000000000000000e+05f - f1;
-        f0 = f0 * 7.0000000298023223876953e-02f;
+        f0 = 210000.0f - f1;
+        f0 = f0 * 0.07f;
         f1 = f1 + f0;
         *(float *)(p + 0xC) = f1;
         p[8] = p[8] + 1;

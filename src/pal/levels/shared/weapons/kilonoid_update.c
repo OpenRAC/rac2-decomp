@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "pvars/kilonoid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -89,8 +92,8 @@ void kilonoid_update_pal(Moby *object)
         ((short *)object)[0x32/2] = 255;
         state->hits = 0;
         state->unk_30 = 0;
-        state->kilonoid_state = ((s32)(g_kilonoid_state_value) * 5 + 2) / 6;
-        *(VecQuad *)state->hero_position = *(VecQuad *)(g_hero.motion.pos);
+        state->kilonoid_state = PAL_FRAMES(g_kilonoid_state_value);
+        vec_copy(state->hero_position, g_hero.motion.pos);
         {
             unsigned char *current = g_sound_state + (signed char)state->sound_slot * 0x70;
             if (*(unsigned char **)(current+0x88) != object || !current[0x74]) {
@@ -121,7 +124,7 @@ void kilonoid_update_pal(Moby *object)
         displaced = 0;
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(state->hero_position, g_hero.motion.pos)>400.0f) displaced = 1;
         if (displaced) {
-            if (g_current_map_index == 7 && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9) {
+            if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9) {
                 ref_L00_003D4A20_04(temp, g_hero.motion.pos, state->hero_position);
                 ref_L00_003D4A20_05(object->position, object->position, temp);
             } else {
@@ -132,9 +135,9 @@ void kilonoid_update_pal(Moby *object)
                 goto destroy;
             }
         }
-        *(VecQuad *)state->hero_position = *(VecQuad *)(g_hero.motion.pos);
+        vec_copy(state->hero_position, g_hero.motion.pos);
         if (state->fade_frames>17 && (object->anim_flags&MOBY_ANIM_ENDED)) {
-            if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, ((s32)(ref_L00_003D4A20_07(7, 12)) * 5 + 2) / 6);
+            if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, PAL_FRAMES(ref_L00_003D4A20_07(7, 12)));
             object->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);
         }
         if ((unsigned char)state->hits<state->max_hits && g_hero.state.control_mode != 22 && g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
@@ -178,10 +181,10 @@ destroy:
         if (state->fade_frames&1) flip = -flip;
         n = ref_L00_003D4A20_07(g_kilonoid_random_min, g_kilonoid_random_max);
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);
-        ref_L00_003D4A20_15(temp, n, color, 2, flip, &zero, 0, f, 0.001f, g_kilonoid_effect_size*0.00040000002f);
+        ref_L00_003D4A20_15(temp, n, color, 2, flip, &zero, 0, f, 0.001f, g_kilonoid_effect_size*PAL_ACCEL(PER_SEC_SQ(1)));
         ((Moby *)object)->flags |= 0x200;
         object->alpha -= 128/g_kilonoid_fade_frames;
-        object->rot[2] = ref_L00_003D4A20_16(object->rot[2], 0.5026549f);
+        object->rot[2] = ref_L00_003D4A20_16(object->rot[2], PAL_SPEED(PER_SEC(DEG(1440))));
         break;
     }
     if (object->state) {

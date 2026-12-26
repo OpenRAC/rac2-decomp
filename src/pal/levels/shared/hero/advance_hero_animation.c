@@ -1,5 +1,6 @@
 /* AdvanceHeroAnimation_pal, the PAL copy of AdvanceHeroAnimation: the same C, where wrap HA- becomes speed (({e}) * 1.2f); wrap HA- becomes rate (({e}) * 1.2f). */
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -48,13 +49,13 @@ void AdvanceHeroAnimation_pal(void)
     oldTime = obj->anim_time;
     same = obj->seq == obj->next_seq;
     if (obj->seq == obj->next_seq) {
-        obj->anim_time = oldTime + ((g_hero.anim_speed) * 1.2f) * g_hero.anim_frame_rate;
+        obj->anim_time = oldTime + (g_hero.anim_speed * 1.2f) * g_hero.anim_frame_rate;
     } else if (g_hero.anim_blend_curve >= 0) {
         frame = g_hero.anim_blend_step;
         obj->anim_time = g_hero_action_curve_table[g_hero.anim_blend_curve][frame];
         g_hero.anim_blend_step = frame + 1;
     } else {
-        obj->anim_time = oldTime + ((g_hero.anim_frame_rate) * 1.2f);
+        obj->anim_time = oldTime + (g_hero.anim_frame_rate * 1.2f);
     }
     if (obj->anim_time > 0.99f && obj->anim_time < 1.01f)
         obj->anim_time = 1.0f;
@@ -84,7 +85,7 @@ void AdvanceHeroAnimation_pal(void)
                 hero_clear_queued_anim();
                 anim_sync_second_to_main();
             } else if (g_hero.anim_loop_frame != -1 && g_hero.queued_anim_frame < obj->next_frame) {
-                g_hero.anim_frame_rate = 0.33333334f;
+                g_hero.anim_frame_rate = PER_SEC(20);
                 obj->anim_time = 0.0f;
                 obj->next_frame = g_hero.anim_loop_frame;
                 *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));

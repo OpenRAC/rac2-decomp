@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/blade_ball.h"
 #include "pvars/message_sequence.h"
 #include "structs/moby.h"
@@ -28,7 +29,7 @@ void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
     moby->unk_7F = 0;
     moby->in_view = 1;
     moby->flags = (moby->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
-    vars->phase = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
+    vars->phase = math_random_float_range(0.0f, 90.0f) * DEG(1);
     vars->alert_delay = wait_threshold;
     vars->info.attack_time = 0;
     vars->info.attacker = 0;

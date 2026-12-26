@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/taxi.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -44,19 +45,19 @@ int moby_move_along_path(Moby *moby, int path, int *sound)
     }
     limit = fast_vec_dist(moby->position, *route + *(int *)*route * 16);
     math_step_value_toward_target(&height, &st->speed, limit,
-        g_path_speed_scale * 0.00027777778450399637f,
-        g_path_speed_scale * 0.00027777778450399637f,
+        g_path_speed_scale * PER_SEC_SQ(1),
+        g_path_speed_scale * PER_SEC_SQ(1),
         g_path_wait_seconds * (1.0f/60.0f));
     vec_scale_to_length(&delta, &delta, st->speed);
     FastVecAdd(moby->position, &delta, moby->position);
     angle = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
-    if (angle > 0.2617994248867035f) angle = 0.2617994248867035f;
-    else if (angle < -0.2617994248867035f) angle = -0.2617994248867035f;
+    if (angle > DEG_PER_SEC(900)) angle = DEG_PER_SEC(900);
+    else if (angle < -DEG_PER_SEC(900)) angle = -DEG_PER_SEC(900);
     yaw = &moby->rot[2];
-    math_approach_target_with_direction_mode(&moby->rot[1], angle, &st->pitch_velocity, g_path_turn_rate * 0.000004848137291264255f, g_path_turn_rate * 0.000004848137291264255f, 0.20943954586982727f, 0);
+    math_approach_target_with_direction_mode(&moby->rot[1], angle, &st->pitch_velocity, g_path_turn_rate * DEG_PER_SEC_SQ(1), g_path_turn_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
     angle = fast_arc_tan(target.f[0] - moby->position[0], target.f[1] - moby->position[1]);
-    math_approach_target_with_direction_mode(yaw, angle, &st->turn_speed, g_path_pitch_rate * 0.000004848137291264255f, g_path_pitch_rate * 0.000004848137291264255f, g_path_yaw_rate * 0.0002908882452175021f, 0);
-    math_approach_target_with_direction_mode(moby->rot, st->turn_speed * st->speed * g_path_speed_factor, &st->roll_velocity, g_path_roll_rate * 0.000004848137291264255f, g_path_roll_rate * 0.000004848137291264255f, 0.20943954586982727f, 0);
+    math_approach_target_with_direction_mode(yaw, angle, &st->turn_speed, g_path_pitch_rate * DEG_PER_SEC_SQ(1), g_path_pitch_rate * DEG_PER_SEC_SQ(1), g_path_yaw_rate * DEG_PER_SEC(1), 0);
+    math_approach_target_with_direction_mode(moby->rot, st->turn_speed * st->speed * g_path_speed_factor, &st->roll_velocity, g_path_roll_rate * DEG_PER_SEC_SQ(1), g_path_roll_rate * DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
     if (!done) {
         if (!snd_is_voice_playing_for_owner(moby, *sound) && g_sound_flag_bytes[0] != 0xFF)
             *sound = snd_play_from_class_bank(0, 4, moby, 0x330);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* part_spawn_spark_burst_away_from_camera_pal, the PAL copy of part_spawn_spark_burst_away_from_camera: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale g_spark_burst_life; wrap g_spark_burst_depth / IntToFloat(angle) (({e}) * 1.2f). */
 #include "structs/vector.h"
@@ -31,7 +32,7 @@ void part_spawn_spark_burst_away_from_camera_pal(char *object)
     spin = math_random_int_below(0x10);
     if (math_random_int_below(2))
         spin = -spin;
-    angle = (((int)(g_spark_burst_life) * 5 + 2) / 6);
+    angle = PAL_FRAMES(g_spark_burst_life);
     step = ((g_spark_burst_depth / IntToFloat(angle)) * 1.2f);
     vec_scale_to_length(velocity, offset, -step);
     effect = part_spawn_spinning_spark_pal((char *)spawn_pos, 0.5f, 1.0f, 0.99f, g_spark_burst_glow_size * 210000.0f, spin, (char *)velocity, g_spark_burst_color, 0);

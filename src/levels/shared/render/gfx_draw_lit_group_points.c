@@ -72,7 +72,7 @@ void gfx_draw_lit_group_points(Moby *obj)
         *(float *)scratch = vars->unk_50;
         *(float *)(scratch + 4) = vars->unk_54;
         *(float *)(scratch + 8) = vars->unk_58;
-        *(VecQuad *)offset = *(VecQuad *)scratch;
+        vec_copy(offset, scratch);
         matrix_mul_vec3(offset, offset, (char *)entry);
         FastVecAdd(group_point, group_point, offset);
         if (vars->unk_6C != 0) {
@@ -85,7 +85,7 @@ void gfx_draw_lit_group_points(Moby *obj)
         *(float *)facing_base = vars->unk_40;
         *(float *)(facing_base + 4) = vars->unk_44;
         *(float *)(facing_base + 8) = vars->unk_48;
-        *(VecQuad *)facing = *(VecQuad *)facing_base;
+        vec_copy(facing, facing_base);
         matrix_mul_vec3(facing, facing, (char *)entry);
         vec_scale_to_length(facing, facing, 1.0f);
         dot = FastVecDot(scratch, facing);

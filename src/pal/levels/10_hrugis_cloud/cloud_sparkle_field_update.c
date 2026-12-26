@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -48,13 +49,13 @@ void cloud_sparkle_field_update_pal(Moby *object) {
         }
         {
         float step = 0.019867549f;
-        float angle0 = 1.047197699546814f;
-        float angle1 = 2.094395399093628f;
+        float angle0 = DEG(60);
+        float angle1 = DEG(120);
         float angle2;
         int alpha=255;
         st->phase = 0.0f;
         st->phase_speed = step;
-        angle2=-2.094395399093628f;
+        angle2=-DEG(120);
         scratch.init.rotations[0].q=0; scratch.init.rotations[1].q=0; scratch.init.rotations[2].q=0;
         scratch.init.rotations[0].v.z=angle0;
         scratch.init.rotations[1].v.z=angle1;
@@ -113,24 +114,24 @@ void cloud_sparkle_field_update_pal(Moby *object) {
             vec_subtract_vec4(&scratch.update.visible,&scratch.update.temp,g_view_origin_vec);
             if(FastVecDot(g_view_origin_vec+0x230,&scratch.update.visible)<=0.0f) continue;
             {
-            float one=1.0f, lower=1.396263599395752f, lowEnd, highStart, upper;
+            float one=1.0f, lower=DEG(80), lowEnd, highStart, upper;
             weight=0.0f;
-            lowEnd=1.466076731681824f;
-            angle_a=math_wrap_angle_to_pi(st->phase*0.392699122f);
-            highStart=1.65806293f;
-            upper=2.26892829f;
-            angle_b=math_wrap_angle_to_pi(st->phase*0.581194639f);
+            lowEnd=DEG(84);
+            angle_a=math_wrap_angle_to_pi(st->phase*DEG_PER_SEC(1350));
+            highStart=DEG(95);
+            upper=DEG(130);
+            angle_b=math_wrap_angle_to_pi(st->phase*0.58119464f);
             cos_b=FastSin(angle_b);
             scratch.update.direction.v.x=cos_b*FastCos(angle_a);
             scratch.update.direction.v.y=cos_b*FastSin(angle_a);
             scratch.update.direction.v.z=FastCos(angle_b);
             vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,object->position);
             vec_scale_to_length(&scratch.update.position,&scratch.update.position,one);
-            angle=1.57079637f-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
+            angle=(PI / 2)-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
             if(angle>lower) {
-                if(angle<=lowEnd) weight=math_smooth_step((angle-lower)/0.0698131323f);
+                if(angle<=lowEnd) weight=math_smooth_step((angle-lower)/0.06981313f);
                 else if(angle<=highStart) weight=one;
-                else if(angle<=upper) weight=one-math_smooth_step((angle-highStart)/0.610865355f);
+                else if(angle<=upper) weight=one-math_smooth_step((angle-highStart)/0.61086535f);
             }
             color=32;
             if(weight!=0) {

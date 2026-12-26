@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
@@ -37,15 +38,15 @@ void ship_start_chain_pal(Moby *moby)
 
     path = g_path_l07_table[vars->pathid];
     inv_length = 1.0f / fast_vec_dist(path + 0x10, path + 0x20);
-    fast = inv_length * 0.020000001f * g_ship_chain_fast_scale;
-    slow = inv_length * 0.00040000002f * g_ship_chain_slow_scale;
+    fast = inv_length * PAL_SPEED(PER_SEC(1)) * g_ship_chain_fast_scale;
+    slow = inv_length * PAL_ACCEL(PER_SEC_SQ(1)) * g_ship_chain_slow_scale;
     vars->fly_height = 0;
     vars->ship_part = moby;
     vars->draw_flags |= 2;
     vars->unk_0E0 = 0;
     vars->unk_1A4 = slow;
     vars->unk_1A0 = fast;
-    *(VecQuad *)vars->start_rotation = *(VecQuad *)moby->rot;
+    vec_copy(vars->start_rotation, moby->rot);
     ship_build_joint_pointers(moby);
     moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;
@@ -67,7 +68,7 @@ void ship_start_chain_pal(Moby *moby)
                     member->flags |= MOBY_NO_UPDATE | MOBY_HAS_BLOCKS;
                     member_vars->blocks.ride = member_vars->pad_020;
                     member_vars->draw_flags = 2;
-                    *(VecQuad *)(member_vars->start_rotation) = *(VecQuad *)member->rot;
+                    vec_copy(member_vars->start_rotation, member->rot);
                     ((SiberiusChain *)vars)->times[i] =
                         ((SiberiusChain *)vars)->times[i - 1] + g_ship_chain_time_offsets[i];
                     ((SiberiusChain *)vars)->ents[i] = member;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
@@ -131,13 +132,13 @@ void arena_choose_next_squad_member(Moby *obj) {
                 break;
             if (arena_is_entity_far_in_direction(member)) {
                 if (moby_has_free_child_slot_state2(member)) {
-                    slots = (u8 **)(state->enemy_counts);
+                    slots = (u8 **)state->enemy_counts;
                     *(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) = member;
                     break;
                 }
             }
         }
-        slots = (u8 **)(state->enemy_counts);
+        slots = (u8 **)state->enemy_counts;
         if (*(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) == 0) {
             for (cursor = (u16 *)g_group_id_lists[GROUP(0xC4)];
                  (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_tribe_group_limit && cursor != 0 &&
@@ -148,7 +149,7 @@ void arena_choose_next_squad_member(Moby *obj) {
                     break;
                 if (moby_has_free_child_slot_state2(member)) {
                     if (vec_distance_xy(member->position, g_hero.motion.pos) > 30.0f) {
-                        slots = (u8 **)(state->enemy_counts);
+                        slots = (u8 **)state->enemy_counts;
                         *(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) = member;
                         return;
                     }
@@ -227,7 +228,7 @@ s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
     fighter->position[1] = g_arena_fighter_velocity_scale * value;
     FastVecAdd(fighter->position, fighter->position, arena_get_center_point(object));
     fighter->position[2] = math_random_float_range(g_arena_fighter_param_min, g_arena_fighter_param_max);
-    fighter->rot[1] = -1.570796489715576171875f;
+    fighter->rot[1] = -DEG(90);
     *(s32 *)((char *)fighter + 0xF0) = 0;
     fighter->rot[2] = state->turn_phase;
     euler_rotation_basis(fighter->rot_rows, fighter->rot);
@@ -308,8 +309,8 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
                             break; \
                         if (moby_is_state_one_cleared_vars(e) != 0 && math_random_int_below(6) == 0) { \
                             n--; \
-                            teleporter_bind_captured_object(e, buf[n], g_arena_spawn_time_scale * 0.016666668f, \
-                                              g_arena_spawn_angle_scale * 2.908882452175021e-4f); \
+                            teleporter_bind_captured_object(e, buf[n], g_arena_spawn_time_scale * PER_SEC(1), \
+                                              g_arena_spawn_angle_scale * DEG_PER_SEC(1)); \
                             m++; \
                             break; \
                         } \
@@ -379,9 +380,9 @@ void arena_update_camera_guide(Moby *obj) {
             (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_b_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_b_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_b_z);
             if (g_hero.motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
                 if (obj->state_time < 500)
-                    follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.17453295f, 0.0f);
+                    follow_camera_turn_to_point_at(arena_get_center_point(obj), DEG(10), 0.0f);
                 else
-                    follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.008726647f, 0.0f);
+                    follow_camera_turn_to_point_at(arena_get_center_point(obj), DEG_PER_SEC(30), 0.0f);
             }
         } else {
             (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);

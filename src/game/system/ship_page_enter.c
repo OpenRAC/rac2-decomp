@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/menu.h"
 #include "game/moby.h"
@@ -114,7 +115,7 @@ int ship_page_enter(void)
         part->draw_dist = 0xFF;
         part->in_view = 1;
         part->update_dist = 0xFF;
-        if (part->oclass == 0x10E3) {
+        if (part->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_15) {
             part->alpha = 0xFF;
         }
         part->state = 0;

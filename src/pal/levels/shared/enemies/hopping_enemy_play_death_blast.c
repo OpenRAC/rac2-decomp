@@ -28,7 +28,7 @@ void hopping_enemy_play_death_blast_pal(Moby *obj) {
     offset.f[2] = 0.75f;
     matrix_mul_vec3(pos, &offset, obj->rot_rows);
     FastVecAdd(pos, pos, obj->position);
-    part_spawn_explosion_with_sparks_pal(obj, pos, -1, 0.3330000042915344f, 0.0f);
+    part_spawn_explosion_with_sparks_pal(obj, pos, -1, 0.333f, 0.0f);
     FastVecSub(dir, obj->position, g_hero.motion.pos);
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
     vec_scale_to_length(dir, dir, 0.120000005f);

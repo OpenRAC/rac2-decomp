@@ -31,10 +31,10 @@ void moby_test_and_snapshot(char *object)
         return;
 
     dest = g_camera_basis_vectors;
-    *(VecQuad *)(dest + 0x00) = *(VecQuad *)object;
-    *(VecQuad *)(dest + 0x10) = *(VecQuad *)(object + 0x10);
-    *(VecQuad *)(dest + 0x20) = *(VecQuad *)(object + 0x20);
-    *(VecQuad *)(dest - 0x230) = *(VecQuad *)(object + 0x30);
+    vec_copy(dest + 0x00, object);
+    vec_copy(dest + 0x10, object + 0x10);
+    vec_copy(dest + 0x20, object + 0x20);
+    vec_copy(dest - 0x230, object + 0x30);
     *(short *)state = 0;
     state[2] = 0;
 }
@@ -45,8 +45,8 @@ void moby_restore_vectors(void)
     unsigned char *object = (unsigned char *)g_camera_mode_state;
 
     if (object[2] != 0) {
-        *(VecQuad *)(object + 0x50) = *(VecQuad *)(object + 0xC0);
-        *(VecQuad *)(object + 0x60) = *(VecQuad *)(object + 0xD0);
+        vec_copy(object + 0x50, object + 0xC0);
+        vec_copy(object + 0x60, object + 0xD0);
     }
 }
 
@@ -58,10 +58,10 @@ void moby_save_vectors(void)
     unsigned char *object = (unsigned char *)g_camera_mode_state;
 
     if (object[2] == 0) {
-        *(VecQuad *)(object + 0xC0) = *(VecQuad *)(object + 0x50);
+        vec_copy(object + 0xC0, object + 0x50);
         if (object[3] == 2)
             FastVecAdd((char *)(object + 0xC0), g_hero.motion.platform_carry, (char *)(object + 0xC0));
-        *(VecQuad *)(object + 0xD0) = *(VecQuad *)(object + 0x60);
+        vec_copy(object + 0xD0, object + 0x60);
     }
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -19,29 +20,29 @@ void arena_notify_mobys_challenge_start_pal(void) {
 
     for (moby = g_moby_l02_list_head; moby != 0; moby = moby->next) {
         switch (moby->oclass) {
-        case 0xE7D:
+        case MOBY_CLASS_SHEEP:
             explosion_effect_update(moby);
             break;
-        case 0xEB0:
+        case MOBY_CLASS_DARK_SHEEP:
             moby_explode_and_hurt_nearby(moby);
             break;
-        case 0xCB2:
+        case MOBY_CLASS_SYNTHENOID:
             moby_copy_sub_byte_40_to_25(moby);
             break;
-        case 0xB02:
+        case MOBY_CLASS_KILONOID:
             moby_copy_vars_byte_40_to_25(moby);
             break;
-        case 0x1366:
+        case MOBY_CLASS_MINITURRET:
             moby_raise_state_to_eight(moby);
             break;
-        case 0x1367:
+        case MOBY_CLASS_MEGATURRET:
             moby_raise_state_to_eight_copy(moby);
             break;
         case 0x326:
             moby_release_slots_retire(moby);
             break;
-        case 0xA5C:
-        case 0x1192:
+        case MOBY_CLASS_SHIELD_CHARGER:
+        case MOBY_CLASS_TESLA_BARRIER:
             fade_reduce_by_10000(moby);
             break;
         case 0xAE0:
@@ -60,7 +61,7 @@ void arena_notify_mobys_challenge_start_pal(void) {
         case 0xCC7:
         case 0xCC8:
         case 0xCC9:
-        case 0xCDB:
+        case MOBY_CLASS_AMMO:
             DeleteMoby(moby);
             break;
         }

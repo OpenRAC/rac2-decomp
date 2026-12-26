@@ -168,7 +168,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
                 point.f[2] = math_random_float_range(3.0f, 6.0f) * 0.020000001f;
                 drift.q = *(VecQuad *)o4->position;
                 drift.f[2] = h5;
-                life = math_random_float_range(31500.001953125f, 52500.0f);
+                life = math_random_float_range(31500.002f, 52500.0f);
                 part_spawn_spark(&drift, &point, color1, color2, life, math_random_int_range(lmin, lmax),
                 one, *((BurstParticles *)&g_part_tex_l00_by_type)->texture, ntex, zero);
             }
@@ -180,7 +180,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
         if (distance < 20.0f)
             camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
         else
-            camera->shake[0].amplitude = 0.050000011920928955f;
+            camera->shake[0].amplitude = 0.050000012f;
     }
     g_camera_l00_state.shake[0].frames = 21;
     g_camera_l00_state.shake[0].frames_max = 0;

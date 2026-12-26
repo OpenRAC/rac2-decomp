@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -36,11 +38,11 @@ void part_spawn_green_glitter_pal(Moby *actor, char *base_velocity) {
         angle = math_random_angle();
         r = math_random_float_range(3.0f, 16.0f);
         z = math_random_float_range(3.0f, 12.0f);
-        FastVecScale(velocity, base_velocity, math_random_float_range(0.0f, 0.0f) * 0.020000001f);
-        velocity[0] += FastCos(angle) * 0.020000001f * r;
-        velocity[1] += FastSin(angle) * 0.020000001f * r;
-        velocity[2] += z * 0.020000001f;
-        *(VecQuad *)trail_velocity = *(VecQuad *)velocity;
+        FastVecScale(velocity, base_velocity, math_random_float_range(0.0f, 0.0f) * PAL_SPEED(PER_SEC(1)));
+        velocity[0] += FastCos(angle) * PAL_SPEED(PER_SEC(1)) * r;
+        velocity[1] += FastSin(angle) * PAL_SPEED(PER_SEC(1)) * r;
+        velocity[2] += z * PAL_SPEED(PER_SEC(1));
+        vec_copy(trail_velocity, velocity);
         trail_velocity[2] -= 0.4f;
         for (i = 0; i < 20; i++) {
             float w = 0.25f;
@@ -53,10 +55,10 @@ void part_spawn_green_glitter_pal(Moby *actor, char *base_velocity) {
             velocity[3] = k * w;
             trail_velocity[3] = k * u;
             vec_add_random_offset(position, w);
-            vec_add_random_offset(trail_velocity, 0.020000001f);
+            vec_add_random_offset(trail_velocity, PAL_SPEED(PER_SEC(1)));
             col1 = FastTweenColor(0x80FF00EA, 0x80FF00EA, math_random_float_range(0.0f, v));
             col2 = FastTweenColor(0x00FF0020, 0x00FF00AA, math_random_float_range(0.0f, v));
-            part_spawn_trail(position, velocity, trail_velocity, col1, col2, ((s32)(20) * 5 + 2) / 6, ((s32)(60) * 5 + 2) / 6, FloatToInt((math_random_float_range(10.0f, 50.0f) * 5.0f + 2.0f) * 0.16666667f), -1);
+            part_spawn_trail(position, velocity, trail_velocity, col1, col2, PAL_FRAMES(20), PAL_FRAMES(60), FloatToInt((math_random_float_range(10.0f, 50.0f) * 5.0f + 2.0f) * 0.16666667f), -1);
         }
     }
 }

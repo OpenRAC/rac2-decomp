@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/hover_tank.h"
 #include "pvars/projectile4.h"
 #include "pvars/trooper.h"
@@ -230,7 +231,7 @@ void projectile_update_orientation(Moby *object)
     vars->unk_20[2] = -vars->unk_18;
     FastVecAdd(basis, position, basis);
     FastVecAdd(vars->unk_20, position, vars->unk_20);
-    vars->angle = fast_subtract_rotations(vars->angle, 0.3141593039035797f);
+    vars->angle = fast_subtract_rotations(vars->angle, DEG(18));
     gfx_add_draw_callback_first(g_projectile_draw_callback, object);
 }
 

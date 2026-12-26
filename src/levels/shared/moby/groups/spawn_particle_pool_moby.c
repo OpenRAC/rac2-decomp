@@ -57,25 +57,25 @@ Moby *SpawnParticlePoolMoby(Moby *owner, int value, void *position, void *direct
     if (sheepinator_is_mode_four())
         return 0;
 
-    for (i = 0; i < 5 && g_sheepinator_slot_table[i].unk_000 != 0; i++)
+    for (i = 0; i < 5 && g_sheepinator_slot_table[i].moby != 0; i++)
         ;
     object = CreateMoby(0xA9B);
     if (object != 0) {
         object->update_dist = object->draw_dist = 255;
         state = (L00PoolState *)object->pvars;
         object->state = 0;
-        *(VecQuad *)object->position = *(VecQuad *)position;
+        vec_copy(object->position, position);
         scale = 1.0f;
 
-        *(VecQuad *)saved = *(VecQuad *)object->position;
-        *(VecQuad *)object->position = *(VecQuad *)&g_hero.motion;
+        vec_copy(saved, object->position);
+        vec_copy(object->position, &g_hero.motion);
         state->effect_slot = part_alloc_effect_slot(object, scale, scale, scale, 0);
-        *(VecQuad *)object->position = *(VecQuad *)saved;
+        vec_copy(object->position, saved);
         vec_scale_to_length(state, direction, scale);
         state->lifetime = 160;
         state->timer = 20;
         state->slot = i;
-        g_sheepinator_slot_table[i].unk_000 = (unsigned int)object;
+        g_sheepinator_slot_table[i].moby = (unsigned int)object;
         g_sheepinator_record_count++;
 
         state->scale = 2.5f;

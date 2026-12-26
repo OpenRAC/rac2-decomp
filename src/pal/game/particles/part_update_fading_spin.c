@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -45,7 +46,7 @@ void part_update_fading_spin_pal(char *obj)
     if (*(int *)(p + 0x14) == 0) {
         short h = *(short *)(obj + 0xA);
         float f = FastSin((float)(g_game_time[0] & (h - 1)) / (float)h * 6.2831855f);
-        FastVecScale(v, g_sway_vector, f * 0.020000001f);
+        FastVecScale(v, g_sway_vector, f * PAL_SPEED(PER_SEC(1)));
         FastVecAdd(q, v, q);
     }
 }

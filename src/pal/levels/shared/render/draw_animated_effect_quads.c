@@ -1,6 +1,7 @@
 /* DrawAnimatedEffectQuads_pal, the PAL copy of DrawAnimatedEffectQuads: the same C, where 0.016666668f becomes
    0.020000001f. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -91,7 +92,7 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
     if(EffectTime(effect)<1.15f) {
         FastVecSub(g_hero.motion.platform_delta,object+0x10,g_hero.motion.pos);
         g_hero.motion.platform_delta[2]=0;
-        vec_clamp_length(g_hero.motion.platform_delta,0.020000001f);
+        vec_clamp_length(g_hero.motion.platform_delta,PAL_SPEED(PER_SEC(1)));
         time=EffectTime(effect);
         shrink=1.15f-time;
         if(shrink<0) shrink=0;
@@ -102,7 +103,7 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
         }
         spread=shrink+0.1f;
         if(time<0.65f) {
-            float scale=time*1.538461566f;
+            float scale=time*1.5384616f;
             g_hero.scale_sequence_step=1;
             g_hero.body_scale[1]=scale;
             g_hero.body_scale[0]=scale;

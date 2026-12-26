@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/vector.h"
@@ -21,10 +22,10 @@ void trooper_draw_flame_sprays(Moby *moby)
 
     if (target != 0 && target->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO) {
         target_state = target->state;
-        if (target_state != 0xFE) {
-            if (target_state != 0xFD) {
+        if (target_state != MOBY_FREE) {
+            if (target_state != MOBY_DELETED) {
                 temp.q = 0;
-                temp.f[2] = -(math_random_float_range(target, 1.7f, 3.0f) * 0.016666668f);
+                temp.f[2] = -(math_random_float_range(target, 1.7f, 3.0f) * PER_SEC(1));
                 offset.q = (VecQuad)temp.q;
                 FastVecAdd(&offset, &offset, vars->move.velocity);
                 moby_transform_joint_to_world(vars->torso, 5, &hand_a);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -154,7 +155,7 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
             v_coord += 2;
         }
     }
-    beam->angle = FastAddRotations(beam->angle, g_laser_spin_degrees * 0.017453294f);
+    beam->angle = FastAddRotations(beam->angle, g_laser_spin_degrees * DEG(1));
     gfx_init_quad_packet_state(&quad, g_laser_quad_state_b, 1, 0x80);
     quad.colors[1] = g_laser_alpha_a << 24;
     quad.colors[1] |= g_laser_color_c_blue << 16;

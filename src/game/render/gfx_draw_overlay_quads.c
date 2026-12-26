@@ -218,7 +218,7 @@ void moby_spawn_model_parts(void)
             mob->next_seq = idx;
             g_scene_playback_state.objects[i] = mob;
             if (mob->oclass == 0xD54 /* moby class 3412 */) {
-                g_scene_playback_state.unk_054 = (u32)mob;
+                g_scene_playback_state.equipment_moby = (u32)mob;
             }
         }
         *(u32 *)&mob->pvars = endp;

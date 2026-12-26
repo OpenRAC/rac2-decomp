@@ -39,7 +39,7 @@ void flying_l10_enemy_update(Moby *self) {
             level_append_object((int)self, (int)ref_L10_00418D88_00, 0, 0);
         break;
     case 1:
-        self->scale = 0.019999999552965164f;
+        self->scale = 0.02f;
         moby_update_movement_state(self);
         if (moby_process_collision_hit(self, 0, 0, 0)) {
             handle = state->handle;
@@ -63,7 +63,7 @@ void flying_l10_enemy_update(Moby *self) {
         }
         break;
     case 2:
-        self->scale = 0.07999999821186066f;
+        self->scale = 0.08f;
         moby_update_movement_state(self);
         moby_process_collision_hit(self, 0, 0, 0);
         if (!motion->is_active) break;

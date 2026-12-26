@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 /* part_emit_rings_pal, the PAL copy of part_emit_rings: the same C with the spawn delay scale
    1/60 becomes 0x3CA3D70B, one ulp above 1/50, written 0.020000001f; the callee is PAL's
@@ -25,7 +26,7 @@ void part_emit_rings_pal(Moby *moby)
             float shell, angle, size, life;
             if (ring != 0 || !(spoke & 1)) {
                 shell = (float)ring + math_random_float_range(0.0f, 1.0f);
-                angle = 1.57079637f * ((float)spoke + (1.0f / 3.0f) * shell);
+                angle = (PI / 2) * ((float)spoke + (1.0f / 3.0f) * shell);
                 velocity[0] = FastCos(angle);
                 velocity[1] = FastSin(angle) * 0.25f;
                 velocity[2] = 0.0f;

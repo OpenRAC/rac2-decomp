@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak_activation.h"
 #include "pvars/snivelak.h"
 #include "pvars/snivelak_aiming_and_debris.h"
@@ -77,14 +78,14 @@ s32 path_follow_points(Moby *moby)
         return 1;
     qcopy(point, path + 16 + state->path_point * 16);
     FastVecSub(step, point, moby->position);
-    vec_scale_to_length(step, step, 0.20000002f);
+    vec_scale_to_length(step, step, PER_SEC(12));
     hero_set_control_motion_and_step(moby, step);
     if (state->third_part_lost != 0) {
         if (fast_vec_dist(moby->position, point) < 0.5f)
-            (state->path_point)++;
+            state->path_point++;
     } else {
         if (vec_distance_xy(moby->position, point) < 0.5f)
-            (state->path_point)++;
+            state->path_point++;
     }
     return 0;
 }
@@ -116,9 +117,9 @@ void small_enemy_part_update(Moby *moby)
         state->reaction.height = 0.5f;
         state->move.max_step_up = 0.5f;
         state->move.max_step_down = 0.5f;
-        state->move.max_slope = 3.141593f;
-        state->move.walk_angle = 0.52359885f;
-        moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.00043633237f, 0.034906592f);
+        state->move.max_slope = DEG(180);
+        state->move.walk_angle = DEG(30);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC_SQ(90), PER_SEC(DEG(120)));
         state->move.flags |= 2;
         if (state->info.max_health == 0) {
             state->info.max_health = 1;
@@ -261,9 +262,9 @@ void moby_bob_along_sine_wave(Moby *moby)
     wave = 10.0f;
     if (moby2->state == 0xD || moby2->state == 0xF || moby2->state == 0xE || moby2->state == 0x11)
         wave = 25.0f;
-    wave = wave + FastSin((float)(g_frame_l16_counter % FloatToInt(120.0f)) / period * 6.2831855f - 3.1415927f);
+    wave = wave + FastSin((float)(g_frame_l16_counter % FloatToInt(120.0f)) / period * (2 * PI) - PI);
     math_step_value_toward_target(&moby2->position[2], &vars->rise_speed, vars->initial_height + wave,
-                  0.0083333338f, 0.0027777778f, 0.16666667f);
+                  PER_SEC_SQ(30), PER_SEC_SQ(10), PER_SEC(10));
     snivelak_emit_fire_burst(moby2);
 }
 
@@ -461,7 +462,7 @@ void debris_l16_piece_update(Moby *moby)
             coll_sweep_from_object(moby, moby->position, 4.0f, 0x10001, 20.0f, 2.0f, 0, 1, 0);
             mat_get_euler_angles(basis, angles);
             for (i = 0; i < 6; i++) {
-                vec_random_direction(velocity, 0.0f, 0.33333334f);
+                vec_random_direction(velocity, 0.0f, PER_SEC(20));
                 FastVecAdd(velocity, velocity, state);
                 kind = moby->oclass;
                 speed = math_random_float_range(180.0f, 720.0f);

@@ -2,6 +2,8 @@
    count limit 0x3C becomes 0x32 and the best time is scaled for 50 Hz, in the test
    and in the store. */
 #include "common.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "structs/usage_stat.h"
 
 typedef struct {
@@ -23,8 +25,6 @@ typedef struct {
     float throttle;
 } Input;
 
-extern float g_stick_axis_x[];
-extern float g_stick_axis_y[];
 extern s32 g_ship_steer_option MACRO_ADDR;
 extern s32 g_invert_aim_option MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
@@ -46,7 +46,7 @@ void ship_read_steer_and_throttle_pal(char *obj, float *x, float *y)
     if (input->flags & 1) {
         *x = 0.0f;
     } else {
-        *x = g_stick_axis_x[0];
+        *x = g_pad_state.analog[RIGHT_X];
         if (g_ship_steer_option == 0)
             *x = -*x;
     }
@@ -63,8 +63,8 @@ void ship_read_steer_and_throttle_pal(char *obj, float *x, float *y)
             if (g_ship_steer_hold_counted == 0 && g_ship_steer_hold_frames > 0x32) {
                 if ((unsigned short)count < 0xFFFF)
                     g_progress_statistics[8].count = count + 1;
-                if (((s32)(g_frame_counter) * 5 + 2) / 6 > g_progress_statistics[8].last_time)
-                    g_progress_statistics[8].last_time = ((s32)(g_frame_counter) * 5 + 2) / 6;
+                if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[8].last_time)
+                    g_progress_statistics[8].last_time = PAL_FRAMES(g_frame_counter);
                 g_ship_steer_hold_counted = 1;
                 g_progress_statistics[8].level_mask = (g_progress_statistics[8].level_mask | (1u << g_current_map_index)) | 0x80000000u;
             }
@@ -73,7 +73,7 @@ void ship_read_steer_and_throttle_pal(char *obj, float *x, float *y)
     if (input->flags & 2) {
         *y = 0.0f;
     } else {
-        stick_y = g_stick_axis_y[0];
+        stick_y = g_pad_state.analog[RIGHT_Y];
         *y = -stick_y;
         if (g_invert_aim_option == 0)
             *y = stick_y;

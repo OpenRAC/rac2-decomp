@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -19,12 +20,12 @@ void trooper_rearm_spawn_timers_pal(Moby *object) {
 
     if (frame->was_woken != 0) {
         frame->was_woken = 0;
-        if (frame->alert_timer < ((s32)(g_trooper_rearm_threshold) * 5 + 2) / 6)
+        if (frame->alert_timer < PAL_FRAMES(g_trooper_rearm_threshold))
             frame->alert_timer =
-                ((s32)(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max)) * 5 + 2) / 6;
+                PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
     }
     if (FastDecTimer(&frame->alert_timer) == 0)
-        frame->look_timer = ((s32)(g_trooper_rearm_timer_init) * 5 + 2) / 6;
+        frame->look_timer = PAL_FRAMES(g_trooper_rearm_timer_init);
     FastDecTimer(&frame->attack_delay);
     FastDecTimer(&frame->rest_timer);
     FastDecTimer((u16 *)&frame->look_timer);

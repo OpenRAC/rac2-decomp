@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/crawler.h"
 #include "structs/hero.h"
@@ -39,7 +40,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
     switch(object->state) {
     case 0:
         herd_animal_init(object);
-        if(!object || object->state==0xFE || object->state==0xFD) return;
+        if(!object || object->state==MOBY_FREE || object->state==MOBY_DELETED) return;
         break;
     case 1: {
         int trigger;
@@ -96,7 +97,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         Moby *collisionMoby;
         Moby *ground=(Moby *)object;
         qcopy_nc(old,object->position);FastVecAdd(object->position,object->position,state->reaction.velocity);
-        state->reaction.velocity[2]-=0.0027222223579883575f;object->position[2]+=1.5f;
+        state->reaction.velocity[2]-=PER_SEC_SQ(9.8f);object->position[2]+=1.5f;
         if(CollLine(old,object->position,0,object,0)) {
             Moby *hitMoby=(u8 *)g_collision_l08_result.moby;
             if(hitMoby) {
@@ -125,7 +126,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
             FastVecScale(state->reaction.velocity,state->reaction.velocity,0.8f);
         }
         no_overlap_response:
-        object->position[2]-=1.5f; state->reaction.velocity[2]-=0.0027222223579883575f;
+        object->position[2]-=1.5f; state->reaction.velocity[2]-=PER_SEC_SQ(9.8f);
         if(object->position[2]<state->ground_z) object->position[2]=state->ground_z;
         break;
     }
@@ -230,15 +231,15 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         qcopy_nc(state->point,state->goal);
         switch(object->behavior) {
         case 0:
-            if(crawler_move_toward_goal(object,360,180,180,16,0.2f,4,0.5f))(state->stuck_count)++;
+            if(crawler_move_toward_goal(object,360,180,180,16,0.2f,4,0.5f))state->stuck_count++;
             if(state->stuck_count>60) {
-                if(vec_distance_xy(object->position,state->goal)<6 && FastDiffRots(object->rot[2],fast_arc_tan(state->goal[0]-object->position[0],state->goal[1]-object->position[1]))<1.5707964897155762f) {
+                if(vec_distance_xy(object->position,state->goal)<6 && FastDiffRots(object->rot[2],fast_arc_tan(state->goal[0]-object->position[0],state->goal[1]-object->position[1]))<DEG(90)) {
                     if(object->next_seq!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 } else { state->stuck_count=0; blocked=1; }
             }
             if(vec_distance_xy(object->position,state->goal)<4.2f) {
-                if(FastDiffRots(object->rot[2],fast_arc_tan(state->goal[0]-object->position[0],state->goal[1]-object->position[1]))<1.5707964897155762f) {
+                if(FastDiffRots(object->rot[2],fast_arc_tan(state->goal[0]-object->position[0],state->goal[1]-object->position[1]))<DEG(90)) {
                     if(object->next_seq!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 }
@@ -289,7 +290,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         break;
     }
     case 9:
-        (state->hit_frames)++; result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
+        state->hit_frames++; result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
         if(result&1)moby_set_state(object,11,-1);
         else if((result&2) || state->hit_frames>360) {
             state->hit_frames=0;state->reaction.phase=2;qzero_nc(state->move.velocity);state->delay=0;

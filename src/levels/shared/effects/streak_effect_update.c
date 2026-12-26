@@ -23,7 +23,7 @@ void streak_effect_update(Moby *moby)
     int j;
     char *column;
     if (pvars->unk_12) {
-        (pvars->unk_12)--;
+        pvars->unk_12--;
         {
             int i;
             for (i = 0; i < 23; i++)

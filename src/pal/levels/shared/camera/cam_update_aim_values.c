@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -41,7 +42,7 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
 
     if (owner->cuboid_index >= 0 &&
         IsPointInCuboid(g_hero.motion.pos, owner->cuboid_index) != 0) {
-        follow_camera_set_auto_pitch(0.52359885f);
+        follow_camera_set_auto_pitch(DEG(30));
     }
 
     follow_camera_set_height(g_aim_camera_height, 0.003f);
@@ -53,7 +54,7 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
 
     speed_a = blend * 0.985f + 0.015f;
     speed_b = blend * 0.8f + 0.2f;
-    turn_speed = blend * 0.044999998062849045f + 0.015f;
+    turn_speed = blend * 0.044999998f + 0.015f;
 
     follow_camera_set_lateral_spring(speed_a, speed_b);
     follow_camera_set_up_spring(turn_speed, 0.2f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -72,7 +73,7 @@ void UpdateTumbleAndFireStates(Moby *object)
                 state->unk_2A0[2], state->unk_2A0[3]);
             *(float *)((char *)((u8 *)state) + 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
             *(float *)((char *)((u8 *)state) + 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
-            state->unk_2B8 = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+            state->unk_2B8 = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * (2 * PI) / frames;
         }
         height = object->position[2];
         height -= g_l11_enemy_height_step;

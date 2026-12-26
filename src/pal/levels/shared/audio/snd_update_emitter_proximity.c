@@ -22,7 +22,7 @@ void snd_update_emitter_proximity_pal(char *emitter) {
         if ((char *)slot->voice.owner_context == emitter && slot->voice.state) return;
         if (fast_dec_word_timer(state + 3)) {
             state[4] = snd_start_from_table_entry(state[0], flags, emitter, 0x400);
-            if (state[2] > 0) state[3] = (int)((state[1] + math_random_int_below(state[2] - state[1])) * 5e+01f);
+            if (state[2] > 0) state[3] = (int)((state[1] + math_random_int_below(state[2] - state[1])) * 50.0f);
         }
     } else if (*(float *)(emitter + 0xc) + 1.0f < distance) {
         VoicePoolRow *slot;

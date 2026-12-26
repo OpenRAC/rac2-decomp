@@ -35,7 +35,7 @@ void help_log_screen_init(UiHelpLogScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 208.0f;
+    object->position[1] = 208.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_simple_page_prompt_ids);
     text = GetLocalizedString(0x2E21);

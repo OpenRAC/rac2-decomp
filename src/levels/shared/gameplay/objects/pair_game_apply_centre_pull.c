@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/pair_game.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -27,7 +28,7 @@ extern int g_saved_moby_values[];
 /* Adds a pull toward the middle of the play area to a speed, stronger when close to the middle. */
 void pair_game_apply_centre_pull(float x, float y, float unused_step, float *velocity_x, float *velocity_y)
 {
-    float pull = -(g_pair_game_centre_pull * 0.000277777785f) / (x * x + y * y);
+    float pull = -(g_pair_game_centre_pull * PER_SEC_SQ(1)) / (x * x + y * y);
 
     *velocity_x = *velocity_x + x * pull;
     *velocity_y = *velocity_y + y * pull;

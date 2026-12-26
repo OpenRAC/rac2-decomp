@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -22,7 +23,7 @@ void part_emit_rings(Moby *moby)
             float shell, angle, size, life;
             if (ring != 0 || !(spoke & 1)) {
                 shell = (float)ring + math_random_float_range(0.0f, 1.0f);
-                angle = 1.57079637f * ((float)spoke + (1.0f / 3.0f) * shell);
+                angle = (PI / 2) * ((float)spoke + (1.0f / 3.0f) * shell);
                 velocity[0] = FastCos(angle);
                 velocity[1] = FastSin(angle) * 0.25f;
                 velocity[2] = 0.0f;

@@ -36,7 +36,7 @@ int snd_fade_looping_by_distance(Moby *owner, unsigned char *state, int low, int
         distance = FastVecLength(&position);
     }
     value = (int)(((float)(high - low) / (far_distance - near_distance)) * (distance - near_distance) + (float)low);
-    *(VecQuad *)state = *(VecQuad *)owner->position;
+    vec_copy(state, owner->position);
     if (current < value && current < high) {
         int delta = value - current;
         int step = delta < 251 ? delta : 250;

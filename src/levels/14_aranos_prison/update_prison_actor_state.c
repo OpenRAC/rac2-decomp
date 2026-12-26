@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -60,9 +61,9 @@ void UpdatePrisonActorState(Moby *self)
         if (flag_set_first_pending(self)) {
             float a = state->unk_720;
             float b = state->unk_724;
-            moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
-                a * 0.01666666753590107f, (b + b) * 4.848137450608192e-06f,
-                b * 0.0002908882452175021f);
+            moby_set_controller_speed_limits(self, (a + a) * PER_SEC_SQ(1),
+                a * PER_SEC(1), (b + b) * DEG_PER_SEC_SQ(1),
+                b * DEG_PER_SEC(1));
             if (self->next_seq != math_random_int_below(4) + 6)
                 anim_start_blended(self, math_random_int_below(4) + 6, 0, 10);
             state->unk_770 = 0;
@@ -119,9 +120,9 @@ void UpdatePrisonActorState(Moby *self)
                     self->command = 1;
                     a = state->unk_728;
                     b = state->unk_72C;
-                    moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
-                        a * 0.01666666753590107f, (b + b) * 4.848137450608192e-06f,
-                        b * 0.0002908882452175021f);
+                    moby_set_controller_speed_limits(self, (a + a) * PER_SEC_SQ(1),
+                        a * PER_SEC(1), (b + b) * DEG_PER_SEC_SQ(1),
+                        b * DEG_PER_SEC(1));
                     if (self->next_seq != math_random_int_below(2) + 14)
                         anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
                     state->unk_770 = path_measure_moby_against_entry(self->position, state->route_734, 0.0f);
@@ -154,9 +155,9 @@ void UpdatePrisonActorState(Moby *self)
                 self->command = 1;
                 a = state->unk_728;
                 b = state->unk_72C;
-                moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
-                    a * 0.01666666753590107f, (b + b) * 4.848137450608192e-06f,
-                    b * 0.0002908882452175021f);
+                moby_set_controller_speed_limits(self, (a + a) * PER_SEC_SQ(1),
+                    a * PER_SEC(1), (b + b) * DEG_PER_SEC_SQ(1),
+                    b * DEG_PER_SEC(1));
                 if (self->next_seq != math_random_int_below(2) + 14)
                     anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
             } else if (self->command == 1) {

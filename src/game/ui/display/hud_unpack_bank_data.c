@@ -40,8 +40,8 @@ void hud_unpack_bank_data(s32 bank_index, s32 target) {
     if (aligned_target != 0) {
         root = g_level_data_ptr;
         entry_base = root + (bank_index * 8);
-        fast_decompress((*(s32 *)((char *)(entry_base) + (0x20))) + root, aligned_target);
+        fast_decompress((*(s32 *)((char *)entry_base + 0x20)) + root, aligned_target);
     }
     bank_base = g_hud_group_size_table[0] + (bank_index * 4);
-    (*(s32 *)((char *)(bank_base) + (0x74))) = 0;
+    (*(s32 *)((char *)bank_base + 0x74)) = 0;
 }

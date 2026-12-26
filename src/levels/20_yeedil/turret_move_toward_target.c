@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/hero.h"
@@ -31,9 +32,9 @@ float turret_move_toward_target(Moby *moby) {
     FastVecSub(to_target, state->goal, state->last_position);
     speed = FastVecLength(state->move.velocity);
     distance = FastVecLength(to_target);
-    math_approach_target_with_braking(&speed, distance, g_turret_move_accel * 0.00027777778f,
-                  g_turret_move_accel * 0.00027777778f,
-                  g_turret_move_max_speed * 0.016666668f);
+    math_approach_target_with_braking(&speed, distance, g_turret_move_accel * PER_SEC_SQ(1),
+                  g_turret_move_accel * PER_SEC_SQ(1),
+                  g_turret_move_max_speed * PER_SEC(1));
     vec_scale_to_length(state->move.velocity, to_target, speed);
     qcopy(position, saved_pos);
     hero_set_control_motion_and_step(moby, state->move.velocity);
@@ -43,14 +44,14 @@ float turret_move_toward_target(Moby *moby) {
     yaw = aim_delta[1] * -turn_gain;
     state->yaw = yaw;
     state->pitch = aim_delta[0] * turn_gain;
-    if (yaw > 0.78539824f) {
-        state->yaw = 0.78539824f;
-    } else if (yaw < -0.78539824f) {
-        state->yaw = -0.78539824f;
+    if (yaw > DEG(45)) {
+        state->yaw = DEG(45);
+    } else if (yaw < -DEG(45)) {
+        state->yaw = -DEG(45);
     }
     pitch = state->pitch;
-    if (pitch > 0.78539824f) {
-        state->pitch = 0.78539824f;
+    if (pitch > DEG(45)) {
+        state->pitch = DEG(45);
     } else if (pitch < 0.0f) {
         state->pitch = 0.0f;
     }

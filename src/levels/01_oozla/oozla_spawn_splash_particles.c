@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -24,10 +25,10 @@ void OozlaSpawnSplashParticles(Moby *object)
     }
     for (j = 39; j >= 0; --j) {
         angle = math_random_angle();
-        radius = scale * math_random_float_range(0.0f, 0.0500000045f);
+        radius = scale * math_random_float_range(0.0f, PER_SEC(3));
         velocity[0] = FastCos(angle) * radius;
         velocity[1] = FastSin(angle) * radius;
-        velocity[2] = scale * math_random_float_range(0.033333335f, 0.083333336f);
+        velocity[2] = scale * math_random_float_range(PER_SEC(2), PER_SEC(5));
         position[0] = object->position[0] + velocity[0] * 8.0f;
         position[1] = object->position[1] + velocity[0] * 8.0f;
         position[2] = g_ground_probe_height - math_random_float_range(0.0f, 0.2f);

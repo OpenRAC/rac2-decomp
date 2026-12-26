@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
@@ -69,7 +70,6 @@ extern HeroMobyDefault g_hero_moby_default;
 extern char g_loader_buffer[];
 extern char *g_loader_name_table_a[] SDATA(D_PAL_001A7D08);
 extern char *g_loader_name_table_b[] SDATA(D_PAL_001A7D20);
-extern int g_pad_pressed_flags[];
 extern char *g_texture_data_base __attribute__((sda));
 extern SubtitleEntry *g_subtitle_entries __attribute__((sda));
 extern LoaderArchives g_loader_archives __attribute__((sda));
@@ -303,7 +303,7 @@ void RunBootTitleLoop_pal(void)
         case GAME_MODE_MENU:
             idle++;
             pad_poll_ports_pal();
-            if (g_pad_pressed_flags[0])
+            if (g_pad_state.held)
                 idle = 0;
             menu_update_pause_pal();
             gfx_call_frame_helper_zero_pal();
@@ -330,7 +330,7 @@ void RunBootTitleLoop_pal(void)
         map_update_state_machine();
         VU1_syncChain(CHAIN_END);
         time = IntToFloat(T1_COUNT);
-        g_frame_time_scale = time * (g_is_pal_video[0] ? 0.0000868055578f : 0.000104166669f);
+        g_frame_time_scale = time * (g_is_pal_video[0] ? PAL_TO_USA_SPEED(0.00010416667f) : 0.00010416667f);
         ResetGsRegistersPr();
         game_mode_apply_request_pal();
         g_frame_counter_3[0]++;

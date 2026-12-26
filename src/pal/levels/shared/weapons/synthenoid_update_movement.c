@@ -48,8 +48,8 @@ void synthenoid_l00_update_movement_pal(Moby *object, KilonoidVars *state)
                                0.0025132746f, 0.0012566373f, 0.2303835f);
         else
             ref_L00_003EBC68_02(object, target + 0x10, &state->unk_30,
-                               g_synthenoid_yaw_rate * 6.981318e-06f,
-                               g_synthenoid_pitch_rate * 6.981318e-06f,
+                               g_synthenoid_yaw_rate * 6.981318e-6f,
+                               g_synthenoid_pitch_rate * 6.981318e-6f,
                                g_synthenoid_turn_rate * 0.0003490659f);
         ref_L00_003EBC68_03(difference, difference, 0.048f);
         ref_L00_003EBC68_00(difference, difference, &state->unk_10);

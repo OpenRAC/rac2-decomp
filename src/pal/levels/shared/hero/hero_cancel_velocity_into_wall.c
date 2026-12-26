@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -24,7 +25,7 @@ void hero_cancel_velocity_into_wall_pal(void)
         return;
     distance = vec_length_xy(g_hero.wall_contact_normal);
     angle = fast_arc_tan(g_hero.wall_contact_normal[2], distance);
-    if (!(angle >= 0.8726646900177002f))
+    if (!(angle >= DEG(50)))
         return;
     qcopy(vector, g_hero.wall_contact_normal);
     vector[2] = 0.0f;

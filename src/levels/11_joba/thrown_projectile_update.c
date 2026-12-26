@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -59,13 +60,13 @@ void thrown_l11_projectile_update(Moby *obj) {
         float size; int sign;
         vars->speed+=1;
         vec_scale_to_length(&vars->velocity,vars->direction,vars->speed);
-        vec_scale_to_length(vel,vars->direction,0.06666667f);
+        vec_scale_to_length(vel,vars->direction,PER_SEC(4));
         make_hit_descriptor(collision,obj,0x10001,vel,scale);
         *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
         FastVecAdd(&vars->velocity,vars,&vars->velocity);
         if(CollLine(vars,&vars->velocity,0,obj,collision)) {
             impact=(float *)g_aim_position;
-            *(VecQuad *)&vars->velocity=*(VecQuad *)impact;
+            vec_copy(&vars->velocity, impact);
             if(!flag_is_third_pending_set(obj)) {
                 part_l11_spawn_impact_burst(impact,6);
                 moby_set_flag_bit(obj,1);
@@ -86,20 +87,20 @@ void thrown_l11_projectile_update(Moby *obj) {
             float size; int sign;
             vars->speed+=1;
             vec_scale_to_length(&vars->velocity,vars->direction,vars->speed);
-            vec_scale_to_length(vel,vars->direction,0.06666667f);
+            vec_scale_to_length(vel,vars->direction,PER_SEC(4));
             make_hit_descriptor(collision,obj,0x10001,vel,scale);
             *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
             FastVecAdd(&vars->velocity,vars,&vars->velocity);
             if(CollLine(vars,&vars->velocity,0,obj,collision)) {
                 impact=(float *)g_aim_position;
-            *(VecQuad *)&vars->velocity=*(VecQuad *)impact;
+            vec_copy(&vars->velocity, impact);
                 if(!flag_is_third_pending_set(obj)) {
                     part_l11_spawn_impact_burst(impact,3);
                     moby_set_flag_bit(obj,1);
                 }
                 DeleteMoby(obj); return;
             }
-            vec_scale_to_length(pos,vars->direction,1.66666675f);
+            vec_scale_to_length(pos,vars->direction,PER_SEC(100));
             FastVecAdd(vars,vars,pos);
             size=math_random_float_range(1,4);
             sign=math_random_int_range(25,35); if(!sign) sign--;

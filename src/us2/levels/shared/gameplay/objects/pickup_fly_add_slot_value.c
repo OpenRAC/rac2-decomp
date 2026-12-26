@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -23,22 +25,22 @@ void pickup_fly_add_slot_value_us2(Moby *object)
     if (g_active_effect_moby != 0) {
         scale = fast_vec_dist((void *)(g_active_effect_moby + 0x10), object->position);
 
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
-                         0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
+                         PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
             float *class_data = object->pclass;
-            float scaled = class_data[9] * 0.02222222276031971f * scale;
+            float scaled = class_data[9] * PER_SEC_SQ(80) * scale;
 
             object->scale = scaled;
             {
-                float cap = class_data[9] * 0.30000001192092896f;
+                float cap = class_data[9] * 0.3f;
 
                 if (scaled < cap)
                     object->scale = cap;
             }
             vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
-                         0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
+                         PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {
             int slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);

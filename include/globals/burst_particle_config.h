@@ -8,9 +8,9 @@ typedef struct BurstParticleConfig {
     /* 0x004 */ s32 color2;
     /* 0x008 */ s32 alt_color;
     /* 0x00C */ s32 alt_color2;
-    /* 0x010 */ f32 unk_010[2];
-    /* 0x018 */ f32 unk_018[2];
-    /* 0x020 */ f32 unk_020[2];
+    /* 0x010 */ f32 x_range[2];
+    /* 0x018 */ f32 y_range[2];
+    /* 0x020 */ f32 z_range[2];
     /* 0x028 */ f32 radial_div;
     /* 0x02C */ f32 vertical_div;
     /* 0x030 */ s32 count;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pvars/crawler.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/glider.h"
@@ -125,32 +127,32 @@ void crawler_release_sounds(Moby *moby)
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves. */
 int crawler_move_toward_goal(Moby *object, float accel, float unused1, float damping,
                      float speed, float unused4, float turn, float friction) {
-    u8 *state = object->pvars;
+    CrawlerVars *state = object->pvars;
     int result;
     float amount;
 
-    moby_set_controller_speed_limits(object, speed * 0.00027777778450399637f,
-                  turn * 0.01666666753590107f,
-                  accel * 4.848137450608192e-06f,
-                  damping * 0.0002908882452175021f);
-    *(float *)(state + 0x154) = friction;
-    if (fast_dec_word_timer(state + 0x474) != 0) {
-        *(float *)(state + 0x46C) = -*(float *)(state + 0x46C);
-        *(float *)(state + 0x470) = *(float *)(state + 0x46C) * 0.01745329424738884f;
-        *(int *)(state + 0x474) = math_random_float_range(30.0f, 90.0f);
+    moby_set_controller_speed_limits(object, speed * PER_SEC_SQ(1),
+                  turn * PER_SEC(1),
+                  accel * DEG_PER_SEC_SQ(1),
+                  damping * DEG_PER_SEC(1));
+    state->move.arrive_distance = friction;
+    if (fast_dec_word_timer((u8 *)state + 0x474) != 0) {
+        state->unk_46C = -state->unk_46C;
+        state->unk_470 = state->unk_46C * DEG(1);
+        state->unk_474 = math_random_float_range(30.0f, 90.0f);
     }
-    if (*(int *)(state + 0x48C) != 0 ||
+    if (state->alert_frames != 0 ||
         (object->state == 8 && object->behavior != 0) ||
-        vec_distance_xy(object->position, state + 0x3F0) < 5.0f)
-        *(float *)(state + 0x470) = 0;
-    result = moby_turn_toward_target_and_step(object, state + 0x3F0, *(float *)(state + 0x470));
-    amount = FastVecLength(state + 0x1C0);
-    amount += math_fabs(*(float *)(state + 0x1D4));
+        vec_distance_xy(object->position, (u8 *)state + 0x3F0) < 5.0f)
+        state->unk_470 = 0;
+    result = moby_turn_toward_target_and_step(object, (u8 *)state + 0x3F0, state->unk_470);
+    amount = FastVecLength((u8 *)state + 0x1C0);
+    amount += math_fabs(state->move.turn_velocity);
     if (result & 15) {
-        fast_dec_word_timer(state + 0x448);
-        amount = math_fabs(*(float *)(state + 0x1D4)) + 0.010000000707805157f;
+        fast_dec_word_timer((u8 *)state + 0x448);
+        amount = math_fabs(state->move.turn_velocity) + PER_SEC(0.6f);
     }
-    object->anim_speed = amount * 29.999998092651367f;
+    object->anim_speed = amount * 29.999998f;
     if (object->anim_speed > 1.5f)
         object->anim_speed = 1.5f;
     else if (object->anim_speed < 0.0f)
@@ -231,10 +233,10 @@ void crawler_update_hits_aim(Moby *object)
     }
     if (object->state < 9 && object->state != 4) {
         pitchAngle = (float *)((char *)object + 0xF4);
-        rollAngle = (float *)(object->rot);
+        rollAngle = (float *)object->rot;
         *(VecQuad *)angles = 0;
         angles[2] = object->rot[2];
-        *(VecQuad *)point = *(VecQuad *)angles;
+        vec_copy(point, angles);
         euler_to_matrix(matrix, point);
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object->rot_rows[0]);
@@ -242,9 +244,9 @@ void crawler_update_hits_aim(Moby *object)
         vec_scale_to_length(angles, g_collision_aim_vector, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
-        math_approach_target_with_direction_mode(pitchAngle, target, state + 0x460, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
+        math_approach_target_with_direction_mode(pitchAngle, target, state + 0x460, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
         target = -fast_arc_tan(angles[2], angles[1]);
-        math_approach_target_with_direction_mode(rollAngle, target, state + 0x464, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
+        math_approach_target_with_direction_mode(rollAngle, target, state + 0x464, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
     }
     if (object->state == 8 && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
@@ -257,13 +259,13 @@ void crawler_update_hits_aim(Moby *object)
         yaw = fast_arc_tan(*(float *)(state + 0x230) - pointX, *(float *)(state + 0x234) - pointY);
         pitch = fast_arc_tan(vec_distance_xy(point, state + 0x230), *(float *)(state + 0x238) - point[2]);
         yaw = fast_subtract_rotations(yaw, object->rot[2]) * 0.5f;
-        pitch = fast_subtract_rotations(-pitch, object->rot[1]) * 0.3333333432674408f;
+        pitch = fast_subtract_rotations(-pitch, object->rot[1]) * PER_SEC(20);
         {
             int i;
             for (i = 0; i < 3; i++) {
                 *(float *)(state + 0x2C8 + i * 0x80) = yaw;
-                if (yaw > 0.523598849773407f) *(float *)(state + 0x2C8 + i * 0x80) = 0.523598849773407f;
-                else if (yaw < -0.523598849773407f) *(float *)(state + 0x2C8 + i * 0x80) = -0.523598849773407f;
+                if (yaw > DEG(30)) *(float *)(state + 0x2C8 + i * 0x80) = DEG(30);
+                else if (yaw < -DEG(30)) *(float *)(state + 0x2C8 + i * 0x80) = -DEG(30);
                 *(float *)(state + 0x2C4 + i * 0x80) = pitch;
             }
         }
@@ -321,18 +323,18 @@ void crawler_spawn_spit_effect(Moby *object)
         position[0]+=math_random_float_range(-0.065f,0.065f);
         position[1]+=math_random_float_range(-0.065f,0.065f);
         position[2]+=math_random_float_range(-0.065f,0.065f);
-        velocity[0]=FastCos(heading)*0.28333336114883423f;
-        velocity[1]=FastSin(heading)*0.28333336114883423f;
+        velocity[0]=FastCos(heading)*PER_SEC(17);
+        velocity[1]=FastSin(heading)*PER_SEC(17);
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
-        angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=FastCos(FastAddRotations(heading,angle))*0.008333333767950535f;
-        accel[1]=FastSin(FastAddRotations(heading,angle))*0.008333333767950535f;
+        angle=math_random_float_range(-90,90)*DEG(1);
+        accel[0]=FastCos(FastAddRotations(heading,angle))*PER_SEC_SQ(30);
+        accel[1]=FastSin(FastAddRotations(heading,angle))*PER_SEC_SQ(30);
         accel[2]=0;
-        accel[2]=math_random_float_range(0.015000000596046448f,0.01833333447575569f);
+        accel[2]=math_random_float_range(PER_SEC(0.9f),PER_SEC_SQ(66));
         fade_in=FloatToInt(math_random_float_range(2,4));
-        hold=FloatToInt(math_random_float_range(12,14.40000057220459f));
-        fade_out=FloatToInt(math_random_float_range(200,240.00001525878906f));
+        hold=FloatToInt(math_random_float_range(12,14.400001f));
+        fade_out=FloatToInt(math_random_float_range(200,PER_SEC(14400)));
         particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,fade_in,hold,fade_out,-1);
         if(particle && (rand()&1)) particle[3]=0x48;
     }
@@ -343,19 +345,19 @@ void crawler_spawn_spit_effect(Moby *object)
         position[0]+=math_random_float_range(-0.2f,0.2f);
         position[1]+=math_random_float_range(-0.2f,0.2f);
         position[2]+=math_random_float_range(-0.2f,0.2f);
-        angle=math_random_float_range(-10,10)*0.01745329424738884f;
-        velocity[0]=FastCos(FastAddRotations(heading,angle))*0.20000001788139343f;
-        velocity[1]=FastSin(FastAddRotations(heading,angle))*0.20000001788139343f;
+        angle=math_random_float_range(-10,10)*DEG(1);
+        velocity[0]=FastCos(FastAddRotations(heading,angle))*PER_SEC(12);
+        velocity[1]=FastSin(FastAddRotations(heading,angle))*PER_SEC(12);
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
-        angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=FastCos(FastAddRotations(heading,angle))*0.008333333767950535f;
-        accel[1]=FastSin(FastAddRotations(heading,angle))*0.008333333767950535f;
+        angle=math_random_float_range(-90,90)*DEG(1);
+        accel[0]=FastCos(FastAddRotations(heading,angle))*PER_SEC_SQ(30);
+        accel[1]=FastSin(FastAddRotations(heading,angle))*PER_SEC_SQ(30);
         accel[2]=0;
-        accel[2]=math_random_float_range(0.011666666716337204f,0.02500000223517418f);
+        accel[2]=math_random_float_range(PER_SEC_SQ(42),PER_SEC(1.5f));
         fade_in=FloatToInt(math_random_float_range(2,4));
         hold=FloatToInt(math_random_float_range(20,24));
-        fade_out=FloatToInt(math_random_float_range(200,240.00001525878906f));
+        fade_out=FloatToInt(math_random_float_range(200,PER_SEC(14400)));
         particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,fade_in,hold,fade_out,-1);
         if(particle && (rand()&1)) particle[3]=0x48;
     }
@@ -449,7 +451,7 @@ void glider_update(Moby *self) {
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        self->rot[2] = FastAddRotations(self->rot[2], 0.07853982597589493f);
+        self->rot[2] = FastAddRotations(self->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
@@ -539,18 +541,18 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-PI, PI));
             offset[0] = x * math_random_float_range(minRadius, maxRadius);
-            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-PI, PI));
             y *= math_random_float_range(minRadius, maxRadius);
             offset[1] = y;
             offset[2] = 0;
             matrix_mul_vec3(offset, offset, moby + 0xC0);
             {
-                float range = speed * ((maxRadius - FastVecLength(offset)) * 0.01666666753590107f) / maxRadius;
+                float range = speed * ((maxRadius - FastVecLength(offset)) * PER_SEC(1)) / maxRadius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range * 0.25f, range));
             }
-            velocity[2] += math_random_float_range(rise * 0.25f, rise) * 0.01666666753590107f;
+            velocity[2] += math_random_float_range(rise * 0.25f, rise) * PER_SEC(1);
             qzero_nc(accel);
             FastVecAdd(offset, offset, position);
             velocity[3] = size;
@@ -636,7 +638,7 @@ void sandfly_pick_flight_target(Moby *object) {
             } else {
                 *(float *)(state + 0x160) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
                 {
-                    float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                    float y = FastSin(math_random_float_range(-PI, PI)) * 3.0f;
                     int handle = *(int *)(state + 0x184);
                     char *entry = g_moby_array[0];
                     *(float *)(state + 0x168) = 0;
@@ -648,7 +650,7 @@ void sandfly_pick_flight_target(Moby *object) {
         } else {
             *(float *)(state + 0x160) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
             {
-                float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+                float y = FastSin(math_random_float_range(-PI, PI)) * 1.2f;
                 *(float *)(state + 0x168) = 0;
                 *(float *)(state + 0x164) = y;
                 FastVecAdd(state + 0x160, state + 0x160, g_hero.motion.pos);
@@ -680,8 +682,8 @@ void sandfly_pick_random_target(Moby *moby)
 {
     CrawlerData *vars = moby->pvars;
     Vec4f local;
-    f32 min_angle = -3.1415927f;
-    f32 max_angle = 3.1415927f;
+    f32 min_angle = -PI;
+    f32 max_angle = PI;
     f32 angle;
 
     angle = math_random_float_range(min_angle, max_angle);
@@ -718,7 +720,7 @@ void sandfly_check_hit(Moby *moby)
     if (hit_result != 0) {
         if (vars->f20 <= 0.0f) {
             vars->f88 |= 2;
-            vars->fE4 = 0.8377582f;
+            vars->fE4 = PER_SEC(DEG(2880));
         } else {
             vars->f1BE = 330;
         }

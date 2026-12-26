@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ void SpawnTintedEffects(char *owner, void *origin, int count, int mode,
     int i;
     float life;
     for (i = 0; i < count; i++) {
-        vec_random_direction(&velocity, 0.0f, speed * 0.016666668f);
+        vec_random_direction(&velocity, 0.0f, speed * PER_SEC(1));
         FastVecAdd(&velocity, &velocity, velocity_origin);
         vec_random_direction(&position, 0.0f, radius);
         FastVecAdd(&position, &position, origin);

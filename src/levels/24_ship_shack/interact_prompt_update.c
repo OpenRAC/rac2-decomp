@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,7 +14,6 @@
 extern int g_prompt_angle_a __attribute__((sda));
 extern int g_prompt_angle_b __attribute__((sda));
 extern int g_prompt_hidden_flag;
-extern unsigned int g_pad_held_flags __attribute__((nosda));
 /* Interaction prompt moby: when the player stands close and faces it, a button press starts the action. */
 void interact_prompt_update(Moby *moby)
 {
@@ -27,7 +28,7 @@ void interact_prompt_update(Moby *moby)
         permitted = 1;
         selected = 0;
         math_store_angle_update_result((char *)moby, pathState,
-                          g_prompt_angle_a, g_prompt_angle_b, 0.043633237f);
+                          g_prompt_angle_a, g_prompt_angle_b, DEG_PER_SEC(150));
         if (g_hero.state.control_mode && g_hero.state.current != HERO_STATE_STOP) {
             if (g_hero.state.control_mode != HERO_MODE_RUN) permitted = 0;
         }
@@ -36,11 +37,11 @@ void interact_prompt_update(Moby *moby)
             permitted = 0;
         if (FastDiffRots(g_hero.motion.rot[2],
               fast_arc_tan(moby->position[0] - g_hero.motion.pos[0],
-                            moby->position[1] - g_hero.motion.pos[1])) > 1.5707965f)
+                            moby->position[1] - g_hero.motion.pos[1])) > DEG(90))
             permitted = 0;
         if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_RIDE) permitted = 0;
         if (permitted) selected = TryClaimNotice(1, 0x2799, 1) != 0;
-        if ((g_pad_held_flags & 0x10) && selected) {
+        if ((g_pad_state.pressed & PAD_TRIANGLE) && selected) {
             game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK, (int)moby, 0, 0);
             moby->state = 2;
         }

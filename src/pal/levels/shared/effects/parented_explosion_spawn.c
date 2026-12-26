@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -78,7 +79,7 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
             if (state->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < 0.45378566f)
+                if ((PI / 2) - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < DEG(26))
                     state->flags = 1;
                 else
                     state->flags = 0;

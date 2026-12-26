@@ -3,7 +3,7 @@
    GCC's libgcc2.c, carried from rac3-decomp's src/boot_elf/core/libgcc/_eh.c
    (func_001269B0), the same instructions there. Built with -fexceptions, as libgcc
    builds _eh.o, and with inhibit_libc (no fprintf). __terminate is call_terminate_handler,
-   __get_eh_info func_00120448 and get_eh_context the pointer g_eh_context_getter (str_select_if_equal.c).
+   __get_eh_info func_00120448 and get_eh_context the pointer g_eh_context_getter str_select_if_equal.c.
    GPL-2.0-or-later with the libgcc linking exception below. No proprietary SDK source
    is used. */
 /* More subroutines needed by GCC output code on some machines.  */

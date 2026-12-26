@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/backdrop.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ void backdrop_update_effects(Moby *moby) {
  up=tracked_moby->rot_rows[2];
  position=tracked_moby->position;
  far_distance=800.0f;
- math_apply_axis_rotation_to_quat(start_point,start_point,up,math_random_float_range(-20.0f,20.0f)*0.01745329424738884f);
+ math_apply_axis_rotation_to_quat(start_point,start_point,up,math_random_float_range(-20.0f,20.0f)*DEG(1));
  vec_scale_to_length(start_point,start_point,far_distance);
  FastVecAdd(start_point,start_point,position);
  start_point[2]=far_distance;

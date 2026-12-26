@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -47,7 +48,7 @@ Moby *cloud_spawn_object_pal(int arg)
         actor->rot[0] = math_random_angle();
         actor->rot[1] = math_random_angle();
         actor->rot[2] = math_random_angle();
-        st->timer = ((s32)(math_random_int_below(3600)) * 5 + 2) / 6;
+        st->timer = PAL_FRAMES(math_random_int_below(3600));
         st->arg = arg;
         if (!g_cloud_boss_actor) {
             Moby *cur = g_cloud_object_list;

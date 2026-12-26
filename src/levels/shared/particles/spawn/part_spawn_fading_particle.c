@@ -17,7 +17,7 @@ Particle *part_spawn_fading_particle(float *position, float *velocity, int life,
     FadingFall *fall;
 
     if (particle) {
-        *(VecQuad *)particle->position = *(VecQuad *)position;
+        vec_copy(particle->position, position);
         particle->color = (start_alpha << 24) | color;
         fall = (FadingFall *)particle->data;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);

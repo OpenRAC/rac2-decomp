@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -174,7 +175,7 @@ void part_spawn_timed_effect_near_anchor(Moby *object)
             FastVecAdd(position, velocity, arena_get_center_point(object));
             position[2] += 5.0f;
         } else {
-            angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
+            angle = math_random_float_range(-PI, PI);
             base = arena_get_center_point(object);
             position[0] = base[0] + g_timed_effect_radius * FastCos(angle);
             base = arena_get_center_point(object);
@@ -183,7 +184,7 @@ void part_spawn_timed_effect_near_anchor(Moby *object)
         }
         *(VecQuad *)acceleration = 0;
         acceleration[2] = g_timed_effect_gravity * (1.0f / 60.0f);
-        *(VecQuad *)velocity = *(VecQuad *)acceleration;
+        vec_copy(velocity, acceleration);
         joba_swirl_effect_create(object, velocity, position, state->info.health, (float)state->info.damage, 1.0f,
                           550.0f);
     }
@@ -213,7 +214,7 @@ void turret_enemy_update(Moby *object)
         state->params = state->paramBlock;
         state->f48 = FloatToInt(15.0f);
         state->f4A = FloatToInt(16.0f);
-        speed = math_random_float_range(10.0f, 30.0f) * 0.01745329424738884f;
+        speed = math_random_float_range(10.0f, 30.0f) * DEG(1);
         state->turnRate = math_random_int_below(2) ? -speed : speed;
         state->f80 = 1.3f;
         state->f84 = 1.3f;
@@ -229,10 +230,10 @@ void turret_enemy_update(Moby *object)
         state->f1E8 = 2;
         state->paramBlock[0] = 1.3f;
         state->paramBlock[3] = 0.5f;
-        state->paramBlock[4] = 1.5707964897155762f;
-        state->f130 = 0.523598849773407f;
+        state->paramBlock[4] = DEG(90);
+        state->f130 = DEG(30);
         state->f134 = 0.01f;
-        state->f12C = 0.0055555556900799274f;
+        state->f12C = PER_SEC_SQ(20);
         state->f28 = 3;
         state->f29 = 1;
         state->f30 = 0.75f;
@@ -305,7 +306,7 @@ void turret_enemy_update_b(Moby *object)
 
     if (object->state == 0) {
         state->blocks.move = &state->move.radius;
-        turnRate = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
+        turnRate = math_random_float_range(15.0f, 40.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
             turnRate = -turnRate;
         state->turn_direction = turnRate;
@@ -318,12 +319,12 @@ void turret_enemy_update_b(Moby *object)
         state->move.radius = 0.8f;
         state->move.clearance = state->reaction.height = state->reaction.radius = 0.5f;
         state->move.max_step_down = state->move.max_step_up = state->reaction.bounce = 0.4f;
-        state->move.max_slope = 1.5707965f;
-        state->move.walk_angle = 0.52359885f;
-        state->move.gravity = 0.0055555557f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
+        state->move.gravity = PER_SEC_SQ(20);
         state->move.arrive_distance = 2.8f;
-        moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
-                      0.0011635529808700085f, 0.10471977293491364f);
+        moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8),
+                      DEG_PER_SEC(4), PER_SEC(DEG(360)));
         state->info.weight = 3;
         flamethrower_robot_deactivate(object);
     }
@@ -357,7 +358,7 @@ void turret_enemy_update_b(Moby *object)
         }
         if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0) == 5) {
             *(s32 *)state->reaction.spin = 0;
-            state->reaction.spin[1] = 0.8377582f;
+            state->reaction.spin[1] = PER_SEC(DEG(2880));
         }
         if (state->active != 0) {
             char *pos;

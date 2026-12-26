@@ -20,7 +20,7 @@ Particle *part_spawn_ground_effect(float end_size, float start_size, float gravi
     if (particle) {
         SizeAlphaTween *tween = (SizeAlphaTween *)particle->data;
 
-        *(VecQuad *)particle->position = *(VecQuad *)position;
+        vec_copy(particle->position, position);
         particle->position[2] += 0.05f;
         /* Not 0: it moves along with what the hero stands on (assumed). */
         particle->position[3] = IntToFloat(carry);

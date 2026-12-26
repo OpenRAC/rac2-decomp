@@ -1,9 +1,11 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "structs/pad.h"
 #include "structs/cuboid.h"
 
 #include "structs/voice.h"
@@ -14,7 +16,6 @@
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
-extern unsigned int g_pad_held_flags NOT_SDA;
 extern Cuboid *g_platform_projection_table __attribute__((sda));
 extern Cuboid *g_platform_projection_table_gp SDATA(D_L14_001B268C);
 extern char g_identity_l14_matrix[] __attribute__((sda));
@@ -48,7 +49,7 @@ void elevator_platform_update_us2(Moby *moby) {
             if (!vars->is_powered || group_is_linked_to_owner(moby) || group_is_misaligned(moby)) {
                 TryClaimNotice(4, 0x12EC, 1);
                 {
-                    int flags = g_pad_held_flags & 0x10;
+                    int flags = g_pad_state.pressed & PAD_TRIANGLE;
                     active = flags != 0;
                 }
             }
@@ -78,13 +79,13 @@ void elevator_platform_update_us2(Moby *moby) {
             target = g_platform_projection_table_gp[vars->cuboid_index].position[2];
         else
             target = vars->original_height;
-        speed = 0.00111111114f;
+        speed = PER_SEC_SQ(4);
         blocked = 0;
         if (vars->goes_up && g_hero.motion.pos[2] < moby->position[2] - 1.0f &&
             IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             blocked = 1;
             target += 1.5f;
-            speed = 0.00222222228f;
+            speed = PER_SEC_SQ(8);
         }
         if (!blocked && math_fabs(moby->position[2] - target) <= vars->speed) {
             moby->position[2] = target;
@@ -96,7 +97,7 @@ void elevator_platform_update_us2(Moby *moby) {
                 moby_ride_from_poses(collision, g_identity_l14_matrix, moby->rot, moby->rot);
             }
         } else {
-            math_step_value_toward_target(&moby->position[2], &vars->speed, target, 0.00055555557f, speed, 0.166666672f);
+            math_step_value_toward_target(&moby->position[2], &vars->speed, target, PER_SEC_SQ(2), speed, PER_SEC(10));
             velocity.q = 0;
             velocity.f[2] = vars->speed;
             delta.q = velocity.q;

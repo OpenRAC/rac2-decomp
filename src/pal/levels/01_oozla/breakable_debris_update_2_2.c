@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -6,8 +7,8 @@
 #include "game/audio.h"
 /* breakable_l01_debris_update_2_pal, the PAL copy of breakable_l01_debris_update_2: the same C, where part_explode_object_into_pieces
    becomes part_explode_object_into_pieces_pal; 0.016666668f becomes 0.020000001f; 0.083333336f becomes
-   0.10000001f; cam_moby_create becomes cam_moby_create_pal; 0.015000000596046448f becomes
-   0.018000001f; part_l01_spawn_spark_burst becomes part_l01_spawn_spark_burst_pal; 0.0066666672937572f becomes
+   0.10000001f; cam_moby_create becomes cam_moby_create_pal; 0.015000001f becomes
+   0.018000001f; part_l01_spawn_spark_burst becomes part_l01_spawn_spark_burst_pal; 0.0066666673f becomes
    0.008f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal; part_spawn_scaled_bolts becomes
    part_spawn_scaled_bolts_pal; 0x78 becomes 0x64. */
 #include "pvars/breakable_debris3890.h"
@@ -59,17 +60,17 @@ void breakable_l01_debris_update_2_pal(Moby *moby)
             part_explode_object_into_pieces_pal(moby, g_breakable_piece_params_a, g_breakable_piece_params_b, g_breakable_piece_params_c,
                 65535, 0, 0, 6, 65535, 255, 0);
             jitter.q = 0;
-            jitter.f[0] = math_random_float_range(-1.0f, 1.0f) * 0.020000001f;
-            jitter.f[1] = math_random_float_range(-1.0f, 1.0f) * 0.020000001f;
-            jitter.f[2] = 0.10000001f;
+            jitter.f[0] = math_random_float_range(-1.0f, 1.0f) * PAL_SPEED(PER_SEC(1));
+            jitter.f[1] = math_random_float_range(-1.0f, 1.0f) * PAL_SPEED(PER_SEC(1));
+            jitter.f[2] = PAL_SPEED(PER_SEC(5));
             velocity.q = (VecQuad)jitter.q;
             cam_moby_create_pal(moby, 2, moby->oclass, 0, moby->position, moby->rot,
                 &velocity, 255, math_random_float_range(180.0f, 360.0f), 15.0f);
             jitter.q = 0;
-            jitter.f[1] = -0.018000001f;
+            jitter.f[1] = -PAL_SPEED(PER_SEC(0.9f));
             vec_local_offset_to_world(moby, &position, g_breakable_effect_offset_x, g_breakable_effect_offset_y, g_breakable_effect_offset_z);
             matrix_mul_vec3(&jitter, &jitter, moby->rot_rows);
-            part_l01_spawn_spark_burst_pal(0.008f, 1.0f, 1.0299999713897705f, &position, &jitter, 10, 0x80808080, 0);
+            part_l01_spawn_spark_burst_pal(0.008f, 1.0f, 1.03f, &position, &jitter, 10, 0x80808080, 0);
             moby_set_state(moby, 3, -1);
         } else {
             part_spawn_masked_debris_pal(moby, 17, g_zero_l01_vector, 255, 1.0f, 3.0f, 2.0f, 5.0f);

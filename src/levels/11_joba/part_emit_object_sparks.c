@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -33,7 +34,7 @@ void part_emit_object_sparks(char *obj, s32 count)
         vec_add_random_offset(spark.pos, g_object_spark_pos_jitter);
         spark.pos[2] += g_object_spark_height_offset;
         vec_clear_128(&spark);
-        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * 0.016666668f);
+        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * PER_SEC(1));
         spark.flag = 0;
         enemy_spawn_record(spark.pos, &spark, g_object_spark_record_name, math_random_int_below(2), math_random_int_range(g_object_spark_type_min, g_object_spark_type_max));
     }
@@ -42,7 +43,7 @@ void part_emit_object_sparks(char *obj, s32 count)
         vec_add_random_offset(spark.pos, g_object_spark_pos_jitter);
         spark.pos[2] += g_object_spark_height_offset;
         vec_clear_128(&spark);
-        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * 0.016666668f);
+        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * PER_SEC(1));
         spark.flag = 0;
         enemy_spawn_record(spark.pos, &spark, g_object_spark_record_name, math_random_int_below(2), math_random_int_range(g_object_spark_type_min, g_object_spark_type_max));
     }

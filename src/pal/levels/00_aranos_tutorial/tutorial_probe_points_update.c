@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "enums/level.h"
 #include "globals/tutorial_probe_context.h"
 
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ void tutorial_probe_points_update_pal(void) {
     char *probe_moby;
     char *point_out;
 
-    if (g_current_map_index[0] != 0)
+    if (g_current_map_index[0] != LEVEL_ARANOS_TUTORIAL)
         return;
 
     window_start = -1;

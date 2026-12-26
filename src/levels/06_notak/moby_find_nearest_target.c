@@ -35,8 +35,8 @@ int moby_find_nearest_target(Moby *moby, char *target, float distance)
     }
     if (best) {
         *(char **)(target + 0x40) = best;
-        qcopy(target, (best->position));
-        qcopy((target + 0x10), (best->rot));
+        qcopy(target, best->position);
+        qcopy((target + 0x10), best->rot);
         if (best == g_hero.moby) {
             qcopy((target + 0x20), g_hero.motion.near_ground_point);
             qcopy((target + 0x30), g_hero.motion.body_center);

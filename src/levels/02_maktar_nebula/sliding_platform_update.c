@@ -49,7 +49,7 @@ void sliding_l02_platform_update(Moby *moby) {
         }
         {
             VecQuad *row = (VecQuad *)moby->rot_rows;
-            VecQuad *out = (VecQuad *)(vars->child->rot_rows);
+            VecQuad *out = (VecQuad *)vars->child->rot_rows;
             int count = 0;
             do {
                 qcopy(out, row);
@@ -126,7 +126,7 @@ void sliding_l02_platform_update(Moby *moby) {
         {
         Moby *childMatrix = (void *)vars->child;
         source_row = (VecQuad *)moby->rot_rows;
-        dest_row = (VecQuad *)(childMatrix->rot_rows);
+        dest_row = (VecQuad *)childMatrix->rot_rows;
         for (i = 0; i < 3; i++) {
             *dest_row = *source_row;
             source_row++;

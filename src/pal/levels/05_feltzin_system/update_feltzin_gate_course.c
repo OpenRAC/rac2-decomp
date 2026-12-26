@@ -1,10 +1,11 @@
 #include "common.h"
+#include "vector_math.h"
 #include "game/gameplay.h"
-#include "game/audio.h"
 #include "game/hero.h"
+#include "game/audio.h"
 #include "game/moby.h"
 #include "game/text.h"
-#include "vector_math.h"
+#include "game/camera.h"
 #include "game/particles.h"
 #include "globals/feltzin_challenge_state.h"
 
@@ -43,10 +44,8 @@ extern GatePath *g_gate_l05_path_table[];
 extern u8 *g_feltzin_target_mobys;
 extern s32 g_current_map_index;
 extern u8 g_level_progress_flags[];
-extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
 extern void feltzin_mission_reward_update_pal(u8 *actor, s32 mission);
 extern void feltzin_mission_handle_failure_pal(u8 *a0, s32 a1);
-extern char *pickup_spawn_if_not_taken_pal(void *pos, s32 a1, s32 a2, s32 a3);
 
 /* Mission 3 of the Feltzin dispatcher: gates (class 0x114A) are spawned along the selected path,
    two at a time, each facing along the path. When the player's or the second tracked position's

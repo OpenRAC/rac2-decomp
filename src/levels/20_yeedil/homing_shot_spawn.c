@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -33,7 +34,7 @@ char *homing_l20_shot_spawn(char *template, char *position, char *direction, cha
         qcopy(state, direction);
         state->power = power;
         state->angle = math_random_angle();
-        state->speed = math_random_float_range(0.052359886f, 0.10471977f);
+        state->speed = math_random_float_range(PER_SEC(DEG(180)), PER_SEC(DEG(360)));
         state->homing = 0;
         value = IntToFloat(travel_frames);
         state->homing_step = 1.0f / value;

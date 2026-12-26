@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -39,7 +40,7 @@ void bouncing_l01_debris_update(Moby *object) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -60,7 +61,7 @@ void bouncing_l01_debris_update(Moby *object) {
     frame.packet.source_class = (u16)object->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, object, &frame.packet)) {
         hit = g_collision_l01_hit.moby;
         if (hit) {
@@ -75,7 +76,7 @@ void bouncing_l01_debris_update(Moby *object) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &g_collision_l01_hit.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l01_hit.normal, 1.0f);
                 }
             }
@@ -84,7 +85,7 @@ void bouncing_l01_debris_update(Moby *object) {
                 object->command = 1;
                 qcopy(position, &g_collision_l01_hit.point);
                 reflect_vector(&frame.velocity, vars, &g_collision_l01_hit.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_l01_hit.normal, 1.0f);
             }
         }

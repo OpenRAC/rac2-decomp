@@ -51,7 +51,7 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
     switch (moby->state) {
     case 0: {
         int i, handle;
-        *(float *)state = 0.3666666746f;
+        *(float *)state = 0.36666667f;
         moby->state = 1;
         g_charged_beam_state.time = -1.0f;
         g_charged_beam_phase = 0;
@@ -67,16 +67,16 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
         for (i = 0; i < 4; i++) {
             BeamOscillatorEntry *entry = &g_beam_oscillator_table[i];
             entry->angle0[0] = 0.0f; entry->angle0[1] = 0.0f; entry->angle0[2] = 0.0f;
-            entry->unk_00C[0] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_00C[1] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_00C[2] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds[0] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds[1] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds[2] = math_random_signed_float_range(0.05f, 0.3f);
             entry->scale0[0] = math_random_float_range(0.25f, 0.75f);
             entry->scale0[1] = math_random_float_range(0.25f, 0.75f);
             entry->scale0[2] = math_random_float_range(0.25f, 0.75f);
             entry->angle1[0] = 0.0f; entry->angle1[1] = 0.0f; entry->angle1[2] = 0.0f;
-            entry->unk_030[0] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_030[1] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_030[2] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds_2[0] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds_2[1] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds_2[2] = math_random_signed_float_range(0.05f, 0.3f);
             entry->scale1[0] = math_random_float_range(0.25f, 0.75f);
             entry->scale1[1] = math_random_float_range(0.25f, 0.75f);
             entry->scale1[2] = math_random_float_range(0.25f, 0.75f);

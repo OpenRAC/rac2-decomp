@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -84,9 +86,9 @@ void UpdateEquipmentPieces_us2(Moby *object)
             }
             object->command = blocked;
             if (object->command)
-                math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height + 0.75f, 0.00055555557f, 0.00055555557f, 0.0166666675f);
+                math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height + 0.75f, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(1));
             else
-                math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height, 0.00055555557f, 0.00055555557f, 0.0166666675f);
+                math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(1));
         }
     }
     moby_transform_joint_point(object, 1, matrix);
@@ -113,7 +115,7 @@ void UpdateEquipmentPieces_us2(Moby *object)
             g_equipment_pieces[i]->rot_rows[j][1] = matrix[j * 4 + 1];
             g_equipment_pieces[i]->rot_rows[j][2] = matrix[j * 4 + 2];
         }
-        if (g_current_game_mode[0] == GAME_MODE_CUTSCENE && g_current_map_index[0] == 5) {
+        if (g_current_game_mode[0] == GAME_MODE_CUTSCENE && g_current_map_index[0] == LEVEL_FELTZIN_SYSTEM) {
             *(VecQuad *)offset = 0;
             offset[0] = -0.3372f;
             offset[1] = -0.5364f;

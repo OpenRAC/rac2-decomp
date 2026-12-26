@@ -147,7 +147,7 @@ int knockback_step(Moby *moby, Knockback *knock) {
     qcopy(end_pos, moby->position);
     end_pos[2] = end_pos[2] + knock->height;
     FastVecAdd(sweep_end, end_pos, knock->velocity);
-    count = coll_process_hit(sweep_end, IntToFloat(knock->radius) * 0.0010742187732830644f, 16, moby, 0);
+    count = coll_process_hit(sweep_end, IntToFloat(knock->radius) * 0.0010742188f, 16, moby, 0);
     if (i < count) {
         int **list_ptr = g_candidate_list;
         int remaining = count;
@@ -171,7 +171,7 @@ int knockback_step(Moby *moby, Knockback *knock) {
         one = 1.0f;
         moby->position[2] = moby->position[2] - knock->height;
         vec_scale_to_length(hit_normal, (char *)&g_trace_hit_info + 0x10, one);
-        if (0.7070000171661377f <= hit_normal[2]) {
+        if (0.707f <= hit_normal[2]) {
             float impact = FastVecDot(knock->velocity, hit_normal);
             if (impact < 0.0f) {
                 hit_record = (char *)&g_trace_hit_info - 0x30;

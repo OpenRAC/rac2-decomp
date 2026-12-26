@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -151,7 +153,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
                 FastVecSub(&dir, moby->position, g_camera_l05_state + 0x140);
                 vec_scale_to_length(&dir, &dir, 1.0f);
                 angle = FastArcSin(FastVecDot(&dir, g_camera_l05_state + 0x370));
-                if (1.5707964f - angle < 0.45378566f) {
+                if ((PI / 2) - angle < DEG(26)) {
                     vars->unk_18 = 1;
                 } else {
                     vars->unk_18 = 0;
@@ -186,11 +188,11 @@ void glow_l05_ring_update_2_pal(Moby *object)
         float capped;
 
         distance = fast_vec_dist((char *)g_glow_ring_draw_target_moby + 0x10, pos);
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(pos, (char *)g_glow_ring_draw_target_moby + 0x10, state + 0x40,
                           0.012800001f, 0.0048f, 1.2800001f);
         } else {
-            if (distance < 6e+01f) {
+            if (distance < 60.0f) {
                 aim = object->pclass;
                 scaled = *(float *)(aim + 0x24) * 0.022222222f * distance;
                 object->scale = scaled;

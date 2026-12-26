@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
@@ -107,9 +108,9 @@ void particle_l04_emitter_update(Moby *moby)
                 velocity.f[3] = 1.0f;
                 transform_vector(&position, &velocity, box);
                 position.f[2] += 0.5f;
-                velocity.f[0] = math_random_signed_float_range(0.0f, 0.004166667f);
-                velocity.f[1] = math_random_signed_float_range(0.0f, 0.004166667f);
-                velocity.f[2] = emitter->spark_speed * 0.016666668f /* 1 / 60 */;
+                velocity.f[0] = math_random_signed_float_range(0.0f, PER_SEC_SQ(15));
+                velocity.f[1] = math_random_signed_float_range(0.0f, PER_SEC_SQ(15));
+                velocity.f[2] = emitter->spark_speed * PER_SEC(1) /* 1 / 60 */;
                 size = math_random_float_range(emitter->spark_size_min, emitter->spark_size_max);
                 color = (math_random_int_range(emitter->spark_alpha_min, emitter->spark_alpha_max) << 24)
                         | g_spark_color_rgb;

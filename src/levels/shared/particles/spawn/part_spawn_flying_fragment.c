@@ -1,5 +1,6 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -50,7 +51,7 @@ Moby *part_spawn_flying_fragment(Moby *source, int oclass, VecQuad *position, vo
         /* BUG: this looks at the old value in the pvars, not at the parameter, so a new moby whose pvars are 0 never
            gets the gravity that was asked for (assumed). */
         if (vars->gravity == 0.0f) {
-            vars->gravity = math_random_float_range(10.0f, 15.0f) * 0.00027777778f /* 1 / (60 * 60) */;
+            vars->gravity = math_random_float_range(10.0f, 15.0f) * PER_SEC_SQ(1) /* 1 / (60 * 60) */;
         } else {
             vars->gravity = gravity;
         }
@@ -66,7 +67,7 @@ Moby *part_spawn_flying_fragment(Moby *source, int oclass, VecQuad *position, vo
             qcopy(vars->velocity, velocity);
         }
         if (FastVecLength(spin) == 0.0f) {
-            vec_random_direction(&value, 0.052359887f /* 3 degrees */, 0.10471977f /* 6 degrees */);
+            vec_random_direction(&value, PER_SEC(DEG(180)) /* 3 degrees */, 0.10471977f /* 6 degrees */);
             qcopy(vars->spin, &value);
         } else {
             qcopy(vars->spin, spin);

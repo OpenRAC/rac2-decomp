@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -27,7 +28,7 @@ void factory_door_update(Moby *object)
             object->collision = 0;
             initial = object->scale / object->pclass->scale;
             position.q = 0;
-            position.f[2] = initial * 0.05833333730697632f;
+            position.f[2] = initial * PER_SEC(3.5f);
             door_spawn_debris_piece(object, object->position, &position, 0x3C);
         }
         break;
@@ -47,7 +48,7 @@ void factory_door_update(Moby *object)
             position.f[2] = scale * 3.5f;
             FastVecAdd(&position, &position, object->position);
             velocity.q = 0;
-            scale *= 0.05833333730697632f;
+            scale *= PER_SEC(3.5f);
             velocity.f[2] = scale;
             door_spawn_debris_piece(object, &position, &velocity, 0x3C);
             object->collision = object->pclass->collision;

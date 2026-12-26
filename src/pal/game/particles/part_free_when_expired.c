@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
@@ -63,7 +64,7 @@ void part_update_bubble_pal(char *self)
         *(unsigned int *)(self + 4) = (((int)(color >> 24) * (int)*(short *)(self + 0xA) / 12) << 24) | (color & 0xFFFFFF);
     }
     f0 = *(float *)(self + 0xC);
-    f0 = f0 + 1008.0001f;
+    f0 = f0 + PAL_SPEED(840.00006f);
     *(float *)(self + 0xC) = f0;
     f1 = *(float *)(state + 0xC);
     if (f1 < f0) {
@@ -81,7 +82,7 @@ void part_update_bubble_pal(char *self)
     *(float *)(state + 8) = vec[2];
     f0 = FastAddRotations(*(float *)(state + 0x14), *(float *)(state + 0x18));
     *(float *)(state + 0x14) = f0;
-    angle = FastAddRotations(g_camera_yaw, 1.5707964897155761718750e+00f);
+    angle = FastAddRotations(g_camera_yaw, DEG(90));
     f3 = FastSin(*(float *)(state + 0x14));
     f2 = f3 * *(float *)(state + 0x1C);
     f0 = FastCos(angle);
@@ -135,7 +136,7 @@ Effect *part_spawn_water_drop_pal(void *pos, void *dir, s32 kind, s32 life) {
         if (kind == 2) {
             s->z = 0;
         }
-        s->rate = math_random_float_range(0.0042000003f, 0.0072000003f);
+        s->rate = math_random_float_range(PAL_ACCEL(PER_SEC_SQ(10.5f)), PAL_ACCEL(0.005f));
     }
     return e;
 }

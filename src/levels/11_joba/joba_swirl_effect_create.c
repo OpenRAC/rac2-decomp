@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -41,7 +42,7 @@ char *joba_swirl_effect_create(Moby *owner, void *velocity, void *position, floa
         state->parameterA = paramA;
         state->parameterB = paramB;
         state->heading = math_random_angle();
-        state->turn = math_random_float_range(0.0523598865f, 0.104719773f);
+        state->turn = math_random_float_range(PER_SEC(DEG(180)), PER_SEC(DEG(360)));
         state->parameterD = paramD;
 
         obj->alpha = 255;

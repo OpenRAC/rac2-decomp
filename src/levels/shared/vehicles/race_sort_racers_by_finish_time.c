@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -19,7 +20,7 @@ void race_sort_racers_by_finish_time(Moby *player) {
     HoverbikeRacerVars *vars = player->pvars;
     Moby *racer;
     u8 *racer_vars, *route;
-    int *racer_slot = (int *)(vars->slots_1E4);
+    int *racer_slot = (int *)vars->slots_1E4;
     int i, j, racer_count = 1, finish_a, finish_b, slots_left;
     float length, distance;
 
@@ -33,7 +34,7 @@ void race_sort_racers_by_finish_time(Moby *player) {
             *next_racer++ = racer;
             racer_count++;
             if (*(int *)(racer_vars + 0x1A0) == 0) {
-                route = g_route_path_table[*(int *)(&vars->pad_1A0[8])];
+                route = g_route_path_table[vars->primary];
                 length = (float)*(int *)route * *(float *)(route + 0x1C);
                 distance = length - *(float *)(racer_vars + 0x11C) +
                            length * (float)(g_current_lap[0] - *(int *)(racer_vars + 0x160));
@@ -133,7 +134,7 @@ void racer_update_trails(void)
         }
         for (j = 0; j < count; j++) {
             float widthStep = 0.0009f;
-            gravity = 0.0019444445f;
+            gravity = PER_SEC_SQ(7);
             point = trail->points[j];
             age = &trail->ages[j];
             velocity = trail->velocities[j];
@@ -170,7 +171,7 @@ void racer_update_trails(void)
                 trail->active = 0;
             } else {
                 trail->colour = FastTweenColor(0x00858585, 0x80858585,
-                    trail->lifetime * 0.033333335f);
+                    trail->lifetime * PER_SEC(2));
             }
         }
     }

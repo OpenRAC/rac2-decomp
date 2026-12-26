@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -27,8 +28,8 @@ void hrugis_update_sway_speed_pal(Moby *moby) {
 
     switch (moby->state) {
     case 1:
-        vars->unk_2CC = vars->unk_2CC + 5.5850545e-05f;
-        vars->unk_2D0 = vars->unk_2D0 + 5.5850545e-05f;
+        vars->unk_2CC = vars->unk_2CC + PAL_ACCEL(DEG_PER_SEC_SQ(8));
+        vars->unk_2D0 = vars->unk_2D0 + PAL_ACCEL(DEG_PER_SEC_SQ(8));
         if (vars->unk_2CC > 0.027925273f)
             vars->unk_2CC = 0.027925273f;
         if (vars->unk_2D0 > 0.013962637f)

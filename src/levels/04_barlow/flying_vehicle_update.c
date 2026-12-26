@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/flying_vehicle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -36,11 +37,11 @@ void flying_vehicle_update(Moby *moby)
   vars->move.clearance = 0.5f;
   vars->move.max_step_up = 100.0f;
   vars->move.max_step_down = 100.0f;
-  vars->move.max_slope = 1.6580629348754883f;
-  vars->move.walk_angle = 6.283185958862305f;
-  vars->move.accel = (vars->extra_accel + vars->extra_accel) * 0.00027777778450399637f;
+  vars->move.max_slope = DEG(95);
+  vars->move.walk_angle = DEG(360);
+  vars->move.accel = (vars->extra_accel + vars->extra_accel) * PER_SEC_SQ(1);
   vars->move.max_speed = vars->extra_accel * (1.0f / 60.0f);
-  vars->move.turn_braking = 0.0001939255016623065f;
+  vars->move.turn_braking = DEG_PER_SEC_SQ(40);
   vars->sound = -1;
   vars->move.gravity = 0;
   vars->move.turn_accel = 0;
@@ -61,12 +62,12 @@ void flying_vehicle_update(Moby *moby)
  case 4:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
   else if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_194)) moby_set_state(moby, 5, -1);
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x10) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x14) - moby->position[1]); MobySpringTurn(moby, heading, &vars->turn_velocity, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x10) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x14) - moby->position[1]); MobySpringTurn(moby, heading, &vars->turn_velocity, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));}
   break;
  case 3:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
   else if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_190)) moby_set_state(moby, 6, -1);
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x24) - moby->position[1]); MobySpringTurn(moby, heading, &vars->turn_velocity, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x24) - moby->position[1]); MobySpringTurn(moby, heading, &vars->turn_velocity, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));}
   break;
  case 6:
   qcopy(temp, entry->position);

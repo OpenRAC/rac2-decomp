@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/animation.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -19,7 +20,7 @@ void group_enemy_update_turn_joints_pal(Moby *object)
     RobotVars *data = object->pvars;
 
     if (object->behavior != 0 && object->state != 3 && object->behavior != 5 && data->blades_stop == 0) {
-        data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * 0.017453294f);
+        data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * DEG(1));
         enemy_attach_turn_child_parts_pal(object, data->blade_angle, data->blades, 1, g_default_effect_vector);
     } else {
         enemy_attach_turn_child_parts_pal(object, data->blade_angle, data->blades, 0, g_default_effect_vector);
@@ -28,8 +29,8 @@ void group_enemy_update_turn_joints_pal(Moby *object)
     FastDecTimer(&data->alert_timer);
     FastDecTimer(&data->action_delay);
     FastDecTimer(&data->info.hit_timer);
-    joint_turn_update(object, &data->left_turn, 7, 0.0432f, 0.43200004f);
-    joint_turn_update(object, &data->right_turn, 8, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &data->left_turn, 7, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
+    joint_turn_update(object, &data->right_turn, 8, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
     if (object->state_time < 65535)
         object->state_time++;
     if (object->state == 4 || object->state == 5 || object->behavior == 2 || object->state == 10)

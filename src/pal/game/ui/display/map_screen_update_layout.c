@@ -44,7 +44,7 @@ int map_screen_update_layout_pal(UiMapScreen *self, int unused)
     if (*(int *)(overlay + 0x230) < 0x15) {
         float step;
 
-        dx = widget_get_position(self->marks)[0] - (g_map_screen_offset_x_first + (self->position)[0]);
+        dx = widget_get_position(self->marks)[0] - (g_map_screen_offset_x_first + self->position[0]);
         if (widget_get_position(self->marks)[0] == 0.0f) {
             dx = 56.0f;
         } else {
@@ -55,7 +55,7 @@ int map_screen_update_layout_pal(UiMapScreen *self, int unused)
                 step = -5.0f;
             dx += step;
         }
-        dy = widget_get_position(&self->marks[2])[1] - (g_map_screen_offset_y_third + (self->position)[1]);
+        dy = widget_get_position(&self->marks[2])[1] - (g_map_screen_offset_y_third + self->position[1]);
         if (widget_get_position(&self->marks[2])[1] == 0.0f) {
             dy = -50.0f;
         } else {
@@ -72,7 +72,7 @@ int map_screen_update_layout_pal(UiMapScreen *self, int unused)
     widget_set_position(self->marks, g_map_screen_offset_x_first + anchor[0] + dx, g_map_screen_offset_y_first + anchor[1], 0.0f, 0.0f);
     anchor = self->position;
     widget_set_position(&self->marks[1], g_map_screen_offset_x_second + anchor[0] + dx, g_map_screen_offset_y_second + anchor[1], 0.0f, 0.0f);
-    widget_set_position(&self->marks[2], g_map_screen_offset_x_third + (self->position)[0], g_map_screen_offset_y_third + (self->position)[1] + dy, 0.0f, 0.0f);
+    widget_set_position(&self->marks[2], g_map_screen_offset_x_third + self->position[0], g_map_screen_offset_y_third + self->position[1] + dy, 0.0f, 0.0f);
     anchor = self->position;
     widget_set_position(&self->title, g_map_screen_offset_x_fourth + anchor[0], g_map_screen_offset_y_fourth + anchor[1], 0.0f, 0.0f);
     anchor = self->position;

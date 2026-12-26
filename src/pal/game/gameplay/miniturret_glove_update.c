@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
@@ -6,6 +7,7 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "moby_classes.h"
 #include "globals/miniturret_projectile_pool.h"
 
 extern void part_steer_effect_direction(int, void *, int);
@@ -93,7 +95,7 @@ void miniturret_glove_update_pal(Moby *object) {
         qcopy(&old_position, object->position);
         FastVecAdd(object->position, object->position, state);
         part_steer_effect_direction((signed char)state->effect_slot, state, 0);
-        vec_add_object_direction_scaled(g_miniturret_move_speed * 0.00040000002f, object->position, state);
+        vec_add_object_direction_scaled(g_miniturret_move_speed * PAL_ACCEL(PER_SEC_SQ(1)), object->position, state);
         vec_transform_or_copy(object->position, object->position);
         excluded[0] = 0;
         excluded[1] = 0xC5A;
@@ -105,10 +107,10 @@ void miniturret_glove_update_pal(Moby *object) {
         query.mode = 2;
         query.radius = 0.1f;
         query.response = g_miniturret_query_response;
-        query.friction = 0.5555555820465088f;
+        query.friction = PER_SEC_SQ(2000);
         query.flags0 = 0;
         query.flags1 = 0;
-        query.tolerance = 0.07400000095367432f;
+        query.tolerance = 0.074f;
         query.active = 1;
         query.enabled = 1;
         collision = CollideSweptSphere(&query);
@@ -116,8 +118,8 @@ void miniturret_glove_update_pal(Moby *object) {
         qcopy(state, &query.velocity);
         if (collision == 2) {
             Moby *hit = query.hit_object;
-            if (!hit || (hit->oclass != 0xCB &&
-                hit->oclass != 0x1366 && hit->oclass != 0x1367)) {
+            if (!hit || (hit->oclass != MOBY_CLASS_DECOY &&
+                hit->oclass != MOBY_CLASS_MINITURRET && hit->oclass != MOBY_CLASS_MEGATURRET)) {
                 qzero_nc(state);
                 state->attached = hit;
                 if (hit) {

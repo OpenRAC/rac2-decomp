@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -57,18 +58,18 @@ void part_emit_debris_burst(Moby *obj)
         particleVector[0] = math_random_signed_float_range(0.0f, 0.5f);
         particleVector[1] = math_random_signed_float_range(0.0f, 1.4f);
         particleVector[2] = math_random_float_range(0.3f, 1.5f);
-        *(VecQuad *)(vector) = *(VecQuad *)(particleVector);
+        vec_copy((vector), (particleVector));
         matrix_mul_vec3(vector, vector, obj->rot_rows);
         FastVecAdd(vector, vector, obj->position);
         param_a = math_random_float_range(g_debris_burst_size_range, D_L03_001B0628_1[1])*210000.0f;
-        param_b = math_random_float_range(g_debris_burst_spin_range, D_L03_001B0620_1[1])*0.000277777785f;
+        param_b = math_random_float_range(g_debris_burst_spin_range, D_L03_001B0620_1[1])*PER_SEC_SQ(1);
         angle = math_random_float_range(0.0f, 1.0f);
         color = FastTweenColor(g_debris_burst_color_pair, D_L03_001B0630_1[1], angle);
         alpha = color>>24;
         count = math_random_int_range(g_debris_burst_count_range, D_L03_001B0638_1[1]);
         *(VecQuad *)verticalVelocity = 0;
         verticalVelocity[2] = math_random_float_range(0.0f, g_debris_burst_rise_speed*(1.0f/60.0f));
-        *(VecQuad *)(particleVector) = *(VecQuad *)(verticalVelocity);
+        vec_copy((particleVector), (verticalVelocity));
         color&=0xffffff;
         particle = part_spawn_cloud(vector, particleVector, count, alpha, color, math_random_int_below(3)-1, param_a, 500.0f, 1.0f, param_b, 0.0f);
         if (particle) {

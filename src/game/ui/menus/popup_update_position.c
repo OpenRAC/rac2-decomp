@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/math.h"
 
 
-extern int g_menu_input_flags[4];
 
 extern int g_popup_label_y_offsets[4] __attribute__((sda));
 
@@ -26,7 +26,7 @@ int popup_update_position(UiPopup *popup)
 
     mem_store_two_floats_through_cell(((float *)((int)popup->position))[0], ((float *)((int)popup->position))[1], box);
     prompt_bar_update(box);
-    if (g_menu_input_flags[0] & 0x5000)
+    if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
     label = &popup->highlight;
     colorSlot = widget_get_colors(label);

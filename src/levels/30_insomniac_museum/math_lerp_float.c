@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/collision.h"
 #include "pvars/museum_exhibit_selector.h"
 #include "pvars/museum_trigger.h"
@@ -177,7 +179,7 @@ void projectile_step_thrown_sparks(Moby *obj) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -185,7 +187,7 @@ void projectile_step_thrown_sparks(Moby *obj) {
     part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
-    vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
+    vec_add_object_direction_scaled(position, ctx, PER_SEC_SQ(11));
     part_emit_sparkle(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
@@ -209,7 +211,7 @@ void projectile_step_thrown_sparks(Moby *obj) {
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            ctx->unk_08 = -0.025000002f;
+            ctx->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l30_result.point.f[2];
@@ -221,10 +223,10 @@ void projectile_step_thrown_sparks(Moby *obj) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -242,7 +244,7 @@ void projectile_step_thrown_sparks(Moby *obj) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_l30_result.point);
                         reflect_vector(&frame.velocity, ctx, &g_collision_l30_result.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_collision_l30_result.normal, 1.0f);
                     }
                 }
@@ -251,7 +253,7 @@ void projectile_step_thrown_sparks(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &g_collision_l30_result.point);
                     reflect_vector(&frame.velocity, ctx, &g_collision_l30_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l30_result.normal, 1.0f);
                 }
             }
@@ -277,7 +279,7 @@ void projectile_step_thrown(Moby *obj) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -298,7 +300,7 @@ void projectile_step_thrown(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (ctx->unk_14)++;
+    ctx->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_collision_l30_result.moby;
         if (hit) {
@@ -313,7 +315,7 @@ void projectile_step_thrown(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &g_collision_l30_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l30_result.normal, 1.0f);
                 }
             }
@@ -322,7 +324,7 @@ void projectile_step_thrown(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_collision_l30_result.point);
                 reflect_vector(&frame.velocity, ctx, &g_collision_l30_result.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_l30_result.normal, 1.0f);
             }
         }
@@ -389,7 +391,7 @@ void hover_read_inputs_full(float *stick_x, float *stick_y, float *stick_z, floa
     *stick_z = -g_hero.stick_y;
     *stick_y = math_ease_out_quad(g_pad_state.analog[10]) - math_ease_out_quad(g_pad_state.analog[9]);
     mode = g_current_map_index;
-    if (mode == 8 || mode == 0x10 || mode == 0x15 || mode == 0x1E) {
+    if (mode == LEVEL_TABORA || mode == LEVEL_SNIVELAK || mode == 0x15 || mode == LEVEL_INSOMNIAC_MUSEUM) {
         *button_a = g_pad_state.analog[11];
         *button_b = 0.0f;
     } else {

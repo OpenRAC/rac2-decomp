@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -100,7 +101,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
             else
                 color = FastTweenColor(g_spark_color_a_from, g_spark_color_a_to, mix);
             old_alpha = color >> 24;
-            duration = IntToFloat(((s32)(g_nanotech_duration) * 5 + 2) / 6);
+            duration = IntToFloat(PAL_FRAMES(g_nanotech_duration));
             remaining = 1.0f - (float)TIMER(timer_offset) / duration;
             alpha = FloatToInt(IntToFloat(old_alpha) * (1.0f - remaining)) << 24;
             color = alpha | (color & 0xFFFFFF);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 /* level_update_countdown_state_machine (184 bytes, 27 levels): a small state machine. State 1 arms the
    counter from the saved word; state 2 counts it down, runs the two hooks when
    level_get_flag_d says so, and otherwise advances or resets on the 0x10 pad flag.
@@ -7,7 +8,6 @@
 extern int g_triangle_hold_state __attribute__((sda));
 extern int g_triangle_hold_duration __attribute__((sda));
 extern int g_triangle_hold_countdown __attribute__((sda));
-extern char g_pad_pressed_flags[];
 
 extern int level_get_flag_d(void);
 extern void level_clear_flag_e(void);
@@ -32,11 +32,11 @@ void level_update_countdown_state_machine(void)
             level_clear_flag_e();
             level_clear_flag_f();
         } else if (g_triangle_hold_countdown == 0) {
-            if (*(int *)g_pad_pressed_flags & 0x10)
+            if (g_pad_state.held & PAD_TRIANGLE)
                 g_triangle_hold_state++;
             else
                 g_triangle_hold_state = 0;
-        } else if ((*(int *)g_pad_pressed_flags & 0x10) == 0) {
+        } else if ((g_pad_state.held & PAD_TRIANGLE) == 0) {
             g_triangle_hold_state = 0;
         }
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/fragment_burst.h"
 #include "pvars/moby4070.h"
@@ -87,11 +88,11 @@ void part_emit_spark_burst_remove(char *moby) {
     if (g_spark_burst_threshold < 0.9f && g_level_float_param < 0.9f) count = 40;
     for (i = 0; i < count; i++) {
         pos[0] = math_random_float_range(-8.045f, 8.045f);
-        pos[1] = math_fabs(pos[0] * 0.1243008077f) * 1.745f;
+        pos[1] = math_fabs(pos[0] * 0.12430081f) * 1.745f;
         pos[2] = math_random_float_range(0.0f, 3.99f);
         vel[0] = pos[0] * 0.0041433605f;
-        vel[1] = -0.13333334f;
-        vel[2] = math_random_float_range(3.0f, 7.0f) * 0.0166666675f;
+        vel[1] = -PER_SEC(8);
+        vel[2] = math_random_float_range(3.0f, 7.0f) * PER_SEC(1);
         matrix_mul_vec3(pos, pos, moby + 0xC0);
         FastVecAdd(pos, pos, moby + 0x10);
         matrix_mul_vec3(vel, vel, moby + 0xC0);
@@ -129,7 +130,7 @@ char *chained_segment_spawn(Moby *moby)
             seg_length = vars->seg_length;
             segment_vars->seg_length = seg_length;
             segment_vars->segment_length = vars->segment_length - seg_length;
-            angle = FastAddRotations(moby->rot[2], 3.1415927f);
+            angle = FastAddRotations(moby->rot[2], PI);
             segment_vars->angle = angle;
             qcopy(segment->rot, moby->rot);
             segment->rot[2] = angle;
@@ -192,10 +193,10 @@ void part_emit_paired_spin(float *pos, int count) {
         size = math_random_float_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * 0.0166666675f);
-        velocity[2] = math_random_float_range(1.0f, 5.0f) * 0.0166666675f;
+        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
@@ -208,24 +209,27 @@ void part_emit_paired_spin(float *pos, int count) {
 }
 
 
+/* A path of the level: points joined by straight pieces. */
+typedef struct LevelPath {
+    s32 count;
+    s32 pad04[3];
+    /* 0x10 count of them. w is the length of the piece that starts here; until the camera starts it can be a field of
+       view in degrees (0 for none). In a path that is a wall it is not 0 where the wall stands: a floor button sets it
+       to 0 (FloorButtonVars.wall_mark). On Rilgar also: how far a scenery ship leans at the point, -1 in the first one
+       until that is worked out; on the way round of the hoverboard race the number of the branch that starts there, 0
+       for none; and on such a branch 1 where the jump starts and 2 where it lands. Some mobys of Hoven, Gaspar and
+       Pokitaru read other marks from it. */
+    Vec4A points[1];
+} LevelPath;
+
 /* Fills in the length of each segment of a closed path of points. */
-void path_l06_compute_segment_lengths(char *path) {
-    int count;
+/* rac1-decomp src/overlays/l07_umbris/taxi_platform.c: cache_path_segment_lengths() */
+void path_l06_compute_segment_lengths(LevelPath *path) {
     int i;
-    float length;
-
-    if (path == 0) {
-        return;
-    }
-    count = *(int *)path;
-    i = 0;
-    while (i < count) {
-        int byte_offset = i * 16;
-
-        length = fast_vec_dist(path + (byte_offset + 16), path + (((i + 1) % count) * 16 + 0x10));
-        *(float *)(path + byte_offset + 0x1C) = length;
-        i++;
-        count = *(int *)path;
+    if (path != 0) {
+        for (i = 0; i < path->count; i++) {
+            path->points[i].w = fast_vec_dist(&path->points[i], &path->points[(i + 1) % path->count]);
+        }
     }
 }
 
@@ -236,7 +240,7 @@ int actor_classify_headroom(Moby *moby, Moby4070Vars *vars)
     float gap;
 
     vars->height = height;
-    gap = *(float *)(vars->ceiling) - height;
+    gap = *(float *)vars->ceiling - height;
     vars->hover_z = height + gap * 0.5f;
     if (gap < 0.41f) {
         return 2;
@@ -317,7 +321,7 @@ search:
             continue;
         }
         goto found;
-    } while (swept_angle < 6.283186f);
+    } while (swept_angle < DEG(360));
 fallback:
     vars->target_heading = fast_arc_tan(vars->goal[0] - moby->position[0],
                                          vars->goal[1] - moby->position[1]);
@@ -331,8 +335,8 @@ void actor_apply_fall_move(Moby *moby, Moby4070Vars *vars, float accel, float de
     char position[16];
     Moby4070Vars *vars_copy = vars;
 
-    if (*(float *)(vars->ceiling) - 0.3f < moby->position[2]) {
-        vars->drift[2] -= 0.163333335f;
+    if (*(float *)vars->ceiling - 0.3f < moby->position[2]) {
+        vars->drift[2] -= PER_SEC(9.8f);
     }
     qcopy(position, moby->position);
     math_step_value_toward_target(position + 8, &vars_copy->drift[2], vars_copy->hover_z, accel, decel, max_speed);
@@ -422,28 +426,28 @@ int actor_probe_hits_target(void *moby, void *expected, f32 reach) {
 }
 
 /* Returns 1 if another object of the same group is in a state between the two given values. */
-int group_is_member_in_state_range(Moby *moby, int min_state, int max_state)
-{
-    char *found = 0;
-
-    if (GetFirstMobyInGroup(&found, moby->group, 0, 0) != 0) {
-        return 0;
-    }
-    while (found != 0) {
-        if (found != moby) {
-            int other_state = *(unsigned char *)(found + 0x20);
-
-            if (other_state >= min_state) {
-                if (other_state <= max_state) {
-                    return 1;
+/* rac1-decomp src/overlays/l07_umbris/taxi_platform.c: test_other_group_moby_state_range() */
+int group_is_member_in_state_range(Moby *moby, int first_state, int last_state) {
+    Moby *other = 0;
+    if (!GetFirstMobyInGroup(&other, moby->group, 0, 0)) {
+        if (other) {
+            do {
+                if (other != moby) {
+                    int state = other->state;
+                    if (state >= first_state) {
+                        if (state <= last_state) {
+                            goto found;
+                        }
+                    }
                 }
-            }
-        }
-        if (GetNextMobyInGroup(&found, found, 0, 0) != 0) {
-            return 0;
+                if (GetNextMobyInGroup(&other, (void *)other, 0, 0))
+                    break;
+            } while (other);
         }
     }
     return 0;
+found:
+    return 1;
 }
 
 /* When hit, bursts into a spray of pieces and removes itself. */
@@ -460,11 +464,11 @@ void burst_on_hit_update(Moby *moby)
     hit = moby_get_hit(moby, 0x4010000, 0);
     if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         count = 3;
-        if (g_spark_burst_threshold < 0.8999999761581421f && g_level_float_param < 0.8999999761581421f)
+        if (g_spark_burst_threshold < 0.9f && g_level_float_param < 0.9f)
             count = 0xE;
 
-        part_l01_spawn_ring_of_sparks(moby, count, 0.0f, 3.263000011444092f, 1.9739999771118164f,
-                          0.11666667461395264f);
+        part_l01_spawn_ring_of_sparks(moby, count, 0.0f, 3.263f, 1.974f,
+                          PER_SEC(7));
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);
     } else {
@@ -493,7 +497,7 @@ void fragment_burst_update(Moby *moby)
     case 2: {
         char offset[16];
 
-        FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
+        FastVecScale(offset, (char *)moby->rot_rows[1], -PER_SEC(2));
         part_spawn_debris_mask((char *)moby, 3, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
@@ -517,7 +521,7 @@ void debris_burst_on_hit(Moby *moby)
     if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects(moby, moby->position, 0, 0.0f, 0.0f, 10, 3, 9, 4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
-        vec_random_direction(velocity, 0.0333333350718021392822265625f, 0.066666670143604278564453125f);
+        vec_random_direction(velocity, PER_SEC(2), PER_SEC(4));
         velocity[2] = math_fabs(velocity[2]);
         piece = cam_moby_create(moby, 1, moby->oclass, 6, moby->position, moby->rot,
                           velocity, 1, math_random_signed_float_range(20.0f, 45.0f), 15.0f);
@@ -525,7 +529,7 @@ void debris_burst_on_hit(Moby *moby)
             *(void (**)(void))(piece + 0x64) = (void (*)(void))flying_fragment_update;
         }
         for (i = 0; i < 6; i++) {
-            vec_random_direction(velocity, 0.10000000894069671630859375f, 0.2000000178813934326171875f);
+            vec_random_direction(velocity, PER_SEC(6), PER_SEC(12));
             velocity[2] = math_fabs(velocity[2]);
             cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot,
                           velocity, 0xFF, math_random_signed_float_range(20.0f, 45.0f),
@@ -651,10 +655,10 @@ void linked_trigger_update(Moby *moby)
         if (second_moby == 0) {
             break;
         }
-        if (second_moby->state == 0xFE) {
+        if (second_moby->state == MOBY_FREE) {
             break;
         }
-        if (second_moby->state == 0xFD) {
+        if (second_moby->state == MOBY_DELETED) {
             break;
         }
         cam_lock_entry(vars->camera);

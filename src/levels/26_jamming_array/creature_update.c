@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/flying_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -72,7 +73,7 @@ void creature_update(Moby *object) {
             PlayMobySound(13, 0, (char *)object);
             SpawnExplosion(&workspace.position, 0.8f, 0, 25, 20, 20, 20, 45, 0, 0, 1, 0, 0, 20.0f);
             mat_get_euler_angles(object->rot_rows, object->rot);
-            vec_scale_to_length(&velocity, private->reaction.velocity, 0.083333336f);
+            vec_scale_to_length(&velocity, private->reaction.velocity, PER_SEC(5));
             part_spawn_masked_debris((char *)object, 0x3F8, velocity.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             DeleteMoby(object);
             return;
@@ -109,7 +110,7 @@ void creature_update(Moby *object) {
             anim_start_blended(object, 8, 0, 20);
         moby_aim_at_target_offset((char *)object, private->aim.position);
         if ((private->move.target_distance < g_creature_float_threshold) &&
-            (math_fabs(coll_sample_height_at_position(object, private->aim.position, private->plane_out)) < 0.17453295f))
+            (math_fabs(coll_sample_height_at_position(object, private->aim.position, private->plane_out)) < DEG(10)))
             moby_set_state(object, 6, -1);
         break;
     case 6:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/maktar_nebula_lift.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,9 +20,9 @@ void lift_apply_wobble(Moby *object)
     float next;
     float wave;
 
-    *(VecQuad *)object->position = *(VecQuad *)state->start_position;
-    *(VecQuad *)object->rot = *(VecQuad *)state->start_rotation;
-    step = 0.00029088825f;
+    vec_copy(object->position, state->start_position);
+    vec_copy(object->rot, state->start_rotation);
+    step = DEG_PER_SEC(1);
     state->sway_phase_rot = FastAddRotations(state->sway_phase_rot, g_lift_wobble_rot_rate * step);
     wave = FastSin(state->sway_phase_rot);
     next = g_lift_wobble_x_rate * step;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -66,7 +68,7 @@ int vehicle_handle_collision(Moby *object, void *prev_pos)
         }
         FastVecSub(&hit_point,vars,&hit_point);
         FastVecAdd(g_collision_l08_hit_point+0x10,g_collision_l08_hit_point+0x10,&hit_point);
-        if (g_current_map_index!=9 && (result=GetCollHitMaterial())==1) {
+        if (g_current_map_index!=LEVEL_DOBBO && (result=GetCollHitMaterial())==1) {
             g_vehicle_collision_x=g_vehicle_saved_x;
             g_vehicle_collision_y=g_vehicle_saved_y;
             vars->boost_frames=0;
@@ -83,7 +85,7 @@ int vehicle_handle_collision(Moby *object, void *prev_pos)
             qcopy(vars,g_collision_l08_hit_point+0x10);
             reflect_vector(vars->bounce_velocity,vars->bounce_velocity,g_collision_l08_hit_point+0x20);
             FastVecScale(vars->bounce_velocity,vars->bounce_velocity,g_vehicle_collision_velocity_scale);
-            fall_speed=g_vehicle_fall_speed*0.00027777778450399637f;
+            fall_speed=g_vehicle_fall_speed*PER_SEC_SQ(1);
             vars->bounce_velocity[2]-=fall_speed;
             if (object->state!=9) {
                 if (vars->bounce_velocity[2]>0.0f) vars->bounce_velocity[2]=-fall_speed;

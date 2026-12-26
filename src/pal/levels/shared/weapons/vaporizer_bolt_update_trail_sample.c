@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "structs/moby.h"
 
@@ -53,7 +54,7 @@ int vaporizer_bolt_update_trail_sample_pal(Moby *self)
     slots[source->index].u += g_slot_u_increment;
     if (slots[source->index].u >= 4.0f)
         slots[source->index].u -= 4.0f;
-    vec_scale_to_length(rot, source, g_vaporizer_trail_step_speed * 0.020000001f);
+    vec_scale_to_length(rot, source, g_vaporizer_trail_step_speed * PAL_SPEED(PER_SEC(1)));
     FastVecAdd(&slots[source->index], &slots[source->index], rot);
     FastVecAdd(&slots[source->index].a, &slots[source->index].a, rot);
     return 1;

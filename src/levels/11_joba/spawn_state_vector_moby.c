@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/tumbling_fighter.h"
 #include "pvars/joba_enemy3.h"
@@ -149,10 +150,10 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
         size = math_random_float_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * 0.0166666675f);
-        velocity[2] = math_random_float_range(1.0f, 5.0f) * 0.0166666675f;
+        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd((char *)origin, (char *)pos, (char *)offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
@@ -192,7 +193,7 @@ void sliding_part_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        state->wave_phase = 3.1415927f;
+        state->wave_phase = PI;
         state->phase = 0;
         qcopy(state->home, moby->position);
         moby->flags |= 0x800;
@@ -203,16 +204,16 @@ void sliding_part_update(Moby *moby)
             if ((char *)e->voice.moby != moby || !e->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 2;
-            state->wave_phase = 3.1415927f;
+            state->wave_phase = PI;
             state->phase = 0;
         } else {
             stop_owned_sound(state, moby);
         }
         break;
     case 2:
-        state->phase += 0.026179943f;
-        state->wave_phase = FastAddRotations(state->wave_phase, 0.026179943f);
-        if (state->phase >= 3.1415927f) {
+        state->phase += PER_SEC(DEG(90));
+        state->wave_phase = FastAddRotations(state->wave_phase, PER_SEC(DEG(90)));
+        if (state->phase >= PI) {
             stop_owned_sound(state, moby);
             moby->state = 3;
         } else {
@@ -233,12 +234,12 @@ void sliding_part_update(Moby *moby)
         break;
     case 4:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 6.0f) {
-            state->phase += 0.026179943f;
-            state->wave_phase = FastAddRotations(state->wave_phase, 0.026179943f);
-            if (state->phase >= 6.2831855f) {
+            state->phase += PER_SEC(DEG(90));
+            state->wave_phase = FastAddRotations(state->wave_phase, PER_SEC(DEG(90)));
+            if (state->phase >= 2 * PI) {
                 stop_owned_sound(state, moby);
                 moby->state = 1;
-                state->wave_phase = 3.1415927f;
+                state->wave_phase = PI;
                 state->phase = 0;
                 qcopy(moby->position, state->home);
             } else {
@@ -314,8 +315,8 @@ void enemy_init_state(Moby *object, int mode, int active) {
     state->reaction.flags = 0;
     state->info.health = state->info.max_health;
     state->was_hit = active;
-    moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
-                  0.006981317885220051f, 0.20943954586982727f);
+    moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8),
+                  DEG(0.4f), PER_SEC(DEG(720)));
     flags = object->flags;
     definition = object->pclass;
     cache = definition->collision;
@@ -402,7 +403,7 @@ void chain_creature_update_body(Moby *moby)
         chain_creature_update_linked(moby);
     }
     if (moby->state_time <= 0xFFFE) {
-        (moby->state_time)++;
+        moby->state_time++;
     }
     func_80338398(moby, &vars->joint1_turn, 1, 1, 2.5f);
 }
@@ -621,16 +622,16 @@ void chain_creature_fire_projectile(RotorObject *obj)
     vec_scale_to_length(offset, matrix[2], -0.3f);
     FastVecAdd(pos, pos, offset);
 
-    vec_random_direction(jitter, 0.0166666675f, 0.0500000045f);
-    jitter[2] = -0.0833333358f;
+    vec_random_direction(jitter, PER_SEC(1), PER_SEC(3));
+    jitter[2] = -PER_SEC(5);
     qcopy_nc(velocity, jitter);
     FastVecSub(toTarget, state->aim, pos);
-    vec_scale_to_length(toTarget, toTarget, 0.333333343f);
+    vec_scale_to_length(toTarget, toTarget, PER_SEC(20));
     FastVecAdd(velocity, velocity, toTarget);
 
     projectile = moby_find_active_in_group(state->projectileClass);
     if (projectile)
-        joba_shot_init(projectile, ROTOR_RECORD((obj)->state->records[state->projectileIndex]), obj->fB8, state->f60, 0.00277777785f, state->f35, pos, velocity, 120);
+        joba_shot_init(projectile, ROTOR_RECORD((obj)->state->records[state->projectileIndex]), obj->fB8, state->f60, PER_SEC_SQ(10), state->f35, pos, velocity, 120);
     ++state->projectileIndex;
     state->projectileDelay = 15;
 }
@@ -713,15 +714,15 @@ int chain_creature_follow_path(Moby *object)
     vec_scale_to_length((char *)direction, (char *)direction, 1.0f);
     if (FastVecDot(direction, old) > 0.707f) {
         qcopy(aim, old);
-        chain_creature_turn_to_face(object, (char *)aim, 0.006981317885220051f,
-                         0.006981317885220051f, 0.41887909173965454f);
+        chain_creature_turn_to_face(object, (char *)aim, DEG(0.4f),
+                         DEG(0.4f), PER_SEC(DEG(1440)));
     } else {
         qcopy(aim, direction);
-        chain_creature_turn_to_face(object, (char *)aim, 0.006981317885220051f,
-                         0.006981317885220051f, 0.41887909173965454f);
+        chain_creature_turn_to_face(object, (char *)aim, DEG(0.4f),
+                         DEG(0.4f), PER_SEC(DEG(1440)));
     }
     if (fast_vec_dist(object->position, target) < 4.0f)
-        (state->path_point)++;
+        state->path_point++;
     if (state->path_point < *(int *)state->path - 1)
         return 0;
     state->path = 0;
@@ -795,13 +796,13 @@ void drone_setup_and_hits(Moby *object) {
         state->move.clearance = 0.4f;
         state->move.max_step_up = 0.3f;
         state->move.max_step_down = 0.3f;
-        state->move.max_slope = 1.5707964897155762f;
-        state->move.walk_angle = 0.523598849773407f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
         state->move.arrive_distance = 2.0f;
-        state->move.gravity = 0.0027777778450399637f;
+        state->move.gravity = PER_SEC_SQ(10);
         state->reaction.height = 0;
-        moby_set_controller_speed_limits(object, 0.2777777910232544f, 0.3333333432674408f,
-                      0.0017453294713050127f, 0.05235988646745682f);
+        moby_set_controller_speed_limits(object, PER_SEC_SQ(1000), PER_SEC(20),
+                      DEG_PER_SEC(6), PER_SEC(DEG(180)));
         if (state->info.max_health == 0) {
             state->info.max_health = 10;
             state->info.health = 10;
@@ -891,7 +892,7 @@ void PlacePointWithPolarJitterFlat(float *out, VecQuad *src, float distance, flo
     float angle;
 
     angle = fast_arc_tan(out[0] - v[0], out[1] - v[1]);
-    angle_jitter *= 0.017453294f;
+    angle_jitter *= DEG(1);
     angle += math_random_float_range(-angle_jitter, angle_jitter);
     distance += math_random_float_range(-dist_jitter, dist_jitter);
     qcopy(out, p);

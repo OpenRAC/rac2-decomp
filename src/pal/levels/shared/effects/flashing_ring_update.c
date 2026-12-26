@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/animation.h"
 
@@ -40,7 +41,7 @@ void flashing_ring_update_pal(Moby *moby)
         if (vars->is_active != 0) {
             vars->timer_10 = 8;
             moby->state = 2;
-            vars->timer_0C = ((s32)(vars->delay) * 5 + 2) / 6;
+            vars->timer_0C = PAL_FRAMES(vars->delay);
         } else {
             moby->state = 2;
             moby->glow_color = g_flashing_ring_color_b;

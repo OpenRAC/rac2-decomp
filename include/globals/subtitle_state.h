@@ -8,8 +8,8 @@ typedef struct SubtitleState {
     /* 0x004 */ s32 timer;
     /* 0x008 */ s32 half_width;
     /* 0x00C */ s32 half_height;
-    /* 0x010 */ s32 unk_010;
-    /* 0x014 */ s32 unk_014;
+    /* 0x010 */ s32 x;
+    /* 0x014 */ s32 y;
     /* 0x018 */ s32 box_half_width;
     /* 0x01C */ s32 box_half_height;
     /* 0x020 */ s32 entry;

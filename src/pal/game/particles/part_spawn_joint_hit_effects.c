@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -44,15 +45,15 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
     FastVecAdd(far, far, base);
     near[2] -= 0.1f;
     far[2] -= 0.1f;
-    vec_scale_to_length(velocity, matrix + 4, 0.3f);
+    vec_scale_to_length(velocity, matrix + 4, PAL_SPEED(0.25f));
     FastVecAdd(velocity, velocity, position);
     coll_sweep_from_object(object, base, 0.3f, 1, intensity, 1.0f, 0, 1, 0);
     coll_sweep_from_object(object, near, 0.3f, 1, intensity, 1.0f, 0, 1, 0);
     coll_sweep_from_object(object, far, 0.3f, 1, intensity, 1.0f, 0, 1, 0);
     for (i = 0; i < 3; i++) {
         vec_add_random_offset(base, 0.1f);
-        start = math_random_float_range(0.2f, 0.4f) * 2.1e+05f;
-        end = math_random_float_range(1.0f, 1.5f) * 2.1e+05f;
+        start = math_random_float_range(0.2f, 0.4f) * 210000.0f;
+        end = math_random_float_range(1.0f, 1.5f) * 210000.0f;
         gravity = math_random_signed_float_range(0.0f, 0.01f);
         part_spawn_gravity_fade(base, velocity, start, end, gravity, 6, 0x808080, 30, 127, 32, 0);
     }
@@ -62,7 +63,7 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
     FastVecAdd(drift, drift, position);
     for (j = 0; j < 1; j++) {
         particle = part_spawn_cloud_pal(near, drift, 12, 60, 0x606060, 3,
-                                 1.05e+05f, 2.1e+04f, 1.0f, -0.0002f, 0.0f);
+                                 105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
         if (particle) {
             particle->texture = *g_particle_texture_table[23];
             particle->blend = 0x44;

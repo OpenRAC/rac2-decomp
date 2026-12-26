@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/dobbo_path_guide.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -39,7 +40,7 @@ void path_guide_update(Moby *obj)
         vars->path=path;
         distance = fast_vec_dist(path->points[0],path->points[1]);
         inverse = 1.0f / distance;
-        vars->smooth_speed=(inverse*0.0166666675f)*vars->speed;
+        vars->smooth_speed=(inverse*PER_SEC(1))*vars->speed;
         vars->light=part_l00_alloc_effect_slot_2(obj->position,vars->radius,vars->light_radius,vars->red,vars->green,vars->blue);
         moby_set_state(obj,2,-1);
         break;
@@ -82,7 +83,7 @@ void path_guide_update(Moby *obj)
             path=vars->path;
             distance = fast_vec_dist(path->points[0],path->points[1]);
             inverse = 1.0f / distance;
-            vars->smooth_speed+=((inverse*0.0166666675f)*vars->speed-vars->smooth_speed)*0.05f;
+            vars->smooth_speed+=((inverse*PER_SEC(1))*vars->speed-vars->smooth_speed)*0.05f;
         }
         vars->distance+=vars->smooth_speed;
         effect=&g_sound_effect_table[vars->light];
@@ -98,14 +99,14 @@ void path_guide_update(Moby *obj)
     }
     if(((DobboAnimation *)obj)->animation==0) {
         if(vec_distance_xy(obj->position,g_hero.motion.pos)<8.0f &&
-           FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707965f) {
+           FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<DEG(90)) {
             if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_290=120;
             else fast_dec_word_timer(&vars->timer_290);
         } else if(vars->timer_290) { vars->timer_290=0; qcopy(vars->look_target,g_hero.motion.body_center); }
         if(fast_dec_word_timer(&vars->timer_294)) {
             vars->timer_294=FloatToInt(math_random_float_range(180.0f,300.0f));
-            angle=FastAddRotations(obj->rot[2],math_random_float_range(-90.0f,90.0f)*0.017453294f);
-            distance=math_random_float_range(0.0f,30.0f)*0.017453294f;
+            angle=FastAddRotations(obj->rot[2],math_random_float_range(-90.0f,90.0f)*DEG(1));
+            distance=math_random_float_range(0.0f,30.0f)*DEG(1);
             vec_build_spherical_offset(vars->look_target,6.0f,angle,distance);
             FastVecAdd(vars->look_target,vars->look_target,obj->position);
         }

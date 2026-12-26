@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,14 +39,14 @@ void UpdatePathFollowing(Moby *object)
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=(void *)state->target;
-    arrived=target==(g_hero.motion.pos) ? state->sees_hero : IsPathClear(object,object->position,target);
+    arrived=target==g_hero.motion.pos ? state->sees_hero : IsPathClear(object,object->position,target);
     if (arrived==0 && state->allow_mode==0 && state->has_side==0) state->allow_mode=1;
     if (state->has_side == 0) {
         allow=1;
         allowMode=(u16)state->allow_mode;
         if (state->allow_mode==2) allow=0;
         else if (state->allow_mode==4) { if (arrived) allow=0; }
-        else if ((void *)state->target==(g_hero.motion.pos) && state->sees_hero!=0) allow=0;
+        else if ((void *)state->target==g_hero.motion.pos && state->sees_hero!=0) allow=0;
         else {
             if (allowMode==0 && arrived!=0) allow=0;
             else allow = state->allow_mode==3 ? 0 : allow;
@@ -141,7 +142,7 @@ void UpdatePathFollowing(Moby *object)
                 if (next<0) path_choose_next_piece((char *)object,g_path_end_masks[g_path_piece_table[state->path_end]].first,1,1);
                 else {
                     pathIndex=g_path_piece_table[state->path_end];
-                    if (next>=*(int *)((u8 *)(g_path_lists[pathIndex]))) {
+                    if (next>=*(int *)((u8 *)g_path_lists[pathIndex])) {
                         path_choose_next_piece((char *)object,g_path_end_masks[pathIndex].last,1,1);
                     } else {
                         state->initial_index=next;
@@ -159,7 +160,7 @@ void UpdatePathFollowing(Moby *object)
         }
     }
     FastVecSub(node,destination,object->position);
-    vec_scale_to_length(node,node,state->attack_delay*0.016666668f);
+    vec_scale_to_length(node,node,state->attack_delay*PER_SEC(1));
     moby_check_target_point_from_offset((char *)object,destination);
     moby_copy_vector_to_child((char *)object,(VecQuad *)node);
     enemy_snap_to_ground((char *)object,1);

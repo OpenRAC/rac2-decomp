@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -55,7 +56,7 @@ void gorn_ship_fire_double_shot_pal(char *object) {
                      vars->shot_index * 2 + 4, 0);
     SpawnSpaceProjectile(moby, 0x600000CF, 1, 1.0f, 0, 2.0f, 1.5f, 1.5f, 0x1E,
                      vars->shot_index * 2 + 5, 0);
-    vars->fire_delay = (((int)(math_random_int_range(0x14, 0x3C)) * 5 + 2) / 6);
+    vars->fire_delay = PAL_FRAMES(math_random_int_range(0x14, 0x3C));
     burst_index = vars->shot_index + 1;
     vars->shot_index = burst_index;
     if (burst_index >= 3) {

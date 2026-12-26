@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/move_query.h"
 #include "game/particles.h"
@@ -30,7 +32,6 @@ extern CollisionHit g_collision_hit;
 extern char g_coll_hit_normal[];
 extern char *g_camera_state_ptr __attribute__((nosda));
 extern UiState *g_ui[] MACRO_ADDR;
-extern int g_pad_held_flags __attribute__((nosda));
 extern int g_current_game_mode __attribute__((sda));
 extern float g_ridden_vehicle_rate __attribute__((sda));
 extern char *g_hud_timer_b_state __attribute__((sda));
@@ -72,7 +73,7 @@ void vehicle_update_ridden_us2(Moby *moby)
     int i, hit, action;
     float (*particles)[2];
 
-    if ((moby->state) >= 2)
+    if (moby->state >= 2)
     gravity_get_dir_at_object(moby, g_vehicle_gravity_direction, 1);
     else
     moby_get_facing_direction(((Moby *)moby)->position, g_vehicle_gravity_direction);
@@ -98,16 +99,16 @@ void vehicle_update_ridden_us2(Moby *moby)
         g_vehicle_probe_skip[0] = 0;
     }
     ForceClaimNotice(6, 0, 1);
-    switch ((moby->state)) {
+    switch (moby->state) {
     case 0:
-        (moby->state) = 1;
+        moby->state = 1;
         *(int *)((u8 *)vars + 0x58) = 0;
         moby->scale = 0.00025f;
         moby->collision = 0;
         particles = g_ring_angle_table;
         for (i = 97; i >= 0; i--) {
             (*particles)[0] = math_random_angle();
-            (*particles)[1] = math_random_signed_float_range(720.0f, 2160.0f) * 0.00029088825f;
+            (*particles)[1] = math_random_signed_float_range(720.0f, 2160.0f) * DEG_PER_SEC(1);
             particles++;
         }
         update_timer = 1800;
@@ -119,7 +120,7 @@ void vehicle_update_ridden_us2(Moby *moby)
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             cam_clear_moby_in_view();
-            (moby->state) = 7;
+            moby->state = 7;
             object_set_root_data_active();
             *(int *)((u8 *)vars + 0x60) = 0;
             break;
@@ -132,7 +133,7 @@ void vehicle_update_ridden_us2(Moby *moby)
         part_steer_effect_direction(g_vehicle_part_steer_effects[0], vars, 0);
         vec_transform_or_copy(((Moby *)moby)->position, ((Moby *)moby)->position);
         shop_trigger_current_state_effect(vars, vars);
-        vec_add_object_direction_scaled(((Moby *)moby)->position, vars, 0.0030555557f);
+        vec_add_object_direction_scaled(((Moby *)moby)->position, vars, PER_SEC_SQ(11));
         if (CollLine(&scratch.previous, ((Moby *)moby)->position, 0, moby, 0)) {
             Moby *other = (char *)g_collision_hit.moby;
             if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
@@ -141,17 +142,17 @@ void vehicle_update_ridden_us2(Moby *moby)
             ForceClaimNotice(6, 0, 1);
             stub_empty_8(28, 1);
             cam_switch_to_camera_27(((Moby *)moby)->position, ((Moby *)moby)->rot, moby);
-            (moby->state) = 2;
+            moby->state = 2;
             anim_start_blended(moby, 1, 0, 10);
             moby->anim_speed = 0;
         }
         break;
     case 2:
-        (moby->state) = 3;
+        moby->state = 3;
         PlayMobySound(2, 0, moby);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             cam_clear_moby_in_view();
-            (moby->state) = 9;
+            moby->state = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
         }
         break;
@@ -162,23 +163,23 @@ void vehicle_update_ridden_us2(Moby *moby)
         moby_push_nearby_away(moby);
         snd_play_on_threshold_crossing();
         if (fast_dec_word_timer(g_hud_timer_b)) {
-            (moby->state) = 9;
+            moby->state = 9;
             *(int *)((u8 *)vars + 0x60) = 10;
         }
-        if (g_pad_held_flags & 32) {
-            (moby->state) = 9;
+        if (g_pad_state.pressed & PAD_CIRCLE) {
+            moby->state = 9;
             *(int *)((u8 *)vars + 0x60) = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             cam_clear_moby_in_view();
-            (moby->state) = 9;
+            moby->state = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
         }
         break;
     case 4:
         qcopy(&scratch.previous, ((Moby *)moby)->position);
         FastVecAdd(((Moby *)moby)->position, ((Moby *)moby)->position, vars);
-        vec_add_object_direction_scaled(((Moby *)moby)->position, vars, 0.0061111115f);
+        vec_add_object_direction_scaled(((Moby *)moby)->position, vars, PER_SEC_SQ(22));
         vec_transform_or_copy(((Moby *)moby)->position, ((Moby *)moby)->position);
         shop_trigger_current_state_effect(vars, vars);
         qcopy(&scratch.workspace.query.start, &scratch.previous);
@@ -199,19 +200,19 @@ void vehicle_update_ridden_us2(Moby *moby)
         qcopy(vars, &scratch.workspace.query.velocity);
         if (hit == 2) {
             if (weapon_get_group(scratch.workspace.query.surface) || scratch.workspace.query.surface == 12) {
-                (moby->state) = 9;
+                moby->state = 9;
                 *(int *)((u8 *)vars + 0x60) = 10;
             } else {
-                (moby->state) = 2;
+                moby->state = 2;
                 vec_clear_128(vars);
             }
         } else if (FastVecLength(vars) > 0.4f) {
-            (moby->state) = 9;
+            moby->state = 9;
             *(int *)((u8 *)vars + 0x60) = 10;
         }
         break;
     case 9:
-        (moby->state) = 5;
+        moby->state = 5;
         object_set_root_data_active();
         /* fall through */
     case 5:
@@ -219,7 +220,7 @@ void vehicle_update_ridden_us2(Moby *moby)
             PlayMobySound(1, 0, moby);
             vec_scale_to_length(&scratch.rotation, ((Moby *)moby)->rot_rows, 1.0f);
             part_spawn_blast_effect_moby(moby, ((Moby *)moby)->position, &scratch.rotation, moby->position[2]);
-            (moby->state) = 6;
+            moby->state = 6;
             moby->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
                 cam_clear_moby_in_view();
@@ -233,11 +234,11 @@ void vehicle_update_ridden_us2(Moby *moby)
         QueueRadialMobyImpacts(moby);
         *(float *)((u8 *)vars + 0x64) += g_ridden_vehicle_rate * 0.016666668f;
         if (fast_dec_word_timer(vars + 0x60) && !*(int *)((u8 *)vars + 0x68))
-            (moby->state) = 8;
+            moby->state = 8;
         break;
     case 7:
         if (fast_dec_word_timer(vars + 0x60))
-            (moby->state) = 8;
+            moby->state = 8;
         break;
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
@@ -253,7 +254,7 @@ void vehicle_update_ridden_us2(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if ((moby->state) >= 2 && g_turret_target_moby[0]) {
+    if (moby->state >= 2 && g_turret_target_moby[0]) {
         copy_matrix_rotation(scratch.workspace.attachment.transform, ((Moby *)moby)->rot_rows);
         mat_get_euler_angles(scratch.workspace.attachment.transform, &scratch.workspace.attachment.angles);
         moby_transform_point_and_rotation_by_parent(moby, g_turret_target_moby[0], ((Moby *)moby)->position,

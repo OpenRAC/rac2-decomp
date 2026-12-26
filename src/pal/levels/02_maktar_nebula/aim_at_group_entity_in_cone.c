@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -23,11 +24,11 @@ int AimAtGroupEntityInConeL02_pal(Moby *self) {
     float turn_radians;
     char *axis;
 
-    if ((state->group) == -1)
+    if (state->group == -1)
         return 0;
-    for (entry = g_entity_group_lists[(state->group)];
-         ((state->group) & 0xFF) != 0xFF && (state->group) <= g_group_max_index && entry != 0 &&
-         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_entity_group_lists[(state->group)]);
+    for (entry = g_entity_group_lists[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_group_max_index && entry != 0 &&
+         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_entity_group_lists[state->group]);
          entry++) {
         e = (char *)D_L02_001B359C_1[0] + ((*entry & 0x7FFF) << 8);
         if (e == 0)
@@ -36,14 +37,14 @@ int AimAtGroupEntityInConeL02_pal(Moby *self) {
             continue;
         if (!(vec_distance_xy(((Moby *)self)->position, e->position) < g_enemy_aim_range))
             continue;
-        if (!(FastDiffRots(self->rot[2], fast_arc_tan(e->position[0] - self->position[0], e->position[1] - self->position[1])) < g_enemy_l02_aim_cone_degrees * 0.017453294f))
+        if (!(FastDiffRots(self->rot[2], fast_arc_tan(e->position[0] - self->position[0], e->position[1] - self->position[1])) < g_enemy_l02_aim_cone_degrees * DEG(1)))
             continue;
         if (entry == 0)
             return 0;
 
-        FastVecSub(buf, (float *)self->position, (float *)(e->position));
+        FastVecSub(buf, (float *)self->position, (float *)e->position);
         axis = ((char *)self->rot_rows[2]);
-        turn_radians = g_enemy_turn_angle_degrees * 0.017453294f;
+        turn_radians = g_enemy_turn_angle_degrees * DEG(1);
         math_apply_axis_rotation_to_quat(buf, buf, axis,
                       0.0f <= fast_subtract_rotations(self->rot[2], fast_arc_tan(e->position[0] - self->position[0], e->position[1] - self->position[1])) ? -turn_radians : turn_radians);
         FastVecAdd(buf, buf, e->position);

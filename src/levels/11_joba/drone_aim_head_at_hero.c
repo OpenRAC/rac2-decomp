@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -60,7 +61,7 @@ void drone_aim_head_at_hero(Moby *moby) {
     ref_L11_0043A810_06(&fr.v10.x, (s32)aim_target, fr.b00);
     distance = ref_L11_0043A810_07((s32)aim_target, fr.b00);
     ref_L11_0043A810_05(&fr.v20);
-    pitch = ref_L11_0043A810_08(fr.v10.z, distance) + -1.5707964f + g_drone_head_pitch_offset;
+    pitch = ref_L11_0043A810_08(fr.v10.z, distance) + -(PI / 2) + g_drone_head_pitch_offset;
     fr.v20.y = pitch;
     if (g_drone_head_pitch_max < pitch) {
         fr.v20.y = g_drone_head_pitch_max;
@@ -68,7 +69,7 @@ void drone_aim_head_at_hero(Moby *moby) {
         fr.v20.y = g_drone_head_pitch_min;
     }
     ref_L11_0043A810_13(&fr.v30, &fr.v20);
-    ref_L11_0043A810_14((s32)(vars->part_260.quat.f), &fr.v30, g_drone_head_blend_rate);
+    ref_L11_0043A810_14((s32)vars->part_260.quat.f, &fr.v30, g_drone_head_blend_rate);
     ref_L11_0043A810_05(&fr.v20);
     heading_to_hero = ref_L11_0043A810_08(fr.v10.x, fr.v10.y);
     fr.v20.z = heading_to_hero;
@@ -77,7 +78,7 @@ void drone_aim_head_at_hero(Moby *moby) {
     smoothed_heading = ref_L11_0043A810_11(turned_heading);
     fr.v20.z = smoothed_heading;
     fr.v20.z = smoothed_heading + vars->sway;
-    sway_step = vars->sway_step * 0.00029088825f;
+    sway_step = vars->sway_step * DEG_PER_SEC(1);
     sway_direction = vars->gun_side;
     sway = vars->sway;
     if (sway_direction == 0) {

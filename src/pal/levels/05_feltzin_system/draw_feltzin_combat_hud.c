@@ -15,7 +15,7 @@
 
 /* DrawFeltzinCombatHud (DrawFeltzinMissionHud): the Feltzin System mission HUD. The mission text for
    the current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
-   Ported from the matched DrawHrugisMissionHud (draw_hrugis_mission_hud.c), the same routine for Hrugis Cloud.
+   Ported from the matched DrawHrugisMissionHud draw_hrugis_mission_hud.c, the same routine for Hrugis Cloud.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (dead-test helper, allowed
    by owner ruling). Case 1's second label passes the stage global, which is 1 in that case, as

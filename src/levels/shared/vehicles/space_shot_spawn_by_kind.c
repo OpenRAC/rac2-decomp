@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "pvars/space_shot.h"
@@ -29,7 +30,7 @@ unsigned char *space_shot_spawn_by_kind(void *position, void *direction, int val
         object->draw_dist = 511;
         object->in_view = 1;
         object->state = 1;
-        speed = (kind ? g_projectile_speed_alt : g_projectile_speed_normal) * 0.01666666753590107f;
+        speed = (kind ? g_projectile_speed_alt : g_projectile_speed_normal) * PER_SEC(1);
         state->is_large = kind;
         duration = (kind ? g_projectile_range_alt : g_projectile_range_normal) / speed;
         state->timer = FloatToInt(duration);

@@ -306,7 +306,7 @@ void ferry_update_pal(Moby *moby)
                 vec_add_random_offset(target.f, 0.01f);
                 target.f[2] = surface;
                 rate = math_random_float_range(0.02f, 0.1f); i = math_random_int_below(6);
-                part_spawn_ripple(&target, rate, 9.6e+03f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
+                part_spawn_ripple(&target, rate, 9600.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             }
         } else {
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 10);

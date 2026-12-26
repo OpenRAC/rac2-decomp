@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/miniturret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -25,7 +26,7 @@ void projectile_launch_at_target(Moby *moby)
     moby_transform_joint_to_world(moby, 0, &muzzle_pos);
     if (vars->target == 0) {
         params = g_projectile_spawn_params;
-        vars->target = SelectBestTargetInCone(&muzzle_pos, moby->rot_rows, 6.2831855f, 6.2831855f, &target_info, 0, 0, 0, g_projectile_target_range, 0.0f, 0.0f, 0, &params);
+        vars->target = SelectBestTargetInCone(&muzzle_pos, moby->rot_rows, 2 * PI, 2 * PI, &target_info, 0, 0, 0, g_projectile_target_range, 0.0f, 0.0f, 0, &params);
         if (vars->target) {
             moby->state = 4;
             vars->timer_5C = 0.0f;
@@ -48,7 +49,7 @@ void projectile_launch_at_target(Moby *moby)
             aim_basis[3].f[3] = 1;
             mat_get_euler_angles(&aim_basis, &angles);
             {
-                float angle = FastAddRotations(angles.f[2], math_random_signed_float_range(0.78539824f, 1.5707965f));
+                float angle = FastAddRotations(angles.f[2], math_random_signed_float_range(DEG(45), DEG(90)));
                 float elevation = math_random_float_range(-0.1f, 0.45f);
                 vec_build_spherical_offset(&vars->velocity, 1.0f, angle, elevation);
             }

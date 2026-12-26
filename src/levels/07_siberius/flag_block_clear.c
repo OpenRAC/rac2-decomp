@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "pvars/siberius_ship.h"
 #include "structs/moby.h"
@@ -63,9 +64,9 @@ void turret_start_swinging(Moby *moby)
                                 g_lift_state[0x21] - moby->position[1]),
                     pvars->unk_60);
     if (side > 0.0f) {
-        pvars->unk_54 = -1.5707964f;
+        pvars->unk_54 = -(PI / 2);
     } else {
-        pvars->unk_54 = 1.5707964f;
+        pvars->unk_54 = PI / 2;
     }
     swing_update_yaw(moby, 0.0f);
 }
@@ -224,7 +225,7 @@ void part_l07_spawn_spark_burst(u8 *moby)
     g_spark_burst_saved_value = g_spark_burst_scale;
     g_spark_burst_scale = 0.99f;
     for (i = 0xC7; i >= 0; i--) {
-        vec_random_direction(spark_pos, 1.0f / 60.0f, 0.23333335f);
+        vec_random_direction(spark_pos, 1.0f / 60.0f, PER_SEC(14));
         spark_pos[2] = math_fabs(spark_pos[2]) + 1.0f / 12.0f;
         random_x = math_random_float_range(-5.0f, 5.0f);
         random_y = math_random_float_range(-5.0f, 5.0f);

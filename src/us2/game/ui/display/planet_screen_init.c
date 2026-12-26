@@ -44,8 +44,8 @@ void planet_screen_init_us2(UiPlanetScreen *object, UiPool *owner)
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    (object->position)[0] = 255.0f;
-    (object->position)[1] = 200.0f;
+    object->position[0] = 255.0f;
+    object->position[1] = 200.0f;
     text_a = &object->back_hint;
     text_b = &object->title;
     text_c = &object->info;

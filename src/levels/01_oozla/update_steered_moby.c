@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -81,8 +82,8 @@ void UpdateSteeredMoby(Moby *object)
                 float start[4], angles[4], finish[4], shift[4], offset[4], hit[4], normal[4], force[4], adjustment[4], edge[4];
 
                 hero_get_clamped_stick_tilt(&horizontal,&vertical);
-                state->lean = state->turn = FastAddRotations(state->turn,g_hover_turn_rate_scale*(horizontal*0.00029088825f));
-                maximum = (&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.016666668f;
+                state->lean = state->turn = FastAddRotations(state->turn,g_hover_turn_rate_scale*(horizontal*DEG_PER_SEC(1)));
+                maximum = (&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*PER_SEC(1);
                 state->speed += (vertical*maximum-state->speed)*g_hover_vertical_smoothing;
                 speed = state->speed/maximum;
                 object->anim_speed = speed+speed+horizontal;
@@ -96,8 +97,8 @@ void UpdateSteeredMoby(Moby *object)
                 else state->speed = FastVecLength(velocity);
                 gfx_draw_vehicle_beam(object,state);
                 *(VecQuad *)angles = 0;
-                angles[2] = g_hover_turn_rate_scale*(horizontal*0.00029088825f);
-                *(VecQuad *)start = *(VecQuad *)angles;
+                angles[2] = g_hover_turn_rate_scale*(horizontal*DEG_PER_SEC(1));
+                vec_copy(start, angles);
                 qzero_nc(rotation);
                 qzero_nc(basis[0]);
                 qzero_nc(matrix);
@@ -123,8 +124,8 @@ void UpdateSteeredMoby(Moby *object)
                     qcopy(hit, (g_collision_l01_hit+0x20));
                     vec_scale_to_length(normal,object->rot_rows[2],1.0f);
                     vec_scale_to_length(force,g_collision_l01_hit+0x40,1.0f);
-                    angle = 1.5707964f-FastArcSin(FastVecDot(normal,force));
-                    if (g_hover_max_angle_degrees*0.017453294f < angle) {
+                    angle = (PI / 2)-FastArcSin(FastVecDot(normal,force));
+                    if (g_hover_max_angle_degrees*DEG(1) < angle) {
                         qcopy(object->position, previous);
                     } else {
                         vec_scale_to_length(adjustment,g_collision_l01_hit+0x40,g_hover_adjust_length);
@@ -145,8 +146,8 @@ void UpdateSteeredMoby(Moby *object)
                         mat_get_euler_angles(matrix,object->rot);
                         FastVecSub(edge,hit,object->position);
                         vec_scale_to_length(edge,edge,
-                            g_hover_max_step_speed*0.016666668f < FastVecLength(edge)
-                            ? g_hover_max_step_speed*0.016666668f : FastVecLength(edge));
+                            g_hover_max_step_speed*PER_SEC(1) < FastVecLength(edge)
+                            ? g_hover_max_step_speed*PER_SEC(1) : FastVecLength(edge));
                         FastVecAdd(object->position,object->position,edge);
                         state->fall_speed = 0.0f;
                     }
@@ -172,7 +173,7 @@ void UpdateSteeredMoby(Moby *object)
             if (g_pad_state.pressed & detonate) {
                 SpawnExplosionEffects((char *)object,velocity,explosionAt,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
                 count = coll_process_hit(object->position, g_hover_collision_radius, sphereFlags, object, sphereHit);
-                *(VecQuad *)center = *(VecQuad *)object->position;
+                vec_copy(center, object->position);
                 moby_queue_knockback_for_nodes(object,center,g_contact_moby_list,count,spared,0x830000,3,2,(&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
                 state->timer = g_hover_state_flags;
                 object->collision = 0;

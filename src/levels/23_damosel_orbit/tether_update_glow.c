@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +22,7 @@ void tether_update_glow(Moby *moby) {
         AttachManipulator((s32)state->target_moby, 2, &state->joint2_part);
     build_axis_rotation_quaternion(state->joint2_part.quat.f, 2, state->spin);
     state->spin = fast_subtract_rotations(state->spin,
-                                            g_tether_glow_angle_degrees * 0.000290888245f);
+                                            g_tether_glow_angle_degrees * DEG_PER_SEC(1));
 }
 
 /* Starts an object: sets its look and size according to its initial state, then runs the shared setup. */

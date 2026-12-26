@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -49,7 +50,7 @@ void gfx_draw_beam_volume_panels(Moby *self)
     int i, j, k, n;
 
     angle.q = 0;
-    angle.f[1] = 1.5707964897155762f;
+    angle.f[1] = DEG(90);
     height = vars->height;
     width = vars->width;
     euler_to_matrix(rotation, &angle);

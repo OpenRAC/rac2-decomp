@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/scrolling_stream.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -87,7 +88,7 @@ void scrolling_stream_update(Moby *actor)
     for (j = 0; j < 7; j++) {
         Moby *object = ((u8 **)state)[j];
         if (object != 0) {
-            float amount = g_stream_speed_current * 0.016666668f;
+            float amount = g_stream_speed_current * PER_SEC(1);
             float *pos = object->position;
             u8 *objectState;
             amount += amount;

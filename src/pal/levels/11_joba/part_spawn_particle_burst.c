@@ -16,7 +16,7 @@ void part_spawn_particle_burst_pal(Moby *self) {
     *(VecQuad *)direction = 0;
     count = math_random_int_below(5);
     for (i = 0; i < count + 1; i++) {
-        *(VecQuad *)point = *(VecQuad *)self->position;
+        vec_copy(point, self->position);
         vec_add_random_offset(point, 0.1f);
         vec_add_random_offset(direction, 0.002f);
         enemy_spawn_record(point, direction, &g_spray_particle_settings, (void *)1, math_random_int_range(-5, 5));

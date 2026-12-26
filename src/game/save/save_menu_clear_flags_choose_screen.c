@@ -172,26 +172,32 @@ extern unsigned char g_save_name_icon[];
 extern unsigned char g_save_name_data[];
 extern unsigned char g_save_name_format[];
 /* Builds the save file names from the game ID found in the source data and prepares the six name strings used for the memory card files. */
-void save_build_file_names(unsigned char *source)
-{
+/* rac1-decomp src/game/system/memcard.c: memcard_get_name() */
+void save_build_file_names(void *record) {
+    unsigned char *a = (unsigned char *)record;
+    unsigned char region = a[0x12];
     int i;
-    int value = source[0x12];
-    if (value == 0x45)
-        g_save_name_source[2] = value;
-    else if (value == 0x50)
-        g_save_name_source[2] = 0x49;
-    for (i = 3; i < 7; i++)
-        g_save_name_source[i] = source[i + 0xd];
-    for (i = 8; i < 11; i++)
-        g_save_name_source[i] = source[i + 0xd];
-    for (i = 11; i < 13; i++)
-        g_save_name_source[i] = source[i + 0xe];
-    strncpy(g_save_name_title, (int)g_save_name_source, 13);
-    strncpy(g_save_name_header, (int)g_save_name_source, 13);
-    strncpy(g_save_name_icon, (int)g_save_name_source, 13);
-    strncpy(g_save_name_data, (int)g_save_name_source, 13);
-    strncpy(g_save_name_data + 0x14, (int)g_save_name_source, 13);
-    strncpy(g_save_name_format, (int)g_save_name_source, 13);
+
+    if (region == 'E') {
+        g_save_name_source[2] = region;
+    } else if (region == 'P') {
+        g_save_name_source[2] = 'I';
+    }
+    for (i = 3; i < 7; i++) {
+        g_save_name_source[i] = a[i + 0xD];
+    }
+    for (i = 8; i < 11; i++) {
+        g_save_name_source[i] = a[i + 0xD];
+    }
+    for (i = 11; i < 13; i++) {
+        g_save_name_source[i] = a[i + 0xE];
+    }
+    strncpy(g_save_name_title, g_save_name_source, 13);
+    strncpy(g_save_name_header, g_save_name_source, 13);
+    strncpy(g_save_name_icon, g_save_name_source, 13);
+    strncpy(g_save_name_data, g_save_name_source, 13);
+    strncpy(g_save_name_data + 0x14, g_save_name_source, 13);
+    strncpy(g_save_name_format, g_save_name_source, 13);
 }
 
 extern char g_str_save_load_packet[];

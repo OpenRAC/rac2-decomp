@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -47,7 +48,7 @@ void spark_l04_burst_update_pal(Moby *moby)
             return;
         }
         moby_apply_fade_color_to_linked(moby);
-        ApproachValue(&vars->fade, 1.0f, g_spark_burst_fade_rate * 0.020000001f);
+        ApproachValue(&vars->fade, 1.0f, g_spark_burst_fade_rate * PAL_SPEED(PER_SEC(1)));
         break;
     }
     if (vars->parent_moby)

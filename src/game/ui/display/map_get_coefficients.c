@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "globals/map_coefficient_table2.h"
 
 /* map_get_coefficients needs the small-data profile: it materialises the address of
@@ -15,7 +16,7 @@ extern MapCoefficientTable2 g_map_coefficient_table_2[];
 /* Returns the map scaling values for a level; on level 20 it picks one of two special sets. */
 float *map_get_coefficients(int levelIndex)
 {
-    if (g_current_map_index == 20) {
+    if (g_current_map_index == LEVEL_YEEDIL) {
         int value = g_map_mode;
 
         return (int)((char *)&g_map_coefficient_table + (value % 2) * 16);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/particles.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -13,8 +14,8 @@ void part_spawn_death_sparks_pal(char *obj)
     float initial[3];
     int i;
     *(VecQuad *)initial = 0;
-    initial[2] = -(math_random_float_range(3.5f, 4.5f) * 0.020000001f);
-    *(VecQuad *)vel = *(VecQuad *)initial;
+    initial[2] = -(math_random_float_range(3.5f, 4.5f) * PAL_SPEED(PER_SEC(1)));
+    vec_copy(vel, initial);
     for (i = 0; i < 2; i++) {
         moby_transform_joint_to_world(obj, 2, pos);
         pos[2] += IntToFloat(i) * 0.015f;

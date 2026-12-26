@@ -25,7 +25,7 @@ void linked_moby_group_update(Moby *obj)
     Moby *target=0;
     Moby *other;
     SmolgLinkedMobyVars *vars=obj->pvars;
-    Link *links=(Link *)(vars->links),*link;
+    Link *links=(Link *)vars->links,*link;
     if(vars->linked_moby!=-1) target=g_moby_l17_pool+vars->linked_moby*256;
     if (obj->mission == MISSION_NONE || !(g_moby_group_flags[obj->mission+g_current_map_index*16]&0x80)) {
         if(obj->state!=0) {

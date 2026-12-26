@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -64,7 +65,7 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
                     Moby *obj = list[j];
                     if (obj->oclass == 0xBBC) {
                         a = g_race_time_ticks[0];
-                    } else if (obj->oclass == 0xB2D) /* moby class 2861: enemy hoverbike */ {
+                    } else if (obj->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) /* moby class 2861: enemy hoverbike */ {
                         a = *(int *)(obj->pvars + 0x1A0);
                     }
                 }
@@ -72,7 +73,7 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
                     Moby *obj = list[j + 1];
                     if (obj->oclass == 0xBBC) {
                         b = g_race_time_ticks[0];
-                    } else if (obj->oclass == 0xB2D) /* moby class 2861: enemy hoverbike */ {
+                    } else if (obj->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) /* moby class 2861: enemy hoverbike */ {
                         b = *(int *)(obj->pvars + 0x1A0);
                     }
                 }
@@ -96,7 +97,7 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
             } else {
                 state->unk_3A0 = list[i + 1];
             }
-        } else if (obj->oclass == 0xB2D) /* moby class 2861: enemy hoverbike */ {
+        } else if (obj->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) /* moby class 2861: enemy hoverbike */ {
             p = obj->pvars;
             p[0xA2] = i + 1;
             if (i == n - 1) {

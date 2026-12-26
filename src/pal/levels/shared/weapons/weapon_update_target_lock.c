@@ -1,8 +1,10 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
 
+#include "enums/level.h"
 #include "pvars/chopper.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,10 +29,10 @@ void weapon_update_target_lock_pal(Moby *object)
         FastVecScale(&projection,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&projection,g_hero.motion.pos,&projection);
         vec_build_spherical_offset(facing.f,1.0f,g_hero.held_pose_rot[2],g_hero.held_pose_rot[1]);
-        aperture=0.17453295f;
-        if(g_current_map_index==1 && (void *)context->target_14 && (unsigned)(*(unsigned short *)((char *)((void *)context->target_14) + 0xAA)-0xA8D)<2)
+        aperture=DEG(10);
+        if(g_current_map_index==LEVEL_OOZLA && (void *)context->target_14 && (unsigned)(*(unsigned short *)((char *)((void *)context->target_14) + 0xAA)-0xA8D)<2)
             aperture=0.30543268f;
-        target=moby_get_or_find_target(&projection,&facing,0,aperture,0.3490659f,30.0f,0.78539824f,0.6108653f);
+        target=moby_get_or_find_target(&projection,&facing,0,aperture,DEG(20),30.0f,DEG(45),DEG(35));
         if(target) {
             if(target==(void *)context->target_18) {
                 if(FastDecTimer(&context->acquire)) {context->target_14=target;context->release=2;}
@@ -41,7 +43,7 @@ void weapon_update_target_lock_pal(Moby *object)
     if((void *)context->target_14) {
         descriptor=(unsigned char *)moby_get_target_info((void *)context->target_14);
         if(descriptor) {
-            FastVecScale(&projection,context->target_14->rot_rows[2],*(float *)((char *)(descriptor) + 0x10));
+            FastVecScale(&projection,context->target_14->rot_rows[2],*(float *)((char *)descriptor + 0x10));
             FastVecAdd(&point,context->target_14->position,&projection);
         } else point.q=*(VecQuad *)context->target_14->position;
         distance=fast_vec_dist(&g_camera_l00_position,&point);

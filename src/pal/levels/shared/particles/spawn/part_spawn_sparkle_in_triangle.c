@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "globals/sparkle_triangle.h"
 /* part_spawn_sparkle_in_triangle_pal, the PAL copy of part_spawn_sparkle_in_triangle: the same C, where rename part_spawn_trail_2 becomes part_spawn_trail_2_pal; wrap math_random_int_range(g_sparkle_lifetime_min,g_sparkle_lifetime_max[0]) (((int). */
@@ -22,8 +24,8 @@ void part_spawn_sparkle_in_triangle_pal(char *object)
     float amount,reciprocal;
     char *effect;
     char *translation, *matrix;
-    amount=-(math_random_float_range(g_sparkle_l16_speed_min,g_sparkle_l16_speed_max[0])*0.00040000002f);
-    lifetime=(((int)(math_random_int_range(g_sparkle_lifetime_min,g_sparkle_lifetime_max[0])) * 5 + 2) / 6);
+    amount=-(math_random_float_range(g_sparkle_l16_speed_min,g_sparkle_l16_speed_max[0])*PAL_ACCEL(0.00027777778f));
+    lifetime=PAL_FRAMES(math_random_int_range(g_sparkle_lifetime_min,g_sparkle_lifetime_max[0]));
     {
         float *weight=weights;
         int i;

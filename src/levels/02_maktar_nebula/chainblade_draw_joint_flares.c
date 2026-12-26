@@ -39,10 +39,10 @@ void chainblade_draw_joint_flares(char *self, int joint, int mirror) {
     unsigned int color;
 
     moby_transform_joint_to_world(self, joint, origin);
-    *(VecQuad *)origin2 = *(VecQuad *)origin;
+    vec_copy(origin2, origin);
     moby_transform_joint_point(self, joint, matrix);
-    *(VecQuad *)offsetA = *(VecQuad *)g_joint_flare_offset_a;
-    *(VecQuad *)offsetB = *(VecQuad *)g_joint_flare_offset_b;
+    vec_copy(offsetA, g_joint_flare_offset_a);
+    vec_copy(offsetB, g_joint_flare_offset_b);
     if (mirror != 0) {
         offsetA[1] = -offsetA[1];
         offsetB[1] = -offsetB[1];

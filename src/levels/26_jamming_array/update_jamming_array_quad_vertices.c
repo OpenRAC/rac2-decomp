@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -21,7 +22,7 @@ void UpdateJammingArrayQuadVertices(void) {
     float *vertex;
     float scale;
     int count;
-    if (g_current_map_index[0] != 26) return;
+    if (g_current_map_index[0] != LEVEL_JAMMING_ARRAY) return;
     child = 0;
     index = -1;
     switch (g_hero_part_state.mode) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -61,16 +62,16 @@ extern float g_joint_turn_speed_b __attribute__((sda));
 /* Relatches the two measured pairs at +0x580 and +0x584 from the two float arguments. */
 /* Turns two boss joints a little each frame, starting their effects first if needed. */
 void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
-    char *vars = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *vars = ((Moby *)g_mothership_boss_moby)->pvars;
 
-    if (*(unsigned char *)(vars + 0x4F1) == 0)
-        AttachManipulator(moby, 0x28, vars + 0x4F0);
-    build_axis_rotation_quaternion(vars + 0x500, 0, *(float *)(vars + 0x580));
-    *(float *)(vars + 0x580) = fast_subtract_rotations(*(float *)(vars + 0x580), deltaA * g_joint_turn_speed_a * 0.00029088825f);
-    if (*(unsigned char *)(vars + 0x531) == 0)
-        AttachManipulator(moby, 0x29, vars + 0x530);
-    build_axis_rotation_quaternion(vars + 0x540, 0, *(float *)(vars + 0x584));
-    *(float *)(vars + 0x584) = fast_subtract_rotations(*(float *)(vars + 0x584), deltaB * g_joint_turn_speed_b * 0.00029088825f);
+    if (vars->unk_4F1 == 0)
+        AttachManipulator(moby, 0x28, (u8 *)vars + 0x4F0);
+    build_axis_rotation_quaternion((u8 *)vars + 0x500, 0, vars->unk_580);
+    vars->unk_580 = fast_subtract_rotations(vars->unk_580, deltaA * g_joint_turn_speed_a * DEG_PER_SEC(1));
+    if (vars->unk_531 == 0)
+        AttachManipulator(moby, 0x29, (u8 *)vars + 0x530);
+    build_axis_rotation_quaternion((u8 *)vars + 0x540, 0, vars->unk_584);
+    vars->unk_584 = fast_subtract_rotations(vars->unk_584, deltaB * g_joint_turn_speed_b * DEG_PER_SEC(1));
 }
 
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
@@ -129,17 +130,17 @@ void mothership_mark_held(Moby *moby) {
 /* Clears the measured slot of the four state pointers and of the argument state. */
 /* Turns off the extra object flags on all the boss parts so they stop reacting. */
 void mothership_disable_part_flags(Moby *moby) {
-    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *state = ((Moby *)g_mothership_boss_moby)->pvars;
     int *slot;
     int i;
 
-    slot = *(int **)(state + 0x610);
+    slot = state->held;
     if (slot != 0)
         *(int *)((char *)slot + 0x98) = 0;
-    slot = *(int **)(state + 0x614);
+    slot = state->held_child;
     if (slot != 0)
         *(int *)((char *)slot + 0x98) = 0;
-    slot = (int *)(state + 0x358);
+    slot = (int *)((u8 *)state + 0x358);
     for (i = 4; i >= 0; i--) {
         if (*slot != 0)
             *(int *)(*slot + 0x98) = 0;
@@ -181,11 +182,11 @@ void mothership_restart_beam_effect(Moby *moby) {
         FastVecAdd(offset, moby->position, g_hero.motion.pos);
         FastVecScale(offset, offset, 0.5f);
         mothership_project_point_onto_surface(offset, 5.0f);
-        jitter = math_random_float_range(0.0f, g_mothership_beam_param_a * 0.33333334f);
+        jitter = math_random_float_range(0.0f, g_mothership_beam_param_a * PER_SEC(20));
         valueA = g_mothership_beam_param_a + jitter;
-        jitter = math_random_float_range(0.0f, g_mothership_beam_param_b * 0.33333334f);
+        jitter = math_random_float_range(0.0f, g_mothership_beam_param_b * PER_SEC(20));
         valueB = g_mothership_beam_param_b + jitter;
-        jitter = math_random_float_range(0.0f, g_mothership_beam_param_c * 0.33333334f);
+        jitter = math_random_float_range(0.0f, g_mothership_beam_param_c * PER_SEC(20));
         valueC = g_mothership_beam_param_c + jitter;
         g_mothership_beam_light = part_l00_alloc_effect_slot_2(offset, 35.0f, g_mothership_beam_effect_size, valueA, valueB, valueC);
     }
@@ -206,18 +207,18 @@ void mothership_set_timer_value(float value) { g_boss_timer_value = value; }
 /* Copies the measured word of every live slot into the object the argument names. */
 /* Gives all the boss parts their normal object flags back. */
 void mothership_restore_part_flags(Moby *moby) {
-    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *state = ((Moby *)g_mothership_boss_moby)->pvars;
     Moby *slot;
     char **p;
     int i;
 
-    slot = *(char **)(state + 0x610);
+    slot = state->held;
     if (slot != 0)
         *(int *)((char *)slot + 0x98) = slot->pclass->collision;
-    slot = *(char **)(state + 0x614);
+    slot = state->held_child;
     if (slot != 0)
         *(int *)((char *)slot + 0x98) = slot->pclass->collision;
-    p = (char **)(state + 0x358);
+    p = (char **)((u8 *)state + 0x358);
     for (i = 4; i >= 0; i--) {
         if (*p != 0)
             *(int *)(*p + 0x98) = ((Moby *)*p)->pclass->collision;
@@ -229,22 +230,22 @@ void mothership_restore_part_flags(Moby *moby) {
 /* Releases the three measured handles of the level state. */
 /* Frees the boss effect handles when the boss fight ends. */
 void mothership_free_effect_handles(void) {
-    char *state;
+    MothershipVars *state;
 
     mothership_release_effect_handles(g_mothership_boss_moby);
     state = ((Moby *)g_mothership_boss_moby)->pvars;
-    if (*(char **)(state + 0x620) != 0) {
-        DeleteMoby((int)*(char **)(state + 0x620));
-        *(char **)(state + 0x620) = 0;
+    if (state->unk_620 != 0) {
+        DeleteMoby((int)state->unk_620);
+        state->unk_620 = 0;
     }
-    if (*(char **)(state + 0x624) != 0) {
+    if (state->unk_624 != 0) {
         snd_stop_both_looping();
-        DeleteMoby((int)*(char **)(state + 0x624));
-        *(char **)(state + 0x624) = 0;
+        DeleteMoby((int)state->unk_624);
+        state->unk_624 = 0;
     }
-    if (*(char **)(state + 0x614) != 0) {
-        DeleteMoby((int)*(char **)(state + 0x614));
-        *(char **)(state + 0x614) = 0;
+    if (state->held_child != 0) {
+        DeleteMoby((int)state->held_child);
+        state->held_child = 0;
     }
 }
 
@@ -360,8 +361,8 @@ void mothership_ease_value_to_target(Moby *moby) {
     if (vars->unk_5DC != 0)
         return;
     math_step_value_toward_target(&vars->speed_now, &vars->speed_change, vars->speed_goal,
-                  g_ease_angle_start_degrees * 0.00027777778f, g_ease_angle_end_degrees * 0.00027777778f,
-                  g_ease_time_scale * 0.016666668f);
+                  g_ease_angle_start_degrees * PER_SEC_SQ(1), g_ease_angle_end_degrees * PER_SEC_SQ(1),
+                  g_ease_time_scale * PER_SEC(1));
     if (math_fabs(vars->speed_now - vars->speed_goal) < 0.1f) {
         vars->unk_5DC = 1;
         vars->speed_change = 0;

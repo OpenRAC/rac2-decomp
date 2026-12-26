@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,12 +37,12 @@ void beam_l02_hazard_update_pal(Moby *moby) {
     case 0:
         ((char *)vars)[9]=0; ((char *)vars)[8]=3; vars->unk_10=0; moby->in_view=0; initial_timer=g_beam_hazard_initial_timer;
         moby->flags=(moby->flags&~MOBY_IS_TARGET)|MOBY_HIDDEN;
-        vars->unk_30=0; vars->timer_32=((s32)initial_timer*5+2)/6; vars->sound=-1;
+        vars->unk_30=0; vars->timer_32=PAL_FRAMES(initial_timer); vars->sound=-1;
         moby_set_state(moby,1,-1); break;
     case 1:
         if (vars->timer_32==0) {
             if (vars->unk_30!=0) {
-                vars->timer_32=((s32)(g_beam_hazard_timer_base+g_beam_hazard_timer_extra)*5+2)/6;
+                vars->timer_32=PAL_FRAMES(g_beam_hazard_timer_base+g_beam_hazard_timer_extra);
                 vars->timer_34=g_beam_hazard_second_timer;
                 moby_set_state(moby,2,-1);
             }
@@ -49,11 +50,11 @@ void beam_l02_hazard_update_pal(Moby *moby) {
         break;
     case 2:
         if (vars->timer_34==0) {
-            vars->timer_32=((s32)g_beam_hazard_reset_timer*5+2)/6;
+            vars->timer_32=PAL_FRAMES(g_beam_hazard_reset_timer);
             moby_set_state(moby,3,-1);
         } else if (vars->timer_32>g_beam_hazard_timer_extra) gfx_add_draw_callback_third(moby_place_by_state,moby);
         else if (vars->timer_32==0) {
-            vars->timer_32=((s32)(g_beam_hazard_timer_base+g_beam_hazard_timer_extra)*5+2)/6;
+            vars->timer_32=PAL_FRAMES(g_beam_hazard_timer_base+g_beam_hazard_timer_extra);
             FastDecTimer(&vars->timer_34);
         }
         FastDecTimer(&vars->timer_32); break;
@@ -76,7 +77,7 @@ void beam_l02_hazard_update_pal(Moby *moby) {
             FastDecTimer(&vars->timer_32);
             if(!snd_is_voice_playing_for_owner(moby,vars->sound)) vars->sound=snd_start_in_slot(17,4,moby);
         } else {
-            vars->timer_32=((s32)g_beam_hazard_initial_timer*5+2)/6;
+            vars->timer_32=PAL_FRAMES(g_beam_hazard_initial_timer);
             if(vars->sound!=-1) {
                 VoicePoolRow *voice = VOICE_ROW(vars->sound);
                 if((char *)voice->voice.moby==moby && (unsigned char)voice->voice.state)snd_stop_voice(vars->sound);

@@ -1,5 +1,6 @@
 /* part_update_spark_shedder_pal, the PAL copy of part_update_spark_shedder: the same C, where rename part_spawn_spark becomes part_spawn_spark_pal; scale math_random_int_range(15,30). */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -35,12 +36,12 @@ void part_update_spark_shedder_pal(Particle *particle)
         random[0]=math_random_float_range(-1.0f,1.0f);
         random[1]=math_random_float_range(-1.0f,1.0f);
         random[2]=math_random_float_range(-1.0f,1.0f);
-        *(VecQuad *)velocity=*(VecQuad *)random;
+        vec_copy(velocity, random);
         length=FastVecLength(motion);
         vec_scale_to_length(velocity,velocity,length*math_random_float_range(0.15f,0.25f));
         FastVecAdd(velocity,velocity,motion);
         FastVecScale(velocity,velocity,math_random_float_range(0.75f,0.95f));
-        life=(((int)(math_random_int_range(15,30)) * 5 + 2) / 6);
+        life=PAL_FRAMES(math_random_int_range(15,30));
         part_spawn_spark_pal(pos,velocity,particle->color,*(int *)((u8 *)motion + 0x14),life,0,particle->texture,particle->blend,particle->size,FloatToInt(particle->position[3]));
     } else FastVecScale(motion,motion,0.96f);
 }

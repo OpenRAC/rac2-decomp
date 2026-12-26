@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -20,8 +21,8 @@ void part_spawn_upward_pal(char *self) {
         matrix_mul_vec3(point, g_upward_particle_offset, self + 0xC0);
         FastVecAdd(point, point, self + 0x10);
         vec_add_random_offset(point, 0.5f);
-        vec_scale_to_length(direction, direction, math_random_float_range(8.0f, 12.0f) * 0.020000001f);
-        vec_add_random_offset(direction, 0.080000006f);
+        vec_scale_to_length(direction, direction, math_random_float_range(8.0f, 12.0f) * PAL_SPEED(PER_SEC(1)));
+        vec_add_random_offset(direction, PAL_SPEED(PER_SEC(4)));
         kind = math_random_int_below(2);
         enemy_spawn_record(point, direction, &g_upward_particle_settings, (void *)kind, math_random_int_range(-2, 2));
     }
@@ -38,9 +39,9 @@ void part_spawn_spray_pal(Moby *self) {
     *(VecQuad *)direction = 0;
     count = math_random_int_below(5);
     for (i = 0; i < count + 1; i++) {
-        *(VecQuad *)point = *(VecQuad *)(state + 0x90);
+        vec_copy(point, state + 0x90);
         vec_add_random_offset(point, 0.5f);
-        vec_add_random_offset(direction, 0.010000001f);
+        vec_add_random_offset(direction, PAL_SPEED(PER_SEC_SQ(30)));
         enemy_spawn_record(point, direction, &g_spray_particle_settings, (void *)1, math_random_int_range(-5, 5));
     }
 }

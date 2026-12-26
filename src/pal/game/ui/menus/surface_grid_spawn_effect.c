@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 
 /* surface_grid_spawn_effect_pal, the PAL copy of surface_grid_spawn_effect: the same C, where scale *(int *)((char *)state + 0x80); scale *(int *)((char *)state + 0x84). */
@@ -30,11 +31,11 @@ void surface_grid_spawn_effect_pal(Moby *obj)
             parameters.f[2] = *(f32 *)&state->speed_change;
             distance = coll_get_distance_if_in_field(&position, 4.0f);
             if (1.0f < distance)
-                part_spawn_size_changing(&position, &parameters, (((int)(state->life) * 5 + 2) / 6), 0x00808080,
+                part_spawn_size_changing(&position, &parameters, PAL_FRAMES(state->life), 0x00808080,
                         state->sound_volume * 210000.0f,
                         state->start_alpha, state->end_alpha, 0.0f,
                         state->end_size, 0, 3);
-            state->timer = (((int)(state->start_ticks) * 5 + 2) / 6);
+            state->timer = PAL_FRAMES(state->start_ticks);
         }
     }
 }

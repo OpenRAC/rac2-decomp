@@ -79,7 +79,7 @@ void DrawBoltCounterDeltas_pal(void)
         one = 1;
         switch (row->state) {
         case 1:
-            fade = (float)row->age * 0.0714285746f;
+            fade = (float)row->age * 0.071428575f;
             first_color = FastTweenColor(0x00F0C070, 0x55F0C070, fade);
             second_color = FastTweenColor(0x00442D00, 0x60442D00, fade);
             if (row->value < 0)
@@ -96,7 +96,7 @@ void DrawBoltCounterDeltas_pal(void)
             break;
         case 2:
             if (row->timer < 12)
-                fade = (float)row->timer * 0.0714285746f;
+                fade = (float)row->timer * 0.071428575f;
             else
                 fade = 1.0f;
             first_color = 0x55F0C070;
@@ -117,7 +117,7 @@ void DrawBoltCounterDeltas_pal(void)
             if (row->timer < 6)
                 fade = 1.0f;
             else
-                fade = 1.0f - ((float)row->timer - 7.0f) * 0.142857149f;
+                fade = 1.0f - ((float)row->timer - 7.0f) * 0.14285715f;
             first_color = FastTweenColor(0x00F0C070, 0x55F0C070, fade);
             second_color = FastTweenColor(0x00442D00, 0x60442D00, fade);
             if (row->value < 0)

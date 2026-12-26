@@ -22,6 +22,7 @@
  * - Case 9's start flags are set g_hero_l11_input_blocked first, then g_hero_control_locked.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -701,7 +702,7 @@ void arena_controller_update_us2(u8 *obj) {
             arena_queue_voice_line(obj, math_random_int_below(2) + 0x1B);
             for (k8 = 0; k8 < 4; k8++) {
                 st->phase[k8] = (f32)k8 * 0.25f;
-                st->speed[k8] = math_random_float_range(g_l11_laser_speed_range[0], g_l11_laser_speed_range[1]) * 0.016666668f;
+                st->speed[k8] = math_random_float_range(g_l11_laser_speed_range[0], g_l11_laser_speed_range[1]) * PER_SEC(1);
                 st->delay[k8] = math_random_float_range(g_arena_spawn_delay_range[0], g_arena_spawn_delay_range[1]);
             }
         } else if (OBJ->command == 0) {
@@ -710,7 +711,7 @@ void arena_controller_update_us2(u8 *obj) {
             lt1 = &g_joba_lights[*g_arena_light_lists[st->light] & 0x7FFF];
             q1 = (u8 *)&g_moby_l11_table[st->lamp];
             if (lt1->height < 421.266f) {
-                f1 = lt1->height + 0.008333334f;
+                f1 = lt1->height + PER_SEC_SQ(30);
                 lt1->height = f1;
                 *(f32 *)(q1 + 0x18) = f1;
             }
@@ -751,7 +752,7 @@ void arena_controller_update_us2(u8 *obj) {
                 arena_refresh_squad_slots(obj);
             }
             if (g_hero_l11_input_blocked == 0) {
-                if (g_hero.motion.pos[2] > 480.0f && g_hero.motion.vertical_speed < 0.033333335f) {
+                if (g_hero.motion.pos[2] > 480.0f && g_hero.motion.vertical_speed < PER_SEC(2)) {
                     g_hero_l11_input_blocked = 1;
                     g_hero_control_locked = 1;
                     moby_update_class_specials((char *)obj);
@@ -776,7 +777,7 @@ void arena_controller_update_us2(u8 *obj) {
                 }
                 st->heading = fast_arc_tan(g_hero.motion.pos[0] - ((f32 *)arena_get_center_point(obj))[0],
                                            g_hero.motion.pos[1] - ((f32 *)arena_get_center_point(obj))[1]);
-                st->heading = FastAddRotations(st->heading, -1.5707965f);
+                st->heading = FastAddRotations(st->heading, -DEG(90));
                 for (k10 = st->counts[3]; k10 < rec6->h[3]; k10++) {
                     arena_activate_fighter_of_class(obj, 0xDF7, 1);
                 }
@@ -811,7 +812,7 @@ void arena_controller_update_us2(u8 *obj) {
                 if (w1 + 1 < cl1->count && next1->b[3] != 0) {
                     st->heading = fast_arc_tan(g_hero.motion.pos[0] - ((f32 *)arena_get_center_point(obj))[0],
                                                g_hero.motion.pos[1] - ((f32 *)arena_get_center_point(obj))[1]);
-                    st->heading = FastAddRotations(st->heading, -1.5707965f);
+                    st->heading = FastAddRotations(st->heading, -DEG(90));
                     st->wave++;
                     rec8 = &g_arena_challenge_table[st->cls]->records[st->wave];
                     for (k11 = st->counts[3]; k11 < rec8->h[3]; k11++) {
@@ -894,7 +895,7 @@ void arena_controller_update_us2(u8 *obj) {
             lt2 = &g_joba_lights[*g_arena_light_lists[st->light] & 0x7FFF];
             m3 = &g_moby_l11_table[st->lamp];
             if (lt2->height > 419.766f) {
-                f2 = lt2->height - 0.008333334f;
+                f2 = lt2->height - PER_SEC_SQ(30);
                 lt2->height = f2;
                 m3->position[2] = f2;
             }

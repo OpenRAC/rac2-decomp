@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
@@ -62,7 +63,7 @@ trail:
         FastVecAdd((char *)&local.point, (char *)&local.point, (char *)&local.step);
         first = math_random_angle();
         second = math_random_angle();
-        vec_build_spherical_offset((float *)&local.velocity, 0.012500001f, first, second);
+        vec_build_spherical_offset((float *)&local.velocity, PER_SEC(0.75f), first, second);
         particle = part_spawn_trailing_spark((char *)&local.point, (char *)&local.velocity, 0x4FFF0000, 0x1FFF0000, 10, 1, 80000.0f);
         if (particle) particle->texture = (*(unsigned char **)(textures + 0x184))[7];
         particle = part_spawn_trailing_spark((char *)&local.point, (char *)&local.velocity, 0x4FFF1010, 0x1FFF1010, 10, 1, 60000.0f);

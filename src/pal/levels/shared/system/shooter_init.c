@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -37,8 +39,8 @@ int shooter_init_pal(Moby *moby)
     vars->reaction.gravity=0.006f;
     vars->reaction.big_top_time=5; vars->reaction.big_land_time=11; vars->info.morph=1;
     vars->reaction.state=10;
-    vars->reaction.speed=0.22000001f;
-    vars->reaction.rise_speed=0.10000001f;
+    vars->reaction.speed=PAL_SPEED(PER_SEC(11));
+    vars->reaction.rise_speed=PAL_SPEED(PER_SEC(5));
     vars->reaction.fall_gravity=0.012f;
     vars->reaction.bounce=0.4f;
     vars->update_dist=owner_class;
@@ -55,19 +57,19 @@ int shooter_init_pal(Moby *moby)
     vars->move.clearance=0.5f;
     vars->move.max_step_up=0.5f;
     vars->move.max_step_down=0.5f;
-    vars->move.max_slope=1.22173059f;
+    vars->move.max_slope=DEG(70);
     random_angle=math_random_float_range(20.0f,25.0f);
-    { float speed=g_shooter_motion_defaults.unk_018;
+    { float speed=g_shooter_motion_defaults.turn_speed;
     vars->move.arrive_distance=0.5f;
     vars->move.walk_anim=0; vars->move.run_anim=0;
-    vars->move.walk_angle=random_angle*0.017453294f;
-    vars->move.gravity=speed*0.00040000002f; }
+    vars->move.walk_angle=random_angle*DEG(1);
+    vars->move.gravity=speed*PAL_ACCEL(PER_SEC_SQ(1)); }
     if(moby->oclass==0xed4) vars->move.radius=1.0f;
-    if(moby->oclass==0xee1) vars->move.radius=1.1f;
+    if(moby->oclass==MOBY_CLASS_RECEIVER_BOT) vars->move.radius=1.1f;
     if(vars->accel==0.0f && vars->speed==0.0f && vars->attack_accel==0.0f && vars->attack_speed==0.0f) {
-        float a=g_shooter_motion_defaults.unk_000,b=g_shooter_motion_defaults.unk_004;
-        float c=g_shooter_motion_defaults.unk_008,d=g_shooter_motion_defaults.f_c;
-        float e=g_shooter_motion_defaults.unk_010,f=g_shooter_motion_defaults.unk_014;
+        float a=g_shooter_motion_defaults.walk_speed,b=g_shooter_motion_defaults.run_speed;
+        float c=g_shooter_motion_defaults.strafe_speed,d=g_shooter_motion_defaults.back_speed;
+        float e=g_shooter_motion_defaults.turn_rate,f=g_shooter_motion_defaults.aim_rate;
         vars->accel=a;
         vars->speed=b;
         vars->attack_accel=c;
@@ -77,10 +79,10 @@ int shooter_init_pal(Moby *moby)
         vars->attack_turn_accel=e;
         vars->attack_turn_speed=f;
     }
-    moby_set_controller_speed_limits(moby,vars->accel*0.00040000002f,vars->speed*0.020000001f,vars->turn_accel*6.981318e-06f,vars->turn_speed*0.0003490659f);
+    moby_set_controller_speed_limits(moby,vars->accel*PAL_ACCEL(PER_SEC_SQ(1)),vars->speed*PAL_SPEED(PER_SEC(1)),vars->turn_accel*PAL_ACCEL(DEG_PER_SEC_SQ(1)),vars->turn_speed*PAL_SPEED(DEG_PER_SEC(1)));
     random_angle=math_random_float_range(20.0f,40.0f);
     vars->move.weave_max_frames=120; vars->move.weave_min_frames=180;
-    vars->move.weave_angle=random_angle*0.017453294f;
+    vars->move.weave_angle=random_angle*DEG(1);
     {
         void *initial_position=(unsigned char *)vars->wander.home;
         void *position=(unsigned char *)moby->position;
@@ -104,7 +106,7 @@ int shooter_init_pal(Moby *moby)
     switch(moby->oclass) {
     case 0xec0: vars->part_kind=0; vars->blocks.parts=0; break;
     case 0xed4:
-    case 0xee1: vars->part_kind=2; break;
+    case MOBY_CLASS_RECEIVER_BOT: vars->part_kind=2; break;
     }
     moby_start_or_forward_anim_pal(moby,rand()&1,0,1.0f);
     if(vars->waits_asleep!=0) {

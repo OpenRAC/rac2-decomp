@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -44,7 +45,7 @@ void enemy_update_move_by_type(Moby *object)
             if (object->command == 0) return;
             FastVecSub(local, state->point, object->position);
             rotation = &object->rot[2];
-            vec_scale_to_length(local, local, state->walk_speed * 0.016666668f);
+            vec_scale_to_length(local, local, state->walk_speed * PER_SEC(1));
             heading = fast_arc_tan(state->point[0] - object->position[0],
                                     state->point[1] - object->position[1]);
             math_approach_target_with_direction_mode(rotation, heading, (float *)&state->move.turn_velocity, state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, 0);
@@ -63,7 +64,7 @@ void enemy_update_move_by_type(Moby *object)
             FastVecAdd(local, object->position, local);
             moby_l01_turn_toward_target(object, (char *)local);
             if (!(state->move.ground_height <= object->position[2])) return;
-            if (state->move.velocity[2] > 0.003333333647f) state->move.velocity[2] = 0.003333333647f;
+            if (state->move.velocity[2] > 0.0033333336f) state->move.velocity[2] = 0.0033333336f;
             return;
         }
         if (state->is_running != 0) moby_step_at_own_position_factor((unsigned char *)object, state->step_speed);
@@ -72,8 +73,8 @@ void enemy_update_move_by_type(Moby *object)
     }
     case 4:
         moby_turn_toward_target_and_step(object, state->point, state->turn_speed);
-        if (object->position[2] >= state->move.ground_height && state->move.velocity[2] > 0.003333333647f)
-            state->move.velocity[2] = 0.003333333647f;
+        if (object->position[2] >= state->move.ground_height && state->move.velocity[2] > 0.0033333336f)
+            state->move.velocity[2] = 0.0033333336f;
         if ((unsigned int)(object->state - 11) > 1) return;
         if (state->move.blocked_frames < 16) return;
         if (state->move.velocity[2] < 0.001f && (s32)state->move.wall_moby == 0)
@@ -95,7 +96,7 @@ void enemy_update_move_by_type(Moby *object)
         hero_set_control_motion_and_step(object, velocity);
         state->move.radius = scale;
         if (vector_length_sq(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
-            (state->bite_count)++;
+            state->bite_count++;
             position = object->position;
             FastVecAdd(position, position, state->move.last_step);
             reflect_vector(velocity, local, &g_normalize_scratch_vec);

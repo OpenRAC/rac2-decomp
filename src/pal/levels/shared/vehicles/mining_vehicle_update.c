@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -256,10 +259,10 @@ void mining_vehicle_update_pal(Moby *moby)
         qcopy(vars->home, moby->position);
         qzero(vars->vel);
         switch (g_current_map_index) {
-        case 8:
+        case LEVEL_TABORA:
             g_hero.ship_hp_max = g_mining_vehicle_max_health_b;
             break;
-        case 19:
+        case LEVEL_GRELBIN:
             g_hero.ship_hp_max = g_mining_vehicle_max_health_c;
             break;
         default:
@@ -285,7 +288,7 @@ void mining_vehicle_update_pal(Moby *moby)
             g_hero.state.current != HERO_STATE_APPROACH_TARGET_POSE && g_hero.health.hp > 0 &&
             g_cutscene_l08_active_flag == 0 && g_hero.grounded_frames &&
             (!g_hero.ground_moby || (g_hero.ground_moby->oclass != 0x13e &&
-                                    g_hero.ground_moby->oclass != 0x46f)) &&
+                                    g_hero.ground_moby->oclass != MOBY_CLASS_TELEPORTER)) &&
             moby_bounds_distance(moby, g_hero.moby) < g_mining_vehicle_player_range &&
             g_hero.state.current != HERO_STATE_RIDE) {
             s32 ready = TryClaimNotice(7, 0x12ea, 1) != 0;
@@ -379,16 +382,16 @@ void mining_vehicle_update_pal(Moby *moby)
             if (moby->state == 3)
                 hover_height = g_mining_vehicle_hover_height_high * vars->power + g_mining_vehicle_hover_height_mid * (1.0f - vars->power);
             vars->throttle = input_throttle;
-            input_pitch *= 0.017453294f;
+            input_pitch *= DEG(1);
             input_pitch *= g_mining_vehicle_input_pitch_scale;
             speed = FastVecLength(vars) * vars->power;
-            speed_max = g_mining_vehicle_max_speed * 0.020000001f;
-            rate = g_mining_vehicle_accel_rate * 0.020000001f;
+            speed_max = g_mining_vehicle_max_speed * PAL_SPEED(PER_SEC(1));
+            rate = g_mining_vehicle_accel_rate * PAL_SPEED(PER_SEC(1));
             steer = (speed < rate ? speed : rate) / rate * g_mining_vehicle_steer_blend + (1.0f - g_mining_vehicle_steer_blend) +
                     g_mining_vehicle_hover_extra * (1.0f - vars->power);
-            turn = input_turn * steer * 0.0003490659f;
+            turn = input_turn * steer * PAL_SPEED(DEG_PER_SEC(1));
             vars->yaw = FastAddRotations(vars->yaw, g_mining_vehicle_turn_rate * turn);
-            turn_rad = input_turn * 0.017453294f;
+            turn_rad = input_turn * DEG(1);
             bank = g_mining_vehicle_bank_scale * turn_rad;
             bank *= vars->power;
             bank *= g_mining_vehicle_bank_throttle_mix * input_throttle + (1.0f - g_mining_vehicle_bank_throttle_mix);
@@ -404,12 +407,12 @@ void mining_vehicle_update_pal(Moby *moby)
                 sign = -1.0f;
             turn_factor = math_fabs(input_turn), damping = IntegerPower(2, (speed_max - speed) / speed_max);
             push = input_throttle + g_mining_vehicle_turn_push * turn_factor * sign;
-            push *= 0.00040000002f;
+            push *= PAL_ACCEL(PER_SEC_SQ(1));
             push *= g_mining_vehicle_push_scale;
             acceleration = push * damping;
-            spin = vars->power * 0.0003490659f;
+            spin = vars->power * PAL_SPEED(DEG_PER_SEC(1));
             vars->rate[0] = spin * g_mining_vehicle_spin_rate;
-            strength = g_mining_vehicle_sway_strength * 0.0003490659f;
+            strength = g_mining_vehicle_sway_strength * PAL_SPEED(DEG_PER_SEC(1));
             rates = vars->rate;
             angle = vars->angle;
             {
@@ -442,7 +445,7 @@ void mining_vehicle_update_pal(Moby *moby)
             if (moby->position[2] < height + hover_height + 0.3f && special)
                 moby->state = 5;
             grounded = 1;
-            vars->vel[2] -= g_mining_vehicle_gravity * 0.00040000002f;
+            vars->vel[2] -= g_mining_vehicle_gravity * PAL_ACCEL(PER_SEC_SQ(1));
             if (height != 0.0f) {
                 vec_scale_to_length(basis[2], g_collision_l08_result.normal.f, 1.0f);
                 FastVecCross(basis[1], moby->rot_rows, basis[2]);
@@ -475,18 +478,18 @@ void mining_vehicle_update_pal(Moby *moby)
                     matrix_mul_vec3(vars, vars, moby->rot_rows);
                 }
                 vec_scale_to_length(thrust, moby->rot_rows, acceleration);
-                if (vars->pitch < -0.78539824f) {
+                if (vars->pitch < -DEG(45)) {
                     if (thrust[2] > 0.0f)
                         thrust[2] = 0.0f;
                     vec_scale_to_length(thrust, thrust, acceleration);
                 } else {
-                    float climb = g_mining_vehicle_gravity * 0.000100000005f;
+                    float climb = g_mining_vehicle_gravity * PAL_ACCEL(PER_SEC_SQ(0.25f));
                     if (thrust[2] > climb)
                         thrust[2] = climb;
                     vec_scale_to_length(thrust, thrust, acceleration);
                 }
                 {
-                    float side = input_strafe * 0.00040000002f;
+                    float side = input_strafe * PAL_ACCEL(PER_SEC_SQ(1));
                     vec_scale_to_length(scratch, moby->rot_rows[1], g_mining_vehicle_side_scale * side * vars->power);
                 }
                 FastVecAdd(thrust, thrust, scratch);
@@ -499,7 +502,7 @@ void mining_vehicle_update_pal(Moby *moby)
             moby->collision = 0;
             collision = coll_process_triangles(basis[0], g_mining_vehicle_collision_radius);
             if (!collision) {
-                if (g_current_map_index == 19) {
+                if (g_current_map_index == LEVEL_GRELBIN) {
                     s32 saved = (s32)(((Moby *)g_hero.moby))->collision;
                     (((Moby *)g_hero.moby))->collision = 0;
                     collision = coll_test_point(basis[0], 0, moby, g_mining_vehicle_collision_radius);
@@ -517,9 +520,9 @@ void mining_vehicle_update_pal(Moby *moby)
                     if (grounded) {
                         g_collision_l08_result.pushed.f[0] -= basis[0][0];
                         g_collision_l08_result.pushed.f[1] -= basis[0][1];
-                        if (g_collision_l08_result.pushed.f[0] < 0.060000002f)
+                        if (g_collision_l08_result.pushed.f[0] < PAL_SPEED(0.05f))
                             g_collision_l08_result.pushed.f[0] *= vars->power;
-                        if (g_collision_l08_result.pushed.f[1] < 0.060000002f)
+                        if (g_collision_l08_result.pushed.f[1] < PAL_SPEED(0.05f))
                             g_collision_l08_result.pushed.f[1] *= vars->power;
                         g_collision_l08_result.pushed.f[0] += basis[0][0];
                         g_collision_l08_result.pushed.f[1] += basis[0][1];
@@ -591,17 +594,17 @@ void mining_vehicle_update_pal(Moby *moby)
         {
             float reach = g_mining_vehicle_reach_a;
             switch (g_current_map_index) {
-            case 8:
+            case LEVEL_TABORA:
                 reach = g_mining_vehicle_reach_b;
                 break;
-            case 19:
+            case LEVEL_GRELBIN:
                 reach = g_mining_vehicle_reach_c;
                 break;
             }
             make_hit_descriptor(basis[2], moby, 0x10000, vars, reach);
         }
         coll_process_hit(basis[0], 0, moby, basis[2], g_mining_vehicle_hit_radius_a);
-        if (FastVecLength(vars) > g_mining_vehicle_speed_limit * 0.020000001f) {
+        if (FastVecLength(vars) > g_mining_vehicle_speed_limit * PAL_SPEED(PER_SEC(1))) {
             moby_transform_joint_to_world(moby, 1, scratch);
             coll_process_hit(scratch, 0, moby, basis[2], g_mining_vehicle_hit_radius_b);
         }
@@ -627,21 +630,21 @@ void mining_vehicle_update_pal(Moby *moby)
     }
     vars->last_z = moby->position[2];
     {
-        float step = vars->power * 0.0003490659f;
+        float step = vars->power * PAL_SPEED(DEG_PER_SEC(1));
         vars->bob_phase = FastAddRotations(vars->bob_phase, g_mining_vehicle_bob_speed * step);
     }
     vars->bob_offset = FastSin(vars->bob_phase) * g_mining_vehicle_bob_amplitude * vars->power;
     moby->position[2] += vars->bob_offset * vars->power;
     {
-        float k = vars->power * 0.0003490659f;
-        moby_wobble(moby, vars->sway, &vars->sway[1], g_mining_vehicle_sway_angle * 0.017453294f,
+        float k = vars->power * PAL_SPEED(DEG_PER_SEC(1));
+        moby_wobble(moby, vars->sway, &vars->sway[1], g_mining_vehicle_sway_angle * DEG(1),
                       g_mining_vehicle_sway_scale_x * k, g_mining_vehicle_sway_scale_y * k);
     }
     moby->rot[2] = vars->yaw;
     moby->rot[0] = FastAddRotations(moby->rot[0], vars->roll);
     moby->rot[1] = FastAddRotations(moby->rot[1], vars->pitch);
     if (moby->state == 3) {
-        if (g_current_map_index == 8 || g_current_map_index == 19) {
+        if (g_current_map_index == LEVEL_TABORA || g_current_map_index == LEVEL_GRELBIN) {
             switch (vars->mode8a) {
             case 0:
                 if (vars->f68 < g_hud_l08_bar_threshold[0]) {
@@ -650,7 +653,7 @@ void mining_vehicle_update_pal(Moby *moby)
                 }
                 break;
             case 1:
-                (vars->timer88)++;
+                vars->timer88++;
                 if (vars->timer88 > (g_mining_vehicle_timer_max * 5 + 2) / 6)
                     vars->timer88 = (g_mining_vehicle_timer_max * 5 + 2) / 6;
                 if (vars->f68 > g_hud_l08_bar_threshold[0])

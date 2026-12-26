@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -36,18 +37,18 @@ void twin_trail_effect_update(Moby *self)
     scaleRatio = self->scale / parent->scale;
     trailLength = 243600.0f;
     trailFade = 0.1f;
-    angle = FastAddRotations(self->rot[1], 0.05235988646745682f);
+    angle = FastAddRotations(self->rot[1], PER_SEC(DEG(180)));
     self->rot[1] = angle;
 
     leftDir.q = 0;
-    leftDir.f[1] = 0.5378739833831787f;
-    leftDir.f[2] = -0.3785569965839386f;
+    leftDir.f[1] = 0.537874f;
+    leftDir.f[2] = -0.378557f;
     FastVecScale(&leftDir, &leftDir, scaleRatio);
     part_spawn_object_following_effect(&leftDir, self, 0x150000FF, trailLength, -1, 1, trailFade, 2, 1, -1);
 
     rightDir.q = 0;
-    rightDir.f[1] = 0.5123069882392883f;
-    rightDir.f[2] = 0.37711501121520996f;
+    rightDir.f[1] = 0.512307f;
+    rightDir.f[2] = 0.377115f;
     FastVecScale(&rightDir, &rightDir, scaleRatio);
     part_spawn_object_following_effect(&rightDir, self, 0x150000FF, trailLength, -1, 1, trailFade, 2, 1, -1);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/usage_stat.h"
 
 typedef struct {
@@ -20,8 +21,6 @@ typedef struct {
     float throttle;
 } Input;
 
-extern float g_stick_axis_x[];
-extern float g_stick_axis_y[];
 extern s32 g_ship_steer_option MACRO_ADDR;
 extern s32 g_invert_aim_option MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
@@ -43,7 +42,7 @@ void ship_read_steer_and_throttle(char *vehicle, float *steerOut, float *throttl
     if (input->flags & 1) {
         *steerOut = 0.0f;
     } else {
-        *steerOut = g_stick_axis_x[0];
+        *steerOut = g_pad_state.analog[RIGHT_X];
         if (g_ship_steer_option == 0)
             *steerOut = -*steerOut;
     }
@@ -70,7 +69,7 @@ void ship_read_steer_and_throttle(char *vehicle, float *steerOut, float *throttl
     if (input->flags & 2) {
         *throttle_out = 0.0f;
     } else {
-        stick_y = g_stick_axis_y[0];
+        stick_y = g_pad_state.analog[RIGHT_Y];
         *throttle_out = -stick_y;
         if (g_invert_aim_option == 0)
             *throttle_out = stick_y;

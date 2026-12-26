@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -9,6 +10,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "moby_classes.h"
 #include "globals/megaturret_list.h"
 
 #include "structs/hero.h"
@@ -80,7 +82,7 @@ void megaturret_update_pal(Moby *self)
         qcopy(&old, (Vec4f *)self->position);
         FastVecAdd((Vec4f *)self->position, (Vec4f *)self->position, child);
         part_steer_effect_direction(child->flight_effect, child, 0);
-        vec_add_object_direction_scaled((Vec4f *)self->position, child, g_megaturret_speed * 0.00040000002f);
+        vec_add_object_direction_scaled((Vec4f *)self->position, child, g_megaturret_speed * PAL_ACCEL(PER_SEC_SQ(1)));
         vec_transform_or_copy((Vec4f *)self->position, (Vec4f *)self->position);
         filter[0] = 0;
         filter[1] = 0xc5a;
@@ -92,7 +94,7 @@ void megaturret_update_pal(Moby *self)
         sweep.mode = 2;
         sweep.radius = 0.13f;
         sweep.step = g_megaturret_sweep_step;
-        sweep.scale = 0.5555556f;
+        sweep.scale = PER_SEC_SQ(2000);
         sweep.zero48 = 0;
         sweep.zero4c = 0;
         sweep.flag = 1;
@@ -104,7 +106,7 @@ void megaturret_update_pal(Moby *self)
         if (result != 2)
             break;
         hit = sweep.object;
-        if (!hit || (hit->oclass != 0xcb && hit->oclass != 0x1366 && hit->oclass != 0x1367)) {
+        if (!hit || (hit->oclass != MOBY_CLASS_DECOY && hit->oclass != MOBY_CLASS_MINITURRET && hit->oclass != MOBY_CLASS_MEGATURRET)) {
             qzero_nc(child);
             child->attachment = hit;
             if (hit) {
@@ -172,8 +174,8 @@ void megaturret_update_pal(Moby *self)
         Moby *attached = child->attachment;
 
         if (attached) {
-            if (attached->state != 254) {
-                if (attached->state != 253)
+            if (attached->state != MOBY_FREE) {
+                if (attached->state != MOBY_DELETED)
                     break;
             }
             self->collision = 0;

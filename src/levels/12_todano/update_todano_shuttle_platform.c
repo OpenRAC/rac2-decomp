@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "pvars/todano_shuttle_platform.h"
 #include "structs/moby.h"
@@ -54,7 +55,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
             for (delay = 0; delay < 2; delay++) {}
         }
         pushable_moby_update(self, &vars->push, 1.5f, 1.5f, 0.1f, vars->extent);
-        node_ids=(s32 *)(vars->node_ids);
+        node_ids=(s32 *)vars->node_ids;
         for (i = 0; i < 2; i++, node_ids++) {
             if (*node_ids != -1)
                 moby_update_empty_alt(g_moby_list_start_gp + (*node_ids << 8));
@@ -85,7 +86,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
             }
         }
         oldSpeed=vars->speed;
-        math_approach_target_with_braking(&vars->speed, speed, vars->acceleration*0.00027777778f, vars->braking*0.00027777778f, g_speed_gate_braking*0.016666668f);
+        math_approach_target_with_braking(&vars->speed, speed, vars->acceleration*PER_SEC_SQ(1), vars->braking*PER_SEC_SQ(1), g_speed_gate_braking*PER_SEC(1));
         FastVecSub(delta, &motion, self->position);
         delta[2]=0;
         vec_scale_to_length(delta, delta, vars->speed);
@@ -124,13 +125,13 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         {
             f32 denominator = IntToFloat(60);
 
-            angle *= 6.2831855f;
+            angle *= 2 * PI;
             {
                 s32 first = g_speed_gate_first_value;
                 s32 second = g_speed_gate_second_value;
 
                 angle /= denominator;
-                self->glow_color = PulseColor(first, second, angle - 3.1415927f);
+                self->glow_color = PulseColor(first, second, angle - PI);
             }
         }
     }

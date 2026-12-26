@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -47,7 +49,6 @@ extern char  D_L00_001B8C80_2[];
 extern char  g_hero_l00_position[];
 
 extern void ref_L00_002B9598_0(int);
-extern int g_hero_state_flags;
 /* Tilts the hero toward a reference up vector (the one at 0x2A0, or world up adjusted in mode
    2). In mode 1 with the halfword at 0x34E set, it also moves the position so that the point 0.8
    units up the hero's body stays where it was. */
@@ -112,13 +113,13 @@ void hero_steer_reference_point(void)
     float correction[4] __attribute__((aligned(16)));
     float opposition, limit, desired_length, angle, scale, step, length, adjustment;
     hero_resolve_stick_direction(0, 1.0f);
-    hero_steer_heading(0, 0.02f, 0.2f, 0.061086535f);
+    hero_steer_heading(0, 0.02f, 0.2f, PER_SEC(DEG(210)));
     if (g_hero.state.current == HERO_STATE_WRENCH_COMBO) {
         if (g_hero.stick_magnitude < 0.2f) g_hero.motion.move_yaw = g_hero.motion.rot[2];
         g_hero.target_speed = 0.4f;
     } else if (g_hero.state.current == HERO_STATE_WRENCH_THROW) g_hero.target_speed = 0.0f;
-    desired[0] = FastCos(g_hero.motion.move_yaw) * g_hero.target_speed * 0.09833333641290665f;
-    desired[1] = FastSin(g_hero.motion.move_yaw) * g_hero.target_speed * 0.09833333641290665f;
+    desired[0] = FastCos(g_hero.motion.move_yaw) * g_hero.target_speed * PER_SEC(5.9f);
+    desired[1] = FastSin(g_hero.motion.move_yaw) * g_hero.target_speed * PER_SEC(5.9f);
     desired[2] = 0.0f;
     qcopy_nc(original, desired);
     if (g_hero.impulse_speed > 0.0f) {
@@ -134,29 +135,29 @@ void hero_steer_reference_point(void)
     }
     if (opposition > 1.0f) opposition = 1.0f;
     if (opposition < 0.0f) opposition = 0.0f;
-    limit = g_hero.target_speed * 0.00068055559f;
-    limit += opposition * 0.00055555557f;
-    if (g_hero_state_flags) limit = 0.00030555556f;
-    if (g_hero.state.current == HERO_STATE_WRENCH_COMBO && g_hero.state_timer < 15 && g_hero.motion.full_speed < 0.050000004f)
-        limit = 0.0030555557f;
-    if (g_hero.motion.full_speed > 0.09833333641290665f) limit = 0.0036111111f;
+    limit = g_hero.target_speed * 0.0006805556f;
+    limit += opposition * PER_SEC_SQ(2);
+    if (g_pad_state.no_direction) limit = PER_SEC_SQ(1.1f);
+    if (g_hero.state.current == HERO_STATE_WRENCH_COMBO && g_hero.state_timer < 15 && g_hero.motion.full_speed < PER_SEC(3))
+        limit = PER_SEC_SQ(11);
+    if (g_hero.motion.full_speed > PER_SEC(5.9f)) limit = PER_SEC_SQ(13);
     if (g_hero.impulse_speed > 0.0f) {
         opposition = -FastVecDot(original, previous);
         length = FastVecLength(original);
         if (length > 0.0f) opposition /= length;
         length = vec_length_xy(previous);
-        adjustment = (length - opposition) / length * 0.00083333335f;
-        if (g_hero.stick_magnitude < 0.3f && adjustment < 0.00083333335f) adjustment = 0.00083333335f;
+        adjustment = (length - opposition) / length * PER_SEC_SQ(3);
+        if (g_hero.stick_magnitude < 0.3f && adjustment < PER_SEC_SQ(3)) adjustment = PER_SEC_SQ(3);
         if (limit < adjustment) limit = adjustment;
     }
     FastVecSub(delta, desired, g_hero.motion.resolved_velocity_xy);
     delta[2] = 0.0f;
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
     FastVecAdd(g_hero.motion.velocity, g_hero.motion.resolved_velocity_xy, delta);
-    if (g_hero.ground_slope > 0.087266475f) {
+    if (g_hero.ground_slope > DEG(5)) {
         angle = fast_arc_tan(g_hero.ground_normal[0], g_hero.ground_normal[1]);
         scale = g_hero.ground_slope * 0.16976526f;
-        step = g_hero.ground_slope * 0.0030062596779316664f;
+        step = g_hero.ground_slope * 0.0030062597f;
         delta[0] = FastCos(angle) * scale;
         delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
@@ -169,9 +170,9 @@ void hero_steer_reference_point(void)
     delta[2] = 0.0f;
     g_hero.run_blend = FastVecDot(delta, desired);
     desired_length = FastVecLength(desired);
-    if (desired_length > 0.0f) g_hero.run_blend /= desired_length * 0.09833333641290665f;
+    if (desired_length > 0.0f) g_hero.run_blend /= desired_length * PER_SEC(5.9f);
     ref_L00_002B9598_0(0);
-    if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
+    if (g_hero.ice_ground_pitch < DEG(1) && g_hero.ground_pitch > DEG(5))
         FastVecScale(g_hero.motion.velocity, g_hero.motion.velocity, FastCos(g_hero.ground_pitch));
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
@@ -200,7 +201,7 @@ int hero_play_sound(int index, int flags)
 void hero_queue_delayed_event(int event_id, int delay, int event_arg)
 {
     Hero *hero = &g_hero;
-    short *entry = (short *)(hero->delayed_sounds);
+    short *entry = (short *)hero->delayed_sounds;
     int i;
     for (i = 0; i < 8; i++, entry += 4) {
         if (entry[0] != 0)
@@ -356,7 +357,7 @@ void hero_setup_attached_object_transform(void)
     }
     if (special && !hero_probe_ground_slope_ahead()) {
         g_hero.aim_yaw = D_L00_001B8C80_A508.z;
-        g_hero.aim_pitch = FastAddRotations(-D_L00_001B8C80_A508.y, 0.12217305600643158f);
+        g_hero.aim_pitch = FastAddRotations(-D_L00_001B8C80_A508.y, DEG(7));
     }
     object = g_hero.items[0].moby;
     if (!moby_is_class_71(object))
@@ -366,7 +367,7 @@ void hero_setup_attached_object_transform(void)
         hero_play_sound(17, 0);
     object->state = 10;
     record = object->pvars;
-    if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > 0.6632251739501953f
+    if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > DEG(38)
         && !g_hero.wall_is_crate)
         *(short *)(record + 0x76) = 1;
     matrix = record + 0x40;
@@ -389,8 +390,8 @@ void hero_setup_attached_object_transform(void)
     copy_matrix_rotation(composed, transform);
     mat_get_euler_angles(composed, object->rot);
     *(int *)(record + 0x64) = 0;
-    *(float *)(record + 0x60) = 0.38333335518836975f;
-    if (g_hero.motion.platform_speed < 0.3333333432674408f) {
+    *(float *)(record + 0x60) = 0.38333336f;
+    if (g_hero.motion.platform_speed < PER_SEC(20)) {
         moby_trail_start(object, ((u8 *)(&g_hero.wrench_trail)));
         moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
         moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);

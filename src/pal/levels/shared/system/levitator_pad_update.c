@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -50,7 +51,7 @@ void levitator_l11_pad_update_pal(Moby *obj)
         break;
     }
     if (obj->in_view != 0) {
-        pulse = FastAddRotations(rig->pulse, 0.12566373f);
+        pulse = FastAddRotations(rig->pulse, PAL_SPEED(PER_SEC(DEG(360))));
         rig->pulse = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)

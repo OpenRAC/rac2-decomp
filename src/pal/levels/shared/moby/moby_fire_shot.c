@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/hoverbomb_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -47,7 +48,7 @@ void moby_fire_shot_pal(Moby *moby, char *muzzle_pos)
 
     rec = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     value = *(float *)(rec + 0x50);
-    step_speed = value * 0.020000001f;
+    step_speed = value * PAL_SPEED(PER_SEC(1));
     mode = g_hero.item_near_wall;
     if (mode == 1)
         vec_scale_to_length(scratch, moby->rot_rows[1], -step_speed);

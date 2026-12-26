@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -91,7 +92,7 @@ void water_update(Moby *owner)
     int spawn_count;
 
     if (hero != 0 && hero->oclass == 0x45 &&
-        hero->state != 0xFE && hero->state != 0xFD &&
+        hero->state != MOBY_FREE && hero->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
     vars = owner->pvars;
@@ -157,11 +158,11 @@ void SpawnParticlesAndDrawGlowRings(Moby *moby)
 
     moby_transform_joint_to_world(moby, 0, &joint_pos);
     if (math_random_int_below(4) == 0) {
-        vec_random_direction(&spark_velocity, g_seesaw_spark_speed_min * 0.016666668f, g_seesaw_spark_speed_max * 0.016666668f);
+        vec_random_direction(&spark_velocity, g_seesaw_spark_speed_min * PER_SEC(1), g_seesaw_spark_speed_max * PER_SEC(1));
         angle_byte = g_seesaw_spark_angle_byte;
         part_spawn_hero_relative(&joint_pos, &spark_velocity, g_seesaw_spark_color_a, g_seesaw_spark_size_a, angle_byte, math_random_int_below(255), 0);
         for (spark_index = 2; spark_index >= 0; spark_index--) {
-            vec_random_direction(&velocity_step, g_seesaw_step_speed_min * 0.016666668f, g_seesaw_step_speed_max * 0.016666668f);
+            vec_random_direction(&velocity_step, g_seesaw_step_speed_min * PER_SEC(1), g_seesaw_step_speed_max * PER_SEC(1));
             FastVecAdd(&spark_velocity, &spark_velocity, &velocity_step);
             angle_byte = g_seesaw_spark_angle_byte;
             part_spawn_hero_relative(&joint_pos, &spark_velocity, g_seesaw_spark_color_b, g_seesaw_spark_size_b, angle_byte, math_random_int_below(255), 0);

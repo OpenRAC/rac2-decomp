@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
@@ -58,7 +59,7 @@ void DeflectHeroOffSteepSurface(int force)
     slope = 0.0f;
     if (CollLine(&upper, &upperEnd, 2, (s32)g_hero.moby, 0) && g_collision_result.surface > 0)
         slope = cam_get_view_space_angle((Vec4f *)&g_collision_result.normal);
-    if (slope >= 0.87266469f || type == 8 || type == 12) {
+    if (slope >= DEG(50) || type == 8 || type == 12) {
         g_hero.moby_ahead = g_collision_result.moby;
         cam_set_view_space_height((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, 0.0f);
         vec_scale_to_length((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, 1.0f);

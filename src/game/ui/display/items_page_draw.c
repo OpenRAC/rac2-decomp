@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/hero.h"
@@ -47,12 +48,10 @@ extern int g_menu_scroll_timer;
 
 extern MenuSystem g_menu_system;
 
-extern int g_menu_input_flags;
 
 extern int g_menu_toggle_option __attribute__((sda));
 
 
-extern int g_menu_input_flags;
 
 extern int resident_help_log_screen_update(int);
 
@@ -224,7 +223,7 @@ int endorsements_page_enter(void) {
 int first_person_page_update(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
     }
@@ -240,7 +239,7 @@ int first_person_page_update(void)
             break;
         case 0:
             g_menu_toggle_option = 1;
-            vec_scale_to_length(((float *)(g_hero.view_dir)), &g_hero, 1.0f);
+            vec_scale_to_length(((float *)g_hero.view_dir), &g_hero, 1.0f);
             break;
         }
     }
@@ -249,7 +248,7 @@ int first_person_page_update(void)
 
 /* Passes the current pad buttons to the menu update helper. */
 int help_log_page_update(void) {
-    resident_help_log_screen_update(g_menu_input_flags);
+    resident_help_log_screen_update(g_pad_state.pressed_unmasked);
     return 0;
 }
 
@@ -264,7 +263,7 @@ int help_log_page_draw(void) {
 /* Handles menu input: closes on cancel, otherwise passes the buttons on to the page handler. */
 int controls_page_update(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
     }

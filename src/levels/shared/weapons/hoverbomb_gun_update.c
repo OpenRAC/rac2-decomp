@@ -92,8 +92,8 @@ void hoverbomb_gun_update(Moby *object) {
         object->state = 3;
     } else {
         member = state->target;
-        if ((member == 0 || member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)(member->state) == 0xFE ||
-             (u8)(member->state) == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
+        if ((member == 0 || member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member->state == MOBY_FREE ||
+             (u8)member->state == MOBY_DELETED) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
             state->target = 0;
             object->state = 1;
         }

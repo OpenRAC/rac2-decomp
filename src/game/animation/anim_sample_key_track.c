@@ -25,17 +25,17 @@ void anim_sample_key_track(float time, float step, KeyTrack *track, int *keyInde
     if (i >= track->count - 1) {
         *keyIndex = track->count - 1;
         *fraction = 0.0f;
-        *(VecQuad *)result = *(VecQuad *)track->keys[*keyIndex];
+        vec_copy(result, track->keys[*keyIndex]);
     } else if (i < 0) {
         *keyIndex = 0;
         *fraction = 0.0f;
-        *(VecQuad *)result = *(VecQuad *)track->keys[*keyIndex];
+        vec_copy(result, track->keys[*keyIndex]);
     } else {
         *fraction = time - IntToFloat(i) * step;
         FastVecSub(delta, track->keys[*keyIndex + 1], track->keys[*keyIndex]);
-        *(VecQuad *)result = *(VecQuad *)delta;
+        vec_copy(result, delta);
         vec_scale_to_length(result, result, *fraction);
         FastVecAdd(delta, result, track->keys[*keyIndex]);
-        *(VecQuad *)result = *(VecQuad *)delta;
+        vec_copy(result, delta);
     }
 }

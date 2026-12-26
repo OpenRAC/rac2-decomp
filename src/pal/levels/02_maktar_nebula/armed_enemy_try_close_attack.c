@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -26,7 +27,7 @@ int armed_enemy_try_close_attack_pal(Moby *object) {
                             *(float *)(((char *)state->partner) + 0x14) - object->position[1]);
     }
     if (dist < 4.0f) {
-        if (FastDiffRots(ang, object->rot[2]) < 0.26179942f) {
+        if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {
             if (math_random_int_below(5) == 0) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)

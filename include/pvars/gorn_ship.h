@@ -9,7 +9,9 @@
  */
 typedef struct GornShipVars {
     /* 0x000 */ MobyBlocks blocks;
-    /* 0x020 */ u8 pad_020[0x160];
+    /* 0x020 */ u8 pad_020[0xE];
+    /* 0x02E */ s16 unk_02E;
+    /* 0x030 */ u8 pad_030[0x150];
     /* 0x180 */ TargetInfo info;
     /* 0x1B0 */ HitReaction reaction;
     /* 0x260 */ s32 linked_moby;

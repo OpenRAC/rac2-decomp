@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -66,7 +67,7 @@ void part_spawn_trail_puff(Moby *obj, s32 quiet)
     if (quiet == 0 && (g_game_time[0] & 1)) {
         vec_random_direction(&vec, 0.0f, 0.05f);
         FastVecAdd(&vec, &vec, pos);
-        zero.f[2] = -(math_random_float_range(g_trail_puff_rise_speed, D_001AE8E8_blk[1]) * 0.016666668f);
+        zero.f[2] = -(math_random_float_range(g_trail_puff_rise_speed, D_001AE8E8_blk[1]) * PER_SEC(1));
         tint = math_random_int_range(D_001AE900_blk[5], D_001AE900_blk[6]);
         color = FastTweenColor(D_001AE900_blk[2], D_001AE900_blk[3], math_random_float_range(0.0f, 1.0f));
         part_spawn_hero_relative(&vec, &zero, color, D_001AE8F0_blk[2], tint, math_random_int_below(0xFF), 0);

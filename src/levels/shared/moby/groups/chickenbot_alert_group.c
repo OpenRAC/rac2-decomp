@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 extern unsigned short *g_chickenbot_l02_group_lists[];
@@ -59,7 +60,7 @@ void moby_l17_set_group_alert_flag(Moby *self)
             int key;
             do {
                 Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0xB88 /* moby class 2952 */)
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_GRULCH)
                     *(short *)(object->pvars + 0x406) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);

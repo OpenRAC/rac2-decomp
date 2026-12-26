@@ -45,44 +45,44 @@ void space_ship_align_parts_at_end(Moby *obj) {
     void *rotated;
     SpaceShipVars *vars;
 
-    vars = (obj->pvars);
+    vars = obj->pvars;
     part = ((void *)vars->child);
-    if ((part != NULL) && ((part->oclass) == 0xE0A /* moby class 3594 */)) {
-        state1 = (part->state);
-        if (state1 != 0xFE) {
-            if (state1 != 0xFD) {
+    if ((part != NULL) && (part->oclass == 0xE0A /* moby class 3594 */)) {
+        state1 = part->state;
+        if (state1 != MOBY_FREE) {
+            if (state1 != MOBY_DELETED) {
                 if (((u32)((part->next_seq) - 1) < 3U) ||
-                    ((vars->space_ship_tilt) != 0)) {
+                    (vars->space_ship_tilt != 0)) {
                     ref_L22_003A4490_02(obj, 1, part->position);
                 } else {
                     ref_L22_003A4490_03(obj, part, 1, 0);
                 }
-                (*(f32 *)((s8 *)(((void *)vars->child)) + (0x48))) =
-                    (f32)(obj->anim_speed);
+                (*(f32 *)((s8 *)(((void *)vars->child)) + 0x48)) =
+                    (f32)obj->anim_speed;
             }
         }
     }
 
-    part = (vars->second_part);
-    if ((part != NULL) && ((part->oclass) == 0xE0C /* moby class 3596 */)) {
-        state2 = (part->state);
-        if (state2 != 0xFE) {
-            if (state2 != 0xFD) {
+    part = vars->second_part;
+    if ((part != NULL) && (part->oclass == 0xE0C /* moby class 3596 */)) {
+        state2 = part->state;
+        if (state2 != MOBY_FREE) {
+            if (state2 != MOBY_DELETED) {
                 ref_L22_003A4490_03(((void *)vars->child), part, 5, 0);
             }
         }
     }
 
-    part = (vars->wreck_part);
-    if ((part != NULL) && ((part->oclass) == 0xF8F /* moby class 3983 */)) {
-        state3 = (part->state);
-        if (state3 != 0xFE) {
-            if (state3 != 0xFD) {
-                if (((obj->flags) ^ 1) & 1) {
+    part = vars->wreck_part;
+    if ((part != NULL) && (part->oclass == 0xF8F /* moby class 3983 */)) {
+        state3 = part->state;
+        if (state3 != MOBY_FREE) {
+            if (state3 != MOBY_DELETED) {
+                if ((obj->flags ^ 1) & 1) {
                     ref_L22_003A4490_03(((void *)vars->child), part, 5, 0);
                     ref_L22_003A4490_01(stack_buffer, &g_space_ship_third_part_local_offset,
-                                  (vars->wreck_part) + 0xC0);
-                    rotated = (vars->wreck_part) + 0x10;
+                                  vars->wreck_part + 0xC0);
+                    rotated = vars->wreck_part + 0x10;
                     ref_L22_003A4490_00(rotated, rotated, stack_buffer);
                 }
             }

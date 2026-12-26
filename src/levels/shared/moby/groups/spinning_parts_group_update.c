@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spinning_parts_group.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -60,12 +61,12 @@ void spinning_parts_group_update(Moby *object) {
              (e = g_record_table + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
             *(VecQuad *)angles = 0;
-            angles[2] = 0.00785398297f;
+            angles[2] = DEG_PER_SEC(27);
             euler_rotation_basis(rotationMatrix, angles);
             multiply_matrix3x3(e, e, rotationMatrix);
         }
         sharedState = g_actor_shared_state;
-        timer = *(float *)(sharedState + 0x74) + g_spinning_parts_timer_rate * 0.016666668f;
+        timer = *(float *)(sharedState + 0x74) + g_spinning_parts_timer_rate * PER_SEC(1);
         *(float *)(sharedState + 0x74) = timer;
         if (timer > 1.0f)
             *(float *)(sharedState + 0x74) = timer - 1.0f;

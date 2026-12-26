@@ -3,13 +3,13 @@
 #include "game/hero.h"
 #include "game/audio.h"
 
+#include "structs/pad.h"
 #include "pvars/megaturret_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct {
     float v[4];
 } InputVector __attribute__((aligned(16)));
-extern int g_pad_held_flags;
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void start_equipped_item_animation_pal(void);
@@ -23,7 +23,7 @@ void megaturret_glove_update_pal(Moby *owner)
 {
     InputVector origin, target;
     InputVector *targetVector;
-    MegaturretGloveVars *context = (owner->pvars);
+    MegaturretGloveVars *context = owner->pvars;
     int allowed;
     float radius;
 
@@ -32,7 +32,7 @@ void megaturret_glove_update_pal(Moby *owner)
     radius = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
     CalculateAimedLaunchVelocity(targetVector, &origin, 0, 0, 1.5f, radius, 0.3f, 0.0044f);
     allowed = 1;
-    (context->has_hit) = coll_trace_projectile_to_impact_pal(&origin, targetVector, context,
+    context->has_hit = coll_trace_projectile_to_impact_pal(&origin, targetVector, context,
         context->aim_point, owner, 0, 0, 0.0044f);
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
@@ -42,17 +42,17 @@ void megaturret_glove_update_pal(Moby *owner)
         g_hero.weapon_cooldown = 33;
     }
 
-    switch ((owner->state)) {
+    switch (owner->state) {
     case 0:
-        (owner->state) = 1;
-        (context->has_hit) = 0;
+        owner->state = 1;
+        context->has_hit = 0;
         /* Fall through. */
     case 1:
-        if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked && allowed) {
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked && allowed) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation_pal();
-                (owner->state) = 2;
-                (context->trace_delay) = 17;
+                owner->state = 2;
+                context->trace_delay = 17;
             } else {
                 PlayMobySound(2, 0, owner);
             }
@@ -63,13 +63,13 @@ void megaturret_glove_update_pal(Moby *owner)
             PlayMobySound(0, 0, owner);
             megaturret_spawn_shot_pal(owner, &origin, targetVector);
             cancel_hero_item_animation_pal();
-            (owner->state) = 3;
-            (context->trace_delay) = 8;
+            owner->state = 3;
+            context->trace_delay = 8;
         }
         break;
     case 3:
         if (fast_dec_word_timer(&context->trace_delay))
-            (owner->state) = 1;
+            owner->state = 1;
         break;
     }
     ref_L00_003C8828_00(owner_effect_draw_active_pal, owner);

@@ -56,9 +56,9 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
         g_boss_move_object_slots[0] = obj;
         FastMemSet(g_boss_hit_counters, 0, 0xE0);
     }
-    start = (tier + 1) * 0.166944921f;
+    start = (tier + 1) * 0.16694492f;
     duration = state->info.max_health;
-    end = tier * 0.166944921f;
+    end = tier * 0.16694492f;
     state->info.morph = 1;
     state->health_goal = duration - duration * start;
     state->info.health = duration - duration * end;

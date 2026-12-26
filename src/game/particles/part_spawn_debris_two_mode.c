@@ -2,6 +2,7 @@
 #include "game/math.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/burst_ember.h"
@@ -43,10 +44,10 @@ Particle *part_spawn_debris_two_mode(VecQuad *position, u8 hit_frame, u8 mode, s
             burst->phase = EMBER_THROWS;
             break;
         case EMBER_IS_PIECE:
-            speed = math_random_float_range(3.0f, 9.0f) * speed_factor * 0.016666668f /* 1 / 60 */;
+            speed = math_random_float_range(3.0f, 9.0f) * speed_factor * PER_SEC(1) /* 1 / 60 */;
             yaw = math_random_angle();
             vec_build_spherical_offset(burst, speed, yaw,
-                                       math_random_float_range(1.3439037f /* 77 degrees */, 1.7976893f /* 103 */));
+                                       math_random_float_range(DEG(77) /* 77 degrees */, 1.7976893f /* 103 */));
             particle->size = PARTICLE_SIZE_ONE * 0.2f;
             burst->alpha = (rand() & 31) + 16;
             particle->color = (burst->alpha << 24) | 0x808080;

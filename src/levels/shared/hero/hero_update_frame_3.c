@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -53,7 +54,7 @@ void hero_l18_update_frame(void)
     hero_update_frame_input();
     ref_L18_002C41F0_00();
 
-    if (g_hero.vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         if (g_hero_frozen_flag == 0) {
             if (g_hero.move_lock_timer == 0) {
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
@@ -61,7 +62,7 @@ void hero_l18_update_frame(void)
                         g_hero.health.hp = 0;
                         ref_L18_002C41F0_01(0x91, 1);
                     }
-                    if (g_current_map_index == 0x14) {
+                    if (g_current_map_index == LEVEL_YEEDIL) {
                         if (g_hero_frame_flag == 0) {
                             blk = g_subtitle_history;
                             if (g_frame_counter - *(unsigned int *)(blk + 0x7900) >= 0xB5) {
@@ -93,7 +94,7 @@ void hero_l18_update_frame(void)
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
     coll_clear_map_bits_around_pos(&g_hero.motion);
-    if (g_hero.vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
         g_hero.state.current != HERO_STATE_STAND_STILL) {
         receiver_bot_start_sequence((int)g_hero.moby);
     }

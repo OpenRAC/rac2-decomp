@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 #include "game/math.h"
@@ -7,7 +9,6 @@
 
 
 /* Loads the level's tuning constants and starts the two subsystems. */
-extern int g_pad_pressed_flags;
 
 
 /* Every access names the resident block through a struct cast, so the address's
@@ -18,7 +19,6 @@ extern int g_pad_pressed_flags;
    on the two level-specific actions, fades the effect out (releasing it at zero)
    or in, and creates it when it is allowed and absent. */
 
-extern int g_pad_pressed_flags;
 
 /* Sets the hero's speed targets for its current mode and state, then eases the current speeds toward them (PAL: 50 Hz rates). */
 extern void hero_l22_update_speed_targets_pal(void);
@@ -36,17 +36,17 @@ extern void hero_l22_update_speed_targets_pal(void);
 void hero_l22_update_speed_targets_pal(void) {
     Hero *hero = &g_hero;
     switch (hero->vehicle_mode) {
-    case 0:
+    case HERO_AS_RATCHET:
         hero->capsule_top_target = 0.8f;
         hero->capsule_bottom_target = 0.7f;
         hero->capsule_radius_target = 0.45f;
         break;
-    case 1:
+    case HERO_AS_CLANK:
         hero->capsule_top_target = 0.59999996f;
         hero->capsule_bottom_target = 0.45000002f;
         hero->capsule_radius_target = 0.3f;
         break;
-    case 2:
+    case HERO_AS_GIANT_CLANK:
         hero->capsule_top_target = 5.25f;
         hero->capsule_bottom_target = 4.45f;
         hero->capsule_radius_target = 3.75f;
@@ -54,7 +54,7 @@ void hero_l22_update_speed_targets_pal(void) {
     }
     {
         Hero *hero = &g_hero;
-        if (hero->state.control_mode == 4) {
+        if (hero->state.control_mode == HERO_MODE_JUMP) {
             if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
                 hero->capsule_bottom_target = hero->jump_capsule_bottom;
         } else if (hero->state.current == HERO_STATE_FALL) {
@@ -75,9 +75,9 @@ void hero_l22_update_speed_targets_pal(void) {
     }
     {
         Hero *hero = &g_hero;
-        if (hero->wall_hit && hero->state.prev_control_mode != 18 && hero->state.prev2_control_mode != 18 &&
-            (hero->vehicle_mode != 0 || !(hero->capsule_bottom < 0.53f)) &&
-            hero->state.control_mode != 17 && !hero->in_water &&
+        if (hero->wall_hit && hero->state.prev_control_mode != HERO_MODE_WATER_SURFACE && hero->state.prev2_control_mode != 18 &&
+            (hero->vehicle_mode != HERO_AS_RATCHET || !(hero->capsule_bottom < 0.53f)) &&
+            hero->state.control_mode != HERO_MODE_SWIM && !hero->in_water &&
             !(vec_distance_xy(hero->wall_contact_point, hero->motion.pos) > hero->capsule_radius * 0.5f))
             return;
     }
@@ -86,7 +86,7 @@ void hero_l22_update_speed_targets_pal(void) {
         Hero *hero = (char *)speed_targets - 0x250;
         ApproachValue(speed_targets, hero->capsule_top_target, 0.024f);
         ApproachValue(speed_targets + 1, hero->capsule_bottom_target, 0.024f);
-        math_spring_float_to_goal(speed_targets + 5, speed_targets + 6, hero->capsule_radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
+        math_spring_float_to_goal(speed_targets + 5, speed_targets + 6, hero->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
     }
 }
 

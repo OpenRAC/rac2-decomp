@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -28,7 +29,7 @@ void water_timer_update(Moby *moby)
             g_water_timer_fade_in_scale = 1.0f / duration;
         }
         g_particle_delay_reload = frames;
-        g_particle_fade_scale = 0.016666668f;
+        g_particle_fade_scale = PER_SEC(1);
         break;
     case 1:
         {

@@ -39,7 +39,7 @@ void spark_l18_shot_update(Moby *moby) {
         spark_dir[0] = math_random_float_range(-1.0f,1.0f);
         spark_dir[1] = math_random_float_range(-1.0f,1.0f);
         spark_dir[2] = math_random_float_range(-1.0f,1.0f);
-        *(VecQuad *)particle_velocity = *(VecQuad *)spark_dir;
+        vec_copy(particle_velocity, spark_dir);
         vec_scale_to_length(particle_velocity,particle_velocity,math_random_float_range(g_spark_params.f[0],g_spark_params.f[1]) * (1.0f/60.0f));
         FastVecScale(path_point,pvars,math_random_float_range(g_spark_params.f[2],g_spark_params.f[3]));
         FastVecAdd(particle_velocity,particle_velocity,path_point);
@@ -48,7 +48,7 @@ void spark_l18_shot_update(Moby *moby) {
         part_spawn_cloud(moby->position,particle_velocity,g_spark_params.i[4],g_spark_params.i[5],g_spark_params.i[6],g_spark_params.i[7],g_spark_params.f[8],g_spark_params.f[9],g_spark_params.f[10],g_spark_params.f[11],0.0f);
         *(VecQuad *)local_offset = 0;
         local_offset[2] = g_spark_params.f[12];
-        *(VecQuad *)spark_dir = *(VecQuad *)local_offset;
+        vec_copy(spark_dir, local_offset);
         matrix_mul_vec3(spark_dir,spark_dir,moby->rot_rows);
         math_apply_axis_rotation_to_quat(spark_dir,spark_dir,moby->rot_rows,math_random_angle());
         if (rand() & 1)

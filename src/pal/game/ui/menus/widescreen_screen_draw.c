@@ -119,8 +119,8 @@ void map_screen_draw_pal(UiMapScreen *screen)
     label_draw_pal(&screen->right_hint);
     icon_draw(&screen->map);
     for (i = 0; i < 21; i++) {
-        widget_set_position(&screen->arrow, (float)g_map_spot_table[i].first + (screen->position)[0],
-                      (float)g_map_spot_table[i].second + (screen->position)[1], 0.0f, 0.0f);
+        widget_set_position(&screen->arrow, (float)g_map_spot_table[i].first + screen->position[0],
+                      (float)g_map_spot_table[i].second + screen->position[1], 0.0f, 0.0f);
         icon_set(&screen->arrow, 0xE99E, g_map_spot_table[i].text);
         widget_set_scale(&screen->arrow, g_map_spot_table[i].scale, g_map_spot_table[i].scale, 0.0f, 0.0f);
         if (g_map_unlocked_flags[i] == 0)

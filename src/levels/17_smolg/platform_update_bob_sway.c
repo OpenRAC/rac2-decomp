@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/flashing.h"
 #include "pvars/ride_platform.h"
 #include "structs/moby.h"
@@ -23,7 +24,7 @@ extern float g_platform_footprint_half_size __attribute__((sda));
 
 
 /* Re-aims one record's two angle pairs from the level's shared angle words: the 0x118/0x11C
-   pair takes 0.000290888245f (arcseconds to radians) times the shared 0x1B0330 word, with the
+   pair takes DEG_PER_SEC(1) (arcseconds to radians) times the shared 0x1B0330 word, with the
    record's own 0x12C float as the third argument in the type-3 arm and -1.0f otherwise; the
    0x120/0x124 pair then takes the other two scaled words. */
 void platform_update_bob_sway(Moby *moby)
@@ -32,15 +33,15 @@ void platform_update_bob_sway(Moby *moby)
 
     if (moby->state == 3) {
         moby_bob(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
-                      g_platform_bob_period * 0.000290888245f,
+                      g_platform_bob_period * DEG_PER_SEC(1),
                       state->base_height);
     } else {
         moby_bob(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
-                      g_platform_bob_period * 0.000290888245f, -1.0f);
+                      g_platform_bob_period * DEG_PER_SEC(1), -1.0f);
     }
     moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, g_platform_sway_amplitude,
-                  g_platform_sway_period * 0.000290888245f,
-                  g_platform_tilt_period * 0.000290888245f);
+                  g_platform_sway_period * DEG_PER_SEC(1),
+                  g_platform_tilt_period * DEG_PER_SEC(1));
 }
 
 /* Transforms the level's fixed point through the object's own matrix, then through the

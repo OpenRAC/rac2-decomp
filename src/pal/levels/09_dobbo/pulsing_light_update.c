@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -44,7 +45,7 @@ void pulsing_l09_light_update_pal(Moby *moby)
         vars->light_slot = -1;
         if (vars->linked_moby != -1)
             vars->attached_moby = g_moby_record_table + (vars->linked_moby << 8);
-        vars->keyframe_delay = ((s32)(vars->keyframe_time) * 5 + 2) / 6;
+        vars->keyframe_delay = PAL_FRAMES(vars->keyframe_time);
         vars->keyframe = 0;
         moby->state = 1;
         break;
@@ -58,7 +59,7 @@ void pulsing_l09_light_update_pal(Moby *moby)
         g = IntToFloat(*key_data++) * 0.01f;
         b = IntToFloat(*key_data++) * 0.01f;
         pitch = IntToFloat(*key_data++);
-        length = ((s32)(*key_data++) * 5 + 2) / 6;
+        length = PAL_FRAMES(*key_data++);
         num = IntToFloat(vars->keyframe_delay);
         den = IntToFloat(length);
         t = num / den;

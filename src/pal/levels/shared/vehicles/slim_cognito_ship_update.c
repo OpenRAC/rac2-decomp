@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 
@@ -22,8 +23,8 @@ void slim_cognito_ship_update_pal(Moby *moby)
         break;
     case 2:
         math_step_value_toward_target(&moby->position[2], &vars->velocity, vars->goal_z, 0.0f,
-                     g_slim_ship_turn_rate * 0.00040000002f,
-                     g_slim_ship_accel * 0.020000001f);
+                     g_slim_ship_turn_rate * PAL_ACCEL(PER_SEC_SQ(1)),
+                     g_slim_ship_accel * PAL_SPEED(PER_SEC(1)));
         if (moby->position[2] <= vars->goal_z) {
             vars->velocity = 0.0f;
             if (fast_dec_word_timer(&vars->timer) != 0)
@@ -32,8 +33,8 @@ void slim_cognito_ship_update_pal(Moby *moby)
         break;
     case 3:
         ApproachValue(&vars->velocity,
-                     g_slim_ship_accel * 0.020000001f,
-                     g_slim_ship_speed * 0.00040000002f);
+                     g_slim_ship_accel * PAL_SPEED(PER_SEC(1)),
+                     g_slim_ship_speed * PAL_ACCEL(PER_SEC_SQ(1)));
         moby->position[2] += vars->velocity;
         if (moby->in_view == 0) {
             moby->collision = 0;

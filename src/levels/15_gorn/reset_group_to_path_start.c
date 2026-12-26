@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -10,7 +11,7 @@
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
 static __inline__ void GornCopyQuad(void *dst, void *src) {
-    *(VecQuad *)dst = *(VecQuad *)src;
+    vec_copy(dst, src);
 }
 
 typedef struct GornPathPoint {
@@ -70,7 +71,7 @@ void ResetGroupToPathStart(Moby *self) {
         velocity = owner->velocity;
         follower_set_push_vector(&g_moby_base[0][id], &path->points[(*(int *)(state + 0x44C))++]);
         FastVecSub(velocity, owner->goal, g_moby_base[0][id].position);
-        vec_scale_to_length(velocity, velocity, 0.016666668f);
+        vec_scale_to_length(velocity, velocity, PER_SEC(1));
         owner->state_timer = 2000000;
         *(int *)(state + 0x450) = 0;
         *(int *)(state + 0x454) = math_random_int_below(2);

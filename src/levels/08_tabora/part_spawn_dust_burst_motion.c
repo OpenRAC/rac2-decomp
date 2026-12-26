@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
@@ -30,18 +31,18 @@ void part_spawn_dust_burst_motion(Moby *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-PI, PI));
             offset[0] = x * math_random_float_range(minRadius, maxRadius);
-            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-PI, PI));
             y *= math_random_float_range(minRadius, maxRadius);
             offset[1] = y;
             offset[2] = 0;
             matrix_mul_vec3(offset, offset, moby->rot_rows);
             {
-                float range = speed * ((maxRadius - FastVecLength(offset)) * 0.01666666753590107f) / maxRadius;
+                float range = speed * ((maxRadius - FastVecLength(offset)) * PER_SEC(1)) / maxRadius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range * 0.25f, range));
             }
-            velocity[2] += math_random_float_range(rise * 0.25f, rise) * 0.01666666753590107f;
+            velocity[2] += math_random_float_range(rise * 0.25f, rise) * PER_SEC(1);
             if (moby->state == 5) {
                 qcopy(motion, vars->reaction.velocity);
                 motion[2] = 0;

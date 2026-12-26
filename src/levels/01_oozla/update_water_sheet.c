@@ -68,7 +68,7 @@ void UpdateWaterSheet(Moby *moby)
     }
     if(blocked) return;
     g_water_l01_base_height=state->base_height;
-    regions=(int *)(state->regions);
+    regions=(int *)state->regions;
     for(i=0;i<8;i++) {
         if(regions[i]==-1) continue;
         if(g_hero.state.current==HERO_STATE_VISIBOMB && IsPointInCuboid((u8 *)&g_camera_l01_position,regions[i])) {

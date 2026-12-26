@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/yeedil_bobbing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -34,15 +35,15 @@ void bobbing_l20_platform_update_pal(Moby *object) {
     switch (object->state) {
     case 0:
         if (flag_set_first_pending(object)) {
-            *(VecQuad *)state->home = *(VecQuad *)object->position;
-            state->cycle_frames = ((s32)state->cycle_frames * 5 + 2) / 6;
+            vec_copy(state->home, object->position);
+            state->cycle_frames = PAL_FRAMES(state->cycle_frames);
         }
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (flag_set_first_pending(object)) state->timer = state->cycle_frames;
         if (fast_dec_word_timer((int *)&state->timer)) moby_set_state(object, 1, -1);
-        *(VecQuad *)object->position = *(VecQuad *)state->home;
+        vec_copy(object->position, state->home);
         phase = (float)state->timer / (float)state->cycle_frames + state->phase_offset;
         high = state->highest_z;
         low = state->lowest_z;

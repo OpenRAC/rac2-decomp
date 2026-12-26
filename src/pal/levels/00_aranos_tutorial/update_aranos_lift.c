@@ -1,5 +1,6 @@
 /* UpdateAranosLift_pal, the PAL copy of UpdateAranosLift: the same C, where rename anim_start_blended becomes anim_start_blended_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -119,7 +120,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
         break;
     }
     case 1:
-        ctx->phase = FastAddRotations(ctx->phase, 0.12566373f);
+        ctx->phase = FastAddRotations(ctx->phase, PAL_SPEED(PER_SEC(DEG(360))));
         value = FloatToInt((FastSin(ctx->phase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208) value = 208;
         else if (value < 80) value = 80;
@@ -187,7 +188,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
                 ++ctx->frames;
             } else {
                 math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, ctx->lowerHeight,
-                              0.0024f, 0.0048f, 0.120000005f);
+                              PAL_ACCEL(PER_SEC_SQ(6)), PAL_ACCEL(0.0033333334f), 0.120000005f);
                 ++ctx->frames;
             }
             break;

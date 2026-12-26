@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "pvars/checkpoint_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -39,8 +40,8 @@ void checkpoint_trigger_update_us2(Moby *trigger) {
     }
     if (state->needed_group_flag != -1 && !(g_moby_group_flags[state->needed_group_flag + g_current_map_index * 16] & 0x80)) return;
     if ((flags & 2) && g_hero.vehicle_mode != HERO_AS_CLANK) return;
-    if ((flags & 4) && g_hero.vehicle_mode != 3 && g_hero.vehicle_mode != HERO_AS_RATCHET) return;
-    if ((flags & 16) && (u32)g_hero.state.control_mode > 1 && (u32)g_hero.state.control_mode != 9) return;
+    if ((flags & 4) && g_hero.vehicle_mode != HERO_AS_HOLOGUISE && g_hero.vehicle_mode != HERO_AS_RATCHET) return;
+    if ((flags & 16) && (u32)g_hero.state.control_mode > 1 && (u32)g_hero.state.control_mode != HERO_MODE_NO_CONTROL) return;
     if ((flags & 32) && g_hero.state.current == HERO_STATE_RIDE) return;
     if (state->is_waiting == 2 && fast_dec_word_timer((int *)&state->delay)) state->is_waiting = 0;
     active = IsPointInCuboid(g_hero.motion.pos, state->cuboid_index);

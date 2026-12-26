@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -75,7 +76,7 @@ void protopet_run_state_machine(Moby *moby)
         }
         *(VecQuad *)offset = 0;
         offset[2] = vars->move.clearance + vars->move.radius;
-        *(VecQuad *)vec = *(VecQuad *)offset;
+        vec_copy(vec, offset);
         FastVecAdd(point, moby->position, vec);
         coll_sweep_from_object(moby, point, vars->move.radius + 0.2f, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
         break;
@@ -104,12 +105,12 @@ void protopet_run_state_machine(Moby *moby)
         }
         *(VecQuad *)offset = 0;
         offset[2] = vars->move.clearance + vars->move.radius;
-        *(VecQuad *)vec = *(VecQuad *)offset;
+        vec_copy(vec, offset);
         FastVecAdd(point, moby->position, vec);
         coll_sweep_from_object(moby, point, vars->move.radius + vars->move.radius, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
         if (moby->state_time >= 0xB) {
-            vec_scale_to_length(offset, moby->rot_rows, 0.06666667f);
-            offset[2] = 0.033333335f;
+            vec_scale_to_length(offset, moby->rot_rows, PER_SEC(4));
+            offset[2] = PER_SEC(2);
             protopet_launch_shot(moby, moby->position, offset);
         }
         break;
@@ -128,14 +129,14 @@ void protopet_run_state_machine(Moby *moby)
             if (moby->next_seq != 2) {
                 anim_start_blended(moby, 2, 0, 0xA);
             }
-            vec_scale_to_length(vars->move.velocity, moby->rot_rows, -0.06666667f);
+            vec_scale_to_length(vars->move.velocity, moby->rot_rows, -PER_SEC(4));
             break;
         }
         hero_distance = moby_get_anim_value(moby);
         if (moby->anim_speed == 1.0f && 23.0f < hero_distance) {
             moby->anim_speed = -0.65f;
-            vec_scale_to_length(vars->move.velocity, moby->rot_rows, 0.13333334f);
-            vars->move.velocity[2] += 0.1388889f;
+            vec_scale_to_length(vars->move.velocity, moby->rot_rows, PER_SEC(8));
+            vars->move.velocity[2] += PER_SEC_SQ(500);
         } else if (moby->anim_speed == -0.65f && hero_distance < 3.0f) {
             moby->anim_speed = 1.0f;
             moby_set_state(moby, moby->prev_state, -1);
@@ -202,14 +203,14 @@ void protopet_run_state_machine(Moby *moby)
                     float wobble;
                     FastVecAdd(point, moby->position, g_protopet_offset_vec);
                     vec_clear_128(vec);
-                    vec[2] = 0.13333334f;
-                    wobble = math_random_float_range(2.0f, 3.0f) * 0.016666668f;
+                    vec[2] = PER_SEC(8);
+                    wobble = math_random_float_range(2.0f, 3.0f) * PER_SEC(1);
                     vec[0] = vec[0] + (math_random_int_below(2) != 0 ? wobble : -wobble);
-                    wobble = math_random_float_range(2.0f, 3.0f) * 0.016666668f;
+                    wobble = math_random_float_range(2.0f, 3.0f) * PER_SEC(1);
                     vec[1] = vec[1] + (math_random_int_below(2) != 0 ? wobble : -wobble);
                     protopet_launch_shot(spawn, point, vec);
                     *(s32 *)(spawn + 0xB8) = (s32)moby->parent;
-                    (vars->spawn_count)++;
+                    vars->spawn_count++;
                 }
             }
             if (vars->spawn_count >= 3 || spawn_limit == 0) {
@@ -236,7 +237,7 @@ void protopet_run_state_machine(Moby *moby)
         }
         hero_distance = moby_get_anim_value(moby);
         if (moby->seq == 5 && hero_distance < 10.0f) {
-            moby_set_controller_speed_limits(moby, 0.083333336f, 0.33333334f, 0.1939255f, 2.9088826f);
+            moby_set_controller_speed_limits(moby, PER_SEC(5), PER_SEC(20), 0.1939255f, PER_SEC(DEG(10000)));
             if (moby->prev_state == 0xB && vars->linked_pet != 0) {
                 protopet_start_turn_toward_target(moby, ((u8 *)vars->linked_pet) + 0x10);
             } else {
@@ -266,7 +267,7 @@ void protopet_run_state_machine(Moby *moby)
             }
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_controller_speed_limits(moby, 0.0044444446f, 0.13333334f, 0.003490659f, 0.20943955f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8), DEG(0.2f), PER_SEC(DEG(720)));
             if (g_hero.damage_source_moby == moby) {
                 u8 next = moby->prev_state;
                 moby_set_state(moby, 8, -1);
@@ -283,7 +284,7 @@ void protopet_run_state_machine(Moby *moby)
             if (moby->next_seq != 4) {
                 anim_start_blended(moby, 4, 0, 0xA);
             }
-            vars->turn_speed = 0.017453294f;
+            vars->turn_speed = DEG(1);
             break;
         }
         qcopy_nc(vars->point, ((u8 *)vars->linked_pet) + 0x10);
@@ -311,7 +312,7 @@ void protopet_run_state_machine(Moby *moby)
                 anim_start_blended(moby, 4, 0, 0xA);
             }
             turn_degrees = math_random_float_range(15.0f, 30.0f);
-            vars->turn_speed = turn_degrees * (math_random_int_below(2) != 0 ? -0.017453294f : 0.017453294f);
+            vars->turn_speed = turn_degrees * (math_random_int_below(2) != 0 ? -DEG(1) : DEG(1));
             moby->command = 0;
         }
         phase = moby->command;
@@ -378,8 +379,8 @@ void protopet_run_state_machine(Moby *moby)
             }
             vars->path_point = path_measure_moby_against_entry(moby->position, vars->route_278, 0.0f);
             turn_degrees = math_random_float_range(15.0f, 30.0f);
-            vars->turn_speed = turn_degrees * (math_random_int_below(2) != 0 ? -0.017453294f : 0.017453294f);
-            moby_set_controller_speed_limits(moby, 0.0016666667f, 0.050000004f, 0.003490659f, 0.10471977f);
+            vars->turn_speed = turn_degrees * (math_random_int_below(2) != 0 ? -DEG(1) : DEG(1));
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(6), PER_SEC(3), DEG(0.2f), PER_SEC(DEG(360)));
             break;
         }
         path_advance(moby, vars->point, vars->route_278, (s16 *)&vars->path_point, 0, 3.0f);
@@ -488,8 +489,8 @@ void protopet_run_state_machine(Moby *moby)
         break;
     case 15:
         if (flag_set_first_pending(moby) != 0) {
-            vec_add_random_offset(vars->move.velocity, 0.050000004f);
-            vars->move.velocity[2] = 0.083333336f;
+            vec_add_random_offset(vars->move.velocity, PER_SEC(3));
+            vars->move.velocity[2] = PER_SEC(5);
             if (moby->next_seq != 0xD) {
                 anim_start_blended(moby, 0xD, 0, 0xA);
             }

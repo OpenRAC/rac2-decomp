@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -36,15 +38,15 @@ void part_spawn_spark_bursts_pal(char *moby, char *base_velocity) {
         FastVecAdd(position, position, moby + 0x10);
         *(VecQuad *)kick = 0;
         speed = math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max);
-        kick[2] = -(speed * 0.020000001f);
-        *(VecQuad *)velocity = *(VecQuad *)kick;
+        kick[2] = -(speed * PAL_SPEED(PER_SEC(1)));
+        vec_copy(velocity, kick);
         FastVecAdd(velocity, velocity, base_velocity);
         if (g_frame_l02_counter & 1) {
-            part_spawn_scaling(position, velocity_ptr, g_spark_burst_a_word0, g_spark_burst_a_word1, ((s32)math_random_int_range(0x12, 0x16) * 5 + 2) / 6, g_spark_burst_a_color, -10, 1);
+            part_spawn_scaling(position, velocity_ptr, g_spark_burst_a_word0, g_spark_burst_a_word1, PAL_FRAMES(math_random_int_range(0x12, 0x16)), g_spark_burst_a_color, -10, 1);
         } else {
-            part_spawn_scaling(position, velocity_ptr, g_spark_burst_b_word0, g_spark_burst_b_word1, ((s32)math_random_int_range(0x14, 0x18) * 5 + 2) / 6, g_spark_burst_b_color, -10, 1);
+            part_spawn_scaling(position, velocity_ptr, g_spark_burst_b_word0, g_spark_burst_b_word1, PAL_FRAMES(math_random_int_range(0x14, 0x18)), g_spark_burst_b_color, -10, 1);
         }
-        part_spawn_scaling(position, velocity_ptr, g_spark_burst_c_word0, g_spark_burst_c_word1, ((s32)math_random_int_range(0xA, 0xF) * 5 + 2) / 6, g_spark_burst_c_color, -10, 1);
+        part_spawn_scaling(position, velocity_ptr, g_spark_burst_c_word0, g_spark_burst_c_word1, PAL_FRAMES(math_random_int_range(0xA, 0xF)), g_spark_burst_c_color, -10, 1);
         burst_vec += 0x10;
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -84,12 +85,12 @@ void UpdateBoldanClock(Moby *moby) {
         }
         moby->state_time=0;
     }
-    moby->rot[0]=(float)(vars->second*6)*0.01745329424738884f;
-    *(float *)((u8 *)*(u8 **)(&vars->minute_hand) + 0xF0)=((float)*(int *)(&vars->minute)*6.0f+(float)*(int *)(&vars->second)*0.1f)*0.01745329424738884f;
+    moby->rot[0]=(float)(vars->second*6)*DEG(1);
+    *(float *)((u8 *)*(u8 **)(&vars->minute_hand) + 0xF0)=((float)*(int *)(&vars->minute)*6.0f+(float)*(int *)(&vars->second)*0.1f)*0.017453294f;
     hour_angle=(float)*(int *)(&vars->hour); if(hour_angle>12.0f) hour_angle-=12.0f;
     hour_angle *= 30.0f;
     hour_angle += (float)*(int *)(&vars->minute)*0.5f;
-    *(float *)((u8 *)*(u8 **)(&vars->hour_hand) + 0xF0)=hour_angle*0.01745329424738884f;
+    *(float *)((u8 *)*(u8 **)(&vars->hour_hand) + 0xF0)=hour_angle*0.017453294f;
     if(moby->state_time<65535) ++moby->state_time;
     if(fast_dec_word_timer(&vars->chime_delay) && vars->chimes_left && !snd_is_voice_playing_for_owner(moby,vars->chime_voice)) {
         vars->chime_voice=-1; snd_start_in_slot(0x11,0x21,moby); vars->chime_delay=120; --vars->chimes_left;

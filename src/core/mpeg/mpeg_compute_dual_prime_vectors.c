@@ -36,9 +36,13 @@ SOFTWARE.
 */
 
 /* Works out the two extra dual-prime motion vectors from the main vector and the small offset read from the stream. */
-void mpeg_compute_dual_prime_vectors(MpegDecoder *d, s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
-    if (d->picture_structure == MPEG_FRAME_PICTURE) {
-        if (d->top_field_first) {
+/* rac1-decomp src/core/mpeg/motion_comp.c: dualPrimeVector() */
+void mpeg_compute_dual_prime_vectors(void *decoder_arg, int DMV[][2], int *dmvector, int mvx, int mvy) {
+    struct MpegDecoder *decoder = (struct MpegDecoder *)((char *)decoder_arg);
+
+    if (decoder->picture_structure == MPEG_FRAME_PICTURE) {
+        int top_field_first = decoder->top_field_first;
+        if (top_field_first) {
             DMV[0][0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
             DMV[0][1] = ((mvy + (mvy > 0)) >> 1) + dmvector[1] - 1;
             DMV[1][0] = ((3 * mvx + (mvx > 0)) >> 1) + dmvector[0];
@@ -52,7 +56,7 @@ void mpeg_compute_dual_prime_vectors(MpegDecoder *d, s32 DMV[][2], s32 *dmvector
     } else {
         DMV[0][0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
         DMV[0][1] = ((mvy + (mvy > 0)) >> 1) + dmvector[1];
-        if (d->picture_structure == MPEG_TOP_FIELD) {
+        if (decoder->picture_structure == MPEG_TOP_FIELD) {
             DMV[0][1]--;
         } else {
             DMV[0][1]++;

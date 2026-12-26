@@ -1,5 +1,7 @@
 /* UpdateRouteFollowerPace_pal, the PAL copy of UpdateRouteFollowerPace: the same C for 50 Hz, with the per-frame speeds scaled by 6/5 and the frame counts by 5/6. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -28,9 +30,9 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
     int i, neighbor, next, old_index;
 
     if (vars->taunt_delay)
-        (vars->taunt_delay)--;
+        vars->taunt_delay--;
     if (vars->was_bumped)
-        (vars->was_bumped)--;
+        vars->was_bumped--;
     {
         float extra = vars->extra_speed;
 
@@ -39,7 +41,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                     / ((vars->lap_time + extra) - (float)vars->place_penalty * 0.02f);
         else
             speed = (vars->goal_distance - vars->race_distance)
-                    / ((vars->lap_time + extra) - (float)vars->place_penalty * 0.016666668f);
+                    / ((vars->lap_time + extra) - (float)vars->place_penalty * PER_SEC(1));
     }
     vars->speed_2D4 = speed;
     if (speed < 6.645f)
@@ -57,7 +59,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
         speed = 28.15f;
     if (speed < 13.29f)
         speed = 13.29f;
-    vars->cap = speed * 0.020000001f - IntToFloat(vars->place - 1) * 0.014f;
+    vars->cap = speed * PAL_SPEED(PER_SEC(1)) - IntToFloat(vars->place - 1) * PAL_SPEED(PER_SEC_SQ(42));
 
     if ((unsigned char *)vars->target && !vars->in_air && GetCollHitMaterial() != 5) {
         float delta;
@@ -80,7 +82,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
             && vars->mode >= g_current_lap) {
             int closest;
 
-            vars->cap += (delta * 0.020000001f) + (delta * 0.020000001f);
+            vars->cap += (delta * PAL_SPEED(PER_SEC(1))) + (delta * PAL_SPEED(PER_SEC(1)));
             if (vars->race_distance > *(float *)(peer_vars + 0x310) && !vars->taunt_delay
                 && !vars->was_bumped && (unsigned char *)vars->child) {
                 float lead = vars->race_distance - *(float *)(peer_vars + 0x310);
@@ -95,7 +97,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                         anim_start_blended((unsigned char *)vars->child, 8, 0, 10);
                     else
                         anim_start_blended((unsigned char *)vars->child, 7, 0, 10);
-                    vars->taunt_delay = (math_random_int_range(120, 180) * 5 + 2) / 6;
+                    vars->taunt_delay = PAL_FRAMES(math_random_int_range(120, 180));
                 } else if (vars->race_distance - *(float *)(peer_vars + 0x310) > -5.0f && !math_random_int_below(3)) {
                     Moby *target = (unsigned char *)vars->target;
                     float angle = fast_subtract_rotations(moby->rot[2],
@@ -106,13 +108,13 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                         anim_start_blended((unsigned char *)vars->child, 5, 0, 10);
                     else
                         anim_start_blended((unsigned char *)vars->child, 6, 0, 10);
-                    vars->taunt_delay = (math_random_int_range(120, 300) * 5 + 2) / 6;
+                    vars->taunt_delay = PAL_FRAMES(math_random_int_range(120, 300));
                 } else
                     vars->taunt_delay = 50;
             }
-            *(VecQuad *)to_next = *(VecQuad *)vars->target->position;
+            vec_copy(to_next, vars->target->position);
             closest = vec_find_nearest_point_index(to_next, vars->route);
-            if (closest == 0 || closest == *(int *)(vars->route) - 1)
+            if (closest == 0 || closest == *(int *)vars->route - 1)
                 vars->route_distance = 0;
             else {
                 float next_dist, prev_dist;
@@ -129,9 +131,9 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                                                           vars->route + 16 + neighbor * 16,
                                                           vars->target->position);
                 FastVecSub(tmp, vars->route + 16 + next * 16, vars->route + 16 + closest * 16);
-                *(VecQuad *)to_next = *(VecQuad *)tmp;
+                vec_copy(to_next, tmp);
                 FastVecSub(tmp, vars->target->position, vars->route + 16 + closest * 16);
-                *(VecQuad *)to_peer = *(VecQuad *)tmp;
+                vec_copy(to_peer, tmp);
                 FastVecCross(cross, to_next, to_peer);
                 if (cross[2] > 0.0f)
                     vars->route_distance = -vars->route_distance;
@@ -153,8 +155,8 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
     distance = vec_distance_xy(vars->route_target, moby->position);
     if ((vars->near_hero && distance < 15.0f) || (!vars->near_hero && distance < 5.0f)) {
         vars->target_distance += (vars->near_hero ? 15.0f : 5.0f) - distance;
-        if (*(float *)(vars->route + 0x1C) * IntToFloat(*(int *)(vars->route)) < vars->target_distance)
-            vars->target_distance -= *(float *)(vars->route + 0x1C) * IntToFloat(*(int *)(vars->route));
+        if (*(float *)(vars->route + 0x1C) * IntToFloat(*(int *)vars->route) < vars->target_distance)
+            vars->target_distance -= *(float *)(vars->route + 0x1C) * IntToFloat(*(int *)vars->route);
         anim_sample_key_track(vars->target_distance, *(float *)(vars->route + 0x1C), vars->route,
                       &vars->old_index, &vars->route_node, vars->route_target);
     } else {
@@ -166,7 +168,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
                                 fast_arc_tan(vars->route_target[0] - moby->position[0],
                                               vars->route_target[1] - moby->position[1]));
 
-        if (f > 1.047197699546814f) {
+        if (f > DEG(60)) {
             i = FindNearestRoutePointIndex(moby, vars->route, 0);
             {
                 float along = IntToFloat(i) * *(float *)(vars->route + 0x1C);
@@ -195,7 +197,7 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
         }
     }
     if (vars->boost_delay > 0) {
-        (vars->boost_delay)--;
+        vars->boost_delay--;
         if (vars->boost_delay == -1) {
             vars->route_distance += math_random_float_range(-0.25f, 0.25f);
             if (vars->route_distance > 1.5f)
@@ -206,8 +208,8 @@ void UpdateRouteFollowerPace_pal(Moby *moby, EnemyHoverbikeVars *vars)
         }
     }
     distance = vars->route_offset + vars->route_distance;
-    to_next[0] = FastCos(FastAddRotations(moby->rot[2], 1.5707964897155762f)) * distance;
-    to_next[1] = FastSin(FastAddRotations(moby->rot[2], 1.5707964897155762f)) * distance;
+    to_next[0] = FastCos(FastAddRotations(moby->rot[2], DEG(90))) * distance;
+    to_next[1] = FastSin(FastAddRotations(moby->rot[2], DEG(90))) * distance;
     to_next[2] = 0.0f;
     add_vectors(to_peer, vars->route_target, to_next);
 }

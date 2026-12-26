@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -85,8 +86,8 @@ void DrawExpandingBillboardEffect(Moby *moby)
     FastVecCross(work.b,work.a,g_hero.gravity_dir); vec_scale_to_length(work.b,work.b,1);
     FastVecCross(work.c,work.b,work.a);
     *(VecQuad *)work.f = 0;
-    work.f[2] = vars->unk_44 * 0.017453294f;
-    *(VecQuad *)work.e = *(VecQuad *)work.f;
+    work.f[2] = vars->unk_44 * DEG(1);
+    vec_copy(work.e, work.f);
     euler_rotation_basis(work.matrix,work.e); multiply_matrix3x3(work.a,work.a,work.matrix);
     for(i=0;i<4;i++) {
         FastVecScale(quad.vertex[i],g_ground_quad_vertices+i*16,(g_pickup_vertex_scale*g_expanding_effect_scales[vars->unk_3C])*vars->size);

@@ -1,9 +1,10 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-/* DrawShrinkingMobyRings_pal, the PAL copy of DrawShrinkingMobyRings: the same C, where 0.01666666753590107f
+/* DrawShrinkingMobyRings_pal, the PAL copy of DrawShrinkingMobyRings: the same C, where 0.016666668f
    becomes 0.020000001f. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -61,14 +62,14 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         FastVecSub(g_hero.motion.platform_delta,moby->position,((char *)&g_hero + 0x100)-0x80);
         hero=((char *)&g_hero + 0x100)-0x100;
         *(int *)((u8 *)hero + 0x108)=0;
-        vec_clamp_length(g_hero.motion.platform_delta,0.020000001f);
+        vec_clamp_length(g_hero.motion.platform_delta,PAL_SPEED(PER_SEC(1)));
         shrink=vars->ring_radius;
         grow=1.15f-shrink; if(grow<0)grow=0;
         {float fade=(0.2f-shrink)*5; if(fade<0)fade=0; g_hero_l01_reach_timer_a=fade;}
         ring_height=grow+0.1f;
         if(moby->state!=7 && moby->state!=8) {
             if(shrink<0.65f) {
-                float v=shrink*1.5384615659713745f;
+                float v=shrink*1.5384616f;
                 hero->scale_sequence_step=1;
                 hero->body_scale[1]=v;hero->body_scale[0]=v;hero->body_scale[2]=2-v;
             } else hero->scale_sequence_step=0;
@@ -107,7 +108,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         }
     }
     }
-    *(VecQuad *)rot=0;rot[2]=0.19634954631328583f;
+    *(VecQuad *)rot=0;rot[2]=0.19634955f;
     euler_rotation_basis(transform,rot);
     gfx_transform_and_draw_entries(quads,4,transform,32,mat);
 }

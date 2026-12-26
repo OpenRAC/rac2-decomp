@@ -39,9 +39,9 @@ void gfx_draw_owner_effect_slots(s32 owner) {
     slot = pool + 0x30;
     state = (s32) pool;
     for (i = 0; i < 3; i++) {
-        if ((*(s32 *)((s8 *)(slot) + (0x5C))) == owner) {
+        if ((*(s32 *)((s8 *)slot + 0x5C)) == owner) {
             gfx_draw_lightning_bolt(owner, state);
-            if ((*(s32 *)((s8 *)(slot) + (0x64))) == 0) {
+            if ((*(s32 *)((s8 *)slot + 0x64)) == 0) {
                 gfx_draw_billboard_quad(slot, 0x31, 0x3F007F00, 1, math_random_float_range(0.125f, 0.25f) * 5.0f, 1.25f, 0.0f);
                 gfx_draw_billboard_quad(slot, 0x31, 0x5F7F7F7F, 1, math_random_float_range(0.0625f, 0.125f) * 5.0f, 1.24f, 0.0f);
                 gfx_draw_billboard_quad(slot, 0xB, 0x10003F00, 1, math_random_float_range(0.15f, 0.35f) * 5.0f, 1.23f, 0.0f);

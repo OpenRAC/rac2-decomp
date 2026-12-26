@@ -31,11 +31,11 @@ void hero_update(void) {
     hero_process_action_command();
     {
         Hero *hero = &g_hero;
-        if (hero->vehicle_mode == 1) {
+        if (hero->vehicle_mode == HERO_AS_CLANK) {
             hero_find_ledge_grab(hero->motion.pos, hero->motion.rot, hero->ledge_pull_pos);
             UpdateHeroMotionResponseParameters();
         }
-        if (hero->vehicle_mode == 2) {
+        if (hero->vehicle_mode == HERO_AS_GIANT_CLANK) {
             if (hero->state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                 snd_update_slot_object(8, (void *)hero->moby, 10);
             } else {
@@ -82,7 +82,7 @@ void hero_update(void) {
         hero_update_moby_from_hero();
         gfx_fade_screen_effect();
         ApplyHeroAxisScales();
-        if (hero->vehicle_mode == 1) {
+        if (hero->vehicle_mode == HERO_AS_CLANK) {
             g_hero_tuning_block.rate = g_hero_update_rate;
             UpdateHeroGlowAndExtraManipulators();
             UpdateHeroJointEffect();

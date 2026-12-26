@@ -37,7 +37,7 @@ void UpdateBlastProjectile_pal(Moby *obj) {
         if (CollLine(obj->position,next,0,obj,&hit)) {
             if (*(void **)g_hit_l12_result) {
                 if (*(void **)g_hit_l12_result!=(void *)state->owner) {
-                    *(VecQuad *)impact=*(VecQuad *)state->velocity;
+                    vec_copy(impact, state->velocity);
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
@@ -50,7 +50,7 @@ void UpdateBlastProjectile_pal(Moby *obj) {
                     return;
                 }
             } else {
-                *(VecQuad *)impact=*(VecQuad *)state->velocity;
+                vec_copy(impact, state->velocity);
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;
@@ -63,7 +63,7 @@ void UpdateBlastProjectile_pal(Moby *obj) {
                 return;
             }
         }
-        *(VecQuad *)obj->position=*(VecQuad *)next;
+        vec_copy(obj->position, next);
         FastVecScale(impact,state,-0.5f);
         break;
     case 1:

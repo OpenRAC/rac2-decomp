@@ -12,7 +12,7 @@ void option_list_set_rows_pal(UiOptionList *object,f32 *records) {
  if(records[0]>0.0f) {
   do {
    records+=5;
-   (object->count)++;
+   object->count++;
   } while(*records>0.0f && (s32)records<(s32)records_end);
  }
  if(object->selected>=object->count) object->selected=0;

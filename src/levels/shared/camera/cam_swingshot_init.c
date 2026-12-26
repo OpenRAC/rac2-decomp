@@ -21,14 +21,14 @@ void cam_swingshot_init(Camera *object)
     unsigned char *translation;
     unsigned char *matrix;
     part->look_height=1.5f;
-    *(float *)(((char *)part)+0x48)=0.20943953096866608f;
-    *(float *)(((char *)part)+0x58)=0.0017453294713050127f;
-    *(float *)(((char *)part)+0x5C)=-0.00436332356184721f;
+    *(float *)(((char *)part)+0x48)=0.20943953f;
+    *(float *)(((char *)part)+0x58)=0.0017453295f;
+    *(float *)(((char *)part)+0x5C)=-0.0043633236f;
     part->use_hero_moby_yaw=0;
     part->hero_moby=(void *)g_hero.moby;
     {
         unsigned char *settings=object->state_buf+0xA0;
-        *(float *)settings=4.639999866485596f;
+        *(float *)settings=4.64f;
         *(float *)(settings+4)=0.5f;
         *(float *)(settings+0x10)=2.0f;
         *(float *)(settings+0x14)=0.05f;

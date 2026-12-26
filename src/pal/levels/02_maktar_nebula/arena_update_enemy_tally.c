@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
@@ -133,7 +134,7 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                         *(s32 *)((char *)state + ((s16)new_index << 4)) = 0;
                         *(s32 *)(b4 + ((s16) state->unwrapped_index << 4)) = 0;
                         *(s32 *)(b8 + ((s16) state->unwrapped_index << 4)) = 0;
-                        state->reload_time = ((s32)reload * 5 + 2) / 6;
+                        state->reload_time = PAL_FRAMES(reload);
                     }
                 }
             }

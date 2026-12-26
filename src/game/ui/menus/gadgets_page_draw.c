@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
@@ -69,7 +70,6 @@ int gadgets_page_leave(void) {
 }
 
 extern MenuSystem g_menu_system;
-extern int g_menu_input_flags;
 
 extern void weapon_menu_sync_slots(void);
 extern int resident_quick_select_screen_update(int);
@@ -77,7 +77,7 @@ extern int resident_quick_select_screen_update(int);
 /* Handles button input for a menu page: confirm picks the item (or fails if nothing is chosen), back closes the page. */
 int quick_select_page_update(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         weapon_menu_sync_slots();
         result = menu_go_back();
@@ -122,7 +122,7 @@ int items_page_update(void) {
     int value;
 
     cursorBefore = menu_get_setting_value();
-    flags = g_menu_input_flags;
+    flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         result = menu_go_back();
     } else if (flags & 0x900) {

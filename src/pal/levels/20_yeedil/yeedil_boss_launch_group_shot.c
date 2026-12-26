@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
@@ -15,7 +16,7 @@ char *yeedil_boss_launch_group_shot_pal(Moby *moby) {
     YeedilBossVars *state;
     float aim_angle;
 
-    aim_angle = 0.78539824f;
+    aim_angle = DEG(45);
     state = moby->pvars;
     yeedil_boss_compute_shot_launch_pal(moby, (char *)pa, (char *)pb, &aim_angle);
     return turret_spawn_from_group_pal(moby, state->group_index, pa, pb);

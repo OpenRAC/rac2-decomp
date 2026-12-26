@@ -22,6 +22,8 @@
 #include "globals/shop_preview_data.h"
 #include "structs/disc_table.h"
 #include "structs/vendor.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 extern int g_frame_counter_a;
 
@@ -41,7 +43,6 @@ extern int g_requested_l05_game_mode;
 
 extern unsigned char g_screen_mode_flag[];
 
-extern int g_pad_pressed_flags[];
 
 extern short g_frame_counter_short_a;
 
@@ -91,7 +92,7 @@ void game_reset_frame_counters(void)
 
     if (mode == 1)
     {
-        if ((g_pad_pressed_flags[0] & 0x10) == 0)
+        if ((g_pad_state.held & PAD_TRIANGLE) == 0)
         {
             if (g_game_l05_mode != GAME_MODE_MESSAGE && g_requested_l05_game_mode != GAME_MODE_MESSAGE)
             {
@@ -137,8 +138,6 @@ gated:
 
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
-#include "structs/camera.h"
-#include "structs/vector.h"
 #include "globals/scene_playback_state.h"
 
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
@@ -480,7 +479,7 @@ void BuildShopChannelList(void)
         int key, channel, available;
         for (key = 0; key < 56; key++) {
             int offset = g_item_slot_to_record[key] * 224;
-            if (*(int *)((u8 *)g_weapon_table + (offset) * 1) != 0) {
+            if (*(int *)((u8 *)g_weapon_table + offset * 1) != 0) {
                 for (channel = 0; channel < 3; channel++) {
                     if (shop_row_field_matches_value(g_current_map_index, key, channel) == 0) {
                         switch (channel) {
@@ -590,7 +589,7 @@ void shop_close_sub_menu(void)
         if (g_shop_bolts_level_override) g_player_bolts.level = g_shop_bolts_level_alt; else g_player_bolts.level = g_shop_saved_bolts_level;
         tex_load_level_pack(g_player_bolts.level);
         table = g_shop_close_table;
-        if (g_shop_bolts_level_override) resident_msg_box_init_short_alt(GetLocalizedString(table.unk_000[g_player_bolts.level]), -1);
+        if (g_shop_bolts_level_override) resident_msg_box_init_short_alt(GetLocalizedString(table.texts[g_player_bolts.level]), -1);
     }
     if (g_vendor_menu_state.mode == 2) {
         if (g_hero_moby_default.format != g_equipment_bits) {
@@ -618,7 +617,7 @@ void UpdateShopMenuInput(void)
     if (state->buy_step) return;
     {
         PadState *input = (PadState *)&g_pad_state;
-        if ((input->pressed_unmasked & 0x2000) ||
+        if ((input->pressed_unmasked & PAD_RIGHT) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
             if (state->row_scroll < 57) {
                 int moved = 0;
@@ -646,7 +645,7 @@ void UpdateShopMenuInput(void)
     {
         PadState *input = (PadState *)&g_pad_state;
         VendorState *state;
-        if ((input->pressed_unmasked & 0x8000) ||
+        if ((input->pressed_unmasked & PAD_LEFT) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
             state = &g_vendor_menu_state;
             if (state->row_scroll >= -56) {
@@ -675,8 +674,8 @@ void UpdateShopMenuInput(void)
     {
         PadState *input = (PadState *)&g_pad_state;
         VendorState *state;
-        if (((input->pressed_unmasked & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
-            ((input->pressed_unmasked & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
+        if (((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
+            ((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
              g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].price != 0)) {
                 state = &g_vendor_menu_state;
                 if (state->mode == 0) {

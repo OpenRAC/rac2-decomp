@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -24,8 +26,8 @@ void hero_update_landing_slide_pal(void)
                     if (g_hero.stick_magnitude < 0.2f) {
                         int state = g_hero.state.control_mode;
 
-                        if (state == 0 || state == 2 || state == 4 || state == 10
-                            || state == 1) {
+                        if (state == HERO_MODE_IDLE || state == HERO_MODE_FALL || state == HERO_MODE_JUMP || state == HERO_MODE_PUSHBACK
+                            || state == HERO_MODE_RUN) {
 
                             g_hero.wall_push_timer = 4;
                         }
@@ -45,7 +47,7 @@ void hero_update_landing_slide_pal(void)
             if (dist < g_hero.capsule_radius * 0.05f)
                 ang = g_hero.motion.rot[2];
             v = dist - range;
-            math_spring_float_to_goal(&v, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.0432f, 0.43200004f, 0.056f);
+            math_spring_float_to_goal(&v, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.0432f, PAL_ACCEL(0.3f), 0.056f);
             g_hero.motion.platform_delta[0] = FastCos(ang) * g_hero.wall_push_speed;
             g_hero.motion.platform_delta[1] = FastSin(ang) * g_hero.wall_push_speed;
             g_hero.motion.platform_delta[2] = 0.0f;

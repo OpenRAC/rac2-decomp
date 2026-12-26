@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -32,7 +33,7 @@ float cam_compute_signed_angle_to_point(Camera *moby, float distance) {
     if (length == 0.0f) {
         return 0.0f;
     }
-    angle = 1.5707964f - FastArcSin(side_dot / length);
+    angle = (PI / 2) - FastArcSin(side_dot / length);
     if (FastVecDot(to_point, moby->basis[2]) < 0.0f) {
         angle = -angle;
     }

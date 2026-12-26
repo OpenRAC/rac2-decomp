@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/teleporter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -20,7 +21,7 @@ void SpawnOrbitingChildren(Moby *object)
             float heading;
             qcopy(child->position,object->position);
             qcopy(child->rot,object->rot);
-            heading=FastAddRotations(child->rot[2],(float)i*2.0943954f);
+            heading=FastAddRotations(child->rot[2],(float)i*DEG(120));
             *(float *)(*slot+0xF8)=heading;
         }
         slot++;

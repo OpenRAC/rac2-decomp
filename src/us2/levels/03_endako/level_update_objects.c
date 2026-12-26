@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/animation.h"
@@ -48,10 +50,10 @@ void level_update_objects_us2(void)
         if (moby != 0 && moby->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             u8 *vars = moby->pvars;
             if (vars != 0)
-                math_store_angle_update_result(moby, vars + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
+                math_store_angle_update_result(moby, vars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
-    if (g_current_map_index != 3)
+    if (g_current_map_index != LEVEL_ENDAKO)
         return;
     if (g_endako_state.mode < 3) {
         u8 *pose = g_endako_state.objects[1];

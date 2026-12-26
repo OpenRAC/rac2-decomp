@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/joba_arena.h"
 #include "vector_math.h"
@@ -45,7 +46,7 @@ s32 arena_place_and_start_fighter_pal(Moby *object, Moby *fighter) {
     fighter->position[1] = g_arena_fighter_velocity_scale * value;
     FastVecAdd(fighter->position, fighter->position, arena_get_center_point(object));
     fighter->position[2] = math_random_float_range(g_arena_fighter_param_min, g_arena_fighter_param_max);
-    fighter->rot[1] = -1.570796489715576171875f;
+    fighter->rot[1] = -DEG(90);
     *(s32 *)((char *)fighter + 0xF0) = 0;
     fighter->rot[2] = state->turn_phase;
     euler_rotation_basis(fighter->rot_rows, fighter->rot);

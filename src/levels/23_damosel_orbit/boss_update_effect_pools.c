@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -29,7 +31,7 @@ extern void part_spawn_random_row_effect(void *, int);
 void boss_update_effect_pools(char *object) {
     VecQuad loc[2];
     VecQuad *offset;
-    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *state = ((Moby *)g_mothership_boss_moby)->pvars;
     int group = 0;
     int remaining;
     int next;
@@ -50,7 +52,7 @@ void boss_update_effect_pools(char *object) {
         next = group + 1;
         remaining = 49;
         do {
-            if (*slot && *(float *)(state + 0x20) > 0.0f) {
+            if (*slot && state->info.health > 0.0f) {
 
                 if (((unsigned char *)g_hero.moby)[0x43] != 6 && fast_vec_dist(*slot + 0x10, g_hero.motion.pos) < 12.0f) {
                     if (boss_raise_stat_by_step(object, (int)*slot, group, 1)) {
@@ -64,7 +66,7 @@ void boss_update_effect_pools(char *object) {
                         *count = oldCount - 1;
                         g_effect_pool_total = oldTotal - 1;
                     } else {
-                        alpha = moby_get_scale_by_class(*slot) * 0.083333336f;
+                        alpha = moby_get_scale_by_class(*slot) * PER_SEC(5);
                         if (alpha > 1.0f) alpha = 1.0f;
                         else if (alpha < 0.1f) alpha = 0.1f;
                         (*slot)[0x23] = (int)(alpha * 127.0f);

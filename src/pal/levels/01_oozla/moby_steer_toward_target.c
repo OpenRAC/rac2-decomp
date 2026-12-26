@@ -1,9 +1,10 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
-/* moby_l01_steer_toward_target_pal, the PAL copy of moby_l01_steer_toward_target: the same C, where lit 0.0008726647356525064f becomes 0.0012566373f; lit 0.0008726647356525064f becomes 0.0012566373f. */
+/* moby_l01_steer_toward_target_pal, the PAL copy of moby_l01_steer_toward_target: the same C, where lit 0.00087266474f becomes 0.0012566373f; lit 0.00087266474f becomes 0.0012566373f. */
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,18 +30,18 @@ int moby_l01_steer_toward_target_pal(Moby *moby,float turn,float turn2,float rat
     FastVecSub(direction,state->goal,moby->position);
     distance=vec_length_xy(direction)-deadzone;
     if(distance<0.0f) distance=0.0f;
-    cap=ScaleAcceleration(acceleration,0.00040000002f);
-    step=ScaleAcceleration(acceleration,distance*0.00040000002f);
+    cap=ScaleAcceleration(acceleration,PAL_ACCEL(PER_SEC_SQ(1)));
+    step=ScaleAcceleration(acceleration,distance*PAL_ACCEL(PER_SEC_SQ(1)));
     if(cap<step) step=cap;
     state->radius+=step;
     if(distance<state->radius*10.0f)
         state->radius-=brake*state->radius;
     if(distance<deadzone) flags=8;
-    limit=maxspeed*state->fall_speed*0.020000001f;
+    limit=maxspeed*state->fall_speed*PAL_SPEED(PER_SEC(1));
     if(limit<state->radius) state->radius=limit;
     else if(state->radius<-limit) state->radius=-limit;
     MobySpringTurn((struct family_27f9_object *)moby,angle,(float *)&state->turn_speed,
-        turn*6.981318e-06f,turn2*6.981318e-06f,rate*0.0003490659f);
+        turn*PAL_ACCEL(DEG_PER_SEC_SQ(1)),turn2*PAL_ACCEL(DEG_PER_SEC_SQ(1)),rate*PAL_SPEED(DEG_PER_SEC(1)));
     proposed[0]=FastCos(angle)*state->radius*10.0f;
     proposed[1]=FastSin(angle)*state->radius*10.0f;
     proposed[2]=0.0f;
@@ -48,7 +49,7 @@ int moby_l01_steer_toward_target_pal(Moby *moby,float turn,float turn2,float rat
     height=state->min_height;
     if(moby->state==8) height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
     proposed[2]=coll_get_ground_height_with_limit(proposed,state->ground_point[2]+2.0f,state->ground_point[2]-3.0f,height,state->ground_offset);
-    if(vec_distance_xy(moby->position,(g_hero.motion.pos))<5.0f && g_hero.motion.pos[2]<proposed[2]) proposed[2]=g_hero.motion.pos[2];
+    if(vec_distance_xy(moby->position,g_hero.motion.pos)<5.0f && g_hero.motion.pos[2]<proposed[2]) proposed[2]=g_hero.motion.pos[2];
     proposed[2]+=altitude;
     pitch=fast_arc_tan(vec_distance_xy(moby->position,proposed),proposed[2]-moby->position[2]);
     vec_build_spherical_offset((float *)&state->movement,state->radius,moby->rot[2],pitch);
@@ -59,9 +60,9 @@ int moby_l01_steer_toward_target_pal(Moby *moby,float turn,float turn2,float rat
     }
     flags|=moby_move_and_collide(moby,&state->movement,0,0.0f,0.3f,0.0f);
     moby->rot[1]=math_turn_angle_toward_target((float *)(&state->pitch_velocity),moby->rot[1],-pitch,
-        0.0025132746f,0.0012566373f,0.0012566373f);
+        PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(3)),PAL_ACCEL(DEG_PER_SEC(3)));
     if(state->unk_238>0 && coll_test_point_against_shapes((char *)moby->position,state->shape_index,state->shape_b,state->shape_c,-1)==0) flags|=7;
     if(flags&7) MobySpringTurn((struct family_27f9_object *)moby,angle,(float *)&state->turn_speed,
-        turn*2.0943955e-05f,turn2*6.981318e-06f,rate*0.0010471977f);
+        turn*2.0943955e-05f,turn2*PAL_ACCEL(DEG_PER_SEC_SQ(1)),rate*PAL_SPEED(DEG_PER_SEC(3)));
     return flags;
 }

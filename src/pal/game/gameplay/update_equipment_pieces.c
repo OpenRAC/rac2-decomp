@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -115,7 +116,7 @@ void update_equipment_pieces_pal(Moby *object)
             g_equipment_pieces[i]->rot_rows[j][1] = matrix[j * 4 + 1];
             g_equipment_pieces[i]->rot_rows[j][2] = matrix[j * 4 + 2];
         }
-        if (g_current_game_mode[0] == GAME_MODE_CUTSCENE && g_current_map_index[0] == 5) {
+        if (g_current_game_mode[0] == GAME_MODE_CUTSCENE && g_current_map_index[0] == LEVEL_FELTZIN_SYSTEM) {
             *(VecQuad *)offset = 0;
             offset[0] = -0.3372f;
             offset[1] = -0.5364f;

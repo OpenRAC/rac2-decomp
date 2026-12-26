@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/hero.h"
@@ -20,9 +21,9 @@ void ApproachHeroVelocity_pal(float rate)
         angle = g_hero.motion.move_yaw;
         speed = g_hero.target_speed;
         if (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.jump_blocked_ahead && g_hero.wall_hit)
-            speed = 0.10000001f;
-        if (g_hero.on_no_walk_moby && g_hero.state.current == HERO_STATE_DOUBLE_JUMP && speed > 0.020000001f)
-            speed = 0.020000001f;
+            speed = PAL_SPEED(PER_SEC(5));
+        if (g_hero.on_no_walk_moby && g_hero.state.current == HERO_STATE_DOUBLE_JUMP && speed > PAL_SPEED(PER_SEC(1)))
+            speed = PAL_SPEED(PER_SEC(1));
         v[0] = FastCos(angle) * speed;
         v[1] = FastSin(angle) * speed;
         v[2] = g_hero.motion.velocity[2];
@@ -47,14 +48,14 @@ void ApproachHeroVelocity_pal(float rate)
             vec_set_length_xy(v, v, rate);
         FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, v);
         qcopy(g_hero.motion.resolved_velocity_xy, g_hero.motion.velocity);
-        *(VecQuad *)t = *(VecQuad *)(g_hero.move_impulse);
+        vec_copy(t, g_hero.move_impulse);
         g_hero.ground_speed = g_hero.motion.forward_speed - hero_get_speed_along_forward(t);
         if (g_hero.locked_on)
             g_hero.ground_speed = g_hero.motion.flat_speed;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
     case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
-        *(VecQuad *)t = *(VecQuad *)(g_hero.motion.move_dir);
+        vec_copy(t, g_hero.motion.move_dir);
         speed = g_hero.target_speed;
         cam_set_view_space_height(v, t, 0.0f);
         vec_scale_to_length(v, v, speed);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/music.h"
 #include "game/math.h"
@@ -16,8 +17,6 @@ extern DiscTable g_disc_table;
 extern unsigned short g_subtitles_option MACRO_ADDR;
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
-extern unsigned int g_pad_pressed_flags;
-extern unsigned int g_pad_held_flags;
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
 extern void subtitle_init_state(void);
@@ -25,7 +24,7 @@ extern void text_mark_entry_recent(int);
 extern int Help_FindIndex(int);
 
 #define SUBTITLES_OPTION (*(unsigned char *)&g_subtitles_option)
-#define SUBTITLE_VOICE_ID (g_subtitle_entries[0][g_subtitle_state.entry].unk_008)
+#define SUBTITLE_VOICE_ID (g_subtitle_entries[0][g_subtitle_state.entry].voice_id)
 #define HAS_AUDIO(id) (g_disc_table.help_speech[0][id])
 #define RECORD_SUBTITLE_TIME() { \
     if (g_subtitle_history[g_subtitle_state.selection].count < 65535) \
@@ -45,7 +44,7 @@ void subtitle_update_state_machine(void)
             g_subtitle_state.enabled = 1;
             g_subtitle_state.wait = 120;
         } else {
-            if (!g_subtitle_state.wait && (g_pad_pressed_flags & 0xF000))
+            if (!g_subtitle_state.wait && (g_pad_state.held & PAD_DIRECTIONS))
                 g_subtitle_state.wait = 1;
             if (g_subtitle_state.wait) {
                 g_subtitle_state.wait++;
@@ -106,7 +105,7 @@ void subtitle_update_state_machine(void)
                 g_music_state.queued_secondary_track = g_subtitle_state.selection + 6000;
             }
         }
-        if (g_pad_held_flags & 16) {
+        if (g_pad_state.pressed & PAD_TRIANGLE) {
             RECORD_SUBTITLE_TIME();
             g_subtitle_state.state = 7;
             g_subtitle_state.timer = 0;
@@ -124,7 +123,7 @@ void subtitle_update_state_machine(void)
         break;
     case 3:
         ForceClaimNotice(5, 0, 1);
-        if (g_pad_held_flags & 16) {
+        if (g_pad_state.pressed & PAD_TRIANGLE) {
             RECORD_SUBTITLE_TIME();
             g_subtitle_state.state = 7;
             g_subtitle_state.timer = 0;
@@ -139,7 +138,7 @@ void subtitle_update_state_machine(void)
     case 4: {
         int subtitles;
         ForceClaimNotice(5, 0, 1);
-        if (g_pad_held_flags & 16) {
+        if (g_pad_state.pressed & PAD_TRIANGLE) {
             RECORD_SUBTITLE_TIME();
             RECORD_SUBTITLE_LEVEL();
             g_subtitle_state.state = 6;
@@ -177,7 +176,7 @@ void subtitle_update_state_machine(void)
                 SUBTITLE_VOICE_ID != g_music_state.secondary.track - 6000)
                 goto close;
         }
-        if (!(g_pad_held_flags & 16))
+        if (!(g_pad_state.pressed & PAD_TRIANGLE))
             return;
     close:
         RECORD_SUBTITLE_TIME();
@@ -186,7 +185,7 @@ void subtitle_update_state_machine(void)
         RECORD_SUBTITLE_LEVEL();
         break;
     case 6:
-        if (g_subtitles_option && g_subtitle_state.timer < 4 && !(g_pad_held_flags & 16))
+        if (g_subtitles_option && g_subtitle_state.timer < 4 && !(g_pad_state.pressed & PAD_TRIANGLE))
             return;
         g_subtitle_state.state = 7;
         g_subtitle_state.timer = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -62,21 +63,21 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
         break;
     case 2:
-        vec_spring_to_target(moby->position, vars->target_30, (char *)vars + 0x14, vars->unk_08 * 0.00040000002f,
-                      vars->unk_08 * 0.00040000002f, vars->unk_08 * 0.020000001f);
+        vec_spring_to_target(moby->position, vars->target_30, (char *)vars + 0x14, vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
+                      vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)), vars->unk_08 * PAL_SPEED(PER_SEC(1)));
         sound = VOICE_ROW(vars->sound);
         if ((char *)sound->voice.moby != moby || !sound->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * 0.020000001f)
+        if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * PAL_SPEED(PER_SEC(1)))
             moby_set_state(moby, 3, -1);
         break;
     case 3:
         sound = VOICE_ROW(vars->sound);
         if ((char *)sound->voice.moby != moby || !sound->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        vec_spring_to_target(moby->position, vars->target_20, (char *)vars + 0x14, vars->unk_08 * 0.00040000002f,
-                      vars->unk_08 * 0.00040000002f, vars->unk_08 * 0.020000001f);
-        if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * 0.020000001f)
+        vec_spring_to_target(moby->position, vars->target_20, (char *)vars + 0x14, vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)),
+                      vars->unk_08 * PAL_ACCEL(PER_SEC_SQ(1)), vars->unk_08 * PAL_SPEED(PER_SEC(1)));
+        if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * PAL_SPEED(PER_SEC(1)))
             moby_set_state(moby, 2, -1);
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -29,7 +30,7 @@ void triggered_turn_update_pal(Moby *obj) {
             if(ctx->is_done) { obj->state=3; return; }
             if(!ctx->has_goal) { obj->state=2; return; }
             ctx->goal_angle=obj->rot[1];
-            obj->rot[1]=FastAddRotations(obj->rot[1],-1.5707965f);
+            obj->rot[1]=FastAddRotations(obj->rot[1],-DEG(90));
             moby_set_state(obj,4,-1);
             return;
         }
@@ -61,7 +62,7 @@ void triggered_turn_update_pal(Moby *obj) {
     }
     if((unsigned char)obj->state==3) {
         if(ctx->turn==0.0f) PlayMobySound(0,0,obj);
-        obj->rot[1]+=-0.017453294f;
+        obj->rot[1]+=-DEG(1);
         euler_rotation_basis(obj->rot_rows,obj->rot);
         ctx->turn+=1.0f;
         if(ctx->turn>135.0f) { PlayMobySound(1,0,obj); obj->state=2; }
@@ -77,6 +78,6 @@ void triggered_turn_update_pal(Moby *obj) {
         hero_reset_position_and_direction_pal(&first,g_hero.motion.rot,0,1);
         hero_start_target_state(&second,1,g_hero.motion.rot[2]);
     }
-    StepAngleTowardTarget(&obj->rot[1],0,ctx->goal_angle,0.031415932f);
+    StepAngleTowardTarget(&obj->rot[1],0,ctx->goal_angle,PAL_SPEED(PER_SEC(DEG(90))));
     if(FastDiffRots(obj->rot[1],ctx->goal_angle)<0.001f) obj->state=2;
 }

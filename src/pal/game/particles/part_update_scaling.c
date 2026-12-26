@@ -51,9 +51,9 @@ void part_update_moving_fade_out_pal(u8 *part)
         vec_transform_or_copy((char *)pos, (char *)pos);
     }
     *(f32 *)(part_ptr + 0xC) = *(f32 *)(part_ptr + 0xC) + *(f32 *)(data + 4);
-    if (*(s32 *)(data) < 5) {
+    if (*(s32 *)data < 5) {
         *(unsigned int *)(part_ptr + 4) = (*(unsigned int *)(part_ptr + 4) & 0xFFFFFF)
-            | ((unsigned int)(*(s32 *)(data) * 127 / 5) << 24);
+            | ((unsigned int)(*(s32 *)data * 127 / 5) << 24);
     }
 }
 

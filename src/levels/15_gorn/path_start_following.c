@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -32,6 +33,6 @@ void path_start_following(Moby *moby)
     follower_set_push_vector(moby, src + 0x20);
     mat = ent->velocity;
     FastVecSub(mat, ent->goal, pos);
-    vec_scale_to_length(mat, mat, 0.083333336f);
+    vec_scale_to_length(mat, mat, PER_SEC(5));
     ent->state_timer = 2000000;
 }

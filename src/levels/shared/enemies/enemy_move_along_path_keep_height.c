@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 #include "vector_math.h"
@@ -32,7 +33,7 @@ void enemy_move_along_path_keep_height(Moby *object)
         Moby *target = state->target;
         float angle = fast_arc_tan(target->position[0] - object->position[0],
                                    target->position[1] - object->position[1]);
-        StepAngleTowardTarget(&object->rot[2], 0, angle, 6.0000005f);
+        StepAngleTowardTarget(&object->rot[2], 0, angle, PER_SEC(360));
     }
     probeRadius = 0.5f;
     position = object->position;
@@ -53,7 +54,7 @@ void enemy_move_along_path_keep_height(Moby *object)
     if (object->position[2] < targetHeight) {
         targetHeight -= object->position[2];
         if (targetHeight > 0.8f) {
-            object->position[2] += g_robot_guard_climb_speed * 0.016666668f;
+            object->position[2] += g_robot_guard_climb_speed * PER_SEC(1);
             if (object->position[2] < ground)
                 object->position[2] = ground;
         }
@@ -62,7 +63,7 @@ void enemy_move_along_path_keep_height(Moby *object)
     if (object->position[2] > targetHeight) {
         targetHeight -= object->position[2];
         if (targetHeight < -0.8f) {
-            object->position[2] -= g_robot_guard_climb_speed * 0.016666668f;
+            object->position[2] -= g_robot_guard_climb_speed * PER_SEC(1);
             if (object->position[2] < ground)
                 object->position[2] = ground;
         }

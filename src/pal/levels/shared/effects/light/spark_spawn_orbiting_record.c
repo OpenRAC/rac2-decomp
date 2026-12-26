@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/point_light.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -54,10 +55,10 @@ void spark_spawn_orbiting_record_pal(Moby *self, Moby *target, int count)
             float max_scale, min_scale;
             float max_dist, min_dist;
             *(char **)(record + 0x8C) = self;
-            (data->delay)++;
+            data->delay++;
             qcopy(record + 0x20, position);
-            min_angle = -3.14159274101257324219f;
-            max_angle = 3.14159274101257324219f;
+            min_angle = -PI;
+            max_angle = PI;
             min_scale = 0.001f;
             max_scale = 0.005f;
             min_dist = 3.25f;

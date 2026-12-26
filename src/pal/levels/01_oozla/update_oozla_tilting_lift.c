@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -96,33 +97,33 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
    if(trigger) moby->collisionFlags=0;
    else moby->collisionFlags=moby->classData->flags;
    x=math_ease_out_quad((vars->field6C-vars->field64)/g_muckdweller_ease_offset);
-   timestep=0.020000001f;
+   timestep=PAL_SPEED(PER_SEC(1));
    vars->field68=-(g_muckdweller_back_speed*timestep)*x;
   } else {
    moby->collisionFlags=moby->classData->flags;
    x=math_ease_out_quad((g_muckdweller_ease_offset-(vars->field6C-vars->field64))/g_muckdweller_ease_offset);
-   timestep=0.020000001f;
+   timestep=PAL_SPEED(PER_SEC(1));
    vars->field68=g_muckdweller_forward_speed*(x*timestep);
   }
   vars->field6C+=vars->field68;
   moby->position[2]=height1+vars->field6C;
-  moby_wobble(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0003490659f,g_muckdweller_angle_y_degrees*0.0003490659f);
+  moby_wobble(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*PAL_SPEED(DEG_PER_SEC(1)),g_muckdweller_angle_y_degrees*PAL_SPEED(DEG_PER_SEC(1)));
   FastVecSub(delta,moby->position,old_position);
   moby_ride_from_poses((u8 *)vars+0x20,delta,old_rotation,moby->rotation);
   break;
  case 2:
   if(moby->field31) {
-   vars->fieldAC=FastAddRotations(vars->fieldAC,0.062831864f);
+   vars->fieldAC=FastAddRotations(vars->fieldAC,PAL_SPEED(PER_SEC(DEG(180))));
    moby->color=FastTweenColor(0xFFEEFC0E,0xF03B4004,FastSin(vars->fieldAC)*0.5f+0.5f);
   }
   height2=level_get_water_height_pal();
   if(!g_hero.air_frames && g_hero.ground_moby==moby) {
-   FastVecSub(local,(g_hero.motion.pos),moby->position);
+   FastVecSub(local,g_hero.motion.pos,moby->position);
    x=FastVecDot(local,moby->matrix);
    y=-g_muckdweller_tilt_gain * FastVecDot(local,moby->matrix+4);
    scaled_x=g_muckdweller_side_gain*x;
-   *(VecQuad *)old_tilt=*(VecQuad *)((u8 *)vars+0x80);
-   *(VecQuad *)current_position=*(VecQuad *)(moby->position);
+   vec_copy(old_tilt, (u8 *)vars+0x80);
+   vec_copy(current_position, moby->position);
    math_approach_with_velocity((u8 *)vars+0x80,y,(u8 *)vars+0x90,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,scaled_x,(u8 *)vars+0x94,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
    mat_transform_offset_two_matrices(g_hero.motion.pos,out,moby->position,old_tilt,(u8 *)vars+0x80);
@@ -131,7 +132,7 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
    math_approach_with_velocity((u8 *)vars+0x84,0.0f,(u8 *)vars+0x94,g_muckdweller_settle_accel_a*1.44f,g_muckdweller_settle_accel_b*1.44f,g_muckdweller_settle_accel_c*1.2f,0);
   }
   moby->position[2]=height2+vars->field6C;
-  moby_wobble(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0003490659f,g_muckdweller_angle_y_degrees*0.0003490659f);
+  moby_wobble(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*PAL_SPEED(DEG_PER_SEC(1)),g_muckdweller_angle_y_degrees*PAL_SPEED(DEG_PER_SEC(1)));
   moby->rotation[0]=FastAddRotations(vars->field80,moby->rotation[0]);
   moby->rotation[1]=FastAddRotations(vars->field84,moby->rotation[1]);
   FastVecSub(delta,moby->position,old_position);

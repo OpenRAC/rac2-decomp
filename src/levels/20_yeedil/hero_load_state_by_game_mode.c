@@ -21,10 +21,10 @@ void hero_load_state_by_game_mode(int flag)
         hero_l20_set_move_state(HERO_STATE_IDLE, a1);
         break;
     case 1:
-        hero_l20_set_move_state(0x3F, a1);
+        hero_l20_set_move_state(HERO_STATE_CLANK_IDLE, a1);
         break;
     case 4:
-        hero_l20_set_move_state(0x8D, a1);
+        hero_l20_set_move_state(HERO_STATE_RECEIVER_BOT_IDLE, a1);
         break;
     }
 }

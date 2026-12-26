@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
@@ -36,7 +37,7 @@ void swamp_beast_spawn_bubbles(Moby *object)
         u8 *speed_vec = (u8 *)state->reaction.velocity;
         i = 0;
         while (i >= 0) {
-            *(VecQuad *)bubble_pos = *(VecQuad *)src_pos;
+            vec_copy(bubble_pos, src_pos);
             vec_add_random_offset(bubble_pos, 0.15f);
             bubble_pos[2] = level_get_water_height();
             value = math_random_float_range(0.3f, 2.5f);
@@ -44,7 +45,7 @@ void swamp_beast_spawn_bubbles(Moby *object)
                           (int)((((u32)math_random_int_below(6) + 0x14) << 24) | 0x5060), value, 11000.0f);
             i--;
         }
-        value = 0.0333333333f;
+        value = PER_SEC(2);
         if (value < FastVecLength(speed_vec) || value < FastVecLength(state->last_step))
             part_spawn_water_splash_effects(object, 3, 10, 1);
     }

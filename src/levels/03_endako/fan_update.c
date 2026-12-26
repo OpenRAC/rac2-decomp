@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/math.h"
@@ -36,7 +37,7 @@ void fan_l03_update(Moby *moby)
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2],
-            g_fan_rotation_rate * 0.000290888245f * (f32)(moby->command - 15));
+            g_fan_rotation_rate * DEG_PER_SEC(1) * (f32)(moby->command - 15));
         break;
     }
 }
@@ -67,7 +68,7 @@ void UpdateThreeScrollOffsets(Moby *moby)
         s32 i;
 
         for (i = 2; i >= 0; i--) {
-            f32 scrolled = *dst - *src * 0.016666668f;
+            f32 scrolled = *dst - *src * PER_SEC(1);
 
             *dst = scrolled;
             if (scrolled < -1.0f)
@@ -139,10 +140,10 @@ void ant_bridge_update(char *moby)
         f32 rate;
 
         vars->rate = vars->rate
-            + (self->rot[1] / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
+            + (self->rot[1] / (f32)g_ant_bridge_divisor + DEG_PER_SEC_SQ(20));
         angle = self->rot[1] + vars->rate;
         self->rot[1] = angle;
-        if (1.69646013f < angle) {
+        if (1.6964601f < angle) {
             if (vars->frames < 5) {
                 if (vars->sound != -1) {
                     sound_slot = VOICE_ROW(vars->sound);
@@ -152,11 +153,11 @@ void ant_bridge_update(char *moby)
                 }
                 vars->sound = -1;
                 PlayMobySound(1, 0, self);
-                (vars->frames)++;
+                vars->frames++;
             }
-            self->rot[1] = 1.69646013f;
+            self->rot[1] = 1.6964601f;
             rate = vars->rate;
-            if (0.00058177649f < rate) {
+            if (DEG_PER_SEC(2) < rate) {
                 vars->rate = rate * -0.5f;
             } else {
                 vars->rate = 0;    /* the retail stores the word, not the float */
@@ -173,15 +174,15 @@ void ant_bridge_update(char *moby)
         f32 angle;
         f32 rate;
 
-        limit = g_ant_bridge_angle_limit * 3.14159274f;
+        limit = g_ant_bridge_angle_limit * PI;
         vars->rate = vars->rate
-            + (self->rot[1] / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
+            + (self->rot[1] / (f32)g_ant_bridge_divisor + DEG_PER_SEC_SQ(20));
         angle = self->rot[1] + vars->rate;
         self->rot[1] = angle;
         if (limit < angle) {
             self->rot[1] = limit;
             rate = vars->rate;
-            if (0.00058177649f < rate) {
+            if (DEG_PER_SEC(2) < rate) {
                 vars->rate = rate * -0.5f;
             } else {
                 vars->rate = 0;    /* the retail stores the word, not the float */
@@ -269,16 +270,16 @@ void camera_trigger_area_update(Moby *moby)
         }
         break;
     case 1:
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->unk_000) != 0) {
+        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->point_count) != 0) {
             SetCamera5Pose(g_camera_pose_buffer, g_camera_pose_buffer + 0x10, 1, 0, 0);
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        follow_rate = 0.0027777778450399637f;
+        follow_rate = PER_SEC_SQ(10);
         cam_compute_aim_and_angles(moby, target_pos, target_angles);
         FastVecSub(offset, target_pos, g_camera_pose_buffer);
-        turn_rate = 0.0008726647356525064f;
+        turn_rate = DEG_PER_SEC(3);
         len = FastVecLength(offset);
         math_approach_target_with_braking(&vars->unk_18, len, follow_rate, follow_rate, 1.0f);
         vec_scale_to_length(offset, offset, vars->unk_18);
@@ -287,7 +288,7 @@ void camera_trigger_area_update(Moby *moby)
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, target_angles[1], &vars->unk_1C, turn_rate, turn_rate, 1.0f, 0);
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, target_angles[2], &vars->unk_20, turn_rate, turn_rate, 1.0f, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->unk_000) == 0) {
+        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->point_count) == 0) {
             cam_set_mode_state(1);
             moby_set_state(moby, 1, -1);
         }

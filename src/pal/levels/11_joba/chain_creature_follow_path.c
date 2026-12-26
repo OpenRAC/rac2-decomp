@@ -1,5 +1,6 @@
 /* chain_creature_follow_path_pal, the PAL copy of chain_creature_follow_path: the same C, where expr 0.016666668f becomes 0.020000001f; expr 0.0055555557f becomes 0.008f; rename func_3739C0 becomes snd_stop_voice. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
@@ -97,15 +98,15 @@ int chain_creature_follow_path_pal(Moby *object)
     vec_scale_to_length((char *)direction, (char *)direction, 1.0f);
     if (FastVecDot(direction, old) > 0.707f) {
         qcopy(aim, old);
-        chain_creature_turn_to_face(object, (char *)aim, 0.010053098f,
-                         0.010053098f, 0.5026549f);
+        chain_creature_turn_to_face(object, (char *)aim, PAL_ACCEL(DEG(0.4f)),
+                         PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(1440))));
     } else {
         qcopy(aim, direction);
-        chain_creature_turn_to_face(object, (char *)aim, 0.010053098f,
-                         0.010053098f, 0.5026549f);
+        chain_creature_turn_to_face(object, (char *)aim, PAL_ACCEL(DEG(0.4f)),
+                         PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(1440))));
     }
     if (fast_vec_dist(object->position, target) < 4.0f)
-        (state->path_point)++;
+        state->path_point++;
     if (state->path_point < *(int *)state->path - 1)
         return 0;
     state->path = 0;

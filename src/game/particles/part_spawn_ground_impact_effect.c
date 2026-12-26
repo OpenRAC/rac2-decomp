@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -29,16 +30,16 @@ void part_spawn_ground_impact_effect(float *position)
     float has_line = 0.0f;
     int material;
 
-    *(VecQuad *)start = *(VecQuad *)position;
+    vec_copy(start, position);
     if (g_heightmap_data[0]) {
         start[2] = coll_get_heightmap_height(&start) + g_heightmap_height_scale[0];
         if (start[2] < g_camera_eye_state[2] + 5.0f) {
-            *(VecQuad *)end = *(VecQuad *)start;
+            vec_copy(end, start);
             has_line = 1.0f;
             end[2] = end[2] - (g_heightmap_height_scale[0] + g_heightmap_height_scale[0]) - 2.0f;
         }
     } else if ((start[0] > 0.0f) && (start[1] > 0.0f) && (start[0] < MAP_SIZE) && (start[1] < MAP_SIZE)) {
-        *(VecQuad *)end = *(VecQuad *)position;
+        vec_copy(end, position);
         end[2] = g_camera_eye_state[2] - 20.0f;
         has_line = 1.0f;
     }
@@ -56,7 +57,7 @@ void part_spawn_ground_impact_effect(float *position)
             } else {
                 FastVecSub(&from_camera, &g_coll_hit_position, &g_camera_eye_state);
                 part_spawn_ground_splash(&g_coll_hit_position,
-                                (u8)(int)(vec_length_xy(&from_camera) * 3.1833334f + 64.0f), 0);
+                                (u8)(int)(vec_length_xy(&from_camera) * PER_SEC(191) + 64.0f), 0);
             }
         }
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* part_spawn_spark_trail_between_points_pal, the PAL copy of part_spawn_spark_trail_between_points: the same C, with the
@@ -44,12 +46,12 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
     effect_defs = g_part_tex_l00_by_type;
     if (count > 0) do {
         n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
-        drift = -(math_random_float_range(0.1f, 0.2f) * 0.020000001f);
+        drift = -(math_random_float_range(0.1f, 0.2f) * PAL_SPEED(PER_SEC(1)));
         FastVecScale(&vel, g_hero.gravity_dir, drift);
         life = math_random_int_range(30, 45);
         speed = -math_random_float_range(500.0f, 1000.0f);
         pickSegmentAlpha(&alpha);
-        particle = part_spawn_cloud_pal(&point, &vel, (life * 5 + 2) / 6, alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
+        particle = part_spawn_cloud_pal(&point, &vel, PAL_FRAMES(life), alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
         FastVecAdd(&point, &point, &step);
         if (particle) {
             particle[2] = **(unsigned char **)(effect_defs + 0x5C);
@@ -62,8 +64,8 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
     if (math_random_int_below(4) == 0) {
         char *puff;
 
-        FastVecScale(&extra, vars, -0.040000003f);
-        vec_add_random_offset(&extra, 0.020000001f);
+        FastVecScale(&extra, vars, -PAL_SPEED(PER_SEC(2)));
+        vec_add_random_offset(&extra, PAL_SPEED(PER_SEC(1)));
         extra.f[2] += 0.030000001f;
         life = math_random_int_range(25, 37);
         puff = part_spawn_spark_pal(moby->position, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);

@@ -19,7 +19,7 @@ void spark_l03_shot_update(Moby *moby) {
  switch(moby->state) {
  case 0:
  FastVecAdd(next,moby->position,vars);
- if(vars->life<12)(vars->life)++;
+ if(vars->life<12)vars->life++;
  make_hit_descriptor(matrix,moby,0x10001,g_effect_descriptor_default,(float)vars->damage);
  if(CollLine(moby->position,next,0,vars->owner,matrix)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -7,7 +8,7 @@
 #include "game/animation.h"
 #include "structs/level_floors.h"
 /* crawler_update_hits_aim_pal, the PAL copy of crawler_update_hits_aim: the same C, where 240 becomes 200;
-   0.0017453294713050127f becomes 0.0025132746f; 0.10471977293491364f becomes 0.12566373f; 0.02f
+   0.0017453295f becomes 0.0025132746f; 0.10471977f becomes 0.12566373f; 0.02f
    becomes 0.028800001f; 0.4f becomes 0.57600003f. */
 #include "pvars/crawler.h"
 #include "structs/moby.h"
@@ -67,7 +68,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         roll_angle = object->rot;
         *(VecQuad *)angles = 0;
         angles[2] = object->rot[2];
-        *(VecQuad *)point = *(VecQuad *)angles;
+        vec_copy(point, angles);
         euler_to_matrix(matrix, point);
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object->rot_rows);
@@ -75,11 +76,11 @@ void crawler_update_hits_aim_pal(Moby *object)
         vec_scale_to_length(angles, g_collision_aim_vector, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
-        math_approach_target_with_direction_mode(pitch_angle, (char *)state + 0x460, target, 0.0025132746f,
-                      0.0025132746f, 0.12566373f, 0);
+        math_approach_target_with_direction_mode(pitch_angle, (char *)state + 0x460, target, PAL_ACCEL(DEG_PER_SEC(6)),
+                      PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
         target = -fast_arc_tan(angles[2], angles[1]);
-        math_approach_target_with_direction_mode(roll_angle, (char *)state + 0x464, target, 0.0025132746f,
-                      0.0025132746f, 0.12566373f, 0);
+        math_approach_target_with_direction_mode(roll_angle, (char *)state + 0x464, target, PAL_ACCEL(DEG_PER_SEC(6)),
+                      PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
     }
     if (object->state == 8 && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
@@ -92,13 +93,13 @@ void crawler_update_hits_aim_pal(Moby *object)
         yaw = fast_arc_tan(state->goal[0] - point_x, state->goal[1] - point_y);
         pitch = fast_arc_tan(vec_distance_xy(point, state->goal), state->goal[2] - point[2]);
         yaw = fast_subtract_rotations(yaw, object->rot[2]) * 0.5f;
-        pitch = fast_subtract_rotations(-pitch, object->rot[1]) * 0.3333333432674408f;
+        pitch = fast_subtract_rotations(-pitch, object->rot[1]) * PER_SEC(20);
         {
             int i;
             for (i = 0; i < 3; i++) {
                 *(float *)((char *)state + 0x2C8 + i * 0x80) = yaw;
-                if (yaw > 0.523598849773407f) *(float *)((char *)state + 0x2C8 + i * 0x80) = 0.523598849773407f;
-                else if (yaw < -0.523598849773407f) *(float *)((char *)state + 0x2C8 + i * 0x80) = -0.523598849773407f;
+                if (yaw > DEG(30)) *(float *)((char *)state + 0x2C8 + i * 0x80) = DEG(30);
+                else if (yaw < -DEG(30)) *(float *)((char *)state + 0x2C8 + i * 0x80) = -DEG(30);
                 *(float *)((char *)state + 0x2C4 + i * 0x80) = pitch;
             }
         }
@@ -111,6 +112,6 @@ void crawler_update_hits_aim_pal(Moby *object)
     }
     {
         int i;
-        for (i = 0; i < 3; i++) joint_turn_update(object, (char *)state + 0x260 + i * 0x80, 3, 0.028800001f, 0.57600003f);
+        for (i = 0; i < 3; i++) joint_turn_update(object, (char *)state + 0x260 + i * 0x80, 3, PAL_ACCEL(0.02f), PAL_ACCEL(0.4f));
     }
 }

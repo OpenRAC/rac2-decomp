@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -36,7 +37,7 @@ void chickenbot_update_group_pulse_color_pal(Moby *moby) {
     Moby *entity;
     L02Kind330 *entity_data;
 
-    value = FastAddRotations(pulse->angle, 0.25132746f);
+    value = FastAddRotations(pulse->angle, PAL_SPEED(PER_SEC(DEG(720))));
     pulse->angle = value;
     value = FastSin(value);
     pulse->unk_32C = value * 0.5f + 0.5f;
@@ -49,7 +50,7 @@ void chickenbot_update_group_pulse_color_pal(Moby *moby) {
             entity = (Moby *)(g_moby_l02_pool + ((*member & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && entity->state != 0xFE && entity->state != 0xFD) {
+            if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
                 entity_data = entity->pvars;
                 moby_transform_joint_point((char *)entity, 0, (char *)entity_data + 0x220);
                 entity_data->f330 = g_frame_l02_counter;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -82,7 +83,7 @@ void UpdateChildMobyStream(Moby *moby)
 
     for (i = 0; i < 5; i++) {
         offset = offsets[i];
-        offset += 0.083333336f;
+        offset += PER_SEC(5);
         if (offset > end)
             offset = start;
         offsets[i] = offset;

@@ -22,7 +22,7 @@ int menu_update_page_input_pal(void)
     int result = 0;
 
     if (g_menu_system.current == g_pause_page_main) {
-        if (g_pause_pad_input.pressed_unmasked & 0x910) {
+        if (g_pause_pad_input.pressed_unmasked & (PAD_TRIANGLE | PAD_SELECT | PAD_START)) {
             g_menu_system.close_request = g_menu_system.opened_as == 4 ? 2 : 1;
             result = 1;
         } else if (g_pad_poll_funcs[0](g_pause_pad_input.pressed_unmasked) >= 0) {

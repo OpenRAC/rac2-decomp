@@ -1,5 +1,7 @@
 /* snivelak_draw_laser_beam_pal, the PAL copy of snivelak_draw_laser_beam: the same C, where rename part_spawn_cloud becomes part_spawn_cloud_pal; rename part_spawn_trail_2 becomes part_spawn_trail_2_pal; scale math_random_int_range(D_L16_001B1840_GP, g_snivelak_beam_texture_range[1]). */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -96,7 +98,7 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
     transform_vector(start, muzzle, bone);
     object = state->unk_24C;
     if (object) {
-        qcopy(target, (object->position));
+        qcopy(target, object->position);
         target[2] = turret_get_horizontal_speed((char *)object);
     } else qcopy(target, state->unk_210);
     FastVecSub(end, moby->position, target);
@@ -141,20 +143,20 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
         state->unk_258 = g_frame_l16_counter;
         FastVecSub(delta, end, start);
         for (k = 0; k < g_laser_spark_count; k++) {
-            texture = (((int)(math_random_int_range(g_snivelak_beam_texture_range_gp, g_snivelak_beam_texture_range[1])) * 5 + 2) / 6);
+            texture = PAL_FRAMES(math_random_int_range(g_snivelak_beam_texture_range_gp, g_snivelak_beam_texture_range[1]));
             seed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
             size = math_random_float_range(g_snivelak_beam_size_range_gp, g_snivelak_beam_size_range[1]) * 210000.0f;
             speed = math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]);
-            vec_scale_to_length(velocity, delta, speed * 0.020000001f);
+            vec_scale_to_length(velocity, delta, speed * PAL_SPEED(PER_SEC(1)));
             lerp_vector(sample, end, start, math_random_float_range(0.0f, 1.0f));
             part_spawn_cloud_pal(sample, velocity, texture, (int)g_laser_spark_color >> shift,
                 g_laser_spark_color & 0xffffff, seed, size,
                 500.0f, 1.0f, 0.0f, 1.0f);
             size = math_random_float_range(10.0f, 20.0f);
-            part_spawn_trail_2_pal(sample, velocity, texture, size * 0.00040000002f);
-            vec_random_direction(velocity, g_laser_spark_speed_table_gp * 0.020000001f,
-                g_laser_spark_speed_table[1] * 0.020000001f);
-            velocity[2] += math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]) * 0.020000001f;
+            part_spawn_trail_2_pal(sample, velocity, texture, size * PAL_ACCEL(PER_SEC_SQ(1)));
+            vec_random_direction(velocity, g_laser_spark_speed_table_gp * PAL_SPEED(PER_SEC(1)),
+                g_laser_spark_speed_table[1] * PAL_SPEED(PER_SEC(1)));
+            velocity[2] += math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]) * PAL_SPEED(PER_SEC(1));
             part_spawn_trail_2_pal(end, velocity, texture, 0.00584f);
         }
     }

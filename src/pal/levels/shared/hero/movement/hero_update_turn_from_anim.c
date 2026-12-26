@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "game/math.h"
 #include "structs/camera.h"
@@ -30,7 +31,7 @@ void hero_update_turn_from_anim_pal(void)
     g_hero.ground_speed*=f;
     qcopy_nc(g_hero.motion.move_dir,g_camera_l00_state.matrix[0]);
     g_hero.motion.yaw_rate=g_hero.saved_yaw_rate;
-    hero_steer_heading(0,0.053280003f,0.36f,0.24434614f);
+    hero_steer_heading(0,PAL_ACCEL(0.037f),PAL_ACCEL(0.25f),PAL_SPEED(DEG_PER_SEC(700)));
     {
         float saved=g_hero.motion.yaw_rate;
         g_hero.motion.yaw_error=0.0f;

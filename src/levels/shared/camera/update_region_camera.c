@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -45,8 +46,8 @@ void UpdateRegionCamera(char *obj)
                 if (g_cam_side_flip) g_cam_side_flip = 0;
                 else g_cam_side_flip = 1;
                 cam_init_follow_offset(obj, 1);
-                sine = FastSin(0.562170565f);
-                g_projection_scale_float[0] = sine / FastCos(0.562170565f);
+                sine = FastSin(0.56217057f);
+                g_projection_scale_float[0] = sine / FastCos(0.56217057f);
                 UpdateViewContext();
                 g_cam_transition_flag = 0;
                 g_cam_prev_follow_index = g_cam_follow_index;
@@ -56,7 +57,7 @@ void UpdateRegionCamera(char *obj)
             if (g_cam_follow_index != g_cam_prev_follow_index) {
                 if (math_random_float_range(0, 1) < .65f) {
                     g_cam_transition_flag = 1;
-                    if (g_current_map_index == 4 || (int)ref_L04_0046CFB8_00 == 40) {
+                    if (g_current_map_index == LEVEL_BARLOW || (int)ref_L04_0046CFB8_00 == 40) {
                         CameraPresetsA *preset = &g_camera_presets_a[g_cam_follow_index];
                         qcopy(obj + 0x30, preset);
                         g_cam_fov = preset->fov;

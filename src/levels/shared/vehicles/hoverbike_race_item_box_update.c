@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/race_item_box.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -99,9 +100,9 @@ unsigned char *shield_dome_spawn(Moby *owner, VecQuad *pos_in)
         owner_word = owner->light;
         g_shield_dome_sound_handle = handle;
         dome->light = owner_word;
-        *(VecQuad *)dome->position = *(VecQuad *)spawn_pos;
+        vec_copy(dome->position, spawn_pos);
         dome->position[2] += 0.2f;
-        *(VecQuad *)dome->rot = *(VecQuad *)owner->rot;
+        vec_copy(dome->rot, owner->rot);
         if (owner_vars->unk_274 != 0)
             dome->rot[1] = owner_vars->unk_284;
         dome_vars->owner = owner;
@@ -238,7 +239,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
             /* Read through an int-pointer view, as in SpawnerMobyUpdate;
              * vars->targets[i] here gives different registers and stack slots. */
             for (i = 0; i < 4; i++) {
-                int id = ((int *)(vars->targets))[i];
+                int id = ((int *)vars->targets)[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
                     distance = fast_vec_dist((*(L04_EE090Vec *)g_hero.motion.pos), q + 0x30);
@@ -291,13 +292,13 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         if (ground_z != 0)
             target[2] = ground_z;
         FastVecSub(delta, target, moby->position);
-        speed_scale = FastVecLength(delta) * 0.0100000007f;
+        speed_scale = FastVecLength(delta) * PER_SEC(0.6f);
         vec_scale_to_length(delta, delta, speed_scale);
         moby_transform_joint_to_world(moby, 0, rotation);
         vec_scale_to_length(axis, delta, 0.05f);
         vec_add_random_offset(axis, 0.025f);
-        delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, speed_scale, -0.00272222236f);
-        *(VecQuad *)position = *(VecQuad *)moby->position;
+        delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, speed_scale, -PER_SEC_SQ(9.8f));
+        vec_copy(position, moby->position);
         shot = SpawnChildMoby(moby, position);
         shot->scale = shot->pclass->scale;
         vec_random_direction(position, 2.0f, 3.0f);

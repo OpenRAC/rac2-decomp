@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 
 extern float g_frame_rate_scale;
 extern float g_frame_scale_square;
@@ -36,10 +37,10 @@ void SetFrameTimingMode(int mode) {
         enabled = 1;
         square = 1.44f;
         ticks = 6;
-        inverse = 0.83333337306976318359375f;
-        frame = 0.02000000141561031341552734375f;
-        frame2 = 0.00040000001899898052215576171875f;
-        frame3 = 0.000008f;
+        inverse = PER_SEC(50);
+        frame = PER_SEC(1.2f);
+        frame2 = 0.00040000002f;
+        frame3 = 8e-6f;
         baseline = 0.02f;
         g_is_pal_video = enabled;
         g_frame_rate_scale = rate;

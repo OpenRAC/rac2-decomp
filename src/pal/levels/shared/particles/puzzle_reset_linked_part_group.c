@@ -37,9 +37,9 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
     int i;
     int j;
 
-    (parent->wait_timer) = 0x3C;
+    parent->wait_timer = 0x3C;
     i = 0;
-    if ((parent->list_count) > 0) {
+    if (parent->list_count > 0) {
         list = (Moby **)((char *)parent + 0xC0);
         do {
             Moby *obj = list[i];
@@ -51,10 +51,10 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
             if (sub->f1C != 0)
                 sub->f1C->flags |= 0x41;
             list[i]->flags &= 0xFFBE;
-        } while (++i < (parent->list_count));
+        } while (++i < parent->list_count);
     }
     j = 0;
-    if ((parent->turning_count) > 0) {
+    if (parent->turning_count > 0) {
         turn = (Moby **)((char *)parent + 0x20);
         do {
             Moby *obj = turn[j];
@@ -62,15 +62,15 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
             float angle;
 
             sub->f14 = 0;
-            (parent->completed) = 0;
-            angle = (float)(parent->turn_speed) * (0.020000001f);
+            parent->completed = 0;
+            angle = (float)parent->turn_speed * (0.020000001f);
             sub->f0C = -1.0f;
             sub->f10 = angle;
             qcopy((char *)turn[j] + 0x10, (char *)sub->f18 + 0x10);
-        } while (++j < (parent->turning_count));
+        } while (++j < parent->turning_count);
     }
     j = 0;
-    if ((parent->spinning_count) > 0) {
+    if (parent->spinning_count > 0) {
         spin = (Moby **)((char *)parent + 0x70);
         do {
             Moby *obj = spin[j];
@@ -80,6 +80,6 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
             sub->f04 = 0.040000003f;
             sub->f0C = -1.0f;
             qcopy((char *)spin[j] + 0x10, (char *)sub->f10 + 0x10);
-        } while (++j < (parent->spinning_count));
+        } while (++j < parent->spinning_count);
     }
 }

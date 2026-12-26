@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/hero.h"
 #include "game/ui.h"
@@ -175,7 +176,7 @@ void resident_menus_draw_us2(void)
         }
 
         if (result != 0) {
-            if (g_current_map_index[0] == 8 || g_current_map_index[0] == 0x13) {
+            if (g_current_map_index[0] == LEVEL_TABORA || g_current_map_index[0] == LEVEL_GRELBIN) {
                 if (ref_US2_0029CD18_00(2))
                     hud_draw_scaled_us2();
             }

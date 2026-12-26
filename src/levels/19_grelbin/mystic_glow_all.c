@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "enums/cheat.h"
 #include "pvars/two_item_trader_npc.h"
@@ -36,7 +37,7 @@ extern int g_subtitle_total_length[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_price_flags[] __attribute__((sda));
 extern GameFlagTable g_game_flag_table;
-extern u32 g_glow_class_flags, g_pad_held_flags;
+extern u32 g_glow_class_flags;
 extern int g_item_l19_price_table[];
 extern u8 g_request_l19_queue[];
 
@@ -149,7 +150,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x27DD, PRICE_A, -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l19_queue, 0x9A);
                 QUANTITY -= PRICE_A;
                 req_launch_queued(g_request_l19_queue);
@@ -199,7 +200,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x27DF, PRICE_B, -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l19_queue, 0x99);
                 QUANTITY -= PRICE_B;
                 req_launch_queued(g_request_l19_queue);
@@ -255,7 +256,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             if (flag_is_byte_set()) {
                 text_print_localized_formatted(0x27E1, QUANTITY, QUANTITY * 30000, -1);
                 level_apply_index_for_key(moby);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += QUANTITY * 30000;
                     QUANTITY = 0;
@@ -266,7 +267,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             } else {
                 text_print_localized_formatted(0x27E1, QUANTITY, QUANTITY * 3000, -1);
                 level_apply_index_for_key(moby);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += QUANTITY * 3000;
                     QUANTITY = 0;

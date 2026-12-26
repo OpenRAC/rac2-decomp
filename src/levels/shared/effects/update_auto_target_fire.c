@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
@@ -60,7 +61,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
         return;
     moby_transform_joint_to_world(moby, 1, muzzle_position);
     state->phase ^= 1;
-    found = moby_get_or_find_target(muzzle_position, g_cam_follow_matrix, g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f, g_homing_param, g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f, 0);
+    found = moby_get_or_find_target(muzzle_position, g_cam_follow_matrix, g_homing_yaw_degrees * DEG(1), g_homing_pitch_degrees * DEG(1), g_homing_param, g_homing_yaw_degrees * DEG(1), g_homing_pitch_degrees * DEG(1), 0);
     if (found) {
         if ((found->oclass == MOBY_CLASS_RECEIVER_BOT || found->oclass == 0xEC0 /* moby class 3776 */ || found->oclass == 0xED4 /* moby class 3796 */) &&
             *(unsigned char *)(found->pvars + 0x3B1) == 255) {

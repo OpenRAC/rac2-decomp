@@ -11,7 +11,7 @@ int protopet_is_action_finished_pal(Moby *object) {
 
     finished = 0;
     state = object->pvars;
-    if (((unsigned short) (object->state_time) >= 0xC9U) || ((state->bite_count) >= (state->hops_left))) {
+    if (((unsigned short) object->state_time >= 0xC9U) || (state->bite_count >= state->hops_left)) {
         finished = 1;
     }
     return finished;

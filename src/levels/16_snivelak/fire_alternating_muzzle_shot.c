@@ -1,5 +1,7 @@
 /* FireAlternatingMuzzleShot: own -G8 unit (default game profile by name). */
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "pvars/snivelak_turret.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -20,7 +22,6 @@ extern f32 g_turret_aim_velocity_scale __attribute__((sda));
 extern f32 g_turret_aim_speed __attribute__((sda));
 extern s32 g_turret_aim_init_word __attribute__((sda));
 
-extern u32 g_pad_pressed_flags __attribute__((nosda));
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
 extern char g_camera_l16_position[];
 extern char *g_aim_target_moby __attribute__((nosda));
@@ -37,7 +38,7 @@ void FireAlternatingMuzzleShot(Moby *self) {
     f32 speed;
 
     if (!fast_dec_word_timer(&vars->timer)) return;
-    if (!(g_pad_pressed_flags & 0xA0)) return;
+    if (!(g_pad_state.held & (PAD_CIRCLE | PAD_SQUARE))) return;
     matrix_mul_vec3(muzzle, g_turret_vector_table_gp[vars->gun_side], self->rot_rows);
     FastVecAdd(muzzle, muzzle, self->position);
     matrix_mul_vec3(aim, g_turret_aim_params_gp, self->rot_rows);
@@ -53,7 +54,7 @@ void FireAlternatingMuzzleShot(Moby *self) {
         FastVecSub(velocity, g_aim_target_position, muzzle);
     else
         FastVecSub(velocity, far, muzzle);
-    vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * 0.01666666753590107f);
+    vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * PER_SEC(1));
     speed = g_turret_aim_speed;
     self->collision = self->pclass->collision;
     if (g_extras_unlocked_flag[0]) speed *= 5.0f;

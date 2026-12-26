@@ -28,7 +28,7 @@ void target_spark_effect_update(Moby *moby) {
         if (!g_target_spark_slots[i].target)
             continue;
         slot = (char *)&g_target_spark_slots[i];
-        *(float *)(slot + 0xC) = FastAddRotations(*(float *)(slot + 0xC), 0.20943954586982727f);
+        *(float *)(slot + 0xC) = FastAddRotations(*(float *)(slot + 0xC), 0.20943955f);
         is_dead = 0;
         if (*(signed char *)(*(char **)(slot + 0x18) + 0x20) < 0)
             is_dead = 1;
@@ -55,7 +55,7 @@ void target_spark_effect_update(Moby *moby) {
             int j, count;
 
             {
-                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009764999849721789f;
+                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
                 float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
@@ -63,7 +63,7 @@ void target_spark_effect_update(Moby *moby) {
                 vec_build_spherical_offset(spark_dir_a, x, y, z);
             }
             {
-                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009764999849721789f;
+                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
                 float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();

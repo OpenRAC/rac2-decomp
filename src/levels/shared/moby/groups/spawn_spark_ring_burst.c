@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ void SpawnSparkRingBurst(char *obj, char *pos)
     Particle *spark;
 
     *(VecQuad *)velocity = 0;
-    velocity[2] = 0.13333334f;
+    velocity[2] = PER_SEC(8);
     damage = 2.0f;
     scale = 1.0f;
     for (i = 0; i < 6; i++) {

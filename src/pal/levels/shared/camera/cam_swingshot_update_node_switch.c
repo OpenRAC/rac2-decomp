@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
@@ -16,7 +17,7 @@ void cam_swingshot_update_node_switch_pal(char *moby)
     char *pos;
     int cur_node, hero_node;
 
-    if (state == 0x2B) {
+    if (state == HERO_STATE_GRAPPLE_SWING) {
         cur_node = tracking[2];
         pos = moby + 0x30;
         hero_node = (int)g_hero.swing_target_moby;
@@ -29,10 +30,10 @@ void cam_swingshot_update_node_switch_pal(char *moby)
     }
     if (cur_node != hero_node) {
         char *dst = g_camera_l00_state.previous;
-        *(VecQuad *)(dst + 0x30) = *(VecQuad *)pos;
-        *(VecQuad *)dst = *(VecQuad *)moby;
-        *(VecQuad *)(dst + 0x10) = *(VecQuad *)(moby + 0x10);
-        *(VecQuad *)(dst + 0x20) = *(VecQuad *)(moby + 0x20);
+        vec_copy(dst + 0x30, pos);
+        vec_copy(dst, moby);
+        vec_copy(dst + 0x10, moby + 0x10);
+        vec_copy(dst + 0x20, moby + 0x20);
         cam_swingshot_init_pal(moby);
         g_camera_l00_state.blend.orbit.frames = 0x25;
     }

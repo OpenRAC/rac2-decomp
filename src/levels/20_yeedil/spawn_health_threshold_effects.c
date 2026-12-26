@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeedil_trooper.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -42,12 +43,12 @@ void SpawnHealthThresholdEffects(Moby *self) {
             bit = 1 << i;
             if ((state->child_254->parts_left & bit) == 0) continue;
             if (threshold >= *(unsigned char *)((char *)state + i + 0x270)) continue;
-            angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f, *(float *)(global + 0x158));
-            speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
+            angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * DEG(1), *(float *)(global + 0x158));
+            speed = math_random_float_range(2.0f, 4.0f) * PER_SEC(1);
             buf[0] = FastCos(angle) * speed;
             buf[1] = FastSin(angle) * speed;
             buf[2] = 0.0f;
-            buf[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
+            buf[2] = math_random_float_range(5.0f, 8.0f) * PER_SEC(1);
             effect = cam_moby_create((void *)state->child_254, 1,
                 state->child_254->oclass, i,
                 state->child_254->position, state->child_254->rot,

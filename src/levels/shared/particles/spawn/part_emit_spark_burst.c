@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -34,11 +35,11 @@ void part_l22_emit_spark_burst(float *position, float *direction, int count)
             spin_side--;
         }
         yaw = math_random_angle();
-        pitch = math_random_float_range(0.6981318f, 1.5358899f);
-        speed = math_random_float_range(g_spinning_spark_min_speed * 0.016666668f,
-                                        g_spinning_spark_max_speed * 0.016666668f);
+        pitch = math_random_float_range(DEG(40), DEG(88));
+        speed = math_random_float_range(g_spinning_spark_min_speed * PER_SEC(1),
+                                        g_spinning_spark_max_speed * PER_SEC(1));
         vec_build_spherical_offset(velocity, speed, yaw, pitch);
-        *(VecQuad *)scaled = *(VecQuad *)direction;
+        vec_copy(scaled, direction);
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         /* BUG: nothing uses this sum, so direction has no effect. */
         add_vectors(total, velocity, scaled);

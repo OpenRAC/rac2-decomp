@@ -60,8 +60,8 @@ void radial_menu_init_pal(UiQuickSelectScreen *self, UiPool *owner)
         allocation[0] = 0;
     }
     self->enabled = 1;
-    (self->position)[0] = 250.0f;
-    (self->position)[1] = 200.0f;
+    self->position[0] = 250.0f;
+    self->position[1] = 200.0f;
     self->column = 0;
     self->row = 0;
     self->selected = 0;
@@ -127,17 +127,17 @@ void radial_menu_init_pal(UiQuickSelectScreen *self, UiPool *owner)
         sprite_init(entry, name, owner);
         sprite_set_image(entry, g_ui->images, i + 8);
         widget_set_scale(entry, 1.0f, 1.0f, 0.0f, 0.0f);
-        widget_set_position(entry, (self->position)[0] + 113.0f,
-            (self->position)[1] + -72.0f, 0.0f, 0.0f);
+        widget_set_position(entry, self->position[0] + 113.0f,
+            self->position[1] + -72.0f, 0.0f, 0.0f);
         *widget_get_colors(entry) = panel_color;
         sprintf(name, g_str_ammo_bolt_name_format_second, i);
         icon = &self->ring_icons[i];
         icon_init(icon, name, owner);
         widget_set_visible(icon, 0);
-        angle = FastAddRotations(((float)i + (float)i) * 0.3926990926f - 3.141592741f, 1.570796371f);
-        x = (float)((int)(FastCos(angle) * 82.13999939f) + 348);
+        angle = FastAddRotations(((float)i + (float)i) * 0.3926991f - 3.1415927f, 1.5707964f);
+        x = (float)((int)(FastCos(angle) * 82.14f) + 348);
         widget_set_position(icon, x,
-            (float)((int)(FastSin(angle) * 76.44200134f) + 109), 0.0f, 0.0f);
+            (float)((int)(FastSin(angle) * 76.442f) + 109), 0.0f, 0.0f);
         widget_set_scale(icon, 32.0f, 32.0f, 0.0f, 0.0f);
         *widget_get_colors(icon) = icon_color;
     }

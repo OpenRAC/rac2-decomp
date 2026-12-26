@@ -22,13 +22,16 @@ extern int D_L00_001A904C_6 __attribute__((sda));
 extern void text_draw_framed_box(int *p, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10);
 
 /* Works out how many bytes the save data needs by walking a list of records, with each one padded to 4 bytes. */
-s32 memcard_GetDataSize(s32 *records) {
- s32 size=8;
- while(records[0]!=0) {
-  size+=8; size+=records[1]; size=(size+3)&-4;
-  records+=4;
- }
- return size+8;
+/* rac1-decomp src/game/system/memcard.c: memcard_GetDataSize() */
+int memcard_GetDataSize(int *row) {
+    int size = 8;
+    while (row[0] != 0) {
+        size += 8;
+        size += row[1];
+        row += 4;
+        size = (size + 3) & ~3;
+    }
+    return size + 8;
 }
 
 extern int g_save_record_layout_main[];
@@ -58,14 +61,14 @@ int save_compute_checksum(char *data, int length)
 }
 
 /* Checks that a save block matches the checksum stored in its header. */
-int save_verify_block_checksum(char *block)
-{
-    extern int save_compute_checksum(char *, int);
-    int storedChecksum = *(int *)(block + 4);
-    int length = *(int *)block;
+/* rac1-decomp src/game/system/memcard.c: memcard_TestChecksum() */
+int save_verify_block_checksum(char *buf) {
+    int *p = (int *)buf;
+    int len = p[0];
+    int sum = p[1];
     int result = 0;
-    if (storedChecksum != 0)
-        result = save_compute_checksum(block + 8, length) == storedChecksum;
+    if (sum != 0)
+        result = save_compute_checksum(p + 2, len) == sum;
     return result;
 }
 

@@ -1,5 +1,7 @@
 /* megaturret_spawn_shot_pal, the PAL copy of megaturret_spawn_shot: the same C, where scale g_megaturret_shot_value. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -64,12 +66,12 @@ char *megaturret_spawn_shot_pal(void *owner, Vec4 *position, Vec4 *velocity)
         work->f44 = 0;
         work->f60 = 10;
         work->f4C = 1;
-        work->f40 = (((int)(g_megaturret_shot_value) * 5 + 2) / 6);
+        work->f40 = PAL_FRAMES(g_megaturret_shot_value);
         vec_clear_128(work->basis);
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
         work->basis[1] = work->basis[0];
-        work->f58 = 0.031415932f;
+        work->f58 = PAL_SPEED(PER_SEC(DEG(90)));
         work->owner = owner;
         work->handle = slot_alloc_for_object((unsigned char *)object, 0);
         if (work->handle == -1) {

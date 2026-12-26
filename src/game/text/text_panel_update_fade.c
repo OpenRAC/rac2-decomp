@@ -65,18 +65,18 @@ void text_panel_update_fade(UiTextBox *object)
     panel->half_height = ((line_count << 4) >> 1) + 6;
     panel->half_width = (base_size >> 1) + 8;
     zero = tween;
-    ref_L00_00338810_01(&panel->edge, ((float)((base_size >> 1) + 8) - 4.0000000000000000000000e+01f)
-            * 4.9504949711263179779053e-03f * 5.6749999523162841796875e-01f
-            + 4.9999998882412910461426e-03f);
+    ref_L00_00338810_01(&panel->edge, ((float)((base_size >> 1) + 8) - 40.0f)
+            * 0.004950495f * 0.5675f
+            + 0.005f);
     if (zero < g_text_panel_edge_scale_override)
         ref_L00_00338810_01(&panel->edge, g_text_panel_edge_scale_override);
     line_count = panel->half_height;
     height_float = (float)line_count;
-    tween = (height_float - 1.4000000000000000000000e+01f) * 6.5789474174380302429199e-03f;
-    ref_L00_00338810_01(&panel->corner, tween * 8.5000002384185791015625e-01f
-            + 2.9999999329447746276855e-02f);
+    tween = (height_float - 14.0f) * 0.0065789474f;
+    ref_L00_00338810_01(&panel->corner, tween * 0.85f
+            + 0.03f);
     if (zero <= g_text_panel_corner_scale_override)
         ref_L00_00338810_01(&panel->corner, g_text_panel_corner_scale_override);
-    panel->height = tween * 3.0600000000000000000000e+02f
-            + 2.3500000000000000000000e+01f;
+    panel->height = tween * 306.0f
+            + 23.5f;
 }

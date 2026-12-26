@@ -18,17 +18,17 @@ void record_claim_effect_slot_pal(char *owner, char *vel, int life)
         if (*(int *)(slot + 0x9C) != 0)
             continue;
         *(char **)(slot + 0x9C) = owner;
-        *(VecQuad *)(slot + 0x20) = *(VecQuad *)origin;
-        *(VecQuad *)(slot + 0x40) = *(VecQuad *)vel;
+        vec_copy(slot + 0x20, origin);
+        vec_copy(slot + 0x40, vel);
         *(float *)(slot + 0x20) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x24) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x28) += math_random_float_range(-0.1f, 0.1f);
-        *(float *)(slot + 0x50) = math_random_float_range(-3.14159274f, 3.14159274f);
-        *(float *)(slot + 0x54) = math_random_float_range(-3.14159274f, 3.14159274f);
-        *(float *)(slot + 0x58) = math_random_float_range(-3.14159274f, 3.14159274f);
-        *(float *)(slot + 0x74) = math_random_float_range(-3.14159274f, 3.14159274f);
-        *(float *)(slot + 0x78) = math_random_float_range(-3.14159274f, 3.14159274f);
-        *(float *)(slot + 0x7C) = math_random_float_range(-3.14159274f, 3.14159274f);
+        *(float *)(slot + 0x50) = math_random_float_range(-3.1415927f, 3.1415927f);
+        *(float *)(slot + 0x54) = math_random_float_range(-3.1415927f, 3.1415927f);
+        *(float *)(slot + 0x58) = math_random_float_range(-3.1415927f, 3.1415927f);
+        *(float *)(slot + 0x74) = math_random_float_range(-3.1415927f, 3.1415927f);
+        *(float *)(slot + 0x78) = math_random_float_range(-3.1415927f, 3.1415927f);
+        *(float *)(slot + 0x7C) = math_random_float_range(-3.1415927f, 3.1415927f);
         *(float *)(slot + 0x5C) = math_random_signed_float_range(0.001f, 0.005f);
         *(float *)(slot + 0x60) = math_random_signed_float_range(0.001f, 0.005f);
         *(float *)(slot + 0x64) = math_random_signed_float_range(0.001f, 0.005f);

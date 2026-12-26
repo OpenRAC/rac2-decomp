@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -84,7 +85,7 @@ void UpdateEndakoPathActor(Moby *entity)
             part_spawn_explosion_with_sparks(entity, spawnPosition, -1, 0.5f, 13.0f);
             FastVecSub(targetPosition, entity->position, g_hero.motion.pos);
             targetPosition[2] = 0;
-            vec_scale_to_length(targetPosition, targetPosition, 0.10000001f);
+            vec_scale_to_length(targetPosition, targetPosition, PER_SEC(6));
             part_spawn_effect_burst(entity, 0xA0D, 5, 0, 0, 0, 0, g_effect_descriptor_default);
             PlayMobySound(6, 0, entity);
             if (state->slot != -1) {
@@ -116,7 +117,7 @@ void UpdateEndakoPathActor(Moby *entity)
                                         state->aim.position[1] - entity->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
+                          DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         }
         moby_set_state(entity, 4, -1);
         if (entity->next_seq != 3)
@@ -129,7 +130,7 @@ void UpdateEndakoPathActor(Moby *entity)
                                         state->aim.position[1] - entity->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
+                          DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         }
         rivet_bot_move_along_path(entity);
         if (entity->state_time > 60) {
@@ -141,7 +142,7 @@ void UpdateEndakoPathActor(Moby *entity)
     case 5:
         if (flag_set_first_pending(entity)) {
             state->throw_distance = 4.0f;
-            state->throw_speed = math_random_float_range(3.5f, 4.5f) * 0.016666668f;
+            state->throw_speed = math_random_float_range(3.5f, 4.5f) * PER_SEC(1);
         }
         {
             u8 *rotation = &entity->rot[2];
@@ -149,7 +150,7 @@ void UpdateEndakoPathActor(Moby *entity)
                                         state->aim.position[1] - entity->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
+                          DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         }
         rivet_bot_move_along_path(entity);
         {
@@ -178,8 +179,8 @@ void UpdateEndakoPathActor(Moby *entity)
 
             moby_compute_local_point(entity, target, state->throw_distance, spread, 0);
             FastVecSub(direction, targetPosition, spawnPosition);
-            vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * 0.016666668f);
-            coll_sweep_from_object(entity, spawnPosition, 0.6660000085830688f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
+            vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * PER_SEC(1));
+            coll_sweep_from_object(entity, spawnPosition, 0.666f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
             trail_projectile_spawn(entity, spawnPosition, direction, state->info.damage);
             *(VecQuad *)effectPosition = 0;
             effectPosition[0] = 2.5f;
@@ -201,7 +202,7 @@ void UpdateEndakoPathActor(Moby *entity)
                                         state->aim.position[1] - entity->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
+                          DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         }
         rivet_bot_move_along_path(entity);
         if (entity->anim_flags & MOBY_ANIM_ENDED) {

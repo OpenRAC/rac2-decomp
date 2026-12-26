@@ -8,6 +8,7 @@
  * tools/compiler/transformers/cea0_rules.py and earlier ones (config/cflags.txt;
  * docs/build/compiler-notes.md). */
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/ui.h"
@@ -118,7 +119,7 @@ void UpdateItemStatusHud(UiHud *self)
     {
         unsigned char state = g_hero.vehicle_mode;
         if (!state) goto heroFallback;
-        if (state == 1)
+        if (state == HERO_AS_CLANK)
         meter_set_max_health(&self->meter, 4);
         else {
 heroFallback:
@@ -226,12 +227,12 @@ heroFallback:
         keyframes_start(&self->ring_frame_scale, -1);
         keyframes_start(&self->ring_icon_fade, -1);
         keyframes_start(&self->ring_show, -1);
-        keyframes_set_speed(&self->ring_slot_fade, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->ring_slot_scale, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->ring_frame_fade, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->ring_frame_scale, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->ring_icon_fade, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
-        keyframes_set_speed(&self->ring_show, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
+        keyframes_set_speed(&self->ring_slot_fade, g_is_pal_video[0] ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(&self->ring_slot_scale, g_is_pal_video[0] ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(&self->ring_frame_fade, g_is_pal_video[0] ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(&self->ring_frame_scale, g_is_pal_video[0] ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(&self->ring_icon_fade, g_is_pal_video[0] ? 0.14f : PER_SEC(7));
+        keyframes_set_speed(&self->ring_show, g_is_pal_video[0] ? 0.14f : PER_SEC(7));
     }
     if (selected && present) {
         int count;

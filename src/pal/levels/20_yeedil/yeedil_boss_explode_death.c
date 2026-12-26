@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -201,9 +203,9 @@ objects_done:
             vel.f[3] = scale;
             vec_clear_128(&acc);
             acc.f[3] = scale;
-            acc.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[0], g_yeedil_death_accel_range[1]) * 0.020000001f;
-            lifetime_a = (math_random_int_range(1, g_yeedil_death_range_table_gp) * 5 + 2) / 6;
-            lifetime_b = (math_random_int_range(g_yeedil_death_range_table[1], g_yeedil_death_range_table[2]) * 5 + 2) / 6;
+            acc.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[0], g_yeedil_death_accel_range[1]) * PAL_SPEED(PER_SEC(1));
+            lifetime_a = PAL_FRAMES(math_random_int_range(1, g_yeedil_death_range_table_gp));
+            lifetime_b = PAL_FRAMES(math_random_int_range(g_yeedil_death_range_table[1], g_yeedil_death_range_table[2]));
             part_spawn_trail(&pos, &vel, &acc, color_start, color_end, lifetime_a, lifetime_b, 50, g_yeedil_death_trail_param);
         }
     }
@@ -219,7 +221,7 @@ objects_done:
             qzero_nc(&vel);
             vel.f[2] = math_random_angle();
             qzero_nc(&acc);
-            acc.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * 0.020000001f;
+            acc.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * PAL_SPEED(PER_SEC(1));
             debris_l20_spawn_piece_pal(self, (char *)&pos, (char *)&vel, (char *)&acc);
         }
     }

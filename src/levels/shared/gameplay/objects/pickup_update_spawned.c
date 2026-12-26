@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
+#include "enums/hero_anim.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -35,7 +36,7 @@ void pickup_update_spawned(Moby *obj) {
         for (n = 49; n >= 0; n--, slot++) {
             if (*slot) {
                 if (g_hero.vehicle_hud_time > 0 &&
-                    g_hero.moby->next_seq != 6 &&
+                    g_hero.moby->next_seq != HERO_ANIM_STOP &&
                     moby_get_class_setting_value(*slot) < g_pickup_pull_distance) {
                     if (pickup_apply_to_ship(obj, *slot, i, 1)) {
                         if (!*(unsigned char *)(*slot + 0x20)) {

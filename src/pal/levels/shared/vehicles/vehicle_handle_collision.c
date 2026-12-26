@@ -1,10 +1,12 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 
 /* vehicle_handle_collision_pal, the PAL copy of vehicle_handle_collision: the same C, where rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename hero_l08_set_move_state becomes hero_l08_set_move_state_pal; rename anim_start_blended becomes anim_start_blended_pal; rename set_hero_animation becomes set_hero_animation_pal. */
+#include "enums/level.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -67,7 +69,7 @@ int vehicle_handle_collision_pal(Moby *object, void *previous)
         }
         FastVecSub(&point,state,&point);
         FastVecAdd(g_collision_l08_hit_point+0x10,g_collision_l08_hit_point+0x10,&point);
-        if (g_current_map_index!=9 && (result=GetCollHitMaterial())==1) {
+        if (g_current_map_index!=LEVEL_DOBBO && (result=GetCollHitMaterial())==1) {
             g_vehicle_collision_x=g_vehicle_saved_x;
             g_vehicle_collision_y=g_vehicle_saved_y;
             state->boost_frames=0;
@@ -84,7 +86,7 @@ int vehicle_handle_collision_pal(Moby *object, void *previous)
             qcopy(state,g_collision_l08_hit_point+0x10);
             reflect_vector(state->bounce_velocity,state->bounce_velocity,g_collision_l08_hit_point+0x20);
             FastVecScale(state->bounce_velocity,state->bounce_velocity,g_vehicle_collision_velocity_scale);
-            drop=g_vehicle_fall_speed*0.00040000002f;
+            drop=g_vehicle_fall_speed*PAL_ACCEL(PER_SEC_SQ(1));
             state->bounce_velocity[2]-=drop;
             if (object->state!=9) {
                 if (state->bounce_velocity[2]>0.0f) state->bounce_velocity[2]=-drop;

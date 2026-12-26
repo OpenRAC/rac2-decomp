@@ -40,8 +40,8 @@ void trigger_list_check_hero_pal(Moby *obj)
                 g_hero.glide_boost = 0.25f;
                 continue;
             }
-            hero_base = (unsigned char *)(g_hero.motion.pos) - 0x80;
-            if ((hero_base->vehicle_mode) != 0) {
+            hero_base = (unsigned char *)g_hero.motion.pos - 0x80;
+            if (hero_base->vehicle_mode != 0) {
                 FadeToBlack(8);
                 hero_record_play_counters();
             } else if (hero_base->state.current != HERO_STATE_FATAL_FALL) {

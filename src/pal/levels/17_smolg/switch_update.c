@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -128,7 +129,7 @@ void switch_l17_update_pal(Moby *obj)
         break;
     }
     case 1:
-        vars->phase = FastAddRotations(vars->phase, 0.12566373f);
+        vars->phase = FastAddRotations(vars->phase, PAL_SPEED(PER_SEC(DEG(360))));
         shade = FloatToInt((FastSin(vars->phase) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128)
             shade = 128;

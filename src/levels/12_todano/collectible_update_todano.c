@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/collectible_todano.h"
 #include "structs/moby.h"
@@ -46,10 +47,10 @@ void collectible_update_todano(Moby *object) {
     s32 counter_bits;
 
     if (object->state) return;
-    ((TodanoRotation *)object)->rx = g_collectible_tilt_x * 0.0174532942f;
-    ((TodanoRotation *)object)->ry = g_collectible_tilt_y * 0.0174532942f;
-    ((TodanoRotation *)object)->rz = g_todano_spin_degrees * 0.0174532942f;
-    moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.00029088825f, 0.0f);
+    ((TodanoRotation *)object)->rx = g_collectible_tilt_x * DEG(1);
+    ((TodanoRotation *)object)->ry = g_collectible_tilt_y * DEG(1);
+    ((TodanoRotation *)object)->rz = g_todano_spin_degrees * DEG(1);
+    moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * DEG_PER_SEC(1), 0.0f);
     flag_index = (u16)object->uid;
     if (g_level_l12_checkpoint.mobys.gone[(s16)flag_index]) goto kill;
     counter_bits = (u8)g_moby_nibble_table[((s16)flag_index >> 1) + (g_current_map_index << 10)];

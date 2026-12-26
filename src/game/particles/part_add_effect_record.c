@@ -36,8 +36,8 @@ void part_add_effect_record(u32 owner, EffectRecord *source)
             ((EffectRecord *)cursor)->start_color = source->start_color;
             ((EffectRecord *)cursor)->timer = source->timer;
             ((EffectRecord *)cursor)->texture = source->texture;
-            *(VecQuad *)cursor = *(VecQuad *)source;
-            *(VecQuad *)velocity = *(VecQuad *)source_velocity;
+            vec_copy(cursor, source);
+            vec_copy(velocity, source_velocity);
             ((EffectRecord *)cursor)->owner = (void *)owner;
             return;
         }

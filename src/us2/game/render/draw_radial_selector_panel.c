@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -82,13 +83,13 @@ int DrawRadialSelectorPanel_us2(unsigned char *panel)
         draw_background(texture, colors[0], 1.0f, (float)previous);
         {
             int k = *(int *)(panel+0x74);
-            AppendScreenRectPacket(positions.unk_000[k][0], positions.unk_000[k][1],
-                positions.unk_000[k][0]+33, positions.unk_000[k][1]+7, colors[0], 0);
+            AppendScreenRectPacket(positions.xy[k][0], positions.xy[k][1],
+                positions.xy[k][0]+33, positions.xy[k][1]+7, colors[0], 0);
         }
     }
     selected_available = 0;
     for (i=0;i<g_radial_slot_count;i++) {
-        angle = FastAddRotations((float)i * 2.0f * 3.1415927f / (float)g_radial_slot_count - 3.1415927f,1.5707964f);
+        angle = FastAddRotations((float)i * 2.0f * PI / (float)g_radial_slot_count - PI,(PI / 2));
         x = (int)(FastCos(angle)*80.0f)+114;
         y = (int)(FastSin(angle)*75.0f)+192;
         if (!g_radial_menu_pages[g_radial_menu_page_index][i].icon) continue;

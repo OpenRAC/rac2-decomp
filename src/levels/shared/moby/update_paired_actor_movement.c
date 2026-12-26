@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -81,14 +82,14 @@ void UpdatePairedActorMovement(Moby *object)
             continue;
 
         /* Turn by the stick (degrees per second to radians per frame). */
-        ApproachValue(&context->steering[i], g_pair_game_turn_rate * (axes[i] * 0.00029088825f),
-                      g_pair_game_turn_accel * 0.0000048481375f);
+        ApproachValue(&context->steering[i], g_pair_game_turn_rate * (axes[i] * DEG_PER_SEC(1)),
+                      g_pair_game_turn_accel * DEG_PER_SEC_SQ(1));
         actor->rot[2] = FastAddRotations(actor->rot[2], context->steering[i]);
 
         /* Thrust along the actor's forward axis while cross is held. */
         if (held[i] & PAD_CROSS) {
             matrix_mul_vec3(&impulse, actor->rot_rows[0], inverse);
-            vec_scale_to_length(&impulse, &impulse, g_pair_game_thrust * 0.00027777778f);
+            vec_scale_to_length(&impulse, &impulse, g_pair_game_thrust * PER_SEC_SQ(1));
             impulse.f[0] = 0.0f;
             FastVecAdd(&context->velocities[i], &context->velocities[i], &impulse);
             local.q = 0;
@@ -107,7 +108,7 @@ void UpdatePairedActorMovement(Moby *object)
             local.q = muzzle.q;
             matrix_mul_vec3(&muzzle, &g_pair_game_muzzle_offset, actor->rot_rows);
             FastVecAdd(&muzzle, &muzzle, actor->position);
-            vec_scale_to_length(&impulse, actor->rot_rows[0], g_pair_game_shot_speed * 0.016666668f);
+            vec_scale_to_length(&impulse, actor->rot_rows[0], g_pair_game_shot_speed * PER_SEC(1));
             matrix_mul_vec3(&local, &local, g_cam_follow_matrix);
             FastVecAdd(&impulse, &impulse, &local);
             pair_game_spawn_shot(actor, &muzzle, &impulse, (void *)i);
@@ -116,9 +117,9 @@ void UpdatePairedActorMovement(Moby *object)
 
         /* Pull toward the centre, cap the speed and move. */
         pair_game_apply_centre_pull(context->positions[i].f[1], context->positions[i].f[2],
-                          g_pair_game_centre_pull * 0.00027777778f,
+                          g_pair_game_centre_pull * PER_SEC_SQ(1),
                           &context->velocities[i].f[1], &context->velocities[i].f[2]);
-        vec_clamp_length(context->velocities[i].f, g_pair_game_top_speed * 0.016666668f);
+        vec_clamp_length(context->velocities[i].f, g_pair_game_top_speed * PER_SEC(1));
         FastVecAdd(&context->positions[i], &context->positions[i], &context->velocities[i]);
     }
 }

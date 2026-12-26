@@ -3,17 +3,17 @@
 
 
 /* Marks the MPEG picture decoder as finished with the current picture. */
-s32 mpeg_finish_reference_image(void *decoder) {
-    MpegDecoder *dec = (MpegDecoder *)decoder;
-    s32 done = 1;
-
-    if (dec->started != 2) {
-        s32 saved_value = dec->frame_count;
-        dec->started = 2;
-        dec->frame_base = saved_value;
+/* rac1-decomp src/core/mpeg/motion_comp.c: mpeg_mark_picture_output() */
+int mpeg_finish_reference_image(void *decoder_arg) {
+    struct MpegDecoder *decoder = (struct MpegDecoder *)decoder_arg;
+    int r = 1;
+    if (decoder->started != 2) {
+        int v = decoder->frame_count;
+        decoder->started = 2;
+        decoder->frame_base = v;
     }
-    dec->picture_shown = done;
-    return done;
+    decoder->picture_shown = r;
+    return r;
 }
 
 /* The MPEG library's picture timestamp and flags: the picture's presentation

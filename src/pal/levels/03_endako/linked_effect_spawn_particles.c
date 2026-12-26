@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -33,7 +34,7 @@ void linked_effect_spawn_particles_pal(Moby *moby)
                     *(VecQuad *)velocity = 0;
                     velocity[0] = math_random_float_range(-0.9f, 0.9f);
                     velocity[1] = math_random_float_range(-0.9f, 0.9f);
-                    *(VecQuad *)position = *(VecQuad *)velocity;
+                    vec_copy(position, velocity);
                     matrix_mul_vec3(position, position, g_linked_effect_records + ids->id[i] * 128);
                     FastVecAdd(position, position, g_linked_effect_records + ids->id[i] * 128 + 0x30);
                     {
@@ -61,9 +62,9 @@ void linked_effect_spawn_particles_pal(Moby *moby)
                         color = FastTweenColor(g_effect_color_start, g_effect_color_end, blend);
                     }
                     {
-                        unsigned int flags = ((s32)g_effect_flags * 5 + 2) / 6;
-                        unsigned int start = ((s32)g_effect_start_value * 5 + 2) / 6;
-                        unsigned int end = ((s32)g_effect_end_value * 5 + 2) / 6;
+                        unsigned int flags = PAL_FRAMES(g_effect_flags);
+                        unsigned int start = PAL_FRAMES(g_effect_start_value);
+                        unsigned int end = PAL_FRAMES(g_effect_end_value);
                         part_spawn_trail(position, velocity, params, color, color & 0xFFFFFF, flags, start, end, -1);
                     }
                 }

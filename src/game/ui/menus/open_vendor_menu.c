@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -68,7 +69,7 @@ void OpenVendorMenu(Moby *moby)
         temp_vec[2] = -temp_vec[2];
         FastVecAdd(moby->position, g_camera_eye_state, temp_vec);
         vec_clear_128(moby->rot);
-        moby->rot[2] = 3.1415927f;
+        moby->rot[2] = PI;
         refresh_moby_spatial_bounds(moby);
         g_vendor_menu_state.is_portable = 1;
         g_vendor_menu_state.is_gadgetron = 0;
@@ -80,7 +81,7 @@ void OpenVendorMenu(Moby *moby)
             g_vendor_menu_state.mode = 1;
         } else if (open_arg == 2) {
             g_vendor_menu_state.mode = 2;
-            g_vendor_menu_state.unk_0BC = -1.5707964f;
+            g_vendor_menu_state.unk_0BC = -(PI / 2);
             g_vendor_menu_state.unk_0B4 = 0;
             g_vendor_menu_state.unk_0B8 = 0;
             g_vendor_menu_state.unk_0A4 = 0;
@@ -173,7 +174,7 @@ void OpenVendorMenu(Moby *moby)
         if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_b, g_vendor_menu_state.moby + 0xC0);
         else matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_a, g_vendor_menu_state.moby + 0xC0);
         FastVecAdd(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_pos, g_vendor_menu_state.moby + 0x10);
-        g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], 3.1415927f);
+        g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], PI);
         SetCamera5Pose(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_rot.f, 1, 0, 0);
         qcopy(temp_vec, g_vendor_menu_state.camera_pos);
         if (g_vendor_menu_state.mode == 2) temp_vec[1] += 5.0f;

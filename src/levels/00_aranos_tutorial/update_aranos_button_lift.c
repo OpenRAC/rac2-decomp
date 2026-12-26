@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -139,7 +140,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
         ctx->blinkPhase = math_random_angle();
         break;
     case 1:
-        ctx->blinkPhase = FastAddRotations(ctx->blinkPhase, 0.10471977f);
+        ctx->blinkPhase = FastAddRotations(ctx->blinkPhase, PER_SEC(DEG(360)));
         value = FloatToInt((FastSin(ctx->blinkPhase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208)
             value = 208;
@@ -172,7 +173,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
         qcopy(&frame.delta, &obj->position);
         frame.delta.f[2] = ctx->topHeight;
         if (fast_vec_dist(&obj->position, &frame.delta) > 0.25f) {
-            math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, frame.delta.f[2], 0.02f, 0.3f, 0.10000001f);
+            math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, frame.delta.f[2], 0.02f, 0.3f, PER_SEC(6));
             ++ctx->travelFrames;
             break;
         }
@@ -196,11 +197,11 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
             if (obj->position.f[2] - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < obj->position.f[2]) {
                 if (IsPointInCuboid(g_hero.motion.pos, ctx->fA4))
                     break;
-                math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.02f, 0.3f, 0.10000001f);
+                math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.02f, 0.3f, PER_SEC(6));
                 ++ctx->travelFrames;
             } else {
-                math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.0016666667f, 0.0033333334f,
-                              0.10000001f);
+                math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, PER_SEC_SQ(6), 0.0033333334f,
+                              PER_SEC(6));
                 ++ctx->travelFrames;
             }
             break;

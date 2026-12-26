@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/debris_piece.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,7 +23,7 @@ void part_claim_debris_piece(void *owner)
         if (piece->owner == 0) {
             piece->owner = owner;
             piece->angle = math_random_angle();
-            piece->turn = math_random_signed_float_range(1200.0f, 1400.0f) * 0.00029088825f /* 1/60 of a degree */;
+            piece->turn = math_random_signed_float_range(1200.0f, 1400.0f) * DEG_PER_SEC(1) /* 1/60 of a degree */;
             piece->timer = DEBRIS_PIECE_LIFE;
             piece->distance = math_random_float_range(0.3f, 0.4f);
             moby_get_facing_direction(g_hero.moby->position, facing);

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "structs/world_quad.h"
 #include "structs/particle.h"
 #include "pvars/and_dispatch.h"
@@ -143,11 +146,11 @@ void moby_flip_element_turn_directions(Outer *outer)
         if (sub->f4 == 0) {
             if (sub->f0 == 270.0f)
                 sub->f0 = -90.0f;
-            if (FastDiffRots(list->arr[i]->f248, sub->f0 * 1.7453294247388839721680e-02f)
-                < 1.0000000474974513053894e-03f)
-                list->arr[i]->f248 = FastAddRotations(list->arr[i]->f248, 1.5707964897155761718750e+00f);
+            if (FastDiffRots(list->arr[i]->f248, sub->f0 * DEG(1))
+                < 0.001f)
+                list->arr[i]->f248 = FastAddRotations(list->arr[i]->f248, DEG(90));
             else
-                list->arr[i]->f248 = fast_subtract_rotations(list->arr[i]->f248, 1.5707964897155761718750e+00f);
+                list->arr[i]->f248 = fast_subtract_rotations(list->arr[i]->f248, DEG(90));
             sub->f20 = !sub->f20;
             euler_rotation_basis((char *)list->arr[i] + 192, (char *)list->arr[i] + 240);
         }
@@ -180,10 +183,10 @@ void part_l02_spawn_spinning_pairs(float *pos, int count) {
         size = func_002A7878_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = func_002A7878_range(-1.0471977f, 1.0471977f);
+        angle = func_002A7878_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, func_002A7878_range(0.05f, 3.0f) * 0.0166666675f);
-        velocity[2] = func_002A7878_range(1.0f, 5.0f) * 0.0166666675f;
+        vec_scale_to_length((char *)velocity, (char *)velocity, func_002A7878_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = func_002A7878_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
@@ -271,7 +274,7 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
     if (moby_count_group_not_in_state(obj->group, -1) < 2)
         return;
     list = (u16 *)g_entity_group_lists[obj->group];
-    vars->color_a = FastAddRotations(vars->color_a, 0.104719772f);
+    vars->color_a = FastAddRotations(vars->color_a, PER_SEC(DEG(360)));
     do {
         moby = g_moby_l02_pool + ((*list & 0x7FFF) << 8);
         if (obj->state == 7) {
@@ -326,17 +329,17 @@ void turret_l02_aim_at_hero(char *moby) {
     vec_transform_by_object_or_given((unsigned char *)self, (unsigned char *)v,
                  (unsigned char *)v, 0);
     yaw = fast_arc_tan(*(float *)v, *(float *)((char *)v + 4));
-    if (yaw > 0.7853982448577881f)
-        yaw = 0.7853982448577881f;
-    else if (yaw < -0.7853982448577881f)
-        yaw = -0.7853982448577881f;
+    if (yaw > DEG(45))
+        yaw = DEG(45);
+    else if (yaw < -DEG(45))
+        yaw = -DEG(45);
     vars->joint1_turn.goal[2] = yaw;
     pitch = vec_length_xy((char *)v);
     pitch = -fast_arc_tan(pitch, *(float *)((char *)v + 8));
-    if (pitch > 0.523598849773407f)
-        pitch = 0.523598849773407f;
-    else if (pitch < -0.523598849773407f)
-        pitch = -0.523598849773407f;
+    if (pitch > DEG(30))
+        pitch = DEG(30);
+    else if (pitch < -DEG(30))
+        pitch = -DEG(30);
     vars->joint2_turn.goal[1] = pitch;
 }
 
@@ -476,7 +479,7 @@ void enemy_init(Moby *obj) {
     char *entry;
     int hit;
     if (obj->state == 0) {
-        if (g_current_map_index[0] == 26) {
+        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY) {
             if (g_tether_lock_active == 0) return;
             coll_get_ground_distance_below(obj->position, obj, obj->position);
             vars->on_planet = 1;
@@ -495,7 +498,7 @@ void enemy_init(Moby *obj) {
         if (*(short *)(entry + 0x30)) {
             vars->move.area_path = vars->path = **(int **)(entry + 0x3c);
         } else vars->path = -1;
-        vars->body_scale = func_002A7878_range(1.0f, 1.332999945f);
+        vars->body_scale = func_002A7878_range(1.0f, 1.333f);
         obj->scale = obj->pclass->scale * vars->body_scale;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(6.4f);
@@ -507,20 +510,20 @@ void enemy_init(Moby *obj) {
         vars->move.arrive_distance = 0.05f;
         vars->reaction.state = 11;
         vars->info.weight = 3;
-        vars->info.aim_height = 0.3330000043f;
+        vars->info.aim_height = 0.333f;
         vars->move.clearance = vars->body_scale * 0.2f;
         vars->move.radius = vars->body_scale * 0.3f;
         vars->move.max_step_down = 0.4f;
-        vars->move.max_slope = 1.57079649f;
-        vars->move.walk_angle = 0.52359885f;
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
         vars->move.flags |= 0x280;
-        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * 0.01745329425f;
+        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
         vars->move.weave_min_frames = 120;
         vars->move.weave_max_frames = 180;
         vars->move.walk_anim = 7;
         vars->move.run_anim = 6;
         vars->move.max_anim_speed = 3.0f;
-        vars->move.anim_base_speed = 0.06666667014f;
+        vars->move.anim_base_speed = PER_SEC(4);
         vars->angle = math_random_angle();
         if (vars->unk_214) {
             obj->collision = 0;
@@ -577,8 +580,8 @@ void moby_reset_turn_place(Moby *moby) {
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
     sub_obj = vars + 0x260;
-    joint_turn_update(moby, sub_obj, 0, 0.03f, 0.3000000119209289550781250f);
-    joint_turn_set_cheat_scale(moby, sub_obj, 0, 1, 1.79999995231628417968750f);
+    joint_turn_update(moby, sub_obj, 0, 0.03f, 0.3f);
+    joint_turn_set_cheat_scale(moby, sub_obj, 0, 1, 1.8f);
 }
 
 /* The entity pool base and the highest group id once more, as the `sda` arrays the twin walk
@@ -616,16 +619,16 @@ void turret_clamp_aim_yaw_pitch(Moby *moby) {
     vec_transform_by_object_or_given((unsigned char *)moby, (unsigned char *)offset, (unsigned char *)offset, 0);
     yaw = fast_arc_tan(offset[0], offset[1]);
     vars->joint2_turn.manip.offset.f[0] = yaw;
-    if (yaw > 0.7853982448577881f)
-        vars->joint2_turn.manip.offset.f[0] = 0.7853982448577881f;
-    else if (yaw < -0.7853982448577881f)
-        vars->joint2_turn.manip.offset.f[0] = -0.7853982448577881f;
+    if (yaw > DEG(45))
+        vars->joint2_turn.manip.offset.f[0] = DEG(45);
+    else if (yaw < -DEG(45))
+        vars->joint2_turn.manip.offset.f[0] = -DEG(45);
     pitch = -fast_arc_tan(vec_length_xy((char *)offset), offset[2]);
     vars->joint2_turn.manip.offset.f[2] = pitch;
-    if (pitch > 0.523598849773407f)
-        vars->joint2_turn.manip.offset.f[2] = 0.523598849773407f;
-    else if (pitch < -0.523598849773407f)
-        vars->joint2_turn.manip.offset.f[2] = -0.523598849773407f;
+    if (pitch > DEG(30))
+        vars->joint2_turn.manip.offset.f[2] = DEG(30);
+    else if (pitch < -DEG(30))
+        vars->joint2_turn.manip.offset.f[2] = -DEG(30);
 }
 
 /* Moves the object to a new place and facing, and switches it to its next state. It only works when the object is in state 0xD. */
@@ -690,7 +693,7 @@ void chickenbot_update_group_pulse_color(Moby *owner) {
     Moby *entity;
     L02Kind330 *ent_vars;
 
-    phase = FastAddRotations(vars->angle, 0.20943954586982727f);
+    phase = FastAddRotations(vars->angle, PER_SEC(DEG(720)));
     vars->angle = phase;
     phase = FastSin(phase);
     vars->unk_32C = phase * 0.5f + 0.5f;
@@ -703,7 +706,7 @@ void chickenbot_update_group_pulse_color(Moby *owner) {
             entity = (Moby *)(g_moby_l02_pool + ((*cursor & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && entity->state != 0xFE && entity->state != 0xFD) {
+            if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
                 ent_vars = entity->pvars;
                 moby_transform_joint_point((char *)entity, 0, (char *)ent_vars + 0x220);
                 ent_vars->f330 = g_frame_l02_counter;
@@ -745,15 +748,15 @@ void part_spawn_two_puffs(Moby *self)
     for (i = 0; i < 1; i++) {
         vec_random_direction(pos, 0.0f, 0.5f);
         FastVecAdd(pos, pos, self->position);
-        vel[2] = -(math_random_float_range(speed.x, speed.y) * 0.016666668f);
+        vel[2] = -(math_random_float_range(speed.x, speed.y) * PER_SEC(1));
         part_spawn_hero_relative(pos, vel, kind.b, size.y, math_random_int_range(count.r[1].a, count.r[1].b) & 0xFF, math_random_int_below(0xFF) & 0xFF, 0);
     }
 }
 
 /* Positions A0 with four angles, then moves it kind six to kind two of length ten. */
 void moby_start_anim_fast(Moby *moby) {
-    moby_set_controller_speed_limits(moby, 0.0055555556900799274f, 0.03166666626930237f,
-                  0.006981317885220051f, 0.8377581834793091f);
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(20), PER_SEC_SQ(114),
+                  DEG(0.4f), PER_SEC(DEG(2880)));
     moby_set_state(moby, 6, 3);
     if (moby->next_seq != 2)
         anim_start_blended(moby, 2, 0, 10);
@@ -761,8 +764,8 @@ void moby_start_anim_fast(Moby *moby) {
 
 /* Positions A0 with four angles, then moves it kind ten to kind six of length five. */
 void moby_start_anim_slow(Moby *moby) {
-    moby_set_controller_speed_limits(moby, 0.0055555556900799274f, 0.06666667014360428f,
-                  0.0034906589426100254f, 0.41887909173965454f);
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(20), PER_SEC(4),
+                  DEG(0.2f), PER_SEC(DEG(1440)));
     moby_set_state(moby, 10, 4);
     if (moby->next_seq != 6)
         anim_start_blended(moby, 6, 0, 5);
@@ -947,7 +950,7 @@ void moby_set_anim_type_three(void *moby, int unused_a1, int unused_a2) {
 
 /* Allocates sixteen of sixty with no owner; on success attaches A0 as kind two. */
 void moby_try_alloc_enter_state2(void *moby) {
-    if (PadPressedWithin(16, 60, 0))
+    if (PadPressedWithin(PAD_TRIANGLE, 60, 0))
         moby_set_state(moby, 2, -1);
 }
 

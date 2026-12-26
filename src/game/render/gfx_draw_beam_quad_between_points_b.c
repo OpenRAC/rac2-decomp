@@ -38,7 +38,7 @@ void gfx_draw_beam_quad_between_points_b(Moby *moby)
     work.packet.colors[3] = 0x1F7F7F7F;
     ((float *)&work.width_offset)[3] = 1.0f;
     work.packet.colors[2] = 0x1F7F7F7F;
-    ((float *)&work.width_offset)[2] = 0.05000000074505806f;
+    ((float *)&work.width_offset)[2] = 0.05f;
     ref_00322138_00(&work.packet);
     work.packet.uv[0][0] = 0;
     work.packet.uv[0][1] = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/pad.h"
 #include "game/camera.h"
 #include "vector_math.h"
@@ -84,11 +85,11 @@ int cam_update_overrides(void)
         cam_set_value_target(0, 3, SLOT(selected)->blend, 0.005f, 0.2f, 0.0f);
     if ((float)SLOT(selected)->mode > 0.0f)
         follow_camera_turn_to_direction_at(SLOT(selected)->point,
-                         IntToFloat(SLOT(selected)->angle) * 0.017453294f, 0.0f);
+                         IntToFloat(SLOT(selected)->angle) * DEG(1), 0.0f);
     if ((float)SLOT(selected)->timed_mode > 0.0f) {
         if (FastDecTimer(&SLOT(selected)->timer) != 0)
             follow_camera_turn_to_direction_at(SLOT(selected)->point,
-                             IntToFloat(SLOT(selected)->angle) * 0.017453294f, 0.0f);
+                             IntToFloat(SLOT(selected)->angle) * DEG(1), 0.0f);
         if (math_fabs(g_pad_state.analog[0]) > 0.01f ||
             math_fabs(g_pad_state.analog[1]) > 0.01f)
             SLOT(selected)->timer = SLOT(selected)->reset_timer;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -51,14 +52,14 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
                             scale_vector(&center, &center, object->scale * (1.0f / 1024.0f));
                             radius = center.w;
                         } else {
-                            qcopy_nc(&center, (void *)(0x70000000 + (*(int *)(data) << 4)));
+                            qcopy_nc(&center, (void *)(0x70000000 + (*(int *)data << 4)));
                             qcopy_nc(&random, shape + 16);
                             FastVecAdd(&center, &center, &random);
                             FastVecScale(&center, &center, object->scale * (1.0f / 1024.0f));
                             radius = object->scale;
                             radius = *(float *)(data + 8) * radius * (1.0f / 1024.0f);
                         }
-                        volumes[count] = radius * (radius * 4.188790321350098f) * radius;
+                        volumes[count] = radius * (radius * 4.1887903f) * radius;
                         break;
                     }
                     case 3: {
@@ -67,20 +68,20 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
                         FastVecScale(&center, &center, object->scale);
                         radius = center.w * object->scale;
                         radius *= 1.0f / 1024.0f;
-                        height = *(float *)(data);
+                        height = *(float *)data;
                         scaled_height = height * (1.0f / 1024.0f);
                         height = scaled_height * object->scale;
-                        volumes[count] = radius * (radius * 4.187743186950684f) * radius + radius * (radius * 1.5707963705062866f) * height;
+                        volumes[count] = radius * (radius * 4.187743f) * radius + radius * (radius * (PI / 2)) * height;
                         break;
                     }
                     case 4: {
                         float radius, height;
-                        sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale * (1.0f / 1024.0f));
+                        sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)data << 4)), object->scale * (1.0f / 1024.0f));
                         sceVu0ScaleVector(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale * (1.0f / 1024.0f));
                         FastVecSub(&delta, &center, &random);
                         radius = FastVecLength(&delta);
                         height = *(float *)(data + 8) * object->scale * (1.0f / 1024.0f);
-                        volumes[count] = height * (height * 1.5707963705062866f) * radius;
+                        volumes[count] = height * (height * (PI / 2)) * radius;
                         break;
                     }
                     }
@@ -157,7 +158,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
         case 4: {
             float radius, negative;
             char *data = shape + 4;
-            sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale);
+            sceVu0ScaleVector(&center, (void *)(0x70000000 + (*(short *)data << 4)), object->scale);
             sceVu0ScaleVector(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale);
             FastVecSub(&delta, &random, &center);
             value = math_random_float_range(0.0f, 1.0f);

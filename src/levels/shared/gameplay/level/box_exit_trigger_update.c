@@ -33,7 +33,7 @@ void ref_L01_0042E0A8_03(s32, s32);
 /* Checks if the player is inside a box around the moby and calls one of two actions when the player leaves on a side. */
 void box_exit_trigger_update(void *moby) {
     u8 *self  = (u8 *)moby;
-    s32 *state  = (*(s32 *)((s8 *)(moby) + (8)));
+    s32 *state  = (*(s32 *)((s8 *)moby + 8));
     f32 limit  = 1.0f;
     Vec4f input;
     Vec4f transformed;

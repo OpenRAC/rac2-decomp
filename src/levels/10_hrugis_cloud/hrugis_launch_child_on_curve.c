@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -32,7 +33,7 @@ void hrugis_launch_child_on_curve(Moby *moby) {
     vars->childpos = record;
     distance = g_child_curve_distance;
     best = 0;
-    for (index = (s32 *)(vars->shots), i = 3; i >= 0; i--, index++) {
+    for (index = (s32 *)vars->shots, i = 3; i >= 0; i--, index++) {
         record = g_curve_point_records + *index * 128;
         dist = fast_vec_dist(record + 0x30, moby->position);
         if (dist < distance) {
@@ -56,7 +57,7 @@ void hrugis_launch_child_on_curve(Moby *moby) {
     qcopy_nc(vars->segment_start, ((u8 *)vars->childpos) + 0x10);
     qcopy_nc(vars->segment_end, moby->position);
     dist = fast_vec_dist(vars->segment_start, vars->segment_end);
-    scale = math_ease_out_quad(dist * 0.001953129889f) * 160.0f;
+    scale = math_ease_out_quad(dist * 0.00195313f) * 160.0f;
     vec_scale_to_length(scaled, delta, scale);
     FastVecAdd(vars->previous, scaled, vars->segment_start);
     math_closest_point_on_segment(closest, vars->segment_start, vars->segment_end, vars->previous);
@@ -74,6 +75,6 @@ void hrugis_launch_child_on_curve(Moby *moby) {
     vec_scale_to_length(scaled, delta, 8.0f);
     FastVecAdd(vars->segment_end, scaled, vars->segment_end);
     vars->unk_2D4 = 0;
-    vars->turn_speed = 0.011635531f;
+    vars->turn_speed = PER_SEC(DEG(40));
     g_boss_flag_a = 1;
 }

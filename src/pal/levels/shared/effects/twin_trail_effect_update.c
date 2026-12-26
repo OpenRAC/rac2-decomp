@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -28,18 +29,18 @@ void twin_trail_effect_update_pal(Moby *self)
     scale = self->scale / *(float *)(vars + 0x24);
     lifetime_scale = 243600.0f;
     fade_step = 0.1f;
-    angle = FastAddRotations(self->rot[1], 0.062831864f);
+    angle = FastAddRotations(self->rot[1], PAL_SPEED(PER_SEC(DEG(180))));
     self->rot[1] = angle;
 
     offset_a.q = 0;
-    offset_a.f[1] = 0.5378739833831787f;
-    offset_a.f[2] = -0.3785569965839386f;
+    offset_a.f[1] = 0.537874f;
+    offset_a.f[2] = -0.378557f;
     FastVecScale(&offset_a, &offset_a, scale);
     part_spawn_object_following_effect(&offset_a, self, 0x150000FF, -1, 1, lifetime_scale, fade_step, 2, 1, -1);
 
     offset_b.q = 0;
-    offset_b.f[1] = 0.5123069882392883f;
-    offset_b.f[2] = 0.37711501121520996f;
+    offset_b.f[1] = 0.512307f;
+    offset_b.f[2] = 0.377115f;
     FastVecScale(&offset_b, &offset_b, scale);
     part_spawn_object_following_effect(&offset_b, self, 0x150000FF, -1, 1, lifetime_scale, fade_step, 2, 1, -1);
 }

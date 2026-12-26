@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -66,15 +67,15 @@ void notak_enemy_update_pal(Moby *moby)
         F(0x104) = F(0x324) * 0.5f;
         F(0x10C) = 0.5f;
         I(0x138) |= 0x80;
-        F(0x110) = 1.57079649f;
-        F(0x130) = 0.52359885f;
-        F(0x1DC) = math_random_signed_float_range(18.0f, 22.0f) * 0.0174532942f;
+        F(0x110) = DEG(90);
+        F(0x130) = DEG(30);
+        F(0x1DC) = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
         B(0x1E8) = 7;
         B(0x1E9) = 6;
         H(0x1E2) = 100;
         H(0x1E4) = 150;
         F(0x1D4) = 3.0f;
-        F(0x1D0) = g_creature_wander_time_a * 0.020000001f;
+        F(0x1D0) = g_creature_wander_time_a * PAL_SPEED(PER_SEC(1));
         rec = g_path_record_table + I(0x210) * 0x30;
         if (*(short *)(rec + 0x30) != 0)
             I(0x13C) = **(int **)(rec + 0x3C);

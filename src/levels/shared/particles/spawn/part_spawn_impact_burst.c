@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "pvars/animated_point_light.h"
 #include "structs/moby.h"
@@ -138,8 +139,8 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
                     int color, color_2;
 
                     point.q = 0;
-                    point.f[0] = math_random_float_range(-0.012500001f, 0.012500001f);
-                    point.f[1] = math_random_float_range(-0.012500001f, 0.012500001f);
+                    point.f[0] = math_random_float_range(-PER_SEC(0.75f), PER_SEC(0.75f));
+                    point.f[1] = math_random_float_range(-PER_SEC(0.75f), PER_SEC(0.75f));
                     point.f[2] = math_random_float_range(4.0f / 60.0f, 14.0f * (1.0f / 60.0f));
                     drift.q = (VecQuad)point.q;
                     radius = math_random_float_range(0.0f, 0.35f);

@@ -37,12 +37,12 @@ void part_spawn_debris_pieces(Moby *moby) {
 
     index = 0;
     do {
-        piece = ref_L06_00457920_00(moby, 2, (moby->oclass), index, moby->position, moby->rot, &ref_L06_00457920_02, 0xFF, 0.0f, 10.0f);
+        piece = ref_L06_00457920_00(moby, 2, moby->oclass, index, moby->position, moby->rot, &ref_L06_00457920_02, 0xFF, 0.0f, 10.0f);
         index += 1;
         if (piece != 0) {
-            piece_vars = (*(s32 *)((s8 *)(piece) + (0x68)));
-            ref_L06_00457920_01(piece_vars, piece_vars + 0x20, 0.00200000009499490261077880859375f);
-            (*(s32 *)((s8 *)(piece) + (0x64))) = (s32)ref_L06_00457920_03;
+            piece_vars = (*(s32 *)((s8 *)piece + 0x68));
+            ref_L06_00457920_01(piece_vars, piece_vars + 0x20, 0.002f);
+            (*(s32 *)((s8 *)piece + 0x64)) = (s32)ref_L06_00457920_03;
         }
     } while (index < 0xF);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
@@ -28,10 +29,10 @@ void swamp_beast_move_pal(Moby *moby, void *input) {
     }
     enemy_update_wander_heading_pal(moby, input, &state->move.radius);
     moby_follow_attached_target_pal(moby);
-    if (state->move.velocity[2] > 0.10000001f) {
+    if (state->move.velocity[2] > PAL_SPEED(PER_SEC(5))) {
         f32 new_rate = state->move.velocity[2] * 0.9f;
 
-        state->move.velocity[2] = (new_rate < 0.10000001f) ? new_rate : 0.10000001f;
+        state->move.velocity[2] = (new_rate < PAL_SPEED(PER_SEC(5))) ? new_rate : PAL_SPEED(PER_SEC(5));
     }
     state->move.accel = saved_speed_a;
     state->move.max_speed = saved_speed_b;
@@ -61,10 +62,10 @@ int swamp_beast_move_with_speed_pal(Moby *moby, void *input, f32 *speed) {
     }
     result = moby_turn_toward_target_and_step_pal(moby, input, *speed);
     moby_follow_attached_target_pal(moby);
-    if (state->move.velocity[2] > 0.10000001f) {
+    if (state->move.velocity[2] > PAL_SPEED(PER_SEC(5))) {
         f32 new_rate = state->move.velocity[2] * 0.9f;
 
-        state->move.velocity[2] = (new_rate < 0.10000001f) ? new_rate : 0.10000001f;
+        state->move.velocity[2] = (new_rate < PAL_SPEED(PER_SEC(5))) ? new_rate : PAL_SPEED(PER_SEC(5));
     }
     state->move.accel = saved_speed_a;
     state->move.max_speed = saved_speed_b;

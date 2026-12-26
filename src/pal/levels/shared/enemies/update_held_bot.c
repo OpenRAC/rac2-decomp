@@ -3,6 +3,8 @@
    collision, attachment, idle effects and self-destruct burst. Own unit: it reaches the level's
    globals through $gp. */
 #include "common.h"
+#include "pal_units.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
@@ -221,7 +223,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
             return;
         }
     }
-    if (g_hero.vehicle_mode != 0) {
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
@@ -230,8 +232,8 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
 
     owner = vars->owner;
     if (owner != 0)
-        if (owner->state != 0xFE)
-            if (owner->state != 0xFD)
+        if (owner->state != MOBY_FREE)
+            if (owner->state != MOBY_DELETED)
                 if (owner->oClass == 0x81E && vars->s36 == 0 && FastVecLength(vars) > 0.0f) {
                     if (g_hero.ground_moby == 0 || moby_get_ride(g_hero.ground_moby) == 0) {
                         PredictMineImpact_pal(vars, moby, 1);
@@ -380,9 +382,9 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                             float ph;
 
                             vars->amp = math_fabs(t150.f[2]) * 2.0f;
-                            ph = -2.3561947f;
+                            ph = -DEG_PER_SEC(8100);
                             if (0.0f < t150.f[2]) {
-                                ph = 0.78539824f;
+                                ph = DEG(45);
                             }
                             vars->frame = g_frame_l00_counter;
                             vars->phase = ph;
@@ -420,8 +422,8 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
             float floor = coll_probe_ground_height_below(&moby->pos, 0, 0.5f);
 
             if (vars->ground) {
-                if (vars->ground->state != 0xFE)
-                    if (vars->ground->state != 0xFD)
+                if (vars->ground->state != MOBY_FREE)
+                    if (vars->ground->state != MOBY_DELETED)
                         goto alive;
                 moby->bBC = 1;
                 vars->ground = 0;
@@ -448,8 +450,8 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 }
             }
             target = vars->target;
-            if (target != 0 && target->state != 0xFE) {
-                if (target->state != 0xFD) {
+            if (target != 0 && target->state != MOBY_FREE) {
+                if (target->state != MOBY_DELETED) {
                     if (target->flags & 0x1000)
                         goto kept;
                 }
@@ -473,13 +475,13 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 if (vars->pull > 16.0f * FRAME_AE900)
                     vars->pull = 16.0f * FRAME_AE900;
                 if (vars->bob == 1) {
-                    moby->pos.f[2] += 0.060000002f;
+                    moby->pos.f[2] += PAL_SPEED(0.05f);
                     if (FastDecTimer(&vars->timer48)) {
                         vars->timer48 = 6;
                         vars->bob = 2;
                     }
                 } else if (vars->bob == 2) {
-                    moby->pos.f[2] -= 0.060000002f;
+                    moby->pos.f[2] -= PAL_SPEED(0.05f);
                     if (FastDecTimer(&vars->timer48))
                         vars->bob = 0;
                 }

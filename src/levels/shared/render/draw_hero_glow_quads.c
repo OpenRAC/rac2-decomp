@@ -2,6 +2,7 @@
  * src/overlays/shared/hero_idle_and_animation.c. */
 /* Draws the hero glow and the queued effects for the current mode. */
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
 #include "enums/cheat.h"
@@ -30,13 +31,13 @@ void DrawHeroGlowQuads(void)
     if (g_hero.glow_quads_timer) {
         value = IntToFloat(g_hero.glow_quads_timer);
         divisor = IntToFloat(18);
-        value = value * 3.1415927f;
+        value = value * PI;
         value = FastSin(value / divisor);
         alpha = FloatToInt((value * 0.5f + 0.5f) * 80.0f);
         gfx_set_clear_color_packet(0xAA, 0, 0, alpha);
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     }
-    if (g_hero.vehicle_mode == 3) {
+    if (g_hero.vehicle_mode == HERO_AS_HOLOGUISE) {
         unsigned int tint = g_hero.glow_color;
         float (*glow)[4] = g_hero.glow_pos;
         int remaining = 2;
@@ -54,7 +55,7 @@ void DrawHeroGlowQuads(void)
                 if (peak < g_hero.body_scale[2]) peak = g_hero.body_scale[2];
                 FastTweenColor(0xC0000028U, 0x28, peak);
             }
-            gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0xC0000028U, 0.05700000002980232f, 0.08f);
+            gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0xC0000028U, 0.057f, 0.08f);
         }
         for (index = 0; index < g_hero.draw_queue_count; index++)
             gfx_l00_draw_billboard_quad(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
@@ -62,7 +63,7 @@ void DrawHeroGlowQuads(void)
     } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0x300000C0U, 0.25f, 0.08f);
     } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
-        size = g_hero.antenna_flash_timer ? 0.101500004529953f : 0.07f;
+        size = g_hero.antenna_flash_timer ? 0.101500005f : 0.07f;
         if (g_cheats[CHEAT_BIG_HEAD_CLANK]) {
             g_hero.glow_pos[3][2] -= 0.01f;
             size *= 1.7f;

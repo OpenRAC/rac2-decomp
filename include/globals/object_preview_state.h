@@ -13,7 +13,7 @@ typedef struct ObjectPreviewState {
     /* 0x00D */ u8 b0_d;
     /* 0x00E */ s16 s0_e;
     /* 0x010 */ f32 from[4];
-    /* 0x020 */ f32 unk_020[4];
+    /* 0x020 */ f32 hero_rot[4];
     /* 0x030 */ char *object;
     /* 0x034 */ u8 phase;
     /* 0x035 */ u8 spin;

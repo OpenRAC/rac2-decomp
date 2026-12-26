@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -121,7 +122,7 @@ float vec_get_heading_angle(char *object, float *vector, char *extra)
 {
     float localVec[4];
 
-    *(VecQuad *)localVec = *(VecQuad *)vector;
+    vec_copy(localVec, vector);
     vec_transform_by_object_or_given(object, (char *)localVec, (char *)localVec, extra);
     return fast_arc_tan(localVec[0], localVec[1]);
 }
@@ -134,7 +135,7 @@ float math_get_even_angle(int index, int count)
     float part = IntToFloat(index % count);
     float whole = IntToFloat(count);
 
-    return 2.0f * part * 3.1415927f / whole - 3.1415927f;
+    return 2.0f * part * PI / whole - PI;
 }
 
 extern float math_get_even_angle(int, int);

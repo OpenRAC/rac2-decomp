@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -34,8 +35,8 @@ typedef struct {
 
 /* ---- The sparks ---- */
 
-#define ANGLE_60 1.0471977f /* 60 degrees */
-#define PER_FRAME 0.0166666675f /* 1 / 60: the speeds are in units a second */
+#define ANGLE_60 DEG(60) /* 60 degrees */
+#define PER_FRAME PER_SEC(1) /* 1 / 60: the speeds are in units a second */
 #define SPARK_LIFE 60 /* frames */
 #define SPARK_GRAVITY 0.002f
 
@@ -98,8 +99,8 @@ void *moby_spawn_at_parent_pose(Moby *parent, int oclass, float scale_factor)
         child->draw_dist = 0xFF;
         child->state = 0;
         child->scale = MOBY_CLASS_OF(child)->scale * scale_factor;
-        *(VecQuad *)child->position = *(VecQuad *)parent->position;
-        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
+        vec_copy(child->position, parent->position);
+        vec_copy(child->rot, parent->rot);
         child->lod_dist = 1;
         refresh_moby_spatial_bounds(child);
     }
@@ -378,7 +379,7 @@ enum ProjectileHit {
 #define SWEEP_STEP 0.49f
 #define SWEEP_RADIUS 0.5f
 #define COS_45 0.707f
-#define BOUNCE_SPEED 0.033333335f /* 2 units a second */
+#define BOUNCE_SPEED PER_SEC(2) /* 2 units a second */
 
 /* Returns how many mobys it hit; they are in g_special_moby_list. */
 extern int coll_process_hit(void *position, float radius, int flags, void *ignored, void *hit);
@@ -407,7 +408,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
     int line_hit;
     int has_hit = 0;
 
-    *(VecQuad *)current = *(VecQuad *)position;
+    vec_copy(current, position);
     hit.flags = 0x30000;
     hit.damage = 2;
     hit.source = projectile;
@@ -466,7 +467,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
                 vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
             }
         } else if (g_probe_hit.count > 0) {
-            *(VecQuad *)forward = *(VecQuad *)direction;
+            vec_copy(forward, direction);
             sceVu0Normalize(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal);
             sceVu0Normalize(forward, forward);
             dot = FastVecDot(forward, &g_probe_hit.hit.normal);
@@ -489,7 +490,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
             }
         }
     }
-    *(VecQuad *)position = *(VecQuad *)current;
+    vec_copy(position, current);
     return result;
 }
 
@@ -515,7 +516,7 @@ typedef struct {
 } RocketVars;
 
 #define ROCKET_CLASS_3004 0xBBC /* moby class 3004: its rockets wait for a second, and others do not aim at it */
-#define ANGLE_20 0.349065899848938f /* 20 degrees */
+#define ANGLE_20 DEG(20) /* 20 degrees */
 
 /* KEPT: retail's linker names. What each one is comes from its use here (assumed). */
 extern void ref_L04_003FA5A8_00(void *out, float length, float yaw, float pitch); /* vec_build_spherical_offset */
@@ -545,14 +546,14 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
         rocket->scale = MOBY_CLASS_OF(rocket)->scale * 3.0f;
         vars = rocket->pvars;
         if (target == 0) {
-            ref_L04_003FA5A8_00(vectors, 0.33333334f, facing_yaw, facing_pitch);
-            *(VecQuad *)start = *(VecQuad *)position;
+            ref_L04_003FA5A8_00(vectors, PER_SEC(20), facing_yaw, facing_pitch);
+            vec_copy(start, position);
             target = ref_L04_003FA5A8_01(rocket, start, vectors, &aim_yaw, &aim_pitch, &aim_height, ANGLE_20, 30.0f);
         }
         vars->owner = owner;
         qcopy(rocket->position, position);
         vars->unk_48 = 1;
-        vars->speed = 0.8333333730697632f; /* 50 units a second */
+        vars->speed = PER_SEC(50); /* 50 units a second */
         vars->unk_34 = 0;
         vars->unk_38 = 0;
         vars->unk_30 = 0;
@@ -574,7 +575,7 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
             vars->delay_start = 1;
             vars->delay = 1;
         }
-        *(VecQuad *)origin = *(VecQuad *)owner->position;
+        vec_copy(origin, owner->position);
         origin[2] = position[2];
         ref_L04_003FA5A8_02(vectors, position, origin);
         if ((target != 0) && (target->oclass != ROCKET_CLASS_3004)) {
@@ -597,9 +598,9 @@ typedef struct {
     /* 0x7C */ f32 age; /* in frames */
 } BlastVars;
 
-#define ANGLE_42_5 0.741765022277832f /* 42.5 degrees */
-#define ANGLE_30 0.523598849773407f /* 30 degrees */
-#define ANGLE_8 0.1396263688802719f /* 8 degrees */
+#define ANGLE_42_5 DEG_PER_SEC(2550) /* 42.5 degrees */
+#define ANGLE_30 DEG(30) /* 30 degrees */
+#define ANGLE_8 PER_SEC(DEG(480)) /* 8 degrees */
 #define RAY_COUNT 5 /* on each side */
 #define BLAST_HIT_FLAGS 0x230000
 
@@ -674,7 +675,7 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
                 add_vectors(ray[2], ray[0], moby->position);
                 add_vectors(ray[2], ray[1], moby->position);
                 if (CollLine(ray[0], ray[1], ray_flags, vars->owner, ray_hit)) {
-                    vec_build_spherical_offset(ray[2], 0.33333333f, moby->rot[2], -moby->rot[1]);
+                    vec_build_spherical_offset(ray[2], PER_SEC(20), moby->rot[2], -moby->rot[1]);
                     part_l04_spawn_burst(&g_spark_origin_quad, ray[2], spark_count, spark_kind);
                 }
             }
@@ -704,8 +705,8 @@ void blast_effect_update(Moby *moby)
     int slot;
     SoundSlot *sound;
 
-    *(VecQuad *)moby->position = *(VecQuad *)vars->owner->position;
-    StepAngleTowardTarget(&moby->rot[2], 0, vars->owner->rot[2], 0.026179943f /* 1.5 degrees */);
+    vec_copy(moby->position, vars->owner->position);
+    StepAngleTowardTarget(&moby->rot[2], 0, vars->owner->rot[2], PER_SEC(DEG(90)) /* 1.5 degrees */);
     vars->age = vars->age + 1.0f;
     if ((vars->timer != 0) && (fast_dec_word_timer(&vars->timer) != 0)) {
         slot = g_shield_dome_sound_handle;
@@ -738,8 +739,8 @@ void *moby_create_at_parent_pose(Moby *parent, int oclass, float scale_factor)
         child->in_view = 1;
         child->state = 0;
         child->scale = MOBY_CLASS_OF(child)->scale * scale_factor;
-        *(VecQuad *)child->position = *(VecQuad *)parent->position;
-        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
+        vec_copy(child->position, parent->position);
+        vec_copy(child->rot, parent->rot);
         refresh_moby_spatial_bounds(child);
     }
     return child;
@@ -877,13 +878,13 @@ void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
     }
     if (vars->boost_timer != 0) {
         vars->is_boosted = 1;
-        ApproachValue(&vars->boost, 0.10000001f, 0.0055555557f);
+        ApproachValue(&vars->boost, PER_SEC(6), PER_SEC_SQ(20));
         if (vars->boost_timer) {
             FastDecTimer(&vars->boost_timer);
         }
     } else {
         vars->is_boosted = 0;
-        ApproachValue(&vars->boost, 0.0f, 0.0027777778f);
+        ApproachValue(&vars->boost, 0.0f, PER_SEC_SQ(10));
     }
 }
 
@@ -901,12 +902,12 @@ void racer_reset_for_race(Moby *racer)
     Route *route;
 
     vars->place = vars->start_place;
-    *(VecQuad *)racer->position = *(VecQuad *)vars->start_position;
-    *(VecQuad *)racer->rot = *(VecQuad *)vars->start_rot;
+    vec_copy(racer->position, vars->start_position);
+    vec_copy(racer->rot, vars->start_rot);
     vars->unk_0A0 = 0;
     places_behind = IntToFloat(vars->place - 1);
-    vars->top_speed = 0.36916667f - places_behind * 0.011666667f
-                      - (1.0f - (float)vars->skill * 0.1f) * 0.033333335f;
+    vars->top_speed = 0.36916667f - places_behind * PER_SEC_SQ(42)
+                      - (1.0f - (float)vars->skill * 0.1f) * PER_SEC(2);
     vars->unk_138 = 0;
     vars->unk_158 = 0;
     vars->boost = 0;
@@ -962,8 +963,8 @@ void racer_reset_for_race(Moby *racer)
 
         rider->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    *(VecQuad *)vars->rider->position = *(VecQuad *)racer->position;
-    *(VecQuad *)vars->rider->rot = *(VecQuad *)racer->rot;
+    vec_copy(vars->rider->position, racer->position);
+    vec_copy(vars->rider->rot, racer->rot);
     vars->rider->update_dist = 0;
     MobyAnimAdvance(vars->rider);
     refresh_moby_spatial_bounds(vars->rider);

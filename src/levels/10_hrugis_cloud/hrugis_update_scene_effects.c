@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
@@ -28,14 +30,14 @@ void hrugis_update_scene_effects(void) {
         if(object->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(object);
         if(object && object->oclass==MOBY_CLASS_TV_SCREENS) {
             state=object->pvars;
-            if(state) math_store_angle_update_result(object,state+0xC,0x80AAAAD2,0x80396464,0.061086535f);
+            if(state) math_store_angle_update_result(object,state+0xC,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }
-    if(g_current_map_index!=10 || g_scene_marker_state.mode) return;
+    if(g_current_map_index!=LEVEL_HRUGIS_CLOUD || g_scene_marker_state.mode) return;
     boss=g_scene_marker_state.objects[2];
     if(g_scene_marker_state.frame==0x195) {
         vec_fast_to_int_helper(boss->cur_frame_data+0x10,scratch.matrix);
-        quaternion_to_rotation_basis(scratch.matrix,(f32 *)(boss->rot_rows));
+        quaternion_to_rotation_basis(scratch.matrix,(f32 *)boss->rot_rows);
         moby_compute_local_point(boss,pos,4.0f,3.0f,5.0f);
         part_spawn_shockwave_burst(pos, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
         moby_compute_local_point(boss,pos,9.0f,4.0f,4.0f);
@@ -52,7 +54,7 @@ void hrugis_update_scene_effects(void) {
     scratch.vectors.v[1]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[2]+=math_random_signed_float_range(0.5f,1.5f);
     FastVecSub((u8 *)scratch.vectors.d,(u8 *)scratch.vectors.v,(u8 *)pos);
-    vec_scale_to_length(scratch.vectors.d,scratch.vectors.d,1.16666675f);
+    vec_scale_to_length(scratch.vectors.d,scratch.vectors.d,PER_SEC(70));
     /* The two packed RGB colours become the effect's start/end colours. */
     moby_spawn_shot_effect(boss,pos,scratch.vectors.d,0x46BE20,0x327814,1,0,1,side);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/visibomb_missile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -33,7 +34,7 @@ void visibomb_missile_watcher_update_pal(Moby *object)
             break;
         }
     }
-    if (target == 0 || target->oclass != 0xAC) {
+    if (target == 0 || target->oclass != MOBY_CLASS_VISIBOMB_MISSILE) {
 reset:
         state->frames = 0;
         return;

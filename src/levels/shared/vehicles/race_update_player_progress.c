@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -207,7 +208,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
             }
             if (state->rank!=-1) {
                 int offset=g_current_race_index*4;
-                offset=g_current_map_index==4?offset:offset+20;
+                offset=g_current_map_index==LEVEL_BARLOW?offset:offset+20;
                 bestTime=(int *)((u8 *)g_race_best_times_primary+offset);
                 if (g_race_time_ticks<*bestTime || !*bestTime) *bestTime=g_race_time_ticks;
             }
@@ -227,8 +228,8 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
                     }
                     }
                 }
-                if (done || g_current_map_index==4 ||
-                    (g_current_map_index==11 && (g_current_race_index!=0 || race_get_course_win_count(0)>=2)))
+                if (done || g_current_map_index==LEVEL_BARLOW ||
+                    (g_current_map_index==LEVEL_JOBA && (g_current_race_index!=0 || race_get_course_win_count(0)>=2)))
                     MemcardSave(0,-1);
             return 1;
         }

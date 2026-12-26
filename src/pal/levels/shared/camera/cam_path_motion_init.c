@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "enums/hero_state.h"
 #include "vector_math.h"
@@ -58,7 +59,7 @@ void cam_path_motion_init_pal(u8 *object)
     motion->secondDistance = 0;
     motion->current = 0;
     motion->node = 0;
-    motion->duration = ((s32)data->duration * 5 + 2) / 6;
+    motion->duration = PAL_FRAMES(data->duration);
     pathState = *(u8 **)(object + 0x70) + 0x58;
     {
         int i;
@@ -78,7 +79,7 @@ void cam_path_motion_init_pal(u8 *object)
             if (weight > 0.0f) {
                 weights[accepted] = weight;
                 if (weight > 180.0f)
-                    weights[accepted] = *(float *)(pathState + 0x30) * 57.2957763671875f;
+                    weights[accepted] = *(float *)(pathState + 0x30) * 57.295776f;
                 data->indices[accepted] = i;
                 accepted++;
             }
@@ -89,7 +90,7 @@ void cam_path_motion_init_pal(u8 *object)
         }
     }
     if (data->duration > 0)
-        data->speed = (motion->distance / IntToFloat(((s32)data->duration * 5 + 2) / 6)) * 60.0f;
+        data->speed = (motion->distance / IntToFloat(PAL_FRAMES(data->duration))) * 60.0f;
     if (data->secondPathIndex >= 0) {
         int i;
         u8 *path = g_launch_path_table[data->secondPathIndex];

@@ -1,14 +1,16 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-
-extern CheckpointState g_level_l12_checkpoint;
-/* UpdateThreeChildRiseController_pal, the PAL copy of UpdateThreeChildRiseController: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; scale g_break_child_duration / 2; wrap g_break_child_duration (((int)({e}) * 5 + 2) / 6). */
-#include "pvars/three_child_rise.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+
+extern CheckpointState g_level_l12_checkpoint;
+/* UpdateThreeChildRiseController_pal, the PAL copy of UpdateThreeChildRiseController: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; scale g_break_child_duration / 2; wrap g_break_child_duration PAL_FRAMES({e}). */
+#include "pvars/three_child_rise.h"
 
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index __attribute__((sda));
@@ -76,7 +78,7 @@ Destroy0:
         s32 *links;
         s32 i;
 
-        vars->unk_0C += 0.002f;
+        vars->unk_0C += PAL_ACCEL(PER_SEC_SQ(5));
         self->position[2] += vars->unk_0C;
         links = (s32 *)vars;
         for (i = 0; i < 3; i++) {
@@ -89,7 +91,7 @@ Destroy0:
     }
     case 2:
         moby_set_state(self, 3, -1);
-        vars->timer = (((int)(g_break_child_duration) * 5 + 2) / 6);
+        vars->timer = PAL_FRAMES(g_break_child_duration);
         break;
 
     case 3: {
@@ -116,7 +118,7 @@ Destroy0:
                 }
             }
         }
-        if (vars->timer == (((int)(g_break_child_duration / 2) * 5 + 2) / 6)) {
+        if (vars->timer == PAL_FRAMES(g_break_child_duration / 2)) {
             links2 = (s32 *)vars;
             for (j = 0; j < 3; j++) {
                 if (links2[j] != -1)

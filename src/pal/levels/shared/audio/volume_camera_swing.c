@@ -2,6 +2,7 @@
 /* Follow camera swing volume update, shared by levels 06, 12 and 13.
  * A unit of its own because it needs -cam_base and hazard labels, and flags are per file. */
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "game/camera.h"
@@ -37,7 +38,6 @@ extern char *g_swing_follow_camera_ptr;
 extern char g_swing_camera_state_block[];
 extern float g_swing_camera_yaw, ref_L06_0047A408_04;
 extern char g_hero_state_block[];
-extern s32 g_pad_pressed_flags[];
 extern void cam_set_follow_distance(f32);
 
 extern int cam_is_hero_in_volume(void *);
@@ -80,10 +80,10 @@ void volume_camera_swing_pal(char *volume) {
         return;
     }
     if (params->check_yaw != 0
-        && FastDiffRots(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw, g_swing_camera_yaw) >= 1.396263599395752f) {
+        && FastDiffRots(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw, g_swing_camera_yaw) >= DEG(80)) {
         goto stop;
     }
-    if (params->l_buttons_end != 0 && params->type == 5 && (g_pad_pressed_flags[0] & 4)) {
+    if (params->l_buttons_end != 0 && params->type == 5 && (g_pad_state.held & PAD_L1)) {
 stop:
         if (params->timer != 0) {
             params->done = 1;
@@ -179,9 +179,9 @@ stop:
     dir[0] = FastCos(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw);
     dir[1] = FastSin(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw);
     dir[2] = 0;
-    swing = params->swing * ((params->timer / total) * 0.01745329424738884f);
+    swing = params->swing * ((params->timer / total) * DEG(1));
     if ((params->type != 1 && params->type != 7 && params->type != 9) || at_end == 0) {
-        follow_camera_turn_to_direction_at(dir, swing, params->pitch * 0.01745329424738884f);
+        follow_camera_turn_to_direction_at(dir, swing, params->pitch * DEG(1));
     }
     if (params->distance != 0.0f) {
         if (params->type == 6 || params->type == 8) {
@@ -207,7 +207,7 @@ stop:
         }
     }
     if (params->unk50 != 0.0f) {
-        follow_camera_set_auto_pitch(params->unk50 * 0.01745329424738884f);
+        follow_camera_set_auto_pitch(params->unk50 * DEG(1));
     }
     if (params->set_flag1 != 0) {
         { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 2; }

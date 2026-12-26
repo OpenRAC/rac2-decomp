@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
@@ -51,7 +52,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
         moby_update_ground_check(o);
         o->shadow_range = 22;
     }
-    if (!(s->spawn_kind & 0x80) || o->oclass != 0xEE1) {
+    if (!(s->spawn_kind & 0x80) || o->oclass != MOBY_CLASS_RECEIVER_BOT) {
         s->head_turn.scale = 0.0f;
         joint_turn_update(o, &s->head_turn,4,1.0f,1.0f);
     } else if (((u8 *)&g_player_bolts)[0x4F]) {
@@ -73,7 +74,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
         weapon_select_aim_target(o, s->sight_area_now, 0.0f, 0.0f, 0, 0);
         {
             int id = s->aim.moby->oclass;
-            s->target_is_bot = id == 0xEC0 || id == 0xED4 || id == 0xEE1;
+            s->target_is_bot = id == 0xEC0 || id == 0xED4 || id == MOBY_CLASS_RECEIVER_BOT;
         }
         if (!o->command && o->behavior != RECEIVER_BOT_IS_TAKEN && flag_is_third_pending_set(o)) {
             o->update_dist = 255;

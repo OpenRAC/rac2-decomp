@@ -46,7 +46,7 @@ void water_update_pal(Moby *object)
     int count;
 
     if (player != 0 && player->oclass == 0x45 &&
-        player->state != 0xFE && player->state != 0xFD &&
+        player->state != MOBY_FREE && player->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "pvars/gold_bolt4688.h"
@@ -41,9 +42,9 @@ void *SpawnGoldBolt_pal(void *position, void *owner_a, void *owner_b, void *owne
         moby->rot[3] = value;
         vars->owner_c = (u32)owner_c;
         vars->owner_b = (u32)owner_b;
-        vars->unk_68 = spin_x * 0.0003490659f;
-        vars->unk_64 = spin_y * 0.0003490659f;
-        vars->unk_60 = spin_z * 0.0003490659f;
+        vars->unk_68 = spin_x * PAL_SPEED(0.00029088825f);
+        vars->unk_64 = spin_y * PAL_SPEED(0.00029088825f);
+        vars->unk_60 = spin_z * PAL_SPEED(0.00029088825f);
         moby->state = 1;
         gold_bolt_glow_init_pal(moby);
     }

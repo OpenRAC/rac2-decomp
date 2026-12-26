@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/path_follower.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -21,7 +22,7 @@ void path_l11_follower_update(u8 *moby_arg) {
         moby->update_dist = 255;
         moby_set_state(moby, 1, -1);
         qcopy(moby->position, g_path_l11_table[vars->path] + 0x10);
-        vars->acceleration = 0.0011111111380159855f / (vars->speed_scale * vars->speed_scale);
+        vars->acceleration = PER_SEC_SQ(4) / (vars->speed_scale * vars->speed_scale);
         vars->wait_frames = (s32)(vars->wait_time * 60.0f);
         break;
     case 1:

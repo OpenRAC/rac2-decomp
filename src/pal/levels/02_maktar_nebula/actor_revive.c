@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -16,8 +17,8 @@ void actor_revive_pal(Moby *moby, int wave_threshold) {
 
     state->info.health = (float)state->info.max_health;
     state->reaction.flags = 0;
-    moby_set_controller_speed_limits((u8 *)moby, 0.0064000003f, 0.16000001f,
-                  0.0016755164f, 0.12566373f);
+    moby_set_controller_speed_limits((u8 *)moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+                  PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     moby_set_state(moby, 3, 0);
     moby->collision = moby->pclass->collision;
     state->reaction.phase = 0;
@@ -72,7 +73,7 @@ void actor_tear_down_pal(Moby *moby) {
     if (moby->in_view != 0) {
         SpawnExplosion_pal(moby->position, 0, 0x1E, 5, 5, 5, 0x2D, 1, 0.5f, 0.0f, 1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
-        vec_random_direction(buffer, 0.040000003f, 0.10000001f);
+        vec_random_direction(buffer, PAL_SPEED(PER_SEC(2)), PAL_SPEED(PER_SEC(5)));
         FastVecAdd(buffer, buffer, state->reaction.velocity);
         part_spawn_masked_debris_pal(moby, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -16,9 +17,9 @@ void projectile_l00_move_check_hit_2_pal(void *obj)
     void *source = owner->pvars;
     VecQuad local;
 
-    *(VecQuad *)&local = *(VecQuad *)target;
+    vec_copy(&local, target);
     FastVecAdd(target, target, source);
-    vec_add_object_direction_scaled(target, source, g_projectile_speed * 4.0000003e-05f);
+    vec_add_object_direction_scaled(target, source, g_projectile_speed * PAL_ACCEL(PER_SEC_SQ(0.1f)));
     if (CollLine(&local, target, 0x10, owner, 0) != 0)
         owner->state = 8;
 }

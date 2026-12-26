@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -102,21 +103,21 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
         if (pvars->is_on_path == 0) {
             pvars->last_seq = obj->next_seq;
             if (anim_id == 11) {
-                max_accel = g_orbit_param_c * 0.00027777778f;
-                max_speed = g_orbit_param_d * 0.016666668f;
-                max_turn_accel = g_orbit_param_e * 4.8481374e-06f;
-                max_turn_speed = g_orbit_param_f * 0.00029088825f;
+                max_accel = g_orbit_param_c * PER_SEC_SQ(1);
+                max_speed = g_orbit_param_d * PER_SEC(1);
+                max_turn_accel = g_orbit_param_e * DEG_PER_SEC_SQ(1);
+                max_turn_speed = g_orbit_param_f * DEG_PER_SEC(1);
                 ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
                 obj->anim_speed = 1.5f;
                 pvars->move.max_speed = 0.5f;
             } else {
-                max_accel = g_orbit_param_a * 0.00027777778f;
-                max_speed = g_orbit_param_b * 0.016666668f;
-                max_turn_accel = g_orbit_param_e * 4.8481374e-06f;
-                max_turn_speed = g_orbit_param_f * 0.00029088825f;
+                max_accel = g_orbit_param_a * PER_SEC_SQ(1);
+                max_speed = g_orbit_param_b * PER_SEC(1);
+                max_turn_accel = g_orbit_param_e * DEG_PER_SEC_SQ(1);
+                max_turn_speed = g_orbit_param_f * DEG_PER_SEC(1);
                 ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
                 obj->anim_speed = 1.3f;
-                pvars->move.max_speed = 0.33333334f;
+                pvars->move.max_speed = PER_SEC(20);
             }
 
             g0 = pvars->move.turn_braking;

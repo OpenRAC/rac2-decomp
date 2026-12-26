@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 /* part_emit_spark_burst_alt_pal, the PAL copy of part_emit_spark_burst_alt: the same C, where 0.016666668f becomes
@@ -26,17 +28,17 @@ void part_emit_spark_burst_alt_pal(float *position, float *direction, int count)
         sign = math_random_int_below(2);
         if (sign == 0) sign--;
         yaw = math_random_angle();
-        tilt = math_random_float_range(0.6981318f, 1.5358899f);
-        speed = math_random_float_range(g_spark_burst_alt_speed_min * 0.020000001f, g_spark_burst_alt_speed_max * 0.020000001f);
+        tilt = math_random_float_range(DEG(40), DEG(88));
+        speed = math_random_float_range(g_spark_burst_alt_speed_min * PAL_SPEED(PER_SEC(1)), g_spark_burst_alt_speed_max * PAL_SPEED(PER_SEC(1)));
         vec_build_spherical_offset(velocity, speed, yaw, tilt);
-        *(VecQuad *)scaled = *(VecQuad *)direction;
+        vec_copy(scaled, direction);
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         add_vectors(difference, velocity, scaled);
         qcopy(point, position);
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, ((s32)(g_spark_burst_alt_life) * 5 + 2) / 6, g_spark_burst_alt_long_color, 0, sign, velocity, 0, life * 0.1f, life, g_spark_burst_alt_gravity);
-        part_spawn_ground_effect(point, ((s32)(g_spark_burst_alt_life) * 5 + 2) / 6, g_spark_burst_alt_short_color, 1, -sign, velocity, 0, life * 0.05f, life * 0.5f, g_spark_burst_alt_gravity);
+        part_spawn_ground_effect(point, PAL_FRAMES(g_spark_burst_alt_life), g_spark_burst_alt_long_color, 0, sign, velocity, 0, life * 0.1f, life, g_spark_burst_alt_gravity);
+        part_spawn_ground_effect(point, PAL_FRAMES(g_spark_burst_alt_life), g_spark_burst_alt_short_color, 1, -sign, velocity, 0, life * 0.05f, life * 0.5f, g_spark_burst_alt_gravity);
     }
 }

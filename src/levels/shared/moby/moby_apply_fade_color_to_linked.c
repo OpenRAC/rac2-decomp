@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/spark_burst2.h"
 #include "pvars/triggered_effect.h"
@@ -16,7 +17,7 @@ extern void part_spawn_scaled_bolts(struct Moby *moby, int multiplier, float hei
 void moby_apply_fade_color_to_linked(Moby *moby)
 {
     SparkBurst2Vars *vars = moby->pvars;
-    char *linked;
+    Moby *linked;
     Moby *linked2;
     char *linked3;
     char *linked4;
@@ -24,10 +25,10 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     s32 color;
 
     linked = vars->linked;
-    *(u16 *)(linked + 0x34) &= 0xFFFE;
+    linked->flags &= 0xFFFE;
     *(u8 *)(((char *)vars->linked) + 0x31) = 1;
     linked2 = vars->linked;
-    *(s32 *)((char *)linked2 + 0x98) = linked2->pclass->collision;
+    linked2->collision = linked2->pclass->collision;
     linked3 = vars->linked;
     euler_rotation_basis(linked3 + 0xC0, linked3 + 0xF0);
     linked4 = vars->linked;
@@ -60,10 +61,10 @@ void part_l04_spawn_spinning_pairs(float *pos, int count) {
         size = math_random_float_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * 0.0166666675f);
-        velocity[2] = math_random_float_range(1.0f, 5.0f) * 0.0166666675f;
+        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
@@ -105,7 +106,7 @@ void triggered_effect_update(Moby *moby)
     case 2:
         part_spawn_scaled_bolts(moby, 1, 0.0f);
         PlayMobySound(0, 0, moby);
-        debris_spawn_ring(moby, 0x1E, 0.4f, 4.4f, 1.0f, 0.083333333f);
+        debris_spawn_ring(moby, 0x1E, 0.4f, 4.4f, 1.0f, PER_SEC(5));
         DeleteMoby(moby);
         break;
     }
@@ -126,8 +127,8 @@ extern s32 g_moby_l04_pool __attribute__((sda));
 int moby_is_linked_in_state_two_or_three(u8 *moby)
 {
     s32 entryAddr = (*(s16 *)(moby + 0x84) << 5) + g_moby_definition_table;
-    u8 *linked = (u8 *)(g_moby_l04_pool + (*(s32 *)(*(s32 *)(entryAddr + 0x1C) + 0x60) << 8));
-    return (u32)(*(u8 *)(linked + 0x20) - 2) < 2;
+    Moby *linked = (u8 *)(g_moby_l04_pool + (*(s32 *)(*(s32 *)(entryAddr + 0x1C) + 0x60) << 8));
+    return (u32)(linked->state - 2) < 2;
 }
 
 /* Empty handler that does nothing. */

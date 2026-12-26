@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ void OozlaSpawnSplashParticles_pal(Moby *moby)
         radius = scale * math_random_float_range(0.0f, 0.060000002f);
         velocity[0] = FastCos(angle) * radius;
         velocity[1] = FastSin(angle) * radius;
-        velocity[2] = scale * math_random_float_range(0.040000003f, 0.10000001f);
+        velocity[2] = scale * math_random_float_range(PAL_SPEED(PER_SEC(2)), PAL_SPEED(PER_SEC(5)));
         position[0] = moby->position[0] + velocity[0] * 8.0f;
         position[1] = moby->position[1] + velocity[0] * 8.0f;
         position[2] = g_ground_probe_height - math_random_float_range(0.0f, 0.2f);

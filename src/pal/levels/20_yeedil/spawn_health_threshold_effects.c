@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -38,12 +39,12 @@ void SpawnHealthThresholdEffects_pal(Moby *self) {
             bit = 1 << i;
             if ((state->child_254->parts_left & bit) == 0) continue;
             if (threshold >= *(unsigned char *)((char *)state + i + 0x270)) continue;
-            angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f, *(float *)(global + 0x158));
-            speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
+            angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * DEG(1), *(float *)(global + 0x158));
+            speed = math_random_float_range(2.0f, 4.0f) * PAL_SPEED(PER_SEC(1));
             buf[0] = FastCos(angle) * speed;
             buf[1] = FastSin(angle) * speed;
             buf[2] = 0.0f;
-            buf[2] = math_random_float_range(5.0f, 8.0f) * 0.020000001f;
+            buf[2] = math_random_float_range(5.0f, 8.0f) * PAL_SPEED(PER_SEC(1));
             effect = cam_moby_create_pal((void *)state->child_254, 1,
                 state->child_254->oclass, i,
                 state->child_254->position, state->child_254->rot,

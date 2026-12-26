@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -34,7 +35,7 @@ void moby_l02_explode_and_remove(Moby *object)
     SpawnExplosion(origin, 0.333f, 0, 0, 0, 0, 10, 20, 0, 1, 0, 0, 0, 20.0f);
     FastVecSub(&impulse, origin, g_hero.motion.pos);
     vec_transform_and_set_height(object, &impulse, &impulse, 0, 0.0f);
-    vec_scale_to_length(&impulse, &impulse, 0.10000001f);
+    vec_scale_to_length(&impulse, &impulse, PER_SEC(6));
     if (g_tether_lock_active)
         colour = math_random_int_below(255);
     else

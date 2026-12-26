@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_beam_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,16 +22,16 @@ u8 *joba_spark_create(u8 *position, int owner, u8 *direction, float speed) {
     if (moby != 0) {
         moby->state = 0;
         moby->update_dist = 0xFF;
-        frameTime = g_spark_frame_time_scale * 0.016666668f;
+        frameTime = g_spark_frame_time_scale * PER_SEC(1);
         vars = moby->pvars;
         vars->speed = speed;
         vec_scale_to_length(vars->direction, direction, frameTime);
-        *(VecQuad *)moby->position = *(VecQuad *)position;
-        *(VecQuad *)moby->rot_rows = *(VecQuad *)vars->direction;
+        vec_copy(moby->position, position);
+        vec_copy(moby->rot_rows, vars->direction);
         FastVecCross(moby->rot_rows[1], moby->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
         FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
-        frameTime = g_spark_frame_time_scale * 0.016666668f;
+        frameTime = g_spark_frame_time_scale * PER_SEC(1);
         frameCount = FloatToInt(g_spark_duration / frameTime);
         vars->timer = frameCount;
         vars->step = 1.0f / IntToFloat(frameCount);

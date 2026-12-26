@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,7 +10,7 @@
 
 /* tether_pull_entity_pal, the PAL copy of tether_pull_entity: the same C and the same unit flags,
    where the spring's 1/3600 becomes 1/2500 and the damping divisor takes PAL's 50 Hz scale,
-   (x * 5 + 2) / 6, in floats. */
+   PAL_FRAMES(x), in floats. */
 
 
 extern char *g_moby_l02_pool[3] __attribute__((sda));
@@ -32,7 +34,7 @@ void tether_pull_entity_pal(Moby *moby) {
     float spring_len;
     float damp_len;
 
-    *(VecQuad *)point = *(VecQuad *)moby->position;
+    vec_copy(point, moby->position);
     point[2] += g_tether_pull_height;
     if (g_hero.lock_moby == target) {
         FastVecSub(hero_dir, g_hero.motion.body_center, point);
@@ -41,13 +43,13 @@ void tether_pull_entity_pal(Moby *moby) {
         vec_scale_to_length(hero_dir, hero_dir, step);
         FastVecAdd(hero_dir, hero_dir, point);
     } else {
-        *(VecQuad *)hero_dir = *(VecQuad *)point;
+        vec_copy(hero_dir, point);
     }
     aim_point = hero_dir;
     FastVecSub(diff, target->position, aim_point);
     spring_len = FastVecLength(diff);
     damp_len = FastVecLength(state->velocity);
-    spring_len = spring_len * 0.00040000002f;
+    spring_len = spring_len * PAL_ACCEL(PER_SEC_SQ(1));
     damp_len = damp_len / ((g_tether_pull_damping * 5.0f + 2.0f) * 0.16666667f);
     vec_scale_to_length(spring, diff, -(g_tether_spring_stiffness * spring_len));
     vec_scale_to_length(damp, state->velocity, -damp_len);

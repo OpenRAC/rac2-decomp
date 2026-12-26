@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -20,7 +22,7 @@ extern f32 g_big_burst_spark_offset_gp SDATA(D_L12_001B1FF0) __attribute__((sda)
 void big_burst_spark_emitter_update_pal(Moby *self) {
     BigBurstSparkEmitterVars *vars = self->pvars;
     f32 spark_pos[4];
-    switch ((self->state)) {
+    switch (self->state) {
     case 0:
         part_explode_object_into_pieces_pal(self, g_big_burst_piece_positions, g_big_burst_piece_speeds, g_spark_emitter_piece_params, 65535, 0, g_big_burst_piece_effect, 0, 65535, 255, 0);
         *(s16 *)((char *)self + 0x7c) = 0;
@@ -40,12 +42,12 @@ void big_burst_spark_emitter_update_pal(Moby *self) {
     case 2:
         if (fast_dec_word_timer((s32 *)&vars->burst_delay) || vars->burst_delay >= 76) {
             *(VecQuad *)spark_pos = 0;
-            spark_pos[1] = -0.020000001f;
+            spark_pos[1] = -PAL_SPEED(PER_SEC(1));
             spark_pos[2] = 0.060000002f;
             matrix_mul_vec3(spark_pos, spark_pos, self->rot_rows);
-            part_l00_spawn_spark_burst_pal(self, &g_big_burst_spark_offset_gp, spark_pos, 0.0f, 0.040000003f, math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
-            part_l00_spawn_spark_burst_pal(self, &g_big_burst_spark_offset_gp, spark_pos, 0.0f, 0.040000003f, math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
-            vars->burst_delay = ((s32)(math_random_int_range(45, 90)) * 5 + 2) / 6;
+            part_l00_spawn_spark_burst_pal(self, &g_big_burst_spark_offset_gp, spark_pos, 0.0f, PAL_SPEED(PER_SEC(2)), math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
+            part_l00_spawn_spark_burst_pal(self, &g_big_burst_spark_offset_gp, spark_pos, 0.0f, PAL_SPEED(PER_SEC(2)), math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
+            vars->burst_delay = PAL_FRAMES(math_random_int_range(45, 90));
         }
         break;
     }

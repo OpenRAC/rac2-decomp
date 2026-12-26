@@ -35,11 +35,11 @@ s32 moves_page_text_update(s32 display) {
 
     choice_number = *(s32 *)g_menu_choice_number_source;
     if (g_choice_slide_choice != choice_number) {
-        (*(s32 *)((s8 *)(display) + (0x3C))) = -0x2BC;
+        (*(s32 *)((s8 *)display + 0x3C)) = -0x2BC;
         g_choice_slide_choice = choice_number;
     }
     byte_offset = choice_number * 4;
-    (*(s32 *)((s8 *)(display) + (0x34))) = *(s32 *)((s8 *)&g_choice_slide_values + byte_offset);
+    (*(s32 *)((s8 *)display + 0x34)) = *(s32 *)((s8 *)&g_choice_slide_values + byte_offset);
     *(s32 *)g_menu_choice_counter = choice_number + 1;
     return 0;
 }

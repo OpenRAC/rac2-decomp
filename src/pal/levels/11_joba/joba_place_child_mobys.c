@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/math.h"
@@ -88,7 +90,7 @@ void joba_place_child_mobys_pal(u8 *moby) {
             break;
         case 0xDF7:
             child->position[2] += 0.5f;
-            drone_init_state_pal(child, FloatToInt((f32)delay * 0.16666667f), 0);
+            drone_init_state_pal(child, FloatToInt((f32)delay * PER_SEC(10)), 0);
             break;
         case 0xDF9:
             path_mover_reset_pal(child, delay);
@@ -97,7 +99,7 @@ void joba_place_child_mobys_pal(u8 *moby) {
             enemy_init_state_pal(child, delay, 0);
             break;
         }
-        delay += ((s32)(g_joba_child_offset_step) * 5 + 2) / 6;
+        delay += PAL_FRAMES(g_joba_child_offset_step);
     }
 
     vars->child_10 = 0;

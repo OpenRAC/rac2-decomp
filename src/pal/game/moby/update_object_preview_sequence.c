@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -71,12 +73,12 @@ void UpdateObjectPreviewSequence_pal(void)
             g_active_camera.rot[0] = zero;
             g_object_preview_state.state = 1;
             g_object_preview_state.s0_e = 0;
-            g_object_preview_state.frames = ((s32)(g_preview_start_frames_a) * 5 + 2) / 6;
+            g_object_preview_state.frames = PAL_FRAMES(g_preview_start_frames_a);
             object = g_object_preview_state.object;
             qcopy(object->rot, g_active_camera.rot);
             if (g_object_preview_state.spin)
-                object->rot[1] = FastAddRotations(object->rot[1], -1.5707964897155762f);
-            angle = 0.5621705651283264f;
+                object->rot[1] = FastAddRotations(object->rot[1], -DEG(90));
+            angle = 0.56217057f;
             sine = FastSin(angle);
             tangent = sine / FastCos(angle);
             g_fov_tangent = tangent;
@@ -89,7 +91,7 @@ void UpdateObjectPreviewSequence_pal(void)
     case 1:
         PlaceObjectBeforeCamera(g_object_preview_state.object);
         if (FastDecTimer(&g_object_preview_state.frames)) {
-            g_object_preview_state.frames = ((s32)(g_preview_start_frames_b) * 5 + 2) / 6;
+            g_object_preview_state.frames = PAL_FRAMES(g_preview_start_frames_b);
             g_object_preview_state.rate = 1.0f / IntToFloat(g_object_preview_state.frames);
             g_object_preview_state.state = 2;
             g_object_preview_state.phase = 0;
@@ -121,7 +123,7 @@ void UpdateObjectPreviewSequence_pal(void)
         gfx_register_final_draw_callback(shop_draw_preview_dim_overlay, 0);
         g_object_preview_state.alpha = FloatToInt(IntToFloat(g_object_preview_state.frames) * (1.0f / 12.0f) * 128.0f);
         if (FastDecTimer(&g_object_preview_state.frames)) {
-            g_object_preview_state.frames = ((s32)(g_preview_start_frames_c) * 5 + 2) / 6;
+            g_object_preview_state.frames = PAL_FRAMES(g_preview_start_frames_c);
             g_object_preview_state.state = 5;
             g_object_preview_state.alpha = 0;
         }
@@ -140,9 +142,9 @@ void UpdateObjectPreviewSequence_pal(void)
         gfx_register_final_draw_callback(shop_draw_preview_fade_overlay, 0);
         if (FastDecTimer(&g_object_preview_state.frames)) {
             g_object_preview_state.frames = 0;
-            g_object_preview_state.rate = 1.0f / IntToFloat(((s32)(g_preview_frame_count) * 5 + 2) / 6);
+            g_object_preview_state.rate = 1.0f / IntToFloat(PAL_FRAMES(g_preview_frame_count));
             g_object_preview_state.b0_d = g_object_preview_state.s0_e = 1;
-            g_hero.move_lock_timer = ((s32)(g_preview_frame_count + 5) * 5 + 2) / 6;
+            g_hero.move_lock_timer = PAL_FRAMES(g_preview_frame_count + 5);
             shop_setup_preview_object();
             g_object_preview_state.object = 0;
             menu_advance_chain_entry(g_object_preview_state.item);
@@ -153,7 +155,7 @@ void UpdateObjectPreviewSequence_pal(void)
         }
         break;
     case 7:
-        if (g_object_preview_state.frames++ >= ((s32)(g_preview_frame_count) * 5 + 2) / 6)
+        if (g_object_preview_state.frames++ >= PAL_FRAMES(g_preview_frame_count))
             game_mode_begin(GAME_MODE_PLAY, GAME_MODE_STAYS, 0, 0, 0);
         else
             gfx_register_final_draw_callback(shop_draw_preview_fade_overlay, 0);

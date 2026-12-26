@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -41,7 +43,7 @@ void cutscene_trigger_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        moby->rot[2] = FastAddRotations(moby->rot[2], 0.094247796f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], PAL_SPEED(DEG_PER_SEC(270)));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
@@ -54,7 +56,7 @@ void cutscene_trigger_update_pal(Moby *moby)
         break;
     case 2:
         screen_mode = g_hero_l01_control_mode;
-        (moby->state_time)++;
+        moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
@@ -81,14 +83,14 @@ void cutscene_trigger_update_pal(Moby *moby)
                 u32 start = *(u32 *)(vars + 0xC4);
                 u32 now = g_frame_counter;
 
-                if (start + elapsed >= ((s32)(now) * 5 + 2) / 6 - 2) {
+                if (start + elapsed >= PAL_FRAMES(now) - 2) {
                     *(u16 *)(vars + 0xC2) = ++elapsed;
-                    if (elapsed >= ((s32)(180) * 5 + 2) / 6) {
+                    if (elapsed >= PAL_FRAMES(180)) {
                         subtitle_request_voice_line(0x9B9, 0x10);
                         *(u16 *)(vars + 0xC2) = 0;
                     }
                 } else {
-                    if (start < ((s32)(now) * 5 + 2) / 6)
+                    if (start < PAL_FRAMES(now))
                         *(u32 *)(vars + 0xC4) = ((s32)(now) * 5 + 2) / 6;
                     *(u16 *)(vars + 0xC2) = 0;
                 }

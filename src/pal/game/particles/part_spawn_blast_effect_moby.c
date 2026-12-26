@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/timed_particle_emitter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -46,27 +47,27 @@ char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direc
         state->unk_0C = math_random_angle();
         state->unk_10 = math_random_angle();
         state->unk_14 = math_random_angle();
-        state->first_time = ((s32)(g_blast_moby_first_id_a) * 5 + 2) / 6;
-        state->second_time = ((s32)(g_blast_moby_second_id) * 5 + 2) / 6;
+        state->first_time = PAL_FRAMES(g_blast_moby_first_id_a);
+        state->second_time = PAL_FRAMES(g_blast_moby_second_id);
         state->first_rate = 1.0f / IntToFloat(state->first_time);
         state->second_rate = 1.0f / IntToFloat(state->second_time);
-        state->first_rest = state->first_time - ((s32)(g_blast_moby_first_id_b) * 5 + 2) / 6;
+        state->first_rest = state->first_time - PAL_FRAMES(g_blast_moby_first_id_b);
         state->first_rest_rate = 1.0f / IntToFloat(state->first_rest);
-        state->second_rest = state->second_time - ((s32)(g_blast_moby_first_id_c) * 5 + 2) / 6;
+        state->second_rest = state->second_time - PAL_FRAMES(g_blast_moby_first_id_c);
         state->second_rest_rate = 1.0f / IntToFloat(state->second_rest);
         if (CollLine(self->position, g_camera_eye_state, 18, 0, 0)) {
             state->seen_time = 0;
         } else {
-            state->seen_time = (((int)(g_blast_moby_state_short_a) * 5 + 2) / 6);
+            state->seen_time = PAL_FRAMES(g_blast_moby_state_short_a);
             state->seen_rate = 1.0f / IntToFloat(state->seen_time);
             qcopy(sphere, self->position);
             sphere[3] = 1.0f;
             if (fast_bsphere_check(sphere, 128.0f) == 1) {
-                state->near_time = (((int)(g_blast_moby_state_short_b) * 5 + 2) / 6);
+                state->near_time = PAL_FRAMES(g_blast_moby_state_short_b);
                 state->near_rate = 1.0f / IntToFloat(state->near_time);
-                state->shake_time = (((int)(g_blast_moby_state_word) * 5 + 2) / 6);
+                state->shake_time = PAL_FRAMES(g_blast_moby_state_word);
                 state->shake_rate = 1.0f / IntToFloat(state->shake_time);
-                extra = (((int)(g_blast_moby_extra_word) * 5 + 2) / 6);
+                extra = PAL_FRAMES(g_blast_moby_extra_word);
                 state->shake_time += extra;
             } else {
                 state->near_time = 0;

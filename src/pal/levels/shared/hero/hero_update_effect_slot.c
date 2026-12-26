@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -6,9 +7,9 @@
 #include "game/moby.h"
 #include "game/ui.h"
 #include "game/render.h"
+#include "structs/pad.h"
 
 extern char g_hero[];
-extern int g_pad_pressed_flags;
 extern void hero_l22_update_speed_targets(void);
 extern void ref_L22_002B70F8_00(void);
 extern void ref_L22_002B70F8_01(void);
@@ -18,7 +19,6 @@ extern void ref_L22_002B70F8_02(void);
    0.07f and 0.13f become 0.08400001f and 0.156f, the timer 5 becomes 4, and the three call
    arguments 7, 8 and 9 become 6, 7 and 7. fast_dec_word_timer is declared int, as at its other call
    sites: the ignored result keeps $v0 from the base load after the call. */
-extern int g_pad_pressed_flags;
 extern int player_slot_has_object(void *);
 /* the two calls whose targets differ between levels 22 and 23 */
 extern void ref_L22_002AA678_00(void *, void *, int);
@@ -71,7 +71,7 @@ void hero_update_effect_slot_pal(void) {
 
     if (((Hero *)g_hero)->unk1E0)
         return;
-    if (((Hero *)g_hero)->unk2294 == 1 && PadPressedWithin(16, 6, 0) && !player_slot_has_object(((Hero *)g_hero)->unk2290) &&
+    if (((Hero *)g_hero)->unk2294 == 1 && PadPressedWithin(PAD_TRIANGLE, 6, 0) && !player_slot_has_object(((Hero *)g_hero)->unk2290) &&
         ((Hero *)g_hero)->counts->unkC) {
         hero_build_relative_point(point, 1, 2.0f, -2.1f, 8.7f);
         ref_L22_002AA678_00(((Hero *)g_hero)->unk2290, point, 1);
@@ -93,14 +93,14 @@ void hero_update_effect_slot_pal(void) {
                         ((Hero *)g_hero)->active = 0;
                         return;
                     }
-                    ApproachValue(&((Hero *)g_hero)->effect->fade, 0, 0.08400001f);
+                    ApproachValue(&((Hero *)g_hero)->effect->fade, 0, PAL_SPEED(0.07f));
                 }
             } else
                 ((Hero *)g_hero)->active = 0;
         }
     }
     if (((Hero *)g_hero)->active) {
-        if (!(g_pad_pressed_flags & 0x20) || !available) {
+        if (!(g_pad_state.held & PAD_CIRCLE) || !available) {
             if (((Hero *)g_hero)->effect) {
                 if (((Hero *)g_hero)->effect->flags & 2)
                     ((Hero *)g_hero)->fading = 1;
@@ -110,14 +110,14 @@ void hero_update_effect_slot_pal(void) {
                         ((Hero *)g_hero)->active = 0;
                         return;
                     }
-                    ApproachValue(&((Hero *)g_hero)->effect->fade, 0, 0.08400001f);
+                    ApproachValue(&((Hero *)g_hero)->effect->fade, 0, PAL_SPEED(0.07f));
                 }
             } else
                 ((Hero *)g_hero)->active = 0;
         } else if (((Hero *)g_hero)->counts->unk8)
             ((Hero *)g_hero)->fading = 0;
     }
-    if (!((Hero *)g_hero)->active && available && PadPressedWithin(32, 7, 0)) {
+    if (!((Hero *)g_hero)->active && available && PadPressedWithin(PAD_CIRCLE, 7, 0)) {
         Effect *effect_slot = allocate_moby_animation_slot(((Hero *)g_hero)->unk2290, 2);
         ((Hero *)g_hero)->fading = 0;
         ((Hero *)g_hero)->effect = effect_slot;
@@ -174,7 +174,7 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
         *(int *)(hero_2 + 0x2290) = (int)moby_arg;
     }
     if ((mode & 0xFF) == 1) {
-        if (g_pad_pressed_flags & 0x10) {
+        if (g_pad_state.held & PAD_TRIANGLE) {
             hud_set_slot_contents(0x23, 0, &ref_L22_002B70F8_00, &ref_L22_002B70F8_01,
                           &ref_L22_002B70F8_02, 0, 0);
             level_run_slot_callback(3);

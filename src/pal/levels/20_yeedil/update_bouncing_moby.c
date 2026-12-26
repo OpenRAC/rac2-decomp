@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -29,10 +30,10 @@ int UpdateBouncingMoby_pal(Moby *moby) {
     int link_index;
     Rec_42550 *linked;
 
-    ApproachValue(&self->anim_speed, 1.0f, 0.040000003f);
+    ApproachValue(&self->anim_speed, 1.0f, PAL_SPEED(PER_SEC(2)));
 
     if (self->prev_state == 2) {
-        StepAngleTowardTarget(&vars->grab_turn, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00017453295f);
+        StepAngleTowardTarget(&vars->grab_turn, 1, 0.0f, g_yeedil_grab_turn_scale * PAL_SPEED(DEG_PER_SEC_SQ(30)));
     }
     value = vars->move.velocity[2];
     self->position[2] += value;
@@ -69,7 +70,7 @@ int UpdateBouncingMoby_pal(Moby *moby) {
         PlayMobySound(0, 0, self);
         velocity = vars->move.velocity[2] * -g_yeedil_jump_velocity_scale;
         vars->move.velocity[2] = velocity;
-        if (velocity < 0.020000001f) {
+        if (velocity < PAL_SPEED(PER_SEC(1))) {
             vars->move.velocity[2] = 0;
             return 1;
         }
@@ -87,9 +88,9 @@ void yeedil_boss_start_jump_pal(Moby *actor)
 {
     YeedilBossVars *state = actor->pvars;
     moby_set_controller_speed_limits((unsigned char *)actor, 0.0f, 0.0f,
-                 g_yeedil_jump_small_angle * 6.981318e-06f,
-                 g_yeedil_jump_angle * 0.0003490659f);
-    state->move.gravity = g_yeedil_jump_accel * 0.00040000002f;
+                 g_yeedil_jump_small_angle * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+                 g_yeedil_jump_angle * PAL_SPEED(DEG_PER_SEC(1)));
+    state->move.gravity = g_yeedil_jump_accel * PAL_ACCEL(PER_SEC_SQ(1));
     state->move.ground_height = coll_probe_ground_height_below(actor->position, 0, 0.5f);
     qzero(state->move.velocity);
     state->move.velocity[2] = square_root(state->move.gravity * 2.0f * g_yeedil_jump_height);

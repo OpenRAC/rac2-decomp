@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/armed_enemy.h"
@@ -109,7 +110,7 @@ void armed_enemy_update_combat(Moby *self) {
         else if (!armed_enemy_try_close_attack(self)) {
             if (distance < 4) {
                 turn = FastDiffRots(self->rot[2], heading);
-                if (turn < 0.26179942f) { moby_set_state((u8 *)self, 11, -1); break; }
+                if (turn < DEG_PER_SEC(900)) { moby_set_state((u8 *)self, 11, -1); break; }
             }
             if ((u8)(s8)self->state == 11 && distance > 5) moby_set_state((u8 *)self, 10, -1);
         }
@@ -123,7 +124,7 @@ void armed_enemy_update_combat(Moby *self) {
         if (state->info.health <= 0 && !state->joint3_part.attached) {
             FastMemSet(&state->joint3_part, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)(&state->joint3_part));
             state->joint3_part.scale.f[2] = 0.0001f; state->joint3_part.scale.f[1] = 0.0001f; state->joint3_part.scale.f[0] = 0.0001f; state->joint3_part.scale_on = 1;
-            vec_random_direction(scratch.f, 0.016666668f, 0.050000004f);
+            vec_random_direction(scratch.f, PER_SEC(1), PER_SEC(3));
             part_spawn_masked_debris(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
         if (!(flags & 1UL)) {
@@ -152,7 +153,7 @@ void armed_enemy_update_combat(Moby *self) {
         break;
     case 6:
         if (distance > 14) {
-            moby_set_controller_speed_limits((u8 *)self, 0.0055555556900799274f, 0.10333333909511566f, 0.0034906589426100254f, 0.41887909173965454f);
+            moby_set_controller_speed_limits((u8 *)self, PER_SEC_SQ(20), PER_SEC(6.2f), DEG(0.2f), PER_SEC(DEG(1440)));
             moby_set_state((u8 *)self, 7, 3); if ((u8)(s8)self->next_seq != 3) anim_start_blended(self, 3, 0, 10);
         } else if (distance < 4 || state->move.blocked_frames > 30) moby_start_anim_slow(self);
         break;
@@ -162,7 +163,7 @@ void armed_enemy_update_combat(Moby *self) {
         else if (turn < -0.01f) { moby_set_state((u8 *)self, 8, -1); if ((u8)(s8)self->next_seq != 4) anim_start_blended(self, 4, 0, 10); moby_step_at_own_position_factor((u8 *)self, heading); break; }
         else if (distance < 4) moby_set_state((u8 *)self, 11, -1);
         else {
-            if (time < 2) moby_set_controller_speed_limits((u8 *)self, 0.0055555556900799274f, 0.033333335f, 0.0034906589426100254f, 0.41887909173965454f);
+            if (time < 2) moby_set_controller_speed_limits((u8 *)self, PER_SEC_SQ(20), PER_SEC(2), DEG(0.2f), PER_SEC(DEG(1440)));
             else if ((time > 10 && moby_get_anim_value(self) < 17) || !(time < 20)) goto face_target;
             moby_l01_turn_toward_target(self, (char *)&target); break;
         }
@@ -172,7 +173,7 @@ face_target:
         if (vec_normalized_direction_dot(self, (char *)&target) > -0.01f) {
             moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended(self, 6, 0, 10); moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self) > 5) {
-            saved = state->move.walk_angle; state->move.walk_angle = 0.01745329424738884f;
+            saved = state->move.walk_angle; state->move.walk_angle = DEG(1);
             moby_step_at_own_position_factor((u8 *)self, heading); state->move.walk_angle = saved;
         }
         break;
@@ -180,7 +181,7 @@ face_target:
         if (vec_normalized_direction_dot(self, (char *)&target) < 0.01f) {
             moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended(self, 6, 0, 10); moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self) > 5) {
-            saved = state->move.walk_angle; state->move.walk_angle = 0.01745329424738884f;
+            saved = state->move.walk_angle; state->move.walk_angle = DEG(1);
             moby_step_at_own_position_factor((u8 *)self, heading); state->move.walk_angle = saved;
         }
         break;

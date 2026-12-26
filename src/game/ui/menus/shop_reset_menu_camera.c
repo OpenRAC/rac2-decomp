@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
@@ -46,7 +47,7 @@ void shop_reset_menu_camera(void)
         FastVecAdd(&world_position, &world_position, g_vendor_menu_state.moby + 0x10);
         angles[0] = 0;
         angles[1] = 0;
-        angles[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], 3.1415927f);
+        angles[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], PI);
         stub_empty_14((char *)&world_position, angles, 0, 0);
         cam_set_mode_state(2);
     }

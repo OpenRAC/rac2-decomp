@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
@@ -23,9 +24,9 @@ void yeedil_boss_compute_side_step(Moby *object, float *output)
     heading = fast_arc_tan(g_linked_moby_table[index].point[0] - object->position[0],
         g_linked_moby_table[index].point[1] - object->position[1]);
     if (0.0f < fast_subtract_rotations(towardHero, heading))
-        heading = fast_subtract_rotations(heading, 1.5707964f);
+        heading = fast_subtract_rotations(heading, PI / 2);
     else
-        heading = FastAddRotations(heading, 1.5707964f);
+        heading = FastAddRotations(heading, PI / 2);
     output[0] = FastCos(heading) * g_yeedil_side_step_scale;
     y = FastSin(heading) * g_yeedil_side_step_scale;
     reference = g_linked_moby_table;

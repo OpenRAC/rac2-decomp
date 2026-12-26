@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
@@ -47,7 +48,7 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
 
     for (i = PUFF_COUNT - 1; i >= 0; i--) {
         value = math_random_float_range(0.2f, 3.0f);
-        FastVecScale(velocity, g_hero.gravity_dir, -(value * 0.016666668f));
+        FastVecScale(velocity, g_hero.gravity_dir, -(value * PER_SEC(1)));
         spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         value = math_random_float_range(0.3f, 0.75f) * PARTICLE_SIZE_ONE;
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -65,9 +66,9 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
             puff->max_timer = particle->timer;
         }
         speed = math_random_float_range(1.0f, 2.0f);
-        pitch = math_random_float_range(0.0f, 1.3962636f);
-        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, 1.3962636f));
-        vec_build_spherical_offset(velocity, speed * 0.016666668f, yaw, pitch);
+        pitch = math_random_float_range(0.0f, DEG(80));
+        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(velocity, speed * PER_SEC(1), yaw, pitch);
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);

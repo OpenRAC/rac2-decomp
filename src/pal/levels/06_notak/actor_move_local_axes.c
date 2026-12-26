@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -22,11 +23,11 @@ int actor_move_local_axes_pal(Moby *obj, char *unused, char *mat, char *inv,
     transform_vector(delta, delta, inv);
     transform_vector(vel, state->movement, inv);
     if (delta[0] > 0.0f) {
-        speed = pos_speed * 0.020000001f;
-        accel = pos_accel * 0.00040000002f;
+        speed = pos_speed * PAL_SPEED(PER_SEC(1));
+        accel = pos_accel * PAL_ACCEL(PER_SEC_SQ(1));
     } else {
-        speed = neg_speed * 0.020000001f;
-        accel = neg_accel * 0.00040000002f;
+        speed = neg_speed * PAL_SPEED(PER_SEC(1));
+        accel = neg_accel * PAL_ACCEL(PER_SEC_SQ(1));
     }
     dist = math_fabs(delta[0]);
     value = math_fabs(vel[0]);
@@ -39,8 +40,8 @@ int actor_move_local_axes_pal(Moby *obj, char *unused, char *mat, char *inv,
     if (delta[0] < 0.0f) delta[0] = -value;
     else delta[0] = value;
     vel[0] = vel[0] * blend + (delta[0] *= 1.0f - blend);
-    y_speed = side_speed * 0.020000001f;
-    y_accel = side_accel * 0.00040000002f;
+    y_speed = side_speed * PAL_SPEED(PER_SEC(1));
+    y_accel = side_accel * PAL_ACCEL(PER_SEC_SQ(1));
     y_dist = math_fabs(delta[1]);
     y_value = math_fabs(vel[1]);
     if (y_dist < y_value * (y_value / y_accel)) {
@@ -54,12 +55,12 @@ int actor_move_local_axes_pal(Moby *obj, char *unused, char *mat, char *inv,
     vel[1] = vel[1] * blend + (delta[1] *= 1.0f - blend);
     matrix_mul_vec3(state->movement, vel, mat);
     matrix_mul_vec3(delta, delta, mat);
-    limit = vertical_limit * 0.020000001f;
+    limit = vertical_limit * PAL_SPEED(PER_SEC(1));
     if (delta[2] > limit) delta[2] = limit;
     else if (delta[2] < -limit) delta[2] = -limit;
     state->movement[2] += (delta[2] - state->movement[2]) * vertical_blend;
     delta[2] = 0;
     moby_move_and_collide(obj, state->movement, 0, delta[2], 1.5f, delta[2]);
-    MobySpringTurn(obj, yaw, &state->turn_velocity, 0.0008377582f, 0.0025132746f, 0.04188791f);
+    MobySpringTurn(obj, yaw, &state->turn_velocity, PAL_ACCEL(DEG_PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(6)), 0.04188791f);
     return done == 2;
 }

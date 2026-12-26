@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -42,12 +43,12 @@ void combat_actor_update(Moby *object) {
     phase = object->state;
     if (phase == 1) return;
     if (object == 0) return;
-    if (phase == 0xFE) return;
-    if (phase == 0xFD) return;
+    if (phase == MOBY_FREE) return;
+    if (phase == MOBY_DELETED) return;
     state = object->pvars;
     swaying_actor_update(object);
     phase = object->state;
-    if (phase == 1 || phase == 0xFE || phase == 0xFD) return;
+    if (phase == 1 || phase == MOBY_FREE || phase == MOBY_DELETED) return;
     if (state->unk_4EA == 0) {
         state->aim_moby = 0;
         if (object->behavior == 4) {
@@ -63,7 +64,7 @@ void combat_actor_update(Moby *object) {
         heading = fast_arc_tan(*(float *)(target_object + 0x10) - object->position[0],
                                 *(float *)(target_object + 0x14) - object->position[1]);
     } else {
-        *(VecQuad *)target = *(VecQuad *)&g_hero.motion;
+        vec_copy(target, &g_hero.motion);
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
                                 g_hero.motion.pos[1] - object->position[1]);
     }
@@ -73,8 +74,8 @@ void combat_actor_update(Moby *object) {
         if (flag_set_second_pending((u8 *)object)) {
             if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
             object->command = 0;
-            moby_set_controller_speed_limits((u8 *)object, 0.002222222276031971f, 0.06666667014360428f,
-                         0.0011635529808700085f, 0.10471977293491364f);
+            moby_set_controller_speed_limits((u8 *)object, PER_SEC_SQ(8), PER_SEC(4),
+                         DEG_PER_SEC(4), PER_SEC(DEG(360)));
             actor_pick_approach_point(object, arena_get_camera_point(object->parent));
             object->state_time = 10000;
         }
@@ -97,7 +98,7 @@ void combat_actor_update(Moby *object) {
         angle = fast_arc_tan(target[0] - object->position[0],
                              target[1] - object->position[1]);
         angle = FastDiffRots(object->rot[2], angle);
-        if (angle > 2.7925272f) actor_save_state_and_switch(object);
+        if (angle > DEG(160)) actor_save_state_and_switch(object);
         if (object->command == 0 && vec_distance_xy(object->position, state->target) < 0.5f)
             object->command = 1;
         else
@@ -137,8 +138,8 @@ void combat_actor_update(Moby *object) {
     case 6:
         if (flag_set_first_pending((u8 *)object)) {
             if (object->next_seq != 10) anim_start_blended(object, 10, 0, 10);
-            moby_set_controller_speed_limits((u8 *)object, 0.004444444552063942f, 0.13333334028720856f,
-                         0.006981317885220051f, 0.8377581834793091f);
+            moby_set_controller_speed_limits((u8 *)object, PER_SEC_SQ(16), PER_SEC(8),
+                         DEG(0.4f), PER_SEC(DEG(2880)));
         }
         moby_step_at_own_position_factor((u8 *)object, heading);
         if (object->anim_flags & MOBY_ANIM_ENDED)
@@ -149,17 +150,17 @@ void combat_actor_update(Moby *object) {
             anim_start_blended(object, 11, 0, 15);
         if (object->seq == 8 && distance > 15.0f) {
             if (object->next_seq != 11) anim_start_blended(object, 11, 0, 4);
-            moby_set_controller_speed_limits((u8 *)object, 0.004444444552063942f, 0.13333334028720856f,
-                         0.0011635529808700085f, 0.10471977293491364f);
+            moby_set_controller_speed_limits((u8 *)object, PER_SEC_SQ(16), PER_SEC(8),
+                         DEG_PER_SEC(4), PER_SEC(DEG(360)));
         } else if (object->seq == 11 && distance < 7.0f) {
             if (object->next_seq != 8) anim_start_blended(object, 8, 0, 4);
-            moby_set_controller_speed_limits((u8 *)object, 0.004444444552063942f, 0.03333333507180214f,
-                         0.0011635529808700085f, 0.10471977293491364f);
+            moby_set_controller_speed_limits((u8 *)object, PER_SEC_SQ(16), PER_SEC(2),
+                         DEG_PER_SEC(4), PER_SEC(DEG(360)));
         }
         if (distance < 2.8f &&
             FastDiffRots(object->rot[2],
                           fast_arc_tan(target[0] - object->position[0],
-                                        target[1] - object->position[1])) < 0.38397247f) {
+                                        target[1] - object->position[1])) < DEG(22)) {
             moby_set_state((u8 *)object, 8, -1);
             if (object->next_seq != 12) anim_start_blended(object, 12, 4, 3);
             state->burst_shots = 0;
@@ -171,7 +172,7 @@ void combat_actor_update(Moby *object) {
         angle = fast_arc_tan(target[0] - object->position[0],
                              target[1] - object->position[1]);
         angle = FastDiffRots(object->rot[2], angle);
-        if (angle > 2.7925272f) actor_save_state_and_switch(object);
+        if (angle > DEG(160)) actor_save_state_and_switch(object);
         break;
     case 8:
         if (object->anim_flags & MOBY_ANIM_ENDED) {

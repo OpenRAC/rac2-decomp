@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/waterfall.h"
 #include "vector_math.h"
@@ -161,21 +162,21 @@ void UpdateWaterfall(Moby *moby) {
                     add_vectors(delta, position, moby->position);
                 }
                 velocityX = FastCos(math_random_angle());
-                velocityX *= math_random_float_range(0, g_waterfall_velocity_xy_range * 0.016666668f);
+                velocityX *= math_random_float_range(0, g_waterfall_velocity_xy_range * PER_SEC(1));
                 velocity[0] = velocityX;
                 velocityY = FastSin(math_random_angle());
-                velocityY *= math_random_float_range(0, g_waterfall_velocity_xy_range * 0.016666668f);
+                velocityY *= math_random_float_range(0, g_waterfall_velocity_xy_range * PER_SEC(1));
                 velocity[1] = velocityY;
                 velocity[2] = 0;
-                velocity[2] = math_random_float_range(g_waterfall_velocity_z_low, g_waterfall_velocity_z_high) * 0.016666668f;
+                velocity[2] = math_random_float_range(g_waterfall_velocity_z_low, g_waterfall_velocity_z_high) * PER_SEC(1);
                 accelerationX = FastCos(math_random_angle());
-                accelerationX *= math_random_float_range(0, g_waterfall_accel_xy_range * 0.016666668f);
+                accelerationX *= math_random_float_range(0, g_waterfall_accel_xy_range * PER_SEC(1));
                 acceleration[0] = accelerationX;
                 accelerationY = FastSin(math_random_angle());
-                accelerationY *= math_random_float_range(0, g_waterfall_accel_xy_range * 0.016666668f);
+                accelerationY *= math_random_float_range(0, g_waterfall_accel_xy_range * PER_SEC(1));
                 acceleration[1] = accelerationY;
                 acceleration[2] = 0;
-                acceleration[2] = math_random_float_range(g_waterfall_accel_z_low, g_waterfall_accel_z_high) * 0.016666668f;
+                acceleration[2] = math_random_float_range(g_waterfall_accel_z_low, g_waterfall_accel_z_high) * PER_SEC(1);
                 part_spawn_trail(position, velocity, acceleration, g_waterfall_trail_param_a, g_waterfall_trail_param_b, g_waterfall_trail_param_c, g_waterfall_trail_param_d, g_waterfall_trail_param_e, -1);
             }
         }

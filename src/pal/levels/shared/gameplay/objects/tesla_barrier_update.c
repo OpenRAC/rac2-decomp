@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -18,7 +21,7 @@
 
 /* tesla_barrier_update_pal, the PAL copy of tesla_barrier_update: the same C, where the timer reload and the
    ratio's divisor, the particle id, the lock timer and the ribbon timer take the 50 Hz scale
-   ((x) * 5 + 2) / 6, and the upgrade threshold 23 becomes 19.
+   PAL_FRAMES(x), and the upgrade threshold 23 becomes 19.
    Per-frame update of an electric-arc effect moby (both oclass 0xA5C and 0x1192):
    sound upkeep, colour fade, eight particle pairs, area damage, target locking and five ribbon arcs.
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
@@ -104,7 +107,7 @@ void tesla_barrier_update_pal(Moby *self)
         if(!snd_is_voice_playing_for_owner(self,ctx->sound))
             ctx->sound=PlayMobySound(3,4,self);
     } else if(snd_is_voice_playing_for_owner(self,ctx->sound)) clearSound(self,ctx);
-    if(g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].level && self->oclass==0xa5c) {
+    if(g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].level && self->oclass==MOBY_CLASS_SHIELD_CHARGER) {
         int saved=g_trail_owner;
         g_trail_owner=0;
         if(CreateTrailOwnerMoby_pal(1)) {
@@ -129,19 +132,19 @@ void tesla_barrier_update_pal(Moby *self)
     if(value!=ctx->value) {
         g_help_entry_state.changed+=FloatToInt(math_fabs(ctx->value-value));
         ctx->value=value;
-        ctx->timer=((int)(g_tesla_timer_length) * 5 + 2) / 6;
+        ctx->timer=PAL_FRAMES(g_tesla_timer_length);
     }
-    ratio=IntToFloat(ctx->timer)/IntToFloat(((int)(g_tesla_timer_length) * 5 + 2) / 6);
-    if(self->oclass==0xa5c) ctx->colour=FastTweenColor(ratio,g_tesla_barrier_color_a,g_tesla_barrier_color_b);
+    ratio=IntToFloat(ctx->timer)/IntToFloat(PAL_FRAMES(g_tesla_timer_length));
+    if(self->oclass==MOBY_CLASS_SHIELD_CHARGER) ctx->colour=FastTweenColor(ratio,g_tesla_barrier_color_a,g_tesla_barrier_color_b);
     else ctx->colour=FastTweenColor(ratio,g_tesla_barrier_alt_color_a,g_tesla_barrier_alt_color_b);
     FastDecTimer(&ctx->timer);
     FastVecScale(offset,g_hero.moby->rot_rows[2],0.75f);
-    FastVecAdd(self->position,(g_hero.motion.pos),offset);
+    FastVecAdd(self->position,g_hero.motion.pos,offset);
     moby_transform_joint_to_world(g_hero.moby,10,origin);
     for(i=0;i<8;i++) {
         if(!g_tesla_barrier_effects[i]) {
             Particle *effect;
-            int id=((int)(math_random_int_range(g_tesla_sound_id_min,g_tesla_sound_id_max)) * 5 + 2) / 6;
+            int id=PAL_FRAMES(math_random_int_range(g_tesla_sound_id_min,g_tesla_sound_id_max));
             value=math_random_angle();
             ratio=math_random_angle();
             vec_build_spherical_offset(position,g_trail_effect_length,value,ratio);
@@ -166,7 +169,7 @@ void tesla_barrier_update_pal(Moby *self)
                 sub->dz=effect->z-self->position[2];
                 sub->moby=self;
                 effect->colour=0x307f7f7f;
-                effect->size=g_tesla_effect_size*63000.00390625f;
+                effect->size=g_tesla_effect_size*63000.004f;
                 effect->sprite=g_part_tex_l00_by_type.unk_0F8[1];
             }
         } else if(fast_dec_word_timer(g_tesla_barrier_timers+i)) g_tesla_barrier_effects[i]=0;
@@ -215,7 +218,7 @@ void tesla_barrier_update_pal(Moby *self)
             }
         }
     }
-    if(!g_game_l00_mode && slot && self->oclass==0x1192 && !ctx->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=19) {
+    if(!g_game_l00_mode && slot && self->oclass==MOBY_CLASS_TESLA_BARRIER && !ctx->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=19) {
         int hits=coll_process_hit(self->position,1,g_hero.moby,0,g_tesla_hit_damage);
         if(hits) for(j=0;j<hits;j++) {
             TargetInfo *health=0;
@@ -239,7 +242,7 @@ void tesla_barrier_update_pal(Moby *self)
                     effect->source=self;
                     g_tesla_hit_counter++;
                     PlayMobySound(5,0,self);
-                    ctx->timers[slot]=((int)(math_random_int_range(20,60)) * 5 + 2) / 6;
+                    ctx->timers[slot]=PAL_FRAMES(math_random_int_range(20,60));
                 }
                 break;
             }
@@ -252,7 +255,7 @@ void tesla_barrier_update_pal(Moby *self)
         if(FastDecTimer(&g_tesla_ribbon_ids[r])) g_tesla_ribbon_ids[r]=0;
         if(!g_tesla_ribbon_ids[r]) {
             float velocity[4],scaled[4];
-            int id=((int)(math_random_int_range(3,45)) * 5 + 2) / 6;
+            int id=PAL_FRAMES(math_random_int_range(3,45));
             g_tesla_ribbon_ids[r]=id;
             g_electric_ribbon_lengths[r]=id;
             g_electric_ribbon_alphas[r]=64;
@@ -265,7 +268,7 @@ void tesla_barrier_update_pal(Moby *self)
             for(n=1;n<10;n++) {
                 float width=0.04f;
                 FastVecSub(scaled,D_L00_00240080_1[r][n-1].f,g_camera_l00_position);
-                math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(0.0872664749622345f,1.3089970350265503f)*sign);
+                math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(DEG(5),DEG(75))*sign);
                 sign=-sign;
                 FastVecAdd(g_tesla_barrier_points[r][n].f,D_L00_00240080_1[r][n-1].f,velocity);
                 g_tesla_barrier_points[r][n].f[3]=width;

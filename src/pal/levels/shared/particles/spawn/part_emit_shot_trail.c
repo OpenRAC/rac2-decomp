@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "game/math.h"
 #include "globals/part_tex_by_type.h"
@@ -31,7 +32,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  float *cursor;
  int n,type,time,flags,color;
  Particle *particle;
- *(VecQuad *)start=*(VecQuad *)previous;
+ vec_copy(start, previous);
  scale=((HomingShot2Vars *)moby->pvars)->trail_length;
  n=FloatToInt(scale*10.0f);
  point=position;
@@ -49,7 +50,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  else {flags=64;color=0x7F7F7F;}
  vel=velocity;
  cursor=position;
- particle=part_spawn_cloud_pal(cursor,vel,(time*5+2)/6,flags,color,type,21000.0f,speed,1.0f,0,0);
+ particle=part_spawn_cloud_pal(cursor,vel,PAL_FRAMES(time),flags,color,type,21000.0f,speed,1.0f,0,0);
  FastVecAdd(cursor,cursor,step);
  if(particle) {particle->texture=g_part_tex_l00_by_type.texture[0];particle->blend=flags==64?0x48:0x44;}
  n--;

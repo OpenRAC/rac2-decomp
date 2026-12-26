@@ -3,6 +3,9 @@
  * It needs -G8 and -g (the line labels give the nop pair before its div.s), so it has a
  * unit of its own; see config/cflags.txt. */
 #include "common.h"
+#include "pal_units.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,7 +19,6 @@ typedef struct { char pad0[0x24]; float scale; } Model1006;
 
 extern int g_race_bike_mode __attribute__((sda));
 extern char *g_moby_l04_pool;
-extern float g_stick_axis_scaled NOT_SDA;
 /* Read as g_cheats[1]: an sda array at a nonzero offset is one unsplit lui+lbu pair. */
 extern unsigned char g_cheats[] __attribute__((sda));
 extern unsigned char g_bike_variant_flag NOT_SDA;
@@ -34,31 +36,31 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
  float a,b,c,target,scale,d,angle,period=0.6f; Moby *obj;
  if(!moby->command) return;
  a=s->speed+s->boost_speed;
- if(a<0.10000001f) a=0.10000001f;
+ if(a<PER_SEC(6)) a=PER_SEC(6);
  b=s->yaw_change*11.459153f;
  c=a*2.4999998f;
  d=s->yaw_change*19.09859f;
  b*=math_fabs(b);
  d=1.0f-(1.0f-d)*(1.0f-d);
  if(c>1.0f) c=1.0f;
- if(*(float *)(s->pad_4C8)!=0.0f) {
-  if(math_fabs(moby->rot[0]-*(float *)(s->pad_4C8))<0.003f) *(float *)(s->pad_4C8)=0;
+ if(s->bump_roll!=0.0f) {
+  if(math_fabs(moby->rot[0]-s->bump_roll)<0.003f) s->bump_roll=0;
   scale=5.0f;
-  target=*(float *)(s->pad_4C8);
+  target=s->bump_roll;
  } else {
   scale=1.0f;
   target=(1.0f-c)*b+c*d;
   if(target>1.0f) target=1.0f;
   if(target<-1.0f) target=-1.0f;
-  target*=-0.52359885f;
+  target*=-DEG(30);
   if(moby->state!=3 && g_hero.stick_magnitude<0.2f) target=0;
  }
- math_approach_with_velocity(moby->rot,target,&s->unk_300,scale*0.050400004f,0.648f,scale*0.03316126f,0);
+ math_approach_with_velocity(moby->rot,target,&s->unk_300,scale*PAL_ACCEL(0.035f),0.648f,scale*DEG(1.9f),0);
  obj=(Moby *)(g_moby_l04_pool+(s->linked_moby<<8));
  if(obj) {
   obj->scale=obj->pclass->scale*0.25f;
   obj->draw_dist=127; obj->in_view=1;
-  *(VecQuad *)obj->position=*(VecQuad *)moby->position; *(VecQuad *)obj->rot=*(VecQuad *)moby->rot;
+  vec_copy(obj->position, moby->position); vec_copy(obj->rot, moby->rot);
   obj->update_dist=0;
   func_PAL_002A0F68(obj);refresh_moby_spatial_bounds(obj);
   obj->flags|=6;
@@ -72,10 +74,10 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
   } else fast_dec_word_timer(&s->rider_lean_frames);
   if(obj->next_seq<2) {
    obj->anim_speed=s->speed*3.0f/period;
-   if(s->speed>0.40000004f) obj->anim_speed*=3.0f;
+   if(s->speed>PER_SEC(24)) obj->anim_speed*=3.0f;
   }
   if(moby->command==5) {
-   *(float *)((u8 *)s + 0x428)=g_stick_axis_scaled*-0.5f;
+   *(float *)((u8 *)s + 0x428)=g_pad_state.analog[LEFT_X]*-0.5f;
    *(float *)((u8 *)s + 0x424)=math_fabs(moby->rot[0])*-0.6f-moby->rot[1];
   } else { *(float *)((u8 *)s + 0x424)=*(float *)((u8 *)s + 0x428)=0; }
   if(s->unk_3B0 && g_race_time_ticks>=101) {
@@ -83,15 +85,15 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
    if(vector_length_sq(v)<9.0f) {
     angle=fast_arc_tan(v[0],v[1]);
     angle=fast_subtract_rotations(moby->rot[2],angle);
-    if(math_fabs(angle)<1.5707964f) {
+    if(math_fabs(angle)<(PI / 2)) {
      if(s->unk_3B4<180) { *(int *)((u8 *)s + 0x424)=0; *(float *)((u8 *)s + 0x428)=-angle; }
-     (s->unk_3B4)++;
+     s->unk_3B4++;
     }
     if(s->unk_3B4>=601) s->unk_3B4=0;
    }
   }
   if(g_cheats[CHEAT_BIG_HEAD_RATCHET]) *(float *)((u8 *)s + 0x430)=2.5f; else *(float *)((u8 *)s + 0x430)=1.0f;
-  joint_turn_update(obj,s->pad_3C0,0,0.115200005f,0.72f);
+  joint_turn_update(obj,s->pad_3C0,0,PAL_ACCEL(0.08f),0.72f);
   if(!g_race_bike_child_moby) {
    if(g_bike_variant_flag) g_race_bike_child_moby=CreateMoby(0x12df); else g_race_bike_child_moby=CreateMoby(0x50a);
    if(g_race_bike_child_moby) {
@@ -111,7 +113,7 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
   }
  }
   if(g_race_bike_mode) {
-   *(VecQuad *)v=*(VecQuad *)moby->position;v[2]=g_hero.ground_z;*(VecQuad *)mat=*(VecQuad *)moby->position;
+   vec_copy(v, moby->position);v[2]=g_hero.ground_z;vec_copy(mat, moby->position);
    emit_trail_effects_pal(moby,mat,s->velocity,s->speed+s->boost_speed);
   }
   s->vec_6C0[0]=FastAddRotations(s->vec_6C0[0],(s->speed+s->boost_speed*4.0f)*0.2f+0.01f);

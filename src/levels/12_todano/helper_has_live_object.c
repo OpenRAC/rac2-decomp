@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -92,7 +93,7 @@ f32 slow_spinning_update(Moby *self)
         self->update_dist = 0x20;
         self->draw_dist = 0x20;
     }
-    return self->rot[2] = FastAddRotations(self->rot[2], 0.017453294f);
+    return self->rot[2] = FastAddRotations(self->rot[2], DEG(1));
 }
 
 /* --- helper_clear_states (68 B) ------------------------------------------------------ */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -23,11 +24,11 @@ int moby_turn_toward_nearby_enemy(Moby *moby) {
     float turn_angle;
     char *up_axis;
 
-    if ((vars->group) == -1)
+    if (vars->group == -1)
         return 0;
-    for (group_entry = g_entity_group_lists[(vars->group)];
-         ((vars->group) & 0xFF) != 0xFF && (vars->group) <= g_group_max_index && group_entry != 0 &&
-         ((group_entry != 0 && (s16)group_entry[-1] >= 0) || group_entry == g_entity_group_lists[(vars->group)]);
+    for (group_entry = g_entity_group_lists[vars->group];
+         (vars->group & 0xFF) != 0xFF && vars->group <= g_group_max_index && group_entry != 0 &&
+         ((group_entry != 0 && (s16)group_entry[-1] >= 0) || group_entry == g_entity_group_lists[vars->group]);
          group_entry++) {
         target_moby = (char *)D_L02_001B359C_1[0] + ((*group_entry & 0x7FFF) << 8);
         if (target_moby == 0)
@@ -36,14 +37,14 @@ int moby_turn_toward_nearby_enemy(Moby *moby) {
             continue;
         if (!(vec_distance_xy(((Moby *)moby)->position, target_moby->position) < g_moby_turn_max_distance))
             continue;
-        if (!(FastDiffRots(moby->rot[2], fast_arc_tan(target_moby->position[0] - moby->position[0], target_moby->position[1] - moby->position[1])) < g_moby_turn_max_angle_deg * 0.017453294f))
+        if (!(FastDiffRots(moby->rot[2], fast_arc_tan(target_moby->position[0] - moby->position[0], target_moby->position[1] - moby->position[1])) < g_moby_turn_max_angle_deg * DEG(1)))
             continue;
         if (group_entry == 0)
             return 0;
 
-        FastVecSub(aim_target, (float *)moby->position, (float *)(target_moby->position));
+        FastVecSub(aim_target, (float *)moby->position, (float *)target_moby->position);
         up_axis = ((char *)moby->rot_rows[2]);
-        turn_angle = g_moby_turn_angle_deg * 0.017453294f;
+        turn_angle = g_moby_turn_angle_deg * DEG(1);
         math_apply_axis_rotation_to_quat(aim_target, aim_target, up_axis,
                       0.0f <= fast_subtract_rotations(moby->rot[2], fast_arc_tan(target_moby->position[0] - moby->position[0], target_moby->position[1] - moby->position[1])) ? -turn_angle : turn_angle);
         FastVecAdd(aim_target, aim_target, target_moby->position);

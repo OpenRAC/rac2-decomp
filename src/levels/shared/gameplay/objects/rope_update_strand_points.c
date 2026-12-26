@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -85,18 +86,18 @@ void rope_update_strand_points(Moby *object)
                 tangent.f[2] += 1.1f;
                 break;
             case 1:
-                tangent.f[2] -= 0.6395348906517029f;
-                tangent.f[1] -= 0.6395348906517029f;
-                tangent.f[0] -= 0.6395348906517029f;
+                tangent.f[2] -= 0.6395349f;
+                tangent.f[1] -= 0.6395349f;
+                tangent.f[0] -= 0.6395349f;
                 break;
             case 2:
-                tangent.f[2] -= 0.6395348906517029f;
-                tangent.f[1] -= 0.6395348906517029f;
-                tangent.f[0] += 0.6395348906517029f;
+                tangent.f[2] -= 0.6395349f;
+                tangent.f[1] -= 0.6395349f;
+                tangent.f[0] += 0.6395349f;
                 break;
             default:
-                tangent.f[2] -= 0.6395348906517029f;
-                tangent.f[1] += 0.785714328289032f;
+                tangent.f[2] -= 0.6395349f;
+                tangent.f[1] += 0.7857143f;
                 break;
             }
             for (column = 0; column < state->count; column++) {
@@ -106,8 +107,8 @@ void rope_update_strand_points(Moby *object)
             }
         }
     }
-    FastVecSub(&tangent, &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->burst_count) * 256 + (1) * 16))),
-                             &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->burst_count) * 256 + (0) * 16))));
+    FastVecSub(&tangent, &(*(Vec4 *)((unsigned int)g_rope_strand_points + (state->burst_count * 256 + 1 * 16))),
+                             &(*(Vec4 *)((unsigned int)g_rope_strand_points + (state->burst_count * 256 + 0 * 16))));
     segmentLength = FastVecLength(&tangent);
     for (column = 0; column < state->count; column++) {
         vertical = 0.0f;
@@ -115,13 +116,13 @@ void rope_update_strand_points(Moby *object)
         if (!(state->flags & 0x40))
             FastVecScale(&jitter, &g_random_vector_table[column], state->jitter_scale * segmentLength);
         if (!(state->flags & 0x80)) {
-            float firstPhase = math_wrap_angle_to_pi(state->phase_a + (float)column * -1.780236005783081f);
+            float firstPhase = math_wrap_angle_to_pi(state->phase_a + (float)column * -DEG(102));
             float first = state->amplitude * FastSin(firstPhase);
-            phase = math_wrap_angle_to_pi(state->phase_b + (float)column * -1.5184365510940552f);
+            phase = math_wrap_angle_to_pi(state->phase_b + (float)column * -DEG(87));
             vertical = segmentLength * (first * FastSin(phase));
         }
         if (!(state->flags & 0x100)) {
-            angle = FastAddRotations(fast_arc_tan(tangent.f[0], tangent.f[1]), 1.5707964897155762f);
+            angle = FastAddRotations(fast_arc_tan(tangent.f[0], tangent.f[1]), DEG(90));
             magnitude = segmentLength * state->sway_scale * FastCos(phase);
             radial.f[0] = FastCos(angle) * magnitude;
             radial.f[1] = FastSin(angle) * magnitude;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/hero.h"
@@ -7,6 +8,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/text.h"
+#include "structs/pad.h"
 #include "globals/item_price_table.h"
 /* item_seller_update_pal, the PAL copy of item_seller_update: the same C, where the text ids 0x27D5/0x27D6 become
    0x1327/0x1328, the delays 180, 120 and one 10 become 150, 100 and 8, both random timers take the 50 Hz scale,
@@ -20,7 +22,6 @@ extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_ite
 extern u8 g_shop_flags[] MACRO_ADDR, g_cheats MACRO_ADDR;
 extern s32 g_seller_state_words[] MACRO_ADDR;
 
-extern s32 g_pad_held_flags NOT_SDA;
 extern s32 g_player_bolts MACRO_ADDR; /* the player's bolts */
 extern s32 g_shop_mode MACRO_ADDR;
 extern u8 g_item_request_queue[];
@@ -74,7 +75,7 @@ void item_seller_update_pal(Moby *moby) {
             moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            moby->rot[2] = FastAddRotations(moby->rot[2], 3.1415927f);
+            moby->rot[2] = FastAddRotations(moby->rot[2], PI);
             g_seller_state_words[1] = 0;
             moby->in_view = 1;
             moby->flags &= 0xfffe;
@@ -91,21 +92,21 @@ void item_seller_update_pal(Moby *moby) {
     case 3:
         {
             s32 bolt_count = g_player_bolts;
-            if (g_shop_flags[7] ? g_item_l14_price_table.unk_02C <= bolt_count : g_item_l14_price_table.unk_028 <= bolt_count) {
+            if (g_shop_flags[7] ? g_item_l14_price_table.price_high <= bolt_count : g_item_l14_price_table.price <= bolt_count) {
                 moby_set_state(moby, 4, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x1327, g_shop_flags[7] ? g_item_l14_price_table.unk_02C : g_item_l14_price_table.unk_028, -1);
+            text_print_localized_formatted(0x1327, g_shop_flags[7] ? g_item_l14_price_table.price_high : g_item_l14_price_table.price, -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
         {
             s32 bolt_count = g_player_bolts;
-            if (g_shop_flags[7] ? bolt_count < g_item_l14_price_table.unk_02C : bolt_count < g_item_l14_price_table.unk_028) {
+            if (g_shop_flags[7] ? bolt_count < g_item_l14_price_table.price_high : bolt_count < g_item_l14_price_table.price) {
                 module_call_table_handler(150);
                 moby_set_state(moby, 3, -1);
                 break;
@@ -113,12 +114,12 @@ void item_seller_update_pal(Moby *moby) {
         }
         if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x1328, g_shop_flags[7] ? g_item_l14_price_table.unk_02C : g_item_l14_price_table.unk_028, -1);
+            text_print_localized_formatted(0x1328, g_shop_flags[7] ? g_item_l14_price_table.price_high : g_item_l14_price_table.price, -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 {
                     s32 bolt_count = g_player_bolts;
-                    g_player_bolts = bolt_count - (g_shop_flags[7] ? g_item_l14_price_table.unk_02C : g_item_l14_price_table.unk_028);
+                    g_player_bolts = bolt_count - (g_shop_flags[7] ? g_item_l14_price_table.price_high : g_item_l14_price_table.price);
                 }
                 if (req_push_queue(g_item_request_queue, 0x7f)) {
                     req_launch_queued(g_item_request_queue);
@@ -151,7 +152,7 @@ void item_seller_update_pal(Moby *moby) {
                 g_item_seller_done_flag = 1;
             }
             MemcardSave(0, -1);
-            moby->rot[2] = FastAddRotations(moby->rot[2], 3.1415927f);
+            moby->rot[2] = FastAddRotations(moby->rot[2], PI);
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             moby_set_state(moby, 6, -1);
         }
@@ -169,7 +170,7 @@ void item_seller_update_pal(Moby *moby) {
     rate = .3f;
     if (vec_distance_xy((int)moby->position, g_hero.motion.pos) < 8.f
         && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
-                                                     g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
+                                                     g_hero.motion.body_center[1] - moby->position[1])) < DEG(90)) {
         if (FastVecLength(g_hero.motion.displacement) > .01f) ((ItemSellerVars *)vars)->look_frames = 100;
         else fast_dec_word_timer((int)&((ItemSellerVars *)vars)->look_frames);
     } else if (((ItemSellerVars *)vars)->look_frames) {
@@ -178,8 +179,8 @@ void item_seller_update_pal(Moby *moby) {
     }
     if (fast_dec_word_timer((int)&((ItemSellerVars *)vars)->look_delay)) {
         ((ItemSellerVars *)vars)->look_delay = FloatToInt((math_random_float_range(180.f, 300.f) * 5.0f + 2.0f) * 0.16666667f);
-        aim_yaw = FastAddRotations(moby->rot[2], math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
-        pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
+        aim_yaw = FastAddRotations(moby->rot[2], math_random_float_range(-90.f, 90.f) * DEG(1));
+        pitch = math_random_float_range(0.f, 30.f) * DEG(1);
         vec_build_spherical_offset((int)((ItemSellerVars *)vars)->unk_100, 6.f, aim_yaw, pitch);
         FastVecAdd((int)((ItemSellerVars *)vars)->unk_100, (int)((ItemSellerVars *)vars)->unk_100, (int)moby->position);
     }

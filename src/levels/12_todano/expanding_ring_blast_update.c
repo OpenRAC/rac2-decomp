@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -85,13 +86,13 @@ void expanding_ring_blast_update(Moby *self)
         if (flag_set_first_pending(self))
             PlayMobySound(0, 0, self);
         gfx_add_draw_callback_first(DrawAnimatedRings, self);
-        vars->age += g_ring_blast_expand_speed * 0.016666668f;
-        math_step_value_toward_target(&self->position[2], &vars->heightSpeed, vars->origin.z + 0.5f, 1, 0.008333334f, 1);
-        ApproachValue(&vars->angularSpeed, 0.4188791f, 0.1f);
+        vars->age += g_ring_blast_expand_speed * PER_SEC(1);
+        math_step_value_toward_target(&self->position[2], &vars->heightSpeed, vars->origin.z + 0.5f, 1, PER_SEC_SQ(30), 1);
+        ApproachValue(&vars->angularSpeed, PER_SEC(DEG(1440)), 0.1f);
         self->rot[2] = FastAddRotations(self->rot[2], vars->angularSpeed);
-        step = g_ring_blast_expand_speed * 0.016666668f;
+        step = g_ring_blast_expand_speed * PER_SEC(1);
         ratio = g_ring_blast_max_radius / step;
-        angle = math_random_float_range(-15, 15) * 0.017453294f;
+        angle = math_random_float_range(-15, 15) * DEG(1);
         sine = FastSin(angle);
         cosine = FastCos(angle);
         angle = math_random_angle();
@@ -111,7 +112,7 @@ void expanding_ring_blast_update(Moby *self)
                 f32 angle, sine, cosine, size;
                 s32 color;
                 u8 life, alpha;
-                angle = math_random_float_range(-g_ring_blast_spark_angle_range, g_ring_blast_spark_angle_range) * 0.017453294f;
+                angle = math_random_float_range(-g_ring_blast_spark_angle_range, g_ring_blast_spark_angle_range) * DEG(1);
                 sine = FastSin(angle);
                 cosine = FastCos(angle);
                 angle = math_random_angle();
@@ -125,8 +126,8 @@ void expanding_ring_blast_update(Moby *self)
                 alpha = math_random_int_below(255) & 255;
                 part_spawn_hero_relative((Vec4A *)self->position, &vec, color, size, life, alpha, 0);
             }
-            vec_random_direction(&vec, 0.016666668f, 0.033333335f);
-            vec.z = math_random_float_range(5, 8) * 0.016666668f;
+            vec_random_direction(&vec, PER_SEC(1), PER_SEC(2));
+            vec.z = math_random_float_range(5, 8) * PER_SEC(1);
             part_spawn_flying_fragment(self, 0xFF6, (Vec4A *)self->position, self->rot, 0, 0, &vec, &g_zero_l12_vec, &g_zero_l12_vec, 0);
         }
         break;
@@ -148,7 +149,7 @@ void expanding_ring_blast_update(Moby *self)
             break;
         }
         gfx_add_draw_callback_first(DrawAnimatedRings, self);
-        step = g_ring_blast_expand_speed * 0.016666668f;
+        step = g_ring_blast_expand_speed * PER_SEC(1);
         vars->radius += step;
         vars->age += step;
         make_hit_descriptor(damage, self, 0x10001, &g_zero_l12_vec, (f32)vars->damage);
@@ -157,14 +158,14 @@ void expanding_ring_blast_update(Moby *self)
         vec.y = FastSin(angle) * vars->radius;
         vec.z = 0;
         FastVecAdd(&vec, &vec, (Vec4A *)self->position);
-        angle = 0.52359885f;
+        angle = DEG(30);
         for (i = 11; i >= 0; i--) {
             next.x = FastCos(angle) * vars->radius;
             next.y = FastSin(angle) * vars->radius;
             next.z = 0;
             FastVecAdd(&next, &next, (Vec4A *)self->position);
             CollLine(&next, &vec, 9, self, damage);
-            angle = FastAddRotations(angle, 0.52359885f);
+            angle = FastAddRotations(angle, DEG(30));
             qcopy(&vec, &next);
         }
         if (tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_tracked_object_ptr + 0x10) < vars->radius)

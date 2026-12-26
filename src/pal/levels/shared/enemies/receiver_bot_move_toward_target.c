@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "vector_math.h"
@@ -39,7 +41,7 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
         vars->move.accel *= 10.0f;
         saved_turn_limit = vars->move.max_slope;
         saved_speed_scale = vars->move.max_step_down;
-        vars->move.max_slope = 3.1415927f;
+        vars->move.max_slope = PI;
         vars->move.max_step_down = 0.5f;
         moby_l01_turn_toward_target_pal(moby,dir);
         vars->move.max_speed *= 0.1f;
@@ -54,13 +56,13 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
                 case RECEIVER_BOT_COMES:
                     if (vars->wake_flags & 2) vars->wake_flags = 0;
                     moby_set_path(moby, vars->fight_path, -1);
-                    vars->state_timer = (g_enemy_timer_reset_value * 5 + 2) / 6;
+                    vars->state_timer = PAL_FRAMES(g_enemy_timer_reset_value);
                     moby_start_or_forward_anim_pal(moby,2,0,10.0f);
                     moby_set_state(moby,RECEIVER_BOT_MOVES,RECEIVER_BOT_FIGHTS);
                     break;
                 case RECEIVER_BOT_FIGHTS:
                     if (moby_toggle_anim_helper(moby)) {
-                        vars->state_timer = (g_enemy_timer_reset_value * 5 + 2) / 6;
+                        vars->state_timer = PAL_FRAMES(g_enemy_timer_reset_value);
                         moby_start_or_forward_anim_pal(moby,2,0,10.0f);
                         moby_set_state(moby,RECEIVER_BOT_MOVES,RECEIVER_BOT_FIGHTS);
                     }
@@ -93,7 +95,7 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
 wander:
             enemy_update_wander_heading_pal(moby,&vars->wander,&vars->move);
             if (vars->state_timer == 0) {
-                vars->state_timer = (g_receiver_wander_timer * 5 + 2) / 6;
+                vars->state_timer = PAL_FRAMES(g_receiver_wander_timer);
                 moby_start_or_forward_anim_pal(moby,rand() & 1,0,10.0f);
                 moby_set_state(moby,RECEIVER_BOT_STANDS,-1);
             }

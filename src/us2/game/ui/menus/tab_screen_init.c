@@ -34,17 +34,17 @@ void tab_screen_init_us2(UiTabScreen *menu, UiPool *owner) {
     if (owner != 0) {
         position = ui_use_cell(0x10, pool_alloc_cell(owner));
         menu->position = position;
-        (*(s32 *)((s8 *)(position) + (4))) = 0;
-        (*(s32 *)((s8 *)(position) + (8))) = 0;
-        (*(s32 *)((s8 *)(position) + (0xC))) = 0;
-        (*(s32 *)((s8 *)(position) + (0))) = 0;
+        (*(s32 *)((s8 *)position + 4)) = 0;
+        (*(s32 *)((s8 *)position + 8)) = 0;
+        (*(s32 *)((s8 *)position + 0xC)) = 0;
+        (*(s32 *)((s8 *)position + 0)) = 0;
     }
-    (menu->enabled) = 1;
-    (*(f32 *)((s8 *)(menu->position) + (0))) = 251.0f;
+    menu->enabled = 1;
+    (*(f32 *)((s8 *)menu->position + 0)) = 251.0f;
     widget_98 = &menu->inner;
     widget_4c = &menu->frame;
     widget_e4 = &menu->border;
-    (*(f32 *)((s8 *)(menu->position) + (4))) = 170.0f;
+    (*(f32 *)((s8 *)menu->position + 4)) = 170.0f;
     frame = &menu->cursor;
     sprite_init(&menu->back, g_menu_widget_desc_first, owner);
     icon = &menu->icon;

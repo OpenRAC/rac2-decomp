@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -27,7 +28,7 @@ void shot_draw_glow_sparks(Moby *obj)
     ShotDrawVars *ctx=obj->pvars;
     char *pos=obj->position;
     unsigned int color;
-    ctx->angle=FastAddRotations(ctx->angle,g_glow_spark_spin_rate*0.017453294f);
+    ctx->angle=FastAddRotations(ctx->angle,g_glow_spark_spin_rate*DEG(1));
     color=math_random_int_range(g_glow_spark_color_min,g_glow_spark_color_max);
     color=(color<<24)|g_glow_spark_color_low;
     gfx_draw_billboard_quad(pos,g_glow_spark_texture_main,color,1,g_glow_spark_main_size,0.08f,-ctx->angle);

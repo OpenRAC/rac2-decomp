@@ -45,14 +45,14 @@ void part_claim_lightning_bolt_pal(char *owner, char *src, int timer)
         if (slot->w_9C != 0)
             continue;
         slot->w_9C = (int)owner;
-        *(VecQuad *)((char *)slot + 0x20) = *(VecQuad *)g_hero.motion.body_center;
-        *(VecQuad *)((char *)slot + 0x40) = *(VecQuad *)src;
-        slot->f_50 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_54 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_58 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_74 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_78 = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->f_7C = math_random_float_range(-3.14159274f, 3.14159274f);
+        vec_copy((char *)slot + 0x20, g_hero.motion.body_center);
+        vec_copy((char *)slot + 0x40, src);
+        slot->f_50 = math_random_float_range(-3.1415927f, 3.1415927f);
+        slot->f_54 = math_random_float_range(-3.1415927f, 3.1415927f);
+        slot->f_58 = math_random_float_range(-3.1415927f, 3.1415927f);
+        slot->f_74 = math_random_float_range(-3.1415927f, 3.1415927f);
+        slot->f_78 = math_random_float_range(-3.1415927f, 3.1415927f);
+        slot->f_7C = math_random_float_range(-3.1415927f, 3.1415927f);
         slot->f_5C = math_random_signed_float_range(0.001f, 0.005f);
         slot->f_60 = math_random_signed_float_range(0.001f, 0.005f);
         slot->f_64 = math_random_signed_float_range(0.001f, 0.005f);

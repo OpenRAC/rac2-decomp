@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/usage_stat.h"
 #include "structs/hero.h"
@@ -93,7 +95,7 @@ void update_play_frame_pal(void)
     blocked |= level_is_special_mode_active() != 0;
     level_update_countdown_state_machine();
 
-    if (PadPressedWithin(16, ((s32)g_pad_press_window * 5 + 2) / 6, 0) && g_pad_hold_frame_count >= 8) {
+    if (PadPressedWithin(PAD_TRIANGLE, PAL_FRAMES(g_pad_press_window), 0) && g_pad_hold_frame_count >= 8) {
         if (g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal() && g_hero.items[0].switch_lock != 2 && g_hero.state.current != HERO_STATE_RIDE && blocked
             && g_hero.state.current != HERO_STATE_VISIBOMB && !g_game_l00_mode && g_level_black_fade < 0.2f
             && g_hero.vehicle_mode < 2 && !g_input_block_flag && g_language_settings[3]) {
@@ -108,7 +110,7 @@ void update_play_frame_pal(void)
     }
 
     if (!level_is_counter_positive()) {
-        if ((g_pad_state.pressed & 0x800) || g_pad_device_idle_flag) {
+        if ((g_pad_state.pressed & PAD_START) || g_pad_device_idle_flag) {
             if (g_pad_hold_frame_count < 8)
                 goto normal;
             if (g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal()
@@ -123,7 +125,7 @@ void update_play_frame_pal(void)
             }
         }
     }
-    if (g_pad_hold_frame_count >= 8 && (g_pad_state.pressed & 0x500)) {
+    if (g_pad_hold_frame_count >= 8 && (g_pad_state.pressed & (PAD_SELECT | PAD_R3))) {
         if (g_hero.state.control_mode != 22 && g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal() && blocked
             && g_hero.state.current != HERO_STATE_VISIBOMB
             && !g_game_l00_mode) {
@@ -132,13 +134,13 @@ void update_play_frame_pal(void)
                     goto normal;
             }
             if (g_hero_locked_flag && !g_hero_action_blocked_flag) {
-                if ((g_current_map_index == 26 || (g_hero.state.current != HERO_STATE_GIANT_CLANK_JUMP && g_hero.state.current != HERO_STATE_GIANT_CLANK_FALL))
+                if ((g_current_map_index == LEVEL_JAMMING_ARRAY || (g_hero.state.current != HERO_STATE_GIANT_CLANK_JUMP && g_hero.state.current != HERO_STATE_GIANT_CLANK_FALL))
                     && game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 6, 0, 0)) {
                     if (g_progress_statistics[35].count < 0xFFFF)
                         g_progress_statistics[35].count++;
                 }
-                if (g_progress_statistics[35].last_time < ((s32)g_frame_counter * 5 + 2) / 6)
-                    g_progress_statistics[35].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                if (g_progress_statistics[35].last_time < PAL_FRAMES(g_frame_counter))
+                    g_progress_statistics[35].last_time = PAL_FRAMES(g_frame_counter);
                 g_progress_statistics[35].level_mask = (g_progress_statistics[35].level_mask | (1 << g_current_map_index)) | 0x80000000;
                 return;
             }
@@ -146,8 +148,8 @@ void update_play_frame_pal(void)
                 level_set_global_setting_value(level_get_setting_value() != 0);
                 if (g_progress_statistics[9].count < 0xFFFF)
                     g_progress_statistics[9].count++;
-                if (g_progress_statistics[9].last_time < ((s32)g_frame_counter * 5 + 2) / 6)
-                    g_progress_statistics[9].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                if (g_progress_statistics[9].last_time < PAL_FRAMES(g_frame_counter))
+                    g_progress_statistics[9].last_time = PAL_FRAMES(g_frame_counter);
                 g_progress_statistics[9].level_mask = (g_progress_statistics[9].level_mask | (1 << g_current_map_index)) | 0x80000000;
             }
             return;
@@ -156,10 +158,10 @@ void update_play_frame_pal(void)
 normal:
     if (g_hero.state.current != HERO_STATE_VISIBOMB)
         hero_update_hit_streak_effect();
-    if (g_pad_state.pressed & 0x200) {
+    if (g_pad_state.pressed & PAD_L3) {
         if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.state.current != HERO_STATE_RIDE) {
-            module_l00_call_handler_with_arg_4_pal(((s32)(360) * 5 + 2) / 6);
-            module_call_table_handler(((s32)(180) * 5 + 2) / 6);
+            module_l00_call_handler_with_arg_4_pal(PAL_FRAMES(360));
+            module_call_table_handler(PAL_FRAMES(180));
         }
     }
     if (g_pickup_request_pending && !game_mode_begin(GAME_MODE_SPACE, GAME_MODE_COMES_BACK, 0, 0, 0)) {

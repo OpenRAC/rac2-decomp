@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 
 /* A unit of its own for -mno-split-addresses (config/cflags.txt): the resident words is then
    one assembler operand, which the assembler expands to the retail's absolute lui + load
@@ -15,9 +16,9 @@ s32 mode_get_setting(void)
 {
     s32 v = g_current_map_index;
 
-    if (v == 8)
+    if (v == LEVEL_TABORA)
         return g_orb_counter;
-    if (v == 0x13)
+    if (v == LEVEL_GRELBIN)
         return g_mode_setting_value;
     return 0;
 }

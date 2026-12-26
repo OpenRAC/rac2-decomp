@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -15,9 +16,9 @@ void path_puzzle_animate_turn(Moby *object)
     f32 quaternion[4] __attribute__((aligned(16)));
     TimedPathPuzzleVars *vars = object->pvars;
     math_step_value_toward_target(&vars->blend_speed, &vars->blend_accel, 1.0f,
-                 g_path_puzzle_turn_rate_a * 0.00027777778450399637f,
-                 g_path_puzzle_turn_rate_b * 0.00027777778450399637f,
-                 g_path_puzzle_turn_speed * 0.01666666753590107f);
+                 g_path_puzzle_turn_rate_a * PER_SEC_SQ(1),
+                 g_path_puzzle_turn_rate_b * PER_SEC_SQ(1),
+                 g_path_puzzle_turn_speed * PER_SEC(1));
     quaternion_nlerp(quaternion, g_puzzle_rotation_quat, g_puzzle_target_quat,
                  vars->blend_speed);
     quaternion_to_rotation_basis(quaternion, object->rot_rows);

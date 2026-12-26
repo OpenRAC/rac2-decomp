@@ -38,8 +38,8 @@ void moby_init_from_rotation(Moby *moby) {
     HudDisplayVars *vars;
     double size;
 
-    vars = (moby->pvars);
-    if ((moby->state) == 0) {
+    vars = moby->pvars;
+    if (moby->state == 0) {
         size = __extendsfdf2(moby->bsphere[3]);
         vars->width = __truncdfsf2(__divdf3(size, __muldf3(math_sqrt_with_errno(2.0), 1024.0)));
         ref_L19_0041C3D8_00(moby, 1, -1);

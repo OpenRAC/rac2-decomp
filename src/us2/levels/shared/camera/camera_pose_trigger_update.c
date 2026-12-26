@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,7 +13,7 @@
 extern CheckpointState g_level_l01_checkpoint;
 
 /* camera_pose_trigger_update_us2, the USA v2.00 copy of UpdateCameraPoseTrigger
-   (update_camera_pose_trigger.c): the same C, plus two calls of this level's
+   update_camera_pose_trigger.c: the same C, plus two calls of this level's
    ref_L01_00394240_02(0x6F, 1) (SetHeroMoveState_us2 in Oozla, a per-level
    function): after the second trigger's save-slot update and before the
    camera update in state 2. That function returns a value on every path
@@ -104,7 +105,7 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
             qcopy(&vars->position, &base[cam_index].forward[3]);
             qcopy(&vars->rotation, &base[cam_index].inverse[3]); }
         }
-        if (g_current_map_index[0] == 19 &&
+        if (g_current_map_index[0] == LEVEL_GRELBIN &&
             (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
             (!vars->require_hero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
@@ -113,7 +114,7 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
-            else if (g_current_map_index[0] == 19) SetCamera5Pose(&g_swamp_patrol_positions[0][vars->cam_index].forward[3],
+            else if (g_current_map_index[0] == LEVEL_GRELBIN) SetCamera5Pose(&g_swamp_patrol_positions[0][vars->cam_index].forward[3],
                                                  &g_swamp_patrol_positions[0][vars->cam_index].inverse[3], 1, 0, 0);
             else SetCamera5Pose(&g_swamp_patrol_positions[0][vars->cam_index].forward[3],
                               &g_swamp_patrol_positions[0][vars->cam_index].inverse[3], 0, 0, 0);

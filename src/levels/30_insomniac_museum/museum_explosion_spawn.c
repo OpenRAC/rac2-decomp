@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -70,7 +71,7 @@ char *museum_explosion_spawn(void *pos, float scale, int shake, int a2, int a3, 
             if (state->sound) {
                 FastVecSub(towardPlayer, moby->position, g_camera_l30_state.position);
                 vec_scale_to_length(towardPlayer, towardPlayer, 1.0f);
-                if (1.5707963705062866f - FastArcSin(FastVecDot(towardPlayer, g_camera_l30_state.forward)) < 0.45378565788269043f)
+                if ((PI / 2) - FastArcSin(FastVecDot(towardPlayer, g_camera_l30_state.forward)) < DEG(26))
                     state->sound = 1;
                 else
                     state->sound = 0;

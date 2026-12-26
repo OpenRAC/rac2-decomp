@@ -1,4 +1,8 @@
+/* set_hero_animation_pal (set_hero_animation_pal) in its own unit: the curve frame table is read through
+   $gp, so the unit needs -G8 (given by its name). */
 #include "common.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "vector_math.h"
@@ -6,18 +10,24 @@
 #include "game/animation.h"
 #include "game/moby.h"
 
-#include "structs/hero.h"
-#include "structs/moby.h"
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers;
 } AnimEntry;
 typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
+
+
+/* The resident hero state; the fields are those AdvanceHeroAnimation_pal (AdvanceHeroAnimation_pal) uses. */
+
+/* Mirror flag: swaps the two facing animations. Incomplete with sda: retail reads it through an
+   absolute macro load that uses its destination as the address temporary. */
 extern u8 g_cheat_mirrored_hero[] __attribute__((sda));
 extern u8 g_hero_current_anim_buffer[];
 extern u8 g_hero_next_anim_buffer[];
+/* One 16-byte record per animation id returned by moby_alloc_object_slot. */
 extern u8 g_hero_l00_animation_table[];
+/* Frame counts per animation curve (two entries, the next symbol is 8 bytes on). */
 extern s32 g_hero_anim_speed_table[2] __attribute__((sda));
-extern void func_PAL_002A2E30(void *, s32);
+
 extern void hero_sync_linked_object_anims_pal(s32, s32, float);
 extern void hero_clear_anim_flags(void);
 extern void hero_start_linked_object_anim_pal(s32, s32, float);

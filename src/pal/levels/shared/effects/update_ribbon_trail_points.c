@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/render.h"
 
+#include "enums/level.h"
 #include "pvars/ribbon_trail_points.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,17 +29,17 @@ void UpdateRibbonTrailPoints_pal(Moby *object)
     int i;
 
     if (state->row >= 20) state->is_done = 1;
-    if (state->is_done || g_current_map_index == 4 || g_current_map_index == 11) {
+    if (state->is_done || g_current_map_index == LEVEL_BARLOW || g_current_map_index == LEVEL_JOBA) {
         if (state->row >= 20 && 85.0f < g_hero.motion.pos[2]) return;
         qcopy(state, object->position);
         qcopy(state->last_position, state);
-        state->radius += (6.0f - state->radius) * 0.08400001f + 12.0f;
+        state->radius += (6.0f - state->radius) * PAL_SPEED(0.07f) + 12.0f;
         position[0] = 0.0f;
         position[1] = state->radius;
         position[2] = 0.0f;
         FastVecAdd(state->last_position, state, position);
         qcopy(position, state->last_position);
-        if (g_current_map_index != 4 && g_current_map_index != 11) g_lightning_point_count = math_random_int_below(20);
+        if (g_current_map_index != LEVEL_BARLOW && g_current_map_index != LEVEL_JOBA) g_lightning_point_count = math_random_int_below(20);
         else g_lightning_point_count = 20;
         ResetBoltPointsToLine(object);
         lightning_rebuild_bolt_points(object);

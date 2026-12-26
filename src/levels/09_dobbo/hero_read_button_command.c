@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -54,7 +55,7 @@ void hero_read_button_command(void)
         if (g_hero.on_burning_ground && active &&
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
             if (g_hero.health.hp) { hero_l09_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
-            if (g_current_map_index == 2 && g_hero_l09_special_state_flag) { hero_l09_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_hero_l09_special_state_flag) { hero_l09_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
             if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l09_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
             hero_l09_set_move_state(HERO_STATE_DYING,1); return;
         }
@@ -71,7 +72,7 @@ void hero_read_button_command(void)
     if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
     if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
     if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
-    if (g_current_map_index == 13) {
+    if (g_current_map_index == LEVEL_BOLDAN) {
         hero_l09_set_move_state(HERO_STATE_FATAL_FALL, 1);
         return;
     }

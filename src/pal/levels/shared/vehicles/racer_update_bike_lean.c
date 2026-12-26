@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
@@ -25,7 +26,7 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
     float end[4];
     float total = vars->speed_138 + vars->effect_speed;
     float a, b, c, angle, factor;
-    if (total < 0.10000001f) total = 0.10000001f;
+    if (total < PAL_SPEED(PER_SEC(5))) total = PAL_SPEED(PER_SEC(5));
     a = vars->turn_speed * 11.459153f;
     b = total * 2.2573361f;
     c = vars->turn_speed * 23.873238f;
@@ -41,16 +42,16 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
         angle = (factor - b) * a + b * c;
         if (angle > factor) angle = factor;
         if (angle < -1.0f) angle = -1.0f;
-        angle *= -0.52359885f;
+        angle *= -DEG(30);
     }
-    math_approach_with_velocity(moby->rot, &vars->roll_velocity, angle, factor * 0.050400004f, 0.648f, factor * 0.03316126f, 0);
+    math_approach_with_velocity(moby->rot, &vars->roll_velocity, angle, factor * PAL_ACCEL(0.035f), 0.648f, factor * 0.03316126f, 0);
     if ((unsigned char *)vars->child) {
         Moby *child = (unsigned char *)vars->child;
         if ((child->anim_flags & 2) && child->seq) anim_start_blended_pal(child, 0, 0, 2);
         vars->child->draw_dist = 30;
         ((unsigned char *)vars->child)[0x31] = 1;
-        *(VecQuad *)vars->child->position = *(VecQuad *)moby->position;
-        *(VecQuad *)vars->child->rot = *(VecQuad *)moby->rot;
+        vec_copy(vars->child->position, moby->position);
+        vec_copy(vars->child->rot, moby->rot);
         ((unsigned char *)vars->child)[0x30] = 0;
         func_PAL_002A0F68((void *)vars->child);
         refresh_moby_spatial_bounds((void *)vars->child);
@@ -67,9 +68,9 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
     if (vars->near_hero) {
         FastVecSub(point, vars->target->position, moby->position);
         if (vector_length_sq(point) < 100.0f) {
-            *(VecQuad *)(point) = *(VecQuad *)moby->position;
+            vec_copy((point), moby->position);
             point[2] -= 0.25f;
-            *(VecQuad *)(end) = *(VecQuad *)moby->position;
+            vec_copy((end), moby->position);
             emit_trail_effects_pal(moby, end, vars->velocity, vars->speed_138 + vars->effect_speed);
         }
     }

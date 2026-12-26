@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -61,7 +62,7 @@ void DrawEffectRecordQuads(Moby *object)
                 age = (float)*(short *)(record + 0x10) * *(float *)(record + 0x20);
                 scale = alphaScale * age;
                 color = (unsigned int)FloatToInt(scale) << 24;
-                angle = age * 3.1415927f * g_beam_quad_angle_rate;
+                angle = age * PI * g_beam_quad_angle_rate;
                 wave = FastSin(math_wrap_angle_to_pi(angle));
                 blend = math_fabs(wave);
                 color |= FastTweenColor(g_beam_quad_color_start, g_beam_quad_color_end, blend);

@@ -1,8 +1,11 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
+#include "structs/pad.h"
 #include "pvars/snivelak_turret.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,7 +16,6 @@ extern f32 g_turret_aim_params[] MACRO_ADDR;
 extern f32 g_turret_aim_velocity_scale __attribute__((sda));
 extern f32 g_turret_aim_speed __attribute__((sda));
 extern s32 g_turret_aim_init_word __attribute__((sda));
-extern u32 g_pad_pressed_flags __attribute__((nosda));
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
 extern char g_camera_l16_position[];
 extern char *g_aim_target_moby __attribute__((nosda));
@@ -30,7 +32,7 @@ void FireAlternatingMuzzleShot_pal(Moby *moby) {
     f32 speed;
 
     if (!fast_dec_word_timer(&state->timer)) return;
-    if (!(g_pad_pressed_flags & 0xA0)) return;
+    if (!(g_pad_state.held & (PAD_CIRCLE | PAD_SQUARE))) return;
     matrix_mul_vec3(muzzle, g_turret_vector_table_gp[state->gun_side], moby->rot_rows);
     FastVecAdd(muzzle, muzzle, moby->position);
     matrix_mul_vec3(aim, g_turret_aim_params_gp, moby->rot_rows);
@@ -46,11 +48,11 @@ void FireAlternatingMuzzleShot_pal(Moby *moby) {
         FastVecSub(velocity, g_aim_target_position, muzzle);
     else
         FastVecSub(velocity, far, muzzle);
-    vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * 0.020000001f);
+    vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * PAL_SPEED(PER_SEC(1)));
     speed = g_turret_aim_speed;
     moby->collision = moby->pclass->collision;
     if (g_extras_unlocked_flag[0]) speed *= 5.0f;
     SpawnEA7Moby_pal(moby, velocity, muzzle, 0, speed);
-    state->timer = ((s32)(g_turret_aim_init_word) * 5 + 2) / 6;
+    state->timer = PAL_FRAMES(g_turret_aim_init_word);
     state->gun_side = (state->gun_side + 1) & 1;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/joba_shot2.h"
 #include "pvars/joba_beam_shot.h"
@@ -98,7 +99,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
         sign = math_random_int_below(2);
         if (!sign)
             --sign;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(vel, axis, up, angle);
         speed = math_random_float_range(g_smoke_spray_speed_min, g_smoke_spray_speed_max) * (1.0f / 60.0f);
         vec_scale_to_length((char *)vel, vel, speed);
@@ -121,7 +122,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
                 effect = part_spawn_ground_effect(pos, 40, size * 2.05f, size, g_ground_effect_kind_a, 0, sign, vel, g_ground_effect_param, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
-                effect = part_spawn_ground_effect(pos, 40, size * 1.4350000619888306f, size * 0.7f, g_ground_effect_kind_b, 1, -sign, vel, g_ground_effect_param, 0);
+                effect = part_spawn_ground_effect(pos, 40, size * 1.4350001f, size * 0.7f, g_ground_effect_kind_b, 1, -sign, vel, g_ground_effect_param, 0);
             }
         } else {
             if (!(rand() & 1)) {
@@ -144,7 +145,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
             effect->draw_range = FloatToInt(4.0f) + 112;
     }
     for (j = 1; j >= 0; j--) {
-        angle = math_random_float_range(-0.9599312f, -1.3962636f);
+        angle = math_random_float_range(-DEG(55), -DEG(80));
         heading = math_random_angle();
         vec_build_spherical_offset(a, math_random_float_range(0, 0.5f) * (1.0f / 60.0f), heading, angle);
         FastVecSub(b, g_camera_l11_position, center);
@@ -177,7 +178,7 @@ void joba_effect_prepare_offsets(Moby *moby)
     FastVecAdd(vars->beam_start, moby->position, vars->beam_start);
     FastVecAdd(vars->beam_end, moby->position, vars->beam_end);
     vars->angle = fast_subtract_rotations(vars->angle,
-                                         g_effect_offset_angle * 0.000290888245f);
+                                         g_effect_offset_angle * DEG_PER_SEC(1));
     gfx_add_draw_callback_first(joba_effect_update_particles, moby);
 }
 
@@ -269,20 +270,20 @@ void drone_launcher_update_state(Moby *moby)
         vars->info.look_height = FloatToInt(12.0f);
         vars->sway =
             math_random_float_range(-vars->sway, vars->sway) *
-            0.01745329424738884f;
+            DEG(1);
         moby->update_dist = 0x80;
         vars->unk_1D4 = 1;
-        vars->speed *= 0.01666666753590107f;
-        moby_set_controller_speed_limits(moby, 0.02777777798473835f, 1.6666667461395264f,
-                      0.0011635529808700085f, 0.10471977293491364f);
+        vars->speed *= PER_SEC(1);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(100), PER_SEC(100),
+                      DEG_PER_SEC(4), PER_SEC(DEG(360)));
         vars->move.flags |= 4;
         vars->move.radius = 0.75f;
         vars->move.max_step_up = 0.75f;
         vars->move.clearance = 0;
         vars->move.max_step_down = 0.5f;
-        vars->move.max_slope = 1.134464144706726f;
-        vars->move.walk_angle = 0.523598849773407f;
-        vars->move.gravity = 0.0027777778450399637f;
+        vars->move.max_slope = DEG(65);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PER_SEC_SQ(10);
         get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         vars->info.weight = 3;
         vars->info.aim_height = 0;
@@ -334,11 +335,11 @@ void drone_launcher_update_state(Moby *moby)
     vars->info.health -= damage;
     if (damage != 0.0f) {
         if (moby->state != 3 && moby->state != 0xE) {
-            vec_scale_to_length((char *)vec0, hit->push, 0.8333333730697632f);
-            vec_random_direction(vec1, -0.1388888955116272f, 0.1388888955116272f);
+            vec_scale_to_length((char *)vec0, hit->push, PER_SEC(50));
+            vec_random_direction(vec1, -PER_SEC_SQ(500), PER_SEC_SQ(500));
             FastVecAdd(vec0, vec0, vec1);
             if (vars->mode == 0) {
-                vec0[2] = math_random_float_range(0.0f, 0.0f) * 0.00027777778450399637f;
+                vec0[2] = math_random_float_range(0.0f, 0.0f) * PER_SEC_SQ(1);
                 vec0[3] = HIT_PUSH_MARK;
             } else {
                 FastVecSub(vec2, arena_get_center_point(moby->parent),
@@ -354,7 +355,7 @@ void drone_launcher_update_state(Moby *moby)
                 }
             }
             FastVecAdd(vars->move.velocity, vars->move.velocity, vec0);
-            vec_random_direction(vec1, 0.0017453294713050127f, 0.006981317885220051f);
+            vec_random_direction(vec1, DEG_PER_SEC(6), DEG(0.4f));
             vars->spin[0] = FastAddRotations(vars->spin[0], vec1[0]);
             vars->spin[1] = FastAddRotations(vars->spin[1], vec1[1]);
             vars->spin[2] = FastAddRotations(vars->spin[2], vec1[2]);

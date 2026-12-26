@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/camera.h"
@@ -30,7 +31,7 @@ void hero_slide_along_wall_pal(int force)
     } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         height = 0.35f;
         radius = 0.27f;
-    } else if (g_hero.vehicle_mode == 4) height = 0.35f;
+    } else if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) height = 0.35f;
     hero_build_relative_point(&offset.x, 0.0f, 0.0f, 1, height);
     lower_height = height * 0.3f;
     hero_build_relative_point(&lower_offset.x, 0.0f, 0.0f, 1, lower_height);
@@ -50,7 +51,7 @@ void hero_slide_along_wall_pal(int force)
     angle = 0.0f;
     if (CollLine(&offset, &start, 2, g_hero.moby, 0) && CONTACT->count > 0)
         angle = cam_get_view_space_angle((char *)&CONTACT->normal);
-    if (angle >= 0.8726647f || kind == 8 || kind == 12) {
+    if (angle >= DEG(50) || kind == 8 || kind == 12) {
         float dot;
         g_hero.moby_ahead = CONTACT->contact;
         cam_set_view_space_height((VecQuad *)&CONTACT->normal, (VecQuad *)&CONTACT->normal, 0.0f);

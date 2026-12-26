@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/hero.h"
 #include "structs/moby_anim.h"
@@ -52,14 +53,14 @@ void hero_update_status_icon_overlay_pal(void)
         }
     } else {
         if(!g_hero.condition_anim_slot) return;
-        if(ApproachValue(&g_hero.condition_anim_slot->weight,0.0f,0.060000002f)==0.0f)
+        if(ApproachValue(&g_hero.condition_anim_slot->weight,0.0f,PAL_SPEED(0.05f))==0.0f)
             ref_L00_002AEB18_1((int)g_hero.moby,(char **)&g_hero.condition_anim_slot);
     }
     overlay=g_hero.condition_anim_slot;
     if(!overlay) return;
     if(!enabled) return;
     {
-        ApproachValue(&overlay->weight,opacity,0.060000002f);
+        ApproachValue(&overlay->weight,opacity,PAL_SPEED(0.05f));
         g_hero.condition_anim_slot->pose_buffers[0]=g_hero_status_overlay_buffer;
         g_hero.condition_anim_slot->pose_buffers[1]=g_hero_status_overlay_buffer+0x600;
         if(g_hero.condition_anim_slot->next_seq!=id)

@@ -1,5 +1,6 @@
-/* eased_mover_moby_update_pal, the PAL copy of UpdateEasedMoverMoby: the same C, where rename glow_flicker_update becomes glow_flicker_update_pal; scale state- becomes returnWait; scale state- becomes returnWait; wrap state- becomes nextWait (((int)({e}) * 5 + 2) / 6). */
+/* eased_mover_moby_update_pal, the PAL copy of UpdateEasedMoverMoby: the same C, where rename glow_flicker_update becomes glow_flicker_update_pal; scale state- becomes returnWait; scale state- becomes returnWait; wrap state- becomes nextWait PAL_FRAMES({e}). */
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -119,7 +120,7 @@ void eased_mover_moby_update_pal(MoverObject *moby)
             if (state->nextWait == -1) {
                 moby_set_state(moby, 5, -1);
             } else {
-                state->wait = (((int)(state->nextWait) * 5 + 2) / 6);
+                state->wait = PAL_FRAMES(state->nextWait);
                 moby_set_state(moby, 4, -1);
             }
         }
@@ -147,14 +148,14 @@ void eased_mover_moby_update_pal(MoverObject *moby)
         INTERPOLATE()
         if (state->t <= 0.0f) {
             if (state->cycles == -1) {
-                state->wait = (((int)(state->returnWait) * 5 + 2) / 6);
+                state->wait = PAL_FRAMES(state->returnWait);
                 moby_set_state(moby, 7, -1);
             } else if (fast_dec_word_timer(&state->cycleWait)) {
                 moby_set_byte_on_group(moby->index, 0);
                 moby_set_state(moby, 1, -1);
                 moby->timer = 0;
             } else {
-                state->wait = (((int)(state->returnWait) * 5 + 2) / 6);
+                state->wait = PAL_FRAMES(state->returnWait);
                 moby_set_state(moby, 7, -1);
             }
         }

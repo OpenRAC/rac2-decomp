@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ void synthenoid_compute_orbit_point(void *unused, char *vars)
     char *axis0, *axis1, *axis2;
     float wave;
     wave = IntToFloat(3);
-    wave = 3.1415927f / wave;
+    wave = PI / wave;
     angle *= wave;
     axis0 = g_hero.moby->rot_rows[1];
     wave = FastCos(angle);

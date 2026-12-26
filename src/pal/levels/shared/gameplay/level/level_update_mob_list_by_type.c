@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/mob_list.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -31,7 +32,7 @@ void level_update_mob_list_by_type_pal(void) {
         if (mob->oclass == 0xD54) {
             update_equipment_pieces_pal(mob);
         }
-        if (mob != 0 && mob->oclass == 0xFA0 && g_current_level != 0x33 && (u32)mob->pvars != 0) {
+        if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_level != 0x33 && (u32)mob->pvars != 0) {
             math_store_angle_update_result(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }

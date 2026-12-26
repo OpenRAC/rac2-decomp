@@ -23,7 +23,7 @@ void gfx_process_screen_copy_regions(void) {
     for (i = 31; i >= 0; i--) {
         if (g_screen_copy_regions[i].flags & 4) {
             next = i;
-            gfx_capture_screen_rect(g_screen_copy_regions[i].unk_020, g_screen_copy_regions[i].unk_022, g_screen_copy_regions[i].unk_024, g_screen_copy_regions[i].unk_026,
+            gfx_capture_screen_rect(g_screen_copy_regions[i].x, g_screen_copy_regions[i].y, g_screen_copy_regions[i].width, g_screen_copy_regions[i].height,
                           buffers[current]);
             gfx_wait_paths_idle(0, 0);
         }
@@ -36,7 +36,7 @@ void gfx_process_screen_copy_regions(void) {
         for (i = index - 1; i >= 0; i--) {
             if (g_screen_copy_regions[i].flags & 4) {
                 next = i;
-                gfx_capture_screen_rect(g_screen_copy_regions[i].unk_020, g_screen_copy_regions[i].unk_022, g_screen_copy_regions[i].unk_024, g_screen_copy_regions[i].unk_026,
+                gfx_capture_screen_rect(g_screen_copy_regions[i].x, g_screen_copy_regions[i].y, g_screen_copy_regions[i].width, g_screen_copy_regions[i].height,
                               buffers[current]);
             }
         }

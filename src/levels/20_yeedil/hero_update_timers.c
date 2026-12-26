@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -90,10 +91,10 @@ void hero_l20_update_timers(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.0016666668f && g_hero.motion.platform_speed<0.0016666668f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (g_hero.health.hp && !g_hero_vehicle_mode_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
+    if (g_hero.health.hp && !g_hero_vehicle_mode_abs && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
-        hero_l20_set_move_state(HERO_STATE_DEATH_145, 1);
+        hero_l20_set_move_state(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
     if (!g_hero_vehicle_mode_abs) {
         if (g_hero_timer_trigger_a>0) g_hero.black_fade_frames++;
@@ -139,7 +140,7 @@ void hero_l20_update_timers(void) {
             FastVecAdd(sum, sum, delta);
         }
         FastVecScale(sum, sum, 1.0f/(float)count);
-        if (FastVecLength(sum)<0.016666668f) {
+        if (FastVecLength(sum)<PER_SEC(1)) {
             g_hero.still_frames++;
             goto history_done;
         }
@@ -151,7 +152,7 @@ history_done:
     case HERO_AS_CLANK:
         hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.4f);
         break;
-    case 4:
+    case HERO_AS_RECEIVER_BOT:
         hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.4f);
         break;
     default:
@@ -164,7 +165,7 @@ history_done:
             g_hero.reach_distance = 2.125f;
             g_hero.reach_height = 1.25f;
             break;
-        case 4:
+        case HERO_AS_RECEIVER_BOT:
             g_hero.reach_distance = 2.125f;
             g_hero.reach_height = 1.25f;
             break;

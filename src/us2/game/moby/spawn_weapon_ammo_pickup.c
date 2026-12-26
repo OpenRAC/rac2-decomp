@@ -43,7 +43,7 @@ char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int ext
     stride = sizeof(WeaponRow);
     *(VecQuad *)velocity = 0;
     velocity[2] = math_random_angle();
-    *(VecQuad *)rotation = *(VecQuad *)velocity;
+    vec_copy(rotation, velocity);
     if (g_ground_check_inhibit) {
         gravity_get_up_direction(position, velocity, 1);
         rotation[1] = fast_arc_tan(velocity[2], vec_length_xy(velocity));

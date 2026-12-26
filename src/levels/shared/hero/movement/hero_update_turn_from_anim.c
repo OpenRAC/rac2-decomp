@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/hero.h"
@@ -28,7 +29,7 @@ void hero_update_turn_from_anim(void)
     g_hero.ground_speed*=factor;
     qcopy_nc(g_hero.motion.move_dir,g_camera_l00_state.matrix[0]);
     g_hero.motion.yaw_rate=g_hero.saved_yaw_rate;
-    hero_steer_heading(0,0.037f,0.25f,0.2036217749118805f);
+    hero_steer_heading(0,0.037f,0.25f,DEG_PER_SEC(700));
     {
         float saved=g_hero.motion.yaw_rate;
         g_hero.motion.yaw_error=0.0f;

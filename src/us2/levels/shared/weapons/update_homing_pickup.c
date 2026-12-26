@@ -1,9 +1,11 @@
 #include "common.h"
+#include "units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "enums/level.h"
 #include "globals/player_bolts.h"
 
 #include "pvars/homing_pickup.h"
@@ -26,26 +28,26 @@ void UpdateHomingPickup_us2(Moby *object)
     if (g_homing_pickup_target != 0) {
         scale = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
 
-        if (g_current_map_index[0] == 0x14) {
+        if (g_current_map_index[0] == LEVEL_YEEDIL) {
             vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
-                         0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
+                         PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
             float *class_data = object->pclass;
-            float scaled = class_data[9] * 0.02222222276031971f * scale;
+            float scaled = class_data[9] * PER_SEC_SQ(80) * scale;
 
             object->scale = scaled;
             {
-                float cap = class_data[9] * 0.30000001192092896f;
+                float cap = class_data[9] * 0.3f;
 
                 if (scaled < cap)
                     object->scale = cap;
             }
             vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
-                         0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
+                         PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {
             if (g_player_bolts.counter == 0) {
-                if (g_map_flag_word == 0 && g_current_map_index[0] == 0x19)
+                if (g_map_flag_word == 0 && g_current_map_index[0] == LEVEL_WUPASH_NEBULA)
                     subtitle_request_voice_line_us2(0xA3B, 0x92);
             } else {
                 level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x1282), -1);

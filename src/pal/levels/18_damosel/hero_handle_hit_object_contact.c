@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/hero_state.h"
 #include "enums/game_mode.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -51,7 +53,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     if (entry->target != touched_moby) {
         return 0;
     }
-    if (g_hero.vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         if (g_hero_frozen_flag != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             return 0;
         }
@@ -74,7 +76,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
         g_hero.grind_hit = 1;
         return 0;
     }
-    if (g_hero.vehicle_mode == 4 && g_hero_frozen_flag == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero_frozen_flag == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
         u8 *moby_vars = g_hero.moby->pvars;
         *(s16 *)(moby_vars + 0x3BC) -= 0x96;
         if (*(s16 *)(moby_vars + 0x3BC) < 0) {
@@ -132,15 +134,15 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&push_vec);
         } else {
-            hero_flatten_push_vector(&push_vec, is_special, g_hero.on_magnet_ground ? 0.0f : 0.06600001f, 0.034f);
+            hero_flatten_push_vector(&push_vec, is_special, g_hero.on_magnet_ground ? 0.0f : PAL_SPEED(PER_SEC(3.3f)), 0.034f);
             if (is_special != 0 && entry->kind == 4) {
                 cam_scale_view_space_height(&push_vec, &push_vec, 2.0f);
             }
         }
         break;
-    case 4:
-        hero_l18_set_move_state_pal(0x90, 1);
-        hero_flatten_push_vector(&push_vec, is_special, 0.10000001f, 0.060000002f);
+    case HERO_AS_RECEIVER_BOT:
+        hero_l18_set_move_state_pal(HERO_STATE_RECEIVER_BOT_HURT, 1);
+        hero_flatten_push_vector(&push_vec, is_special, PAL_SPEED(PER_SEC(5)), 0.060000002f);
         break;
     }
     FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &push_vec);
@@ -156,7 +158,7 @@ void hero_l18_update_speed_targets_pal(void) {
     int anim_state;
     float dist;
 
-    if (g_hero.vehicle_mode == HERO_AS_RATCHET || g_hero.vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET || g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         g_hero.capsule_top_target = 0.8f;
         g_hero.capsule_bottom_target = 0.7f;
         g_hero.capsule_radius_target = 0.45f;
@@ -174,7 +176,7 @@ void hero_l18_update_speed_targets_pal(void) {
         if (anim_state == HERO_STATE_FALL) {
             g_hero.capsule_bottom_target = 0.5f;
         } else if (anim_state == HERO_STATE_CROUCH) {
-            g_hero.capsule_top_target = 0.35000002384185791f;
+            g_hero.capsule_top_target = PER_SEC(21);
         } else if ((u32)(mode - 0x11) < 2) {
             g_hero.capsule_top_target = 0;
             g_hero.capsule_bottom_target = 0;
@@ -205,15 +207,15 @@ slow:
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
         u8 *channels = &g_hero.capsule_top;
-        float step = 0.024f;
+        float step = PAL_SPEED(0.02f);
         ApproachValue((float *)channels, g_hero.capsule_top_target, step);
         ApproachValue((float *)(channels + 4), g_hero.capsule_bottom_target, step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),
             (float *)(channels + 0x18),
             g_hero.capsule_radius_target,
-            0.028800001f,
-            0.43200004f,
-            0.080000006f);
+            PAL_ACCEL(0.02f),
+            PAL_ACCEL(0.3f),
+            PAL_SPEED(PER_SEC(4)));
     }
 }

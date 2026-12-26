@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -45,7 +47,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (flag_set_second_pending(moby))
-            state->timer = ((s32)(math_random_int_range(20, 60)) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(math_random_int_range(20, 60));
         if ((state->aim.found == 1 || state->was_hit != 0) && FastDecTimer(&state->timer)) {
             moby_set_state(moby, 3, 2);
             if (moby->next_seq != 1)
@@ -55,7 +57,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
         break;
     case 1:
         if (flag_set_second_pending(moby))
-            state->look_delay = ((s32)(math_random_int_range(120, 150)) * 5 + 2) / 6;
+            state->look_delay = PAL_FRAMES(math_random_int_range(120, 150));
         if (state->aim.found == 1 || state->was_hit) {
             moby_set_state(moby, 5, 2);
             if (moby->next_seq != 4)
@@ -75,7 +77,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
         break;
     case 2:
         if (flag_set_second_pending(moby))
-            state->attack_delay = ((s32)(math_random_int_range(400, 500)) * 5 + 2) / 6;
+            state->attack_delay = PAL_FRAMES(math_random_int_range(400, 500));
         if (state->aim.found != 1 && moby->state == 5 && !state->attack_delay) {
             moby_set_state(moby, 2, 1);
             if (moby->next_seq != 2)
@@ -122,7 +124,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
                                         state->aim.position[1] - moby->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.005026549f, 0.005026549f, 0.25132746f, 0);
+                          PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), 0);
         }
         moby_set_state(moby, 4, -1);
         if (moby->next_seq != 3)
@@ -135,7 +137,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
                                         state->aim.position[1] - moby->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.005026549f, 0.005026549f, 0.25132746f, 0);
+                          PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), 0);
         }
         rivet_bot_move_along_path_pal(moby);
         if (moby->state_time > 50) {
@@ -147,7 +149,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
     case 5:
         if (flag_set_first_pending(moby)) {
             state->throw_distance = 4.0f;
-            state->throw_speed = math_random_float_range(3.5f, 4.5f) * 0.020000001f;
+            state->throw_speed = math_random_float_range(3.5f, 4.5f) * PAL_SPEED(PER_SEC(1));
             state->unk_356 = 0;
             state->unk_354 = 0;
         }
@@ -157,7 +159,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
                                         state->aim.position[1] - moby->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.005026549f, 0.005026549f, 0.25132746f, 0);
+                          PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), 0);
         }
         rivet_bot_move_along_path_pal(moby);
         {
@@ -186,8 +188,8 @@ void UpdateEndakoPathActor_pal(Moby *moby)
 
             moby_compute_local_point(moby, target, state->throw_distance, spread, 0);
             FastVecSub(direction, target_position, spawn_position);
-            vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * 0.020000001f);
-            coll_sweep_from_object(moby, spawn_position, 1, 0, 1, 0, 0.6660000085830688f, (float)state->info.damage, 1.0f);
+            vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * PAL_SPEED(PER_SEC(1)));
+            coll_sweep_from_object(moby, spawn_position, 1, 0, 1, 0, 0.666f, (float)state->info.damage, 1.0f);
             trail_projectile_spawn_pal(moby, spawn_position, direction, state->info.damage);
             *(VecQuad *)effect_position = 0;
             effect_position[0] = 2.5f;
@@ -213,7 +215,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
                                         state->aim.position[1] - moby->position[1]);
 
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
-                          0.005026549f, 0.005026549f, 0.25132746f, 0);
+                          PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), 0);
         }
         rivet_bot_move_along_path_pal(moby);
         if (moby->anim_flags & MOBY_ANIM_ENDED) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -91,7 +92,7 @@ void ammo_pickup_update_pal(Moby *moby)
             moby->scale*=1.24f;
             vec_clear_128(vars->velocity);
             elapsed=g_game_time[0]-g_ammo_pickup_time[0];
-            vars->fall_speed=0.16000001f;
+            vars->fall_speed=PAL_SPEED(PER_SEC(8));
             if (subtract_integer_with_clamp(elapsed)>=9) {
                 snd_play_from_class_bank(0,0,moby,0xD5);
                 /* Last pickup-sound frame. */
@@ -111,7 +112,7 @@ void ammo_pickup_update_pal(Moby *moby)
         ApproachValue((f32 *)&vars->fall_speed,0.0f,0.0096f);
         moby->position[2]+=vars->fall_speed;
         speed=FastVecLength(vars->velocity);
-        ApproachValue(&speed,1.2800001f,0.0096f);
+        ApproachValue(&speed,PAL_SPEED(PER_SEC(64)),PAL_ACCEL(0.006666667f));
         FastVecSub(vars->velocity,g_hero.motion.body_center,moby->position);
         if (moby->scale==0.0f || FastVecLength(vars->velocity)<speed) { DeleteMoby(moby); break; }
         vec_scale_to_length(vars->velocity,vars->velocity,speed);
@@ -130,7 +131,7 @@ void ammo_pickup_update_pal(Moby *moby)
         s32 *counts;
         phase = g_game_time[0]%60;
         alpha=(f32)moby->alpha;
-        ease=FastCos((f32)phase*0.104719676f-3.1415901f);
+        ease=FastCos((f32)phase*0.104719676f-3.14159f);
         pulse=FloatToInt(ease*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,5.0f);
         moby->alpha=FloatToInt(alpha);
@@ -148,7 +149,7 @@ void ammo_pickup_update_pal(Moby *moby)
     case 4: {
         u8 *entry;
         entry=moby->pclass;
-        moby->scale+=(*(f32 *)((u8 *)entry + 0x24)-moby->scale)*0.036000002f;
+        moby->scale+=(*(f32 *)((u8 *)entry + 0x24)-moby->scale)*PAL_SPEED(0.03f);
         if ((*(f32 *)((u8 *)entry + 0x24)-moby->scale)/ *(f32 *)((u8 *)entry + 0x24)<0.01f) {
             moby->scale=*(f32 *)((u8 *)entry + 0x24);
             moby->state=1;

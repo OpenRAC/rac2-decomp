@@ -34,7 +34,7 @@ s32 hud_draw_timer_bar(void)
     u16 remaining;
     s32 result;
 
-    if (g_hero.vehicle_mode != 4) {
+    if (g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT) {
         return 0;
     }
     result = 0;

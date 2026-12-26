@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -57,11 +59,11 @@ void swaying_floater_update_pal(Moby *obj)
         vars->angle = math_random_angle();
         vars->angle_2 = math_random_angle();
         *(float *)(((u8 *)vars) + 0x18) =
-            math_random_signed_float_range(g_floater_sway_range_a, D_L03_001B0AE0_1[1]) * 0.0003490659f;
+            math_random_signed_float_range(g_floater_sway_range_a, D_L03_001B0AE0_1[1]) * PAL_SPEED(DEG_PER_SEC(1));
         vars->second_speed =
-            math_random_signed_float_range(g_floater_sway_range_b, D_L03_001B0AE8_1[1]) * 0.0003490659f;
-        vars->max_speed = 0.12566373f;
-        vars->accel = 0.0025132746f;
+            math_random_signed_float_range(g_floater_sway_range_b, D_L03_001B0AE8_1[1]) * PAL_SPEED(DEG_PER_SEC(1));
+        vars->max_speed = PAL_SPEED(PER_SEC(DEG(360)));
+        vars->accel = PAL_ACCEL(DEG_PER_SEC(6));
         moby_set_state(obj, 1, -1);
         break;
 
@@ -75,7 +77,7 @@ void swaying_floater_update_pal(Moby *obj)
         *(VecQuad *)angles = 0;
         angles[0] = vars->angle;
         angles[2] = vars->angle_2;
-        *(VecQuad *)vec = *(VecQuad *)angles;
+        vec_copy(vec, angles);
         euler_rotation_basis(basis, vec);
         FastVecScale(obj->position, basis + 0x10, g_floater_matrix_scale);
         FastVecAdd(obj->position, obj->position, vars);
@@ -90,7 +92,7 @@ void swaying_floater_update_pal(Moby *obj)
             char *hero_base = &g_hero;
             angle = FastAddRotations(fast_arc_tan(*(float *)(hero_base + 0x80) - obj->position[0],
                                             *(float *)(hero_base + 0x84) - obj->position[1]),
-                              1.5707964f);
+                              (PI / 2));
             math_approach_target_with_direction_mode(&obj->rot[2], vars->pad_34, 0, angle, vars->accel,
                           vars->accel, vars->max_speed);
             angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj->position),
@@ -106,7 +108,7 @@ void swaying_floater_update_pal(Moby *obj)
 
     case 2:
         if (flag_set_first_pending(obj)) {
-            obj->state_time = (((int)(math_random_int_range(20, 30)) * 5 + 2) / 6);
+            obj->state_time = PAL_FRAMES(math_random_int_range(20, 30));
             obj->rot[0] *= 4.0f;
             obj->rot[1] *= 4.0f;
             vec_scale_to_length(vars->drift, vars->drift, 0.20000002f);
@@ -115,7 +117,7 @@ void swaying_floater_update_pal(Moby *obj)
         vec[2] = 0.080000006f;
         if (!math_random_int_below(2))
             part_l01_spawn_spark_burst_pal(obj->position, vec, 1, 0x40202020, 1, 0.008f, 0.9f, 1.02f);
-        obj->rot[2] = FastAddRotations(obj->rot[2], 0.25132746f);
+        obj->rot[2] = FastAddRotations(obj->rot[2], PAL_SPEED(PER_SEC(DEG(720))));
         FastVecAdd(obj->position, obj->position, vars->drift);
         {
             int timer = obj->state_time;

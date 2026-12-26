@@ -50,7 +50,7 @@ void EmitLayeredSparks_pal(Moby *moby)
     }
     rotation = 16;
     style = 2;
-    size = 15750.0009765625f;
+    size = 15750.001f;
     second_kind = 2;
     second_alpha = 127;
     for (count = 2; count >= 0; count--) {

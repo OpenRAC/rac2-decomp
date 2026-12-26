@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
@@ -66,7 +67,7 @@ int hero_l03_push_out_of_collision_pal(int mode)
     FastVecAdd((VecQuad *)g_hero.motion.pos, (VecQuad *)g_hero.motion.pos, &offset);
     for (i = 0; i < 8; ++i) {
         if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-            if (!coll_test_point(0.54f, (VecQuad *)g_hero.motion.pos, 0xd24, g_hero.moby)) break;
+            if (!coll_test_point(PAL_SPEED(0.45f), (VecQuad *)g_hero.motion.pos, 0xd24, g_hero.moby)) break;
         } else {
             Hero *player = (((Hero *)&g_hero));
             if (player->gravity_mode || facing_up) {

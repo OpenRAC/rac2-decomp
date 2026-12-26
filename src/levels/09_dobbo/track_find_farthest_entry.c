@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -107,13 +108,13 @@ void region_scan_objects(Moby *object)
     if (g_release_busy_flag[0] && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
         for (i = 0; i < 40; i++) {
             m = &g_moby_record_table[s->scan];
-            if (m->oclass == 0xd0f || m->oclass == 0xd57 || m->oclass == 0xd30 ||
-                m->oclass == 0xcbc || m->oclass == 0xd90) {
+            if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oclass == 0xd57 || m->oclass == 0xd30 ||
+                m->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || m->oclass == 0xd90) {
                 if (m->oclass == 0xd30 && ((ScanVars *)m->pvars)->busy) {
                     s->scan++;
                     continue;
                 }
-                if (m->oclass == 0xd0f) {
+                if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
                     int state = m->state;
                     if (state == 5) {
                         s->scan++;

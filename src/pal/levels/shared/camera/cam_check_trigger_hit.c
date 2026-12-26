@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/math.h"
@@ -44,7 +46,7 @@ int cam_check_trigger_hit_pal(char *trigger, Camera *other)
         if (otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2) {
             ownerType = *(short *)(owner + 0x86);
             if (ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2) {
-                *(VecQuad *)temp = *(VecQuad *)&g_hero.motion;
+                vec_copy(temp, &g_hero.motion);
                 hit = FindIntersectingGridPrimitive((char *)temp, 0.25f);
                 if (hit && (*(int *)(hit + 0x18) & 1)) return 0;
                 trans->timer = 0;
@@ -57,7 +59,7 @@ int cam_check_trigger_hit_pal(char *trigger, Camera *other)
                 temp[0] = FastCos(g_hero.motion.rot[2]);
                 temp[1] = FastSin(g_hero.motion.rot[2]);
                 temp[2] = 0;
-                follow_camera_turn_to_direction_at((char *)temp, 0.06981317698955536f, temp[2]);
+                follow_camera_turn_to_direction_at((char *)temp, DEG(4), temp[2]);
                 goto timer;
             }
         }
@@ -71,7 +73,7 @@ int cam_check_trigger_hit_pal(char *trigger, Camera *other)
         trans->active = 0;
         if (*(short *)(D_L00_001B8C80_6C78.owner + 0x86) == 0) {
             if (D_0018C750_6C78.count < 65535) ++D_0018C750_6C78.count;
-            if (((int)g_frame_counter[0] * 5 + 2) / 6 > D_0018C750_6C78.time) D_0018C750_6C78.time = ((int)g_frame_counter[0] * 5 + 2) / 6;
+            if (PAL_FRAMES(g_frame_counter[0]) > D_0018C750_6C78.time) D_0018C750_6C78.time = PAL_FRAMES(g_frame_counter[0]);
             D_0018C750_6C78.flags = (D_0018C750_6C78.flags | (1U << g_current_map_index[0])) | 0x80000000U;
             dot = FastVecDot(D_L00_001B8C80_6C78.axis, D_L00_001B8C80_6C78.owner);
             FastVecScale((char *)temp, D_L00_001B8C80_6C78.axis, dot);
@@ -85,7 +87,7 @@ int cam_check_trigger_hit_pal(char *trigger, Camera *other)
             }
             if (len != 0.0f) {
                 dot = FastArcSin(FastVecDot(v2, v1) / len);
-                if (1.3962636f <= 1.5707964f - dot) { cam_reset_default(); return 0; }
+                if (DEG(80) <= (PI / 2) - dot) { cam_reset_default(); return 0; }
             }
             trans->timer = 25;
         }
@@ -96,7 +98,7 @@ timer:
         temp[0] = FastCos(g_hero.motion.rot[2]);
         temp[1] = FastSin(g_hero.motion.rot[2]);
         temp[2] = 0;
-        follow_camera_turn_to_direction_at((char *)temp, 0.13962635397911072f, temp[2]);
+        follow_camera_turn_to_direction_at((char *)temp, DEG(8), temp[2]);
     }
     return 0;
 }

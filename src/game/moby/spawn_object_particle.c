@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/effect_record.h"
 #include "pvars/thrown_burst.h"
 #include "structs/moby.h"
@@ -31,7 +32,7 @@ void SpawnObjectParticle(Moby *self, float size, float *pos)
         p->flags = state->burst_index % 2 + 1;
         p->timer = p->life = math_random_int_range(50, 60);
         p->size = size;
-        p->turn = math_random_signed_float_range(180.0f, 720.0f) * 0.0002908882452175021f;
+        p->turn = math_random_signed_float_range(180.0f, 720.0f) * DEG_PER_SEC(1);
         p->angle = math_random_angle();
         p->owner = self;
         ++state->frames;

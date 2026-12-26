@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/grulch.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -36,18 +38,18 @@ int grulch_update_pulled_in_pal(Moby *object) {
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
-            step = g_grulch_pull_speed * 0.020000001f;
+            step = g_grulch_pull_speed * PAL_SPEED(PER_SEC(1));
             if (length < step)
                 step = length;
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
             FastVecAdd(object->position, object->position, delta);
-            delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_grulch_pull_drift_speed;
-            delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_grulch_pull_drift_speed;
+            delta[0] = FastCos(FastAddRotations(heading, DEG(90))) * PAL_SPEED(PER_SEC(1)) * g_grulch_pull_drift_speed;
+            delta[1] = FastSin(FastAddRotations(heading, DEG(90))) * PAL_SPEED(PER_SEC(1)) * g_grulch_pull_drift_speed;
             delta[2] = 0.0f;
             FastVecAdd(object->position, object->position, delta);
         }
-        decay = IntToFloat((((int)(g_grulch_pull_decay) * 5 + 2) / 6));
+        decay = IntToFloat(PAL_FRAMES(g_grulch_pull_decay));
         minimum = g_grulch_pull_minimum;
         object->scale -= data->full_scale / decay;
         if (object->scale < minimum)

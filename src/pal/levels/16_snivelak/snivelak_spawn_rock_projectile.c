@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -29,15 +30,15 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
         moby_set_state(object, 0, -1);
         motion = object->pvars;
         if (aimed) {
-            *(VecQuad *)object->position = *(VecQuad *)g_camera_l16_position.position;
+            vec_copy(object->position, g_camera_l16_position.position);
             object->position[2] += 20.0f;
-            angle = FastAddRotations(fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]), 1.5707964f);
+            angle = FastAddRotations(fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]), (PI / 2));
             position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;
             position[1] = FastSin(angle) * g_snivelak_rock_spawn_radius;
             position[2] = 0.0f;
             FastVecAdd(position, position, moby->position);
             position[2] = state->initial_height + g_snivelak_rock_spawn_height;
-            *(VecQuad *)(motion + 0x10) = *(VecQuad *)position;
+            vec_copy(motion + 0x10, position);
             FastVecSub(target, position, object->position);
             FastVecScale(motion, target, 1.0f / g_snivelak_rock_flight_time);
             *(int *)(motion + 0x30) = ((s32)(FloatToInt(g_snivelak_rock_flight_time * 1.2f)) * 5 + 2) / 6;
@@ -55,10 +56,10 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
             position[3] = 3.0f;
             if (fast_bsphere_check(position, 255.0f) != -1) { DeleteMoby(object); return 0; }
             transform_vector(target, target, g_beam_definition_table + scatter_state->beam_index * 128);
-            *(VecQuad *)object->position = *(VecQuad *)position;
-            *(VecQuad *)(motion + 0x10) = *(VecQuad *)target;
+            vec_copy(object->position, position);
+            vec_copy(motion + 0x10, target);
             FastVecSub(motion, target, position);
-            FastVecScale(motion, motion, 0.002f);
+            FastVecScale(motion, motion, PAL_SPEED(PER_SEC_SQ(6)));
             *(int *)(motion + 0x30) = 500;
         }
         object->rot[2] = fast_arc_tan(*(float *)motion, *(float *)(motion + 4));

@@ -31,7 +31,7 @@ void scene_end_playback_pal(void) {
         pad_clear_port_state();
     } else {
         state = mode_block + 0x80;
-        *(VecQuad *)pose = *(VecQuad *)state;
+        vec_copy(pose, state);
         pose[2] = FastAddRotations(pose[2], -2.3f);
         mode_block += 0x70;
         stub_empty_14(mode_block, pose, 0, 1);

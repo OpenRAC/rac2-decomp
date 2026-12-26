@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -45,7 +46,7 @@ void scrolling_ribbon_update_pal(Moby *moby)
         vars->blend += 1.0f / vars->fade_frames;
         if (vars->blend > 1.0f) vars->blend = 1.0f;
         else if (vars->blend < 0.0f) vars->blend = 0.0f;
-        blend = (1.0f - FastCos(vars->blend * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(vars->blend * PI)) * 0.5f;
         if (vars->goal_index == -1) {
             vec_scale_to_length(vec, moby->rot_rows, blend * 10.0f);
             FastVecSub(moby->position, vars->last_position, vec);
@@ -67,7 +68,7 @@ void scrolling_ribbon_update_pal(Moby *moby)
         vars->blend -= 1.0f / vars->fade_frames;
         if (vars->blend > 1.0f) vars->blend = 1.0f;
         else if (vars->blend < 0.0f) vars->blend = 0.0f;
-        blend = (1.0f - FastCos(vars->blend * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(vars->blend * PI)) * 0.5f;
         if (vars->goal_index == -1) {
             vec_scale_to_length(vec, moby->rot_rows, blend * 10.0f);
             FastVecSub(moby->position, vars->last_position, vec);
@@ -86,7 +87,7 @@ void scrolling_ribbon_update_pal(Moby *moby)
     moby->command = 0;
     if ((unsigned int)(moby->state - 2) < 3) {
         gfx_add_draw_callback_first(DrawFiveLayerScrollingRibbons, moby);
-        vec_scale_to_length(vec, moby->rot_rows, vars->speed * ((float)vars->frames * 0.020000001f));
+        vec_scale_to_length(vec, moby->rot_rows, vars->speed * ((float)vars->frames * PAL_SPEED(PER_SEC(1))));
         moby_ride_from_poses(&vars->ride, vec, moby->rot, moby->rot);
     }
     qcopy(vec, moby->position);

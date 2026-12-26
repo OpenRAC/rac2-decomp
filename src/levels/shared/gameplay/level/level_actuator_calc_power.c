@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "globals/wave_channels.h"
 
@@ -70,9 +71,9 @@ int LevelActuatorCalcPower(int *out)
             float angle;
 
             if (phase < channel->fall)
-                angle = IntToFloat(phase) * 3.1415927f / IntToFloat(channel->fall);
+                angle = IntToFloat(phase) * PI / IntToFloat(channel->fall);
             else
-                angle = 3.1415927f - IntToFloat(phase - channel->fall) * 3.1415927f / IntToFloat(channel->rise);
+                angle = PI - IntToFloat(phase - channel->fall) * PI / IntToFloat(channel->rise);
             angle = FastCos(angle);
             {
                 float a = IntToFloat(channel->amplitude);

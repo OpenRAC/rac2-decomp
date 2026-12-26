@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_fighter.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -221,7 +222,7 @@ void drone_init_state(Moby *moby, int delay, int mode)
         moby->flags &= 0xFEFE;
     }
     vec_clear_128(vars->spin);
-    value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
+    value = math_random_float_range(20.0f, 30.0f) * DEG(1);
     vars->delay = delay;
     vars->rise_goal = value;
     if (vars->flash != 0) {
@@ -283,10 +284,10 @@ void fighter_update_contacts(Moby *obj)
         state->f100 = 1.0f;
         state->f104 = 0.25f;
         state->f10C = 0.5f;
-        state->f110 = 1.57079649f;
-        state->f130 = 0.52359885f;
+        state->f110 = DEG(90);
+        state->f130 = DEG(30);
         state->f134 = 0.01f;
-        state->f12C = 0.00555555569f;
+        state->f12C = PER_SEC_SQ(20);
         state->f28 = 3;
         state->f30 = 0.75f;
         state->f29 = 1;
@@ -302,7 +303,7 @@ void fighter_update_contacts(Moby *obj)
             }
             if (moby_apply_damage_to_object(obj, state->contact, 0) == 5) {
                 state->fE0 = 0;
-                state->fE4 = 0.837758183f;
+                state->fE4 = PER_SEC(DEG(2880));
             }
         }
         if (obj->in_view && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
@@ -381,7 +382,7 @@ void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
 
     angle = fast_arc_tan(moby->position[0] - *(float *)target_pos,
                           moby->position[1] - *(float *)(target_pos + 4));
-    angle += math_random_float_range(-0.78539824f, 0.78539824f);
+    angle += math_random_float_range(-DEG(45), DEG(45));
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = moby->pvars;
     qcopy(state->goal, target_pos);
@@ -474,16 +475,16 @@ void joba_ring_effect_update(Moby *obj)
             azimuth = fast_arc_tan(point[0] - obj->position[0], point[1] - obj->position[1]);
             elevation = fast_arc_tan(vec_distance_xy(obj->position, point),
                                       point[2] - obj->position[2]);
-            azimuth = fast_subtract_rotations(azimuth, state->f9C * 0.017453294f);
+            azimuth = fast_subtract_rotations(azimuth, state->f9C * DEG(1));
             elevation = fast_subtract_rotations(elevation,
-                                      math_random_signed_float_range(state->fA4, state->fA0) * 0.017453294f);
+                                      math_random_signed_float_range(state->fA4, state->fA0) * DEG(1));
             if (state->maxElevation < elevation)
                 elevation = state->maxElevation;
             if (elevation < state->minElevation)
                 elevation = state->minElevation;
 
             radius = fast_vec_dist(obj->position, point);
-            step = math_random_signed_float_range(state->f98 * 0.0166666675f, state->f94 * 0.0166666675f);
+            step = math_random_signed_float_range(state->f98 * PER_SEC(1), state->f94 * PER_SEC(1));
             radius += step;
             if (state->maxRadius < radius)
                 radius = state->maxRadius;

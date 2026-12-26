@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/level.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 #include "vector_math.h"
@@ -21,11 +23,11 @@ int hero_check_fall_transition(void)
     falling = 0;
     if (g_hero.in_water) {
         int motion = g_hero.state.control_mode;
-        if (motion == 0x11) {
+        if (motion == HERO_MODE_SWIM) {
             if (g_hero.state.step != 1 && g_hero.motion.displacement[2] > 0.0f
                     && g_hero.motion.pos[2] > g_hero.water_surface_z - 0.4f)
                 falling = 1;
-        } else if (motion != 0x12 && motion != 3) {
+        } else if (motion != HERO_MODE_WATER_SURFACE && motion != HERO_MODE_LEDGE) {
             range = 0.2f;
             if (range < math_fabs(g_hero.motion.velocity[2]) + 0.07f)
                 range = math_fabs(g_hero.motion.velocity[2]) + 0.07f;
@@ -45,9 +47,9 @@ int hero_check_fall_transition(void)
     if (g_hero.state.current == HERO_STATE_WATER_JUMP && g_hero.past_jump_apex
             && g_hero.motion.pos[2] < g_hero.water_surface_z - 0.7f)
         falling = 1;
-    if (g_current_map_index != 0xC) {
+    if (g_current_map_index != LEVEL_TODANO) {
         int motion = g_hero.state.control_mode;
-        if (motion != 0x11 && motion != 0x12 && motion != 7
+        if (motion != HERO_MODE_SWIM && motion != HERO_MODE_WATER_SURFACE && motion != HERO_MODE_HURT
                 && g_hero.state.current != HERO_STATE_WATER_JUMP && (g_frame_l00_counter & 15) == 0) {
             float distance = 4.0f;
             if (g_frame_l00_counter % 0x3F == 0)

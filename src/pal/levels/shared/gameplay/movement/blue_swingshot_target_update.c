@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -24,7 +25,7 @@ void blue_swingshot_target_update_pal(Moby *moby) {
     if (moby->in_view == 0)
         return;
     moby->rot[1] = FastAddRotations(moby->rot[1],
-                                        0.12566373f);
+                                        PAL_SPEED(PER_SEC(DEG(360))));
     moby->rot[2] = FastAddRotations(moby->rot[2],
                                         0.055850547f);
 }

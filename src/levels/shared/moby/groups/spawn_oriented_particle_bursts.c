@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -32,23 +33,23 @@ void SpawnOrientedParticleBursts(char *object, int mode)
     matrix_mul_vec3(basis, basis, object + 0xc0);
     angle = 0.0f;
     FastVecAdd(position, object + 0x10, basis);
-    math_apply_axis_rotation_to_quat(basis, g_hero.basis, g_hero.basis[1], 0.349065899848938f);
+    math_apply_axis_rotation_to_quat(basis, g_hero.basis, g_hero.basis[1], DEG(20));
     qcopy(direction, basis);
     for (i = 0; i < mode * 20 + 20; i++) {
-        angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186f));
-        FastVecScale(offset, direction, math_random_float_range(7.0f, 60.0f) * 0.016666668f);
+        angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
+        FastVecScale(offset, direction, math_random_float_range(7.0f, 60.0f) * PER_SEC(1));
         life = math_random_int_range(10, 30);
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.2f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
-        part_spawn_trail_2(point, offset, life, 0.0022222223f);
+        part_spawn_trail_2(point, offset, life, PER_SEC_SQ(8));
         if (math_fabs(angle) > 0.00001f) {
             math_build_axis_angle_quat(rotation, g_hero.basis, angle);
             vec_rotate_by_quaternion(direction, basis, rotation);
         }
     }
 
-    math_apply_axis_rotation_to_quat(basis, g_hero.basis, g_hero.basis[1], g_burst_rotation_angle * 0.017453294f);
+    math_apply_axis_rotation_to_quat(basis, g_hero.basis, g_hero.basis[1], g_burst_rotation_angle * DEG(1));
     angle = 0.0f;
     qcopy(direction, basis);
     /* Only external calls read this local vector after its clear. */
@@ -64,10 +65,10 @@ void SpawnOrientedParticleBursts(char *object, int mode)
         spread = 0.8f;
     }
     for (j = 19; j >= 0; j--) {
-        angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186f));
+        angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
         FastVecScale(velocity, direction,
-                      math_random_float_range(g_burst_life_min * 0.016666668f,
-                                    g_burst_life_max * 0.016666668f));
+                      math_random_float_range(g_burst_life_min * PER_SEC(1),
+                                    g_burst_life_max * PER_SEC(1)));
         FastVecAdd(velocity, velocity, offset);
         kind = g_burst_kind;
         life2 = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));

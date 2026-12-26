@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -85,7 +86,7 @@ void homing_l00_shot_update_pal(Moby *object)
     if (target != 0) {
         info = moby_get_target_info(target);
         kind = target->state;
-        if (kind == 0xFE || (kind == 0xFD || (info != 0 && *(float *)info <= 0.0f))) {
+        if (kind == MOBY_FREE || (kind == MOBY_DELETED || (info != 0 && *(float *)info <= 0.0f))) {
             state->target = 0;
             target = 0;
         } else {
@@ -110,7 +111,7 @@ void homing_l00_shot_update_pal(Moby *object)
         length = FastVecLength(offset);
         if (length != 0.0f && distance != 0.0f) {
             angle = FastVecDot(offset, delta);
-            angle = 1.5707964f - FastArcSin(angle / (length * distance));
+            angle = (PI / 2) - FastArcSin(angle / (length * distance));
             FastVecCross(u.t.axis, delta, offset);
             FastVecCross(u.t.side, delta, u.t.axis);
             if (FastVecDot(offset, u.t.side) < 0.0f) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/barlow_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -56,18 +57,18 @@ int barlow_enemy_update_core(Moby *moby)
         vars->reaction.big_anim = 11;
         vars->reaction.death_anim = 13;
         vars->reaction.tumble_anim = 14;
-        vars->reaction.speed = 0.10000001f;
-        vars->reaction.rise_speed = 0.06666667f;
-        vars->reaction.gravity = 0.004166667f;
-        vars->reaction.fall_gravity = 0.008333334f;
+        vars->reaction.speed = PER_SEC(6);
+        vars->reaction.rise_speed = PER_SEC(4);
+        vars->reaction.gravity = PER_SEC_SQ(15);
+        vars->reaction.fall_gravity = PER_SEC_SQ(30);
         vars->reaction.death_land_time = -1;
-        vars->reaction.drag = 0.004166667f;
+        vars->reaction.drag = PER_SEC_SQ(15);
         vars->move.radius = 1.0f;
         vars->move.clearance = 0.25f;
-        vars->move.max_slope = 1.483530f;
-        vars->move.walk_angle = 0.52359885f;
-        vars->move.gravity = 0.00555555569008f;
-        moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.00116355298087f, 0.10471977f);
+        vars->move.max_slope = DEG(85);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PER_SEC_SQ(20);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         qcopy(vars->home, moby->position);
         scale = 1.25f;
         vars->body_scale = scale;
@@ -88,7 +89,7 @@ int barlow_enemy_update_core(Moby *moby)
             *(VecQuad *)vars->aim_direction = *(VecQuad *)moby->position =
                 ((PositionRecord *)g_linked_record_table)[vars->home_slot].position;
             barlow_creature_start_paired_anims(moby, 1, 1,
-                math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[1]) + 0x10)), 10);
+                math_random_int_below(moby->pclass->seqs[1]->nframes), 10);
             vars->timer_300 = math_random_int_range(1200, 3000);
             moby_set_state(moby, 5, 0);
             vars->move.radius *= 0.4f;
@@ -96,7 +97,7 @@ int barlow_enemy_update_core(Moby *moby)
             vars->move.clearance = vars->move.radius + 0.01f;
         } else {
             barlow_creature_start_paired_anims(moby, 4, 1,
-                math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[4]) + 0x10)), 0);
+                math_random_int_below(moby->pclass->seqs[4]->nframes), 0);
             moby->anim_speed = math_random_float_range(0.5f, scale);
         }
     }
@@ -129,7 +130,7 @@ int barlow_enemy_update_core(Moby *moby)
         }
         if (result == 5) {
             *(s32 *)vars->reaction.spin = 0;
-            vars->reaction.spin[1] = 0.8377582f;
+            vars->reaction.spin[1] = PER_SEC(DEG(2880));
         }
         if (vars->target_moby) {
             switch (result) {

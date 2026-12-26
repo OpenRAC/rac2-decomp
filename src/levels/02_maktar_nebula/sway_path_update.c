@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/sway_path.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,8 +35,8 @@ void sway_path_update(Moby *moby) {
         inv=fast_vec_dist(path+0x10,path+0x20);
         inv=1.0f/inv;
         vars->braking=inv*0.5f;
-        vars->max_speed=inv*0.0013888889f;
-        vars->acceleration=inv*0.0027777778f;
+        vars->max_speed=inv*PER_SEC_SQ(5);
+        vars->acceleration=inv*PER_SEC_SQ(10);
         vars->unk_160=inv;
         vars->path_speed=0;
         qcopy(vars->path_position,((char *)vars->path)+0x10);
@@ -86,7 +87,7 @@ void sway_path_update(Moby *moby) {
         }
         break;
     case 4:
-        ApproachValue(&vars->rise,0.16666667f,0.0013888889f);
+        ApproachValue(&vars->rise,PER_SEC(10),PER_SEC_SQ(5));
         vars->path_position[2]+=vars->rise;
         if(!moby->in_view){DeleteMoby(moby);return;}
     }

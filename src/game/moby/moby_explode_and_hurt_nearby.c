@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -69,7 +70,7 @@ void moby_explode_and_hurt_nearby(Moby *object)
         vec_build_spherical_offset(spark, distance, yaw, math_random_angle());
         spark[2] += math_random_float_range(0.35f, 0.6f);
         FastVecAdd(spark, spark, object->position);
-        distance = math_random_float_range(0.0016666668f, 0.016666668f);
+        distance = math_random_float_range(0.0016666668f, PER_SEC(1));
         yaw = math_random_angle();
         vec_build_spherical_offset(direction, distance, yaw, math_random_angle());
         part_spawn_growing_puff(spark, direction, 0x4F20507F, 0x102F, math_random_int_range(30, 57), 150000.0f);
@@ -83,11 +84,11 @@ void moby_explode_and_hurt_nearby(Moby *object)
         direction[1] = object->position[1] + math_random_signed_float_range(0.0f, 0.15f);
         direction[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.15f);
         distance = g_explode_hurt_distance_a;
-        angle = FastAddRotations(angle, math_random_signed_float_range(0.0f, -1.5707965f));
-        spark[0] = FastCos(angle) * 0.016666668f * distance;
-        spark[1] = FastSin(angle) * 0.016666668f * distance;
+        angle = FastAddRotations(angle, math_random_signed_float_range(0.0f, -DEG(90)));
+        spark[0] = FastCos(angle) * PER_SEC(1) * distance;
+        spark[1] = FastSin(angle) * PER_SEC(1) * distance;
         distance = g_explode_hurt_distance_b;
-        spark[2] = distance * 0.016666668f;
+        spark[2] = distance * PER_SEC(1);
         part_spawn_floating_dust(direction, spark, 0x140);
     }
     RemoveMobyFromIndexList(object, g_explosion_moby_index_list);
@@ -108,7 +109,7 @@ void moby_explode_and_hurt_nearby(Moby *object)
                 if (func_00333048_kind(0x10))
                     radius = 55.0f;
                 make_hit_descriptor(hit.vector, object, 0x810000, direction, radius);
-                *(VecQuad *)hit.vector = *(VecQuad *)direction;
+                vec_copy(hit.vector, direction);
                 hit.vector[3] = 5627.9248f;
                 hit.source = 3;
                 hit.flag = 1;

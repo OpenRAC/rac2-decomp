@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -46,7 +47,7 @@ void moby_update_movement_state(Moby *moby)
             motion->state_timer = 900;
             direction = (rand() & 1) ? -1.0f : 1.0f;
             motion->circle_direction = direction;
-            motion->circle_angle = direction < 0.0f ? 1.5707964f : -1.5707964f;
+            motion->circle_angle = direction < 0.0f ? (PI / 2) : -(PI / 2);
             motion->circle_radius = math_random_float_range(5.0f, 15.0f);
         }
         break;
@@ -56,7 +57,7 @@ void moby_update_movement_state(Moby *moby)
             target_point[0] = FastSin(motion->circle_angle) * motion->circle_radius;
             target_point[1] = -FastCos(motion->circle_angle) * motion->circle_radius;
             target_point[3] = 0;
-            motion->circle_angle = FastAddRotations(motion->circle_angle, motion->circle_direction * 0.013089972f);
+            motion->circle_angle = FastAddRotations(motion->circle_angle, motion->circle_direction * PER_SEC(DEG(45)));
             qcopy(basis_up, hero + 0x20);
             basis = basis_rows;
             FastVecCross(basis_side, &axes[1], basis_up);

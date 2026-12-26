@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/camera.h"
 /* SPDX-License-Identifier: MIT
@@ -43,26 +44,26 @@ void robot_spawn_death_debris(Moby *moby) {
     f32 spin_time;
     s32 i;
 
-    vars = (moby->pvars);
-    vec_scale_to_length(&direction, vars->reaction.velocity, 0.05000000447034836f);
+    vars = moby->pvars;
+    vec_scale_to_length(&direction, vars->reaction.velocity, PER_SEC(3));
     for (i = 0; i < 0xF; i++) {
         if (!(((0x7F8 >> i) ^ 1) & 1)) {
             angle = math_random_angle();
-            speed = math_random_float_range(3.0f, 5.0f) * 0.016666668f;
+            speed = math_random_float_range(3.0f, 5.0f) * PER_SEC(1);
             velocity.x = FastCos(angle) * speed;
             value = FastSin(angle) * speed;
             velocity.z = 0.0f;
             velocity.y = value;
-            velocity.z = math_random_float_range(3.0f, 5.0f) * 0.016666668f;
+            velocity.z = math_random_float_range(3.0f, 5.0f) * PER_SEC(1);
             if (g_ground_check_inhibit != 0) {
                 matrix_mul_vec3(&velocity, &velocity, moby->rot_rows);
             }
             FastVecAdd(&velocity, &velocity, &direction);
             spin_time = math_random_float_range(90.0f, 270.0f);
             value = math_random_float_range(10.0f, 20.0f);
-            piece = cam_moby_create(moby, 2, (moby->oclass), i, moby->position, moby->rot, &velocity, 0xFF, spin_time, value);
-            if ((*(s32 *)((s8 *)(vars) + (0x2B4))) != 0 && piece != 0) {
-                (*(s32 *)((s8 *)(piece) + (0x64))) = (s32)part_update_fading_debris;
+            piece = cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot, &velocity, 0xFF, spin_time, value);
+            if ((*(s32 *)((s8 *)vars + 0x2B4)) != 0 && piece != 0) {
+                (*(s32 *)((s8 *)piece + 0x64)) = (s32)part_update_fading_debris;
             }
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -48,18 +49,18 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
 {
     Vec4 old, delta, lower, upper;
     TwoTriggerPlatformVars *state = object->pvars;
-    float angle = (float)(g_flash_frame_counter % 150) * 0.006666667f * 2.0f * 3.1415927f;
+    float angle = (float)(g_flash_frame_counter % 150) * 0.006666667f * 2.0f * PI;
 
-    if (angle > 3.1415927f)
-        angle -= 6.2831855f;
+    if (angle > PI)
+        angle -= 2 * PI;
     object->glow_color = FastTweenColor(0x80464646, 0x80828282, (FastSin(angle) + 1.0f) * 0.5f);
     old.q = *(VecQuad *)object->position;
     if (object->state == 0) {
         object->state = 1;
         if (state->path1 != -1)
-            *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path1] + 16);
+            vec_copy(object->position, g_path_l17_table[state->path1] + 16);
         else if (state->path2 != -1)
-            *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path2] + 16);
+            vec_copy(object->position, g_path_l17_table[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
         Moby *trigger = g_moby_l17_pool + state->trigger1 * 256;
@@ -159,7 +160,7 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
             else
                 height = 0.0f;
             if (height < object->position[2]) {
-                state->unk_C4 += g_platform_speed_step * 0.0002777777845f;
+                state->unk_C4 += g_platform_speed_step * PER_SEC_SQ(1);
                 object->position[2] -= state->unk_C4;
             } else {
                 state->unk_C4 = 0;

@@ -61,8 +61,8 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
     }
     scale = 0.7f;
     self->enabled = 1;
-    (self->position)[0] = 250.0f;
-    (self->position)[1] = 207.0f;
+    self->position[0] = 250.0f;
+    self->position[1] = 207.0f;
     sprite_init(&self->back, g_menu_widget_desc_first, arg);
     sprite_init(&self->inner, g_menu_widget_desc_second, arg);
     sprite_init(&self->frame, g_menu_widget_desc_third, arg);
@@ -152,7 +152,7 @@ void item_screen_move_first_group_pal(UiItemScreen *state, unsigned int buttons)
             state->row = 0;
         }
     }
-    state->selected = g_grid_menu_selection_rows[state->column].unk_006;
+    state->selected = g_grid_menu_selection_rows[state->column].item;
 }
 
 /* The cursor's up/down/left/right move: the button mask picks the direction, the state keeps
@@ -200,7 +200,7 @@ void item_screen_move_main_grid_pal(UiItemScreen *state, unsigned int buttons)
             state->row = 0;
         }
     }
-    state->selected = g_grid_menu_cursor_cells[state->column + state->row * 4].unk_006;
+    state->selected = g_grid_menu_cursor_cells[state->column + state->row * 4].item;
 }
 
 /* prioritized masks1000/4000/8000/2000 update signedcolumns43C/rows440 and mode448 with originalevent3 flags0/entitynull; index444=column+2row */

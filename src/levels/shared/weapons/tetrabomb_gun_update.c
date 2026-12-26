@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -114,8 +115,8 @@ void tetrabomb_gun_update(Moby *object) {
             member = *list;
             if (member != 0) {
                 any = 1;
-                if ((member->oclass != 0x5D8 || (u8)(member->state) == 0xFE ||
-                     (u8)(member->state) == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) *list = 0;
+                if ((member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member->state == MOBY_FREE ||
+                     (u8)member->state == MOBY_DELETED) && !(g_pad_state.held & g_hero.items[0].button_mask)) *list = 0;
             }
         }
         if (!any) object->state = 1;

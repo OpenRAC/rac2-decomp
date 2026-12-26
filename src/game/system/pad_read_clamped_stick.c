@@ -37,20 +37,20 @@ void pad_read_clamped_stick(Moby *moby) {
 
     vars = moby->pvars;
     hero_data = &g_hero;
-    (vars->stick_x) = -(*(f32 *)((char *)hero_data + (0x1FB0)));
-    (vars->stick_y) = -(*(f32 *)((char *)hero_data + (0x1FB4)));
-    if ((vars->stick_x) > 1.0f) {
-        (vars->stick_x) = 1.0f;
-    } else if ((vars->stick_x) < -1.0f) {
-        (vars->stick_x) = -1.0f;
+    vars->stick_x = -(*(f32 *)((char *)hero_data + 0x1FB0));
+    vars->stick_y = -(*(f32 *)((char *)hero_data + 0x1FB4));
+    if (vars->stick_x > 1.0f) {
+        vars->stick_x = 1.0f;
+    } else if (vars->stick_x < -1.0f) {
+        vars->stick_x = -1.0f;
     }
-    if ((vars->stick_y) > 1.0f) {
-        (vars->stick_y) = 1.0f;
-    } else if ((vars->stick_y) < -1.0f) {
-        (vars->stick_y) = -1.0f;
+    if (vars->stick_y > 1.0f) {
+        vars->stick_y = 1.0f;
+    } else if (vars->stick_y < -1.0f) {
+        vars->stick_y = -1.0f;
     }
     vec_clear_128(stick_vec);
-    stick_vec[0] = (vars->stick_y);
-    stick_vec[1] = (vars->stick_x);
+    stick_vec[0] = vars->stick_y;
+    stick_vec[1] = vars->stick_x;
     g_stick_length = FastVecLength(stick_vec);
 }

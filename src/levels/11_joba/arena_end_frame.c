@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -43,7 +44,7 @@ void arena_end_frame(Moby *obj) {
 void arena_reset_state(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 i;
-    s32 *word_ptr = (s32 *)(state->kill_counts);
+    s32 *word_ptr = (s32 *)state->kill_counts;
     state->challenge = -1;
     state->selected_challenge = 0;
     state->wave = -1;
@@ -135,12 +136,12 @@ int arena_launch_fighter_toward_target(Moby *object, float *target)
     cursor = list;
     do {
         member = (Moby *)(g_moby_group_entries + (*cursor & 0x7FFF) * 0x100);
-        if (member != 0 && member->state != 0xFE && member->state != 0xFD &&
+        if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED &&
             member->oclass == 0xD37 /* moby class 3383 */ && member->state == 1) {
             member->parent = object;
             qcopy(member->position, target);
             member->rot[0] = 0.0f;
-            member->rot[1] = -1.5707965f;
+            member->rot[1] = -DEG(90);
             dx = target[0] - ((float *)arena_get_center_point(object))[0];
             member->rot[2] = fast_arc_tan(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
             euler_rotation_basis(((float *)member->rot_rows[0]), member->rot);
@@ -604,9 +605,9 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
                an unsigned halfword: both are needed for the same words. */
             if (member == 0)
                 continue;
-            if (member->state == 0xFE)
+            if (member->state == MOBY_FREE)
                 continue;
-            if (member->state == 0xFD)
+            if (member->state == MOBY_DELETED)
                 continue;
             if ((s16)(u16)member->oclass != 0xD98 /* Joba security robot */ && (s16)(u16)member->oclass != 0xDCF /* Joba smasher robot */ &&
                 (s16)(u16)member->oclass != 0xDF9 /* Joba fighter */ && (s16)(u16)member->oclass != 0xD37 /* moby class 3383 */)
@@ -666,11 +667,11 @@ void arena_update_fighters_inside(Moby *object) {
         member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
         if (member == 0)
             break;
-        if ((member->state) == 0xFE)
+        if (member->state == MOBY_FREE)
             continue;
-        if ((member->state) == 0xFD)
+        if (member->state == MOBY_DELETED)
             continue;
-        if ((member->state) < 3)
+        if (member->state < 3)
             continue;
         if (arena_is_target_outside(object, member, 0) == 0)
             continue;
@@ -750,7 +751,7 @@ void arena_release_spawn_groups(Moby *object) {
 }
 
 /* arena_start_intro_script and arena_update_intro_script live in the sibling small-data unit
-   (arena_is_wave_complete.c): they reach the level's globals through $gp. */
+   arena_is_wave_complete.c: they reach the level's globals through $gp. */
 
 /* maps the class index to its measured identifier */
 extern u32 g_level_l11_word_table[];

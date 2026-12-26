@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/move_query.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -79,13 +81,13 @@ void projectile_update_pal(Moby *moby) {
         qcopy(&scratch.phase.query.end, moby->position);
         qcopy(&scratch.phase.query.velocity, state->destination);
         scratch.phase.query.moby = moby; scratch.phase.query.ignored = scratch.ignore; scratch.phase.query.ignored_count = 2;
-        scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = 0.5555556f;
+        scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = PER_SEC_SQ(2000);
         scratch.phase.query.flags = 0; scratch.phase.query.mask = 0; scratch.phase.query.gravity = 1; scratch.phase.query.response = 1; scratch.phase.query.max_turn = 0.174f;
         collision = CollideSweptSphere(&scratch.phase.query);
         qcopy(moby->position, &scratch.phase.query.end);
         qcopy(state->destination, &scratch.phase.query.velocity);
         if (g_hero_effect_inhibit && moby->position[2] < 462.43f) {
-            vec_add_random_offset(scratch.scatter.f, 0.6f);
+            vec_add_random_offset(scratch.scatter.f, PAL_SPEED(0.5f));
             SpawnExplosionEffects_pal(moby, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
             moby->state = 6;
@@ -94,7 +96,7 @@ void projectile_update_pal(Moby *moby) {
         hit = scratch.phase.query.moby;
         if (hit) {
             type = hit->oclass;
-            if (type == 0xCB || type == 0x1366 || type == 0x1367) goto accelerate;
+            if (type == MOBY_CLASS_DECOY || type == MOBY_CLASS_MINITURRET || type == MOBY_CLASS_MEGATURRET) goto accelerate;
             state->unk_38 = hit;
         }
         {
@@ -116,7 +118,7 @@ accelerate:
         FastVecScale(state->destination, state->destination, 1.1f);
 response_done:
         if (weapon_get_group(scratch.phase.query.surface)) {
-            vec_add_random_offset(scratch.scatter.f, 0.6f);
+            vec_add_random_offset(scratch.scatter.f, PAL_SPEED(0.5f));
             SpawnExplosionEffects_pal(moby, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
             moby->state = 6;

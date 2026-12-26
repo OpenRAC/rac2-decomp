@@ -17,8 +17,8 @@ int hero_set_control_motion_and_step(Moby *object, void *motion)
     MoveController *control = (char *)moby_get_vars_word_18((unsigned int)object);
     int result;
     if (control) {
-        *(VecQuad *)control->velocity = *(VecQuad *)motion;
-        *(VecQuad *)position = *(VecQuad *)object->position;
+        vec_copy(control->velocity, motion);
+        vec_copy(position, object->position);
         control->speed = vec_length_xy(control->velocity);
         coll_apply_velocity_and_resolve(object, control, position, output);
         result = control->result;

@@ -19,8 +19,8 @@ void cam_vehicle_update_turn(char *obj,float forward,float turn)
     float factor, angle, length, dot, amount;
     state->yaw=math_step_spring_damper_clamped(&state->yaw_vel,state->yaw,forward,g_cam_vehicle_spring_stiffness,g_cam_vehicle_spring_damping,0.0f);
     movement->yaw_step=state->yaw_speed*state->yaw;
-    if(turn<-0.3f) turn=(turn+0.3f)*1.4285714626312256f;
-    else if(turn>0.3f) turn=(turn-0.3f)*1.4285714626312256f;
+    if(turn<-0.3f) turn=(turn+0.3f)*1.4285715f;
+    else if(turn>0.3f) turn=(turn-0.3f)*1.4285715f;
     else turn=0;
     if(turn==0) factor=g_cam_vehicle_turn_factor_straight;
     else if(math_fabs(turn)<math_fabs(state->pitch)) {

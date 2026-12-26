@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/keyed_group.h"
 #include "pvars/scrolling_texture.h"
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
         if (child) {
             child_vars = child->pvars;
             *(int *)(&child_vars->timer) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
-            child_vars->key = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
+            child_vars->key = PAL_FRAMES(height_a) - PAL_FRAMES(height_b);
             green = (vars->green_bits_42 << 8) | 0x80000000;
             child_vars->linked = child_vars->next_key = (vars->blue_a << 16) | green | vars->red_a;
             green = (vars->green_bits_48 << 8) | 0x80000000;
@@ -32,7 +33,7 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
         if (child) {
             child_vars = child->pvars;
             *(int *)(&child_vars->timer) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
-            child_vars->key = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
+            child_vars->key = PAL_FRAMES(height_a) - PAL_FRAMES(height_b);
             green = (vars->green_bits_42 << 8) | 0x80000000;
             child_vars->linked = child_vars->next_key = (vars->blue_a << 16) | green | vars->red_a;
             green = (vars->green_bits_48 << 8) | 0x80000000;

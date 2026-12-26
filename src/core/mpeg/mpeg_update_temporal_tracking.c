@@ -33,33 +33,36 @@ SOFTWARE.
 */
 
 /* Keeps track of the frame order numbers of pictures so they stay in step when a new group starts. */
-void mpeg_update_temporal_tracking(MpegDecoder *decoder, s32 tempRefDelta)
-{
-  s32 unusedTemp;
-  s32 adjustedRef;
-  s32 currentRef;
-  s32 deltaRef;
-  s32 needsWrapFix;
-  needsWrapFix = 0;
-  deltaRef = 0;
-  if ((decoder->picture_coding_type != MPEG_PICTURE_B) && (tempRefDelta != 0))
-  {
-    if (tempRefDelta < 0)
-    {
-      needsWrapFix = decoder->temporal_reference_gop_reset == 0;
+/* rac1-decomp src/core/mpeg/motion_comp.c: update_temp_track_data() */
+void mpeg_update_temporal_tracking(void *decoder_arg, int temporal_reference) {
+    struct MpegDecoder *decoder = (struct MpegDecoder *)decoder_arg;
+    int wrapped = 0;
+    int old_reference = 0;
+    int max;
+
+    if (decoder->picture_coding_type != MPEG_PICTURE_B) {
+        if (temporal_reference != 0) {
+            if (temporal_reference < 0) {
+                wrapped = decoder->temporal_reference_gop_reset == 0;
+            }
+            decoder->temporal_reference_gop_reset = 0;
+            old_reference = temporal_reference;
+        }
     }
-    decoder->temporal_reference_gop_reset = 0;
-    deltaRef = tempRefDelta;
-  }
-  adjustedRef = decoder->temporal_reference_base + tempRefDelta;
-  decoder->temporal_reference_framenum = adjustedRef;
-  if ((needsWrapFix != 0) && (deltaRef >= tempRefDelta))
-  {
-    decoder->temporal_reference_framenum = (s32) (adjustedRef + 0x400);
-  }
-  ;
-  currentRef = decoder->temporal_reference_framenum;
-  decoder->true_framenum_max = (s32) ((decoder->true_framenum_max < currentRef) ? (currentRef) : (decoder->true_framenum_max));
+
+    decoder->temporal_reference_framenum = decoder->temporal_reference_base + temporal_reference;
+
+    if (wrapped) {
+        if (old_reference >= temporal_reference) {
+            decoder->temporal_reference_framenum += 0x400;
+        }
+    }
+
+    max = decoder->true_framenum_max;
+    if (max < decoder->temporal_reference_framenum) {
+        max = decoder->temporal_reference_framenum;
+    }
+    decoder->true_framenum_max = max;
 }
 
 extern int mpeg_read_bits(void *, int);

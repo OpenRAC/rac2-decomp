@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -72,7 +74,7 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
 
     if (owner->cuboid_index >= 0 &&
         IsPointInCuboid(g_hero.motion.pos, owner->cuboid_index) != 0) {
-        follow_camera_set_auto_pitch(0.52359885f);
+        follow_camera_set_auto_pitch(DEG(30));
     }
 
     follow_camera_set_height(g_aim_camera_height, 0.003f);
@@ -84,7 +86,7 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
 
     scale_a = fade * 0.985f + 0.015f;
     scale_b = fade * 0.8f + 0.2f;
-    scale_c = fade * 0.044999998062849045f + 0.015f;
+    scale_c = fade * 0.044999998f + 0.015f;
 
     follow_camera_set_lateral_spring(scale_a, scale_b);
     follow_camera_set_up_spring(scale_c, 0.2f);
@@ -108,7 +110,7 @@ void hero_read_aim_input_values(f32 *out_x, f32 *out_y, f32 *out_z, f32 *out_a, 
         *out_z = -g_hero.stick_y;
         *out_y = math_ease_out_quad(*(f32 *)(settings + 0x128)) - math_ease_out_quad(*(f32 *)(settings + 0x124));
     }
-    if (g_current_map_index == 8 || g_current_map_index == 0x1E || g_current_map_index == 0x15) {
+    if (g_current_map_index == LEVEL_TABORA || g_current_map_index == LEVEL_INSOMNIAC_MUSEUM || g_current_map_index == 0x15) {
         char *settings = (char *)&g_pad_state;
         *out_a = *(f32 *)(settings + 0x12C);
         *out_c = 0;

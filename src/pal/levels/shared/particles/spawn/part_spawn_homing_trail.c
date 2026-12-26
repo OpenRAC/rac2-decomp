@@ -18,16 +18,16 @@ void part_spawn_homing_trail_pal(u32 colour, Vector point, u8 *handle)
     Vector offset;
     u8 *record;
 
-    *(VecQuad *)target = *(VecQuad *)point;
+    vec_copy(target, point);
     record = part_alloc(0x1F);
     if (record == 0)
         return;
     FastVecSub(offset, target, handle + 0x10);
-    *(VecQuad *)step = *(VecQuad *)offset;
+    vec_copy(step, offset);
     FastVecScale(step, step, 0.25f);
     FastVecAdd(offset, handle + 0x10, step);
-    *(VecQuad *)(record + 0x10) = *(VecQuad *)offset;
-    *(VecQuad *)(record + 0x20) = *(VecQuad *)target;
+    vec_copy(record + 0x10, offset);
+    vec_copy(record + 0x20, target);
     *(u32 *)(record + 0x4) = colour;
     *(u32 *)(record + 0xC) = colour & 0xFFFFFF;
     record[0x9] = FloatToInt(4.0f) + 0x70;

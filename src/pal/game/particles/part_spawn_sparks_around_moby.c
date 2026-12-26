@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/collision.h"
@@ -21,10 +23,10 @@ void part_spawn_sparks_around_moby_pal(void *owner, char *offset, void *filter)
         return;
     for (i = 0; i < result; i++) {
         angle = math_random_angle();
-        vec_build_spherical_offset(position, 0.036000002f, angle, math_random_angle());
+        vec_build_spherical_offset(position, PAL_SPEED(PER_SEC(1.8f)), angle, math_random_angle());
         FastVecAdd(position, position, offset);
-        position[2] += 0.018000001f;
-        first = ((s32)math_random_int_range(20, 35) * 5 + 2) / 6;
+        position[2] += PAL_SPEED(PER_SEC(0.9f));
+        first = PAL_FRAMES(math_random_int_range(20, 35));
         part_spawn_scaling(vectors[i], position, 0x7000A0FFu, 255, first, 30, math_random_int_range(40, 60), 1);
     }
 }

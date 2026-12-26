@@ -1,26 +1,26 @@
+/* Contact response (the level-03 copy of hero_handle_contact_hit_us2's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/impact.h"
-#include "vector_math.h"
-#include "game/hero.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/camera.h"
-
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+
 extern Impact g_impact_l03_queue[];
 extern s32 g_game_l03_mode __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern s32 hero_l03_set_move_state_us2(s32, s32);
-extern void AdjustPlayerHealth_us2(s32);
 
 /* Lets the hero be pushed by a touched object. Returns 1 if the push was applied, 0 if ignored. */
 s32 hero_l03_apply_contact_push_us2(s32 apply_push) {
-    VecQuad push_vec;
+    VecQuad vec;
     Impact *entry;
     Moby *moby;
     Moby *other;
@@ -73,28 +73,28 @@ s32 hero_l03_apply_contact_push_us2(s32 apply_push) {
     flag = 0;
     hero_clear_tracked_slots();
     if (entry->has_push & 1) {
-        qcopy(&push_vec, entry->push);
+        qcopy(&vec, entry->push);
         if (entry->push[3] == HIT_PUSH_MARK) {
             flag = 1;
         }
     } else if (entry->source != 0) {
-        FastVecSub(&push_vec, (VecQuad *)g_hero.motion.pos, entry->source->position);
+        FastVecSub(&vec, g_hero.motion.pos, entry->source->position);
     } else {
-        hero_build_relative_point(&push_vec, 0, -1.0f, 0.0f, 0.0f);
+        hero_build_relative_point(&vec, 0, -1.0f, 0.0f, 0.0f);
     }
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
-        if (other != 0 && (other->oclass == 0x4EB || other->oclass == 0x558)) {
+        if (other != 0 && (other->oclass == 0x4EB /* moby class 1259 */ || other->oclass == 0x558 /* moby class 1368 */)) {
             hero_l03_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(entry->flags & 8)) {
-            Impact *effect = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *anim_record = moby_get_hit(g_hero.moby, 1, 0);
 
-            if (effect != 0) {
-                AdjustPlayerHealth_us2(FloatToInt(effect->damage));
+            if (anim_record != 0) {
+                AdjustPlayerHealth_us2(FloatToInt(anim_record->damage));
             }
             if (g_hero.health.hp == 0) {
                 hero_l03_set_move_state_us2(HERO_STATE_HURT, 1);
@@ -112,20 +112,20 @@ s32 hero_l03_apply_contact_push_us2(s32 apply_push) {
             hero_l03_set_move_state_us2(HERO_STATE_HURT, 1);
         }
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
-            qzero(&push_vec);
+            qzero(&vec);
         } else {
-            hero_flatten_push_vector(&push_vec, flag, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
+            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
             if (flag != 0 && entry->kind == 4) {
-                cam_scale_view_space_height(&push_vec, &push_vec, 2.0f);
+                cam_scale_view_space_height(&vec, &vec, 2.0f);
             }
         }
         break;
     case HERO_AS_CLANK:
         hero_l03_set_move_state_us2(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector(&push_vec, flag, 0.083333336f, 0.050000004f);
+        hero_flatten_push_vector(&vec, flag, PER_SEC(5), PER_SEC(3));
         break;
     }
-    FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &push_vec);
-    FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &push_vec);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &vec);
+    FastVecAdd(g_hero.motion.displacement, g_hero.motion.displacement, &vec);
     return 1;
 }

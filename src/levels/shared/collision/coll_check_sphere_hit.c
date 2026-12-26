@@ -17,7 +17,7 @@ int coll_check_sphere_hit(Moby *object, char *record) {
     initial.q = 0;
     initial.f[2] = *(float *)(record + 4) + *(float *)record;
     offset.q = (VecQuad)initial.q;
-    matrix_mul_vec3((float *)&offset, (float *)&offset, (float *)(object->rot_rows));
+    matrix_mul_vec3((float *)&offset, (float *)&offset, (float *)object->rot_rows);
     FastVecAdd(&position, origin, &offset);
     if (!coll_test_point(&position, *(int *)(record + 0x38) & 2, object, *(float *)record)) {
         result = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -164,7 +165,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
         q.uv[j][0] += 0.5f;
         q.uv[j][1] += 0.5f;
     }
-    vars->spin = FastAddRotations(vars->spin, g_beam_l23_spin_degrees * 0.017453294f);
+    vars->spin = FastAddRotations(vars->spin, g_beam_l23_spin_degrees * DEG(1));
     gfx_init_quad_packet_state(&q, g_beam_l23_quad_texture_b, 1, 0x80);
     q.clamp = GS_CLAMP_EDGE;
 

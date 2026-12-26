@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/collision.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -30,7 +31,7 @@ void flock_second_member_update_pal(Moby *object)
     qcopy(&work.old_position, object->position);
     switch (object->state) {
     case 0:
-        object->scale += (object->pclass->scale - object->scale) * 0.060000002f;
+        object->scale += (object->pclass->scale - object->scale) * PAL_SPEED(0.05f);
         FastVecAdd(object->position, object->position, state);
         vec_scale_to_length(&work.probe, state, 0.2f);
         FastVecAdd(&work.probe, &work.probe, object->position);
@@ -42,7 +43,7 @@ void flock_second_member_update_pal(Moby *object)
             FastVecAdd(object->position, object->position, &work.probe);
             if (COLLISION.surface >= 0) {
                 reflect_vector(state, state, &COLLISION.normal);
-                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
@@ -50,7 +51,7 @@ void flock_second_member_update_pal(Moby *object)
             } else {
                 if (*(short *)(COLLISION.moby + 0xaa) != 0xb66) {
                     reflect_vector(state, state, &COLLISION.normal);
-                    if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
+                    if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                         FastVecScale(state, state, 1.2f);
                 } else {
                     state->velocity.f[2] *= math_random_float_range(0.9f, 1.1f);
@@ -67,14 +68,14 @@ void flock_second_member_update_pal(Moby *object)
             FastVecAdd((((char *)object->position)), &COLLISION.pushed, &work.probe);
             if (COLLISION.moby == 0) {
                 reflect_vector(state, state, &COLLISION.normal);
-                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
                 }
             } else if (*(short *)(COLLISION.moby + 0xaa) != 0xb66) {
                 reflect_vector(state, state, &COLLISION.normal);
-                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                     FastVecScale(state, state, 1.2f);
             } else {
                 state->velocity.f[2] *= math_random_float_range(0.9f, 1.1f);
@@ -104,8 +105,8 @@ void flock_second_member_update_pal(Moby *object)
         object->collision = object->pclass->collision;
         *(int *)(state->owner + 0x98) = *(int *)(*(char **)(state->owner + 0x24) + 0x10);
         state->velocity.f[2] -= 0.00392f;
-        object->rot[0] += 0.012f;
-        object->rot[1] += 0.024f;
+        object->rot[0] += PAL_SPEED(0.01f);
+        object->rot[1] += PAL_SPEED(0.02f);
         break;
     case 1:
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.2f;
@@ -116,11 +117,11 @@ void flock_second_member_update_pal(Moby *object)
         break;
     case 2: {
         Moby *successor;
-        object->scale -= object->scale * 0.060000002f;
+        object->scale -= object->scale * PAL_SPEED(0.05f);
         successor = state->successor;
         if (successor != 0 && state->handoff != 0)
-            successor->scale += (successor->pclass->scale - successor->scale) * 0.060000002f;
-        if (object->scale < object->pclass->scale * 0.060000002f) {
+            successor->scale += (successor->pclass->scale - successor->scale) * PAL_SPEED(0.05f);
+        if (object->scale < object->pclass->scale * PAL_SPEED(0.05f)) {
             object->scale = 0.0001f;
             successor = state->successor;
             if (successor == 0 || successor->state == 0xfe || successor->state == 0xfd || state->handoff == 0 || successor->scale >= successor->pclass->scale - 0.01f)

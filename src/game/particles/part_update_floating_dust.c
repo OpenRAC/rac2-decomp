@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "structs/particles/floating_dust.h"
@@ -34,7 +35,7 @@ void part_update_floating_dust(Particle *particle)
             qcopy(push_origin, hero_position);
             FastVecSub(push, position, push_origin);
             amount = math_random_float_range(0.1f, 2.0f);
-            vec_scale_to_length(push, push, hero->motion.full_speed * 0.2f + amount * 0.016666667f * 0.15f);
+            vec_scale_to_length(push, push, hero->motion.full_speed * 0.2f + amount * PER_SEC(1) * 0.15f);
             particle->spin += (int)(dust->spin_speed * hero->motion.full_speed * 0.5f);
             FastVecAdd(position, position, push);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -38,7 +39,7 @@ void gfx_draw_flipbook_billboard(Moby *self) {
     uv_table = g_flipbook_uv_table;
     u_table = g_flipbook_u_table;
     for (i = 0; i < 4; i++, u_table += 2) {
-        angle = FastAddRotations(g_flipbook_start_angle * 0.01745329424738884f, (float)i * 1.5707964f);
+        angle = FastAddRotations(g_flipbook_start_angle * DEG(1), (float)i * (PI / 2));
         packet.pos[i].f[0] = FastCos(angle) * g_flipbook_radius;
         packet.pos[i].f[1] = FastSin(angle) * g_flipbook_radius;
         packet.pos[i].f[2] = 0;

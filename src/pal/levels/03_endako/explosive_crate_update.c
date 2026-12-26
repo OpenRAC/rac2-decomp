@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -99,7 +100,7 @@ void explosive_crate_update_pal(Moby *object)
         vars->displacement[2]+=offset;
         length=FastVecLength((char *)&vars->displacement);
         if (length!=0.0f) {
-            math_approach_target_with_braking(&vars->damping,length,0.00040000002f,0.00040000002f,0.020000001f);
+            math_approach_target_with_braking(&vars->damping,length,PAL_ACCEL(PER_SEC_SQ(1)),PAL_ACCEL(PER_SEC_SQ(1)),PAL_SPEED(PER_SEC(1)));
             length-=vars->damping;
             if (length<0.0f) length=0.0f;
             vec_scale_to_length((char *)&vars->displacement,(char *)&vars->displacement,length);

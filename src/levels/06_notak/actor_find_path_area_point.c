@@ -17,7 +17,7 @@ int actor_find_path_area_point(Moby *moby, char *stateArg)
     if (point_in_path_xy((float *)position,
                       (float *)((char *)g_path_list[vars->path_230] + 0x10),
                       *(int *)g_path_list[vars->path_230]) == 0) {
-        *(VecQuad *)vars->goal = *(VecQuad *)vars->home;
+        vec_copy(vars->goal, vars->home);
         vars->goal[3] = 1.0f;
         return 1;
     }
@@ -33,7 +33,7 @@ int actor_find_path_area_point(Moby *moby, char *stateArg)
             vars->goal[3] = 1.0f;
             found = 1;
         } else {
-            *(VecQuad *)probePoint = *(VecQuad *)position;
+            vec_copy(probePoint, position);
         }
     }
     return found;

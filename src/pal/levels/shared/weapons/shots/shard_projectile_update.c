@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -30,7 +31,7 @@ void shard_projectile_update_pal(Moby *obj)
 
     st = obj->pvars;
     dir.q = 0;
-    dir.f[2] = 0.16000001f;
+    dir.f[2] = PAL_SPEED(PER_SEC(8));
     qcopy(&from, obj->position);
     vec_build_spherical_offset(st, st->fade, obj->rot[2], -obj->rot[1]);
     FastVecAdd(obj->position, obj->position, st);
@@ -38,7 +39,7 @@ void shard_projectile_update_pal(Moby *obj)
         || coll_test_point(obj->position, 1, g_hero.moby, 0.3f)) {
         qcopy(&at, g_hero_l00_position);
         reflect_vector(&dir, st, g_hero_l00_position + 0x20);
-        vec_scale_to_length(&dir, &dir, 0.040000003f);
+        vec_scale_to_length(&dir, &dir, PAL_SPEED(PER_SEC(2)));
         SpawnExplosionEffects_pal(obj, &dir, &at, 0.0f, 0.0f, 0, 0, 4, 0.0f, 0.0f, 9.0f, 0.4f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         shot_damage_around(obj, st, &at);
         DeleteMoby(obj);

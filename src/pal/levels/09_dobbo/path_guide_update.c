@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -35,7 +36,7 @@ void path_guide_update_pal(Moby *obj)
         vars->path=path;
         distance = fast_vec_dist(path->points[0],path->points[1]);
         inverse = 1.0f / distance;
-        vars->smooth_speed=(inverse*0.020000001f)*vars->speed;
+        vars->smooth_speed=(inverse*PAL_SPEED(PER_SEC(1)))*vars->speed;
         vars->light=part_l00_alloc_effect_slot_2(obj->position,vars->radius,vars->light_radius,vars->red,vars->green,vars->blue);
         moby_set_state(obj,2,-1);
         break;
@@ -71,14 +72,14 @@ void path_guide_update_pal(Moby *obj)
         }
         path=vars->path;
         path_sample_position(path,1,obj->position,obj->rot,0,vars->distance);
-        distance=fast_vec_dist(obj->position,(g_hero.motion.pos));
+        distance=fast_vec_dist(obj->position,g_hero.motion.pos);
         if(distance<10.0f) vars->smooth_speed*=1.01f;
         else if(distance>30.0f) vars->smooth_speed*=0.99f;
         else {
             path=vars->path;
             distance = fast_vec_dist(path->points[0],path->points[1]);
             inverse = 1.0f / distance;
-            vars->smooth_speed+=((inverse*0.020000001f)*vars->speed-vars->smooth_speed)*0.05f;
+            vars->smooth_speed+=((inverse*PAL_SPEED(PER_SEC(1)))*vars->speed-vars->smooth_speed)*0.05f;
         }
         vars->distance+=vars->smooth_speed;
         effect=&g_sound_effect_table[vars->light];
@@ -93,20 +94,20 @@ void path_guide_update_pal(Moby *obj)
     }
     }
     if(obj->next_seq==0) {
-        if(vec_distance_xy(obj->position,(g_hero.motion.pos))<8.0f &&
-           FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707965f) {
+        if(vec_distance_xy(obj->position,g_hero.motion.pos)<8.0f &&
+           FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<DEG(90)) {
             if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_290=100;
             else fast_dec_word_timer(&vars->timer_290);
-        } else if(vars->timer_290) { vars->timer_290=0; qcopy(vars->look_target,(g_hero.motion.body_center)); }
+        } else if(vars->timer_290) { vars->timer_290=0; qcopy(vars->look_target,g_hero.motion.body_center); }
         if(fast_dec_word_timer(&vars->timer_294)) {
             vars->timer_294=FloatToInt(((math_random_float_range(180.0f,300.0f)) * 5.0f + 2.0f) * 0.16666667f);
-            angle=FastAddRotations(obj->rot[2],math_random_float_range(-90.0f,90.0f)*0.017453294f);
-            distance=math_random_float_range(0.0f,30.0f)*0.017453294f;
+            angle=FastAddRotations(obj->rot[2],math_random_float_range(-90.0f,90.0f)*DEG(1));
+            distance=math_random_float_range(0.0f,30.0f)*DEG(1);
             vec_build_spherical_offset(vars->look_target,6.0f,angle,distance);
             FastVecAdd(vars->look_target,vars->look_target,obj->position);
         }
         if (vars->timer_290)
-            qcopy(&target,(g_hero.motion.body_center));
+            qcopy(&target,g_hero.motion.body_center);
         else
             qcopy(&target,vars->look_target);
     }

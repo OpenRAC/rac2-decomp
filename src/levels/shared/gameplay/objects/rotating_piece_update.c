@@ -32,7 +32,7 @@ void rotating_piece_update(Moby *object) {
         child = CreateMoby(0xAFC /* moby class 2812 */);
         data->child = child;
         if (child) {
-            (child->update_dist) = object->update_dist;
+            child->update_dist = object->update_dist;
             {
                 ActorPrefix *metadata = (void *)data->child;
                 metadata->kind = ((ActorPrefix *)object)->kind;

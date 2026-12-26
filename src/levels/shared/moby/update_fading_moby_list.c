@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "globals/fading_moby_entry.h"
@@ -25,7 +26,7 @@ void UpdateFadingMobyList(void) {
             FadingMobyEntry *entry = &g_fading_moby_list[i];
             char *fade_object = entry->object;
             if (*fade != zero) {
-                ref_L00_003E7C88_00(fade, 0.0f, g_fade_duration_scale * 0.01666666753590107f);
+                ref_L00_003E7C88_00(fade, 0.0f, g_fade_duration_scale * PER_SEC(1));
                 part_spawn_model_trails(fade_object, g_model_trail_params, *fade);
                 moby_set_fading_alpha_color(i, g_fade_color_table[0]);
             } else {

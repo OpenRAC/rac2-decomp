@@ -52,7 +52,7 @@ int boss_pick_random_spawn_point(char *outPos, int onlyAllowed, float heightOffs
         break;
     }
     pointIndex = math_random_int_below(*list - 1);
-    *(VecQuad *)outPos = *(VecQuad *)((char *)list + pointIndex * 16 + 0x10);
+    vec_copy(outPos, (char *)list + pointIndex * 16 + 0x10);
     mothership_project_point_onto_surface(outPos, heightOffset);
     return 1;
 }

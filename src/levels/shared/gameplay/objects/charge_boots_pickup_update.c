@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/charge_boots_pickup.h"
 #include "pvars/charging_weapon.h"
 #include "structs/moby.h"
@@ -130,10 +131,10 @@ void sheep_shot_spawn_hit_sparks(float *pos, int unused, int mode)
 
     blue_explosion_spawn(0.1f, pos, 0, 15, 10, 0, 20, 0, 0, 1, 0);
     for (i = 0; i < 2; i++) {
-        pitch = math_random_float_range(-0.9599312f, -1.3962636f);
+        pitch = math_random_float_range(-DEG(55), -DEG(80));
         heading = math_random_angle();
         speed = math_random_float_range(0.0f, 0.5f);
-        vec_build_spherical_offset(velocity, speed * 0.016666668f, heading, pitch);
+        vec_build_spherical_offset(velocity, speed * PER_SEC(1), heading, pitch);
         FastVecSub(offset, g_camera_l00_position, pos);
         vec_scale_to_length(offset, offset, 0.3f);
         FastVecAdd(pos, pos, offset);

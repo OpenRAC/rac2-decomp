@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 
 #include "structs/moby.h"
@@ -49,18 +50,18 @@ void guard_switch_animation_pal(Moby *moby, s32 anim_id, s32 anim_flags, s32 ble
         rate_b = g_guard_anim_rate_b;
         rate_c = g_guard_anim_rate_c;
         rate_d = g_guard_anim_rate_d;
-        moby_set_controller_speed_limits(moby, rate_a * 0.00040000002f, rate_b * 0.020000001f,
-            rate_c * 6.981318e-06f,
-            rate_d * 0.0003490659f);
+        moby_set_controller_speed_limits(moby, rate_a * PAL_ACCEL(PER_SEC_SQ(1)), rate_b * PAL_SPEED(PER_SEC(1)),
+            rate_c * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+            rate_d * PAL_SPEED(DEG_PER_SEC(1)));
         vars->field_118 = vars->field_118 * 2.0f;
     } else {
         rate_a = g_guard_switch_rate_a;
         rate_b = g_guard_switch_rate_b;
         rate_c = g_guard_anim_rate_c;
         rate_d = g_guard_anim_rate_d;
-        moby_set_controller_speed_limits(moby, rate_a * 0.00040000002f, rate_b * 0.020000001f,
-            rate_c * 6.981318e-06f,
-            rate_d * 0.0003490659f);
+        moby_set_controller_speed_limits(moby, rate_a * PAL_ACCEL(PER_SEC_SQ(1)), rate_b * PAL_SPEED(PER_SEC(1)),
+            rate_c * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+            rate_d * PAL_SPEED(DEG_PER_SEC(1)));
         vars->field_118 = vars->field_118 * 2.0f;
     }
     if ((u32)(anim_id - 13) < 3) {
@@ -83,8 +84,8 @@ void guard_switch_animation_pal(Moby *moby, s32 anim_id, s32 anim_flags, s32 ble
         vars->field_74 = 0.006f;
         vars->field_62 = 0x11;
         vars->field_C6 = 0;
-        vars->field_6C = 0.44000003f;
-        vars->field_70 = 0.14000002f;
+        vars->field_6C = PAL_SPEED(PER_SEC(22));
+        vars->field_70 = PAL_SPEED(PER_SEC(7));
         vars->field_78 = 0.012f;
         vars->field_7C = 0.006f;
         vars->field_61 = 0x12;

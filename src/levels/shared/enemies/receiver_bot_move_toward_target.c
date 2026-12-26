@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "game/moby.h"
@@ -32,7 +33,7 @@ void receiver_bot_move_toward_target(Moby *moby) {
         vars->move.accel *= 10.0f;
         saved_limit = vars->move.max_slope;
         saved_rate = vars->move.max_step_down;
-        vars->move.max_slope = 3.1415927f;
+        vars->move.max_slope = PI;
         vars->move.max_step_down = 0.5f;
         moby_l01_turn_toward_target(moby,scaled_vec);
         vars->move.max_speed *= 0.1f;

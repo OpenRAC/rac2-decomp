@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -41,7 +42,7 @@ void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
         state->part_2B0.scale.f[2] = epsilon;
         state->part_2B0.scale.f[1] = epsilon;
         state->part_2B0.scale.f[0] = epsilon;
-        vec_random_direction((char *)&vec, 1.0f / 60.0f, 0.0500000045f);
+        vec_random_direction((char *)&vec, 1.0f / 60.0f, PER_SEC(3));
         part_spawn_masked_debris(object, 0x20, (char *)&vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->collision = 0;

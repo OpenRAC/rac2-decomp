@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ void dobbo_destroy_with_debris(Moby *object)
     part_spawn_explosion_with_sparks(object, &position, -1, 0.333f, 0.0f);
     FastVecSub(&impulse, origin, g_hero.motion.pos);
     impulse.f[2] = 0.0f;
-    vec_scale_to_length(&impulse, &impulse, 0.10000001f);
+    vec_scale_to_length(&impulse, &impulse, PER_SEC(6));
     part_spawn_masked_debris(object, 0x1F, impulse.f, 3.0f, 6.0f, 3.0f, 6.0f, 255);
     DeleteMoby(object);
 }

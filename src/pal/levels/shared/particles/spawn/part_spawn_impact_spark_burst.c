@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
 
     for (i = 19; i >= 0; i--) {
         f = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero.gravity_dir, -(f * 0.020000001f));
+        FastVecScale((char *)dir, g_hero.gravity_dir, -(f * PAL_SPEED(PER_SEC(1))));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         f = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -55,9 +56,9 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
             *(unsigned char *)(record + 0xB) = *(unsigned char *)((char *)particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
-        mag = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(dir, scale * 0.020000001f, angle, mag);
+        mag = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, mag);
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
@@ -92,9 +93,9 @@ void part_spawn_small_spark_burst_pal(float *origin)
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         math_random_float_range(0.05f, 0.2f);
         speed = 210000.0f;
-        mag = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(dir, scale * 0.020000001f, angle, mag);
+        mag = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, mag);
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);

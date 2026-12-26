@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -87,7 +88,7 @@ void DrawWavyBeamToTarget(Moby *moby) {
         p->w = widths.f[0];
     }
     phase = state->phase;
-    angle_step = 1.0f / IntToFloat(13) * 3.1415927f;
+    angle_step = 1.0f / IntToFloat(13) * PI;
     for (j = 1; j < 13; j++) {
         Vec4f *q = &points[j];
 
@@ -104,7 +105,7 @@ void DrawWavyBeamToTarget(Moby *moby) {
         segment = math_random_int_below(12);
         t = math_random_float_range(0.0f, 1.0f);
         lerp_vector(&spark_pos, &points[segment], &points[segment + 1], t);
-        spark_velocity.z = -(math_random_float_range(range.f[2], range.f[3]) * 0.016666668f);
+        spark_velocity.z = -(math_random_float_range(range.f[2], range.f[3]) * PER_SEC(1));
         spark_kind = (u8)math_random_int_range(kinds.b[2], kinds.b[3]);
         part_spawn_hero_relative(&spark_pos, &spark_velocity, colours.i[1], sizes.f[1], spark_kind, (u8)math_random_int_below(255), 0);
     }

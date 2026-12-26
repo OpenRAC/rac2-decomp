@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "game/math.h"
@@ -25,7 +26,7 @@ void anim_update_foot_tilt_angles(Moby *self, MoveController *ctl, float x)
     inv = 1.0f / (leftWeight + rightWeight);
     leftWeight *= inv;
     rightWeight *= inv;
-    limit = 1.5707965f;
+    limit = DEG(90);
     d = fast_subtract_rotations(x, self->rot[2]);
     if (limit < d)
         d = limit;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
@@ -104,10 +105,10 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
         if (*(float *)(vars_bytes + 0x7C) > 0) {
             angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - moby->position[0],
                                   *(float *)(g_special_moby_list[count] + 0x14) - moby->position[1]);
-            if (FastDiffRots(angle, moby->rot[2]) > 0.741765022277832f) continue;
+            if (FastDiffRots(angle, moby->rot[2]) > 0.741765f) continue;
             angle = fast_arc_tan(vec_distance_xy(moby->position, g_special_moby_list[count] + 0x10),
                                   *(float *)(g_special_moby_list[count] + 0x18) - moby->position[2]);
-            if (FastDiffRots(angle, -moby->rot[1]) > 0.523598849773407f) continue;
+            if (FastDiffRots(angle, -moby->rot[1]) > 0.52359885f) continue;
         }
         if (fast_vec_dist(moby->position, (char *)g_special_moby_list[count] + 0x10) > radius * 0.75f) {
             B990Impact impact;
@@ -123,7 +124,7 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
             impact.vector[0] = FastCos(angle);
             impact.vector[1] = FastSin(angle);
             impact.vector[2] = 1.0f;
-            impact.vector[3] = 5627.9248046875f;
+            impact.vector[3] = 5627.925f;
             QueueMobyImpact(g_special_moby_list[count], &impact);
             PlayMobySound(sound_id, sound_arg, *(void **)(vars_bytes + 0x74));
         }
@@ -134,14 +135,14 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
     for (side = 0; side < 2; side++) {
         sign = (side & 1) ? 1.0f : -1.0f;
         for (i = 0; i < 5; i++) {
-            angle0 = FastNormalizeAngle(IntToFloat(i) * sign * 0.1396263688802719f);
-            angle1 = FastNormalizeAngle(IntToFloat(i + 1) * sign * 0.1396263688802719f);
+            angle0 = FastNormalizeAngle(IntToFloat(i) * sign * 0.13962637f);
+            angle1 = FastNormalizeAngle(IntToFloat(i + 1) * sign * 0.13962637f);
             vec_build_spherical_offset(ray[0], range, FastAddRotations(angle0, moby->rot[2]), -moby->rot[1]);
             vec_build_spherical_offset(ray[1], range, FastAddRotations(angle1, moby->rot[2]), -moby->rot[1]);
             add_vectors(ray[2], ray[0], moby->position);
             add_vectors(ray[2], ray[1], moby->position);
             if (CollLine(ray[0], ray[1], ray_mask, *(void **)(vars_bytes + 0x74), ray_result)) {
-                vec_build_spherical_offset(ray[2], 0.40000004f, moby->rot[2], -moby->rot[1]);
+                vec_build_spherical_offset(ray[2], PAL_SPEED(PER_SEC(20)), moby->rot[2], -moby->rot[1]);
                 part_l04_spawn_burst_pal(&g_spark_origin_quad, ray[2], spark_kind, spark_arg);
             }
         }

@@ -2,6 +2,7 @@
 /* item_reward_trigger_update_pal, the PAL copy of item_reward_trigger_update (src/game/gameplay/item_reward_trigger_update.c) with three
  * callees renamed. */
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "pvars/item_trigger.h"
 #include "structs/hero.h"
@@ -98,7 +99,7 @@ void item_reward_trigger_update_pal(Moby *moby)
         }
         vars->tail.b.has_request = 1;
         req_launch_queued(g_loader_movie);
-        if (g_game_time < 5 || (g_current_map_index == 6 && vars->request_list == 0))
+        if (g_game_time < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
             game_set_slowdown_factor_pal();
         moby_set_state(moby, 3, -1);
         break;
@@ -110,7 +111,7 @@ void item_reward_trigger_update_pal(Moby *moby)
             }
             moby_set_state(moby, 4, -1);
         }
-        if (g_current_map_index != 0)
+        if (g_current_map_index != LEVEL_ARANOS_TUTORIAL)
             break;
         if (vars->item == -1)
             break;

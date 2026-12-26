@@ -30,7 +30,7 @@ void projectile_l20_update(Moby *moby) {
     char *velocity;
     char hit_info[0x30];
 
-    *(VecQuad *)vars->last_position = *(VecQuad *)position;
+    vec_copy(vars->last_position, position);
     velocity = ((char *)vars->velocity);
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, vars->radius);

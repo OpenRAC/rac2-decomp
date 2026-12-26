@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
@@ -67,7 +68,7 @@ void hover_enemy_update_body_group(Moby *self)
     if(result) {
         if(result==5) {
             vars->reaction.spin[0]=0;
-            vars->reaction.spin[1]=0.8377581834793091f;
+            vars->reaction.spin[1]=PER_SEC(DEG(2880));
         }
         hover_enemy_alert_group(self);
         group_pass_lead_token(self);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -37,11 +39,11 @@ void hrugis_update_scene_effects_us2(void)
             int class_id = MOBY_CLASS_TV_SCREENS;
             if (current->oclass == class_id && g_current_map_index != 0x33) {
                 char *state = current->pvars;
-                if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
+                if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }
-    if (g_current_map_index != 10 || g_scene_marker_state.mode) return;
+    if (g_current_map_index != LEVEL_HRUGIS_CLOUD || g_scene_marker_state.mode) return;
     obj = g_scene_marker_state.objects[2];
     if (g_scene_marker_state.frame == 0x195) {
         vec_fast_to_int_helper(obj->cur_frame_data + 0x10, (char *)scratch.matrix);
@@ -62,7 +64,7 @@ void hrugis_update_scene_effects_us2(void)
         scratch.vectors.dest[1] += math_random_signed_float_range(0.5f, 1.5f);
         scratch.vectors.dest[2] += math_random_signed_float_range(0.5f, 1.5f);
         FastVecSub((char *)scratch.vectors.delta, (char *)scratch.vectors.dest, (char *)pos);
-        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, 1.1666667461395264f);
+        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, PER_SEC(70));
         moby_spawn_shot_effect(obj, (char *)pos, (char *)scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
     }
 }

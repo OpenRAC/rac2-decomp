@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "structs/pad.h"
 #include "structs/collision.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -55,7 +57,6 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges_pal(char *);
 extern CollisionHit g_collision_l30_result NOT_SDA;
-extern int g_pad_held_flags NOT_SDA;
 extern char g_camera_l30_position[] NOT_SDA;
 typedef struct {
     Vec4 velocity, other;
@@ -111,7 +112,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
     case 1:
         if(moby_bounds_distance(obj,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int request = TryClaimNotice(7,0x12EA,1)!=0;
-            if(g_pad_held_flags&16) in.active=request;
+            if(g_pad_state.pressed&PAD_TRIANGLE) in.active=request;
         }
         if(in.active) {
             hero_l00_set_move_state_pal(HERO_STATE_RIDE,0);
@@ -131,18 +132,18 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
             hover_read_inputs_basic(&in.x,&in.y,&in.z,&in.w);
         }
         st->throttle=in.y;
-        in.z*=0.01745329424738884f;
+        in.z*=DEG(1);
         in.z*=g_vehicle_input_z_scale;
         speed=FastVecLength(st);
         cap=g_vehicle_l30_max_speed*(0.020000001f);
         limit=g_vehicle_l30_speed_limit*(0.020000001f);
         {
             float amount=in.x*((speed<limit?speed:limit)/limit*g_vehicle_speed_blend+(1-g_vehicle_speed_blend));
-            amount*=0.0003490659f;
+            amount*=PAL_SPEED(DEG_PER_SEC(1));
             st->heading=FastAddRotations(st->heading,g_vehicle_l30_turn_rate*amount);
         }
         {
-            float rad=in.x*0.01745329424738884f;
+            float rad=in.x*DEG(1);
             float lean=g_vehicle_lean_scale*rad;
             lean*=g_vehicle_lean_blend*in.y+(1-g_vehicle_lean_blend);
             st->lean+=(lean-obj->rotation.f[0])*g_vehicle_lean_rate;
@@ -156,13 +157,13 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
         {
             float magnitude=math_fabs(in.x), throttle=IntegerPower(2,(cap-speed)/cap);
             float amount=in.y+g_vehicle_steer_scale*magnitude*sign;
-            amount*=0.00040000002f;
+            amount*=PAL_ACCEL(PER_SEC_SQ(1));
             amount*=g_vehicle_amount_scale;
             thrust=amount*throttle;
         }
         FastVecAdd(&frame.old,&obj->position,st);
         height=coll_probe_ground_height_below(&frame.old,0,0.5f);
-        st->velocity.f[2]-=g_vehicle_l30_gravity*0.00040000002f;
+        st->velocity.f[2]-=g_vehicle_l30_gravity*PAL_ACCEL(PER_SEC_SQ(1));
         if(height!=0) {
             target=height+g_vehicle_hover_height;
             if(target<frame.old.f[2]) {
@@ -220,7 +221,7 @@ physics:
             moby_transform_joint_to_world(obj,3,&frame.scratch.contact.delta);
             coll_process_hit(&frame.scratch.contact.delta,0,obj,frame.matrix,g_vehicle_contact_damage);
         }
-        if(!in.active && *(char **)((u8 *)(&g_hero.ship_moby))==obj && (g_pad_held_flags&16))obj->state=4;
+        if(!in.active && *(char **)((u8 *)(&g_hero.ship_moby))==obj && (g_pad_state.pressed&PAD_TRIANGLE))obj->state=4;
         break;
     case 4:
         obj->flags=(int)obj->mclass->collision;
@@ -242,10 +243,10 @@ physics:
         break;
     }
     st->base_height=obj->position.f[2];
-    st->phase=FastAddRotations(st->phase,g_vehicle_bob_speed*0.0003490659f);
+    st->phase=FastAddRotations(st->phase,g_vehicle_bob_speed*PAL_SPEED(DEG_PER_SEC(1)));
     st->bob=FastSin(st->phase)*g_vehicle_l30_bob_amplitude;
     obj->position.f[2]+=st->bob;
-    moby_wobble(obj,&st->tilt_x,&st->tilt_y,g_vehicle_tilt_x_degrees*0.01745329424738884f,g_vehicle_tilt_y_rate*0.0003490659f,g_vehicle_tilt_z_rate*0.0003490659f);
+    moby_wobble(obj,&st->tilt_x,&st->tilt_y,g_vehicle_tilt_x_degrees*DEG(1),g_vehicle_tilt_y_rate*PAL_SPEED(DEG_PER_SEC(1)),g_vehicle_tilt_z_rate*PAL_SPEED(DEG_PER_SEC(1)));
     obj->rotation.f[2]=st->heading;
     obj->rotation.f[0]=FastAddRotations(obj->rotation.f[0],st->lean);
     obj->rotation.f[1]=FastAddRotations(obj->rotation.f[1],st->pitch);

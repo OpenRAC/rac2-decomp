@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -153,7 +154,7 @@ s32 UpdateSoundVoices(void) {
         --g_sound_state.fade_timer;
         switch (g_sound_state.fade_state) {
         case SOUND_FADE_UP:
-            scale = g_sound_state.fade_timer * 0.10000000894f + 1.0f;
+            scale = g_sound_state.fade_timer * PER_SEC(6) + 1.0f;
             if (g_sound_state.fade_timer <= 0) g_sound_state.fade_state = SOUND_FADE_NONE;
             break;
         case SOUND_FADE_DOWN:
@@ -208,8 +209,8 @@ s32 UpdateSoundVoices(void) {
         owner_removed = 0;
         if (moby != 0) {
             u8 owner_state = moby->state;
-            if (owner_state != 0xFE) {
-                if (owner_state != 0xFD)
+            if (owner_state != MOBY_FREE) {
+                if (owner_state != MOBY_DELETED)
                     goto owner_checked_label;
             }
             owner_removed = 1;

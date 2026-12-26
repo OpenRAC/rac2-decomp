@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -131,7 +132,7 @@ void hero_update_timers_and_reach(void) {
             FastVecAdd(sum, sum, delta);
         }
         FastVecScale(sum, sum, 1.0f/(float)count);
-        if (FastVecLength(sum)<0.016666668f) {
+        if (FastVecLength(sum)<PER_SEC(1)) {
             g_hero.still_frames++;
             goto history_done;
         }

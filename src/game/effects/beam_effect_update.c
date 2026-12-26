@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
@@ -20,7 +21,6 @@ typedef struct {
     f32 f38;
     f32 f3C;
 } V_4198;
-extern s32 g_pad_pressed_flags;
 extern s32 stub_empty_29(s32);
 extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(void *);
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
@@ -39,7 +39,7 @@ void beam_effect_update(void *p) {
                     && g_hero.anim_frame >= 6.0f && g_hero.anim_frame <= 16.0f)) {
                 if (!g_hero.past_jump_apex) want_active = 1;
             }
-            if (g_hero.state.current == HERO_STATE_LEVITATOR && (g_pad_pressed_flags & 0x40)) want_active = 1;
+            if (g_hero.state.current == HERO_STATE_LEVITATOR && (g_pad_state.held & PAD_CROSS)) want_active = 1;
             if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
                 if (g_hero.state_timer < 44) {
                     want_active = 1;

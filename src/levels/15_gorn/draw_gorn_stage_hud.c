@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
@@ -11,7 +12,7 @@
 #include "globals/gorn_challenge_vars.h"
 
 /* DrawGornStageHud (DrawGornStageHud): the Gorn stage HUD, ported from DrawHrugisMissionHud
-   (draw_hrugis_mission_hud.c). The mission text for the current stage, the ship's health and ammo bars,
+   draw_hrugis_mission_hud.c. The mission text for the current stage, the ship's health and ammo bars,
    the weapon icons and the three corner sprites.
 
    Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests
@@ -185,14 +186,14 @@ s32 DrawGornStageHud(void) {
             }
             break;
         case 14:
-            if (ratio > 0.6666667f) {
-                ratio -= 0.6666667f;
+            if (ratio > PER_SEC(40)) {
+                ratio -= PER_SEC(40);
                 tweenColor = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
                 gfx_draw_scaled_object(g_label_sprite_f, x, y, (s32)tweenColor, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_label_sprite_e, x, y, 0x8000ff00, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_label_sprite_d, x, y, 0x8000ff00, 1.0f, 0.0f);
-            } else if (ratio > 0.33333334f) {
-                ratio -= 0.33333334f;
+            } else if (ratio > PER_SEC(20)) {
+                ratio -= PER_SEC(20);
                 tweenColor = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
                 gfx_draw_scaled_object(g_label_sprite_e, x, y, (s32)tweenColor, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_label_sprite_d, x, y, 0x8000ff00, 1.0f, 0.0f);

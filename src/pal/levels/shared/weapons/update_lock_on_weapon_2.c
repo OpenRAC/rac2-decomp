@@ -113,7 +113,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
     {
         ChargeAimConfig config = g_charge_aim_config;
 
-        SelectBestTargetInCone(moby->position, &direction, 0.436332345f, 0.436332345f, &count, list, 0x20, 0, 48.0f, 0.785398245f, 0.785398245f, 1, &config);
+        SelectBestTargetInCone(moby->position, &direction, 0.43633235f, 0.43633235f, &count, list, 0x20, 0, 48.0f, 0.78539824f, 0.78539824f, 1, &config);
     }
     }
     i = 0;
@@ -126,7 +126,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             if (info != 0)
                 height = info->aim_height;
             if ((s32)g_hero.lock_target == 0) {
-                float distance = fast_vec_dist(g_camera_l00_position, &mobys[i]->position) * 0.00666666683f;
+                float distance = fast_vec_dist(g_camera_l00_position, &mobys[i]->position) * 0.006666667f;
 
                 FastVecScale(&aim, &mobys[i]->rot_rows[2], height);
                 FastVecAdd(&aim, &mobys[i]->position, &aim);
@@ -158,7 +158,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
                     Moby *hit = g_area_hit_targets[j];
                     float *hp = (float *)moby_get_target_info(hit);
 
-                    if (hit->in_view != 0 && hit->draw_dist > 0 && hit != 0 && hit->state != 0xFE && hit->state != 0xFD &&
+                    if (hit->in_view != 0 && hit->draw_dist > 0 && hit != 0 && hit->state != MOBY_FREE && hit->state != MOBY_DELETED &&
                         hit->oclass != 0xC87 /* moby class 3207 */ && hit->oclass != 0xECC /* moby class 3788 */ && hp != 0 &&
                         (*hp > 0.0f || moby_is_in_special_class_range(hit) != 0) && (hit->pclass == 0 || hit->pclass->type != 5)) {
                         target = g_collision_result.moby;
@@ -175,9 +175,9 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             moby->anim_speed = 0.9f;
             vars->sound = actuator_play_waves(g_lock_on_weapon_rumble_waves);
             *(VecQuad *)offset = 0;
-            offset[0] = 0.513000011f;
+            offset[0] = 0.513f;
             offset[1] = -1.0f;
-            offset[2] = 0.182999998f;
+            offset[2] = 0.183f;
             offset[3] = 1.0f;
             matrix_mul_vec3(offset, offset, moby->rot_rows);
             FastVecAdd(muzzle, moby->position, offset);
@@ -250,18 +250,18 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         if (g_hero.item_near_wall != 0) {
             FastVecScale(flash, &moby->rot_rows[1], -1.0f);
             *(VecQuad *)offset = 0;
-            offset[0] = 0.513000011f;
+            offset[0] = 0.513f;
             offset[1] = -1.0f;
-            offset[2] = 0.182999998f;
+            offset[2] = 0.183f;
             offset[3] = 1.0f;
             matrix_mul_vec3(offset, offset, moby->rot_rows);
             FastVecAdd(spot, moby->position, offset);
         } else {
             qcopy(flash, g_hero.facing);
             *(VecQuad *)offset = 0;
-            offset[0] = 0.513000011f;
+            offset[0] = 0.513f;
             offset[1] = -1.0f;
-            offset[2] = 0.182999998f;
+            offset[2] = 0.183f;
             offset[3] = 1.0f;
             matrix_mul_vec3(offset, offset, moby->rot_rows);
             FastVecAdd(spot, moby->position, offset);

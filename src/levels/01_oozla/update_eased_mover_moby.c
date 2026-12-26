@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -64,7 +65,7 @@ extern SwampPatrolPositions *g_swamp_patrol_positions __attribute__((sda));
 }
 
 #define INTERPOLATE() { \
-    weight = 1.0f - FastCos(state->t * 3.1415927f); \
+    weight = 1.0f - FastCos(state->t * PI); \
     weight *= 0.5f; \
     FastVecSub(delta, g_swamp_patrol_positions[state->target].position, state->homePos); \
     FastVecScale(delta, delta, weight); \

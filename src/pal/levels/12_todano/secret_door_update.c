@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -37,9 +38,9 @@ void secret_door_update_pal(Moby *moby)
             vars->open_delay = 0x32;
         }
         if (fast_dec_word_timer(&vars->open_delay))
-            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 0.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(2)), PAL_ACCEL(PER_SEC_SQ(2)), PAL_SPEED(PER_SEC(4)));
         else
-            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 1.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 1.0f, PAL_ACCEL(PER_SEC_SQ(2)), PAL_ACCEL(PER_SEC_SQ(2)), PAL_SPEED(PER_SEC(4)));
         if (vars->open_speed != 0.0f) {
             *(VecQuad *)open_offset = 0;
             open_offset[0] = 1.0f;

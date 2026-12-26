@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/music.h"
 #include "game/math.h"
@@ -18,8 +20,6 @@ extern DiscTable g_disc_table;
 extern unsigned char g_is_pal_video[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
-extern unsigned int g_pad_pressed_flags;
-extern unsigned int g_pad_held_flags;
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
 extern void subtitle_init_state(void);
@@ -29,8 +29,8 @@ extern int Help_FindIndex(int);
 #define RECORD_SUBTITLE_TIME() { \
     if (g_subtitle_history[g_subtitle_state.selection].count < 65535) \
         g_subtitle_history[g_subtitle_state.selection].count++; \
-    if (((s32)(g_frame_counter[0]) * 5 + 2) / 6 > g_subtitle_history[g_subtitle_state.selection].last_time) \
-        g_subtitle_history[g_subtitle_state.selection].last_time = ((s32)(g_frame_counter[0]) * 5 + 2) / 6; \
+    if (PAL_FRAMES(g_frame_counter[0]) > g_subtitle_history[g_subtitle_state.selection].last_time) \
+        g_subtitle_history[g_subtitle_state.selection].last_time = PAL_FRAMES(g_frame_counter[0]); \
 }
 #define RECORD_SUBTITLE_LEVEL() \
     (g_subtitle_history[g_subtitle_state.selection].level_mask = \
@@ -44,7 +44,7 @@ void subtitle_update_state_machine_pal(void)
             g_subtitle_state.enabled = 1;
             g_subtitle_state.wait = 100;
         } else {
-            if (!g_subtitle_state.wait && (g_pad_pressed_flags & 0xF000))
+            if (!g_subtitle_state.wait && (g_pad_state.held & PAD_DIRECTIONS))
                 g_subtitle_state.wait = 1;
             if (g_subtitle_state.wait) {
                 g_subtitle_state.wait++;
@@ -61,7 +61,7 @@ void subtitle_update_state_machine_pal(void)
     }
     g_subtitle_state.timer++;
     if (!g_is_pal_video[4]) {
-        if (g_subtitle_entries[0][g_subtitle_state.entry].unk_008 == g_music_state.secondary.track - 6000 &&
+        if (g_subtitle_entries[0][g_subtitle_state.entry].voice_id == g_music_state.secondary.track - 6000 &&
             (unsigned short)(g_music_state.secondary.state - 6) > 1)
             g_music_state.secondary.state = STREAM_STOP;
     }
@@ -80,8 +80,8 @@ void subtitle_update_state_machine_pal(void)
             if (g_subtitle_history[g_subtitle_state.selection].count < 65535)
                 g_subtitle_history[g_subtitle_state.selection].count++;
         }
-        if (((s32)(g_frame_counter[0]) * 5 + 2) / 6 > g_subtitle_history[g_subtitle_state.selection].last_time)
-            g_subtitle_history[g_subtitle_state.selection].last_time = ((s32)(g_frame_counter[0]) * 5 + 2) / 6;
+        if (PAL_FRAMES(g_frame_counter[0]) > g_subtitle_history[g_subtitle_state.selection].last_time)
+            g_subtitle_history[g_subtitle_state.selection].last_time = PAL_FRAMES(g_frame_counter[0]);
         g_subtitle_state.entry = -1;
         g_subtitle_state.state = 0;
         g_subtitle_state.flag3_a = 0;
@@ -99,13 +99,13 @@ void subtitle_update_state_machine_pal(void)
     case 1:
     case 2:
         if (g_is_pal_video[4]) {
-            if (g_subtitle_entries[0][g_subtitle_state.entry].unk_008 != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].unk_008] &&
+            if (g_subtitle_entries[0][g_subtitle_state.entry].voice_id != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].voice_id] &&
                 !(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
                 g_music_state.queued_volume = 0;
                 g_music_state.queued_secondary_track = g_subtitle_state.selection + 6000;
             }
         }
-        if (g_pad_held_flags & 16) {
+        if (g_pad_state.pressed & PAD_TRIANGLE) {
             RECORD_SUBTITLE_TIME();
             g_subtitle_state.state = 7;
             g_subtitle_state.timer = 0;
@@ -115,15 +115,15 @@ void subtitle_update_state_machine_pal(void)
         if (g_subtitle_state.timer <= 0)
             return;
         if ((g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track >= 6000) ||
-            g_subtitle_entries[0][g_subtitle_state.entry].unk_008 == -1 || !g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].unk_008] ||
-            g_subtitle_entries[0][g_subtitle_state.entry].unk_008 != g_music_state.secondary.track - 6000) {
+            g_subtitle_entries[0][g_subtitle_state.entry].voice_id == -1 || !g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].voice_id] ||
+            g_subtitle_entries[0][g_subtitle_state.entry].voice_id != g_music_state.secondary.track - 6000) {
             g_subtitle_state.state = 3;
             g_subtitle_state.timer = 0;
         }
         break;
     case 3:
         ForceClaimNotice(5, 0, 1);
-        if (g_pad_held_flags & 16) {
+        if (g_pad_state.pressed & PAD_TRIANGLE) {
             RECORD_SUBTITLE_TIME();
             g_subtitle_state.state = 7;
             g_subtitle_state.timer = 0;
@@ -138,7 +138,7 @@ void subtitle_update_state_machine_pal(void)
     case 4: {
         int subtitles;
         ForceClaimNotice(5, 0, 1);
-        if (g_pad_held_flags & 16) {
+        if (g_pad_state.pressed & PAD_TRIANGLE) {
             RECORD_SUBTITLE_TIME();
             RECORD_SUBTITLE_LEVEL();
             g_subtitle_state.state = 6;
@@ -148,12 +148,12 @@ void subtitle_update_state_machine_pal(void)
         if (g_subtitle_state.timer < 4)
             return;
         subtitles = g_is_pal_video[4];
-        if (!(g_subtitle_entries[0][g_subtitle_state.entry].unk_008 != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].unk_008] &&
-            g_subtitle_entries[0][g_subtitle_state.entry].unk_008 != g_music_state.secondary.track - 6000 && subtitles)) {
-            if (g_subtitle_entries[0][g_subtitle_state.entry].unk_008 != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].unk_008] &&
+        if (!(g_subtitle_entries[0][g_subtitle_state.entry].voice_id != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].voice_id] &&
+            g_subtitle_entries[0][g_subtitle_state.entry].voice_id != g_music_state.secondary.track - 6000 && subtitles)) {
+            if (g_subtitle_entries[0][g_subtitle_state.entry].voice_id != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].voice_id] &&
                 (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track < 6000) && subtitles)
                 return;
-            if (subtitles && g_subtitle_entries[0][g_subtitle_state.entry].unk_008 == g_music_state.secondary.track - 6000)
+            if (subtitles && g_subtitle_entries[0][g_subtitle_state.entry].voice_id == g_music_state.secondary.track - 6000)
                 snd_resume_music_stream();
             g_subtitle_state.state = 5;
             g_subtitle_state.timer = 0;
@@ -165,17 +165,17 @@ void subtitle_update_state_machine_pal(void)
     }
     case 5:
         ForceClaimNotice(5, 0, 1);
-        if (g_subtitle_state.timer >= ((s32)(g_subtitle_state.duration) * 5 + 2) / 6) {
-            if (g_subtitle_entries[0][g_subtitle_state.entry].unk_008 == -1 || !g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].unk_008] ||
+        if (g_subtitle_state.timer >= PAL_FRAMES(g_subtitle_state.duration)) {
+            if (g_subtitle_entries[0][g_subtitle_state.entry].voice_id == -1 || !g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].voice_id] ||
                 !g_is_pal_video[4])
                 goto close;
         }
         if (g_is_pal_video[4]) {
-            if (g_subtitle_entries[0][g_subtitle_state.entry].unk_008 != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].unk_008] &&
-                g_subtitle_entries[0][g_subtitle_state.entry].unk_008 != g_music_state.secondary.track - 6000)
+            if (g_subtitle_entries[0][g_subtitle_state.entry].voice_id != -1 && g_disc_table.help_speech[0][g_subtitle_entries[0][g_subtitle_state.entry].voice_id] &&
+                g_subtitle_entries[0][g_subtitle_state.entry].voice_id != g_music_state.secondary.track - 6000)
                 goto close;
         }
-        if (!(g_pad_held_flags & 16))
+        if (!(g_pad_state.pressed & PAD_TRIANGLE))
             return;
     close:
         RECORD_SUBTITLE_TIME();
@@ -184,14 +184,14 @@ void subtitle_update_state_machine_pal(void)
         RECORD_SUBTITLE_LEVEL();
         break;
     case 6:
-        if (*(unsigned short *)&g_is_pal_video[4] && g_subtitle_state.timer < 4 && !(g_pad_held_flags & 16))
+        if (*(unsigned short *)&g_is_pal_video[4] && g_subtitle_state.timer < 4 && !(g_pad_state.pressed & PAD_TRIANGLE))
             return;
         g_subtitle_state.state = 7;
         g_subtitle_state.timer = 0;
         break;
     case 7:
         ForceClaimNotice(5, 0, 1);
-        if (g_subtitle_entries[0][g_subtitle_state.entry].unk_008 == g_music_state.secondary.track - 6000 &&
+        if (g_subtitle_entries[0][g_subtitle_state.entry].voice_id == g_music_state.secondary.track - 6000 &&
             (unsigned short)(g_music_state.secondary.state - 6) > 1)
             g_music_state.secondary.state = STREAM_STOP;
         if (g_subtitle_state.timer < 8)

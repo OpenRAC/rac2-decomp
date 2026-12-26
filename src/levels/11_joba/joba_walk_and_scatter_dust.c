@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -44,7 +45,7 @@ void joba_walk_and_scatter_dust(Moby *obj, float *target)
         origin[2] -= 0.2f;
         lifetime = 60;
         for (i = 9; i >= 0; i--) {
-            vec_random_direction(velocity, 0.005000000353902578f, 0.050000004f);
+            vec_random_direction(velocity, PER_SEC(0.3f), PER_SEC(3));
             type = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
             scale = math_random_float_range(0.3f, 1.0f) * 210000.0f;
             pos[0] = origin[0] + math_random_signed_float_range(0, 0.3f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -58,11 +59,11 @@ void extermibot_update_states(Moby *self)
                 vec_scale_to_length(vec, self->rot_rows, 2.0f);
                 FastVecAdd(vec, vec, self->position);
                 vec[2] -= 6.0f;
-                moby_aim_move_record_at_target(self, vec, 0.033333335f, 0.0055555557f);
+                moby_aim_move_record_at_target(self, vec, PER_SEC(2), PER_SEC_SQ(20));
             }
             if (self->command == 1) {
-                ApproachValue(self->rot, 0.0f, 0.052359886f);
-                ApproachValue(&self->rot[1], 0.0f, 0.052359886f);
+                ApproachValue(self->rot, 0.0f, PER_SEC(DEG(180)));
+                ApproachValue(&self->rot[1], 0.0f, PER_SEC(DEG(180)));
                 vars->move.flags |= 2;
                 if (vars->body != 0)
                     *(int *)(((u8 *)vars->body) + 0x98) = 0;

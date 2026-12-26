@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/checkpoint.h"
 #include "pvars/collectible_spot.h"
 #include "structs/voice.h"
@@ -41,7 +43,7 @@ void collectible_spot_update_pal(Moby *moby) {
                     position[0] = 363.18f;
                     position[1] = 680.68f;
                     position[2] = 155.73f;
-                    rotation[2] = 2.3561947f;
+                    rotation[2] = DEG_PER_SEC(8100);
                     rotation[0] = 0;
                     rotation[1] = 0;
                     hero_reset_position_and_direction_pal(position, rotation, 0, 1);
@@ -51,7 +53,7 @@ void collectible_spot_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
-        if (g_current_map_index == 11) {
+        if (g_current_map_index == LEVEL_JOBA) {
             record = VOICE_ROW(vars->slot);
             if ((int)record->voice.moby != (int)g_hero.moby || record->voice.state == VOICE_FREE)
                 vars->slot = snd_start_in_slot(27, 6, (int)g_hero.moby);

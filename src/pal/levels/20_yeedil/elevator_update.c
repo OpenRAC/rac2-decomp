@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -97,10 +98,10 @@ void cycling_platform_update_pal(Moby *moby) {
     case 0:
         qcopy(state->start_position, moby->position);
         state->ride.flags |= 1;
-        state->duration = (state->duration * 5 + 2) / 6;
-        state->start_delay = (state->start_delay * 5 + 2) / 6;
-        state->lower_delay = (state->lower_delay * 5 + 2) / 6;
-        state->upper_delay = (state->upper_delay * 5 + 2) / 6;
+        state->duration = PAL_FRAMES(state->duration);
+        state->start_delay = PAL_FRAMES(state->start_delay);
+        state->lower_delay = PAL_FRAMES(state->lower_delay);
+        state->upper_delay = PAL_FRAMES(state->upper_delay);
         moby_set_flag_bit(moby, 1);
         moby_set_state((int)moby, 4, -1);
         break;

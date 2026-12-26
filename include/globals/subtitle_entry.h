@@ -6,7 +6,7 @@
 typedef struct SubtitleEntry {
     /* 0x000 */ u8 *text;
     /* 0x004 */ s32 unk_004;
-    /* 0x008 */ s32 unk_008;
+    /* 0x008 */ s32 voice_id;
     /* 0x00C */ s32 unk0_C;
 } SubtitleEntry;
 

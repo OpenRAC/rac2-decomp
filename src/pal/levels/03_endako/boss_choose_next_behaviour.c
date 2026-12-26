@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
 #include "game/moby.h"
@@ -45,12 +47,12 @@ void boss_choose_next_behaviour_pal(Moby *entity) {
     case 0:
         moby_set_state(entity, 7, 3);
         if (state->attack_choices >= 2) {
-            state->left_speed = 0.6981318f;
-            state->right_speed = -0.6981318f;
+            state->left_speed = DEG(40);
+            state->right_speed = -DEG(40);
         } else if (math_random_int_below(2) != 0) {
-            state->left_speed = 0.6981318f;
+            state->left_speed = DEG(40);
         } else {
-            state->right_speed = -0.6981318f;
+            state->right_speed = -DEG(40);
         }
         state->attack_skips_3 = 1;
         break;
@@ -60,7 +62,7 @@ void boss_choose_next_behaviour_pal(Moby *entity) {
         state->attack_skips = math_random_int_below(2) + 1;
         break;
     case 2:
-        state->timer_2E4 = (((int)(g_endako_boss_initial_timer) * 5 + 2) / 6);
+        state->timer_2E4 = PAL_FRAMES(g_endako_boss_initial_timer);
         moby_set_state(entity, 12, 5);
         state->attack_skips = 1;
         break;

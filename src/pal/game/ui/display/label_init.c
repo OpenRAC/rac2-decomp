@@ -13,7 +13,7 @@ void label_init_pal(UiLabel *self)
     self->style = 1;
     self->text = 0;
     *self->base.scale = 1.0f;
-    (self->base.scale)[1] = 1.0f;
+    self->base.scale[1] = 1.0f;
     self->alignment = 1;
     self->fits = 0;
     self->max_width = 0x200;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "structs/moby.h"
 extern s32 ref_L16_0041EBE8_00(s8 *);
@@ -30,8 +31,8 @@ void swing_to_angle_update_pal(Moby *moby) {
         }
         break;
     case 1:
-        velocity = g_snivelak_swing_speed + (g_snivelak_swing_accel_arcsec * 6.981318e-06f);
-        target_angle = g_snivelak_swing_target_degrees * 0.0174532942473888397216796875f;
+        velocity = g_snivelak_swing_speed + (g_snivelak_swing_accel_arcsec * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
+        target_angle = g_snivelak_swing_target_degrees * DEG(1);
         angle = g_snivelak_swing_angle + velocity;
         g_snivelak_swing_speed = velocity;
         g_snivelak_swing_angle = angle;
@@ -39,7 +40,7 @@ void swing_to_angle_update_pal(Moby *moby) {
             g_snivelak_swing_angle = target_angle;
             damped_velocity = velocity * g_snivelak_swing_bounce_factor;
             g_001B3AAC = damped_velocity;
-            if (ref_L16_0041EBE8_02(damped_velocity) < 0.0003490659f) {
+            if (ref_L16_0041EBE8_02(damped_velocity) < PAL_SPEED(DEG_PER_SEC(1))) {
                 ref_L16_0041EBE8_01(moby, 2, -1);
             }
         }

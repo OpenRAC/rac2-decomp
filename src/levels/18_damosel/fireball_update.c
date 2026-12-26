@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "pvars/fireball.h"
 #include "structs/moby.h"
@@ -42,7 +43,7 @@ extern int g_fireball_ring_spark_count __attribute__((sda));
    vars+0x24 (probably the one that fired), so the fireball ignores it. */
 static inline int same_group(FireballVars *st) {
     int same=0;
-    if(COLL->moby && (u8 *)st->owner) same=*(short *)((u8 *)(COLL->moby) + 0xaa)==st->owner->oclass;
+    if(COLL->moby && (u8 *)st->owner) same=*(short *)((u8 *)COLL->moby + 0xaa)==st->owner->oclass;
     return same;
 }
 /* Limits a speed to the range low to high. */
@@ -73,7 +74,7 @@ void fireball_update(u8 *obj) {
             for(i=0;i<g_fireball_spark_count;i++) {
                 float life_ratio, denominator, speed_jitter, trail_fraction;
                 Particle *spark;
-                *(VecQuad *)temp=*(VecQuad *)(obj+0x10);
+                vec_copy(temp, obj+0x10);
                 trail_fraction=(float)i; trail_fraction*=0.3333f;
                 LerpVector4(pos,temp,delta,trail_fraction);
                 {s16 particleLifetime=120;
@@ -99,12 +100,12 @@ void fireball_update(u8 *obj) {
                 if (obj[0x20] == 0) {
                     moby_set_state(obj,1,-1);
                     if(++st->bounces==1) {
-                        vec_set_length_xy(st->velocity,st->velocity,g_fireball_normalize_speed*0.016666668f);
+                        vec_set_length_xy(st->velocity,st->velocity,g_fireball_normalize_speed*PER_SEC(1));
                         st->velocity[2]*=g_fireball_damping;
                     } else {
                         FastVecScale(temp,st->velocity,g_fireball_damping);
-                        if(vec_length_xy(temp)<g_fireball_min_speed*0.016666668f) {
-                            vec_set_length_xy(st->velocity,st->velocity,g_fireball_min_speed*0.016666668f);
+                        if(vec_length_xy(temp)<g_fireball_min_speed*PER_SEC(1)) {
+                            vec_set_length_xy(st->velocity,st->velocity,g_fireball_min_speed*PER_SEC(1));
                             st->velocity[2]*=g_fireball_damping;
                         } else qcopy(st->velocity,temp);
                     }
@@ -113,7 +114,7 @@ void fireball_update(u8 *obj) {
                     moby_set_state(obj,2,-1); st->velocity[2]=0;
                     st->velocity[3]=vec_length_xy(st->velocity);
                     st->velocity[3]*=g_fireball_damping;
-                    minimum=g_fireball_min_speed*0.016666668f;
+                    minimum=g_fireball_min_speed*PER_SEC(1);
                     if(st->velocity[3]<minimum) st->velocity[3]=minimum;
                     vec_scale_to_length(st->velocity,st->velocity,st->velocity[3]);
                     st->life_step=1.0f/IntToFloat(st->frames_left);
@@ -129,7 +130,7 @@ void fireball_update(u8 *obj) {
         green=FloatToInt(delta[1]*fade); blue=FloatToInt(delta[2]*fade);
         {u32 color=(u32)blue<<16; color|=0xff000000; color|=green<<8; color|=red; OBJ->i[0x1e]=color;}
         {float speed=st->velocity[3]*((g_fireball_speed_scale-1.0f)+1.0f);
-        minimum=g_fireball_min_speed*0.016666668f;
+        minimum=g_fireball_min_speed*PER_SEC(1);
         st->velocity[3]=speed;
         if(speed<minimum) st->velocity[3]=minimum;}
         vec_scale_to_length(st->velocity,st->velocity,st->velocity[3]);
@@ -171,13 +172,13 @@ void fireball_update(u8 *obj) {
         if(obj[0x20]<2) speed=vec_length_xy(st->velocity);
         else if(obj[0x20]==2) speed=st->velocity[3];
         else return;
-        speed=clamp_speed(speed,0.0033333336f,0.10000001f);
+        speed=clamp_speed(speed,0.0033333336f,PER_SEC(6));
         speed-=0.0033333336f;
         angle=0.09666668f;
         angle=speed/angle;
         angle*=7.0f;
         angle+=1.0f;
-        angle*=0.017453294f;
+        angle*=DEG(1);
         OBJ->f[0x3d]=FastAddRotations(angle,OBJ->f[0x3d]);
     }
     if(OBJ->f[0x4]<2 || OBJ->f[0x4]>1021 || OBJ->f[0x5]<2 || OBJ->f[0x5]>1021 || OBJ->f[0x6]<2 || OBJ->f[0x6]>1021)DeleteMoby(obj);

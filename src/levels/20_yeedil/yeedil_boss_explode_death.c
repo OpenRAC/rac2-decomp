@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -199,7 +200,7 @@ objectsDone:
             velocity.f[3] = scale;
             vec_clear_128(&accel);
             accel.f[3] = scale;
-            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[0], g_yeedil_death_accel_range[1]) * 0.0166666675f;
+            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[0], g_yeedil_death_accel_range[1]) * PER_SEC(1);
             c = math_random_int_range(1, g_yeedil_death_range_table_gp);
             d = math_random_int_range(g_yeedil_death_range_table[1], g_yeedil_death_range_table[2]);
             part_spawn_trail(&position, &velocity, &accel, color_a, color_b, c, d, 60, g_yeedil_death_trail_param);
@@ -217,7 +218,7 @@ objectsDone:
             qzero_nc(&velocity);
             velocity.f[2] = math_random_angle();
             qzero_nc(&accel);
-            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * 0.0166666675f;
+            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * PER_SEC(1);
             debris_l20_spawn_piece(self, (char *)&position, (char *)&velocity, (char *)&accel);
         }
     }

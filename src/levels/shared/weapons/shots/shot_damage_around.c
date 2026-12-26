@@ -33,7 +33,7 @@ void shot_damage_around(char *moby, char *vars, char *position) {
     hit.f1C = *(float *)(shot + 0x2C);
     hit.f20 = 1;
     hit.p10 = owner;
-    *(VecQuad *)&hit.f0 = *(VecQuad *)shot;
+    vec_copy(&hit.f0, shot);
     vec_set_length_xy(&hit, &hit, 1.0f);
     hit.f8 = 1.0f;
     hit.fC = HIT_PUSH_MARK;

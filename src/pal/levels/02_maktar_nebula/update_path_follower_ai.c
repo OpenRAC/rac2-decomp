@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -52,7 +53,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         state->info.max_health = 1;
         state->info.health = 1; state->info.aim_height = 1.5f; state->move.arrive_distance = 0.05f;
         state->move.clearance = 0.2f; state->move.radius = 0.825f; state->move.max_step_down = state->move.max_step_up = 0.4f;
-        state->move.max_slope = 1.5707964897155762f; state->move.walk_angle = 0.523598849773407f;
+        state->move.max_slope = DEG(90); state->move.walk_angle = DEG(30);
         state->move.flags |= 1; state->move.area_path = state->extent; state->move.body_turns[1] = &state->joint_turn;
         state->min_distance = 4; state->max_distance = 12;
         state->route_length = path_build_route_nodes(self, state->goal_node, state->route_nodes, 8);
@@ -65,15 +66,15 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     case 4:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended_pal(self, 5, 0, 17);
-            moby_set_controller_speed_limits((u8 *)self, 0.0032000002f, g_controller_speed_limit_b * 0.020000001f, 0.005026549f, 0.25132746f);
+            moby_set_controller_speed_limits((u8 *)self, PAL_ACCEL(PER_SEC_SQ(8)), g_controller_speed_limit_b * PAL_SPEED(PER_SEC(1)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
         }
-        enemy_follow_path_toward_point_pal(self, (int)(g_hero.motion.pos));
+        enemy_follow_path_toward_point_pal(self, (int)g_hero.motion.pos);
         if (state->move.target_distance < 6) moby_set_state((u8 *)self, 1, -1);
         break;
     case 2:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 4) anim_start_blended_pal(self, 4, 0, 17);
-            moby_set_controller_speed_limits((u8 *)self, 0.0016000001f, g_controller_speed_limit_a * 0.020000001f, 0.0012566373f, 0.12566373f);
+            moby_set_controller_speed_limits((u8 *)self, PAL_ACCEL(PER_SEC_SQ(4)), g_controller_speed_limit_a * PAL_SPEED(PER_SEC(1)), PAL_ACCEL(DEG_PER_SEC(3)), PAL_SPEED(PER_SEC(DEG(360))));
             path_enemy_pick_patrol_point(self, &state->side_x);
         }
         enemy_follow_path_toward_point_pal(self, (int)&state->side_x);
@@ -82,7 +83,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended_pal(self, 5, 0, 17);
-            moby_set_controller_speed_limits((u8 *)self, 0.0056000003f, g_controller_speed_limit_b * 0.020000001f, 0.005026549f, 0.5026549f);
+            moby_set_controller_speed_limits((u8 *)self, PAL_ACCEL(PER_SEC_SQ(14)), g_controller_speed_limit_b * PAL_SPEED(PER_SEC(1)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
             path_enemy_pick_patrol_point(self, &state->side_x);
         }
         enemy_follow_path_toward_point_pal(self, (int)&state->side_x);
@@ -94,8 +95,8 @@ void UpdatePathFollowerAI_pal(Moby *self) {
             state->refresh_delay = 0;
         }
         slope = FastVecDot(self->rot_rows, state->push_velocity);
-        if (slope < -0.040000003f) { if (((u8 *)self)[0x43] != 10) anim_start_blended_pal(self, 10, 0, 8); }
-        else if (slope > 0.040000003f) { if (((u8 *)self)[0x43] != 9) anim_start_blended_pal(self, 9, 0, 8); }
+        if (slope < -PAL_SPEED(PER_SEC(2))) { if (((u8 *)self)[0x43] != 10) anim_start_blended_pal(self, 10, 0, 8); }
+        else if (slope > PAL_SPEED(PER_SEC(2))) { if (((u8 *)self)[0x43] != 9) anim_start_blended_pal(self, 9, 0, 8); }
         else if (((u8 *)self)[0x43] != 7) anim_start_blended_pal(self, 7, 0, 8);
         moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         pushable_moby_update_pal(self, state->push_velocity, 0.7f, 0.5f, 0.1f, state->extent);
@@ -113,10 +114,10 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         break;
     case 7:
         FastVecAdd(self->position, self->position, state->move.velocity);
-        state->move.velocity[2] -= g_controller_rotate_rate * 0.00040000002f;
+        state->move.velocity[2] -= g_controller_rotate_rate * PAL_ACCEL(PER_SEC_SQ(1));
         path_enemy_refresh_timer_pal(self);
         if (IsPointInCuboid(self->position, state->cuboid_index)) {
-            length = vec_length_xy(state->move.velocity); if (length > 0.020000001f) length = 0.020000001f;
+            length = vec_length_xy(state->move.velocity); if (length > PAL_SPEED(PER_SEC(1))) length = PAL_SPEED(PER_SEC(1));
             vec_set_length_xy(state->move.velocity, state->move.velocity, length);
         }
         qcopy(&point,self->position); point.f[2] += 0.5f;
@@ -136,7 +137,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         break;
     }
     if (((u8 *)self)[0x31]) {
-        state->phase = FastAddRotations(state->phase, g_controller_spin_rate * 0.0003490659f);
+        state->phase = FastAddRotations(state->phase, g_controller_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
         self->glow_color = PulseColor(g_pulse_color_pair[0], g_pulse_color_pair[1], state->phase);
     }
     if ((g_frame_l02_counter[0] & 31) == (((int)self >> 8) & 31)) {

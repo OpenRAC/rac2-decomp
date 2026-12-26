@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/swamp_monster_arm.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -112,9 +113,9 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
                     }
                     if (0.1f < damage) {
                         FastVecSub(state->push, moby->position, g_hero.motion.pos);
-                        push_strength = (damage + damage + 3.0f) * 0.016666668f;
-                        if (0.20000002f < push_strength)
-                            push_strength = 0.20000002f;
+                        push_strength = (damage + damage + 3.0f) * PER_SEC(1);
+                        if (PER_SEC(12) < push_strength)
+                            push_strength = PER_SEC(12);
                         vec_scale_to_length(state->push, state->push, push_strength);
                         state->push[2] = 0;
                     }
@@ -142,5 +143,5 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
     moby->height_max = 1.0f;
     moby->height_min = 109.0f - moby->position[2];
     if (moby->behavior >= 3 && moby->behavior <= 7)
-        g_angle_limit_radians = 0.20943953f;
+        g_angle_limit_radians = DEG(12);
 }

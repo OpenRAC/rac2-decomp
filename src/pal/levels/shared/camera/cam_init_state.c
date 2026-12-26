@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* cam_init_state_pal, the PAL copy of cam_init_state: the same C, where 0.016666668f becomes
@@ -142,7 +143,7 @@ void cam_init_state_pal(Object *object)
     tail->f0C = 0;
     tail->f10 = 0;
     tail->f04 = 0;
-    rate = g_cam_chase_goal_rate * 0.020000001f;
+    rate = g_cam_chase_goal_rate * PAL_SPEED(PER_SEC(1));
     entry = table[object->f84].entry;
     entry->f58 = 0;
     vars = ((Moby *)(actors + (entry->index << 8)))->pvars;

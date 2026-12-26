@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/breakable_object4327.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -47,12 +48,12 @@ void breakable_l09_object_update(Moby *obj) {
         SpawnExplosion(first, obj->scale, 0, 12, 12, 12, 12, 12, 0, 1, 0, 0, 0, 20.0f);
         SpawnExplosionEffects(obj, second, first, 0.0f, 0.0f, 20, 1, 1, 0.0f, 0.0f, 9.0f, 0.75f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         *(VecQuad *)velocity = 0;
-        velocity[1] = 0.0666666701f;
+        velocity[1] = PER_SEC(4);
         matrix_mul_vec3(velocity,velocity,obj->rot_rows);
         SpawnTintedEffects(obj, first, 0.25f, 10, 1, velocity, 5.0f, 0.75f, 0x7FAAAA40, 1.5f, 0);
         *(VecQuad *)extra = 0;
-        extra[1] = 0.200000018f; extra[2] = -0.0833333358f;
-        part_l00_spawn_spark_burst(obj, offset, obj->scale*2.0f, extra, 0.200000018f, 60, 3, 1.0f, 5.0f, 1.0f);
+        extra[1] = PER_SEC(12); extra[2] = -PER_SEC(5);
+        part_l00_spawn_spark_burst(obj, offset, obj->scale*2.0f, extra, PER_SEC(12), 60, 3, 1.0f, 5.0f, 1.0f);
         if (g_break_group_index >= 0) {
             obj->parts_left = (1 << g_break_group_index) | 0x8000;
             moby_set_state(obj,3,-1);

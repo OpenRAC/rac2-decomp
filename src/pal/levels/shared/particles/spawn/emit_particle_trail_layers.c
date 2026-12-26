@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "globals/part_tex_by_type.h"
@@ -25,7 +26,7 @@ void EmitParticleTrailLayers_pal(Moby *moby)
     FastVecAdd(point, point, offset);
     FastVecScale(step, moby->rot_rows[2], 0.15f);
     FastVecAdd(point, point, step);
-    FastVecScale(step, moby->rot_rows[2], -0.03333333507f);
+    FastVecScale(step, moby->rot_rows[2], -PER_SEC(2));
     for (i = 8; i >= 0; i--) {
         Particle *particle;
         int rotation;

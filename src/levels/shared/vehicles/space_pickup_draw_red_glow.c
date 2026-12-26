@@ -20,7 +20,7 @@ void space_pickup_draw_red_glow(Moby *moby)
     float origin[4];
     int i;
 
-    *(VecQuad *)origin = *(VecQuad *)moby->position;
+    vec_copy(origin, moby->position);
     origin[2] += 0.25f;
     FastVecSub(position, g_pickup_glow_away_point, origin);
     vec_scale_to_length(position, position, -0.3f);
@@ -38,7 +38,7 @@ void space_pickup_draw_red_glow(Moby *moby)
             glow->spin[i] = value + 255.0f;
         if (fast_dec_word_timer(&glow->timer[i]))
             glow->timer[i] = 0xFF;
-        value = math_fabs(0.5f - IntToFloat(0xFF - glow->timer[i]) * 0.0039215689f);
+        value = math_fabs(0.5f - IntToFloat(0xFF - glow->timer[i]) * 0.003921569f);
         color = FastTweenColor(0x50FF4040, 0x10FF4040, value);
         sprite = part_spawn_fading(position, color, FloatToInt(glow->spin[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         if (sprite)

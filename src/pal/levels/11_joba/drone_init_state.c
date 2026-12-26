@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -42,7 +43,7 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
         moby->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     vec_clear_128(vars->spin);
-    value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
+    value = math_random_float_range(20.0f, 30.0f) * DEG(1);
     vars->delay = delay;
     vars->rise_goal = value;
     if (vars->flash != 0) {
@@ -158,10 +159,10 @@ void fighter_update_contacts_pal(Moby *obj)
         state->f100 = 1.0f;
         state->f104 = 0.25f;
         state->f10C = 0.5f;
-        state->f110 = 1.57079649f;
-        state->f130 = 0.52359885f;
+        state->f110 = DEG(90);
+        state->f130 = DEG(30);
         state->f134 = 0.01f;
-        state->f12C = 0.008f;
+        state->f12C = PAL_ACCEL(PER_SEC_SQ(20));
         state->f28 = 3;
         state->f30 = 0.75f;
         state->f29 = 1;
@@ -177,7 +178,7 @@ void fighter_update_contacts_pal(Moby *obj)
             }
             if (moby_apply_damage_to_object_pal(obj, state->contact, 0) == 5) {
                 state->fE0 = 0;
-                state->fE4 = 1.0053098f;
+                state->fE4 = PAL_SPEED(PER_SEC(DEG(2880)));
             }
         }
         if (obj->in_view && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {

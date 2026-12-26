@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "game/particles.h"
 #include "vector_math.h"
@@ -24,13 +25,13 @@ void part_emit_spark_burst_at_moby_pal(Moby *object)
     gravity_get_up_direction(object->position, &up, 1);
     if (state->is_started != 0)
         return;
-    frame = 0.020000001f;
+    frame = PAL_SPEED(PER_SEC(1));
     for (i = 0; i < 3; i++) {
-        angle = math_random_float_range(-0.9599311948f, -1.3962635994f);
+        angle = math_random_float_range(-DEG(55), -DEG(80));
         random = math_random_angle();
         speed = math_random_float_range(0.0f, 0.5f);
         spread = 0.3f;
-        frame = 0.020000001f;
+        frame = PAL_SPEED(PER_SEC(1));
         speed *= frame;
         vec_build_spherical_offset(&velocity, speed, random, angle);
         life = math_random_float_range(0.65f, 0.85f) * 210000.0f;

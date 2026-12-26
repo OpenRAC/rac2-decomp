@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,19 +34,19 @@ void part_spawn_green_glitter(Moby *actor, char *baseVel) {
         angle = math_random_angle();
         radius = math_random_float_range(3.0f, 16.0f);
         lift = math_random_float_range(3.0f, 12.0f);
-        FastVecScale(vel, baseVel, math_random_float_range(0.0f, 0.0f) * 0.016666668f);
-        vel[0] += FastCos(angle) * 0.016666668f * radius;
-        vel[1] += FastSin(angle) * 0.016666668f * radius;
-        vel[2] += lift * 0.016666668f;
-        *(VecQuad *)endVel = *(VecQuad *)vel;
-        endVel[2] -= 0.33333334f;
+        FastVecScale(vel, baseVel, math_random_float_range(0.0f, 0.0f) * PER_SEC(1));
+        vel[0] += FastCos(angle) * PER_SEC(1) * radius;
+        vel[1] += FastSin(angle) * PER_SEC(1) * radius;
+        vel[2] += lift * PER_SEC(1);
+        vec_copy(endVel, vel);
+        endVel[2] -= PER_SEC(20);
         for (i = 0; i < 20; i++) {
             float scale = math_random_float_range(0.5f, 1.5f);
 
             vel[3] = scale * 0.25f;
             endVel[3] = scale * 0.125f;
             vec_add_random_offset(startPos, 0.25f);
-            vec_add_random_offset(endVel, 0.016666668f);
+            vec_add_random_offset(endVel, PER_SEC(1));
             colorA = FastTweenColor(0x80FF00EA, 0x80FF00EA, math_random_float_range(0.0f, 1.0f));
             colorB = FastTweenColor(0x00FF0020, 0x00FF00AA, math_random_float_range(0.0f, 1.0f));
             part_spawn_trail(startPos, vel, endVel, colorA, colorB, 20, 60, FloatToInt(math_random_float_range(10.0f, 50.0f)), -1);

@@ -17,8 +17,8 @@ int moby_spawn_linked(char *parent_arg, char *target_arg, float value_a, float v
     if (child != 0) {
         child->parent = parent;
         child->update_dist = 0xFF;
-        *(VecQuad *)child->position = *(VecQuad *)parent->position;
-        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
+        vec_copy(child->position, parent->position);
+        vec_copy(child->rot, parent->rot);
         euler_rotation_basis(child->rot_rows);
         child_vars = child->pvars;
         *(int *)(child_vars + 0x10) = (int)parent;

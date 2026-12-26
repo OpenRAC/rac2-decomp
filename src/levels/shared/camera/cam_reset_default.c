@@ -44,11 +44,11 @@ void cam_reset_default(void)
     cam_copy_working_data();
     { char *camera_object=g_camera_l00_state.active;
       float *position=g_camera_l00_state.position.f;
-      *(VecQuad *)position=*(VecQuad *)(camera_object+0x30);
+      vec_copy(position, camera_object+0x30);
       { float *saved_position=(float *)(camera_object+0x64);
         saved_position[0]=position[0]; saved_position[1]=position[1]; saved_position[2]=position[2];
       }
-      { float *target=g_camera_l00_state.target; float *hero_position=(g_hero.motion.pos);
+      { float *target=g_camera_l00_state.target; float *hero_position=g_hero.motion.pos;
         target[0]=hero_position[0]; target[1]=hero_position[1]; target[2]=hero_position[2];
       }
     }

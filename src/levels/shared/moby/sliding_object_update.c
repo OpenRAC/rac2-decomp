@@ -12,7 +12,7 @@ void sliding_object_update(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        *(VecQuad *)vars->home = *(VecQuad *)moby->position;
+        vec_copy(vars->home, moby->position);
         moby_set_state(moby, 1, -1);
         if (moby->next_seq != 1) {
             anim_start_blended(moby, 1, 0, 1);
@@ -30,7 +30,7 @@ void sliding_object_update(Moby *moby) {
         break;
     case 2:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
-            *(VecQuad *)moby->position = *(VecQuad *)vars->home;
+            vec_copy(moby->position, vars->home);
             moby_set_state(moby, 1, -1);
             if (moby->next_seq != 0) {
                 anim_start_blended(moby, 0, 0, 1);

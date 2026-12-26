@@ -108,7 +108,7 @@ void UpdateHeldBeamWeapon(Moby *object)
         get_ammo(-1) && !g_hero.item_use_locked) {
         math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 10.0f, 0.0075f, 0.002f, 10.0f);
         if (data->fire_frames % 10 == 0) weapon_spend_ammo(-1, 1);
-        (data->fire_frames)++;
+        data->fire_frames++;
         if (!snd_is_voice_playing_for_owner(object, data->handle))
             data->handle = PlayMobySound(0, 4, object);
         if (object->next_seq != 2) anim_start_blended(object, 2, 0, 0);
@@ -163,7 +163,7 @@ void UpdateHeldBeamWeapon(Moby *object)
     }
     qcopy(data->nozzle, data);
     if (g_hero.state.current)
-        math_apply_axis_rotation_to_quat(&vector, &vector, g_hero.moby->rot_rows[1], -0.098174773f);
+        math_apply_axis_rotation_to_quat(&vector, &vector, g_hero.moby->rot_rows[1], -0.09817477f);
     if (data->stream_speed != 0.0f) AppendVectorRingEntry(object, data, &vector, 40);
     data->scroll -= 0.1f;
     if (data->scroll <= -8.0f) data->scroll += 8.0f;

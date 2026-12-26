@@ -22,7 +22,7 @@ void subtitles_screen_init_us2(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_subtitles_screen_prompt_ids);
     text = GetLocalizedString(0x2C2F);

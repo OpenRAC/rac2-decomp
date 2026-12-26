@@ -2,6 +2,8 @@
    the members evenly along the owner's rail with random speeds, and fills in each member's attachment
    points by model class. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -70,7 +72,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
     endDistance = fast_vec_dist(rail->point[0], rail->point[rail->count - 1]);
     data->closed = endDistance < 5.0f;
     data->rail = rail;
-    data->step = data->f08 * (segmentLength * 0.01666666753590107f);
+    data->step = data->f08 * (segmentLength * PER_SEC(1));
     cursor = g_entity_group_lists[group];
     i = 0;
     total = 1;
@@ -104,7 +106,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
         data->vector20[2] = data->f04 * math_random_signed_float_range(0.5f, 1.0f);
         data->u76 = math_random_int_range(g_spin_time_range[0], g_spin_time_range[1]);
         data->f68 = math_random_angle();
-        data->f6c = math_random_signed_float_range(g_spin_rate_range[0], g_spin_rate_range[1]) * 0.0002908882452175021f;
+        data->f6c = math_random_signed_float_range(g_spin_rate_range[0], g_spin_rate_range[1]) * DEG_PER_SEC(1);
         scale = object->scale / object->pclass->scale;
         data->i18 = -1;
         data->i1c = 0;
@@ -115,14 +117,14 @@ void InitRailGroupMembers(Moby *owner, int group) {
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
             *(VecQuad *)vectors[2] = 0;
-            vectors[0][0] = -2.0999999046325684f;
+            vectors[0][0] = -2.1f;
             vectors[0][1] = 0.75f;
-            vectors[0][2] = 0.8600000143051147f;
-            vectors[1][0] = -2.0999999046325684f;
+            vectors[0][2] = 0.86f;
+            vectors[1][0] = -2.1f;
             vectors[1][1] = -0.75f;
-            vectors[1][2] = 0.8600000143051147f;
+            vectors[1][2] = 0.86f;
             vectors[2][0] = -3.0f;
-            vectors[2][2] = -0.6700000166893005f;
+            vectors[2][2] = -0.67f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
             FastVecScale(vectors[1], vectors[1], data->scale);
@@ -150,10 +152,10 @@ void InitRailGroupMembers(Moby *owner, int group) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -3.7179999351501465f;
-            vectors[0][2] = 0.7770000100135803f;
-            vectors[1][0] = -3.7179999351501465f;
-            vectors[1][2] = -0.8989999890327454f;
+            vectors[0][0] = -3.718f;
+            vectors[0][2] = 0.777f;
+            vectors[1][0] = -3.718f;
+            vectors[1][2] = -0.899f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
             FastVecScale(vectors[1], vectors[1], data->scale);
@@ -176,13 +178,13 @@ void InitRailGroupMembers(Moby *owner, int group) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -2.424999952316284f;
-            vectors[0][1] = 3.364300012588501f;
-            vectors[0][2] = 0.9300000071525574f;
+            vectors[0][0] = -2.425f;
+            vectors[0][1] = 3.3643f;
+            vectors[0][2] = 0.93f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -2.424999952316284f;
-            vectors[1][1] = -3.005000114440918f;
-            vectors[1][2] = 0.9300000071525574f;
+            vectors[1][0] = -2.425f;
+            vectors[1][1] = -3.005f;
+            vectors[1][2] = 0.93f;
             vectors[1][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -206,13 +208,13 @@ void InitRailGroupMembers(Moby *owner, int group) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -0.2930000126361847f;
-            vectors[0][1] = 0.22200000286102295f;
-            vectors[0][2] = -0.14900000393390656f;
+            vectors[0][0] = -0.293f;
+            vectors[0][1] = 0.222f;
+            vectors[0][2] = -0.149f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -0.2930000126361847f;
-            vectors[1][1] = -0.22200000286102295f;
-            vectors[1][2] = -0.14900000393390656f;
+            vectors[1][0] = -0.293f;
+            vectors[1][1] = -0.222f;
+            vectors[1][2] = -0.149f;
             vectors[1][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -235,13 +237,13 @@ void InitRailGroupMembers(Moby *owner, int group) {
         if (object->oclass == 0xB13 /* moby class 2835 */) {
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -3.677999973297119f;
-            vectors[0][1] = 0.8080000281333923f;
-            vectors[0][2] = 0.10000000149011612f;
+            vectors[0][0] = -3.678f;
+            vectors[0][1] = 0.808f;
+            vectors[0][2] = 0.1f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -3.677999973297119f;
-            vectors[1][1] = -0.8080000281333923f;
-            vectors[1][2] = 0.10000000149011612f;
+            vectors[1][0] = -3.678f;
+            vectors[1][1] = -0.808f;
+            vectors[1][2] = 0.1f;
             vectors[1][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -251,13 +253,13 @@ void InitRailGroupMembers(Moby *owner, int group) {
         if (object->oclass == MOBY_CLASS_TRAIN_WITH_RAIL) {
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -3.677999973297119f;
-            vectors[0][1] = 0.8080000281333923f;
-            vectors[0][2] = 0.10000000149011612f;
+            vectors[0][0] = -3.678f;
+            vectors[0][1] = 0.808f;
+            vectors[0][2] = 0.1f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -3.677999973297119f;
-            vectors[1][1] = -0.8080000281333923f;
-            vectors[1][2] = 0.10000000149011612f;
+            vectors[1][0] = -3.678f;
+            vectors[1][1] = -0.808f;
+            vectors[1][2] = 0.1f;
             vectors[1][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -269,13 +271,13 @@ void InitRailGroupMembers(Moby *owner, int group) {
             float (*walker)[4];
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -0.16500000655651093f;
-            vectors[0][1] = 0.699999988079071f;
-            vectors[0][2] = -0.16099999845027924f;
+            vectors[0][0] = -0.165f;
+            vectors[0][1] = 0.7f;
+            vectors[0][2] = -0.161f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -0.16500000655651093f;
-            vectors[1][1] = -0.699999988079071f;
-            vectors[1][2] = -0.16099999845027924f;
+            vectors[1][0] = -0.165f;
+            vectors[1][1] = -0.7f;
+            vectors[1][2] = -0.161f;
             vectors[1][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -296,13 +298,13 @@ void InitRailGroupMembers(Moby *owner, int group) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -0.003000000026077032f;
-            vectors[0][1] = 0.8429999947547913f;
-            vectors[0][2] = -0.30300000309944153f;
+            vectors[0][0] = -0.003f;
+            vectors[0][1] = 0.843f;
+            vectors[0][2] = -0.303f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -0.003000000026077032f;
-            vectors[1][1] = -0.8429999947547913f;
-            vectors[1][2] = -0.30300000309944153f;
+            vectors[1][0] = -0.003f;
+            vectors[1][1] = -0.843f;
+            vectors[1][2] = -0.303f;
             vectors[1][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -327,16 +329,16 @@ void InitRailGroupMembers(Moby *owner, int group) {
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
             *(VecQuad *)vectors[2] = 0;
-            vectors[0][0] = -0.8230000138282776f;
-            vectors[0][1] = 0.6980000138282776f;
-            vectors[0][2] = -0.21899999678134918f;
+            vectors[0][0] = -0.823f;
+            vectors[0][1] = 0.698f;
+            vectors[0][2] = -0.219f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -0.8230000138282776f;
-            vectors[1][1] = -0.6980000138282776f;
-            vectors[1][2] = -0.21899999678134918f;
+            vectors[1][0] = -0.823f;
+            vectors[1][1] = -0.698f;
+            vectors[1][2] = -0.219f;
             vectors[1][3] = 1.0f;
-            vectors[2][0] = -1.3760000467300415f;
-            vectors[2][2] = 0.20800000429153442f;
+            vectors[2][0] = -1.376f;
+            vectors[2][2] = 0.208f;
             vectors[2][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -359,13 +361,13 @@ void InitRailGroupMembers(Moby *owner, int group) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
-            vectors[0][0] = -0.2150000035762787f;
-            vectors[0][1] = 2.131999969482422f;
-            vectors[0][2] = -0.3190000057220459f;
+            vectors[0][0] = -0.215f;
+            vectors[0][1] = 2.132f;
+            vectors[0][2] = -0.319f;
             vectors[0][3] = 1.0f;
-            vectors[1][0] = -0.2150000035762787f;
-            vectors[1][1] = -2.131999969482422f;
-            vectors[1][2] = -0.3190000057220459f;
+            vectors[1][0] = -0.215f;
+            vectors[1][1] = -2.132f;
+            vectors[1][2] = -0.319f;
             vectors[1][3] = 1.0f;
             FastVecScale(vectors[0], vectors[0], data->scale);
             qcopy(data->primary[0], vectors[0]);
@@ -386,7 +388,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
             }
         }
         object->state = 1;
-        if (g_current_map_index != 3)
+        if (g_current_map_index != LEVEL_ENDAKO)
             object->draw_dist = 0xBE;
         index--;
     } while ((short)*cursor++ >= 0);

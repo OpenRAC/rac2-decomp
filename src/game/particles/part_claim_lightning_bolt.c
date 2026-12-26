@@ -1,11 +1,12 @@
 #include "common.h"
+#include "units.h"
 #include "structs/lightning_bolt.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
 
-#define HALF_TURN 3.14159274f
+#define HALF_TURN PI
 
 
 /* Takes the first free lightning bolt for an owner. It goes from the hero's target point to a target in travel_time
@@ -22,8 +23,8 @@ void part_claim_lightning_bolt(char *owner, void *target, int travel_time)
             continue;
         }
         piece->owner = owner;
-        *(VecQuad *)piece->start = *(VecQuad *)g_hero.motion.body_center;
-        *(VecQuad *)piece->target = *(VecQuad *)target;
+        vec_copy(piece->start, g_hero.motion.body_center);
+        vec_copy(piece->target, target);
         piece->start_angles[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
         piece->start_angles[1] = math_random_float_range(-HALF_TURN, HALF_TURN);
         piece->start_angles[2] = math_random_float_range(-HALF_TURN, HALF_TURN);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -61,7 +63,7 @@ void UpdateCollisionRing_pal(Moby *moby)
     f32 angle, life, step;
 
     for (i = 0; i < 32; i++) {
-        angle = (f32)(i * 2) * 0.09817477f - 3.1415927f;
+        angle = (f32)(i * 2) * 0.09817477f - PI;
         frame.points[i].f[0] = FastCos(angle) * vars->unk_24;
         frame.points[i].f[1] = FastSin(angle) * vars->unk_24;
         frame.points[i].f[2] = 0.0f;
@@ -85,7 +87,7 @@ void UpdateCollisionRing_pal(Moby *moby)
     if (!level_is_resident_flag_clear())
         return;
     for (k = 0; (f32)k < (f32)g_ring_particle_density * vars->unk_24; k++) {
-        size = ((s32)math_random_int_range(g_trail_size_range[0], g_trail_size_range[1]) * 5 + 2) / 6;
+        size = PAL_FRAMES(math_random_int_range(g_trail_size_range[0], g_trail_size_range[1]));
         count = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         life = math_random_float_range(g_trail_life_range, D_L07_001B0E78_4[1]) * 210000.0f;
         step = g_trail_growth_rate * 0.020000001f;

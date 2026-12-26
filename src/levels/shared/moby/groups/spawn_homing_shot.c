@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
@@ -36,8 +37,8 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
     int i, trail_index;
     unsigned short kind;
     float fade, alpha, numerator, denominator;
-    *(VecQuad *)origin = *(VecQuad *)pos;
-    *(VecQuad *)direction = *(VecQuad *)velocity;
+    vec_copy(origin, pos);
+    vec_copy(direction, velocity);
     shot = CreateMoby(0xABC /* moby class 2748 */);
     if (shot) {
         vars = shot->pvars;
@@ -57,14 +58,14 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
         probe.flags = 0x30000;
         probe.damage = 13.0f;
         probe.has_push = 1;
-        *(VecQuad *)probe.push.f = *(VecQuad *)vars->velocity;
+        vec_copy(probe.push.f, vars->velocity);
         vec_set_length_xy(&probe, &probe, 1.0f);
         probe.push.f[2] = 1;
         probe.push.f[3] = HIT_PUSH_MARK;
         probe.kind = 1;
         probe.strength = 1;
         kind = (u16)shot->oclass;
-        *(VecQuad *)start = *(VecQuad *)(owner + 0x10);
+        vec_copy(start, owner + 0x10);
         probe.source_class = kind;
         start[2] = origin[2];
         if (CollLine(start, origin, 0, (void *)owner, &probe)) {
@@ -74,11 +75,11 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
                 random[0] = math_random_float_range(-1, 1);
                 random[1] = math_random_float_range(-1, 1);
                 random[2] = math_random_float_range(-1, 1);
-                *(VecQuad *)scratch = *(VecQuad *)random;
+                vec_copy(scratch, random);
                 reflect_vector(random, vars, g_scratch_direction_quad);
                 vec_scale_to_length((char *)scratch, (char *)scratch, FastVecLength(random) * 0.5f);
                 FastVecAdd(random, random, scratch);
-                vec_scale_to_length((char *)random, (char *)random, math_random_float_range(0.050000004f, 0.10000001f));
+                vec_scale_to_length((char *)random, (char *)random, math_random_float_range(PER_SEC(3), PER_SEC(6)));
                 part_spawn_velocity_particle(shot->position, random, 0x7F2F4F6F, math_random_int_range(10, 15), 15000);
             }
             moby_destroy_effects_with_burst(shot, 0);

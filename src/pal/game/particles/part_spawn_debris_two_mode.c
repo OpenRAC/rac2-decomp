@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -64,9 +65,9 @@ Particle *part_spawn_debris_two_mode_pal(VecQuad *position, unsigned char arg1, 
             m->unk14 = 0;
             break;
         case 1:
-            v = math_random_float_range(3.0f, 9.0f) * speed * 0.020000001f;
+            v = math_random_float_range(3.0f, 9.0f) * speed * PAL_SPEED(PER_SEC(1));
             a = math_random_angle();
-            vec_build_spherical_offset(m, v, a, math_random_float_range(1.343903660774231f, 1.7976893186569214f));
+            vec_build_spherical_offset(m, v, a, math_random_float_range(DEG(77), 1.7976893f));
             p->size = 42000.0f;
             m->alpha = (rand() & 0x1F) + 0x10;
             p->colour = (m->alpha << 24) | 0x808080;

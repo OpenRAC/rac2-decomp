@@ -12,7 +12,7 @@ s32 moby_enter_hit_state(Moby *self, s32 effect) {
         *(s32 *)(self->pvars + 0x28) = effect;
         if (effect) {
             SpawnExplosionEffects(self, g_explosion_effect_desc, self->position, 0.0f, 0.0f, 5, 3, 8,
-                          5.0f, 4.900000095367432f, 32.0f, 2.0f, -1, 0.0f, 1, 1, -1, 0, 0x810001);
+                          5.0f, 4.9f, 32.0f, 2.0f, -1, 0.0f, 1, 1, -1, 0, 0x810001);
             snd_play_from_class_bank(1, 0, (char *)self, 0x1152);
         }
         return 0;

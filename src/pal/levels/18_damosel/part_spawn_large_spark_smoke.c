@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -28,7 +29,7 @@ void part_spawn_large_spark_smoke_pal(char *pos, int count) {
         sign = math_random_int_below(2);
         if (sign == 0)
             sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(0.05f, 3.0f) * (0.020000001f);
         vec_scale_to_length((char *)velocity, (char *)velocity, speed);
@@ -39,18 +40,18 @@ void part_spawn_large_spark_smoke_pal(char *pos, int count) {
         point[2] += math_random_signed_float_range(0.0f, 0.15f);
         if (!(rand() & 1)) {
             FastVecScale(velocity, velocity, 1.5f);
-            particle = part_spawn_ground_effect(point, 50, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, 0.0028800003f);
+            particle = part_spawn_ground_effect(point, 50, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, PAL_ACCEL(0.002f));
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 50, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.0028800003f);
+            particle = part_spawn_ground_effect(point, 50, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, PAL_ACCEL(0.002f));
         } else {
             FastVecSub(extra, g_camera_l18_position, point);
             vec_scale_to_length((char *)extra, (char *)extra, speed);
             FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
-            particle = part_spawn_ground_effect(point, 33, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, 0.0028800003f);
+            particle = part_spawn_ground_effect(point, 33, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, PAL_ACCEL(0.002f));
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 33, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.0028800003f);
+            particle = part_spawn_ground_effect(point, 33, size * 1.4350001f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, PAL_ACCEL(0.002f));
         }
         if (particle)
             particle->draw_range = FloatToInt(4.0f) + 0x70;

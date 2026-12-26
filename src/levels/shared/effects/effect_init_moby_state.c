@@ -28,7 +28,7 @@ void effect_init_moby_state(Moby *object) {
     state->unk_68 = 0x807F0000;
     state->unk_6C = 0x8000007F;
     source += 0x10;
-    *(VecQuad *)state->origin = *(VecQuad *)source;
+    vec_copy(state->origin, source);
     state->handle = -1;
     state->burst_count = state->burst_count << 3;
     state->origin[2] = state->origin[2] + 1.1f;

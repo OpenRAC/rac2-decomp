@@ -1,6 +1,8 @@
 /* part_init_effect_slots_pal, the PAL copy of part_init_effect_slots: the same C, where the slots'
    initial value is an int scaled for 50 Hz, computed in a count-up loop. */
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -27,7 +29,7 @@ void part_init_effect_slots_pal(Moby *obj) {
 
     for (i = 0; i < 4; i++) vars->randomValues[i] = (float)math_random_int_below(255);
     for (i = 0; i < 4; i++)
-        vars->initialValues[i] = ((s32)(ref_L22_003FBBF0_00) * 5 + 2) / 6;
+        vars->initialValues[i] = PAL_FRAMES(ref_L22_003FBBF0_00);
     for (i = 7; i >= 0; i--) vars->particles[i] = 0;
     if (g_effect_owner_moby == 0) {
         u8 * axis_x = obj->rot_rows, *axis_y, *axis_z = obj->rot_rows[2];
@@ -38,12 +40,12 @@ void part_init_effect_slots_pal(Moby *obj) {
         anchors = g_effect_anchor_table;
         vec_scale_to_length(anchors, axis_x, g_effect_anchor_init_length);
         anchor_axes = g_effect_anchor_axes;
-        *(VecQuad *)anchor_axes = *(VecQuad *)axis_z;
+        vec_copy(anchor_axes, axis_z);
         axis_y = obj->rot_rows[1];
         vec_scale_to_length(anchors + 0x10, axis_y, g_effect_anchor_init_length);
-        *(VecQuad *)(anchor_axes + 0x10) = *(VecQuad *)axis_x;
+        vec_copy(anchor_axes + 0x10, axis_x);
         vec_scale_to_length(anchors + 0x20, axis_z, g_effect_anchor_init_length);
-        *(VecQuad *)(anchor_axes + 0x20) = *(VecQuad *)axis_y;
+        vec_copy(anchor_axes + 0x20, axis_y);
         FastVecAdd(anchors + 0x30, axis_x, axis_z);
         vec_scale_to_length(anchors + 0x30, anchors + 0x30, g_effect_anchor_init_length);
         FastVecCross(anchor_axes + 0x30, anchors + 0x30, axis_y);
@@ -60,8 +62,8 @@ void part_init_effect_slots_pal(Moby *obj) {
         vec_scale_to_length(anchors + 0x70, anchors + 0x70, g_effect_anchor_init_length);
         FastVecCross(anchor_axes + 0x70, anchors + 0x70, axis_z);
     }
-    angle = math_random_float_range(0.0f, 6.2831855f);
-    pitch = math_random_float_range(-1.5707964f, 1.5707964f);
+    angle = math_random_float_range(0.0f, (2 * PI));
+    pitch = math_random_float_range(-(PI / 2), (PI / 2));
     vec_build_spherical_offset((u8 *)vars + 0x10, 1.0f, angle, pitch);
     *(float *)((u8 *)vars + 0x1C) = math_random_signed_float_range(0.785398f, 1.5707964f);
 }

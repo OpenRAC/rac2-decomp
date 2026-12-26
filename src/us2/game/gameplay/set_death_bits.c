@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -85,7 +86,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
     }
     if (g_reward_slot_index != -1) {
         int base;
-        if (g_current_map_index == 2) base = g_map_two_base_reward;
+        if (g_current_map_index == LEVEL_MAKTAR_NEBULA) base = g_map_two_base_reward;
         else base = g_default_base_reward;
         bolts = base;
         if (slot >= 0) bolts *= 10.0f;

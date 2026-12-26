@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,7 +30,7 @@ void creature_update_hit_reaction_pal(Moby *moby) {
         float vec[4];
 
         FastVecSub(vec, moby->position, g_hero.motion.pos);
-        vec_scale_to_length(vars->push, vec, 0.20000002f);
+        vec_scale_to_length(vars->push, vec, PAL_SPEED(PER_SEC(10)));
     } else {
         if (result == 4) {
             vars->reaction.no_motion = 0;

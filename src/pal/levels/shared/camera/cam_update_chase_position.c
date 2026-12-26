@@ -1,5 +1,7 @@
 /* cam_update_chase_position_pal, the PAL copy of cam_update_chase_position: the same C. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
@@ -52,7 +54,7 @@ void cam_update_chase_position_pal(Camera *camera)
         + (*(int *)(*(char **)(g_ship_encounter_table + camera->def_index * 32 + 0x1C) + 0x20) << 8);
     char *state = moby->pvars;
 
-    if (g_current_map_index != 20) {
+    if (g_current_map_index != LEVEL_YEEDIL) {
         float goal;
         if (*(int *)(state + 0x34)) {
             goal = (hero_get_state_value_b() ? g_cam_goal_rate_alt : g_cam_goal_rate_normal) * FRAME_TIME;
@@ -68,7 +70,7 @@ void cam_update_chase_position_pal(Camera *camera)
     FastVecAdd(camera->pos, camera->pos, &motion);
     qzero_nc(record + 0x30);
 
-    if (g_current_map_index == 20) {
+    if (g_current_map_index == LEVEL_YEEDIL) {
         char *input = ((char *)camera->state_buf) + 0x50;
         float t = -*(float *)(input + 0x64) / (*(float *)(input + 0x74) * DEG_TO_RAD);
         float rise = (g_cam_rise_rate_start + (g_cam_rise_rate_end - g_cam_rise_rate_start) * t) * FRAME_TIME;
@@ -83,7 +85,7 @@ void cam_update_chase_position_pal(Camera *camera)
         FastVecAdd(record + 0x30, record + 0x30, &delta);
     }
 
-    if (g_current_map_index == 15) {
+    if (g_current_map_index == LEVEL_GORN) {
         float old_height = camera->pos[2];
         float t = *(float *)(record + 0x40);
         float climb;
@@ -103,7 +105,7 @@ void cam_update_chase_position_pal(Camera *camera)
         char *roll = ((char *)camera->state_buf) + 0xD4;
         if (*(short *)(roll + 4)) {
             float amount = IntToFloat(*(short *)(roll + 6));
-            amount = g_cam_roll_amount_scale * FastSin(amount * *(float *)(roll + 8) * 3.1415927f);
+            amount = g_cam_roll_amount_scale * FastSin(amount * *(float *)(roll + 8) * PI);
             if (*(short *)(roll + 4) == 1)
                 amount = -amount;
             FastVecScale(&delta, camera->basis[1], amount);
@@ -133,5 +135,5 @@ void cam_update_chase_position_pal(Camera *camera)
             }
         }
     }
-    *(VecQuad *)g_ship_saved_position = *(VecQuad *)camera->pos;
+    vec_copy(g_ship_saved_position, camera->pos);
 }

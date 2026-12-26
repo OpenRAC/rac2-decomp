@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/pulsing_glow.h"
 
@@ -28,7 +29,7 @@ void pulsing_glow_update(Moby *obj) {
     switch (obj->state) {
     case 0:
         obj->update_dist = 0xFF;
-        vars->phase_step = 0.03490658849477768f;
+        vars->phase_step = DEG(2);
         vars->sum = 0;
         obj->state = 1;
         return;
@@ -39,11 +40,11 @@ void pulsing_glow_update(Moby *obj) {
     }
     sum = vars->sum + vars->phase_step;
     vars->sum = sum;
-    if (sum >= 6.2831855f) {
-        vars->sum = sum - 6.2831855f;
+    if (sum >= 2 * PI) {
+        vars->sum = sum - (2 * PI);
     }
     one = 1.0f;
-    obj->glow_color = ref_L04_00432258_01(0x7F, ref_L04_00432258_00(vars->sum) * 0.5235987901687622f + 0.5235987901687622f);
+    obj->glow_color = ref_L04_00432258_01(0x7F, ref_L04_00432258_00(vars->sum) * 0.5235988f + 0.5235988f);
     ref_L04_00432258_02(light_data, g_pulsing_glow_view_origin, obj->position);
     ref_L04_00432258_04(light_data, light_data, one);
     intensity = ref_L04_00432258_05(obj->rot_rows, light_data);

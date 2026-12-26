@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
@@ -133,11 +136,11 @@ void RunLevelLoop_pal(void)
     if (g_hero_moby_default.reset) g_hero_moby_default.reset = 0;
     allowed = 1;
     if (g_hero_moby_default.skip || g_arena_state_flag
-        || g_current_map_index == 0 || g_current_map_index == 5 || g_current_map_index == 10 || g_current_map_index == 15
-        || (g_current_map_index > 20 && g_current_map_index != 24)
-        || (g_current_map_index == 4 && g_skill_point_zone_flag && !g_map_event_flag_a)
-        || (g_current_map_index == 9 && g_map_event_flag_b)
-        || (g_current_map_index == 14 && !g_level_event_flag_2))
+        || g_current_map_index == LEVEL_ARANOS_TUTORIAL || g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_HRUGIS_CLOUD || g_current_map_index == LEVEL_GORN
+        || (g_current_map_index > 20 && g_current_map_index != LEVEL_SHIP_SHACK)
+        || (g_current_map_index == LEVEL_BARLOW && g_skill_point_zone_flag && !g_map_event_flag_a)
+        || (g_current_map_index == LEVEL_DOBBO && g_map_event_flag_b)
+        || (g_current_map_index == LEVEL_ARANOS_PRISON && !g_level_event_flag_2))
         allowed = 0;
     if (allowed && g_hero_moby_default.flag) game_mode_begin(GAME_MODE_SPACE, GAME_MODE_COMES_BACK, 6, 0, 0);
     g_hero_moby_default.skip = 0;
@@ -148,8 +151,8 @@ void RunLevelLoop_pal(void)
     music_Pause(0);
     if (g_current_map_index < 28 && !g_map_unlocked_flags[g_current_map_index]) g_map_unlocked_flags[g_current_map_index] = 1;
     if (g_statistics_table[g_current_map_index].count < 65535) g_statistics_table[g_current_map_index].count++;
-    if (((int)g_frame_counter * 5 + 2) / 6 > g_statistics_table[g_current_map_index].last_time)
-        g_statistics_table[g_current_map_index].last_time = ((int)g_frame_counter * 5 + 2) / 6;
+    if (PAL_FRAMES(g_frame_counter) > g_statistics_table[g_current_map_index].last_time)
+        g_statistics_table[g_current_map_index].last_time = PAL_FRAMES(g_frame_counter);
     g_statistics_table[g_current_map_index].level_mask = g_statistics_table[g_current_map_index].level_mask | (1u << g_current_map_index) | 0x80000000u;
     snd_hold_command_batches();
     sceSifCallRpc(g_gfx_rpc_client, 3, 0, 0, 0, 0, 0, 0, 0);
@@ -266,7 +269,7 @@ void RunLevelLoop_pal(void)
                 sprite_size = 272.0f;
                 VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
                 hud_draw_sprite(GetIconFrame(0x755d, 0), 425, 250, 64, 64, 128);
-                angle = ((float)(g_ring_animation_counter[0] % period) * -6.2831854820251465f) / (float)period;
+                angle = ((float)(g_ring_animation_counter[0] % period) * -(2 * PI)) / (float)period;
                 DrawRotatedSprite(64, 64, GetFrameTexture(GetIconFrame(0x755d, 1)), 7312.0f, 4512.0f, sprite_size, sprite_size, angle);
                 DoGifPaging();
                 if (g_save_menu_screen == 2) g_memcard_input_latch[0] = 0;
@@ -362,8 +365,8 @@ void RunLevelLoop_pal(void)
             if (g_game_l00_mode[0] != old_mode) g_pad_hold_frame_count[0] = 0;
             if (g_packet_buffer_reset_flag[0]) VU1_initChain();
         }
-        if (((int)g_frame_counter * 5 + 2) / 6 > g_statistics_table[g_current_map_index].last_time)
-        g_statistics_table[g_current_map_index].last_time = ((int)g_frame_counter * 5 + 2) / 6;
+        if (PAL_FRAMES(g_frame_counter) > g_statistics_table[g_current_map_index].last_time)
+        g_statistics_table[g_current_map_index].last_time = PAL_FRAMES(g_frame_counter);
     }
     map_fill_buffer(g_map_occlusion_data + g_current_map_index * 2048);
     if (g_previous_l00_map_index != g_current_map_index) g_previous_map_index = g_current_map_index;

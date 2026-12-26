@@ -1,43 +1,44 @@
 #include "common.h"
-#include "pvars/cloud_puff.h"
-#include "structs/voice.h"
+#include "units.h"
+#include "enums/level.h"
+#include "pvars/hrugis_beam.h"
+#include "pvars/hrugis_cloud_boss.h"
+#include "pvars/mission_target.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
+#include "pvars/hanging_object.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
+#include "vector_math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "globals/mission_state.h"
 
-extern s32 func_003351C0(s32 mode);
-extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
-extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
-extern f32 func_00335320(void);
-extern u8 *func_0037B670(u8 *arg0);
-extern s32 func_003062A0(u8 *a0);
-extern s32 func_0037D390(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern s32 func_00335200(s32 a0, s32 a1);
-extern f32 func_00309138(f32 f12);
-extern f32 func_00309120(f32 f12);
-extern void cloud_puff_init(u8 *arg0);
-extern s32 func_0037D6E0(u8 *a0);
-extern u8 *g_unused_pointer_table[];
-extern u8 *g_moby_pool_base;
-extern u8 g_group_state_buffer[];
-extern u8 g_effect_l10_record_table[];
-extern u8 g_mission_state[];
-extern s32 g_unused_sda_word_a __attribute__((sda));
-extern s32 g_unused_sda_word_b __attribute__((sda));
 
+extern void cloud_puff_init_pal(u8 *arg0);
+
+
+#define NOT_SDA __attribute__((section(".data")))
+
+extern void *r1_D_0012F86C_0037CC20 NOT_SDA;
+
+/* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* Sets the cloud puff up: the builder's record gets state 2, the effect is
    started, the object's own state and flags are written and its timer is set. */
-void cloud_puff_init_pal(Moby *moby) {
-    CloudPuffVars *vars = moby->pvars;
-    u8 *motion = (u8 *)moby_get_motion_data(moby);
+/* Sets up the cloud puff: starts it in state 1, always drawn, and gives it a small size. */
+void cloud_puff_init_pal(u8 *moby) {
+    u8 *vars = ((Moby *)moby)->pvars;
+    u8 *hero_info = (u8 *)moby_get_motion_data(moby);
 
-    *(s32 *)(motion + 0x148) = 2;
+    *(s32 *)(hero_info + 0x148) = 2;
     moby_init_spawned_sub_object_pal(moby, 1);
-    vars->sound = -1;
-    vars->info.health = 2.0f;
-    moby->state = 1;
-    moby->update_dist = 0xFF;
-    moby->draw_dist = 0x1FF;
-    moby->flags |= MOBY_OWN_MATRIX;
-    moby->scale = 0.16f;
+    *(s32 *)(vars + 0x268) = -1;
+    *(f32 *)(vars + 0x180) = 2.0f;
+    moby[0x20] = 1;
+    moby[0x30] = 0xFF;
+    ((Moby *)moby)->draw_dist = 0x1FF;
+    ((Moby *)moby)->flags |= 0x100;
+    ((Moby *)moby)->scale = 0.16f;
 }

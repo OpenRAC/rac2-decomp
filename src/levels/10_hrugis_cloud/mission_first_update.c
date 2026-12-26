@@ -168,7 +168,7 @@ void cloud_puff_startup_update(u8 *moby) {
         g_cloud_puff_index = part_l00_alloc_effect_slot_2(puff->position, 40.0f, zero, zero, zero, 1.0f);
     case 1:
         puff->rot[2] =
-            FastAddRotations(puff->rot[2], 0.00981747824699f);
+            FastAddRotations(puff->rot[2], 0.009817478f);
         break;
     default:
         break;

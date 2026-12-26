@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -33,10 +34,10 @@ void swamp_beast_move(Moby *object, void *input) {
     }
     enemy_update_wander_heading(object, input, &vars->move.radius);
     moby_follow_attached_target(object);
-    if (vars->move.velocity[2] > 0.083333336f) {
+    if (vars->move.velocity[2] > PER_SEC(5)) {
         f32 scaled = vars->move.velocity[2] * 0.9f;
 
-        vars->move.velocity[2] = (scaled < 0.083333336f) ? scaled : 0.083333336f;
+        vars->move.velocity[2] = (scaled < PER_SEC(5)) ? scaled : PER_SEC(5);
     }
     vars->move.accel = saved_speed_a;
     vars->move.max_speed = saved_speed_b;
@@ -65,10 +66,10 @@ int swamp_beast_move_with_speed(Moby *object, void *input, f32 *speed) {
     }
     result = moby_turn_toward_target_and_step(object, input, *speed);
     moby_follow_attached_target(object);
-    if (vars->move.velocity[2] > 0.083333336f) {
+    if (vars->move.velocity[2] > PER_SEC(5)) {
         f32 scaled = vars->move.velocity[2] * 0.9f;
 
-        vars->move.velocity[2] = (scaled < 0.083333336f) ? scaled : 0.083333336f;
+        vars->move.velocity[2] = (scaled < PER_SEC(5)) ? scaled : PER_SEC(5);
     }
     vars->move.accel = saved_speed_a;
     vars->move.max_speed = saved_speed_b;

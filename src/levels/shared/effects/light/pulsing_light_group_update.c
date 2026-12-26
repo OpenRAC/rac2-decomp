@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/pulsing_light_group.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -64,7 +65,7 @@ void pulsing_light_group_update(Moby *obj) {
                 member = g_moby_list_start[0] + ((*(u16 *)ids & 0x7FFF) << 8);
                 if (member[0x31]) {
                     period = vars->period;
-                    phase = IntToFloat(g_frame_l12_counter % period) * 6.2831855f / IntToFloat(period) - 3.1415927f;
+                    phase = IntToFloat(g_frame_l12_counter % period) * (2 * PI) / IntToFloat(period) - PI;
                     *(int *)(member + 0x78) = PulseColor(vars->color_a, vars->color_b, phase);
                 }
             } while (*ids++ >= 0);
@@ -74,7 +75,7 @@ void pulsing_light_group_update(Moby *obj) {
             Moby *target = g_moby_list_start[0] + (((int *)vars)[12 + i] << 8);
             if (target->in_view) {
                 period = vars->period;
-                phase = IntToFloat(g_frame_l12_counter % period) * 6.2831855f / IntToFloat(period) - 3.1415927f;
+                phase = IntToFloat(g_frame_l12_counter % period) * (2 * PI) / IntToFloat(period) - PI;
                 target->glow_color = PulseColor(vars->color_a, vars->color_b, phase);
             }
         }

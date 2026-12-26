@@ -1,6 +1,7 @@
 #include "common.h"
 #include "enums/item_id.h"
 #include "game/gameplay.h"
+#include "structs/dma_regs.h"
 
 extern int sprintf(char *, char *, ...);
 
@@ -94,16 +95,24 @@ int save_test_flag_bit_2(int key, int bit)
     return 0;
 }
 
+/* The registers of the DMA channel to VU0. */
+#define DMA_VIF0_CONTROL 0x10008000
+#define DMA_VIF0_COUNT 0x10008020
+#define DMA_VIF0_TAG 0x10008030
+#define DMA_START_CHAIN 0x145 /* from the memory, with tags that go to the VIF too */
+
 /* Starts a transfer on DMA channel 0 from the given list address and waits until it is done. */
-void VU0_loadMicroProgram(int listAddress)
-{
-    while (((int)D0_CHCR) & 0x100)
+/* rac1-decomp src/game/render/vuchain.c: VU0_loadMicroProgram() */
+void VU0_loadMicroProgram(long *program) {
+    while (HW_REG(DMA_VIF0_CONTROL) & DMA_BUSY) {
         Fbbb7bee1_FUN_00282A38(16);
-    D0_QWC = 0;
-    D0_TADR = listAddress & 0x0FFFFFFF;
-    D0_CHCR = 325;
-    while (((int)D0_CHCR) & 0x100)
+    }
+    HW_REG(DMA_VIF0_COUNT) = 0;
+    HW_REG(DMA_VIF0_TAG) = (unsigned int)program & PHYSICAL_ADDRESS;
+    HW_REG(DMA_VIF0_CONTROL) = DMA_START_CHAIN;
+    while (HW_REG(DMA_VIF0_CONTROL) & DMA_BUSY) {
         Fbbb7bee1_FUN_00282A38(16);
+    }
 }
 
 /* shared native body of family 74e6a904f3b4f71c (default profile) */

@@ -3,6 +3,8 @@
    0.020000001f, the period is scaled by 5/6 and read before the tick counter, and the callee is PAL's own. */
 
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -74,14 +76,14 @@ void searchlight_update_pal(PrisonLight *moby)
             state->sound = PlayMobySound(0, 4, moby);
         break;
     case 2:
-        period = (g_searchlight_period * 5 + 2) / 6;
+        period = PAL_FRAMES(g_searchlight_period);
         ticks = g_frame_tick_counter;
         angle = IntToFloat(ticks % period);
         denominator = IntToFloat(period);
-        angle *= 6.2831855f;
+        angle *= (2 * PI);
         angle /= denominator;
-        angle = FastSin(angle - 3.1415927f);
-        ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * 0.020000001f);
+        angle = FastSin(angle - PI);
+        ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * PAL_SPEED(PER_SEC(1)));
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
         counter = moby->frames;
         previous = counter++;
@@ -103,7 +105,7 @@ void searchlight_update_pal(PrisonLight *moby)
         break;
     case 3:
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
-        ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * 0.020000001f);
+        ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * PAL_SPEED(PER_SEC(1)));
         if (state->level == 0.0f)
             DeleteMoby(moby);
         break;

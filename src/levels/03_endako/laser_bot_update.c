@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/laser_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -67,7 +68,7 @@ void laser_bot_update(Moby *entity) {
             SpawnExplosion(&point, 0.5f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
             FastVecSub(&delta,entity->position,g_hero.motion.pos);
             delta.v.z = 0;
-            vec_scale_to_length(&delta,&delta,0.10000001f);
+            vec_scale_to_length(&delta,&delta,PER_SEC(6));
             part_spawn_masked_debris(entity, 31, &delta, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             PlayMobySound(3,0,entity);
             SetDeathBits(entity,0,3);
@@ -93,13 +94,13 @@ void laser_bot_update(Moby *entity) {
             state->shots=0;
         } else if (flag_is_third_pending_set(entity)) {
             moby_set_flag_bit(entity,0);
-            state->move.braking=0.0027777778f;
-            state->move.accel=0.0027777778f;
+            state->move.braking=PER_SEC_SQ(10);
+            state->move.accel=PER_SEC_SQ(10);
             state->move.max_speed=0;
         }
-        ApproachValue(&state->speed,6.0f,0.050000004f);
+        ApproachValue(&state->speed,6.0f,PER_SEC(3));
         laser_bot_trace_beam(entity);
-        entity->rot[2]=FastAddRotations(entity->rot[2],g_laser_bot_turn_rate*0.0002908882452175021f);
+        entity->rot[2]=FastAddRotations(entity->rot[2],g_laser_bot_turn_rate*DEG_PER_SEC(1));
         if (moby_l01_turn_toward_target(entity,path+(state->path_point*16+16))&0x80)
             state->path_point=(state->path_point+1)%*(s32 *)((u8 *)path);
         if (entity->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
@@ -120,13 +121,13 @@ void laser_bot_update(Moby *entity) {
         qcopy(entity->position,&delta);
         entity->position[2]-=0.75f;
         FastVecSub(entity->position,entity->position,&point);
-        ApproachValue(&entity->rot[1],1.5707964f,0.10471977f);
-        ApproachValue(&state->speed,10.0f,0.06666667f);
+        ApproachValue(&entity->rot[1],(PI / 2),PER_SEC(DEG(360)));
+        ApproachValue(&state->speed,10.0f,PER_SEC(4));
         laser_bot_trace_beam(entity);
         gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
         break;
     case 7:
-        state->move.velocity[2]-=0.004166667f;
+        state->move.velocity[2]-=PER_SEC_SQ(15);
         FastVecAdd(entity->position,entity->position,state->move.velocity);
         point.q=0;point.v.z=0.5f;
         matrix_mul_vec3(&point,&point,entity->rot_rows);
@@ -146,9 +147,9 @@ void laser_bot_update(Moby *entity) {
         if (g_hero.vehicle_mode == HERO_AS_CLANK) moby_set_state(entity,5,-1);
         break;
     case 5:
-        state->wobble_phase=FastAddRotations(state->wobble_phase,0.10471977f);
+        state->wobble_phase=FastAddRotations(state->wobble_phase,PER_SEC(DEG(360)));
         angle=fast_arc_tan(g_hero.motion.pos[0]-entity->position[0],g_hero.motion.pos[1]-entity->position[1]);
-        moby_step_at_own_position_factor(entity,FastAddRotations(angle,FastSin(state->wobble_phase)*0.087266475f));
+        moby_step_at_own_position_factor(entity,FastAddRotations(angle,FastSin(state->wobble_phase)*DEG(5)));
         laser_bot_trace_beam(entity);
         if (entity->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
         if (g_hero.vehicle_mode!=HERO_AS_CLANK) moby_set_state(entity,4,-1);

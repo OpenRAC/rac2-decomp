@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "enums/hero_state.h"
 #include "structs/camera.h"
 
 extern f32 ApproachValue(void *value, float target, float step);
@@ -25,51 +27,51 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
     float old_heading;
     int state = g_hero.state.current;
 
-    if (state == 10) {
+    if (state == HERO_STATE_PACK_JUMP) {
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy((VecQuad *)g_hero.motion.momentum, (VecQuad *)g_hero.move_impulse);
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (state == 16) {
+    } else if (state == HERO_STATE_PACK_LONG_JUMP) {
         float speed;
         Hero *hero = &g_hero;
         if (g_hero.state_timer > 45) {
-            ApproachValue(&g_hero.jump_gravity, 0.010000001f, 0.0028000001f);
+            ApproachValue(&g_hero.jump_gravity, PAL_ACCEL(PER_SEC_SQ(25)), PAL_ACCEL(PER_SEC_SQ(7)));
         }
         if (g_hero.state_timer <= 45) speed = g_hero.long_jump_speed;
-        else speed = 0.07000001f;
+        else speed = PAL_SPEED(PER_SEC(3.5f));
         hero->target_speed = speed;
-        hero_approach_speed(0.0176f, 0.018000001f);
+        hero_approach_speed(0.0176f, PAL_ACCEL(0.0125f));
         cam_set_view_space_vector_length((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, 0.0f);
         cam_offset_point_by_side_direction((VecQuad *)((VecQuad *)g_hero.motion.velocity), (VecQuad *)((VecQuad *)g_hero.motion.velocity), g_hero.ground_speed);
-    } else if (state == 27) {
+    } else if (state == HERO_STATE_LEDGE_JUMP) {
         if (g_hero.state_timer > 33) {
-            hero_steer_heading(0, 0.057600003f, 0.28800002f, 0.30019668f);
-            hero_approach_velocity_pal(0.008f);
+            hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), 0.30019668f);
+            hero_approach_velocity_pal(PAL_ACCEL(PER_SEC_SQ(20)));
         }
-        if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 3e+01f) {
+        if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 30.0f) {
             if (27.0f < g_hero.anim_frame)
-                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, 0.0032000002f);
-            else ApproachValue(&g_hero.ledge_jump_speed, 0.040000003f, 0.0032000002f);
+                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
+            else ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(8)));
         }
         local.f[0] = g_hero.ledge_jump_speed;
         local.f[1] = 0.0f;
         local.f[2] = FastVecDot((VecQuad *)g_hero.motion.velocity, &g_hero.rot_matrix[8]);
         matrix_mul_vec3((VecQuad *)g_hero.motion.velocity, &local, ((Hero *)&g_hero));
-    } else if (state == 11) {
+    } else if (state == HERO_STATE_HIGH_JUMP) {
         g_hero.motion.move_yaw = g_hero.takeoff_yaw;
         qcopy((VecQuad *)g_hero.motion.move_dir, (VecQuad *)g_hero.takeoff_forward);
-        hero_steer_heading(0, 0.057600003f, 0.28800002f, 0.13962635f);
+        hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), 0.13962635f);
         if (g_hero.high_jump_dir != 3) g_hero.ground_speed = g_hero.air_target_speed;
         else g_hero.ground_speed = 0.0f;
         if (g_hero.high_jump_strafes != 0) {
-            float rate = g_hero.stick_magnitude * 0.10000001f;
-            if (rate < 0.040000003f) rate = 0.040000003f;
-            ApproachValue(&g_hero.high_jump_drift_speed, rate, 0.014800001f);
+            float rate = g_hero.stick_magnitude * PAL_SPEED(PER_SEC(5));
+            if (rate < PAL_SPEED(PER_SEC(2))) rate = PAL_SPEED(PER_SEC(2));
+            ApproachValue(&g_hero.high_jump_drift_speed, rate, PAL_ACCEL(PER_SEC_SQ(37)));
             g_hero.ground_speed = g_hero.motion.flat_speed;
         } else {
             if (g_hero.past_jump_apex != 0 && g_hero.past_apex_frames <= 9)
-                ApproachValue(&g_hero.high_jump_drift_speed, 0.0f, 0.0032000002f);
-            else ApproachValue(&g_hero.high_jump_drift_speed, 0.084f, 0.0032000002f);
+                ApproachValue(&g_hero.high_jump_drift_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
+            else ApproachValue(&g_hero.high_jump_drift_speed, 0.084f, PAL_ACCEL(PER_SEC_SQ(8)));
         }
         if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN) {
             ((float *)(VecQuad *)g_hero.motion.velocity)[0] = FastCos(g_hero.high_jump_drift_yaw);
@@ -93,32 +95,32 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy((VecQuad *)g_hero.motion.momentum, (VecQuad *)g_hero.move_impulse);
-    } else if (state == 17) {
+    } else if (state == HERO_STATE_WALL_JUMP) {
         g_hero.motion.move_yaw = ((float *)(VecQuad *)g_hero.wall_jump_plane)[3];
         qcopy((VecQuad *)g_hero.motion.move_dir, (VecQuad *)g_hero.wall_jump_plane);
-        if (g_hero.state_timer > 7) hero_steer_heading(-1, 0.060480002f, 0.28800002f, 0.23736483f);
+        if (g_hero.state_timer > 7) hero_steer_heading(-1, PAL_ACCEL(0.042f), PAL_ACCEL(0.2f), PAL_SPEED(PER_SEC(DEG(680))));
         if (g_hero.state_timer > 6) {
             if (g_hero.magnet_mode == 0) {
                 ((float *)(VecQuad *)g_hero.motion.velocity)[0] = FastCos(g_hero.motion.move_yaw);
-                ((float *)(VecQuad *)g_hero.motion.velocity)[0] *= 0.09800001f;
+                ((float *)(VecQuad *)g_hero.motion.velocity)[0] *= PAL_SPEED(PER_SEC(4.9f));
                 ((float *)(VecQuad *)g_hero.motion.velocity)[1] = FastSin(g_hero.motion.move_yaw);
-                ((float *)(VecQuad *)g_hero.motion.velocity)[1] *= 0.09800001f;
+                ((float *)(VecQuad *)g_hero.motion.velocity)[1] *= PAL_SPEED(PER_SEC(4.9f));
             } else {
                 cam_set_view_space_vector_length((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, 0.0f);
-                vec_scale_to_length(&local, (VecQuad *)g_hero.motion.move_dir, 0.09800001f);
+                vec_scale_to_length(&local, (VecQuad *)g_hero.motion.move_dir, PAL_SPEED(PER_SEC(4.9f)));
                 FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &local);
             }
         }
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (state == 129 && g_hero_l07_lock_flag == 0) {
-        hero_steer_heading(0, 0.057600003f, 0.28800002f, g_hero.air_turn_rate);
+    } else if (state == HERO_STATE_BOUNCE_JUMP && g_hero_l07_lock_flag == 0) {
+        hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
     } else {
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
             float angle = g_hero.motion.rot[2];
             float delta;
             g_hero.motion.yaw_error = math_approach_with_velocity(&angle, &g_hero.motion.yaw_rate, 0,
-                g_hero.motion.move_yaw, 0.02592f, 0.28800002f, 0.14660768f);
+                g_hero.motion.move_yaw, 0.02592f, PAL_ACCEL(0.2f), 0.14660768f);
             delta = fast_subtract_rotations(angle, g_hero.motion.rot[2]);
             hero_start_pose_offset(0.0f, 0.0f, delta);
         } else {
@@ -128,7 +130,7 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
                 g_hero.motion.move_yaw = g_camera_l07_state.rot[2];
                 qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l07_state.matrix[0]);
             }
-            hero_steer_heading(0, 0.057600003f, 0.28800002f, g_hero.air_turn_rate);
+            hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
             if (g_hero.locked_on != 0) {
                 g_hero.lock_yaw = old_heading;
                 qcopy((VecQuad *)g_hero.lock_dir, &local);
@@ -139,7 +141,7 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy((VecQuad *)g_hero.motion.momentum, (VecQuad *)g_hero.move_impulse);
         {
-            float damping = 0.008f;
+            float damping = PAL_ACCEL(PER_SEC_SQ(20));
             if (g_hero.target_speed < g_hero_speed_scale * 0.004f) {
                 if (g_hero.state.control_mode == HERO_MODE_FALL) {
                     float rate = g_hero.stickless_decel;
@@ -149,8 +151,8 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
                     return;
                 }
                 if (g_hero.on_no_walk_moby != 0) damping = 0.0044f;
-                else if (g_hero.jump_blocked_ahead != 0) damping = 0.00080000004f;
-                else damping = 0.0032000002f;
+                else if (g_hero.jump_blocked_ahead != 0) damping = PAL_ACCEL(PER_SEC_SQ(2));
+                else damping = PAL_ACCEL(PER_SEC_SQ(8));
             }
             hero_approach_velocity_pal(damping);
         }

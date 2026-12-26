@@ -4,7 +4,7 @@
 
 /* The record of g_cheat_string_table: StringTable. */
 typedef struct CheatStringTable {
-    /* 0x000 */ s32 unk_000[7];
+    /* 0x000 */ s32 texts[7];
 } CheatStringTable;
 
 #endif

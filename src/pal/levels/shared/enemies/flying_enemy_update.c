@@ -37,7 +37,7 @@ void flying_l10_enemy_update_pal(Moby *self) {
             level_append_object((int)self, (int)ref_L10_00418D88_00, 0, 0);
         break;
     case ROBOT_STANDS:
-        self->scale = 0.019999999552965164f;
+        self->scale = 0.02f;
         follower_l05_update_pal(self);
         if (moby_process_collision_hit(self, 0, 0, 0)) {
             handle = state->handle;
@@ -61,7 +61,7 @@ void flying_l10_enemy_update_pal(Moby *self) {
         }
         break;
     case ROBOT_STROLLS:
-        self->scale = 0.07999999821186066f;
+        self->scale = 0.08f;
         follower_l05_update_pal(self);
         moby_process_collision_hit(self, 0, 0, 0);
         if (!motion->is_active) break;

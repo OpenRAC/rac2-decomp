@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -26,7 +27,7 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     VaporizerVars *state = moby->pvars;
 
     char *beam;
-    float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * 0.020000001f;
+    float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PAL_SPEED(PER_SEC(1));
     int mode;
     char *model;
     char *collision;
@@ -42,7 +43,7 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     mode = 0;
     if (g_hero.item_mode) {
         mode = 1;
-        math_compute_aim_direction((char *)velocity, (char *)origin, speed, 128.0f, 0.34906590f);
+        math_compute_aim_direction((char *)velocity, (char *)origin, speed, 128.0f, DEG(20));
     } else if (g_hero.aim_target) {
         vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, speed);
     }

@@ -12,16 +12,16 @@ void timer_trigger_update_pal(Moby *moby) {
     TimerTriggerVars *timer;
     void *hud;
 
-    timer = (moby->pvars);
-    if ((moby->state) == 0) {
-        (moby->state) = 1U;
-        (moby->update_dist) = 0xFF;
+    timer = moby->pvars;
+    if (moby->state == 0) {
+        moby->state = 1U;
+        moby->update_dist = 0xFF;
         timer->unk_00 = 0x5DC;
     }
-    if ((moby->state) == 1) {
+    if (moby->state == 1) {
         hud = (void *) g_timer_hud_words.w0;
-        if ((ref_L22_00415A48_00(timer, moby) != 0) && ((*(s32 *)((s8 *)(hud) + (8))) == 0)) {
-            if ((*(s32 *)((s8 *)(hud) + (0xC))) == 0) {
+        if ((ref_L22_00415A48_00(timer, moby) != 0) && ((*(s32 *)((s8 *)hud + 8)) == 0)) {
+            if ((*(s32 *)((s8 *)hud + 0xC)) == 0) {
                 ref_L22_00415A48_01(0x9FD, 0x54);
                 timer->unk_00 = 0x5DC;
             }

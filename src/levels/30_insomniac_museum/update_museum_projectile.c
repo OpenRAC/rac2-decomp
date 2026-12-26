@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/museum_projectile4586.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -77,7 +78,7 @@ move:
             return;
         }
     }
-    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_beam_l30_spin_degrees * 0.01745329424738884f);
-    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_beam_l30_spin_degrees * 0.01745329424738884f);
+    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_beam_l30_spin_degrees * DEG(1));
+    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_beam_l30_spin_degrees * DEG(1));
     gfx_queue_draw_callback(part_draw_sign_band_sparkles, moby);
 }

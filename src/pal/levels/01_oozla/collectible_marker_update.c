@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -35,7 +36,7 @@ void collectible_marker_update_pal(Moby *moby) {
     u16 moby_id;
     u32 color;
     if (!vars) return;
-    vars->glow_phase = FastAddRotations(vars->glow_phase, 0.12566373f);
+    vars->glow_phase = FastAddRotations(vars->glow_phase, PAL_SPEED(PER_SEC(DEG(360))));
     if (moby->state == 0) {
         moby_transform_joint_to_world(moby, 0, position);
         distance = vec_distance_xy(g_hero.motion.pos, position);
@@ -60,7 +61,7 @@ void collectible_marker_update_pal(Moby *moby) {
 activate:
                 moby->state = 1;
                 moby->command = 1;
-                if (vars->unk_00 != -1) g_moby_l01_table[vars->unk_00].unk_000[0xBC] = 1;
+                if (vars->unk_00 != -1) g_moby_l01_table[vars->unk_00].bytes[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(vars->glow_phase) * 4.0f - 3.0f) * 128.0f);

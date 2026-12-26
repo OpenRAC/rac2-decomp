@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,11 +34,11 @@ void hover_init_defaults(Moby *moby) {
         *(s32 *)vars->group_marker = 0x4CB2F;
     }
     vars->wake_range = moby->update_dist;
-    *(VecQuad *)probe = *(VecQuad *)moby->position;
+    vec_copy(probe, moby->position);
     floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
     if (floor_height > 0.0f) moby->update_dist = FloatToInt(floor_height + 2.0f);
     vars->wake_range = vars->wander_radius = moby->update_dist;
-    *(VecQuad *)probe = *(VecQuad *)moby->position;
+    vec_copy(probe, moby->position);
     floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
     if (floor_height > 0.0f) vars->wake_range = FloatToInt(floor_height + 2.0f);
     if (vars->patrol_path != -1) path_l01_compute_segment_lengths(g_path_list_table[vars->patrol_path]);
@@ -47,11 +48,11 @@ void hover_init_defaults(Moby *moby) {
     vars->reaction.big_anim = 8;
     vars->reaction.death_anim = 10;
     vars->reaction.tumble_anim = 11;
-    vars->reaction.speed = 0.38333335518836975f;
-    vars->reaction.rise_speed = 0.23333334922790527f;
-    vars->reaction.gravity = 0.004166666883975267f;
-    vars->reaction.fall_gravity = 0.008333333767950535f;
-    vars->reaction.drag = 0.0027777778450399637f;
+    vars->reaction.speed = PER_SEC(23);
+    vars->reaction.rise_speed = PER_SEC(14);
+    vars->reaction.gravity = PER_SEC_SQ(15);
+    vars->reaction.fall_gravity = PER_SEC_SQ(30);
+    vars->reaction.drag = PER_SEC_SQ(10);
     vars->reaction.radius = 2.75f;
     vars->reaction.height = 0.0f;
     vars->reaction.bounce = 0.4f;

@@ -1,5 +1,7 @@
 /* draw_moby_glow_sprites_pal, the PAL copy of draw_moby_glow_sprites: the same C, where the pvar 0x40 limit is scaled to 50 Hz. */
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -386,7 +388,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
             span = 8590.0f;
             k = (f32)pv->t36 * pv->k38;
             alpha = pack_alpha(to_int(g_glow_alpha_value * k));
-            math_apply_axis_rotation_to_quat(v150, basis[4], dir, 0.78539824f);
+            math_apply_axis_rotation_to_quat(v150, basis[4], dir, DEG(45));
             gfx_init_quad_packet_state(&q, g_glow_texture_back, 1, 0x80);
             least = v140[1] <= v140[0] ? v140[1] : v140[0];
             t = least * inv;
@@ -434,7 +436,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
                 FastVecSub(q.corners[3], v190, v180);
                 draw_world_quad(&q, 0, 0);
                 if (i9 < 3) {
-                    math_apply_axis_rotation_to_quat(v150, v150, dir, 1.5707965f);
+                    math_apply_axis_rotation_to_quat(v150, v150, dir, DEG(90));
                 }
                 s++;
             }
@@ -470,7 +472,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
         draw_world_quad(&q, 0, 0);
     }
 
-    if (pv->t40 != 0 && pv->t40 <= (((int)(g_glow_flash_time_limit) * 5 + 2) / 6)) {
+    if (pv->t40 != 0 && pv->t40 <= PAL_FRAMES(g_glow_flash_time_limit)) {
         f32 sz;
         k = IntToFloat(pv->t40) * pv->k44;
         sz = g_glow_sprite_size_min + (g_glow_sprite_size_max - g_glow_sprite_size_min) * k;

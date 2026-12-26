@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -41,7 +42,7 @@ void UpdateThreeScrollOffsets_pal(Moby *moby)
         s32 i;
 
         for (i = 2; i >= 0; i--) {
-            f32 offset = *dst - *src * 0.020000001f;
+            f32 offset = *dst - *src * PAL_SPEED(PER_SEC(1));
 
             *dst = offset;
             if (offset < -1.0f)

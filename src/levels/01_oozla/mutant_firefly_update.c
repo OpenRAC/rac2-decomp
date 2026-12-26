@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -115,7 +116,7 @@ void mutant_firefly_update(Moby *moby)
             target_height = vars->lowest_z - 1.7f;
             break;
         }
-        math_step_value_toward_target(&moby->position[2], target_height, 0.0069444445f, 0.0041666669f, &vars->height_speed, 0.5f);
+        math_step_value_toward_target(&moby->position[2], target_height, PER_SEC_SQ(25), PER_SEC_SQ(15), &vars->height_speed, 0.5f);
         if (moby_get_anim_value(moby) < 12.0f) {
             qcopy(vec, moby->position);
             vec[2] = vars->lowest_z;
@@ -147,7 +148,7 @@ void mutant_firefly_update(Moby *moby)
     case 4:
         pos = moby->position;
         FastVecAdd(pos, pos, &vars->movement);
-        vars->height_speed -= 0.0027222224f;
+        vars->height_speed -= PER_SEC_SQ(9.8f);
         moby->position[2] += 0.3f;
         if (coll_test_point(pos, 0, moby, 0.3f) != 0 &&
             (g_hit_l01_result[0] == 0 || *(s16 *)(g_hit_l01_result[0] + 0xAA) != 0x945 /* moby class 2373 */)) {
@@ -165,30 +166,30 @@ void mutant_firefly_update(Moby *moby)
             moby_set_state(moby, 5, -1);
         }
         moby->position[2] -= 0.3f;
-        vars->height_speed -= 0.0027222224f;
+        vars->height_speed -= PER_SEC_SQ(9.8f);
         if (moby->position[2] < vars->lowest_z) {
             moby->position[2] = vars->lowest_z;
         }
         break;
     case 5:
         if (fast_dec_word_timer(&vars->timer_258) != 0) {
-            vars->sway_speed_x = math_random_float_range(10.0f, 180.0f) * 0.00029088825f;
+            vars->sway_speed_x = math_random_float_range(10.0f, 180.0f) * DEG_PER_SEC(1);
             vars->timer_258 = math_random_int_range(0x1E, 0xB4);
         }
         if (fast_dec_word_timer(&vars->timer_25C) != 0) {
-            vars->sway_speed_y = math_random_float_range(60.0f, 170.0f) * 0.00029088825f;
+            vars->sway_speed_y = math_random_float_range(60.0f, 170.0f) * DEG_PER_SEC(1);
             vars->timer_25C = math_random_int_range(0x3C, 0xC8);
         }
         if (fast_dec_word_timer(&vars->bob_delay) != 0) {
-            vars->sway_size = math_random_float_range(30.0f, 160.0f) * 0.00029088825f;
+            vars->sway_size = math_random_float_range(30.0f, 160.0f) * DEG_PER_SEC(1);
             vars->bob_delay = math_random_int_range(0x2D, 0x5A);
         }
         vars->sway_phase_x = FastAddRotations(vars->sway_phase_x, vars->sway_speed_x);
         vars->sway_phase_y = FastAddRotations(vars->sway_phase_y, vars->sway_speed_y * FastSin(vars->sway_phase_x));
         vars->bob_phase = FastAddRotations(vars->bob_phase,
             vars->sway_size * FastAddRotations(FastCos(vars->sway_phase_x), FastSin(vars->sway_phase_y)));
-        vars->goal[0] = FastCos(FastAddRotations(moby->rot[2], FastSin(vars->sway_phase_y) * 0.16289742f));
-        vars->goal[1] = FastSin(FastAddRotations(moby->rot[2], FastSin(vars->sway_phase_y) * 0.16289742f));
+        vars->goal[0] = FastCos(FastAddRotations(moby->rot[2], FastSin(vars->sway_phase_y) * DEG_PER_SEC(560)));
+        vars->goal[1] = FastSin(FastAddRotations(moby->rot[2], FastSin(vars->sway_phase_y) * DEG_PER_SEC(560)));
         vars->goal[2] = 0.0f;
         FastVecAdd(vars->goal, vars->goal, moby->position);
         moby_choose_wander_destination(moby);

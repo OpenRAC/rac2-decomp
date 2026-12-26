@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
@@ -21,8 +22,8 @@ extern struct ParticleSettings g_spark_ring_particle_settings __attribute__((sda
 /* Spawns a ring of sparks and puffs around a position, spread evenly in angle with random speeds (PAL: 50 Hz speeds). */
 void part_l11_spawn_spark_ring_pal(void *position, int count) {
     float velocity[4];
-    float step = 6.2831854820251465f / IntToFloat(count);
-    float angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
+    float step = (2 * PI) / IntToFloat(count);
+    float angle = math_random_float_range(-PI, PI);
     float speed;
     int remaining, kind, variation;
     if (count > 0) {

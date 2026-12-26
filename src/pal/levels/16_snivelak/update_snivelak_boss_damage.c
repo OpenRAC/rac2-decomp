@@ -105,7 +105,7 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
             step_size = (float)state->info.max_health;
             step_size /= divisor;
             threshold = FloatToInt((state->info.health - 1.0f) / step_size);
-            (state->frames)++;
+            state->frames++;
             state->next_health = (float)threshold * step_size;
             moby_set_state(moby, 9, 3);
             sound = state->sound;

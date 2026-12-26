@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/flying_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -20,7 +21,7 @@ void flying_projectile_update(Moby *obj)
 {
     struct { VecQuad end; char collision[0x30]; VecQuad scaled; char damage[0x30]; } v;
     FlyingProjectileVars *s = obj->pvars;
-    (s->frames)++;
+    s->frames++;
     if (s->frames > 240) {
         coll_sweep_from_object(obj, obj->position, 0.6f, 0x10001, s->damage, 0.0f, 0, 1, 0);
         moby_set_state(obj, 1, -1);
@@ -66,7 +67,7 @@ void flying_projectile_update(Moby *obj)
         DeleteMoby(obj);
         return;
     }
-    math_apply_axis_rotation_to_quat(obj->rot_rows[2], obj->rot_rows[2], obj->rot_rows[1], g_projectile_spin_speed * 0.01745329424738884f);
-    math_apply_axis_rotation_to_quat(obj->rot_rows, obj->rot_rows, obj->rot_rows[1], g_projectile_spin_speed * 0.01745329424738884f);
+    math_apply_axis_rotation_to_quat(obj->rot_rows[2], obj->rot_rows[2], obj->rot_rows[1], g_projectile_spin_speed * DEG(1));
+    math_apply_axis_rotation_to_quat(obj->rot_rows, obj->rot_rows, obj->rot_rows[1], g_projectile_spin_speed * DEG(1));
     ref_L13_0040D930_01(ref_L13_0040D930_00, obj);
 }

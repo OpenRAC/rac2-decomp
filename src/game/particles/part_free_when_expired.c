@@ -1,5 +1,6 @@
 /* Update functions of many particle types, and three functions that make particles. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -172,7 +173,7 @@ void part_update_bubble(Particle *particle)
             particle->timer = BUBBLE_FADE_TIME - 2;
         }
     }
-    if (bubble->surface_z < particle->position[2] + 0.8666667f) {
+    if (bubble->surface_z < particle->position[2] + PER_SEC_SQ(3120)) {
         if (math_random_int_below(20) == 0) {
             if (particle->timer >= BUBBLE_FADE_TIME - 1) {
                 particle->timer = BUBBLE_FADE_TIME - 2;
@@ -192,12 +193,12 @@ void part_update_bubble(Particle *particle)
     step[2] = bubble->velocity[2];
     vec_set_length_xy(step, step, vec_length_xy(step) * 0.97f);
     FastVecAdd(particle->position, particle->position, step);
-    ApproachValue(&step[2], 0.021666666f, 0.0013888889f);
+    ApproachValue(&step[2], PER_SEC_SQ(78), PER_SEC_SQ(5));
     bubble->velocity[1] = step[1];
     bubble->velocity[0] = step[0];
     bubble->velocity[2] = step[2];
     bubble->angle = FastAddRotations(bubble->angle, bubble->turn_speed);
-    side = FastAddRotations(g_camera_yaw[0], 1.5707965f /* 90 degrees */);
+    side = FastAddRotations(g_camera_yaw[0], DEG(90) /* 90 degrees */);
     sway = FastSin(bubble->angle) * bubble->sway;
     step[0] = FastCos(side) * sway;
     step[1] = FastSin(side) * sway;
@@ -396,7 +397,7 @@ void part_update_splitting_spark(Particle *particle)
     if (spark->flags & SPLIT_DIES) {
         spark->dying_time++;
         particle->size -= (IntToFloat(spark->scale) * 8437.5f - IntToFloat(spark->scale) * 937.5f)
-                          * 0.069444448f;
+                          * 0.06944445f;
         if (particle->size <= 0.0f) {
             part_kill(particle);
             return;
@@ -458,7 +459,7 @@ void part_update_fading_split_spark(Particle *particle)
 
     if ((particle->timer != 0) && FastDecTimer(&particle->timer)) {
         spark->flags |= SPLIT_HAS_SPLIT | SPLIT_DIES;
-        spread = particle->size * 0.0000011111111f;
+        spread = particle->size * PER_SEC_SQ(0.004f);
         particle->size *= 0.8f;
         neg_spread = -spread;
         FastVecScale(&next, spark, math_random_float_range(0.5f, 0.7f));
@@ -743,7 +744,7 @@ void part_update_drifting_fade(Particle *particle)
 
     velocity = (f32 *)particle->data;
     Fa2a84657_FUN_00282D48(scratch, velocity, 0.95f);
-    velocity[2] += 0.0013888889f;
+    velocity[2] += PER_SEC_SQ(5);
     Fa2a84657_FUN_00282CD8(scratch, particle->position, velocity);
 
     color = particle->color - 2 * ONE_ALPHA;
@@ -945,7 +946,7 @@ void part_update_burst_effect(Particle *particle)
             part_kill(particle);
         }
         {
-            f32 *hero_position = (g_hero.motion.pos);
+            f32 *hero_position = g_hero.motion.pos;
             Hero *hero;
 
             if (vec_distance_xy(particle->position, hero_position) < 0.3f) {
@@ -1143,11 +1144,11 @@ void UpdateCollidingSpark(Particle *particle)
     FastVecAdd(next, particle->position, spark);
     if ((spark->velocity[0] != 0) || (spark->velocity[1] != 0) || (spark->velocity[2] != 0)) {
         if (CollLine(particle->position, next, 2, particle, 0)) {
-            *(VecQuad *)particle->position = *(VecQuad *)g_coll_hit_position;
+            vec_copy(particle->position, g_coll_hit_position);
             vec_clear_128(spark);
             particle->size += particle->size;
         } else {
-            *(VecQuad *)particle->position = *(VecQuad *)next;
+            vec_copy(particle->position, next);
             if (spark->gravity != 0) {
                 spark->velocity[2] += spark->gravity;
             } else {
@@ -1254,8 +1255,8 @@ void part_update_attached_spark_emitter(Particle *particle)
         FastVecAdd(offset, offset, circle);
         matrix_mul_vec3(offset, offset, spark->owner->rot_rows);
         FastVecAdd(particle->position, particle->position, offset);
-        spark->yaw = FastAddRotations(spark->yaw, 0.015998853f);
-        spark->angle = FastAddRotations(spark->angle, 0.07272206f);
+        spark->yaw = FastAddRotations(spark->yaw, DEG_PER_SEC(55));
+        spark->angle = FastAddRotations(spark->angle, DEG_PER_SEC(250));
     }
 }
 
@@ -1406,15 +1407,22 @@ void part_update_attracted(Particle *particle)
     }
 }
 
-/* Spins a particle and removes it when its size reaches zero. */
-void part_update_spinning_frame(Particle *particle)
-{
-    f32 size = particle->size;
+typedef struct MorphSparkData {
+    f32 vel[3]; /* 0x00: nothing here reads this, or what follows, but spin_speed */
+    f32 unk_0C; /* 0x0C an argument of its spawn function: 0; not read */
+    s32 kind; /* 0x10: below 0 they are twice as big */
+    s32 state; /* 0x14: -40, -1 or 0, chosen at random */
+    s32 spin_speed; /* 0x18 */
+    f32 size_step; /* 0x1C: a tenth or a twentieth of its size */
+} MorphSparkData;
 
-    particle->spin += ((SpinningFrame *)particle->data)->spin_speed;
-    if (size <= 0.0f) {
-        particle->size = 0.0f;
-        part_kill(particle);
+/* Spins a particle and removes it when its size reaches zero. */
+/* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: update_morph_spark_particle() */
+void part_update_spinning_frame(Particle *part) {
+    part->spin = part->spin + (u8)((MorphSparkData *)part->data)->spin_speed;
+    if (part->size <= 0.0f) {
+        part->size = 0.0f;
+        part_kill(part);
     }
 }
 
@@ -1592,7 +1600,7 @@ void part_update_split_spark_low_gravity(Particle *particle)
 
     if ((particle->timer != 0) && FastDecTimer(&particle->timer)) {
         spark->flags |= SPLIT_HAS_SPLIT | SPLIT_DIES;
-        spread = particle->size * 0.0000011111111f;
+        spread = particle->size * PER_SEC_SQ(0.004f);
         particle->size *= 0.8f;
         neg_spread = -spread;
         FastVecScale(&next, spark, math_random_float_range(0.5f, 0.7f));
@@ -1730,7 +1738,7 @@ void part_update_pulsing_2(Particle *particle)
         return;
     }
     left = IntToFloat(pulse->timer) / IntToFloat(pulse->life);
-    wave = FastSin(left * 6.283186f /* 360 degrees */);
+    wave = FastSin(left * DEG(360) /* 360 degrees */);
     particle->color = (particle->color & PARTICLE_RGB)
                       + (FloatToInt(math_fabs(IntToFloat(pulse->max_alpha) * wave)) << 24);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -42,7 +43,7 @@ void glowing_orb_update(Moby *object)
     case 1:
         qcopy(&previous,object->position);
         FastVecAdd(object->position,object->position,&ctx->velocity);
-        gravity_offset_position(object->position,&ctx->velocity,&ctx->velocity,g_orb_gravity*0.00027777778f);
+        gravity_offset_position(object->position,&ctx->velocity,&ctx->velocity,g_orb_gravity*PER_SEC_SQ(1));
         object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
         object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         coll_object_with_walls(object);

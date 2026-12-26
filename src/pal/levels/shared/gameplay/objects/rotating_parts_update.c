@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -74,7 +75,7 @@ void rotating_parts_update_pal(Moby *self)
         }
         vars->height = self->position[2];
         if (vars->firstAngle != 0.0f)
-            vars->firstAngle *= 0.01745329424738884f;
+            vars->firstAngle *= DEG(1);
         vars->firstVelocity = FastSin(vars->firstAngle) * vars->firstSpeed;
         self->state = 1;
         break;
@@ -83,17 +84,17 @@ void rotating_parts_update_pal(Moby *self)
             break;
         if (vars->firstStep > 0.0f)
             moby_bob(self, &vars->firstAngle, &vars->firstVelocity, vars->firstSpeed,
-                          vars->firstStep * 0.0003490659f, vars->height);
+                          vars->firstStep * PAL_SPEED(DEG_PER_SEC(1)), vars->height);
         if (vars->secondStep > 0.0f) {
-            moby_wobble(self, vars->secondSpeed * 0.01745329424738884f, &vars->secondAngle,
-                          vars->secondStep * 0.0003490659f, &vars->secondVelocity, 0.0069813184f);
+            moby_wobble(self, vars->secondSpeed * DEG(1), &vars->secondAngle,
+                          vars->secondStep * PAL_SPEED(DEG_PER_SEC(1)), &vars->secondVelocity, 0.0069813184f);
             if (vars->update)
                 euler_rotation_basis(self->rot_rows, self->rot);
         }
         if (!vars->mode) {
-            angles[0] = vars->angles[0] * 0.0003490659f;
-            angles[1] = vars->angles[1] * 0.0003490659f;
-            angles[2] = vars->angles[2] * 0.0003490659f;
+            angles[0] = vars->angles[0] * PAL_SPEED(DEG_PER_SEC(1));
+            angles[1] = vars->angles[1] * PAL_SPEED(DEG_PER_SEC(1));
+            angles[2] = vars->angles[2] * PAL_SPEED(DEG_PER_SEC(1));
             euler_rotation_basis(mat, angles);
             multiply_matrix3x3(self->rot_rows, self->rot_rows, mat);
             if (vars->secondStep > 0.0f)
@@ -101,9 +102,9 @@ void rotating_parts_update_pal(Moby *self)
         } else {
             i = 0;
             do {
-                angles[0] = vars->angles[0] * 0.0003490659f;
-                angles[1] = vars->angles[1] * 0.0003490659f;
-                angles[2] = vars->angles[2] * 0.0003490659f;
+                angles[0] = vars->angles[0] * PAL_SPEED(DEG_PER_SEC(1));
+                angles[1] = vars->angles[1] * PAL_SPEED(DEG_PER_SEC(1));
+                angles[2] = vars->angles[2] * PAL_SPEED(DEG_PER_SEC(1));
                 euler_rotation_basis(mat, angles);
                 multiply_matrix3x3(vars->entries + i * 0x50, vars->entries + i * 0x50, mat);
                 last = *(unsigned char *)(vars->entries + i * 0x50 + 0x4A);

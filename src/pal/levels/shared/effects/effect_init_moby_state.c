@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/timed_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -29,11 +30,11 @@ void effect_init_moby_state_pal(Moby *object) {
     state->unk_68 = 0x807F0000;
     state->unk_6C = 0x8000007F;
     origin += 0x10;
-    *(VecQuad *)state->origin = *(VecQuad *)origin;
+    vec_copy(state->origin, origin);
     state->origin[2] = state->origin[2] + 1.1f;
-    state->unk_18 = (state->unk_18 * 5 + 2) / 6;
-    state->unk_1C = (state->unk_1C * 5 + 2) / 6;
-    state->unk_20 = (state->unk_20 * 5 + 2) / 6;
+    state->unk_18 = PAL_FRAMES(state->unk_18);
+    state->unk_1C = PAL_FRAMES(state->unk_1C);
+    state->unk_20 = PAL_FRAMES(state->unk_20);
     state->handle = -1;
     state->burst_count = state->burst_count << 3;
     g_effect_init_flag = 0;

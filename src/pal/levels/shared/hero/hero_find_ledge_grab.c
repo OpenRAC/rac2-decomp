@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
@@ -27,7 +28,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
     if (g_hero.ledge_probe_cooldown) return 0;
     go=0;
     if (g_hero.vehicle_mode==HERO_AS_RATCHET) {
-        if ((g_hero.state.control_mode==HERO_MODE_JUMP && (g_hero.past_jump_apex || cam_get_view_space_height(g_hero.motion.velocity)<0.0700000077f)) || g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.current==HERO_STATE_PACK_GLIDE || g_hero.state.current==HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW || g_hero.state.current==HERO_STATE_LEDGE_SHIMMY_NEGATIVE_YAW) go=1;
+        if ((g_hero.state.control_mode==HERO_MODE_JUMP && (g_hero.past_jump_apex || cam_get_view_space_height(g_hero.motion.velocity)<PAL_SPEED(PER_SEC(3.5f)))) || g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.current==HERO_STATE_PACK_GLIDE || g_hero.state.current==HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW || g_hero.state.current==HERO_STATE_LEDGE_SHIMMY_NEGATIVE_YAW) go=1;
         if (g_hero.state.current==HERO_STATE_DOUBLE_JUMP && g_hero.anim_frame<37.0f) go=0;
     }
     if (g_hero.vehicle_mode==HERO_AS_CLANK) {
@@ -51,7 +52,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
         FastVecAdd(v2,v2,v3);
         if(CollLine(v1,v2,4,g_hero.moby,0)) {
             kind=GetCollHitMaterial();
-            if(kind!=9 && kind!=12 && kind!=0 && cam_get_view_space_angle(g_collision_result.normal.f)<0.349065899848938f) found=1;
+            if(kind!=9 && kind!=12 && kind!=0 && cam_get_view_space_angle(g_collision_result.normal.f)<DEG(20)) found=1;
         }
         if(found) break;
     }
@@ -105,7 +106,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
         }
         if(!edge) return 0;
         length=FastVecDot(&g_hero,v12);
-        if(!(length<FastCos(1.134464144706726f))) return 0;
+        if(!(length<FastCos(DEG(65)))) return 0;
         step=0.03f;
         max=2.4f;
         qcopy(v18,v6);

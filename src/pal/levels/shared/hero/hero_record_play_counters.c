@@ -7,7 +7,6 @@
 #include "game/moby.h"
 /* hero_record_play_counters_pal, the PAL copy of hero_record_play_counters: the same C. */
 
-extern int g_pad_pressed_flags[];
 #ifndef RAC2_T_ROW_F3392E4BC
 #define RAC2_T_ROW_F3392E4BC
 #endif
@@ -104,7 +103,6 @@ void hero_record_play_counters_pal(void)
 }
 
 /* tests the signed short identifier at offset 0xaa of a nonnull object against 71 */
-extern int g_pad_pressed_flags[];
 
 /* Test whether a scalar lies below a plane within its configured depth, rejecting unordered values */
 /* clears the two floats at the head of the window block; the second store is the one the

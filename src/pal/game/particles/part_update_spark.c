@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -42,14 +43,14 @@ void part_update_spark_pal(char *p) {
   random[0]=math_random_float_range(-1.0f,1.0f);
   random[1]=math_random_float_range(-1.0f,1.0f);
   random[2]=math_random_float_range(-1.0f,1.0f);
-  *(VecQuad *)velocity=*(VecQuad *)random;
+  vec_copy(velocity, random);
   speed=FastVecLength(q);
   vel=(char *)velocity;
   speed*=math_random_float_range(0.15f,0.25f);
   vec_scale_to_length(vel,vel,speed);
   FastVecAdd(vel,vel,q);
   FastVecScale(vel,vel,math_random_float_range(0.75f,0.95f));
-  life=((s32)(math_random_int_range(15,30)) * 5 + 2) / 6;
+  life=PAL_FRAMES(math_random_int_range(15,30));
   part_spawn_spark_pal(pos,vel,*(int *)(p+4),*(int *)(q+0x14),*(float *)(p+0xC),life,0,(unsigned char)p[2],(unsigned char)p[3],FloatToInt(*(float *)(p+0x1C)));
  } else FastVecScale(q,q,0.96f);
 }

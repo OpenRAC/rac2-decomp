@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 #include "structs/hero.h"
@@ -40,10 +41,10 @@ void robot_guard_init_update_state(Moby *obj) {
         vars->reaction.small_anim = 4;
         vars->reaction.big_anim = 5;
         vars->reaction.death_anim = 6;
-        vars->reaction.speed = 0.1666666716337204f;
-        vars->reaction.rise_speed = 0.06666667014360428f;
-        vars->reaction.fall_gravity = 0.0069444444961845875f;
-        vars->reaction.drag = vars->reaction.gravity = 0.004166666883975267f;
+        vars->reaction.speed = PER_SEC(10);
+        vars->reaction.rise_speed = PER_SEC(4);
+        vars->reaction.fall_gravity = PER_SEC_SQ(25);
+        vars->reaction.drag = vars->reaction.gravity = PER_SEC_SQ(15);
         vars->reaction.height = vars->reaction.radius = 0.5f;
         vars->reaction.bounce = 0.4f;
         vars->reaction.small_land_time = 26;
@@ -61,9 +62,9 @@ void robot_guard_init_update_state(Moby *obj) {
         vars->move.arrive_distance = 0.3f;
         vars->move.radius = 1.25f;
         vars->move.max_step_down = vars->move.max_step_up = vars->move.clearance = 2.0f;
-        vars->move.max_slope = 3.1415929794311523f;
-        vars->move.walk_angle = 0.523598849773407f;
-        vars->move.gravity = 0.0055555556900799274f;
+        vars->move.max_slope = DEG(180);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PER_SEC_SQ(20);
         vars->reaction.no_motion = 1;
         moby_set_state(obj, ROBOT_GUARD_RESTS, ROBOT_GUARD_IS_CALM);
         if (obj->next_seq)
@@ -118,7 +119,7 @@ void robot_guard_init_update_state(Moby *obj) {
     }
     if (obj->in_view) {
         angle = IntToFloat(g_frame_l12_counter % 60);
-        angle = angle * 6.2831854820251465f / IntToFloat(60) - 3.1415927410125732f;
+        angle = angle * (2 * PI) / IntToFloat(60) - PI;
         obj->glow_color = PulseColor(0x80808080, 0x80303030, angle);
     }
     joint_turn_set_cheat_scale(obj, &vars->head_turn, 1, 1, g_robot_guard_smooth_value);

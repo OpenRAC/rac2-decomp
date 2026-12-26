@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* ship_draw_lock_on_reticle_pal, the PAL copy of ship_draw_lock_on_reticle: the same C, where the four timers are scaled for 50 Hz. */
 #include "structs/voice.h"
@@ -32,8 +34,8 @@ void ship_draw_lock_on_reticle_pal(Moby *object)
  if (state->unk_14) {
  int threshold, duration;
  gfx_convert_float_pair_bias_coords(((char *)state->unk_14)+0x10,point,&point[1],0);
- if (g_lock_on_reticle_enabled[0]) {threshold=(g_ship_lock_threshold_alt*5+2)/6;duration=(g_ship_lock_duration_alt*5+2)/6;}
- else {threshold=(g_ship_lock_threshold_normal*5+2)/6;duration=(g_ship_lock_duration_normal*5+2)/6;}
+ if (g_lock_on_reticle_enabled[0]) {threshold=PAL_FRAMES(g_ship_lock_threshold_alt);duration=PAL_FRAMES(g_ship_lock_duration_alt);}
+ else {threshold=PAL_FRAMES(g_ship_lock_threshold_normal);duration=PAL_FRAMES(g_ship_lock_duration_normal);}
  if (state->unk_1C>threshold) {
  float fraction=IntToFloat(state->unk_1C-threshold)/IntToFloat(duration);
  float fade=(1.0f-fraction)*2.0f;
@@ -45,7 +47,7 @@ void ship_draw_lock_on_reticle_pal(Moby *object)
  alpha=FloatToInt(fade*96.0f);
  x=IntToFloat(point[0]);y=IntToFloat(point[1]);
  DrawSpriteRing(255,0,x,y,size,state->unk_27C,0,alpha);
- state->unk_27C=FastAddRotations(state->unk_27C,0.01745329424738884f);
+ state->unk_27C=FastAddRotations(state->unk_27C,DEG(1));
  state->unk_18=state->unk_14;
  effect=VOICE_ROW(state->unk_270);
  if ((char *)effect->voice.moby!=object || !effect->voice.state)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -124,7 +125,7 @@ s32 hero_l23_apply_contact_push_pal(s32 apply_push) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&vec);
         } else {
-            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : 0.06600001f, 0.034f);
+            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : PAL_SPEED(PER_SEC(3.3f)), 0.034f);
             if (flag != 0 && entry->kind == 4) {
                 cam_scale_view_space_height(&vec, &vec, 2.0f);
             }
@@ -132,7 +133,7 @@ s32 hero_l23_apply_contact_push_pal(s32 apply_push) {
         break;
     case HERO_AS_CLANK:
         hero_l22_set_move_state_pal(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector(&vec, flag, 0.10000001f, 0.060000002f);
+        hero_flatten_push_vector(&vec, flag, PAL_SPEED(PER_SEC(5)), 0.060000002f);
         break;
     case HERO_AS_GIANT_CLANK:
         if ((entry->flags & 4) || g_hero.vehicle_hud_time <= 0) {

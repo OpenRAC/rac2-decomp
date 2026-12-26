@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -108,8 +109,8 @@ void gfx_draw_spinning_star_quads(Moby *moby) {
     if (D_L23_001B1484_2 != 0) {
         pvars = moby->pvars;
         g_star_quad_scale = g_mothership_scale_factor * 1.1f;
-        pvars->turn = FastAddRotations(pvars->turn, (float)g_spinning_quad_turn_speed * 0.00029088825f);
-        f = FastSin((float)(moby->state_time % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * 3.1415927f);
+        pvars->turn = FastAddRotations(pvars->turn, (float)g_spinning_quad_turn_speed * DEG_PER_SEC(1));
+        f = FastSin((float)(moby->state_time % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * PI);
         pvars->alpha = (s32)(f * g_spinning_quad_alpha_scale);
         pvars->alpha += g_spinning_quad_alpha_base;
         alpha_blend = g_alpha_blend_a | ((s64)g_alpha_blend_b << 2);
@@ -156,7 +157,7 @@ void gfx_draw_spinning_star_quads(Moby *moby) {
                 s32 uv_index = corner->b;
 
                 FastVecScale(pos, &g_star_quad_vertices[corner->a], g_star_quad_scale);
-                pvars->spin = FastAddRotations(pvars->spin, g_star_spin_speed * 0.00029088825f);
+                pvars->spin = FastAddRotations(pvars->spin, g_star_spin_speed * DEG_PER_SEC(1));
                 FastNormalizeAngle(pvars->spin);
                 if (g_boss_fight_timer == 0) {
                     u_scale = FastCos(pvars->spin) * g_star_offset_a;

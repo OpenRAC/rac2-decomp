@@ -40,9 +40,9 @@ void prompt_bar_update(UiPromptBar *object) {
         slotFlag += 2;
     }
     if (object->texts_enabled != 0) {
-        widget_set_position(&object->first_text, (object->position)[0] + object->first_text_offset[0], (object->position)[1] + object->first_text_offset[1], 0.0f, 0.0f);
-        widget_set_position(&object->third_text, (object->position)[0] + object->second_text_offset[0], (object->position)[1] + object->second_text_offset[1], 0.0f, 0.0f);
-        widget_set_position(&object->second_text, (object->position)[0] + object->third_text_offset[0], (object->position)[1] + object->third_text_offset[1], 0.0f, 0.0f);
+        widget_set_position(&object->first_text, object->position[0] + object->first_text_offset[0], object->position[1] + object->first_text_offset[1], 0.0f, 0.0f);
+        widget_set_position(&object->third_text, object->position[0] + object->second_text_offset[0], object->position[1] + object->second_text_offset[1], 0.0f, 0.0f);
+        widget_set_position(&object->second_text, object->position[0] + object->third_text_offset[0], object->position[1] + object->third_text_offset[1], 0.0f, 0.0f);
     }
 }
 

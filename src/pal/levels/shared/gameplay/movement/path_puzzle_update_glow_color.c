@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "pvars/timed_path_puzzle.h"
@@ -25,15 +26,15 @@ void path_puzzle_update_glow_color_pal(Moby *moby) {
     if (moby->state == 5 || vars->is_locked == 0) {
         colors[0] = g_path_puzzle_glow_color_a;
         colors[1] = g_path_puzzle_glow_color_b;
-        ease_rate = g_path_puzzle_glow_ease_rate_a * 0.0003490659f;
+        ease_rate = g_path_puzzle_glow_ease_rate_a * PAL_SPEED(DEG_PER_SEC(1));
     } else if (vars->is_solved != 0) {
         colors[0] = g_path_puzzle_glow_color_c;
         colors[1] = g_path_puzzle_glow_color_d;
-        ease_rate = g_path_puzzle_glow_ease_rate_b * 0.0003490659f;
+        ease_rate = g_path_puzzle_glow_ease_rate_b * PAL_SPEED(DEG_PER_SEC(1));
     } else {
         colors[0] = g_path_puzzle_glow_color_e;
         colors[1] = g_path_puzzle_glow_color_f;
-        ease_rate = g_path_puzzle_glow_ease_rate_b * 0.0003490659f;
+        ease_rate = g_path_puzzle_glow_ease_rate_b * PAL_SPEED(DEG_PER_SEC(1));
     }
     angle = FastAddRotations(vars->blend, ease_rate);
     vars->blend = angle;

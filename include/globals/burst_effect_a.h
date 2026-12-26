@@ -4,7 +4,7 @@
 
 /* The record of g_burst_effect_a, g_burst_effect_b: EffectSix copy. */
 typedef struct BurstEffectA {
-    /* 0x000 */ s32 unk_000[6];
+    /* 0x000 */ s32 colors[6];
 } BurstEffectA;
 
 #endif

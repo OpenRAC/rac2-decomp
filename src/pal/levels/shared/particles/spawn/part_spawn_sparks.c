@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 /* part_spawn_sparks_pal, the PAL copy of part_spawn_sparks: the same C, where the lifetime 60 becomes 50, 1/60 becomes 0.020000001f and the brightness is scaled by 1.44. */
@@ -42,7 +43,7 @@ void part_spawn_sparks_pal(void *position, int count, float brightness)
             int spin = math_random_int_below(2);
             if (!spin)
                 spin--;
-            angle = math_random_float_range(-1.0471977f, 1.0471977f);
+            angle = math_random_float_range(-DEG(60), DEG(60));
             math_apply_axis_rotation_to_quat(velocity, lateral, axis, angle);
             vec_scale_to_length(velocity, velocity, math_random_float_range(g_spark_l00_speed_min_2, g_spark_l00_speed_max_2) * 0.020000001f);
             velocity[2] = math_random_float_range(g_spark_vertical_speed_min, g_spark_vertical_speed_max) * 0.020000001f;

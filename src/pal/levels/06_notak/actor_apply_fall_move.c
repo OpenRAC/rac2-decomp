@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -11,8 +12,8 @@ void actor_apply_fall_move_pal(Moby *moby, Moby4070Vars *vars, float f, float g,
     char position[16];
     char *q = vars;
 
-    if (*(float *)(vars->ceiling) - 0.3f < moby->position[2]) {
-        vars->drift[2] -= 0.19600002f;
+    if (*(float *)vars->ceiling - 0.3f < moby->position[2]) {
+        vars->drift[2] -= PAL_SPEED(PER_SEC(9.8f));
     }
     qcopy(position, moby->position);
     math_step_value_toward_target(position + 8, q + 0xC8, *(float *)(q + 0x128), f, g, h);

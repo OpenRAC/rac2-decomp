@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
@@ -27,7 +28,6 @@ extern int g_tweak_item_ranges[][2];
 extern void museum_tweak_menu_draw(char *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern long g_pad_pressed_flags;
 extern char g_str_tweak_toggle_label[];
 extern char g_str_tweak_value_label_a[];
 extern char g_str_tweak_value_label_b[];
@@ -131,7 +131,7 @@ void museum_tweak_menu_update(Moby *moby) {
         }
         }
     }
-    (moby->state_time)++;
+    moby->state_time++;
 }
 
 /* Updates the explosion tester: opens the tuning menu on a button press and spawns a test explosion every 45 frames. */
@@ -147,7 +147,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
     case 1:
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             ForceClaimNotice(1, 0x27E6, 1);
-            buttons = g_pad_pressed_flags;
+            buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
             buttons &= 3;
             if (buttons == 3) moby_set_state(moby, 2, -1);
         }
@@ -171,7 +171,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
         }
         ForceClaimNotice(1, 0, 1);
         menu = *(char **)(&vars->child_2C);
-        if (!menu || menu->oclass != 0x118A /* moby class 4490 */ || menu->state == 0xFE || menu->state == 0xFD) {
+        if (!menu || menu->oclass != 0x118A /* moby class 4490 */ || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
             moby_set_state(moby, 1, -1);
         }
         break;
@@ -190,7 +190,7 @@ void museum_effect_object_spawn(Moby *moby) {
     MuseumEffectVars *vars = moby->pvars;
     Moby *spawned;
 
-    spawned = CreateMoby(0xB28 /* moby class 2856 */);
+    spawned = CreateMoby(MOBY_CLASS_INFILTRATOR_BALL);
     if (spawned == 0) return;
     moby_init_child_from_parent(spawned, moby);
     euler_rotation_basis(spawned->rot_rows, spawned->rot);
@@ -215,7 +215,7 @@ void UpdateMuseumParticleTester(Moby *moby) {
     case 1:
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             ForceClaimNotice(1, 0x27E6, 1);
-            if ((g_pad_pressed_flags & 3) == 3) moby_set_state(moby, 2, -1);
+            if ((((PadDwords *)&g_pad_state)->held_pressed.l & (PAD_L2 | PAD_R2)) == 3) moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
@@ -249,7 +249,7 @@ void UpdateMuseumParticleTester(Moby *moby) {
         break;
     }
 
-    if ((vars->unk_0C)-- == 0.0f) {
+    if (vars->unk_0C-- == 0.0f) {
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
         vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);

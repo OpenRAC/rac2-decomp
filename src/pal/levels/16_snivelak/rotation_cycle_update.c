@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rotation_cycle.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -35,7 +36,7 @@ void rotation_cycle_update_pal(Moby *self) {
         break;
     case 4:
         if (vars->frames < 180) {
-            self->rot[0] = FastAddRotations(self->rot[0], 0.0872664749622345f);
+            self->rot[0] = FastAddRotations(self->rot[0], DEG(5));
             vars->frames += 5;
         } else moby_set_state(self, 2, -1);
         break;
@@ -48,7 +49,7 @@ void rotation_cycle_update_pal(Moby *self) {
         break;
     case 5:
         if (vars->frames > 0) {
-            self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0872664749622345f);
+            self->rot[0] = fast_subtract_rotations(self->rot[0], DEG(5));
             vars->frames -= 5;
         } else {
             self->command = vars->unk_24;

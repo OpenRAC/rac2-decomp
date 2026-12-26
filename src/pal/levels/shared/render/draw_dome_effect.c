@@ -1,5 +1,6 @@
 /* DrawDomeEffect_pal, the PAL copy of DrawDomeEffect: the same C. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -43,17 +44,17 @@ void DrawDomeEffect_pal(Moby *moby)
     rotation.q = *(VecQuad *)moby->rot;
     rotation.f[0] = 0;
     euler_to_matrix(matrix, &rotation);
-    *(VecQuad *)(matrix + 0xC) = *(VecQuad *)moby->position;
+    vec_copy(matrix + 0xC, moby->position);
     quad.packet[1] = GetEffectTextureDescriptor(21);
     quad.packet[2] = 0xFF9000000260UL;
     quad.packet[3] = 0x8000000048UL;
     quad.packet[0] = 0;
     for (i = 0; i < 10; i++) {
-        float lo = IntToFloat(i) * 0.17453295f / IntToFloat(10) - 0.087266475f;
-        float hi = IntToFloat(i + 1) * 0.17453295f / IntToFloat(10) - 0.087266475f;
+        float lo = IntToFloat(i) * DEG(10) / IntToFloat(10) - DEG(5);
+        float hi = IntToFloat(i + 1) * DEG(10) / IntToFloat(10) - DEG(5);
         for (j = 0; j < 16; j++) {
-            float left = FastNormalizeAngle(IntToFloat(j) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
-            float right = FastNormalizeAngle(IntToFloat(j + 1) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(j) * DEG(80) / IntToFloat(16)) - DEG(40);
+            float right = FastNormalizeAngle(IntToFloat(j + 1) * DEG(80) / IntToFloat(16)) - DEG(40);
             float alpha, base_alpha;
             int alpha0, alpha1;
             quad.uv[0] = phase + (FastCos(left) + 1.0f) * 0.5f;
@@ -67,8 +68,8 @@ void DrawDomeEffect_pal(Moby *moby)
             base_alpha = IntToFloat(64);
             if (vars->timer) alpha = IntToFloat(vars->timer) * (base_alpha * (1.0f / 15.0f));
             else alpha = base_alpha;
-            alpha0 = FloatToInt(alpha * FastSin(IntToFloat(i) * 3.141593f / IntToFloat(10)));
-            alpha1 = FloatToInt(alpha * FastSin(IntToFloat(i + 1) * 3.141593f / IntToFloat(10)));
+            alpha0 = FloatToInt(alpha * FastSin(IntToFloat(i) * DEG(180) / IntToFloat(10)));
+            alpha1 = FloatToInt(alpha * FastSin(IntToFloat(i + 1) * DEG(180) / IntToFloat(10)));
             quad.colors[0] = j ? ((unsigned)alpha0 << 24) | 0xA06060 : 0xA06060;
             quad.colors[1] = j != 15 ? ((unsigned)alpha0 << 24) | 0xA06060 : 0xA06060;
             quad.colors[2] = j ? ((unsigned)alpha1 << 24) | 0xA06060 : 0xA06060;
@@ -88,8 +89,8 @@ void DrawDomeEffect_pal(Moby *moby)
     for (k = 0; k < 3; k++) {
         float previous_height = 0, previous = 0;
         for (l = 0; l < 28; l++) {
-            float left = FastNormalizeAngle(IntToFloat(l) * 0.04986656f) - 0.6981318f;
-            float right = FastNormalizeAngle(IntToFloat(l + 1) * 0.04986656f) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(l) * 0.04986656f) - DEG(40);
+            float right = FastNormalizeAngle(IntToFloat(l + 1) * 0.04986656f) - DEG(40);
             float next = math_random_float_range(left, right);
             float alpha, height;
             unsigned int color;
@@ -108,9 +109,9 @@ void DrawDomeEffect_pal(Moby *moby)
             if (alpha < 0) alpha = 0;
             color = FastTweenColor(0x7FC04070, 0xFF0000, alpha);
             quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color;
-            height = (vars->heights[l] * (math_random_float_range(-1, 1) * 0.017453294f)) * vars->age;
-            if (height > 0.069813184f) height = 0.069813184f;
-            if (height < -0.069813184f) height = -0.069813184f;
+            height = (vars->heights[l] * (math_random_float_range(-1, 1) * DEG(1))) * vars->age;
+            if (height > PER_SEC(DEG(240))) height = PER_SEC(DEG(240));
+            if (height < -PER_SEC(DEG(240))) height = -PER_SEC(DEG(240));
             if (l == 0) previous_height = 0;
             vec_build_spherical_offset(quad.vertices[0], radius, previous, previous_height);
             vec_build_spherical_offset(quad.vertices[1], radius, next, height);

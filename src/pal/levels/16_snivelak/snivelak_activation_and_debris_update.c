@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -75,7 +76,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
             moby_set_state(moby, 2, 1);
             state->unk_244 = 0;
             if (state->unk_238 < 250)
-                state->unk_238 = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                state->unk_238 = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 1:
@@ -87,7 +88,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
         if (state->unk_240 == 1) break;
         if (state->unk_354 == 1) break;
         moby_set_state(moby, 2, 1);
-        state->unk_238 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+        state->unk_238 = PAL_FRAMES(math_random_int_range(580, 600));
         break;
     case 3:
         flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)((u8 *)state + 0x140));
@@ -130,7 +131,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
                 moby_set_state(moby, 3, 2);
             } else {
                 moby_set_state(moby, 2, 1);
-                state->unk_238 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                state->unk_238 = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;

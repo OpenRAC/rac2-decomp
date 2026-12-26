@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "game/camera.h"
 #include "vector_math.h"
@@ -121,7 +123,7 @@ void cam_update_zone_control(MobyView *moby)
     /* The first visit only records how far the hero is from this spot; later distances are
        measured relative to it. */
     if (zone_vars->initialized == 0) {
-        if (g_hero_l16_block_flag != 0 || (g_current_map_index == 16 && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
+        if (g_hero_l16_block_flag != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
             f32 zone_position[4];
 
             zone_position[0] = zone->x;
@@ -134,7 +136,7 @@ void cam_update_zone_control(MobyView *moby)
         return;
     }
     if (((CameraView *)g_camera_l16_state.current)->f86 != 0
-        || (g_hero_l16_block_flag == 0 && (g_current_map_index != 16 || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
+        || (g_hero_l16_block_flag == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
         if (g_zone_cam_gravity_radius < gravity_get_center_distance(g_camera_l16_state.pos)) {
             g_zone_cam_mode = 3;
         } else {
@@ -173,7 +175,7 @@ void cam_update_zone_control(MobyView *moby)
     follow_camera_start_slide();
     follow_camera_set_lateral_spring(g_zone_cam_speed, 0.2f);
     if (fast_dec_word_timer(&zone_vars->stick_hold_timer) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
-        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, 0.0052359886f, 0.0f);
+        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, DEG_PER_SEC(18), 0.0f);
     }
     if (math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
         zone_vars->stick_hold_timer = 300;
@@ -193,8 +195,8 @@ void cam_update_zone_control(MobyView *moby)
             follow_camera_set_look_height(0, g_zone_cam_aim_offset_second, 0.005f);
             follow_camera_set_distance(1, g_zone_cam_distance, 0.01f);
             follow_camera_set_height(g_zone_cam_height, 0.01f);
-            g_zone_cam_tuning_angle = g_zone_cam_angle_degrees * 0.017453294f;
-            follow_camera_set_auto_pitch(g_zone_cam_tuning_degrees * 0.017453294f);
+            g_zone_cam_tuning_angle = g_zone_cam_angle_degrees * DEG(1);
+            follow_camera_set_auto_pitch(g_zone_cam_tuning_degrees * DEG(1));
         } else {
             f32 distance_moved;
             f32 blend;
@@ -227,7 +229,7 @@ void cam_update_zone_control(MobyView *moby)
     } else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
         follow_camera_set_up_spring(0.05f, 0.2f);
         moby_push_axis_to_linked_node(0.04f, 0.0f);
-        if (g_current_map_index == 16) {
+        if (g_current_map_index == LEVEL_SNIVELAK) {
             follow_camera_set_look_height(0, 0.5f, 0.04f);
             follow_camera_set_distance(0, 4.0f, 0.002f);
             follow_camera_set_height(2.0f, 0.04f);

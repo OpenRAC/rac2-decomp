@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -17,9 +18,9 @@ void ship_spawn_exhaust_puffs(Moby *object)
     matrix_mul_vec3(position, g_exhaust_puff_offset, object->rot_rows);
     FastVecAdd(position, position, object->position);
     for (i = 0; i < 2; i++) {
-        from[0] = math_random_float_range(-0.008333334f, 0.008333334f);
-        from[1] = math_random_float_range(-0.008333334f, 0.008333334f);
-        from[2] = math_random_float_range(-0.008333334f, 0.008333334f);
+        from[0] = math_random_float_range(-PER_SEC_SQ(30), PER_SEC_SQ(30));
+        from[1] = math_random_float_range(-PER_SEC_SQ(30), PER_SEC_SQ(30));
+        from[2] = math_random_float_range(-PER_SEC_SQ(30), PER_SEC_SQ(30));
         from[3] = math_random_float_range(0.6f, 0.8f);
         qcopy(to, from);
         to[3] = from[3] + math_random_float_range(0.1f, 0.2f);

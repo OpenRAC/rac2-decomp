@@ -31,6 +31,10 @@ Speeds in the code are per frame. Times are in frames, 60 a second. Lengths are 
 So a new state is chosen after the hero has moved, and moves them for the first time in the next frame. The steps that
 only Clank or Giant Clank need ask `vehicle_mode` (`enum HeroForm`).
 
+In Damosel, Grelbin and Yeedil the player can also be a receiver bot, the small robot that the Hypnomatic steers
+(`HERO_AS_RECEIVER_BOT`). `receiver_bot_update` hands the hero over with `hero_attach_to_object`. The bot has six states
+of its own, `HERO_STATE_RECEIVER_BOT_IDLE` and the ones after it, and Triangle leaves it.
+
 ## State and control mode
 
 `g_hero.state.current` is the state (`enum HeroStateId`): exactly what the hero does. `g_hero.state.control_mode`

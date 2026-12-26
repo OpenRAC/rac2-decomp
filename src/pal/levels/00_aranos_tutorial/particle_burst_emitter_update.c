@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "pvars/particle_burst_emitter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -6,7 +8,7 @@
 
 /* particle_burst_emitter_update_pal, the PAL copy of particle_burst_emitter_update: the same C, where the frame counts
  * scale to 50 Hz (20 becomes 17, 300 becomes 250, and both math_random_int_range draws take
- * ((s32)(x) * 5 + 2) / 6) and the speed 0.41666669f becomes 0.50000006f. */
+ * ((s32)(x) * 5 + 2) / 6) and the speed 0.4166667f becomes 0.50000006f. */
 
 /* EE integer and floating-point argument banks retain their independent order. */
 extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
@@ -27,17 +29,17 @@ void particle_burst_emitter_update_pal(Moby *p) {
     if (p->state == 1) {
         if (fast_dec_word_timer(vars)) {
             p->state = 2;
-            vars->burst_delay = ((s32)math_random_int_range(50, 120) * 5 + 2) / 6;
+            vars->burst_delay = PAL_FRAMES(math_random_int_range(50, 120));
         }
     }
     if (p->state == 2) {
         if (fast_dec_word_timer((int *)&vars->spark_delay)) {
             p->state = 1;
-            vars->spark_delay = ((s32)math_random_int_range(10, 25) * 5 + 2) / 6;
+            vars->spark_delay = PAL_FRAMES(math_random_int_range(10, 25));
         } else {
-            v[0] = FastCos(p->rot[2] - 1.570796489715576171875f)
+            v[0] = FastCos(p->rot[2] - DEG(90))
                    * 0.50000006f;
-            v[1] = FastSin(p->rot[2] - 1.570796489715576171875f)
+            v[1] = FastSin(p->rot[2] - DEG(90))
                    * 0.50000006f;
             v[2] = 0.0f;
             base = p->position;

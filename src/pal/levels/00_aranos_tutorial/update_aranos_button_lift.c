@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -124,7 +125,7 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
         ctx->blinkPhase = math_random_angle();
         break;
     case 1:
-        ctx->blinkPhase = FastAddRotations(ctx->blinkPhase, 0.12566373f);
+        ctx->blinkPhase = FastAddRotations(ctx->blinkPhase, PAL_SPEED(PER_SEC(DEG(360))));
         value = FloatToInt((FastSin(ctx->blinkPhase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208)
             value = 208;
@@ -184,7 +185,7 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
                 math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.02f, 0.3f, 0.120000005f);
                 ++ctx->travelFrames;
             } else {
-                math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.0024f, 0.0048f,
+                math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, PAL_ACCEL(PER_SEC_SQ(6)), PAL_ACCEL(0.0033333334f),
                               0.120000005f);
                 ++ctx->travelFrames;
             }

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/checkpoint.h"
+#include "enums/hero_anim.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/animation.h"
@@ -8,6 +10,10 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "globals/hero_position.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 extern CheckpointState g_level_l06_checkpoint;
 extern MobyStates g_level_l06_state_mobys;
@@ -16,10 +22,6 @@ extern int PadPressedWithin(u32 mask, int, void *out);
 extern void divide_vector_xyz(void *, void *, float);
 extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
 
-#include "structs/moby.h"
-#include "structs/hero.h"
-#include "structs/vector.h"
-#include "enums/item_id.h"
 extern char g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_cheat_mirrored_hero;
@@ -65,10 +67,10 @@ void bolt_crank_update_pal(Moby *obj)
 used:
             obj->state=5; obj->position[2]-=0.5f; *(float *)((u8 *)ctx)=1.0f; break;
         }
-        if (vec_distance_xy(obj->position,(g_hero.motion.pos))<1.75f && !g_hero.items[0].thrown && !g_hero.vehicle_mode
+        if (vec_distance_xy(obj->position,g_hero.motion.pos)<1.75f && !g_hero.items[0].thrown && !g_hero.vehicle_mode
             && FastDiffRots(g_hero.motion.rot[2],fast_arc_tan(obj->position[0]-g_hero.motion.pos[0],obj->position[1]-g_hero.motion.pos[1]))<1.5707965f
             && math_fabs(g_hero.motion.pos[2]-0.3f-obj->position[2])<0.2f && g_hero.items[0].item_id==ITEM_WRENCH
-            && (int)g_hero.items[0].moby && PadPressedWithin(0x80,6,0) && (unsigned)*(int *)((u8 *)ctx + 0x14)>=26
+            && (int)g_hero.items[0].moby && PadPressedWithin(PAD_SQUARE,6,0) && (unsigned)*(int *)((u8 *)ctx + 0x14)>=26
             && obj->position[2]==*(float *)((u8 *)ctx + 0x3C) && *(float *)((u8 *)ctx)<1.0f) {
             *(int *)((u8 *)ctx + 0x14)=0; clear=1; g_hero_spring_distance=0;
             for(i=0,nearby=g_target_l06_list[0]; nearby; nearby=g_target_l06_list[++i]) {
@@ -80,7 +82,7 @@ used:
                 cam_set_state_rotation(g_region_table+(*(int *)((u8 *)ctx + 0x20)<<7)+0x70);
                 object_copy_vector_to_selected(g_region_table+(*(int *)((u8 *)ctx + 0x20)<<7)+0x30);
                 object_set_kind_five_settings(*(float *)((u8 *)ctx + 0x28),*(float *)((u8 *)ctx + 0x2C));
-                obj->state=3; *(int *)((u8 *)ctx + 0x24)=0; *(float *)((u8 *)ctx + 0x18)=*(float *)((u8 *)ctx)*6.2831854820251465f**(float *)((u8 *)ctx + 0x30);
+                obj->state=3; *(int *)((u8 *)ctx + 0x24)=0; *(float *)((u8 *)ctx + 0x18)=*(float *)((u8 *)ctx)*6.2831855f**(float *)((u8 *)ctx + 0x30);
             }
             break;
         }
@@ -102,7 +104,7 @@ used:
     case 3:
         temp.q=0; temp.f[2]=g_hero_l06_position.rotation[2]; axis.q=temp.q;
         angle=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
-        if((PadPressedWithin(0x80,6,0) && g_hero.state_timer>=51) || *(float *)((u8 *)ctx)==1.0f) {
+        if((PadPressedWithin(PAD_SQUARE,6,0) && g_hero.state_timer>=51) || *(float *)((u8 *)ctx)==1.0f) {
             hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
             if(*(int *)((u8 *)ctx + 0x38)) {obj->state=1;}
             else
@@ -138,20 +140,20 @@ used:
         if(*(float *)((u8 *)ctx + 0x1C)<0) *(float *)((u8 *)ctx + 0x1C)=0;
         if(math_fabs(*(float *)((u8 *)ctx + 0x1C))<0.00055f) *(float *)((u8 *)ctx + 0x1C)=0;
         vec_scale_to_length(&motion,&facing,*(float *)((u8 *)ctx + 0x1C));
-        if((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x44) set_hero_animation_pal(0x3F,0,6.0f);
-        if(g_hero.moby->next_seq!=0x44 && !g_hero.anim_changing) {
-            if(g_hero.moby->seq==0x40 && math_fabs(*(float *)((u8 *)ctx + 0x1C))==0) set_hero_animation_pal(0x3F,0,12.0f);
-            else if(g_hero.moby->seq==0x3F) {if(*(float *)((u8 *)ctx + 0x1C)>0) set_hero_animation_pal(0x40,0,12.0f);}
-            else if(g_hero.moby->seq==0x40 && *(float *)((u8 *)ctx + 0x1C)>0.044400007f) set_hero_animation_pal(0x41,0,12.0f);
-            else if(g_hero.moby->seq==0x41 && *(float *)((u8 *)ctx + 0x1C)<0.029600004f) set_hero_animation_pal(0x40,0,13.0f);
+        if((g_hero.anim_flags&2) && g_hero.moby->next_seq==HERO_ANIM_CRANK) set_hero_animation_pal(HERO_ANIM_CRANK_WAIT,0,6.0f);
+        if(g_hero.moby->next_seq!=HERO_ANIM_CRANK && !g_hero.anim_changing) {
+            if(g_hero.moby->seq==HERO_ANIM_CRANK_PUSH && math_fabs(*(float *)((u8 *)ctx + 0x1C))==0) set_hero_animation_pal(HERO_ANIM_CRANK_WAIT,0,12.0f);
+            else if(g_hero.moby->seq==HERO_ANIM_CRANK_WAIT) {if(*(float *)((u8 *)ctx + 0x1C)>0) set_hero_animation_pal(HERO_ANIM_CRANK_PUSH,0,12.0f);}
+            else if(g_hero.moby->seq==HERO_ANIM_CRANK_PUSH && *(float *)((u8 *)ctx + 0x1C)>0.044400007f) set_hero_animation_pal(HERO_ANIM_CRANK_PUSH_FAST,0,12.0f);
+            else if(g_hero.moby->seq==HERO_ANIM_CRANK_PUSH_FAST && *(float *)((u8 *)ctx + 0x1C)<0.029600004f) set_hero_animation_pal(HERO_ANIM_CRANK_PUSH,0,13.0f);
         }
-        heroZ=g_hero.motion.pos[2]; FastVecAdd(g_hero.motion.pos,(g_hero.motion.pos),&motion);
+        heroZ=g_hero.motion.pos[2]; FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,&motion);
         turn=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
         motion.f[0]=FastCos(turn)*1.05f; motion.f[1]=FastSin(turn)*1.05f; *(int *)((u8 *)(&motion) + 8)=0;
-        FastVecAdd(&temp,obj->position,&motion); FastVecSub(&delta,&temp,(g_hero.motion.pos));
+        FastVecAdd(&temp,obj->position,&motion); FastVecSub(&delta,&temp,g_hero.motion.pos);
         *(int *)((u8 *)(&delta) + 8)=0; distance=-vec_length_xy(&delta);
         math_spring_float_to_goal(&distance,&g_hero_spring_distance,0.0f,0.0216f,0.43200004f,0.14000002f);
-        vec_scale_to_length(&delta,&delta,g_hero_spring_distance); FastVecAdd(g_hero.motion.pos,(g_hero.motion.pos),&delta);
+        vec_scale_to_length(&delta,&delta,g_hero_spring_distance); FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,&delta);
         g_hero.motion.pos[2]=heroZ;
         if (g_cheat_mirrored_hero) g_hero.motion.move_yaw=FastAddRotations(-1.5707964f,turn);
         else g_hero.motion.move_yaw=FastAddRotations(1.5707964f,turn);
@@ -172,7 +174,7 @@ used:
             else if(fast_subtract_rotations(obj->rot[2],targetYaw)< -1.0471977f) obj->rot[2]=FastAddRotations(obj->rot[2],1.0471977f);
         }
         *(float *)((u8 *)ctx + 0x18)+=FastDiffRots(turn,angle);
-        *(float *)((u8 *)ctx)=*(float *)((u8 *)ctx + 0x18)/(*(float *)((u8 *)ctx + 0x30)*6.2831854820251465f);
+        *(float *)((u8 *)ctx)=*(float *)((u8 *)ctx + 0x18)/(*(float *)((u8 *)ctx + 0x30)*6.2831855f);
         if(*(float *)((u8 *)ctx)>1) *(float *)((u8 *)ctx)=1;
         if(*(float *)((u8 *)ctx)<0) *(float *)((u8 *)ctx)=0;
         FastMemZero16(g_hero.motion.velocity,0xA0);

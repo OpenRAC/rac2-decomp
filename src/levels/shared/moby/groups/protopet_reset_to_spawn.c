@@ -12,8 +12,8 @@ void protopet_reset_to_spawn(Moby *self) {
     ((u8 *)state)[0x2E] = 1;
     state->frames_left = state->start_frames;
     self->unk_7F = 0;
-    *(VecQuad *)self->position = *(VecQuad *)((u8 *)state + 0x210);
-    *(VecQuad *)self->rot = *(VecQuad *)((u8 *)state + 0x220);
+    vec_copy(self->position, (u8 *)state + 0x210);
+    vec_copy(self->rot, (u8 *)state + 0x220);
     euler_rotation_basis(self->rot_rows, self->rot);
     moby_set_state(self, 0, -1);
 }
@@ -25,8 +25,8 @@ void moby_reset_to_saved_transform(Moby *self) {
     self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     self->collision = model->collision;
     self->collision = model->collision;
-    *(VecQuad *)self->position = *(VecQuad *)(state + 0x60);
-    *(VecQuad *)self->rot = *(VecQuad *)(state + 0x70);
+    vec_copy(self->position, state + 0x60);
+    vec_copy(self->rot, state + 0x70);
     euler_rotation_basis(self->rot_rows, self->rot);
     moby_set_state(self, 0, -1);
 }

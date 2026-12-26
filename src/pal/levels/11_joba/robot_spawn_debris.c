@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "pvars/shot.h"
@@ -27,7 +28,7 @@ char *robot_spawn_debris_pal(Moby *robot, VecQuad *velocity, VecQuad *position, 
         vars->life_scale = scale;
         vars->owner = robot;
         vars->angle = math_random_angle();
-        vars->spin_speed = math_random_float_range(0.25132746f, 0.75398237f);
+        vars->spin_speed = math_random_float_range(PAL_SPEED(PER_SEC(DEG(720))), PAL_SPEED(DEG(36)));
         vars->unk_20 = 0.15f;
         debris->alpha = 0x80;
         debris->flags |= 0x100;

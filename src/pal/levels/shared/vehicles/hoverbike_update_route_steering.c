@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -44,7 +45,7 @@ void hoverbike_update_route_steering_pal(Moby *moby,RouteState1006 *s) {
  }
  {
   t=fast_arc_tan(s->route_pos[0]-moby->position[0],s->route_pos[1]-moby->position[1]);
-  if(FastDiffRots(moby->rot[2],t)>1.0471977f) {
+  if(FastDiffRots(moby->rot[2],t)>DEG(60)) {
    t=IntToFloat(FindNearestRoutePointIndex(moby,s->route,0))*s->route->points[0][3];
    s->distance=t+(g_race_bike_mode?20.0f:5.0f);
    anim_sample_key_track(s->distance,s->route->points[0][3],s->route,&s->route_index,&s->fraction,s->route_pos);
@@ -65,8 +66,8 @@ void hoverbike_update_route_steering_pal(Moby *moby,RouteState1006 *s) {
   if(s->lateral<-1.5f) s->lateral=-1.5f;
   s->lateral_timer=FloatToInt((math_random_float_range(3.0f,6.0f)*300.0f+2.0f)*0.16666667f);
  }
- v[0]=FastCos(FastAddRotations(moby->rot[2],1.5707965f))*s->lateral*0.15f;
- v[1]=FastSin(FastAddRotations(moby->rot[2],1.5707965f))*s->lateral*0.15f;
+ v[0]=FastCos(FastAddRotations(moby->rot[2],DEG(90)))*s->lateral*0.15f;
+ v[1]=FastSin(FastAddRotations(moby->rot[2],DEG(90)))*s->lateral*0.15f;
  v[2]=0;
  add_vectors(out,s->route_pos,v);
 }

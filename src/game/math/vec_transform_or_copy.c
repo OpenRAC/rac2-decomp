@@ -37,5 +37,5 @@ void vec_transform_or_copy(void *dest, void *source) {
         moby_transform_point_and_rotation_by_parent((s32)g_hero.moby, transform, source, &g_default_effect_vector, dest, scratch);
         return;
     }
-    *(VecQuad *)dest = *(VecQuad *)source;
+    vec_copy(dest, source);
 }

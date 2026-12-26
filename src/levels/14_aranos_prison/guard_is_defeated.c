@@ -31,8 +31,8 @@ s32 guard_is_defeated(Moby *guard) {
     u8 state;
 
     result = 0;
-    vars = (guard->pvars);
-    if ((guard == 0) || (state = (guard->state), (state == 0xFE)) || (state == 0xFD) || ((*(s32 *)((s8 *)(vars) + (4))) != 0)) {
+    vars = guard->pvars;
+    if ((guard == 0) || (state = guard->state, (state == 0xFE)) || (state == 0xFD) || ((*(s32 *)((s8 *)vars + 4)) != 0)) {
         result = 1;
     }
     return result;

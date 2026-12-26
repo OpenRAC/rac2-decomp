@@ -36,7 +36,7 @@ void icon_destroy(UiIcon *obj, s32 flags) {
 
     ((s32)obj->base.vtable) = (s32)g_object_derived_table_c;
     attached = ((s32)obj->base.pool);
-    if ((attached != 0) && ((obj->icon_is_shared) == 0)) {
+    if ((attached != 0) && (obj->icon_is_shared == 0)) {
         pool_free_cell(attached, ((s32)obj->icon));
     }
     widget_destroy(&obj->base, flags);

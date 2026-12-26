@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -34,10 +35,10 @@ void space_draw_tail_trails(Moby *obj)
     vec_add_random_offset(&mark1, 0.1f);
     vec_add_random_offset(&mark2, 0.1f);
     vec_add_random_offset(&mark3, 0.1f);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark1, &drift, &g_trail_particle_params_a, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark2, &drift, &g_trail_particle_params_b, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark3, &drift, &g_trail_particle_params_c, 1);
 }

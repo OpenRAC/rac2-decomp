@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 
 /* SPDX-License-Identifier: MIT
@@ -60,7 +61,7 @@ void vec_compute_arc_side_direction(Moby *moby, s8 *center, s8 *out_direction, f
     struct Ent *entry;
 
     angle = 0.0f;
-    angle_step = 6.283185482025146484375f / ref_L00_003E9930_00(11);
+    angle_step = (2 * PI) / ref_L00_003E9930_00(11);
     remaining = 1;
     entry = &frame.e[0];
     do {

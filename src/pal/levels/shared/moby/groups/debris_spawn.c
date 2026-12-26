@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -29,7 +30,7 @@ unsigned char *debris_spawn_pal(Moby *parent, int kind, void *position, void *ro
         else *(short *)(vars + 0x30) = lifetime;
         *(int *)(vars + 0x34) = flags;
         *(short *)(vars + 0x32) = 0;
-        if (*(float *)(vars + 0x38) == 0.0f) *(float *)(vars + 0x38) = math_random_float_range(10.0f, 15.0f) * 0.00040000002f;
+        if (*(float *)(vars + 0x38) == 0.0f) *(float *)(vars + 0x38) = math_random_float_range(10.0f, 15.0f) * PAL_ACCEL(PER_SEC_SQ(1));
         else *(float *)(vars + 0x38) = gravity;
         if (width != 0.0f) {
             *(float *)(vars + 0x3c) = width;
@@ -37,20 +38,20 @@ unsigned char *debris_spawn_pal(Moby *parent, int kind, void *position, void *ro
         }
         if (FastVecLength(velocity) == 0.0f) {
             angle = math_random_angle();
-            speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
+            speed = math_random_float_range(2.0f, 4.0f) * PAL_SPEED(PER_SEC(1));
             vec[0] = FastCos(angle) * speed;
             vec[1] = FastSin(angle) * speed;
             vec[2] = 0.0f;
-            vec[2] = math_random_float_range(5.0f, 8.0f) * 0.020000001f;
+            vec[2] = math_random_float_range(5.0f, 8.0f) * PAL_SPEED(PER_SEC(1));
             qcopy(vars, vec);
         } else qcopy(vars, velocity);
         if (FastVecLength(spin) == 0.0f) {
-            vec_random_direction(vec, 0.062831864f, 0.12566373f);
+            vec_random_direction(vec, PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360))));
             qcopy((vars + 0x10), vec);
         } else qcopy((vars + 0x10), spin);
         if (FastVecLength(scale) == 0.0f && ((float *)scale)[3] == 0.0f) {
             float size_factor;
-            qcopy(vec, (moby->pclass->bsphere));
+            qcopy(vec, moby->pclass->bsphere);
             size_factor = moby->scale * 0.0009765625f;
             FastVecScale(vec, vec, size_factor);
             vec[3] = vec[3] * size_factor;

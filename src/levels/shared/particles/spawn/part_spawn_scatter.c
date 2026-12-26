@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/particles/fading_puff.h"
@@ -37,8 +38,8 @@ void part_spawn_scatter(Moby *moby, int joint, int position, float radius)
     place[1] = center[1] + math_random_signed_float_range(0, radius);
     place[2] = center[2] + math_random_signed_float_range(0, radius);
     speed = math_random_float_range(radius * (1.0f / 60.0f), radius * 2 * (1.0f / 60.0f));
-    pitch = math_random_signed_float_range(0, 1.3962636f /* 80 degrees */);
-    yaw = FastAddRotations(heading, math_random_signed_float_range(0, 1.5707965f /* 90 degrees */));
+    pitch = math_random_signed_float_range(0, DEG(80) /* 80 degrees */);
+    yaw = FastAddRotations(heading, math_random_signed_float_range(0, DEG(90) /* 90 degrees */));
     vec_build_spherical_offset(velocity, speed, yaw, pitch);
     particle = SpawnSpinningSparkParticle(place, 0, 1.0f, 1.01f, -1, velocity, radius * PARTICLE_SIZE_ONE, 0x101010, 0);
     if (particle != 0) {

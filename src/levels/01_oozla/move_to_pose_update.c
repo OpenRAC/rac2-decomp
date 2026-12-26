@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -47,8 +48,8 @@ void move_to_pose_update(Moby *moby)
         break;
     case 1:
         if (moby->command || p->link == -1 ||
-            g_moby_l01_table[p->link].unk_000[0x20] == 0xfe ||
-            g_moby_l01_table[p->link].unk_000[0x20] == 0xfd ||
+            g_moby_l01_table[p->link].bytes[0x20] == 0xfe ||
+            g_moby_l01_table[p->link].bytes[0x20] == 0xfd ||
             !g_hero_input_enabled[0] || g_hero_override_flag[0])
             moby_set_state(moby, 2, -1);
         moby->hit_slot = 255;
@@ -56,7 +57,7 @@ void move_to_pose_update(Moby *moby)
     case 2:
         p->t += 1.0f / p->duration;
         if (p->t > 1.0f) p->t = 1.0f;
-        blend = (1.0f - FastCos(p->t * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(p->t * PI)) * 0.5f;
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(moby->position, p->start_position, delta);

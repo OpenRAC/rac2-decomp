@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -35,7 +36,7 @@ void dobbo_fire_shots_at_hero(Moby *obj) {
                 } else {
                     FastVecSub(va, vars->point, matrix + 12);
                 }
-                vec_scale_to_length(va, va, g_dobbo_shot_speed * 0.016666668f);
+                vec_scale_to_length(va, va, g_dobbo_shot_speed * PER_SEC(1));
                 projectile_l09_spawn(matrix + 12, obj, va, 1, 1, (float)vars->info.damage, g_dobbo_projectile_size, 1.0f, 0.5f);
                 if (vars->timer_42A % g_dobbo_shot_interval == 0)
                     PlayMobySound(g_dobbo_shot_sound, 0, obj);

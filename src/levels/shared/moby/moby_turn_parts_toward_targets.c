@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -38,10 +39,10 @@ void moby_turn_parts_toward_targets(Moby *moby) {
     u8 state;
     TaxiVars *vars;
 
-    state = (moby->state);
-    vars = (moby->pvars);
+    state = moby->state;
+    vars = moby->pvars;
     if ((state != 5) && (state != 7)) {
-        ref_L06_003E4F08_05(moby, &vars->bob_phase, &vars->bob_speed, g_route_moby_bob_height, g_route_moby_bob_speed * 0.000290888245217502117156982421875f, (vars->base_z));
+        ref_L06_003E4F08_05(moby, &vars->bob_phase, &vars->bob_speed, g_route_moby_bob_height, g_route_moby_bob_speed * DEG_PER_SEC(1), vars->base_z);
     }
-    ref_L06_003E4F08_06(moby, &vars->wobble_phase, &vars->wobble_turn, g_route_moby_wobble_angle, g_route_moby_tilt_wobble_speed * 0.000290888245217502117156982421875f, g_route_moby_turn_wobble_speed * 0.000290888245217502117156982421875f);
+    ref_L06_003E4F08_06(moby, &vars->wobble_phase, &vars->wobble_turn, g_route_moby_wobble_angle, g_route_moby_tilt_wobble_speed * DEG_PER_SEC(1), g_route_moby_turn_wobble_speed * DEG_PER_SEC(1));
 }

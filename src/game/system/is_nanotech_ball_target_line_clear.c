@@ -17,7 +17,7 @@ int is_nanotech_ball_target_line_clear(Moby *ball)
     char start_point[16];
     char *position = ball->position;
 
-    *(VecQuad *)start_point = *(VecQuad *)position;
+    vec_copy(start_point, position);
     gravity_offset_position(position, (float *)start_point, (float *)start_point, -0.5f);
     return CollLine(start_point, g_hero.motion.body_center, 0x12, 0, 0) == 0;
 }
@@ -41,7 +41,7 @@ void moby_compute_throw_velocity(float *start, float *destination, float *veloci
         vec_scale_to_length(end_point, end_point, limit - 0.01f);
         FastVecAdd(end_point, end_point, start);
     } else {
-        *(VecQuad *)end_point = *(VecQuad *)destination;
+        vec_copy(end_point, destination);
     }
     range = vec_distance_xy(start, end_point);
     rise = end_point[2] - start[2];

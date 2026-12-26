@@ -1,6 +1,8 @@
 /* UpdateTodanoRotatingLift_pal, the PAL copy of UpdateTodanoRotatingLift: the same C, where template us2 UpdateTodanoRotatingLift_us2; rename hero_set_move_state_by_speed becomes hero_set_move_state_by_speed_pal; lit 0.0028000001f becomes 0.6f; lit 0.5f becomes 0.6f; lit 0.6f becomes 0.0028000001f. */
 
 #include "common.h"
+#include "pal_units.h"
+#include "structs/pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,7 +25,6 @@ typedef struct {
     s32 timer;
 } LiftVars;
 extern u8 *g_path_waypoint_table MACRO_ADDR;
-extern s32 g_pad_held_flags NOT_SDA;
 extern void hero_set_move_state_by_speed_pal(void);
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
 
@@ -40,7 +41,7 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
     qcopy(old_rot, self->rot);
     switch (self->state) {
     case 0:
-        self->rot[2] = FastAddRotations(self->rot[2], 1.5707964897155762f);
+        self->rot[2] = FastAddRotations(self->rot[2], DEG(90));
         qcopy_nc(vars->origin, self->position);
         vars->origin[3] = self->rot[2];
         moby_set_state(self, 2, -1);
@@ -50,11 +51,11 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
             *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
             FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
-                          4.7123894691467285f) : vars->origin[3];
+                          DEG(270)) : vars->origin[3];
         node_height = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38);
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             TryClaimNotice(8, 0x12EC, 1);
-            if (g_pad_held_flags & 16) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 vars->destination = (vars->destination + 1) & 1;
                 moby_set_state(self, 3, -1);
             }
@@ -91,19 +92,19 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
             *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
             FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
-                          4.7123894691467285f) : vars->origin[3];
+                          DEG(270)) : vars->origin[3];
         target = vars->targetHeight;
-        max_speed = 0.0056000003f;
+        max_speed = PAL_ACCEL(PER_SEC_SQ(14));
         if (vars->destination) {
             if (g_hero.motion.pos[2] < self->position[2] - 1.0f &&
                 IsPointInCuboid(g_hero.motion.pos, vars->node)) {
                 target += 3.0f;
-                max_speed = 0.0112000005f;
+                max_speed = PAL_ACCEL(PER_SEC_SQ(28));
             } else {
                 target += 0.5f;
             }
         }
-        math_step_value_toward_target(&self->position[2], &vars->speed, target, 0.0028000001f, max_speed, 0.6f);
+        math_step_value_toward_target(&self->position[2], &vars->speed, target, PAL_ACCEL(PER_SEC_SQ(7)), max_speed, 0.6f);
         if (math_fabs(vars->targetHeight - self->position[2]) < 0.6f &&
             math_fabs(vars->speed) < 0.01f) {
             {
@@ -125,7 +126,7 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
                 vars->sound = PlayMobySound(0, 4, self);
         }
         math_approach_target_with_direction_mode(&self->rot[2], &vars->angularSpeed, vars->targetAngle,
-                      0.00020943955f, 0.00020943955f, 0.12566373f, 0);
+                      PAL_ACCEL(DEG_PER_SEC_SQ(30)), PAL_ACCEL(DEG_PER_SEC_SQ(30)), PAL_SPEED(PER_SEC(DEG(360))), 0);
         break;
     }
     FastVecSub(delta, self->position, old_pos);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/hero.h"
@@ -25,8 +26,8 @@ void hero_ease_lean_to_upright(void)
         if (x == HERO_STATE_FATAL_FALL || x == HERO_STATE_SLIDE || x == HERO_STATE_GRAPPLE_SWING_FALL || x == HERO_STATE_GRAPPLE_SWING)
             return;
         v = *(VecQuad *)g_hero.motion.rot;
-        math_approach_with_velocity((float *)&v, 0.0f, g_hero.motion.rot_spring_vel, 0.015f, 0.3f, 0.087266475f, 0);
-        math_approach_with_velocity((float *)&v + 1, 0.0f, &g_hero.motion.rot_spring_vel[1], 0.015f, 0.3f, 0.087266475f, 0);
+        math_approach_with_velocity((float *)&v, 0.0f, g_hero.motion.rot_spring_vel, 0.015f, 0.3f, DEG(5), 0);
+        math_approach_with_velocity((float *)&v + 1, 0.0f, &g_hero.motion.rot_spring_vel[1], 0.015f, 0.3f, DEG(5), 0);
         hero_rotate_matrix(g_hero.motion.rot_spring_vel[0], g_hero.motion.rot_spring_vel[1], 0.0f);
         return;
     }

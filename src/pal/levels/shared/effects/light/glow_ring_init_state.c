@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 #include "pvars/homing_pickup.h"
@@ -20,15 +21,15 @@ void glow_l05_ring_init_state_pal(Moby *obj)
         rand_cursor++;
     }
 
-    state->rate[0] = -1.0000000000000000000000e+00f;
-    state->rate[1] = -2.2500000000000000000000e+00f;
-    state->rate[2] = 1.2500000000000000000000e+00f;
-    state->rate[3] = 2.5000000000000000000000e+00f;
+    state->rate[0] = -1.0f;
+    state->rate[1] = -2.25f;
+    state->rate[2] = 1.25f;
+    state->rate[3] = 2.5f;
 
     fade_table = (int *)((float *)state + 8);
     for (j = 0; j < 4; j++)
     {
-        fade_table[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
+        fade_table[j] = PAL_FRAMES(j * 64 + 63);
     }
 
     state->size[0] = 3.0f;

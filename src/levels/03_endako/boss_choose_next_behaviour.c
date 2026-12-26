@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_path_actor.h"
 #include "pvars/scripted_light.h"
 #include "structs/moby.h"
@@ -87,12 +88,12 @@ void boss_choose_next_behaviour(Moby *moby) {
     case 0:
         moby_set_state(moby, 7, 3);
         if (vars->attack_choices >= 2) {
-            vars->left_speed = 0.6981318f;
-            vars->right_speed = -0.6981318f;
+            vars->left_speed = DEG(40);
+            vars->right_speed = -DEG(40);
         } else if (math_random_int_below(2) != 0) {
-            vars->left_speed = 0.6981318f;
+            vars->left_speed = DEG(40);
         } else {
-            vars->right_speed = -0.6981318f;
+            vars->right_speed = -DEG(40);
         }
         vars->attack_skips_3 = 1;
         break;
@@ -246,8 +247,8 @@ s32 entity_prepare_shot(Moby *moby) {
 
     if (flag_is_third_pending_set() == 0) {
         moby->hit_slot = MOBY_NO_HIT;
-        move_speed = g_robot_speed_scale * 0.00027777778450399637f;
-        turn_speed = g_robot_turn_scale * 0.016666668f;
+        move_speed = g_robot_speed_scale * PER_SEC_SQ(1);
+        turn_speed = g_robot_turn_scale * PER_SEC(1);
         v0 = vars->unk_24;
         vars->unk_98 = 0;
         vars->turn_speed = turn_speed;
@@ -292,7 +293,7 @@ void scripted_light_update(Moby *moby) {
                 }
             }
             if (g_endako_state.mode == 7) {
-                u8 *light = g_endako_state.unk_190;
+                u8 *light = g_endako_state.light_moby;
                 if (g_endako_state.timer >= 0x427) {
                     if (g_endako_state.timer < 0x471) {
                         old_ticks = vars->ticks;

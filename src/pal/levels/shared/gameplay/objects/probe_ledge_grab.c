@@ -1,6 +1,7 @@
-/* ProbeLedgeGrab_pal, the PAL copy of ProbeLedgeGrab: the same C, where 0.05833333730697632f
+/* ProbeLedgeGrab_pal, the PAL copy of ProbeLedgeGrab: the same C, where 0.058333337f
    becomes 0.07000001f. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "vector_math.h"
@@ -47,7 +48,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
     if (ledgeHero.cooldown) return 0;
     go=0;
     if (ledgeHero.vehicle==0) {
-        if ((ledgeHero.control==4 && (ledgeHero.pastApex || cam_get_view_space_height((char *)&ledgeHero+0xf0)<0.07000001f)) || ledgeHero.control==2 || ledgeHero.state==8 || ledgeHero.state==25 || ledgeHero.state==26) go=1;
+        if ((ledgeHero.control==4 && (ledgeHero.pastApex || cam_get_view_space_height((char *)&ledgeHero+0xf0)<PAL_SPEED(PER_SEC(3.5f)))) || ledgeHero.control==2 || ledgeHero.state==8 || ledgeHero.state==25 || ledgeHero.state==26) go=1;
         if (ledgeHero.state==14 && ledgeHero.frame<37.0f) go=0;
     }
     if (out != (char *)&ledgeHero+0x550) go=1;
@@ -68,7 +69,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
         FastVecAdd(v2,v2,v3);
         if(CollLine(v1,v2,4,ledgeHero.moby,0)) {
             kind=GetCollHitMaterial();
-            if(kind!=9 && kind!=12 && kind!=0 && cam_get_view_space_angle(ledgeHit.normal.f)<0.349065899848938f) found=1;
+            if(kind!=9 && kind!=12 && kind!=0 && cam_get_view_space_angle(ledgeHit.normal.f)<DEG(20)) found=1;
         }
         if(found) break;
     }
@@ -122,7 +123,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
         }
         if(!edge) return 0;
         length=FastVecDot((char *)&ledgeHero,v12);
-        if(!(length<FastCos(1.134464144706726f))) return 0;
+        if(!(length<FastCos(DEG(65)))) return 0;
         step=0.03f;
         max=2.4f;
         qcopy(v18,v6);

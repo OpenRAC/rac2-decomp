@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/audio.h"
@@ -213,7 +214,7 @@ after:
                     }
                 }
             } else {
-                UpdateEquipmentPieces_us2(g_scene_playback_state.unk_054);
+                UpdateEquipmentPieces_us2(g_scene_playback_state.equipment_moby);
             }
             actor->behavior = 0xE8;
         }
@@ -232,7 +233,7 @@ after:
                 int duration = g_scene_playback_state.end;
                 int frame = g_scene_playback_state.frame;
                 if (duration - 0x28 < frame) {
-                    float scale_factor = (float)(duration - frame - 4) * 0.027777778f;
+                    float scale_factor = (float)(duration - frame - 4) * PER_SEC_SQ(100);
                     if (scale_factor < 0.0f)
                         scale_factor = 0.0f;
                     actor->scale = *(float *)((u8 *)definition + 0x24) * scale_factor;

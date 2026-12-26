@@ -70,7 +70,7 @@ void follower_moby_update_pal(Moby *obj)
             if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
             fast_dec_word_timer(vars->block1B8);
             qcopy(b, obj->position);
-            b[3] = obj->bsphere[3] * 0.0009765599970705807f;
+            b[3] = obj->bsphere[3] * 0.00097656f;
             if (fast_bsphere_check(b, 100.0f) != -1) moby_spawn_trail_marks_pal(obj);
         }
         break;

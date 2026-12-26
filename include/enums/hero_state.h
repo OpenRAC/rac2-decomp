@@ -127,9 +127,14 @@ enum HeroStateId {
     HERO_STATE_PULL_SHOOT = 0x8A, /* Swingshot: throws the hook at pull_target */
     HERO_STATE_PULL = 0x8B, /* Swingshot: pulls at it */
     HERO_STATE_SURFACE_HURT = 0x8C, /* hurt by the surface or a moby that was touched */
-    HERO_STATE_DEATH_145 = 0x91, /* one of the states that a dead hero may go to */
+    HERO_STATE_RECEIVER_BOT_IDLE = 0x8D, /* the player is a receiver bot (Hypnomatic) */
+    HERO_STATE_RECEIVER_BOT_RUN = 0x8E,
+    HERO_STATE_RECEIVER_BOT_FALL = 0x8F,
+    HERO_STATE_RECEIVER_BOT_HURT = 0x90,
+    HERO_STATE_RECEIVER_BOT_DYING = 0x91, /* it explodes */
     HERO_STATE_JUMP_146 = 0x92,
-    HERO_STATE_ATTACK_147 = 0x93
+    HERO_STATE_ATTACK_147 = 0x93,
+    HERO_STATE_RECEIVER_BOT_SLIP = 0x94 /* slides down GROUND_SLIPPERY */
 };
 
 /* The kind of move a state is: g_hero.state.control_mode. RAC1's numbers, up to 0x1A. */

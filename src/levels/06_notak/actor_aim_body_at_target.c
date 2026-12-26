@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -24,23 +25,23 @@ void actor_aim_body_at_target(Moby *moby)
         ++moby->state_time;
     ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
     if (math_fabs(moby->position[2] - ground_height) < 10.0f) {
-        math_spring_float_to_goal(&moby->position[2], ground_height, 0.00083333341171965f,
-                      0.010000000707805157f, 0.18000000715255737f, &vars->turn_velocity);
+        math_spring_float_to_goal(&moby->position[2], ground_height, 0.0008333334f,
+                      PER_SEC(0.6f), 0.18f, &vars->turn_velocity);
         if (moby->position[2] < ground_height)
             moby->position[2] = ground_height;
     }
     if (FastDiffRots(moby->rot[2],
                       fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                     vars->aim.position[1] - moby->position[1]))
-            <= 2.6179940700531006f && (unsigned char)(s8)moby->behavior == 2) {
+            <= DEG(150) && (unsigned char)(s8)moby->behavior == 2) {
         angle = fast_subtract_rotations(
             fast_arc_tan(vars->aim.position[0] - moby->position[0],
                           vars->aim.position[1] - moby->position[1]),
             moby->rot[2]);
-        if (angle > 1.396263599395752f)
-            angle = 1.396263599395752f;
-        else if (angle < -1.396263599395752f)
-            angle = -1.396263599395752f;
+        if (angle > DEG(80))
+            angle = DEG(80);
+        else if (angle < -DEG(80))
+            angle = -DEG(80);
         vars->joint2_turn.goal[2] = angle * 0.75f;
         vars->joint1_turn.goal[2] = angle * 0.4f;
         joint_turn_update(moby, &vars->joint1_turn, 1, 0.02f, 0.3f);

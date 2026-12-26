@@ -23,14 +23,14 @@ void cam_swingshot_init_pal(unsigned char *object)
     unsigned char *translation;
     unsigned char *matrix;
     *(float *)(part+0x4C)=1.5f;
-    *(float *)(part+0x48)=0.20943953096866608f;
-    *(float *)(part+0x58)=0.0017453294713050127f;
-    *(float *)(part+0x5C)=-0.00436332356184721f;
+    *(float *)(part+0x48)=0.20943953f;
+    *(float *)(part+0x58)=0.0017453295f;
+    *(float *)(part+0x5C)=-0.0043633236f;
     *(int *)(part+0x40)=0;
     *(void **)(part+0x44)=(void *)g_hero.moby;
     {
         unsigned char *settings=*(unsigned char **)(object+0x70)+0xA0;
-        *(float *)settings=4.639999866485596f;
+        *(float *)settings=4.64f;
         *(float *)(settings+4)=0.5f;
         *(float *)(settings+0x10)=2.0f;
         *(float *)(settings+0x14)=0.05f;

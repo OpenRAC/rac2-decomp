@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -46,8 +47,8 @@ void protopet_init_pal(Moby *object)
     settings->type = 17;
     settings->ready = 1;
     settings->count = 3;
-    settings->strength = 0.49000000953674316f;
-    settings->secondary = 0.49000000953674316f;
+    settings->strength = 0.49f;
+    settings->secondary = 0.49f;
     settings->configuration = configuration;
     settings->decay = 0.4f;
     if (settings->mode == 0) {
@@ -60,11 +61,11 @@ void protopet_init_pal(Moby *object)
     state->move.arrive_distance = 1.4f;
     state->move.clearance = 0.2f;
     state->move.radius = 0.4f;
-    state->move.gravity = 0.008f;
+    state->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
     state->move.max_step_up = 2.0f;
     state->move.max_step_down = 5.0f;
-    state->move.max_slope = 1.5707964897155762f;
-    moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.005026549f, 0.25132746f);
+    state->move.max_slope = DEG(90);
+    moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
     if (state->configuration != -1) state->move.area_path = state->configuration;
     state->full_scale = object->scale;
     if (state->linked_moby != -1) state->linked_pet = g_moby_l18_table + (state->linked_moby << 8);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -28,7 +29,7 @@ char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, 
         vars->damage = scale;
         vars->unk_20 = 0.15f;
         projectile->flags |= 0x208;
-        projectile->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707964897155762f);
+        projectile->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));
         projectile->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         angle = math_random_angle();
         math_apply_axis_rotation_to_quat(projectile->rot_rows[2], projectile->rot_rows[2], projectile->rot_rows[1], angle);

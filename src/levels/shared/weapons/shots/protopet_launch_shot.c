@@ -21,10 +21,10 @@ void protopet_launch_shot(Moby *self, void *position, void *impulse) {
     moby_set_state(self, 3, 0);
     self->collision = self->pclass->collision;
     self->flags |= MOBY_IS_TARGET;
-    *(VecQuad *)self->position = *(VecQuad *)position;
-    *(VecQuad *)state->move.velocity = *(VecQuad *)impulse;
-    state->move.clearance = 0.009999999776482582f;
-    state->move.radius = 0.49000000953674316f;
+    vec_copy(self->position, position);
+    vec_copy(state->move.velocity, impulse);
+    state->move.clearance = 0.01f;
+    state->move.radius = 0.49f;
     state->move.max_step_up = 2.0f;
     state->move.max_step_down = 5.0f;
     state->move.blocked_frames = 0;

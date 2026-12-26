@@ -39,11 +39,11 @@ void moby_clear_dead_linked(Moby *moby) {
         linked = *slot;
         remaining -= 1;
         if (linked != 0) {
-            linked_vars = (linked->pvars);
+            linked_vars = linked->pvars;
             if (((s8)linked->state) < 0) {
                 goto store;
             }
-            if ((*(f32 *)((char *)(linked_vars) + (0x40))) <= 0.0f) {
+            if ((*(f32 *)((char *)linked_vars + 0x40)) <= 0.0f) {
             store:
                 *slot = 0;
             }

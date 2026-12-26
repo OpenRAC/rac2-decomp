@@ -23,7 +23,7 @@ void glow_l05_ring_draw_3(Moby *object)
     float start[4];
     int i;
 
-    *(VecQuad *)start = *(VecQuad *)object->position;
+    vec_copy(start, object->position);
     start[2] += 0.25f;
     FastVecSub(sprite_position, g_glow_green_ring_away_point, start);
     vec_scale_to_length(sprite_position, sprite_position, -0.3f);
@@ -41,7 +41,7 @@ void glow_l05_ring_draw_3(Moby *object)
             glow->phase[i] = value + 255.0f;
         if (fast_dec_word_timer(&glow->alpha[i]))
             glow->alpha[i] = 0xFF;
-        value = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.0039215689f);
+        value = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.003921569f);
         color = FastTweenColor(0x5040FF40, 0x1040FF40, value);
         sprite = part_spawn_fading(sprite_position, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         if (sprite)

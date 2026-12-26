@@ -18,6 +18,6 @@ void moby_start_fall_state(Moby *moby, char *vector) {
 
     vars->unk_AC = 0;
     vars->unk_A0 = 0;
-    *(VecQuad *)((char *)vars + 0x80) = *(VecQuad *)vector;
+    vec_copy((char *)vars + 0x80, vector);
     moby_set_state(moby, 3, -1);
 }

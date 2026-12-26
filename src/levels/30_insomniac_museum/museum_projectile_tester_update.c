@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "pvars/museum_projectile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,7 +9,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-extern long g_pad_pressed_flags __attribute__((nosda));
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, char *, int, int, int);
 extern unsigned int g_beam_l30_quad_color;
@@ -95,12 +96,12 @@ void museum_projectile_tester_update(Moby *moby) {
     case 1:
         if (vars->cuboid_index_04 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
             ForceClaimNotice(1,0x27e6,1);
-            { long buttons = g_pad_pressed_flags;
+            { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
               if ((buttons & 3) == 3) moby_set_state(moby,2,-1); }
         }
         if (vars->cuboid_index_08 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08)) {
             ForceClaimNotice(1,0x27f1,1);
-            { long buttons = g_pad_pressed_flags;
+            { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
               if ((buttons & 3) == 3) moby_set_state(moby,3,-1); }
         }
         break;
@@ -167,7 +168,7 @@ void museum_projectile_tester_update(Moby *moby) {
         velocity[0] = FastCos(moby->rot[2]);
         velocity[1] = FastSin(moby->rot[2]);
         velocity[2] = 0;
-        vec_scale_to_length(velocity,velocity,0.583333373f);
+        vec_scale_to_length(velocity,velocity,PER_SEC(35));
         if (vars->is_menu_open) {
             museum_projectile_spawn(moby,velocity,matrix+12,1,0.0f);
             DeleteMoby(moby);

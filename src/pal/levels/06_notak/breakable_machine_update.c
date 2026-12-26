@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -38,7 +39,7 @@ void breakable_machine_update_pal(Moby *moby) {
  case 0:
  vars->info.max_health=6; vars->info.health=6; vars->is_broken=0;
  *(VecQuad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
- *(VecQuad *)pos=*(VecQuad *)vec;
+ vec_copy(pos, vec);
  refresh_moby_spatial_bounds(moby);
  matrix_mul_vec3(vars->velocity,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
@@ -57,9 +58,9 @@ void breakable_machine_update_pal(Moby *moby) {
  PlayMobySound(1,0,moby);
  }
  gfx_update_color_fade_pal(moby,(char *)vars+0x50);
- vars->roll_speed+=0.0004188791f;
+ vars->roll_speed+=PAL_ACCEL(DEG_PER_SEC(1));
  moby->rot[1]=FastAddRotations(moby->rot[1],vars->roll_speed);
- if(moby->rot[1]>0.628318548f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {
+ if(moby->rot[1]>0.62831855f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {
  moby->collision=0;
  for(i=0;i<6;i++) {
  step=i*0.2f;
@@ -88,7 +89,7 @@ void breakable_machine_update_pal(Moby *moby) {
  }
  coll_sweep_from_object(moby,moby->position,2.5f,4,1,0x4030000,0,1,0);
  FastVecAdd(moby->position,moby->position,vars->velocity);
- vars->velocity[2]-=0.0043200003f;
+ vars->velocity[2]-=PAL_ACCEL(0.003f);
  if (!vars->is_broken && moby->position[2] < vars->ground_z) {
      part_spawn_crash_debris_pal(moby);
      vars->is_broken=1;

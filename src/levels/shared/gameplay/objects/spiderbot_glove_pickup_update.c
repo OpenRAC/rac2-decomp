@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/hero_state.h"
+#include "structs/pad.h"
 #include "pvars/spiderbot_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -20,7 +23,6 @@ extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_requested_l00_game_mode MACRO_ADDR;
 extern int g_hero_action_blocked_flag MACRO_ADDR;
-extern int g_pad_held_flags NOT_SDA;
 
 /* Updates the Spiderbot Glove: traces where a thrown bot would land and marks the throw blocked
    when the hero's state or what it would hit forbids it. A button press then spends ammo and, 12
@@ -28,7 +30,7 @@ extern int g_pad_held_flags NOT_SDA;
 void spiderbot_glove_pickup_update(Moby *moby) {
     float pos[4], velocity_storage[4], normal[4];
     float *launch_velocity;
-    char *hit;
+    Moby *hit;
     int aux;
     SpiderbotGloveVars *vars = moby->pvars;
     int result, state, ready;
@@ -41,24 +43,24 @@ void spiderbot_glove_pickup_update(Moby *moby) {
     vars->is_shown = 0;
     launch_velocity = velocity_storage;
     height = (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
-    CalculateAimedLaunchVelocity(launch_velocity, pos, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f, 0);
-    vars->has_hit = coll_trace_projectile_to_impact(pos, launch_velocity, vars, vars->normal, moby, &hit, &aux, 0.003055555745959282f);
+    CalculateAimedLaunchVelocity(launch_velocity, pos, 0, 1.6f, height, PER_SEC(8), PER_SEC_SQ(11), 0);
+    vars->has_hit = coll_trace_projectile_to_impact(pos, launch_velocity, vars, vars->normal, moby, &hit, &aux, PER_SEC_SQ(11));
     result = weapon_get_group(aux);
     if (g_game_l00_mode || g_requested_l00_game_mode != -2)
         vars->is_shown = 1;
-    if (g_hero_action_blocked_flag && vars->hero_distance < 462.42999267578125f)
+    if (g_hero_action_blocked_flag && vars->hero_distance < 462.43f)
         vars->is_shown = 1;
     if (result || !vars->has_hit || !vars->is_valid)
         goto blocked;
 
     state = g_hero.state.current;
-    if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6 ||
-        state == 116 || state == 129)
+    if (state == HERO_STATE_GRIND_JUMP || state == HERO_STATE_GRIND_HURT || state == HERO_STATE_GRIND || state == HERO_STATE_GRIND_RAIL_TRANSFER || state == HERO_STATE_GRIND_ATTACK || state == HERO_STATE_FALL ||
+        state == HERO_STATE_FATAL_FALL || state == HERO_STATE_BOUNCE_JUMP)
         goto blocked;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TAXI ||
                                   g_hero.ground_moby->oclass == 0xB21 /* moby class 2849 */))
         goto blocked;
-    if (hit && (*(short *)(hit + 0xAA) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 0xAA) == 0xB5B /* moby class 2907 */))
+    if (hit && (hit->oclass == 0xB21 /* moby class 2849 */ || hit->oclass == 0xB5B /* moby class 2907 */))
         goto blocked;
     moby_get_facing_direction(vars, normal);
     if (!(FastVecDot(vars->normal, normal) < 0.75f))
@@ -82,7 +84,7 @@ timer:
         /* falls through */
     case 1: {
 
-        if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked &&
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked &&
             !vars->is_shown && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_hero.move_lock_timer = 120;

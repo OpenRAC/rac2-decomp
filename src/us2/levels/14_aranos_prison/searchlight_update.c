@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -77,10 +78,10 @@ void searchlight_update_us2(PrisonLight *moby)
         period = g_searchlight_period;
         angle = IntToFloat(ticks % period);
         denominator = IntToFloat(period);
-        angle *= 6.2831855f;
+        angle *= 2 * PI;
         angle /= denominator;
-        angle = FastSin(angle - 3.1415927f);
-        ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * 0.016666668f);
+        angle = FastSin(angle - PI);
+        ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * PER_SEC(1));
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
         counter = moby->frames;
         previous = counter++;
@@ -102,7 +103,7 @@ void searchlight_update_us2(PrisonLight *moby)
         break;
     case 3:
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
-        ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * 0.016666668f);
+        ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * PER_SEC(1));
         if (state->level == 0.0f)
             DeleteMoby(moby);
         break;

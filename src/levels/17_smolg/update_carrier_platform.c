@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -78,7 +79,7 @@ void UpdateCarrierPlatform(Moby *moby)
         if (vars->platform != -1)
             g_moby_l17_pool[vars->platform].position[2] = moby->position[2] - g_carrier_height_offset_c - g_carrier_height_offset_a;
         vars->baseZ = moby->position[2];
-        randomSpin = math_random_float_range(0.004363324f,0.013089972f);
+        randomSpin = math_random_float_range(PER_SEC(DEG(15)),PER_SEC(DEG(45)));
         if (math_random_int_below(2)) randomSpin = -randomSpin;
         vars->spin = randomSpin;
         moby_set_state(moby,1,-1);
@@ -112,7 +113,7 @@ void UpdateCarrierPlatform(Moby *moby)
                 vars->motionTimer=math_random_int_range(lo,hi);
             } else {
                 ratio=IntToFloat(vars->motionTimer)/(vars->riseTime*60.0f);
-                wave=FastCos(ratio*3.141593f);
+                wave=FastCos(ratio*DEG(180));
                 half=0.5f;
                 moby->position[2]=vars->baseZ+vars->rise*(wave*half)+vars->rise*half;
             } break;
@@ -126,14 +127,14 @@ void UpdateCarrierPlatform(Moby *moby)
                 vars->motionTimer=math_random_int_range(lo,hi);
             } else {
                 ratio=IntToFloat(vars->motionTimer)/(vars->fallTime*60.0f);
-                wave=FastCos((1.0f-ratio)*3.141593f);
+                wave=FastCos((1.0f-ratio)*DEG(180));
                 half=0.5f;
                 moby->position[2]=vars->baseZ+vars->rise*(wave*half)+vars->rise*half;
             } break;
         }
     } else moby->position[2]=vars->baseZ;
-    moby_bob(moby,&vars->bobPhase,&vars->bobOffset,bob,360.0f/g_carrier_bob_period*0.00029088825f,moby->position[2]);
-    moby_wobble(moby,&vars->swayPhase,&vars->tiltPhase,g_carrier_sway_amplitude,360.0f/g_carrier_sway_period*0.00029088825f,360.0f/g_carrier_tilt_period*0.00029088825f);
+    moby_bob(moby,&vars->bobPhase,&vars->bobOffset,bob,360.0f/g_carrier_bob_period*DEG_PER_SEC(1),moby->position[2]);
+    moby_wobble(moby,&vars->swayPhase,&vars->tiltPhase,g_carrier_sway_amplitude,360.0f/g_carrier_sway_period*DEG_PER_SEC(1),360.0f/g_carrier_tilt_period*DEG_PER_SEC(1));
     moby->rot[2]=FastAddRotations(moby->rot[2],vars->spin);
     qzero(&offset); offset.f[2]=g_carrier_height_offset_c;
     matrix_mul_vec3(&offset,&offset,moby->rot_rows);
@@ -158,7 +159,7 @@ void UpdateCarrierPlatform(Moby *moby)
         platform->position[2]=bob; vars->stopped=0; break;
     case 2:
         ratio=IntToFloat(vars->timer)/(g_carrier_hit_seconds*60.0f);
-        platform->position[2]=bob-heightDelta*FastSin((1.0f-ratio)*1.5707965f);
+        platform->position[2]=bob-heightDelta*FastSin((1.0f-ratio)*DEG(90));
         if ((Moby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(0,4,moby);
         STUB_printf(g_str_carrier_debug_a); vars->stopped=0;
         if (fast_dec_word_timer(&vars->timer)) { moby_set_state(moby,3,-1); vars->timer=FloatToInt(g_carrier_wait_seconds*60.0f); }
@@ -181,7 +182,7 @@ void UpdateCarrierPlatform(Moby *moby)
         } break;
     case 4:
         ratio=IntToFloat(vars->timer)/(g_carrier_move_seconds*60.0f);
-        platform->position[2]=bob-heightDelta*FastSin(ratio*1.5707965f);
+        platform->position[2]=bob-heightDelta*FastSin(ratio*DEG(90));
         passenger->command=0;
         if ((Moby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(1,4,moby);
         STUB_printf(g_str_carrier_debug_b);
@@ -194,14 +195,14 @@ void UpdateCarrierPlatform(Moby *moby)
         travelDistance=offset.f[2]-platform->position[2];
         angle=vec_distance_xy(&offset,&target);
         pitch=-fast_arc_tan(angle,target.f[2]-offset.f[2]);
-        pitch=1.5707965f-(1.5707965f-pitch)*blend;
+        pitch=DEG(90)-(DEG(90)-pitch)*blend;
         rotationPtr=&rotation;
         angle=fast_arc_tan(target.f[0]-offset.f[0],target.f[1]-offset.f[1]);
         pitch=-pitch;
         vec_build_spherical_offset(rotationPtr,travelDistance,angle,pitch);
         FastVecAdd(&result,&offset,rotationPtr);
         *(VecQuad *)platform->position=result.q;
-        platform->rot[1]=FastAddRotations(pitch,1.5707965f);
+        platform->rot[1]=FastAddRotations(pitch,DEG(90));
         moby->rot[1]=FastAddRotations(moby->rot[1],platform->rot[1]);
         g_carrier_moby_state=moby->state; g_carrier_platform_state=platform->state;
         if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);

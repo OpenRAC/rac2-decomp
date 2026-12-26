@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
@@ -29,12 +30,12 @@ void part_spawn_sparkle_trail_above_ground_pal(Moby *moby)
         if (((float *)&spark_pos)[2] < g_hero.motion.body_center[2]) return;
     }
     i = 2;
-    vec_random_direction(&drift_a, g_ground_sparkle_drift_a_min * 0.020000001f, g_ground_sparkle_drift_a_max * 0.020000001f);
+    vec_random_direction(&drift_a, g_ground_sparkle_drift_a_min * PAL_SPEED(PER_SEC(1)), g_ground_sparkle_drift_a_max * PAL_SPEED(PER_SEC(1)));
     alpha = g_ground_sparkle_alpha;
     part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_a, alpha, math_random_int_below(255), 0, g_ground_sparkle_scale_a);
     do {
         i--;
-        vec_random_direction(&drift_b, g_ground_sparkle_drift_b_min * 0.020000001f, g_ground_sparkle_drift_b_max * 0.020000001f);
+        vec_random_direction(&drift_b, g_ground_sparkle_drift_b_min * PAL_SPEED(PER_SEC(1)), g_ground_sparkle_drift_b_max * PAL_SPEED(PER_SEC(1)));
         FastVecAdd(&drift_a, &drift_a, &drift_b);
         alpha = g_ground_sparkle_alpha;
         part_spawn_hero_relative(&spark_pos, &drift_a, g_ground_sparkle_particle_type_b, alpha, math_random_int_below(255), 0, g_ground_sparkle_scale_b);

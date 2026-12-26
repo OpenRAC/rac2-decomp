@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,9 +27,9 @@ void siberius_debris_update(Moby *moby)
         if (vars->has_landed == 0) {
             vars->velocity = 0;
             vars->unk_14 = 0;
-            vars->fall_speed = -(math_random_float_range(3.0f, 6.0f) * 0.016666668f);
-        } else FastVecScale(&vars->velocity, &vars->velocity, 0.016666668f);
-        vars->gravity = math_random_float_range(13.0f, 20.0f) * 0.00027777778f;
+            vars->fall_speed = -(math_random_float_range(3.0f, 6.0f) * PER_SEC(1));
+        } else FastVecScale(&vars->velocity, &vars->velocity, PER_SEC(1));
+        vars->gravity = math_random_float_range(13.0f, 20.0f) * PER_SEC_SQ(1);
         length = FastVecLength(moby->rot_rows[2]);
         ratio = moby->scale / moby->pclass->scale;
         ratio *= length * -10.0f;
@@ -56,7 +57,7 @@ void siberius_debris_update(Moby *moby)
         PlayMobySound(0, 0, moby);
         if (moby->in_view) {
             effect = 0;
-            ((float *)&effect)[2] = 0.050000004f;
+            ((float *)&effect)[2] = PER_SEC(3);
             part_spawn_masked_debris(moby, 3, &effect, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         }
         DeleteMoby(moby);

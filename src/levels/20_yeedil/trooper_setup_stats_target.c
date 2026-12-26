@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -78,26 +79,26 @@ void trooper_setup_stats_target(Moby *object) {
         st->damage.b73 = 17;
         st->damage.b76 = 0;
         st->damage.f30 = 0.5f;
-        st->damage.f28 = 0.0083333337679505348f;
-        st->f58 = 0.40000000596046448f;
+        st->damage.f28 = PER_SEC_SQ(30);
+        st->f58 = 0.4f;
         st->damage.i48 = 1;
         st->damage.f34 = 0.5f;
-        st->damage.f3C = 0.15000000596046448f;
-        st->damage.f1C = 0.3333333432674408f;
-        st->damage.f20 = 0.11666667461395264f;
-        st->damage.f24 = 0.0041666668839752674f;
-        st->damage.f2C = 0.0083333337679505348f;
-        st->f54 = 0.20000000298023224f;
-        st->f50 = 0.82499998807907104f;
-        st->f5C = 0.40000000596046448f;
-        st->f60 = 1.5707964897155762f;
-        st->f80 = 0.52359884977340698f;
-        st->f84 = 0.10000000149011612f;
+        st->damage.f3C = 0.15f;
+        st->damage.f1C = PER_SEC(20);
+        st->damage.f20 = PER_SEC(7);
+        st->damage.f24 = PER_SEC_SQ(15);
+        st->damage.f2C = PER_SEC_SQ(30);
+        st->f54 = 0.2f;
+        st->f50 = 0.825f;
+        st->f5C = 0.4f;
+        st->f60 = DEG(90);
+        st->f80 = DEG(30);
+        st->f84 = 0.1f;
         object->parts_left = 15;
-        moby_set_controller_speed_limits(object, g_trooper_turn_limit * 0.00027777778f,
-                     g_trooper_speed_scale * 0.016666668f,
-                     g_trooper_spin_speed * 4.8481375e-06f,
-                     g_trooper_turn_accel * 0.00029088825f);
+        moby_set_controller_speed_limits(object, g_trooper_turn_limit * PER_SEC_SQ(1),
+                     g_trooper_speed_scale * PER_SEC(1),
+                     g_trooper_spin_speed * DEG_PER_SEC_SQ(1),
+                     g_trooper_turn_accel * DEG_PER_SEC(1));
         if (st->s24 == 0) {
             st->s24 = 10;
             st->f20 = 10.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/camera.h"
 
 extern s32 g_explosion_particle_trim;
@@ -55,14 +56,14 @@ void explosion_effect_update_pal(struct Obj *moby)
     if (0x21 - g_explosion_particle_trim > 0) {
         do {
             i++;
-            radius = math_random_float_range(0.0f, 0.3700000047683716f);
+            radius = math_random_float_range(0.0f, 0.37f);
             yaw = math_random_angle();
             pitch = math_random_angle();
             vec_build_spherical_offset(&vec_a, radius, yaw, pitch);
-            z_lift = math_random_float_range(0.3499999940395355f, 0.6000000238418579f);
+            z_lift = math_random_float_range(0.35f, 0.6f);
             vec_a.z = vec_a.z + z_lift;
             FastVecAdd(&vec_a, &vec_a, &moby->pos);
-            vel_radius = math_random_float_range(0.002f, 0.020000001f);
+            vel_radius = math_random_float_range(0.002f, PAL_SPEED(PER_SEC(1)));
             vel_yaw = math_random_angle();
             vel_pitch = math_random_angle();
             vec_build_spherical_offset(&vec_b, vel_radius, vel_yaw, vel_pitch);
@@ -77,21 +78,21 @@ void explosion_effect_update_pal(struct Obj *moby)
             j++;
             cam_angle = fast_arc_tan(camera->f140 - moby->pos.x, camera->f144 - moby->pos.y);
             FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-            jitter_x = math_random_signed_float_range(0.0f, 0.15000000596046448f);
+            jitter_x = math_random_signed_float_range(0.0f, 0.15f);
             vec_b.x = moby->pos.x + jitter_x;
-            jitter_y = math_random_signed_float_range(0.0f, 0.15000000596046448f);
+            jitter_y = math_random_signed_float_range(0.0f, 0.15f);
             vec_b.y = moby->pos.y + jitter_y;
-            jitter_z = math_random_signed_float_range(0.0f, 0.15000000596046448f);
+            jitter_z = math_random_signed_float_range(0.0f, 0.15f);
             vec_b.z = moby->pos.z + jitter_z;
             speed = g_explosion_speed_a;
-            angle_jitter = math_random_signed_float_range(0.0f, -1.5707964897155762f);
+            angle_jitter = math_random_signed_float_range(0.0f, -DEG(90));
             spark_angle = FastAddRotations(cam_angle, angle_jitter);
             sin_val = FastCos(spark_angle);
-            vec_a.x = sin_val * 0.020000001f * speed;
+            vec_a.x = sin_val * PAL_SPEED(PER_SEC(1)) * speed;
             cos_val = FastSin(spark_angle);
-            vec_a.y = cos_val * 0.020000001f * speed;
+            vec_a.y = cos_val * PAL_SPEED(PER_SEC(1)) * speed;
             speed = g_explosion_speed_b;
-            vec_a.z = speed * 0.020000001f;
+            vec_a.z = speed * PAL_SPEED(PER_SEC(1));
             part_spawn_floating_dust_pal(&vec_b, &vec_a, 0xFA);
         } while (j < 0x32 - g_explosion_particle_trim);
     }

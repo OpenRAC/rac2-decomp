@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -46,10 +48,10 @@ void oozla_intro_scene_update(void)
             UpdateEquipmentPieces(actor);
         if (actor && actor->oclass == MOBY_CLASS_TV_SCREENS && actor->pvars)
             math_store_angle_update_result(actor, (float *)(actor->pvars + 0xC),
-                             0x80AAAAD2, 0x80396464, 0.061086535453796387f);
+                             0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
 
-    if (g_current_map_index == 1) {
+    if (g_current_map_index == LEVEL_OOZLA) {
         if (g_ship_trail_state.mode == 1) {
             TrailCamera *camera = &g_trail_camera;
             g_hero.lock_moby = g_ship_trail_state.entries[2];

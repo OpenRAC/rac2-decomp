@@ -1,9 +1,10 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
-/* part_spawn_model_trails_pal, the PAL copy of part_spawn_model_trails: the same C, where wrap *(const int *)(info + 8) (((int)({e}) * 5 + 2) / 6); lit 10 becomes 8; rewrap math_random_int_range(D_L00_001B0690_gp, g_trail_duration_max). */
+/* part_spawn_model_trails_pal, the PAL copy of part_spawn_model_trails: the same C, where wrap *(const int *)(info + 8) PAL_FRAMES({e}); lit 10 becomes 8; rewrap math_random_int_range(D_L00_001B0690_gp, g_trail_duration_max). */
 #include "structs/vector.h"
 
 typedef float TrailVector[4] __attribute__((aligned(16)));
@@ -52,7 +53,7 @@ void part_spawn_model_trails_pal(unsigned char *object, const unsigned char *inf
         from[2] = 0.0f;
         from[2] = math_random_float_range(g_trail_from_height_min_gp, g_trail_from_height_max) * 0.020000001f;
         from[3] = math_random_float_range(0.1f, 0.2f);
-        angle = FastAddRotations(angle, math_random_float_range(120.0f, 240.0f) * 0.01745329424738884f);
+        angle = FastAddRotations(angle, math_random_float_range(120.0f, 240.0f) * 0.017453294f);
         speed = math_random_float_range(g_trail_speed_alt_min, g_trail_speed_alt_max) * 0.020000001f;
         to[0] = FastCos(angle) * speed;
         to[1] = FastSin(angle) * speed;
@@ -64,7 +65,7 @@ void part_spawn_model_trails_pal(unsigned char *object, const unsigned char *inf
         original = *(const u32 *)info;
         color = (int)FastTweenColor((original & 0xFFFFFF) | 0x10000000, original, opacity);
         end_color = *(const int *)(info + 8);
-        duration = (((int)(math_random_int_range(g_trail_duration_min_gp, g_trail_duration_max)) * 5 + 2) / 6);
+        duration = PAL_FRAMES(math_random_int_range(g_trail_duration_min_gp, g_trail_duration_max));
         part_spawn_trail(&points[i], from, to, color, end_color, 4, duration, 8, g_unused_trail_int_gp);
     }
 }

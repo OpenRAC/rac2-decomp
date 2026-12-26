@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -15,5 +16,5 @@ void tether_update_glow_pal(Moby *moby) {
         AttachManipulator((s32)vars->target_moby, 2, &vars->joint2_part);
     build_axis_rotation_quaternion(vars->joint2_part.quat.f, 2, vars->spin);
     vars->spin = fast_subtract_rotations(vars->spin,
-                                            g_tether_glow_angle_degrees * 0.0003490659f);
+                                            g_tether_glow_angle_degrees * PAL_SPEED(DEG_PER_SEC(1)));
 }

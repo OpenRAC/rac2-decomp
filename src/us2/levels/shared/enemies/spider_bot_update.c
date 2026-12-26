@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
@@ -27,7 +30,6 @@ extern float g_thrown_object_speed __attribute__((sda)), g_vehicle_probe_lift __
 extern int g_hud_timer_a_state __attribute__((sda)), g_thrown_object_timer_init __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
 extern UiState *g_ui[] MACRO_ADDR;
-extern int g_pad_held_flags[];
 extern char *g_turret_target_moby[] MACRO_ADDR;
 extern char *g_camera_state_ptr[];
 extern char g_coll_hit_normal[], g_collision_hit[];
@@ -89,7 +91,7 @@ void spider_bot_update_us2(Moby *spider_bot)
         do {
             i--;
             (*randoms)[0] = math_random_angle();
-            (*randoms)[1] = math_random_signed_float_range(720.0f, 2160.0f) * 0.0002908882452175021f;
+            (*randoms)[1] = math_random_signed_float_range(720.0f, 2160.0f) * DEG_PER_SEC(1);
             randoms++;
         } while (i >= 0);
         if (g_ui[0]) level_store_value_pair_us2(0, hud_draw_timer);
@@ -105,18 +107,18 @@ void spider_bot_update_us2(Moby *spider_bot)
             break;
         }
         spider_bot->scale += 0.01f;
-        if (spider_bot->scale > 0.0181099995970726f)
-            spider_bot->scale = 0.0181099995970726f;
+        if (spider_bot->scale > 0.01811f)
+            spider_bot->scale = 0.01811f;
         qcopy(old_position, spider_bot->position);
         FastVecAdd(spider_bot->position, spider_bot->position, vars);
         part_steer_effect_direction(g_effect_direction_ptrs[0], vars, 0);
         vec_transform_or_copy(spider_bot->position, spider_bot->position);
         shop_trigger_current_state_effect(vars, vars);
-        vec_add_object_direction_scaled(spider_bot->position, vars, 0.003055555745959282f);
+        vec_add_object_direction_scaled(spider_bot->position, vars, PER_SEC_SQ(11));
         if (CollLine(old_position, spider_bot->position, 2, spider_bot, 0)) {
             char *hit_info = g_collision_hit;
             Moby *hit = *(char **)(hit_info + 0x18);
-            if (hit && (hit == g_hero.moby || hit->oclass == 0x907)) break;
+            if (hit && (hit == g_hero.moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(spider_bot->position, hit_info + 0x20);
             vec_clear_128(vars);
             ForceClaimNotice(6, 0, 1);
@@ -149,7 +151,7 @@ void spider_bot_update_us2(Moby *spider_bot)
             spider_bot->state = 9;
             vars->spider_bot_state = 10;
         }
-        if (g_pad_held_flags[0] & 0x20) {
+        if (g_pad_state.pressed & PAD_CIRCLE) {
             spider_bot->state = 9;
             vars->spider_bot_state = 10;
         }
@@ -170,7 +172,7 @@ void spider_bot_update_us2(Moby *spider_bot)
         } collision;
         qcopy(old_position, spider_bot->position);
         FastVecAdd(spider_bot->position, spider_bot->position, vars);
-        vec_add_object_direction_scaled(spider_bot->position, vars, 0.006111111491918564f);
+        vec_add_object_direction_scaled(spider_bot->position, vars, PER_SEC_SQ(22));
         vec_transform_or_copy(spider_bot->position, spider_bot->position);
         shop_trigger_current_state_effect(vars, vars);
         qcopy(collision.start, old_position);

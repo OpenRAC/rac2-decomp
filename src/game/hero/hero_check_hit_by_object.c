@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/effect_record.h"
 #include "pvars/falling_chunk.h"
 #include "pvars/thrown_burst.h"
@@ -155,8 +156,8 @@ void part_update_orbiting_sparks(Moby *owner)
             matrix_mul_vec3(spark_pos, spark_base, owner->rot_rows);
             vec_scale_to_length((float *)spark_aux, (float *)spark_pos, 1.0f);
             FastVecAdd(spark_pos, spark_pos, owner->position);
-            *(float *)(spark_pos + 0x20) += 0.6283186078071594f;
-            if (*(float *)(spark_pos + 0x20) >= 6.2831854820251465f) {
+            *(float *)(spark_pos + 0x20) += 0.6283186f;
+            if (*(float *)(spark_pos + 0x20) >= 2 * PI) {
                 *(int *)(spark_pos + 0x24) = 0;
                 --vars->player;
             }
@@ -356,10 +357,10 @@ void part_emit_spark_burst(Moby *self)
 
     for (i = 47; i >= 0; i--) {
         angle = math_random_angle();
-        speed = math_random_float_range(0.0f, 0.050000004f);
+        speed = math_random_float_range(0.0f, PER_SEC(3));
         velocity[0] = FastCos(angle) * speed;
         velocity[1] = FastSin(angle) * speed;
-        velocity[2] = math_random_float_range(0.050000004f, 1.0833334177732467651367e-01f);
+        velocity[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
         lifetime = math_random_int_range(90, 120);
         spark_type = math_random_int_below(2);
         part_spawn_water_drop(self->position, velocity, spark_type, lifetime);
@@ -449,7 +450,7 @@ void math_init_random_direction_table(void)
     for (i = 49; i >= 0; i--) {
         float length = math_random_float_range(0.01f, 7.0f);
         float yaw = math_random_angle();
-        float pitch = math_random_float_range(0.0f, 3.1415927f);
+        float pitch = math_random_float_range(0.0f, PI);
         vec_build_spherical_offset(entry, length, yaw, pitch);
         FastVecAdd(entry, entry, g_zero_l00_vector);
         entry += 16;

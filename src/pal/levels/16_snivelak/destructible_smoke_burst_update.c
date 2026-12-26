@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -25,8 +27,8 @@ void destructible_smoke_burst_update_pal(Moby *moby)
     *(VecQuad *)velocity=0;
     ((float *)position)[0]=13.0f;
     ((float *)position)[2]=15.0f;
-    ((float *)velocity)[0]=0.20000002f;
-    ((float *)velocity)[2]=0.14000002f;
+    ((float *)velocity)[0]=PAL_SPEED(PER_SEC(10));
+    ((float *)velocity)[2]=PAL_SPEED(PER_SEC(7));
     switch(moby->state) {
     case 0:
         moby_set_state((unsigned char *)moby,1,-1);
@@ -39,7 +41,7 @@ void destructible_smoke_burst_update_pal(Moby *moby)
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
-        part_l00_spawn_spark_burst_pal(moby,position,0.2f,velocity,0.14000002f,40,1,1.0f,5.0f,1.0f);
+        part_l00_spawn_spark_burst_pal(moby,position,0.2f,velocity,PAL_SPEED(PER_SEC(7)),40,1,1.0f,5.0f,1.0f);
         *(VecQuad *)zero=0;
         vec_local_offset_to_world(moby,(char *)position,13.0f,0.0f,14.0f);
         SpawnExplosionEffects_pal(moby,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
@@ -57,11 +59,11 @@ void destructible_smoke_burst_update_pal(Moby *moby)
             part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,4,1,1.0f,5.0f,1.0f);
         }
         if(fast_dec_word_timer((int *)&state->burst_delay)!=0) {
-            FastVecScale(velocity,velocity,0.3333333433f);
-            ((float *)velocity)[2]*=0.3333333433f;
+            FastVecScale(velocity,velocity,PER_SEC(20));
+            ((float *)velocity)[2]*=PER_SEC(20);
             part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,math_random_int_range(3,6),1,0.5f,15.0f,1.0f);
             part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,math_random_int_range(3,6),0,0.5f,15.0f,1.0f);
-            state->burst_delay=((s32)(math_random_int_range(30,80)) * 5 + 2) / 6;
+            state->burst_delay=PAL_FRAMES(math_random_int_range(30,80));
         }
         break;
     }

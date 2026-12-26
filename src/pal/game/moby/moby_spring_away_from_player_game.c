@@ -78,7 +78,7 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
         push_amount = 0.0f;
     if (flag == 0)
         push_amount = 0.0f;
-    math_spring_float_to_goal(&push_amount, 0.0f, &vars->side_distance, 0.0288000014f, 0.432000041f, 0.080000006f);
+    math_spring_float_to_goal(&push_amount, 0.0f, &vars->side_distance, 0.028800001f, 0.43200004f, 0.080000006f);
     if (push_amount == 0.0f && vars->side_distance == 0.0f && ground_gap < 0.02f)
         vars->unk_44 = 0;
     if (side_distance < vars->side_distance)
@@ -91,7 +91,7 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
             qcopy(obj->position, ground_point);
             vars->speed = 0.0f;
         } else {
-            new_speed = vars->speed - 0.0096000005f;
+            new_speed = vars->speed - 0.0096f;
             vars->speed = new_speed;
             FastVecScale(push, facing, new_speed);
             FastVecAdd(obj->position, push, obj->position);
@@ -102,7 +102,7 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
             }
         }
     } else {
-        vars->speed -= 0.0096000005f;
+        vars->speed -= 0.0096f;
         FastVecScale(push, facing, vars->speed);
         FastVecAdd(obj->position, push, obj->position);
     }

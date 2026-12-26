@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -6,7 +8,7 @@
 #include "game/gameplay.h"
 #include "globals/path_entry_entry.h"
 #include "globals/camera_override_slot.h"
-/* ant_bridge_update_pal, the PAL copy of ant_bridge_update: the same C, where scale g_ant_bridge_divisor; wrap g_ant_bridge_divisor (((int)({e}) * 5 + 2) / 6); lit 1.6964601f becomes 2.035752f. */
+/* ant_bridge_update_pal, the PAL copy of ant_bridge_update: the same C, where scale g_ant_bridge_divisor; wrap g_ant_bridge_divisor PAL_FRAMES({e}); lit 1.6964601f becomes 2.035752f. */
 
 #include "pvars/ant_bridge.h"
 #include "structs/voice.h"
@@ -70,10 +72,10 @@ void ant_bridge_update_pal(char *moby)
         f32 rate;
 
         vars->rate = vars->rate
-            + (obj->rot[1] / (f32)(((int)(g_ant_bridge_divisor) * 5 + 2) / 6) + 0.00013962637f);
+            + (obj->rot[1] / (f32)(PAL_FRAMES(g_ant_bridge_divisor)) + PAL_ACCEL(DEG_PER_SEC_SQ(20)));
         angle = obj->rot[1] + vars->rate;
         obj->rot[1] = angle;
-        if (1.69646013f < angle) {
+        if (1.6964601f < angle) {
             if (vars->frames < 5) {
                 if (vars->sound != -1) {
                     slot = VOICE_ROW(vars->sound);
@@ -83,11 +85,11 @@ void ant_bridge_update_pal(char *moby)
                 }
                 vars->sound = -1;
                 PlayMobySound(1, 0, obj);
-                (vars->frames)++;
+                vars->frames++;
             }
-            obj->rot[1] = 1.69646013f;
+            obj->rot[1] = 1.6964601f;
             rate = vars->rate;
-            if (0.0006981318f < rate) {
+            if (PAL_SPEED(DEG_PER_SEC(2)) < rate) {
                 vars->rate = rate * -0.5f;
             } else {
                 vars->rate = 0;    /* the retail stores the word, not the float */
@@ -104,15 +106,15 @@ void ant_bridge_update_pal(char *moby)
         f32 angle;
         f32 rate;
 
-        angle_limit = g_ant_bridge_angle_limit * 3.14159274f;
+        angle_limit = g_ant_bridge_angle_limit * PI;
         vars->rate = vars->rate
-            + (obj->rot[1] / (f32)(((int)(g_ant_bridge_divisor) * 5 + 2) / 6) + 0.00013962637f);
+            + (obj->rot[1] / (f32)(PAL_FRAMES(g_ant_bridge_divisor)) + PAL_ACCEL(DEG_PER_SEC_SQ(20)));
         angle = obj->rot[1] + vars->rate;
         obj->rot[1] = angle;
         if (angle_limit < angle) {
             obj->rot[1] = angle_limit;
             rate = vars->rate;
-            if (0.0006981318f < rate) {
+            if (PAL_SPEED(DEG_PER_SEC(2)) < rate) {
                 vars->rate = rate * -0.5f;
             } else {
                 vars->rate = 0;    /* the retail stores the word, not the float */

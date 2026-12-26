@@ -35,7 +35,7 @@ void cam_load_entry_vectors(char *object)
     start->y = entry_position->y;
     start->z = entry_position->z;
     start->w = 0;
-    *(VecQuad *)(object + 0x30) = *(VecQuad *)start;
+    vec_copy(object + 0x30, start);
     entry_angles = (V4 *)(*(short *)(object + 0x84) * 32 + table);
     entry_angles++;
     angles->x = entry_angles->x;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/space_shot.h"
 #include "structs/moby.h"
@@ -91,14 +92,14 @@ destroy:
 emit:
     qcopy(&temp,&old);
     FastVecSub(&delta,obj->position,&old);
-    FastVecScale(&delta,&delta,0.3330000042915344f);
+    FastVecScale(&delta,&delta,0.333f);
     for (i=3;i>=0;i--) {
         float a, b;
         Particle *effect;
         FastVecAdd(&temp,&temp,&delta);
         a = math_random_angle();
         b = math_random_angle();
-        vec_build_spherical_offset(&velocity,0.01250000111758709f,a,b);
+        vec_build_spherical_offset(&velocity,PER_SEC(0.75f),a,b);
         if (data->is_large) {
             effect=part_spawn_trailing_spark(&temp,&velocity,0x4fff0040,0x1fff0040,10,1,30000.0f);
             if (effect)

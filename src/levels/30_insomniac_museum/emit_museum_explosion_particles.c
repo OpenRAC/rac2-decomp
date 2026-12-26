@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -68,15 +69,15 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         particle_pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
         size = math_random_float_range(0.6f, 1.0f)*state->scale;
         speed = math_random_float_range(9.0f, 12.0f)*state->scale;
-        direction = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
+        direction = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(80)));
         velocity[0] = FastCos(direction)*(1.0f/60.0f)*speed;
         velocity[1] = FastSin(direction)*(1.0f/60.0f)*speed;
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f)*state->scale;
         velocity[2] = speed*(1.0f/60.0f);
-        part_spawn_fading_drift(particle_pos,velocity,life,state->color,n,127,127,size*210000.0f,state->scale*2100.0f,0.004055555909872055f,1);
+        part_spawn_fading_drift(particle_pos,velocity,life,state->color,n,127,127,size*210000.0f,state->scale*2100.0f,0.004055556f,1);
         n *= 2;
-        particle = part_spawn_fading_drift(particle_pos,velocity,life,state->color&0xFFFFFF,-n,48,48,size*1260000.0f,state->scale*4200.0f,0.004055555909872055f,0);
+        particle = part_spawn_fading_drift(particle_pos,velocity,life,state->color&0xFFFFFF,-n,48,48,size*1260000.0f,state->scale*4200.0f,0.004055556f,0);
         if (particle) particle[2] = g_particle_l30_texture_table[0xD4/4][0];
     }
     for (i = 0; i < state->count1; i++) {
@@ -91,13 +92,13 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         particle_pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
         size = math_random_float_range(0.75f, 1.5f)*state->scale;
         speed = math_random_float_range(9.0f, 12.0f)*state->scale;
-        direction = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
+        direction = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(80)));
         velocity[0] = FastCos(direction)*(1.0f/60.0f)*speed;
         velocity[1] = FastSin(direction)*(1.0f/60.0f)*speed;
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f)*state->scale;
         velocity[2] = speed*(1.0f/60.0f);
-        part_spawn_fading_drift(particle_pos,velocity,life,state->color&0xFFFFFF,n,127,127,size*210000.0f,state->scale*2100.0f,0.004055555909872055f,5);
+        part_spawn_fading_drift(particle_pos,velocity,life,state->color&0xFFFFFF,n,127,127,size*210000.0f,state->scale*2100.0f,0.004055556f,5);
     }
     for (i = 0; i < state->count2; i++) {
         float angle, direction, size, speed;
@@ -111,31 +112,31 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         particle_pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
         size = math_random_float_range(0.6f, 1.0f)*state->scale;
         speed = math_random_float_range(9.0f, 12.0f)*state->scale;
-        direction = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
+        direction = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(80)));
         velocity[0] = FastCos(direction)*(1.0f/60.0f)*speed;
         velocity[1] = FastSin(direction)*(1.0f/60.0f)*speed;
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f)*state->scale;
         velocity[2] = speed*(1.0f/60.0f);
-        part_spawn_fading_drift(particle_pos,velocity,life,state->color&0xFFFFFF,n,127,127,size*210000.0f,state->scale*2100.0f,0.004055555909872055f,3);
+        part_spawn_fading_drift(particle_pos,velocity,life,state->color&0xFFFFFF,n,127,127,size*210000.0f,state->scale*2100.0f,0.004055556f,3);
     }
     for (i = 0; i < state->count4; i++) {
         float x, y;
         char *particle;
         FastVecScale(particle_pos,moby->rot_rows,math_random_float_range(15.0f,20.0f)*state->scale*(1.0f/60.0f));
-        x = math_random_signed_float_range(0.2617994248867035f,1.396263599395752f);
-        y = math_random_signed_float_range(0.2617994248867035f,1.396263599395752f);
+        x = math_random_signed_float_range(DEG_PER_SEC(900),DEG(80));
+        y = math_random_signed_float_range(DEG_PER_SEC(900),DEG(80));
         math_build_axis_angle_quat(temp,moby->rot_rows[1],x);
         vec_rotate_by_quaternion(velocity,particle_pos,temp);
         math_build_axis_angle_quat(temp,moby->rot_rows,y);
         vec_rotate_by_quaternion(velocity,velocity,temp);
-        particle = part_spawn_trail_2(moby->position,velocity,math_random_int_range(20,35),0.004055555909872055f);
+        particle = part_spawn_trail_2(moby->position,velocity,math_random_int_range(20,35),0.004055556f);
         if (particle) *(int *)(particle+0xC) = *(int *)(particle+4) = state->color|0x7F000000;
     }
     if (state->count5) {
         *(VecQuad *)velocity = 0;
         velocity[2] = state->scale*(2.0f/15.0f);
-        *(VecQuad *)particle_pos = *(VecQuad *)velocity;
+        vec_copy(particle_pos, velocity);
         part_spawn_shockwave_ring(moby, moby->position, particle_pos, 16, (unsigned char)state->color, (unsigned char)(state->color>>8), (unsigned char)(state->color>>16), 45, state->scale*3.5f);
     }
     SpawnExplosionEffects(moby,g_particle_spawn_template,moby->position,0.0f,0.0f,0,0,0,0.0f,0.0f,9.0f,0.0f,-1,state->scale*20.0f,0,0,-1,0,0x810001);
@@ -149,8 +150,8 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         particle_pos[1] = moby->position[1] + math_random_signed_float_range(0.0f,1.0f)*state->scale;
         particle_pos[2] = moby->position[2] + math_random_signed_float_range(0.0f,1.0f)*state->scale;
         size = math_random_float_range(1.0f/60.0f,1.0f/30.0f)*state->scale;
-        x = math_random_signed_float_range(0.0f,1.396263599395752f);
-        y = math_random_signed_float_range(0.0f,1.5707964897155762f);
+        x = math_random_signed_float_range(0.0f,DEG(80));
+        y = math_random_signed_float_range(0.0f,DEG(90));
         vec_build_spherical_offset(velocity,size,FastAddRotations(angle,y),x);
         particle = SpawnSpinningSparkParticle(particle_pos,0.0f,1.0f,1.01f,sign,velocity,state->scale*315000.0f,state->color|0x7F0000,0);
         if (particle) {

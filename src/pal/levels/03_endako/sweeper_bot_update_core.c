@@ -1,10 +1,11 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
 /* sweeper_bot_update_core_pal, the PAL copy of sweeper_bot_update_core: the same C, where 0.20943955f becomes
    0.25132746f; anim_start_blended becomes anim_start_blended_pal; 0.00027777778f becomes 0.00040000002f;
-   0.016666668f becomes 0.020000001f; 0.000004848137343f becomes 6.981318e - 06f; 0.00029088825f
+   0.016666668f becomes 0.020000001f; 4.8481375e-6f becomes 6.981318e - 06f; 0.00029088825f
    becomes 0.0003490659f; moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; part_spawn_explosion_with_sparks becomes
    part_spawn_explosion_with_sparks_pal; 0.10000001f becomes 0.120000005f; part_spawn_masked_debris becomes part_spawn_masked_debris_pal;
    msg_box_show_short_text_id becomes value_set_entry_by_index_pal; SetDeathBits becomes SetDeathBits_pal. */
@@ -54,15 +55,15 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         { s32 initial_mode = 3;
         state->has_noticed=0; state->reaction.behavior=initial_mode;
         state->reaction.height=state->reaction.radius=0.5f;
-        state->reaction.bounce=0.4f; state->move.turn_accel=0.25132746f; state->move.max_step_up=0.4f;
+        state->reaction.bounce=0.4f; state->move.turn_accel=PAL_SPEED(PER_SEC(DEG(720))); state->move.max_step_up=0.4f;
         state->reaction.state=7; state->info.weight=initial_mode;
-        state->move.turn_braking=0.25132746f;
+        state->move.turn_braking=PAL_SPEED(PER_SEC(DEG(720)));
         state->move.arrive_distance=scale*0.05f;
         state->move.clearance=scale*0.25f;
         state->move.radius=scale*0.5f;
         state->move.max_step_down=0.4f;
-        state->move.max_slope=0.78539824f;
-        state->move.walk_angle=0.52359885f;
+        state->move.max_slope=DEG(45);
+        state->move.walk_angle=DEG(30);
         state->move.area_path=state->path;
         qcopy(state->home,moby->position); }
         if(*(u64 *)&state->home_cuboid!=0xffffffffULL) {
@@ -74,12 +75,12 @@ void sweeper_bot_update_core_pal(Moby *moby) {
             if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         }
         {
-            float base_rate_small = scale*0.00040000002f;
-            float base_rate_large = scale*0.020000001f;
+            float base_rate_small = scale*PAL_ACCEL(PER_SEC_SQ(1));
+            float base_rate_large = scale*PAL_SPEED(PER_SEC(1));
             float rate_a = g_sweeper_bot_rate_a*base_rate_small;
             float rate_b = g_sweeper_bot_rate_b*base_rate_large;
-            float slow_turn = g_sweeper_bot_slow_rate*6.981318e-06f;
-            float fast_turn = g_sweeper_bot_fast_rate*0.0003490659f;
+            float slow_turn = g_sweeper_bot_slow_rate*PAL_ACCEL(DEG_PER_SEC_SQ(1));
+            float fast_turn = g_sweeper_bot_fast_rate*PAL_SPEED(DEG_PER_SEC(1));
             state->move.accel=rate_a;
             state->move.braking=rate_a;
             state->move.max_speed=rate_b;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,16 +18,16 @@ void part_spawn_dark_smoke_radius(Moby *object, int joint, float radius) {
     Particle *particle;
     unsigned char *data;
 
-    *(VecQuad *)initial = *(VecQuad *)object->position;
+    vec_copy(initial, object->position);
     heading = fast_arc_tan(g_camera_l10_state.pos[0] - object->position[0],
                             g_camera_l10_state.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
-    speed = math_random_float_range(radius * 0.008333333767950535f,
-                          radius * 0.01666666753590107f);
-    tilt = math_random_signed_float_range(0, 1.396263599395752f);
-    yaw = FastAddRotations(heading, math_random_signed_float_range(0, 1.5707964897155762f));
+    speed = math_random_float_range(radius * PER_SEC_SQ(30),
+                          radius * PER_SEC(1));
+    tilt = math_random_signed_float_range(0, DEG(80));
+    yaw = FastAddRotations(heading, math_random_signed_float_range(0, DEG(90)));
     vec_build_spherical_offset(velocity, speed, yaw, tilt);
     particle = SpawnSpinningSparkParticle(point, 0, 1.0f, 1.01f, -1, velocity, radius * 210000.0f, 0x307F7F7F, 0);
     if (particle != 0) {

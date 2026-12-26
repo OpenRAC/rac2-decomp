@@ -49,7 +49,7 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
         if (extra) U16_AT(extra,0x34) |= 0x41;
     }
     base=g_moby_l04_pool;
-    slot=(int *)(vars->slots_1E4);
+    slot=(int *)vars->slots_1E4;
     for (i=0;i<21;i++) {
         if (slot[i] != -1) {
             obj=base+(slot[i]<<8);

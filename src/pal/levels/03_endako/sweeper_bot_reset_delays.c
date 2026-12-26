@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -57,7 +58,7 @@ void sweeper_bot_reset_delays_pal(Moby *moby) {
     do {
         record = g_moby_record_base + ((cursor->raw & 0x7FFF) << 8);
         if ((signed char)record->state >= 0) {
-            if (record->oclass == 0xff3) {
+            if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                 u8 *owner = record->pvars;
 
                 *(int *)(owner + 0x2D8) = (((int)(math_random_int_range(0x28, 0x32)) * 5 + 2) / 6);

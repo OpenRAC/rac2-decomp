@@ -411,11 +411,16 @@ extern void *g_scratch_upload_ptr __attribute__((sda));
 extern int g_scratch_upload_arg __attribute__((sda));
 extern void MobyAnimProc(void *, int);
 
+/* The 16 KB of fast memory in the CPU. */
+#define SCRATCHPAD 0x70000000
+#define NORMAL_TABLE (SCRATCHPAD + 0x3800)
+#define NORMAL_TABLE_SIZE 2048
+
 /* Copies a block of data to the graphics scratch area and starts the next upload. */
-void tex_upload_scratch_data(void)
-{
+/* rac1-decomp src/game/moby/mobyfunc.c: ProcessMobyAnimData() */
+void tex_upload_scratch_data(void) {
     FlushCache(0);
-    FastMemCopy((void *)0x70003800, g_tex_upload_scratch, 0x800);
+    FastMemCopy((void *)NORMAL_TABLE, g_tex_upload_scratch, NORMAL_TABLE_SIZE);
     MobyAnimProc(g_scratch_upload_ptr, g_scratch_upload_arg);
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -26,15 +27,15 @@ void part_spawn_moving_bubbles_pal(Moby *moby)
         u8 *velocity = (u8 *)vars->reaction.velocity;
         i = 0;
         while (i >= 0) {
-            *(VecQuad *)pos = *(VecQuad *)position;
+            vec_copy(pos, position);
             vec_add_random_offset(pos, 0.1f);
             pos[2] = level_get_water_height_pal();
             size = math_random_float_range(0.2f, 2.0f);
             part_spawn_ripple((char *)pos, (int)g_water_l01_height,
-                          (int)((((u32)math_random_int_below(6) + 0x14) << 24) | 0x5060), size, 1.2e+04f);
+                          (int)((((u32)math_random_int_below(6) + 0x14) << 24) | 0x5060), size, PAL_SPEED(10000.0f));
             i--;
         }
-        if (0.040000003f < FastVecLength(velocity))
+        if (PAL_SPEED(PER_SEC(2)) < FastVecLength(velocity))
             part_spawn_water_splash_bubbles_pal(moby, 3, 10, 1);
     }
 }

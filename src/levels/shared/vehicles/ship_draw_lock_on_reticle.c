@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -44,7 +45,7 @@ void ship_draw_lock_on_reticle(Moby *object)
  alpha=FloatToInt(fade*96.0f);
  x=IntToFloat(point[0]);y=IntToFloat(point[1]);
  DrawSpriteRing(255,0,x,y,size,state->unk_27C,0,alpha);
- state->unk_27C=FastAddRotations(state->unk_27C,0.01745329424738884f);
+ state->unk_27C=FastAddRotations(state->unk_27C,DEG(1));
  state->unk_18=state->unk_14;
  effect=VOICE_ROW(state->unk_270);
  if ((char *)effect->voice.moby!=object || !effect->voice.state)

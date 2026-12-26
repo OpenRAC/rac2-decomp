@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/level.h"
 #include "pvars/wandering.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -37,7 +39,7 @@ void dobbo_update_release_record_pal(char *moby) {
         }
     }
     damage = moby_apply_damage_to_object(self, &vars->reaction.fade.timer, 0);
-    if (g_current_map_index == 9) {
+    if (g_current_map_index == LEVEL_DOBBO) {
         idx = vars->reaction.attacker_slot;
         if (idx != -1) {
             if (moby_is_hero_or_special(g_moby_record_table + (idx << 8)) == 0) {
@@ -132,20 +134,20 @@ void dobbo_wandering_init_vars_pal(Moby *obj)
     rec->f_28 = count;
     rec->f_134 = 0.05f;
     rec->f_104 = rec->f_344 * 0.1f;
-    rec->f_110 = 0.17453295f;
-    rec->f_130 = 0.52359885f;
+    rec->f_110 = DEG(10);
+    rec->f_130 = DEG(30);
     rec->f_100 = rec->f_344 * 0.3f;
     rec->f_10C = rec->f_108 = 0.1f;
     rec->f_138 |= 0x80;
     spin = math_random_signed_float_range(18.0f, 22.0f);
     rec->f_1E8 = 7;
     rec->f_1E9 = 6;
-    rec->f_1DC = spin * 0.017453294f;
+    rec->f_1DC = spin * DEG(1);
     rec->f_1E2 = 0x64;
     rec->f_1E4 = 0x96;
     rec->f_13C = rec->f_234;
     rec->f_1D4 = 1.75f;
-    rec->f_1D0 = g_dobbo_slow_move_speed * 0.020000001f;
+    rec->f_1D0 = g_dobbo_slow_move_speed * PAL_SPEED(PER_SEC(1));
     rec->f_348 = math_random_angle();
     moby_set_state(obj, 1, 0);
     if (obj->next_seq != 0)

@@ -1,6 +1,7 @@
 /* tetrabomb_l02_gun_update_pal, the PAL copy of tetrabomb_gun_update: the same C, with the
  * timers scaled to 50 Hz. */
 #include "common.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -82,8 +83,8 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
             PlayMobySound(0, 0, object);
             start_equipped_item_animation_pal();
             object->state = 2;
-            state->delay = ((s32)g_tetrabomb_gun_delay_first * 5 + 2) / 6;
-            state->repeat = ((s32)g_tetrabomb_gun_repeat * 5 + 2) / 6;
+            state->delay = PAL_FRAMES(g_tetrabomb_gun_delay_first);
+            state->repeat = PAL_FRAMES(g_tetrabomb_gun_repeat);
             state->index = 0;
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_tetrabomb_fire_held == 1) {
             PlayMobySound(1, 0, object);
@@ -98,7 +99,7 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
         index = state->index + 1;
         state->index = index;
         if (index >= g_spread_shot_count) object->state = 3;
-        else state->delay = ((s32)g_tetrabomb_gun_delay_next * 5 + 2) / 6;
+        else state->delay = PAL_FRAMES(g_tetrabomb_gun_delay_next);
     } else {
         any = 0;
         count = g_spread_shot_count;
@@ -107,8 +108,8 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
             member = *list;
             if (member != 0) {
                 any = 1;
-                if ((member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)(member->state) == 0xFE ||
-                     (u8)(member->state) == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) *list = 0;
+                if ((member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member->state == MOBY_FREE ||
+                     (u8)member->state == MOBY_DELETED) && !(g_pad_state.held & g_hero.items[0].button_mask)) *list = 0;
             }
         }
         if (!any) object->state = 1;

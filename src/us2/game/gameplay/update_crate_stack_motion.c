@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -74,7 +75,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
             }
 
             {
-                float fall = vars->velocity[2] - 0.0027222224f;
+                float fall = vars->velocity[2] - PER_SEC_SQ(9.8f);
 
                 fall = fall < -0.3f ? -0.3f : fall;
                 fall = fall > 0.3f ? 0.3f : fall;
@@ -84,13 +85,13 @@ void UpdateCrateStackMotion_us2(Moby *moby)
             if (vars->attachment != 0) {
                 /* Ride the attachment, the lift easing towards its target. */
                 if (vars->below == 0) {
-                    vars->velocity[3] -= 0.0027777778f;
+                    vars->velocity[3] -= PER_SEC_SQ(10);
                     if (ApproachValue(&vars->lift, 0.0f, math_fabs(vars->velocity[3])) == 0.0f)
                         vars->velocity[3] = 0.0f;
                 } else {
                     float target;
 
-                    vars->velocity[3] -= 0.0027777778f;
+                    vars->velocity[3] -= PER_SEC_SQ(10);
                     target = ((CrateDropLootVars *)vars->below->pvars)->lift + 1.0f;
                     if (ApproachValue(&vars->lift, target,
                                       math_fabs(vars->velocity[3])) == 0.0f)
@@ -132,7 +133,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
                 if (landed) {
                     /* A fast landing sets off a class 0x1F9 crate in state 1: this one, or the
                      * one below. */
-                    if ((vars->flags & 0x20) && FastVecLength(vars->velocity) > 0.008333334f) {
+                    if ((vars->flags & 0x20) && FastVecLength(vars->velocity) > PER_SEC_SQ(30)) {
                         if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && moby->state == 1) {
                             moby->command = 0;
                             moby->state = 5;

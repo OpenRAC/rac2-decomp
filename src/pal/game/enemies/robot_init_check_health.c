@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -33,7 +34,7 @@ int robot_init_check_health_pal(Moby *object)
         object->scale *= 1.1f;
         object->unk_7E |= 1;
         data->blocks.move=&data->move;
-        data->approach_angle *= 0.017453294f;
+        data->approach_angle *= DEG(1);
         data->info.look_range=FloatToInt(20.0f);
         data->info.look_height=FloatToInt(16.0f);
         if(math_random_int_below(2)==1) object->flags|=0x8000;
@@ -57,12 +58,12 @@ int robot_init_check_health_pal(Moby *object)
         data->move.radius=0.8f;
         data->move.max_step_up=0.4f;
         data->move.max_step_down=0.4f;
-        data->move.max_slope=1.134464144706726f;
-        data->move.walk_angle=0.52359885f;
-        data->move.gravity=0.008f;
+        data->move.max_slope=DEG(65);
+        data->move.walk_angle=DEG(30);
+        data->move.gravity=PAL_ACCEL(PER_SEC_SQ(20));
         data->move.body_turns[0]=&data->left_turn;
         data->move.body_turns[1]=&data->right_turn;
-        moby_set_controller_speed_limits(object,0.0064000003f,0.16000001f,0.0016755164f,0.12566373f);
+        moby_set_controller_speed_limits(object,PAL_ACCEL(PER_SEC_SQ(16)),0.16000001f,PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
         qcopy(data->wander.home,object->position);
         data->info.morph=1;
         data->fall_velocity=0;
@@ -116,7 +117,7 @@ int robot_init_check_health_pal(Moby *object)
     status=moby_apply_damage_to_object_pal(object,&data->reaction,0);
     if(status || special) {
         data->info.aim_height=0.5f;
-        if(status==5) {data->reaction.spin[0]=0;data->reaction.spin[1]=1.0053098f;}
+        if(status==5) {data->reaction.spin[0]=0;data->reaction.spin[1]=PAL_SPEED(PER_SEC(DEG(2880)));}
         group_alert_peers_type_a(object);
         if((status==4 || status==5 || special) && g_moby_group_count>=object->group && moby_count_group_not_in_state(object->group,-1)>=2) {
             list=g_moby_group_lists[object->group];

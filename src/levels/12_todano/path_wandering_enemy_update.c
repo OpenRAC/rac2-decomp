@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/timed_child_effects.h"
 #include "pvars/todano_path_wandering.h"
@@ -69,7 +70,7 @@ void path_wandering_enemy_update(Moby *self)
         st->info.max_health=1;
         st->info.health=1.0f; st->info.aim_height=1.5f; st->move.arrive_distance=0.05f;
         st->move.clearance=0.2f; st->move.radius=0.825f; st->move.max_step_up=0.4f; st->move.max_step_down=0.4f;
-        st->move.max_slope=1.5707964897155762f; st->move.walk_angle=0.523598849773407f;
+        st->move.max_slope=DEG(90); st->move.walk_angle=DEG(30);
         st->move.flags|=1; st->move.body_turns[1]=&st->joint_turn;
         st->number=0; qcopy(self->position,(u8 *)path+0x10);
         self->state=1; self->update_dist=128; self->flags|=0x1000;
@@ -90,12 +91,12 @@ void path_wandering_enemy_update(Moby *self)
             if(self->next_seq!=5) anim_start_blended(self,5,0,20);
             math_step_int_toward_target((s32 *)&st->number,st->target,1);
             { f32 speed=g_wanderer_fast_move_rate;
-              moby_set_controller_speed_limits(self,0.0022222223f,speed*0.016666668f,0.0034906589426100254f,0.20943955f); }
+              moby_set_controller_speed_limits(self,PER_SEC_SQ(8),speed*PER_SEC(1),DEG(0.2f),PER_SEC(DEG(720))); }
         }
         if(st->number<st->target) {
             qcopy(from,self->position); from[2]+=0.5f;
             qcopy(to,(st->number*16)+(u8 *)path+0x20); to[2]+=0.5f;
-            if(!CollLine(from,to,2,self,0)) (st->number)++;
+            if(!CollLine(from,to,2,self,0)) st->number++;
         }
         moby_l01_turn_toward_target(self,(st->number*16+0x10)+(u8 *)path);
         if(vec_distance_xy(self->position,(st->target*16+0x10)+(u8 *)path)<8.0f) moby_set_state(self,1,-1);
@@ -104,8 +105,8 @@ void path_wandering_enemy_update(Moby *self)
         if(flag_set_first_pending(self)) {
             if(self->next_seq!=4) anim_start_blended(self,4,0,20);
             { s32 next=path_pick_random_visible_point(self,1);
-            f32 rate=g_wanderer_slow_move_rate*0.016666668f; st->number=next;
-            moby_set_controller_speed_limits(self,0.0011111111380159855f,rate,0.0008726647356525064f,0.10471977f); }
+            f32 rate=g_wanderer_slow_move_rate*PER_SEC(1); st->number=next;
+            moby_set_controller_speed_limits(self,PER_SEC_SQ(4),rate,DEG_PER_SEC(3),PER_SEC(DEG(360))); }
             st->wait_frames=vec_distance_xy(self->position,(st->target*16+0x10)+(u8 *)path)>24.0f?900:300;
         }
         if((moby_l01_turn_toward_target(self,(st->number*16+0x10)+(u8 *)path)&128)||self->state_time>=300) moby_set_state(self,1,-1);
@@ -114,8 +115,8 @@ void path_wandering_enemy_update(Moby *self)
         if(flag_set_first_pending(self)) {
             if(self->next_seq!=5) anim_start_blended(self,5,0,20);
             { s32 next=path_pick_random_visible_point(self,0);
-            f32 rate=g_wanderer_fast_move_rate*0.016666668f; st->number=next;
-            moby_set_controller_speed_limits(self,0.003888889f,rate,0.0034906589426100254f,0.4188791f); }
+            f32 rate=g_wanderer_fast_move_rate*PER_SEC(1); st->number=next;
+            moby_set_controller_speed_limits(self,PER_SEC_SQ(14),rate,DEG(0.2f),PER_SEC(DEG(1440))); }
         }
         if(moby_l01_turn_toward_target(self,(st->number*16+0x10)+(u8 *)path)&128) st->number=path_pick_random_visible_point(self,1);
         if(self->state_time>=420) moby_set_state(self,1,-1);
@@ -127,8 +128,8 @@ void path_wandering_enemy_update(Moby *self)
             st->timer=0;
         }
         dot=FastVecDot(self->rot_rows,st->push_velocity);
-        if(dot< -0.033333335f) { if(self->next_seq!=10) anim_start_blended(self,10,0,10); }
-        else if(dot>0.033333335f) { if(self->next_seq!=9) anim_start_blended(self,9,0,10); }
+        if(dot< -PER_SEC(2)) { if(self->next_seq!=10) anim_start_blended(self,10,0,10); }
+        else if(dot>PER_SEC(2)) { if(self->next_seq!=9) anim_start_blended(self,9,0,10); }
         else { if(self->next_seq!=7) anim_start_blended(self,7,0,10); }
         moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
         if(helper_has_live_object(g_moby_list_start+(st->linked_moby<<8))) was0=1;
@@ -168,11 +169,11 @@ void path_wandering_enemy_update(Moby *self)
         break;
     case 7:
         FastVecAdd(self->position,self->position,st->bounce_velocity);
-        st->bounce_velocity[2]-=g_wanderer_timer_rate*0.00027777778f;
+        st->bounce_velocity[2]-=g_wanderer_timer_rate*PER_SEC_SQ(1);
         spark_timer_restart_sound(self);
         if(IsPointInCuboid(self->position,st->cuboid_index)) {
             f32 len=vec_length_xy(st->bounce_velocity);
-            if(len>0.016666668f) len=0.016666668f;
+            if(len>PER_SEC(1)) len=PER_SEC(1);
             vec_set_length_xy(st->bounce_velocity,st->bounce_velocity,len);
         }
         qcopy(from,self->position); from[2]+=0.5f;
@@ -196,10 +197,10 @@ void path_wandering_enemy_update(Moby *self)
     if(st->linked_moby_2!=-1 && !was1) helper_clear_states(g_moby_list_start+(st->linked_moby_2<<8));
     if(!(g_frame_l12_counter&15)) path_find_nearby_point_at_hero_height(self);
     if(self->in_view) {
-        st->phase=FastAddRotations(st->phase,g_wanderer_spin_rate*0.00029088825f);
+        st->phase=FastAddRotations(st->phase,g_wanderer_spin_rate*DEG_PER_SEC(1));
         self->glow_color=PulseColor(g_wanderer_pulse_colors[0],g_wanderer_pulse_colors[1],st->phase);
     }
-    (self->state_time)++;
+    self->state_time++;
     qcopy(st->last_position,self->position);
     joint_turn_set_cheat_scale(self, (f32 *)(&st->joint2_turn), 2, 1, g_wanderer_smooth_target);
 }

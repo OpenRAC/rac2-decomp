@@ -2,12 +2,12 @@
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 extern CheckpointState g_level_l03_checkpoint;
 extern CheckpointState g_level_l03_state;
 
-#include "structs/moby.h"
-#include "structs/hero.h"
 extern char *g_moby_record_base[] __attribute__((sda));
 
 extern u8 g_trigger_phase_flags[] __attribute__((sda));
@@ -89,5 +89,5 @@ void trigger_phase_update_pal(Moby *obj)
         break;
     }
     }
-    (obj->state_time)++;
+    obj->state_time++;
 }

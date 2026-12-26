@@ -15,9 +15,9 @@ typedef struct HudFloatParams {
     /* 0x230 */ s32 fog_color_r;
     /* 0x234 */ s32 fog_color_g;
     /* 0x238 */ s32 fog_color_b;
-    /* 0x23C */ s32 i23_c;
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ s32 unk_244;
+    /* 0x23C */ s32 background_r;
+    /* 0x240 */ s32 background_g;
+    /* 0x244 */ s32 background_b;
 } HudFloatParams;
 
 #endif

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -55,7 +56,7 @@ void UpdateSplinePathCamera(Camera *camera)
     }
     path = g_path_l01_table[config->path];
     qcopy(old, camera->pos);
-    done = Spline_AdvanceByDistance(path, camera->pos, &motion->segment, camera_vars + 0x44, 0, config->speed * 0.016666668f);
+    done = Spline_AdvanceByDistance(path, camera->pos, &motion->segment, camera_vars + 0x44, 0, config->speed * PER_SEC(1));
     if (motion->stop && FastDecTimer(camera_vars + 0x56)) done = 1;
     if (config->finished) done = 1;
     if (done) {
@@ -75,7 +76,7 @@ void UpdateSplinePathCamera(Camera *camera)
             span_travelled += motion->distance;
             for (k = motion->segment; k < keys->point[i + 1]; ++k) span_length += *(float *)(path + k * 16 + 0x1c);
             cam_set_value_target(0, 3, math_cosine_blend(keys->fov[i],
-                keys->fov[i + 1], span_travelled / span_length) * 0.017453294f, 0.005f, 0.2f, 0);
+                keys->fov[i + 1], span_travelled / span_length) * DEG(1), 0.005f, 0.2f, 0);
         }
     }
     motion->travelled += fast_vec_dist(old, camera->pos);

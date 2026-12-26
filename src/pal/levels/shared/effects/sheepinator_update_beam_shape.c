@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -225,11 +227,11 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         }
     }
     if (fast_dec_word_timer(&g_sheepinator_spark_cooldown)) {
-        g_sheepinator_spark_cooldown = ((s32)(g_sheepinator_beam_particle_init) * 5 + 2) / 6;
+        g_sheepinator_spark_cooldown = PAL_FRAMES(g_sheepinator_beam_particle_init);
         for (k = 0; k < 3; k++) {
             if (g_sheepinator_spark_active[k] == 0) {
                 g_sheepinator_spark_active[k] = 1;
-                g_sheepinator_spark_timers[k] = ((s32)(g_sheepinator_beam_particle_life) * 5 + 2) / 6;
+                g_sheepinator_spark_timers[k] = PAL_FRAMES(g_sheepinator_beam_particle_life);
                 g_sheepinator_spark_ages[k] = 0;
                 g_sheepinator_spark_sizes[k] = g_sheepinator_beam_size_start;
                 g_sheepinator_spark_alphas[k] = IntToFloat(g_sheepinator_beam_byte_param);
@@ -249,7 +251,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
                 float step, u, rem, inv;
                 float axis_c[4];
                 if (g_sheepinator_spark_timers[kk] < g_sheepinator_beam_fade_threshold) g_sheepinator_spark_alphas[kk] -= g_sheepinator_beam_fade_step;
-                step = g_sheepinator_beam_particle_speed * 0.020000001f;
+                step = g_sheepinator_beam_particle_speed * PAL_SPEED(PER_SEC(1));
                 g_sheepinator_spark_ages[kk] += step;
                 u = g_sheepinator_spark_ages[kk] / g_sheepinator_beam_range;
                 if (u > 1.0f) u = 1.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/collectable.h"
 #include "pvars/yeedil_enemy.h"
@@ -90,7 +91,7 @@ void yeedil_enemy_update(Moby *moby)
         if ((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)) {
             moby_transform_joint_to_world(moby, 2, bufA);
             moby_transform_joint_point(moby, 2, bufB);
-            vec_scale_to_length(bufC, bufB, g_yeedil_enemy_speed * 0.016666668f);
+            vec_scale_to_length(bufC, bufB, g_yeedil_enemy_speed * PER_SEC(1));
             projectile_l09_spawn(bufA, moby, bufC, 1, 1, (float)state->info.damage,
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }
@@ -205,12 +206,12 @@ void electric_orb_update(Moby *moby) {
         int blendColour, mixedColour, rgbPart, alphaPart;
 
         if (state->unk_0C != 0) {
-            newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * 0.0002908882452f);
+            newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * DEG_PER_SEC(1));
             state->angle = newAngle;
             wave = FastSin(newAngle);
             blendColour = FastTweenColor(g_electric_orb_color_a, g_electric_orb_color_b, wave * 0.5f + 0.5f);
         } else {
-            newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * 0.0002908882452f);
+            newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * DEG_PER_SEC(1));
             state->angle = newAngle;
             wave = FastSin(newAngle);
             blendColour = FastTweenColor(g_electric_orb_color_c, g_electric_orb_color_d, wave * wave * 0.5f + 0.5f);

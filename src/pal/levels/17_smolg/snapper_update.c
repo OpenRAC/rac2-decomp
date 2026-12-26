@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/snapper.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -117,9 +119,9 @@ void snapper_update_pal(Moby *self) {
                 moby_set_state(self, 0xF, 2);
             } else {
                 moby_set_state(self, 7, 6);
-                if (self->next_seq != 1) anim_start_blended_pal(self, 1, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+                if (self->next_seq != 1) anim_start_blended_pal(self, 1, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             }
-            moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00040000002f, g_snapper_speed_a * 0.020000001f, 0.12566373f, 0.12566373f);
+            moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PAL_ACCEL(PER_SEC_SQ(1)), g_snapper_speed_a * PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(DEG(360))), PAL_SPEED(PER_SEC(DEG(360))));
             vars->alert_time = 0xA7;
             vars->move.flags = vars->move.flags | 0x10;
         }
@@ -141,24 +143,24 @@ void snapper_update_pal(Moby *self) {
             if ((self->seq != 1 && self->next_seq != 1) || (self->anim_flags & 2)) {
 alert:
                 moby_set_state(self, 0xB, 2);
-                moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00040000002f, g_snapper_speed_a * 0.020000001f, 0.12566373f, 0.12566373f);
+                moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PAL_ACCEL(PER_SEC_SQ(1)), g_snapper_speed_a * PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(DEG(360))), PAL_SPEED(PER_SEC(DEG(360))));
                 vars->alert_time = 0xA7;
                 vars->move.flags = vars->move.flags | 0x10;
             }
         } else {
             anim_progress = moby_get_anim_value(self);
             if (vars->sees_target == 1) vars->alert_time = 0xA7;
-            if ((self->anim_flags & 2) && self->seq == 3 && self->next_seq != 0xE) anim_start_blended_pal(self, 0xE, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
-            if (anim_progress >= 20.0f && self->seq == 0xE && self->next_seq != 3) anim_start_blended_pal(self, 3, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+            if ((self->anim_flags & 2) && self->seq == 3 && self->next_seq != 0xE) anim_start_blended_pal(self, 0xE, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
+            if (anim_progress >= 20.0f && self->seq == 0xE && self->next_seq != 3) anim_start_blended_pal(self, 3, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             if (self->anim_flags & 2) {
                 if (self->seq == 1) {
-                    if (self->next_seq != 0xE) anim_start_blended_pal(self, 0xE, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+                    if (self->next_seq != 0xE) anim_start_blended_pal(self, 0xE, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
                     goto b60;
                 }
             } else {
 b60:
                 if (self->seq == 1) {
-                    StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), 0.12566373f);
+                    StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), PAL_SPEED(PER_SEC(DEG(360))));
                 }
             }
 b62:
@@ -173,11 +175,11 @@ b62:
         if (flag_set_second_pending(self) != 0) {
             anim_speed = self->anim_speed;
             if (anim_speed <= 0.0f || anim_speed > 1.0f) self->anim_speed = 1.0f;
-            moby_set_controller_speed_limits(self, (float)(g_snapper_turn_rate_a * 8) * 0.00040000002f, g_snapper_speed_a * 0.16000001f, 0.12566373f, 0.12566373f);
+            moby_set_controller_speed_limits(self, (float)(g_snapper_turn_rate_a * 8) * PAL_ACCEL(PER_SEC_SQ(1)), g_snapper_speed_a * PAL_SPEED(PER_SEC(8)), PAL_SPEED(PER_SEC(DEG(360))), PAL_SPEED(PER_SEC(DEG(360))));
         }
         if (self->position[2] < g_snapper_min_value) goto b262;
-        if (vars->reaction.velocity[2] > 0.020000001f) {
-            vars->reaction.velocity[2] = 0.020000001f;
+        if (vars->reaction.velocity[2] > PAL_SPEED(PER_SEC(1))) {
+            vars->reaction.velocity[2] = PAL_SPEED(PER_SEC(1));
             STUB_printf(g_str_snapper_debug_b);
         }
         hit_flags = moby_dispatch_action_by_kind(self, &vars->reaction.fade.timer);
@@ -187,7 +189,7 @@ b62:
         }
         attack_progress = moby_get_anim_value(self);
         if (attack_progress >= 13.0f && attack_progress <= 14.0f && self->seq == self->next_seq
-            && FastDiffRots(fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), self->rot[2]) < 1.9198624f
+            && FastDiffRots(fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), self->rot[2]) < DEG(110)
             && fast_vec_dist(self->position, vars->aim.position) < g_snapper_chase_distance) {
             if (self->seq == 4) {
                 if (grulch_is_target_reachable(self) != 0) {
@@ -220,17 +222,17 @@ b62:
     case 3:
         if (flag_set_first_pending(self) != 0) {
             if (math_random_int_below(2) == 0) {
-                if (self->next_seq != 2) anim_start_blended_pal(self, 2, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+                if (self->next_seq != 2) anim_start_blended_pal(self, 2, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             } else if (self->next_seq != 0xE) {
-                anim_start_blended_pal(self, 0xE, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+                anim_start_blended_pal(self, 0xE, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             }
         }
         idle_progress = moby_get_anim_value(self);
         if ((self->seq == 2 && (self->anim_flags & 2)) || (self->seq == 0xE && idle_progress >= 20.0f)) {
             if (math_random_int_below(2) == 0) {
-                if (self->next_seq != 2) anim_start_blended_pal(self, 2, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+                if (self->next_seq != 2) anim_start_blended_pal(self, 2, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             } else if (self->next_seq != 0xE) {
-                anim_start_blended_pal(self, 0xE, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+                anim_start_blended_pal(self, 0xE, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             }
         }
         break;
@@ -255,14 +257,14 @@ b62:
                 attempts++;
             } while (attempts < 5);
             if (attempts != 5) {
-                if (self->next_seq != 0xC) anim_start_blended_pal(self, 0xC, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+                if (self->next_seq != 0xC) anim_start_blended_pal(self, 0xC, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             } else {
                 moby_set_state(self, 3, -1);
                 break;
             }
         }
         move_flags = moby_l01_turn_toward_target_pal(self, vars->goal);
-        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(vars->goal[0] - self->position[0], vars->goal[1] - self->position[1]), 0.052359886f);
+        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(vars->goal[0] - self->position[0], vars->goal[1] - self->position[1]), PAL_SPEED(DEG_PER_SEC(150)));
         if (!(move_flags & 0x80) && vars->move.blocked_frames < 9 && !(move_flags & 0x10F)) {
         } else {
             moby_set_state(self, 3, -1);
@@ -271,12 +273,12 @@ b62:
     case 6:
         if (flag_set_first_pending(self) != 0) {
             if (((Moby *)g_moby_l17_pool[0])[vars->platform_index].oclass != 0x929) {
-                if (self->next_seq != 1) anim_start_blended_pal(self, 1, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
-                moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00040000002f, g_snapper_speed_a * 0.020000001f, 0.12566373f, 0.12566373f);
+                if (self->next_seq != 1) anim_start_blended_pal(self, 1, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
+                moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PAL_ACCEL(PER_SEC_SQ(1)), g_snapper_speed_a * PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(DEG(360))), PAL_SPEED(PER_SEC(DEG(360))));
             } else {
                 self->anim_speed = -1.0f;
-                if (self->next_seq != 0xA) anim_start_blended_pal(self, 0xA, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
-                moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00040000002f, g_snapper_speed_a * 0.020000001f, 0.12566373f, 0.12566373f);
+                if (self->next_seq != 0xA) anim_start_blended_pal(self, 0xA, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
+                moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PAL_ACCEL(PER_SEC_SQ(1)), g_snapper_speed_a * PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(DEG(360))), PAL_SPEED(PER_SEC(DEG(360))));
             }
             self->position[2] = coll_probe_ground_height_below(self->position, 0, 3.0f);
             qcopy(vars->last_position, self->position);
@@ -315,16 +317,16 @@ s6_159:
     case 11:
         if (flag_set_first_pending(self) != 0) {
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
-            if (self->next_seq != 0xA) anim_start_blended_pal(self, 0xA, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
+            if (self->next_seq != 0xA) anim_start_blended_pal(self, 0xA, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
             chase_scale = g_snapper_chase_scale;
             self->anim_speed = -chase_scale;
-            moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00040000002f, chase_scale * g_snapper_speed_a * 0.020000001f, 0.06981318f, 0.06981318f);
+            moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PAL_ACCEL(PER_SEC_SQ(1)), chase_scale * g_snapper_speed_a * PAL_SPEED(PER_SEC(1)), 0.06981318f, 0.06981318f);
         }
         if (self->seq == 0xA) {
             if (dist < g_snapper_attack_distance) {
                 qcopy((&target_point), &g_tether_origin_pos);
                 if (vec_distance_xy((&target_point), self->position) < g_snapper_arrive_distance) {
-                    if (vars->stuck_frames < (g_snapper_timer_limit * 5 + 2) / 6) {
+                    if (vars->stuck_frames < PAL_FRAMES(g_snapper_timer_limit)) {
                         (&target_point)->f[2] = vars->aim.position[2];
                         FastVecSub((&target_point), vars->aim.position, (&target_point));
                         vec_scale_to_length((&target_point), (&target_point), 2.0f * g_snapper_arrive_distance);
@@ -339,7 +341,7 @@ s6_159:
                         }
                     }
                 }
-                if (vars->stuck_frames >= (g_snapper_timer_limit * 5 + 2) / 6) {
+                if (vars->stuck_frames >= PAL_FRAMES(g_snapper_timer_limit)) {
                     STUB_printf(g_str_snapper_debug_c);
                 }
                 vars->stuck_frames = 0;
@@ -352,7 +354,7 @@ s6_159:
                 moby_step_controller_pal(self, vars->aim.position, path_cost);
                 StepAngleTowardTarget(&self->rot[2], 0, ang, 0.06981318f);
                 if (vars->move.blocked_frames >= 0x33) {
-                    vars->bite_delay = (g_snapper_int_param_a * 5 + 2) / 6;
+                    vars->bite_delay = PAL_FRAMES(g_snapper_int_param_a);
                     moby_set_state(self, 4, -1);
                     self->anim_speed = 1.0f;
                     if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
@@ -363,14 +365,14 @@ s6_159:
         break;
     case 15:
         if (flag_set_first_pending(self) != 0 && self->next_seq != 1) anim_start_blended_pal(self, 1, 0, 0x11);
-        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), 0.12566373f);
+        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), PAL_SPEED(PER_SEC(DEG(360))));
         if (self->anim_flags & 2) moby_set_state(self, 0xB, -1);
         break;
     case 12:
         StepAngleTowardTarget(&self->rot[2], 0, ang, 0.06981318f);
         bite_progress = moby_get_anim_value(self);
         if (bite_progress >= 13.0f && bite_progress <= 14.0f && self->seq == self->next_seq
-            && FastDiffRots(fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), self->rot[2]) < 1.9198624f
+            && FastDiffRots(fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]), self->rot[2]) < DEG(110)
             && fast_vec_dist(self->position, vars->aim.position) < g_snapper_chase_distance
             && grulch_is_target_reachable(self) != 0) {
             hit_info.source = self;
@@ -397,7 +399,7 @@ s6_159:
         break;
     case 13:
         if (flag_set_first_pending(self) != 0) {
-            turn_angle = FastAddRotations(self->rot[2], 3.141593f);
+            turn_angle = FastAddRotations(self->rot[2], DEG(180));
             (&target_point)->f[0] = FastCos(turn_angle) * g_snapper_turn_radius;
             (&target_point)->f[1] = FastSin(turn_angle) * g_snapper_turn_radius;
             (&target_point)->f[2] = 0.0f;
@@ -414,9 +416,9 @@ s6_159:
             if (CollLine(&probe_point, &probe_end, 2, 0, 0) != 0) qcopy((&target_point), &g_aim_origin_vec);
             qcopy(vars->goal, (&target_point));
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
-            if (self->next_seq != 0xA) anim_start_blended_pal(self, 0xA, 0, (g_snapper_anim_blend_frames * 5 + 2) / 6);
-            moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_b * 0.00040000002f, g_snapper_speed_b * 0.020000001f, 0.12566373f, 0.12566373f);
-            vars->attack_delay = (g_snapper_int_param_b * 5 + 2) / 6;
+            if (self->next_seq != 0xA) anim_start_blended_pal(self, 0xA, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
+            moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_b * PAL_ACCEL(PER_SEC_SQ(1)), g_snapper_speed_b * PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(DEG(360))), PAL_SPEED(PER_SEC(DEG(360))));
+            vars->attack_delay = PAL_FRAMES(g_snapper_int_param_b);
             grulch_release_slot(self);
             self->anim_speed = g_snapper_chase_scale;
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "pvars/triggered_push.h"
 #include "structs/moby.h"
@@ -26,8 +27,8 @@ void triggered_push_update_pal(Moby *object) {
     }
     if (object->state == 1) {
         angle = object->rot[2];
-        pi = 3.141593f;
-        ratio = 0.50000006f;
+        pi = DEG(180);
+        ratio = PAL_SPEED(PER_SEC(25));
         args.first = ref_L00_003CF438_02(angle + pi) * ratio;
         args.second = ref_L00_003CF438_03(object->rot[2] + pi) * ratio;
         args.flag = 0;

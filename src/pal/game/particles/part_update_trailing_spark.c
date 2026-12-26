@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/render.h"
 #include "game/particles.h"
 #include "vector_math.h"
@@ -32,12 +33,12 @@ void part_update_trailing_spark_pal(char *p)
         w[0] = math_random_float_range(-1.0f, 1.0f);
         w[1] = math_random_float_range(-1.0f, 1.0f);
         w[2] = math_random_float_range(-1.0f, 1.0f);
-        *(VecQuad *)v = *(VecQuad *)w;
+        vec_copy(v, w);
         len = FastVecLength(s);
         vec_scale_to_length(v, v, len * math_random_float_range(0.21f, 0.25f));
         FastVecAdd(v, v, s);
         FastVecScale(v, v, math_random_float_range(0.75f, 0.95f));
-        part_spawn_trailing_spark((p + 0x10), v, *(int *)(p + 4), *(int *)(s + 0x14), ((s32)(math_random_int_range(15, 20)) * 5 + 2) / 6, 0, *(float *)(p + 0xC));
+        part_spawn_trailing_spark((p + 0x10), v, *(int *)(p + 4), *(int *)(s + 0x14), PAL_FRAMES(math_random_int_range(15, 20)), 0, *(float *)(p + 0xC));
     } else {
         FastVecScale(s, s, 0.96f);
     }

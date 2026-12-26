@@ -33,11 +33,11 @@ void tetrabomb_gun_init(Moby *object) {
     s32 count ;
     s8 *slot;
 
-    vars = (object->pvars);
-    if ((object->state) == 0) {
+    vars = object->pvars;
+    if (object->state == 0) {
         count = g_tetrabomb_bomb_slot_count;
-        (vars->unk_00) = 0;
-        (vars->repeat) = 0;
+        vars->unk_00 = 0;
+        vars->repeat = 0;
         if (count > 0) {
             slot = (s8 *)vars + 0x10;
             do {
@@ -46,6 +46,6 @@ void tetrabomb_gun_init(Moby *object) {
                 slot += 4;
             } while (count != 0);
         }
-        (object->state) = 1U;
+        object->state = 1U;
     }
 }

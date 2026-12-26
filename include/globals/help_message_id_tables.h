@@ -4,7 +4,7 @@
 
 /* The record of g_help_message_id_tables. */
 typedef struct HelpMessageIdTables {
-    /* 0x000 */ void *unk_000[6];
+    /* 0x000 */ void *lists[6];
     /* 0x018 */ s32 flag;
 } HelpMessageIdTables;
 

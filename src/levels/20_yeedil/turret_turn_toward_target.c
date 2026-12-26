@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
@@ -53,8 +54,8 @@ void turret_turn_toward_target(Moby *moby) {
     char *angles = &moby->rot[2];
     float delta_x = state->aim.position[0] - moby->position[0];
     float delta_y = state->aim.position[1] - moby->position[1];
-    float small_step = g_turret_small_turn_step * 4.84813745e-06f;
-    float turn_step = g_turret_turn_step * 0.000290888245f;
+    float small_step = g_turret_small_turn_step * DEG_PER_SEC_SQ(1);
+    float turn_step = g_turret_turn_step * DEG_PER_SEC(1);
     float heading;
 
     heading = fast_arc_tan(delta_x, delta_y);
@@ -104,11 +105,11 @@ char *yeedil_projectile_spawn(char *source, char *position, char *direction, flo
             projectile->pclass->scale * g_yeedil_projectile_radius;
         state = projectile->pvars;
         qcopy(state, direction);
-        state->spin = speed * 0.016666668f;
+        state->spin = speed * PER_SEC(1);
         state->lifetime = lifetime;
         state->unk_1C = extra_value;
         state->timer = 0x3C;
-        state->gravity = math_random_float_range(10.0f, 20.0f) * 0.00027777778f;
+        state->gravity = math_random_float_range(10.0f, 20.0f) * PER_SEC_SQ(1);
     }
     return projectile;
 }

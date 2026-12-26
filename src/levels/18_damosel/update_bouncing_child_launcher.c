@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -85,14 +86,14 @@ void UpdateBouncingChildLauncher(Moby *obj) {
             z = obj->rot[0];
             obj->position[2] = vars->baseZ;
             vars->velocityZ += math_random_float_range(z, g_turret_velocity_z_max * (1.0f / 60.0f));
-            vars->turnX = math_random_float_range(z, g_turret_turn_x_max_deg * 0.0002908882452175021f);
-            vars->turnY = math_random_float_range(z, g_turret_turn_y_max_deg * 0.0002908882452175021f);
+            vars->turnX = math_random_float_range(z, g_turret_turn_x_max_deg * DEG_PER_SEC(1));
+            vars->turnY = math_random_float_range(z, g_turret_turn_y_max_deg * DEG_PER_SEC(1));
             obj->position[2] = vars->baseZ;
             PlayMobySound(0, 0, obj);
         }
         if (obj->position[2] >= vars->baseZ) {
             obj->position[2] += vars->velocityZ;
-            vars->velocityZ -= g_turret_gravity * 0.00027777778450399637f;
+            vars->velocityZ -= g_turret_gravity * PER_SEC_SQ(1);
             if (vars->velocityZ > 0) {
                 obj->rot[0] = FastAddRotations(vars->turnX, obj->rot[0]);
                 obj->rot[1] = FastAddRotations(vars->turnY, obj->rot[1]);
@@ -133,5 +134,5 @@ void UpdateBouncingChildLauncher(Moby *obj) {
         break;
     }
     if (obj->state_time < 65535)
-        (obj->state_time)++;
+        obj->state_time++;
 }

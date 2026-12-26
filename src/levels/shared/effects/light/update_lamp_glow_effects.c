@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,7 +37,7 @@ void UpdateLampGlowEffects(Moby *object) {
     short kind = object->oclass;
     float distance;
     if (kind == MOBY_CLASS_SCENERY_SHIP || kind == 0x9B0 /* moby class 2480 */ || kind == 0xD2C /* moby class 3372 */ || kind == MOBY_CLASS_TRAIN_WITH_RAIL) {
-        if (g_current_map_index != 13) {
+        if (g_current_map_index != LEVEL_BOLDAN) {
             VoicePoolRow *event = VOICE_ROW(data->sound);
             if ((char *)event->voice.moby != object || !event->voice.state)
                 data->sound = PlayMobySound(0, 4, object);
@@ -49,7 +50,7 @@ void UpdateLampGlowEffects(Moby *object) {
         }
         object->glow_color = FastTweenColor(object->glow_color, 0x50000046, 0.15f);
     }
-    if (g_current_map_index == 13 && g_hero.motion.pos[2] > 89.0f)
+    if (g_current_map_index == LEVEL_BOLDAN && g_hero.motion.pos[2] > 89.0f)
         return;
     kind = object->oclass;
     switch (kind) {

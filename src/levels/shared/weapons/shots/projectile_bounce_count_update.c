@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -40,12 +41,12 @@ void projectile_bounce_count_update(Moby *object)
     *(VecQuad *)delta = 0;
     state = object->pvars;
     *(VecQuad *)normal = 0;
-    delta[2] = 0.03333333507180214f;
+    delta[2] = PER_SEC(2);
     normal[2] = 1.0f;
     qcopy(previous, position);
     FastVecAdd(position, position, state);
     gravity_get_up_direction(position, temporary, 0);
-    FastVecScale(temporary, temporary, 0.0003055555862374604f);
+    FastVecScale(temporary, temporary, 0.0003055556f);
     part_spawn_random_bubble((char *)object);
     *(void **)(collision + 0x10) = object;
     *(int *)(collision + 0x14) = 0x830000;
@@ -68,7 +69,7 @@ void projectile_bounce_count_update(Moby *object)
                     object->command = 1;
                     qcopy(object->position, &g_hit_l15_result.point.q);
                     reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));
-                    vec_scale_to_length(delta, delta, 0.03333333507180214f);
+                    vec_scale_to_length(delta, delta, PER_SEC(2));
                     vec_scale_to_length(normal, ((char *)g_hit_l15_result.normal.i), 1.0f);
                 }
             }
@@ -76,7 +77,7 @@ void projectile_bounce_count_update(Moby *object)
             object->command = 1;
             qcopy(position, &g_hit_l15_result.point.q);
             reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));
-            vec_scale_to_length(delta, delta, 0.03333333507180214f);
+            vec_scale_to_length(delta, delta, PER_SEC(2));
             vec_scale_to_length(normal, ((char *)g_hit_l15_result.normal.i), 1.0f);
         }
     } else if (fast_dec_word_timer((s32 *)&state->timer)) {

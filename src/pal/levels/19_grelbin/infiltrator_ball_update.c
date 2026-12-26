@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -18,7 +21,6 @@ extern int g_game_l19_mode[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern UsageStat g_subtitle_history[];
-extern int g_pad_held_flags NOT_SDA;
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
 extern char g_infiltrator_ball_value[] __attribute__((sda));
 extern int g_infiltrator_state_flags[] __attribute__((sda));
@@ -69,13 +71,13 @@ void infiltrator_ball_update_pal(Moby *moby)
         path_puzzle_init_pal(moby);
         moby->flags |= MOBY_OWN_MATRIX;
         ComputePathPuzzleTurn(moby);
-        moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
+        moby_set_state(moby, g_current_map_index[0] == LEVEL_JOBA ? 1 : 3, -1);
         break;
     case 1:
-        if (((s32)g_frame_counter[0] * 5 + 2) / 6 - g_subtitle_history[154].last_time > 900 || !g_subtitle_history[154].last_time)
+        if (PAL_FRAMES(g_frame_counter[0]) - g_subtitle_history[154].last_time > 900 || !g_subtitle_history[154].last_time)
             subtitle_request_voice_line_pal(0xA43, 0x9A);
-        else if (g_subtitle_history[154].last_time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
-            g_subtitle_history[154].last_time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
+        else if (g_subtitle_history[154].last_time < PAL_FRAMES(g_frame_counter[0]))
+            g_subtitle_history[154].last_time = PAL_FRAMES(g_frame_counter[0]);
         moby_set_state(moby, 3, -1);
         break;
     case 2:
@@ -112,9 +114,9 @@ void infiltrator_ball_update_pal(Moby *moby)
             }
             if (puzzle->field5e > puzzle->field60) {
                 puzzle->field60 = (unsigned short)puzzle->field5e;
-                puzzle->field68 = (unsigned short)puzzle->field68 + ((s32)g_ball_counter_step * 5 + 2) / 6;
-                if (puzzle->field68 > ((s32)g_ball_counter_max * 5 + 2) / 6)
-                    puzzle->field68 = ((s32)g_ball_counter_max * 5 + 2) / 6;
+                puzzle->field68 = (unsigned short)puzzle->field68 + PAL_FRAMES(g_ball_counter_step);
+                if (puzzle->field68 > PAL_FRAMES(g_ball_counter_max))
+                    puzzle->field68 = PAL_FRAMES(g_ball_counter_max);
             }
             if (puzzle->field5e == g_ball_progress_max) {
                 PlayMobySound(5, 0, moby);
@@ -131,7 +133,7 @@ void infiltrator_ball_update_pal(Moby *moby)
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
-                puzzle->field68 = ((s32)g_ball_counter_reset * 5 + 2) / 6;
+                puzzle->field68 = PAL_FRAMES(g_ball_counter_reset);
                 puzzle->field6a = 0;
                 puzzle->field60 = 0;
                 moby_set_state(moby, 2, -1);
@@ -148,10 +150,10 @@ void infiltrator_ball_update_pal(Moby *moby)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
             goto destroy;
         }
-        (moby->state_time)--;
+        moby->state_time--;
         break;
     }
-    if (g_pad_held_flags & 16) {
+    if (g_pad_state.pressed & PAD_TRIANGLE) {
         if (moby->state == 5)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
     destroy:

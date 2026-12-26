@@ -3,6 +3,7 @@
  * functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "units.h"
 #include "pvars/point_route.h"
 #include "pvars/space_explosion.h"
 #include "structs/camera_view.h"
@@ -368,8 +369,8 @@ void part_spawn_ring_sparkles(Moby *moby)
             ref_L05_004247C8_08(point, SPARKLE_TEXTURE, color, 1, 0.5f, 0.1f, ref_L05_004247C8_02());
         }
     }
-    ring->turn_speed = 0.1338086f;
-    ring->angle = ref_L05_004247C8_09(ring->angle, 0.1338086f);
+    ring->turn_speed = DEG_PER_SEC(460);
+    ring->angle = ref_L05_004247C8_09(ring->angle, DEG_PER_SEC(460));
     ref_L05_004247C8_10(ring->angle);
 }
 
@@ -455,7 +456,7 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
                 FastVecSub(from_camera, moby->position, g_camera_l05_position);
                 vec_scale_to_length(from_camera, from_camera, 1.0f);
                 /* Whether it is within 26 degrees of the middle of the screen. */
-                if (1.5707964f - FastArcSin(FastVecDot(from_camera, CAMERA->forward)) < 0.45378566f) {
+                if ((PI / 2) - FastArcSin(FastVecDot(from_camera, CAMERA->forward)) < DEG(26)) {
                     vars->has_flash = 1;
                 } else {
                     vars->has_flash = 0;
@@ -542,7 +543,7 @@ void glow_ring_draw_sprites(Moby *moby)
     float start[4];
     int i;
 
-    *(VecQuad *)start = *(VecQuad *)moby->position;
+    vec_copy(start, moby->position);
     start[2] += 0.25f;
     FastVecSub(position, ref_L05_00426348_00, start);
     vec_scale_to_length(position, position, -0.3f);
@@ -615,7 +616,7 @@ void glow_l05_ring_draw(Moby *moby)
     float start[4];
     int i;
 
-    *(VecQuad *)start = *(VecQuad *)moby->position;
+    vec_copy(start, moby->position);
     start[2] += 0.25f;
     FastVecSub(position, ref_L05_004268E8_00, start);
     vec_scale_to_length(position, position, -0.3f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -138,7 +139,7 @@ void tesla_barrier_update(Moby *self)
     else pvars->colour=FastTweenColor(g_tesla_barrier_alt_color_a, g_tesla_barrier_alt_color_b, ratio);
     FastDecTimer(&pvars->flash_timer);
     FastVecScale(offset,g_hero.moby->rot_rows[2],0.75f);
-    FastVecAdd(self->position,(g_hero.motion.pos),offset);
+    FastVecAdd(self->position,g_hero.motion.pos,offset);
     moby_transform_joint_to_world(g_hero.moby,10,joint_pos);
     for(i=0;i<8;i++) {
         if(!g_tesla_barrier_effects[i]) {
@@ -168,7 +169,7 @@ void tesla_barrier_update(Moby *self)
                 sub->dz=effect->z-self->position[2];
                 sub->moby=self;
                 effect->colour=0x307f7f7f;
-                effect->size=g_tesla_effect_size*63000.00390625f;
+                effect->size=g_tesla_effect_size*63000.004f;
                 effect->sprite=g_part_tex_l00_by_type.unk_0F8[1];
             }
         } else if(fast_dec_word_timer(g_tesla_barrier_timers+i)) g_tesla_barrier_effects[i]=0;
@@ -267,7 +268,7 @@ void tesla_barrier_update(Moby *self)
             for(n=1;n<10;n++) {
                 float width=0.04f;
                 FastVecSub(scaled,D_L00_00240080_1[r][n-1].f,g_camera_l00_position);
-                math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(0.0872664749622345f,1.3089970350265503f)*bend_sign);
+                math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(DEG(5),DEG(75))*bend_sign);
                 bend_sign=-bend_sign;
                 FastVecAdd(g_tesla_barrier_points[r][n].f,D_L00_00240080_1[r][n-1].f,velocity);
                 g_tesla_barrier_points[r][n].f[3]=width;

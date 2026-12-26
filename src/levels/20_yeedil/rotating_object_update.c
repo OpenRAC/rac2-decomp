@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rotating_object.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -27,8 +28,8 @@ void rotating_object_update(Moby *moby) {
     oldRotation.q = *(VecQuad *)moby->rot;
     switch (moby->state) {
     case 0: {
-        float speed = state->speed * 0.017453294f;
-        float range = 6.2831854820251465f;
+        float speed = state->speed * DEG(1);
+        float range = 2 * PI;
         float one = 1.0f;
         unsigned int saved_value;
         state->ride.flags |= 1;
@@ -103,7 +104,7 @@ clone_failed:
             DeleteMoby(child);
             state->child = 0;
         } else {
-            *(VecQuad *)child->rot = *(VecQuad *)moby->rot;
+            vec_copy(child->rot, moby->rot);
             FastVecSub(&offset, &g_camera_l20_position, moby->position);
             FastVecScale(&offset, &offset, 0.01f);
             FastVecAdd(state->child->position, &offset, moby->position);

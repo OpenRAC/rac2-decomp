@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "vector_math.h"
@@ -71,7 +72,7 @@ char *blue_explosion_spawn_pal(float size, char *position, int trigger, int kind
                 FastVecSub(difference, object->position, g_camera_l00_state.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, g_camera_l00_state.matrix[0]));
-                if (1.5707963705f - angle < 0.4537856579f)
+                if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else
                     state->flags = 0;

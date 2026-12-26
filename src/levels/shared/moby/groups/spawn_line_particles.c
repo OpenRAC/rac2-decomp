@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/homing_shot3799.h"
 #include "structs/moby.h"
@@ -44,7 +45,7 @@ void SpawnLineParticles(Moby *self, Vec4 *origin)
     vec_scale_to_length(step.f, step.f, length / size);
     for (i = 0; i < count; i++) {
         spin = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
-        speed = -(math_random_float_range(0.2f, 1.0f) * 0.016666668f);
+        speed = -(math_random_float_range(0.2f, 1.0f) * PER_SEC(1));
         FastVecScale((float *)&velocity, g_hero.gravity_dir, speed);
         life = math_random_int_range(30, 50);
         size = math_random_float_range(200.0f, 1000.0f);

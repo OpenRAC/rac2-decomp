@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -49,7 +50,7 @@ void part_emit_outside_central_box_pal(Moby *object)
         random[0] = math_random_signed_float_range(0.0f, 26.0f);
         random[1] = math_random_signed_float_range(0.0f, 8.0f);
         random[2] = math_random_float_range(0.0f, 30.0f);
-        *(VecQuad *)position = *(VecQuad *)random;
+        vec_copy(position, random);
         if (math_fabs(position[0]) < 9.0f && math_fabs(position[2]) < 25.0f)
             continue;
         scale = object->scale / object->pclass->scale;
@@ -65,8 +66,8 @@ void part_emit_outside_central_box_pal(Moby *object)
         random[3] = size;
         vec_clear_128(direction);
         direction[3] = size;
-        index_scale = ((int)math_random_int_range(1, g_burst_index_max) * 5 + 2) / 6;
-        lifetime = ((int)math_random_int_range(g_burst_lifetime_min[0], g_burst_lifetime_max[0]) * 5 + 2) / 6;
+        index_scale = PAL_FRAMES(math_random_int_range(1, g_burst_index_max));
+        lifetime = PAL_FRAMES(math_random_int_range(g_burst_lifetime_min[0], g_burst_lifetime_max[0]));
         part_spawn_trail(position, random, direction, color_a, color_b, index_scale, lifetime, 50, g_burst_trail_flags);
     }
 }

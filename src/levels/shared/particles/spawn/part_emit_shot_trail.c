@@ -40,7 +40,7 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
     int clouds_left, spin_speed, life, alpha, color;
     Particle *particle;
 
-    *(VecQuad *)start = *(VecQuad *)previous_position;
+    vec_copy(start, previous_position);
     trail_length = ((HomingShot2Vars *)moby->pvars)->trail_length;
     clouds_left = FloatToInt(trail_length * 10.0f);
     place = position;

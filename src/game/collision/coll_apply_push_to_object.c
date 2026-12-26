@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -50,7 +51,7 @@ int coll_apply_push_to_object(Moby *rider, Moby *carrier, char *local_position, 
     }
     if (rider == g_hero.moby)
         return 1;
-    if ((unsigned char)(char)rider->class_slot < (unsigned char)(carrier->class_slot)) {
+    if ((unsigned char)(char)rider->class_slot < (unsigned char)carrier->class_slot) {
         qcopy(carry, info + 16);
         vec_clamp_length(carry, 1.0f);
         FastVecAdd(out_position, out_position, carry);
@@ -100,7 +101,7 @@ void mat_build_rotation_toward_vector(float *dst, float *a, float *b, int normal
         }
         dot /= len;
     }
-    angle = (1.5707964f - FastArcSin(dot)) * (scale * 0.5f);
+    angle = ((PI / 2) - FastArcSin(dot)) * (scale * 0.5f);
     FastVecScale(axis, axis, FastSin(angle));
     axis[3] = FastCos(angle);
     vec_rotate_by_quaternion(dst, a, axis);

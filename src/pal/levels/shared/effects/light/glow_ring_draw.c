@@ -7,7 +7,7 @@
 #include "game/particles.h"
 
 /* glow_l05_ring_draw_pal, the PAL copy of space_pickup_draw_red_glow: the same C, where 0xFF becomes 0xD4;
-   0.0039215689f becomes 0.004716981f; 0x50FF4040 becomes 0x50207FFF; 0x10FF4040 becomes
+   0.003921569f becomes 0.004716981f; 0x50FF4040 becomes 0x50207FFF; 0x10FF4040 becomes
    0x10207FFF. */
 extern unsigned char g_pickup_glow_away_point[];
 
@@ -22,7 +22,7 @@ void glow_l05_ring_draw_pal(Moby *object)
     float origin[4];
     int i;
 
-    *(VecQuad *)origin = *(VecQuad *)object->position;
+    vec_copy(origin, object->position);
     origin[2] += 0.25f;
     FastVecSub(pos, g_pickup_glow_away_point, origin);
     vec_scale_to_length(pos, pos, -0.3f);

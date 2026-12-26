@@ -13,14 +13,14 @@ float hero_score_target_by_aim_axis(Moby *object, void *axis, float range, float
     float position[4] __attribute__((aligned(16))), delta[4] __attribute__((aligned(16))), direction[4] __attribute__((aligned(16))), cameraDelta[4] __attribute__((aligned(16)));
     float distance, horizontal, vertical, sum, score, angle;
     *blocked=0;
-    qcopy_nc(position,(g_hero.motion.pos));
+    qcopy_nc(position,g_hero.motion.pos);
     if(g_hero.state.current==HERO_STATE_WRENCH_SLAM && g_hero.ground_z>0.0f) qcopy_nc(position,g_hero.ground_point);
     distance=fast_vec_dist(position,object->position);
     if(range<distance) *blocked=1;
     FastVecSub(delta,object->position,position);
-    transform_vector(delta,delta,(g_hero.inv_rot_matrix));
+    transform_vector(delta,delta,g_hero.inv_rot_matrix);
     qcopy_nc(direction,axis);
-    transform_vector(direction,direction,(g_hero.inv_rot_matrix));
+    transform_vector(direction,direction,g_hero.inv_rot_matrix);
     angle=fast_arc_tan(delta[0],delta[1]);
     sum=FastDiffRots(angle,fast_arc_tan(direction[0],direction[1]));
     horizontal=sum;

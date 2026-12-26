@@ -32,7 +32,7 @@ void part_queue_ground_shadow(Moby *moby, float scale)
     if (GetCollHitMaterial() == 0) {
         return;
     }
-    g_ground_shadows[g_ground_shadow_count[0]].unk_008 = ground + 0.025f;
+    g_ground_shadows[g_ground_shadow_count[0]].z = ground + 0.025f;
     g_ground_shadows[g_ground_shadow_count[0]].normal = g_coll_hit_normal;
     size = (8.0f - math_fabs(moby->position[2] - ground)) * 0.125f;
     if (size < 0.25f) {

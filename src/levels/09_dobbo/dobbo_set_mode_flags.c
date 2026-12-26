@@ -35,38 +35,38 @@ void dobbo_set_mode_flags(Moby *obj, s32 mode_a, s32 mode_b, s32 mode_c) {
     void *class_info3;
 
     if ((obj != 0) &&
-        (state_byte = (obj->state), state_byte != 0xFE) &&
+        (state_byte = obj->state, state_byte != 0xFE) &&
         (state_byte != 0xFD)) {
         if ((mode_a != 0) &&
             ((class_info = ((void *)obj->pclass), class_info == 0) ||
-             ((*(s16 *)((s8 *)(class_info) + (0x46))) != 0x12))) {
-            flags = (obj->flags);
+             ((*(s16 *)((s8 *)class_info + 0x46)) != 0x12))) {
+            flags = obj->flags;
             if (mode_a > 0) {
                 new_flags = flags & 0xFFFD;
             } else {
                 new_flags = flags | 2;
             }
-            (obj->flags) = new_flags;
+            obj->flags = new_flags;
         }
         if ((mode_b != 0) &&
             ((obj == 0) ||
              ((class_info2 = ((void *)obj->pclass), class_info2 == 0) ||
-              ((*(s16 *)((s8 *)(class_info2) + (0x46))) != 0x12)))) {
+              ((*(s16 *)((s8 *)class_info2 + 0x46)) != 0x12)))) {
             state_byte = 1;
             if (mode_b > 0) {
                 ((s8)obj->in_view) = state_byte;
-                new_flags2 = (obj->flags) & 0xFFFE;
+                new_flags2 = obj->flags & 0xFFFE;
             } else {
                 ((s8)obj->in_view) = 0;
-                new_flags2 = (obj->flags) | 1;
+                new_flags2 = obj->flags | 1;
             }
-            (obj->flags) = new_flags2;
+            obj->flags = new_flags2;
         }
         if (mode_c != 0) {
             class_info3 = ((void *)obj->pclass);
             if (class_info3 != 0) {
                 if (mode_c > 0) {
-                    ((s32)obj->collision) = (s32)(*(s32 *)((s8 *)(class_info3) + (0x10)));
+                    ((s32)obj->collision) = (s32)(*(s32 *)((s8 *)class_info3 + 0x10));
                     return;
                 }
                 ((s32)obj->collision) = 0;

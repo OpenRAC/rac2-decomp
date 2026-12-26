@@ -64,7 +64,7 @@ void decaying_enemy_update(char *a0)
         if (ctl->info.health <= 0.0f) {
             {
             f32 *v = vec;
-            *(VecQuad *)v = *(VecQuad *)self->position;
+            vec_copy(v, self->position);
             }
             vec_scale_to_length(tmp2, self->rot_rows[1], -2.0f);
             FastVecAdd(vec, tmp2, vec);

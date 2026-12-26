@@ -40,13 +40,13 @@ void menu_update_unlock_entries_pal(void)
     int unlock_15 = save_count_nonzero_flags() >= 15;
     int unlock_30 = save_count_nonzero_flags() >= 30;
     int unlock_10 = save_count_entries_above_threshold() >= 10;
-    g_unlock_entry_slots[5].unk_002 = unlock_15 ? 3 : 2;
-    g_unlock_entry_slots[6].unk_002 = unlock_30 ? 3 : 2;
-    g_unlock_entry_slots[7].unk_002 = unlock_10 ? 10 : 2;
-    g_unlock_entry_slots[8].unk_002 = unlock_10 ? 3 : 2;
+    g_unlock_entry_slots[5].state = unlock_15 ? 3 : 2;
+    g_unlock_entry_slots[6].state = unlock_30 ? 3 : 2;
+    g_unlock_entry_slots[7].state = unlock_10 ? 10 : 2;
+    g_unlock_entry_slots[8].state = unlock_10 ? 3 : 2;
     g_unlock_text_ids[0] = unlock_15 ? 0xC2F : 0xC35;
     g_unlock_text_ids[1] = unlock_30 ? 0xC30 : 0xC36;
     g_unlock_text_ids[2] = unlock_10 ? 0xC33 : 0xC37;
     g_unlock_text_ids[3] = unlock_10 ? 0xC34 : 0xC37;
-    if (g_menu_object_flag) g_unlock_entry_slots[8].unk_000 = 0;
+    if (g_menu_object_flag) g_unlock_entry_slots[8].id = 0;
 }

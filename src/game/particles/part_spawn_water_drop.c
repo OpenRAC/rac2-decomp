@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/particles/water_drop.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ Particle *part_spawn_water_drop(void *position, void *velocity, s32 mode, s32 fr
         if (mode == DROP_SPLATS) {
             drop->floor_z = 0;
         }
-        drop->gravity = math_random_float_range(0.0029166667f, 0.005f);
+        drop->gravity = math_random_float_range(PER_SEC_SQ(10.5f), 0.005f);
     }
     return particle;
 }

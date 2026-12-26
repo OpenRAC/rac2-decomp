@@ -1,7 +1,9 @@
 /* tesla_claw_update_pal, the PAL copy of weapon_update_dual_beam_targets: the same C, with its timers at 50 Hz, the
-   acquisition limits and the g_frame_counter records scaled by ((s32)(x) * 5 + 2) / 6, and the length
+   acquisition limits and the g_frame_counter records scaled by PAL_FRAMES(x), and the length
    blend and light fade rescaled by 6/5 and 5/4. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/point_light.h"
 #include "structs/usage_stat.h"
 #include "structs/voice.h"
@@ -100,7 +102,7 @@ void tesla_claw_update_pal(Moby *actor) {
                 beam->target_age++;
                 entry = moby_get_target_info(beam->target);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
-                if (beam->target_age >= ((s32)(limit) * 5 + 2) / 6) {
+                if (beam->target_age >= PAL_FRAMES(limit)) {
                     beam->target = 0;
                     beam->target_ready = 0;
                 }
@@ -110,12 +112,12 @@ void tesla_claw_update_pal(Moby *actor) {
                 beam->secondary_age++;
                 entry = moby_get_target_info(beam->secondary);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
-                if (beam->secondary_age >= ((s32)(limit) * 5 + 2) / 6) {
+                if (beam->secondary_age >= PAL_FRAMES(limit)) {
                     beam->secondary = 0;
                     beam->secondary_ready = 0;
                 }
             } else beam->secondary_age = 0;
-            beam->length += ((g_weapon_table[g_tesla_claw_weapon_index[0]].level ? 18.0f : 12.0f) - beam->length) * 0.08400001f;
+            beam->length += ((g_weapon_table[g_tesla_claw_weapon_index[0]].level ? 18.0f : 12.0f) - beam->length) * PAL_SPEED(0.07f);
             if (g_hero.item_near_wall == 1) {
                 moby_transform_joint_to_world(actor, 0, &beam->start);
                 local[0] = 0;
@@ -188,7 +190,7 @@ void tesla_claw_update_pal(Moby *actor) {
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
             if (active) {
                 if (g_statistics_table[18].count < 0xFFFF) g_statistics_table[18].count++;
-                if (g_statistics_table[18].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_statistics_table[18].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                if (g_statistics_table[18].last_time < PAL_FRAMES(g_frame_counter)) g_statistics_table[18].last_time = PAL_FRAMES(g_frame_counter);
                 g_statistics_table[18].level_mask = (g_statistics_table[18].level_mask | (1u << g_current_map_index)) | 0x80000000u;
                 stub_empty_10();
                 actor->state = 3;
@@ -208,9 +210,9 @@ void tesla_claw_update_pal(Moby *actor) {
         if (g_hero.item_anim_frames > 58) {
             if (g_progress_statistics[26].count < 0xFFFF) g_progress_statistics[26].count++;
         }
-        if (g_progress_statistics[26].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_progress_statistics[26].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+        if (g_progress_statistics[26].last_time < PAL_FRAMES(g_frame_counter)) g_progress_statistics[26].last_time = PAL_FRAMES(g_frame_counter);
         g_progress_statistics[26].level_mask = (g_progress_statistics[26].level_mask | (1u << g_current_map_index)) | 0x80000000u;
-        if (g_hero.item_anim_frames < 25) (g_hero.short_beam_count)++;
+        if (g_hero.item_anim_frames < 25) g_hero.short_beam_count++;
         else g_hero.short_beam_count = 0;
         beam->target = 0;
         beam->secondary = 0;

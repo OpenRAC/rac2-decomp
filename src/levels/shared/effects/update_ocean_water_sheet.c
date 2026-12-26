@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -58,9 +59,9 @@ void UpdateOceanWaterSheet(Moby *moby)
 
     if (g_water_state_word != vars->water_id)
         return;
-    if (g_current_map_index == 13 && g_hero.motion.pos[2] < 88.0f && g_hero.state.current != HERO_STATE_FATAL_FALL)
+    if (g_current_map_index == LEVEL_BOLDAN && g_hero.motion.pos[2] < 88.0f && g_hero.state.current != HERO_STATE_FATAL_FALL)
         return;
-    if (g_current_map_index == 11 && g_level_trigger_flag != 0)
+    if (g_current_map_index == LEVEL_JOBA && g_level_trigger_flag != 0)
         return;
     g_water_l06_base_height = vars->level;
     if (moby->state == 0) {
@@ -81,7 +82,7 @@ void UpdateOceanWaterSheet(Moby *moby)
         g_hero.dive_lockout = 0;
         return;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea) && g_current_map_index != 13 &&
+    if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea) && g_current_map_index != LEVEL_BOLDAN &&
         (vars->water_id != 0 || g_camera_l06_state.rot[2] > 0.031f || g_camera_l06_state.rot[2] < -1.62f ||
          (unsigned int)(g_hero.state.control_mode - 17) < 2)) {
         g_hero.dive_lockout = 0;

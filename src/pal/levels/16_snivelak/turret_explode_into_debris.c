@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -27,7 +28,7 @@ void turret_explode_into_debris_pal(Moby *moby) {
     part_spawn_blast_effect_moby_pal(moby, moby->position, to_origin, 0.0f);
     PlayMobySound(0, 0, moby);
     for (i = 0; i < 5; i++) {
-        vec_random_direction(velocity, 0.10000001f, 0.3f);
+        vec_random_direction(velocity, PAL_SPEED(PER_SEC(5)), 0.3f);
         *(f32 *)(velocity + 8) = math_fabs(*(f32 *)(velocity + 8));
         class_id = moby->oclass;
         speed = math_random_signed_float_range(90.0f, 180.0f);

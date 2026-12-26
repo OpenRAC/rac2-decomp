@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -57,7 +58,7 @@ void notak_scene_effects_update_pal(void)
         }
     }
 
-    if (g_current_map_index != 6 || g_scene_object_list.active)
+    if (g_current_map_index != LEVEL_NOTAK || g_scene_object_list.active)
         return;
 
     ship = g_scene_object_list.objects[2];
@@ -103,7 +104,7 @@ void notak_scene_effects_update_pal(void)
         tail->frame = (*(unsigned char *)(&first->timer));
     }
 
-    *(VecQuad *)shift = *(VecQuad *)ship->rot_rows[1];
+    vec_copy(shift, ship->rot_rows[1]);
     vec_scale_to_length(shift, shift, 0.3f);
     FastVecAdd(position, position, shift);
 

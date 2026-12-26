@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/hero_state.h"
 #include "structs/weapon_row.h"
 #include "game/hero.h"
@@ -25,7 +27,6 @@ extern char g_pickup_entry_table[];
 
 /* Loads the level's tuning constants and starts the two subsystems. */
 
-extern int g_pad_pressed_flags;
 extern int player_slot_has_object(void *);
 /* the two calls whose targets differ between levels 22 and 23 */
 extern void ref_L22_002AA678_00(void *, void *, int);
@@ -79,7 +80,7 @@ void hero_update_effect_slot(void) {
 
     if (HERO->unk1E0)
         return;
-    if (HERO->unk2294 == 1 && PadPressedWithin(16, 7, 0) && !player_slot_has_object(HERO->unk2290) &&
+    if (HERO->unk2294 == 1 && PadPressedWithin(PAD_TRIANGLE, 7, 0) && !player_slot_has_object(HERO->unk2290) &&
         HERO->counts->unkC) {
         hero_build_relative_point(v, 1, 2.0f, -2.1f, 8.7f);
         ref_L22_002AA678_00(HERO->unk2290, v, 1);
@@ -108,7 +109,7 @@ void hero_update_effect_slot(void) {
         }
     }
     if (HERO->active) {
-        if (!(g_pad_pressed_flags & 0x20) || !available) {
+        if (!(g_pad_state.held & PAD_CIRCLE) || !available) {
             if (HERO->effect) {
                 if (HERO->effect->flags & 2)
                     HERO->fading = 1;
@@ -125,7 +126,7 @@ void hero_update_effect_slot(void) {
         } else if (HERO->counts->unk8)
             HERO->fading = 0;
     }
-    if (!HERO->active && available && PadPressedWithin(32, 8, 0)) {
+    if (!HERO->active && available && PadPressedWithin(PAD_CIRCLE, 8, 0)) {
         Effect *p = allocate_moby_animation_slot(HERO->unk2290, 2);
         HERO->fading = 0;
         HERO->effect = p;
@@ -155,7 +156,6 @@ void hero_update_effect_slot(void) {
 
 #undef HERO
 
-extern int g_pad_pressed_flags;
 
 
 extern void hero_l22_update_speed_targets(void);
@@ -197,7 +197,7 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
         *(int *)(heroAfter + 0x2290) = (int)mobyArg;
     }
     if ((mode & 0xFF) == 1) {
-        if (g_pad_pressed_flags & 0x10) {
+        if (g_pad_state.held & PAD_TRIANGLE) {
             hud_set_slot_contents(0x23, 0, &ref_L22_002B70F8_00, &ref_L22_002B70F8_01,
                           &ref_L22_002B70F8_02, 0, 0);
             level_run_slot_callback(3);
@@ -285,7 +285,7 @@ void hero_l22_update_speed_targets(void) {
         char *g = (char *)speeds - 0x250;
         ApproachValue(speeds, *(float *)(g + 0x258), 0.02f);
         ApproachValue(speeds + 1, *(float *)(g + 0x25C), 0.02f);
-        math_spring_float_to_goal(speeds + 5, speeds + 6, *(float *)(g + 0x260), 0.02f, 0.3f, 0.06666667f);
+        math_spring_float_to_goal(speeds + 5, speeds + 6, *(float *)(g + 0x260), 0.02f, 0.3f, PER_SEC(4));
     }
 }
 
@@ -306,10 +306,10 @@ void text_play_mode_message(int slow) {
         hero_l22_set_move_state(HERO_STATE_IDLE, mode);
         break;
     case 1:
-        hero_l22_set_move_state(0x3F, mode);
+        hero_l22_set_move_state(HERO_STATE_CLANK_IDLE, mode);
         break;
     case 2:
-        hero_l22_set_move_state(0x56, mode);
+        hero_l22_set_move_state(HERO_STATE_GIANT_CLANK_IDLE, mode);
         break;
     }
 }

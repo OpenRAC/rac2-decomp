@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/camera.h"
 #include "game/camera.h"
 #include "vector_math.h"
@@ -132,13 +134,13 @@ void cam_path_update_cinematic_pal(char *moby) {
 
         path = g_launch_path_table[*(int *)(cam_def + 0x20)];
         qcopy(va, (moby + 0x30));
-        finished = Spline_AdvanceByDistance(path, (moby + 0x30), (int *)motion, (float *)(motion + 4), *(float *)(cam_def + 0x3C) * 0.020000001f, 0);
+        finished = Spline_AdvanceByDistance(path, (moby + 0x30), (int *)motion, (float *)(motion + 4), *(float *)(cam_def + 0x3C) * PAL_SPEED(PER_SEC(1)), 0);
         if (*(short *)(motion + 0x16) != 0) {
             if (FastDecTimer(motion + 0x16) != 0) {
                 finished = 1;
             } else if (*(int *)(cam_def + 0x40) != 0) {
                 short s16 = *(short *)(motion + 0x16);
-                if (s16 < (((int)(FloatToInt(20.0f)) * 5 + 2) / 6)) {
+                if (s16 < PAL_FRAMES(FloatToInt(20.0f))) {
                     finished = 1;
                 }
             }
@@ -175,7 +177,7 @@ void cam_path_update_cinematic_pal(char *moby) {
                     total = total + *(float *)(path + j2 * 16 + 0x1C);
                 }
                 r = math_cosine_blend(keys->vals[i], keys->vals[i + 1], sum / total);
-                m = r * 0.00872664712369442f;
+                m = r * DEG_PER_SEC(30);
                 aa = FastSin(m);
                 bb = FastCos(m); cam = g_hud_float_params; *(float *)(cam + 0xB0) = aa / bb;
                 UpdateViewContext();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/math.h"
@@ -9,7 +10,6 @@ extern float g_hud_scale;
 extern float g_menu_screen_y_scale_a __attribute__((sda));
 extern float g_menu_alpha_scale __attribute__((sda));
 extern UiState *g_ui;
-extern struct { int w0, w1, w2; } g_pad_menu_flags;
 
 /* Scales a menu y coordinate by the HUD scale and rounds it, adding offset only when the HUD
    mode is 1. */
@@ -38,7 +38,7 @@ void DrawMenuNavigationFramesAndLabels(int show_left, int show_right)
     if (show_left) {
         UiState *root = g_ui;
         int selected = 0x80F0F0F0;
-        if (!(g_pad_menu_flags.w0 & 0x8000))
+        if (!(g_pad_state.held_unmasked & PAD_LEFT))
             selected = dim_color;
         sprite = image_table_find(root->images, 75);
         gfx_draw_scaled_object_two_axes((char *)sprite, selected, 213.0f, 322.0f, 1.0f, g_menu_alpha_scale, 0.0f);
@@ -46,7 +46,7 @@ void DrawMenuNavigationFramesAndLabels(int show_left, int show_right)
     if (show_right) {
         UiState *root = g_ui;
         int selected = 0x80F0F0F0;
-        if (!(g_pad_menu_flags.w0 & 0x2000))
+        if (!(g_pad_state.held_unmasked & PAD_RIGHT))
             selected = dim_color;
         sprite = image_table_find(root->images, 74);
         gfx_draw_scaled_object_two_axes((char *)sprite, selected, 311.0f, 322.0f, 1.0f, g_menu_alpha_scale, 0.0f);

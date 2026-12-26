@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -102,7 +103,7 @@ void cam_follow_compute_position_pal(Camera *moby, void *out)
                 int t;
                 qcopy(moby->type_data, moby);
                 o = moby->state_buf;
-                t = (g_camera_default_frame_count * 5 + 2) / 6;
+                t = PAL_FRAMES(g_camera_default_frame_count);
                 { char *m = &o->view;
                 *(s16 *)m = t;
                 *(float *)(m + 0x24) = 1.0f / IntToFloat((s16)t); }
@@ -163,13 +164,13 @@ void cam_follow_compute_position_pal(Camera *moby, void *out)
                 if (FastDecTimer(&ctl->tD4) != 0) {
                     if (ctl->st == 9) {
                         ctl->st = 0xA;
-                        ctl->tD4 = (g_weapon_anim_timer2_frames * 5 + 2) / 6;
+                        ctl->tD4 = PAL_FRAMES(g_weapon_anim_timer2_frames);
                         qcopy(ctl->a20, ctl->a10);
                         FastVecScale(proj, axis, ctl->rD0);
                         FastVecSub(ctl->a30, ctl->a20, proj);
                     } else if (ctl->st == 6) {
                         ctl->st = 7;
-                        ctl->tD4 = (g_weapon_aim_in_frames * 5 + 2) / 6;
+                        ctl->tD4 = PAL_FRAMES(g_weapon_aim_in_frames);
                         qcopy(ctl->a30, ctl->a20);
                         qcopy(ctl->a20, ctl->a10);
                     } else {

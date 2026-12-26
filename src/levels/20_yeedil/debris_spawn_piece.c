@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeedil_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -31,8 +32,8 @@ char *debris_l20_spawn_piece(char *owner, char *position, char *rotation, char *
         qcopy(obj->rot, rotation);
         qcopy(state, velocity);
         refresh_moby_spatial_bounds(obj);
-        vec_random_direction((float *)state->spin, g_debris_l20_angle_min * 0.000290888245f,
-                      g_debris_l20_angle_max * 0.000290888245f);
+        vec_random_direction((float *)state->spin, g_debris_l20_angle_min * DEG_PER_SEC(1),
+                      g_debris_l20_angle_max * DEG_PER_SEC(1));
         f = math_random_float_range(g_debris_speed_min, g_debris_speed_max);
         *(float *)((char *)state + 0x20) = f * 0.00027777778f;
         state->timer = math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_enemy.h"
 #include "vector_math.h"
@@ -19,7 +20,7 @@ extern float math_approach_target_with_direction_mode(void *, float, void *, flo
 
 /* Swings the object back and forth along an arc around its anchor, reversing at each end. */
 void object_swing_along_arc(Moby *obj) {
-    YeedilEnemyVars *state = (obj->pvars);
+    YeedilEnemyVars *state = obj->pvars;
     char *entry;
     float turn;
     float spin;
@@ -27,15 +28,15 @@ void object_swing_along_arc(Moby *obj) {
     float r;
 
     entry = (char *)((state->home_cuboid << 7) + (unsigned int)g_linked_moby_table);
-    turn = g_swing_turn_speed * 0.00027777778f;
-    spin = g_swing_spin_speed * 0.016666668f;
+    turn = g_swing_turn_speed * PER_SEC_SQ(1);
+    spin = g_swing_spin_speed * PER_SEC(1);
     target = FLD(entry, float, 0x78);
     if (state->turn_side < 0) {
-        target = FastAddRotations(target, 3.1415927f);
+        target = FastAddRotations(target, PI);
     }
-    r = FastDiffRots((obj->rot[2]), target);
-    if (r > 0.017453294f) {
-        math_approach_target_with_direction_mode(&obj->rot[2], target, &state->turn_velocity, 0.00087266474f, 0.00087266474f, 0.052359886f, 0);
+    r = FastDiffRots(obj->rot[2], target);
+    if (r > DEG(1)) {
+        math_approach_target_with_direction_mode(&obj->rot[2], target, &state->turn_velocity, DEG_PER_SEC(3), DEG_PER_SEC(3), PER_SEC(DEG(180)), 0);
     } else {
         math_step_value_toward_target(&state->turn_speed, &state->turn_speed_velocity, (float)state->turn_side, turn,
                       turn, spin);
@@ -48,6 +49,6 @@ void object_swing_along_arc(Moby *obj) {
         }
     }
     vec_store_helper(obj->position);
-    (obj->position[0]) = state->turn_speed;
+    obj->position[0] = state->turn_speed;
     transform_vector(obj->position, obj->position, g_linked_moby_table + (state->home_cuboid << 7));
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
 #include "structs/vector.h"
@@ -19,7 +20,7 @@ void armed_enemy_drop_held_and_reset_pal(Moby *self, int flag1, int flag2) {
     float vec[4];
 
     if ((void *)state->child != 0) {
-        *(VecQuad *)vec = *(VecQuad *)state->child->position;
+        vec_copy(vec, state->child->position);
         armed_enemy_release_held_object_pal(self, (VecQuad *)vec);
     }
     if (state->joint3_part.attached == 0) {
@@ -27,7 +28,7 @@ void armed_enemy_drop_held_and_reset_pal(Moby *self, int flag1, int flag2) {
         AttachManipulator(self, 3, &state->joint3_part);
         state->joint3_part.scale.f[0] = state->joint3_part.scale.f[1] = state->joint3_part.scale.f[2] = 0.0001f;
         state->joint3_part.scale_on = 1;
-        vec_random_direction((char *)vec, 0.020000001f, 0.060000002f);
+        vec_random_direction((char *)vec, PAL_SPEED(PER_SEC(1)), 0.060000002f);
         part_spawn_masked_debris_pal(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     self->collision = 0;

@@ -1,5 +1,7 @@
 /* weapon_wheel_update_select_pal, the PAL copy of weapon_wheel_update_select: the same C, where the timeout becomes 150 and the frame record is scaled to 50 Hz. */
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -87,10 +89,10 @@ void weapon_wheel_update_select_pal(Selector *selector)
     old_selection = selector->selected;
     if ((selector->state >> 24) == 1 && (g_pad_state.held_unmasked & PAD_TRIANGLE) && active) {
         if (stick_magnitude > 0.9f) {
-            shifted_angle = stick_angle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / (float)g_radial_slot_count;
+            shifted_angle = stick_angle + PI + PI + (PI / 2) + PI / (float)g_radial_slot_count;
             slot_position = shifted_angle * 0.15915494f * (float)g_radial_slot_count;
-            old_slot_angle = (float)old_selection * 6.2831855f / IntToFloat(g_radial_slot_count) - 3.1415927f;
-            if (old_selection == -1 || FastDiffRots(old_slot_angle, fast_subtract_rotations(stick_angle, 1.5707964f)) > 0.5890487f) {
+            old_slot_angle = (float)old_selection * (2 * PI) / IntToFloat(g_radial_slot_count) - PI;
+            if (old_selection == -1 || FastDiffRots(old_slot_angle, fast_subtract_rotations(stick_angle, (PI / 2))) > 0.5890487f) {
                 slot = (int)slot_position % g_radial_slot_count;
                 if ((slot ^ 1) & 1) {
                     float fraction = slot_position - (float)FloatToInt(slot_position);
@@ -100,7 +102,7 @@ void weapon_wheel_update_select_pal(Selector *selector)
                 }
                 selector->selected = slot;
                 nudge = -1;
-                g_wheel_angle_delta = FastNormalizeAngle(shifted_angle - ((float)slot * 0.78539824f + 0.39269912f));
+                g_wheel_angle_delta = FastNormalizeAngle(shifted_angle - ((float)slot * DEG(45) + DEG_PER_SEC(1350)));
                 if (g_wheel_angle_delta > 0.0f) nudge = 1;
             }
         } else if (g_pad_state.stick_moved == 0 && (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)) {
@@ -156,7 +158,7 @@ void weapon_wheel_update_select_pal(Selector *selector)
             if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].item) != 0) {
                 WeaponRow *info;
                 if (g_hero.items[0].item_id != weapon_id && g_progress_statistics[20].count < 0xFFFF) g_progress_statistics[20].count++;
-                if (g_progress_statistics[20].last_time < ((s32)(g_frame_counter) * 5 + 2) / 6) g_progress_statistics[20].last_time = ((s32)(g_frame_counter) * 5 + 2) / 6;
+                if (g_progress_statistics[20].last_time < PAL_FRAMES(g_frame_counter)) g_progress_statistics[20].last_time = PAL_FRAMES(g_frame_counter);
                 g_progress_statistics[20].level_mask = g_progress_statistics[20].level_mask | (1 << g_current_map_index) | 0x80000000;
                 g_hero.pending_item[0] = weapon_id;
                 info = InfoOf(weapon_id);

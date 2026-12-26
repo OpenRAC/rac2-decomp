@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ s32 hud_l18_draw_timer_bar_pal(void)
     u16 remaining;
     s32 result;
 
-    if (g_hero.vehicle_mode != 4) {
+    if (g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT) {
         return 0;
     }
     result = 0;
@@ -50,7 +51,7 @@ s32 hud_l18_draw_timer_bar_pal(void)
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
         state = g_hero.moby->pvars;
         amount = IntToFloat(*(s16 *)(state + 0x3BC));
-        ratio = amount / IntToFloat(((int)((*(s16 *)(state + 0x3BE))) * 5 + 2) / 6);
+        ratio = amount / IntToFloat(PAL_FRAMES(*(s16 *)(state + 0x3BE)));
         colors[0] = FastTweenColor(g_timer_bar_color_a_start, g_timer_bar_color_a_end, ratio);
         colors[1] = FastTweenColor(g_timer_bar_color_b_start, g_timer_bar_color_b_end, ratio);
         middle = g_screen_width.width / 2;

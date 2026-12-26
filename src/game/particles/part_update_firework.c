@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/particles/firework.h"
 #include "vector_math.h"
@@ -24,7 +25,7 @@ void part_update_firework(Particle *particle)
 
         FastVecAdd(particle->position, particle->position, firework->velocity);
         if (firework->flags & FIREWORK_RISES) {
-            firework->velocity[2] += 0.0027222224f;
+            firework->velocity[2] += PER_SEC_SQ(9.8f);
         }
         FastVecScale(firework->velocity, firework->velocity, (firework->flags & FIREWORK_WHITE_FIRST) ? 0.6f : 0.8f);
         style = &firework->style;
@@ -110,7 +111,7 @@ void part_update_firework(Particle *particle)
 
         fade_frames = FloatToInt(firework->life * 0.75f) + 1;
         change_frames = FloatToInt(firework->life * 0.25f) + 1;
-        firework->velocity[2] += 0.00083333335f;
+        firework->velocity[2] += PER_SEC_SQ(3);
         FastVecAdd(particle->position, particle->position, firework->velocity);
         FastVecScale(firework->velocity, firework->velocity, 0.98f);
         if (fade_frames < particle->timer) {

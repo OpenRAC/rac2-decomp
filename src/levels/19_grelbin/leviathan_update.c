@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/particle.h"
 #include "pvars/homing_collectible.h"
@@ -81,7 +82,7 @@ void leviathan_update(Moby *moby)
         }
         if (vars->linked_moby!=-1) {
             idleTarget=g_moby_l19_array+(vars->linked_moby<<8);
-            if (idleTarget && idleTarget->state!=0xFE && idleTarget->state!=0xFD) can_act=0;
+            if (idleTarget && idleTarget->state!=MOBY_FREE && idleTarget->state!=MOBY_DELETED) can_act=0;
         }
         if (can_act) {
             if (vars->sees_far==1) {
@@ -115,7 +116,7 @@ void leviathan_update(Moby *moby)
         }
         attackTarget=(void *)vars->aim.moby;
         moby_start_effect_from_entry(moby,fast_arc_tan(attackTarget->position[0]-moby->position[0],attackTarget->position[1]-moby->position[1]));
-        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,0.003888888983f,0.003888888983f,0.7000000477f);
+        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(14),PER_SEC_SQ(14),PER_SEC(42));
         if (moby->state!=4 && moby->state!=11) {
             if (vec_distance_xy(moby->position,g_hero.motion.pos)<12.0f) vars->target_z=vars->surface_z-10.0f;
             else if (vec_distance_xy(moby->position,g_hero.motion.pos)<26.0f) vars->target_z=vars->surface_z-7.0f;
@@ -132,7 +133,7 @@ void leviathan_update(Moby *moby)
         Moby *dyingTarget;
         dyingTarget=(void *)vars->aim.moby;
         moby_start_effect_from_entry(moby,fast_arc_tan(dyingTarget->position[0]-moby->position[0],dyingTarget->position[1]-moby->position[1]));
-        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,0.3888888955f,0.3888888955f,0.7000000477f);
+        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(1400),PER_SEC_SQ(1400),PER_SEC(42));
         /* fall through */
     }
     case 3:
@@ -182,9 +183,9 @@ void leviathan_update(Moby *moby)
             for (j=0;j<5;j++) {
                 char *effect;
                 Moby *src;
-                vec_random_direction(burst_vel,0.2833333611f,0.3500000238f);
+                vec_random_direction(burst_vel,PER_SEC(17),PER_SEC(21));
                 burst_vel[2]=math_fabs(burst_vel[2])*6.5f;
-                if (burst_vel[2]>1.2500001192f) burst_vel[2]=1.2500001192f;
+                if (burst_vel[2]>PER_SEC(75)) burst_vel[2]=PER_SEC(75);
                 FastVecAdd(burst_vel,burst_vel,g_particle_effect_template);
                 src=(void *)vars->child;
                 effect=cam_moby_create(src,1,src->oclass,j,src->position,src->rot,burst_vel,0xFF,180.0f,45.0f);
@@ -249,14 +250,14 @@ void leviathan_update(Moby *moby)
         gfx_add_draw_callback_first(DrawGrelbinBeamEffect,moby);
         qcopy(burst_vel,g_hit_position_vec);
         for (i=9;i>=0;i--) {
-            part_spawn_random_direction_effect(particle_vel,0.2333333492f,0.2666666806f);
+            part_spawn_random_direction_effect(particle_vel,PER_SEC(14),PER_SEC(16));
             if (particle_vel[2]<0.0f) particle_vel[2]=-particle_vel[2];
             count=FloatToInt(math_random_signed_float_range(2.0f,5.0f));
             size_scale=math_random_float_range(0.6f,1.0f);
-            part_spawn_fading_drift(vars->mouth_position,particle_vel,20,0x804020,count,127,127,210000.0f*size_scale,2100.0f,0.00405555591f,g_leviathan_particle_param);
+            part_spawn_fading_drift(vars->mouth_position,particle_vel,20,0x804020,count,127,127,210000.0f*size_scale,2100.0f,0.004055556f,g_leviathan_particle_param);
             count=FloatToInt(math_random_signed_float_range(2.0f,5.0f));
             size_scale=math_random_float_range(0.6f,1.0f);
-            particle=part_spawn_fading_drift(vars->mouth_position,particle_vel,20,0x804040,count,48,48,630000.0f*size_scale,4200.0f,0.00405555591f,0);
+            particle=part_spawn_fading_drift(vars->mouth_position,particle_vel,20,0x804040,count,48,48,630000.0f*size_scale,4200.0f,0.004055556f,0);
             if (particle) {
                 char *g=g_leviathan_data;
                 particle->texture=*(u8 *)((u8 *)*(char **)((u8 *)g + 0xD4));
@@ -313,7 +314,7 @@ void leviathan_update(Moby *moby)
             next=g_hero.moby;
             vars->aim.found=1;
             vars->aim.moby=next;
-            qcopy(vars->aim.position,(g_hero.motion.near_ground_point));
+            qcopy(vars->aim.position,g_hero.motion.near_ground_point);
         }
         break;
     }

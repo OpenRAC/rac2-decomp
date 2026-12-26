@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -24,5 +25,5 @@ void blinking_lamp_update_pal(Moby *moby) {
         vars->unk_8C = (vars->unk_8C == 0);
     }
     moby->glow_color = FastTweenColor(moby->glow_color,
-        vars->unk_8C != 0 ? 0x50787878 : 0x50141414, 0.18f);
+        vars->unk_8C != 0 ? 0x50787878 : 0x50141414, PAL_SPEED(0.15f));
 }

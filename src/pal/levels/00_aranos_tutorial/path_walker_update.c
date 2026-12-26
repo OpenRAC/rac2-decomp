@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -7,7 +9,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 /* path_walker_update_pal, the PAL copy of path_walker_update: the same C, where the timers are scaled to 50 Hz
-   ((x * 5 + 2) / 6 on every random 0x270 timer, with 300 becoming 250), the speeds, rates and thresholds
+   (PAL_FRAMES(x) on every random 0x270 timer, with 300 becoming 250), the speeds, rates and thresholds
    change with them, and the release's own callees take their names. */
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
@@ -45,7 +47,7 @@ void path_walker_update_pal(Moby *self)
     switch (self->behavior) {
     case 0:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
+            moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if (vars->sees_target==1 && fast_dec_word_timer(&vars->timer_2A4) && vars->can_attack) {
             if (vars->launch_path==-1) {
                 moby_set_state(self,6,2);
@@ -55,13 +57,13 @@ void path_walker_update_pal(Moby *self)
         } else if (vars->was_hit) {
             moby_set_state(self,3,1);
             vars->was_hit=0;
-            if (vars->call_delay<250) vars->call_delay=(((int)(math_random_int_range(480,600)) * 5 + 2) / 6);
+            if (vars->call_delay<250) vars->call_delay=PAL_FRAMES(math_random_int_range(480,600));
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 1:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
+            moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if ((vars->sees_target==1 || vars->sees_target_2==1) && vars->can_attack) {
             if (vars->launch_path!=-1) moby_set_state(self,4,2);
             else {
@@ -70,15 +72,15 @@ void path_walker_update_pal(Moby *self)
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             }
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 2:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
+            moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if (vars->sees_target!=1 && vars->sees_target_2!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended_pal(self,0,0,17);
-            vars->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+            vars->call_delay=PAL_FRAMES(math_random_int_range(580,600));
         }
         break;
     case 3:
@@ -103,7 +105,7 @@ void path_walker_update_pal(Moby *self)
                 if (vars->launch_path!=-1) moby_set_state(self,4,2);
             } else {
                 moby_set_state(self,3,1);
-                vars->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+                vars->call_delay=PAL_FRAMES(math_random_int_range(580,600));
             }
         }
         break;
@@ -131,22 +133,22 @@ void path_walker_update_pal(Moby *self)
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
-            if (vec_distance_xy(self->position,target)<0.5f) (vars->path_point)++;
+            if (vec_distance_xy(self->position,target)<0.5f) vars->path_point++;
             if (vars->path_point>=*(int *)path-6 && vars->move.speed>=0.120000005f)
-                vars->move.speed-=0.0032000002f;
+                vars->move.speed-=PAL_ACCEL(PER_SEC_SQ(8));
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
             vars->unk_28C=self->position[2];
             light_moby_from_zones(self);
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 5:
         saved_height=self->position[2];
         moby_turn_toward_target_and_step_pal(self,vars->aim.position,vars->turn_speed);
         self->position[2]=saved_height;
         if (vec_distance_xy(self->position,vars->aim.moby->position)<1.3f) moby_set_state(self,7,-1);
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 6:
         if (self->anim_flags&2) {

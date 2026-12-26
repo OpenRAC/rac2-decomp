@@ -2,6 +2,7 @@
    and the offset thresholds take the 50 Hz scale, step sizes take its inverse, and the callees
    stub_empty_2/F788/F790 become their PAL neighbours stub_empty_3/F790/F798. */
 #include "common.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -98,8 +99,8 @@ int update_playback_scene_pal(void)
         {
             int skip_index, advance, chunk_length;
             for (skip_index=0; *(int *)((u8 *)g_scene_skip_table + ((&g_scene_playback_state)->selected*32 + skip_index*8))>=0; skip_index++) {
-                if ((&g_scene_playback_state)->frame==(*(int *)((u8 *)g_scene_skip_table + ((&g_scene_playback_state)->selected*32 + skip_index*8))*5+2)/6) {
-                    advance=(*(int *)((u8 *)g_scene_skip_table + ((&g_scene_playback_state)->selected*32 + skip_index*8+4))*5+2)/6;
+                if ((&g_scene_playback_state)->frame==PAL_FRAMES(*(int *)((u8 *)g_scene_skip_table + ((&g_scene_playback_state)->selected*32 + skip_index*8)))) {
+                    advance=PAL_FRAMES(*(int *)((u8 *)g_scene_skip_table + ((&g_scene_playback_state)->selected*32 + skip_index*8+4)));
                     chunk_length=g_is_pal_video ? 80 : 96;
                     (&g_scene_playback_state)->frame+=advance;
                     (&g_scene_playback_state)->tick+=advance;
@@ -261,17 +262,17 @@ int update_playback_scene_pal(void)
                         if((&g_hero_moby_default)->mode==0) {
                             int offset,color;
                             offset=g_hero.pack_disabled ? 144 : -18;
-                            if((&g_scene_playback_state)->frame<((504-offset)*5+2)/6) {
+                            if((&g_scene_playback_state)->frame<PAL_FRAMES(504-offset)) {
                                 color=(int)(((&g_scene_playback_state)->frame-((360.0f-offset)*5.0f+2.0f)*0.16666667f)*1.8000001f);
                                 if(color>255) color=255;
                                 if(color<0) color=0;
                                 p->glow_color=color | (color<<8) | (color<<16);
-                                if((&g_scene_playback_state)->frame>((420-offset)*5+2)/6) {
+                                if((&g_scene_playback_state)->frame>PAL_FRAMES(420-offset)) {
                                     object->command=(int)(((&g_scene_playback_state)->frame-((420.0f-offset)*5.0f+2.0f)*0.16666667f)*1.44f);
                                     object->uid=0;
                                     gfx_register_world_draw_callback(part_draw_glow_quads,object);
                                 }
-                                if((&g_scene_playback_state)->frame>((464-offset)*5+2)/6) {
+                                if((&g_scene_playback_state)->frame>PAL_FRAMES(464-offset)) {
                                     g_screen_flash_alpha+=0.0324f;
                                     if(g_screen_flash_alpha>1.0f) g_screen_flash_alpha=1.0f;
                                 }

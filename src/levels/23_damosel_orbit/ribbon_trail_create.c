@@ -38,7 +38,7 @@ void *ribbon_trail_create(u8 *startPos, u8 *owner, u8 *targetPos, u8 alpha, u8 o
         ribbon->state = 0;
         vars->end_position = targetPos;
         vars->start_position = startPos;
-        *(VecQuad *)ribbon->position = *(VecQuad *)startPos;
+        vec_copy(ribbon->position, startPos);
         ribbon->rot[0] = math_random_angle();
         ribbon->rot[1] = math_random_angle();
         ribbon->rot[2] = math_random_angle();

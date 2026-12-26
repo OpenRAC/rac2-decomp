@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ void trigger_slot_burst_update_pal(Moby *object)
             if ((u8 *)active->voice.moby != object || !active->voice.state)
                 state->sound = PlayMobySound(1, 4, (char *)object);
         }
-        object->rot[2] = FastAddRotations(object->rot[2], state->spin_speed * 0.0003490659f);
+        object->rot[2] = FastAddRotations(object->rot[2], state->spin_speed * PAL_SPEED(DEG_PER_SEC(1)));
         if (moby_get_hit(object, 0x4010000, 0) && state->unbreakable == 0) {
             PlayMobySound(0, 0, (char *)object);
             moby_set_state(object, 2, -1);
@@ -47,7 +48,7 @@ void trigger_slot_burst_update_pal(Moby *object)
         if (moby_count_group_not_in_state(state->watched_group, -1) == 1)
             part_spawn_scaled_bolts_pal(object, 15, 0.0f);
         offset.q = 0;
-        offset.f[0] = -0.14000002f;
+        offset.f[0] = -PAL_SPEED(PER_SEC(7));
         matrix_mul_vec3(&offset, &offset, object->rot_rows);
         part_spawn_masked_debris_pal((char *)object, 31, &offset, 255, 3.0f, 6.0f, 3.0f, 6.0f);
         DeleteMoby(object);

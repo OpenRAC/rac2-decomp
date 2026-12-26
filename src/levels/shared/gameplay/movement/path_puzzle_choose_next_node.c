@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -31,7 +32,7 @@ void path_puzzle_choose_next_node(Moby *moby) {
  x=FastVecDot(v,g_path_puzzle_stick_axes[0]);
  y=FastVecDot(v,g_path_puzzle_stick_axes[1]);
  delta=fast_subtract_rotations(fast_arc_tan(x,y),angle);
- if(delta>0.0f)delta-=6.2831854820251465f;
+ if(delta>0.0f)delta-=(2 * PI);
  if(delta>score){score=delta;best=*entry;}
  }
  }

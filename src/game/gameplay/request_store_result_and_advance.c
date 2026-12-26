@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,6 +8,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/music.h"
 
 extern unsigned char *g_part_tex_flash, *g_part_tex_white_flash;
 
@@ -123,12 +126,6 @@ typedef struct {
 } FileLoadVoiceState;
 extern FileLoadVoiceState g_fileLoadVoiceState;
 
-typedef struct {
-    char reserved[0x18E];
-    short active;
-    int value;
-} State;
-
 
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
@@ -181,75 +178,80 @@ void request_store_result_and_advance_alt(s32 result, long request_addr)
     }
 }
 
+
 /* Called when a request gets its result. A good result moves the request to state 4, and a zero result resets it. */
-void request_store_result_move_to_done(int result, long request_addr)
-{
-    short *request = (short *)(int)request_addr;
-    short old_state;
-    if (request != 0) {
-        *(int *)request = result;
-        if (result != 0) {
-            old_state = request[5];
-            if (old_state == 1) {
-                request[5] = 4;
-                if (request[8] != 0) g_request_prev_state = old_state;
+/* rac1-decomp src/game/audio/stream.c: music_transition_start_callback() */
+void request_store_result_move_to_done(int stream, long arg) {
+    struct MusicStreamChannel *channel = (struct MusicStreamChannel *)(int)arg;
+    if (channel != 0) {
+        channel->handle = stream;
+        if (stream != 0) {
+            short state = channel->state;
+            if (state == STREAM_STARTING) {
+                channel->state = STREAM_PLAYING;
+                if (channel->crossfade_enabled != 0) {
+                    g_request_prev_state = state; /* KEPT: CROSSFADE_BRIDGE_STARTS, which has the same number */
+                }
             }
         } else {
-            request[5] = 0;
+            channel->state = STREAM_NONE;
         }
     }
 }
 
-/* rac1-decomp src/game/stream.c: func_00217970 */
+
 /* Called when a request gets its result. A pending request in state 9 is moved to state 4, and a zero result resets it. */
-void request_resume_pending_result(int result, long request_addr) {
-    short *request = (short *)(int)request_addr;
-    if (request != 0) {
-        if (result < 0) {
-            *(int *)request = result;
+/* rac1-decomp src/game/audio/stream.c: music_primary_replace_callback() */
+void request_resume_pending_result(int stream, long arg) {
+    struct MusicStreamChannel *channel = (struct MusicStreamChannel *)(int)arg;
+    if (channel != 0) {
+        if (stream < 0) {
+            channel->handle = stream;
         }
-        if (result != 0) {
-            if (request[5] == 9) {
-                request[5] = 4;
-                if (request[8] != 0) {
-                    r1_D_001517F0 = 1;
+        if (stream != 0) {
+            if (channel->state == STREAM_TO_BODY) {
+                channel->state = STREAM_PLAYING;
+                if (channel->crossfade_enabled != 0) {
+                    r1_D_001517F0 = CROSSFADE_BRIDGE_STARTS;
                 }
             }
         } else {
-            request[5] = 0;
+            channel->state = STREAM_NONE;
         }
     }
 }
 
 /* Called when a request gets its result. A request in state 1 moves to state 8, and a zero result resets it. */
-void request_store_result_move_to_end(int result, long request_addr) {
-    short *request = (short *)(int)request_addr;
-
-    if (request != 0) {
-        *(int *)request = result;
-        if (result != 0) {
-            if (request[5] == 1) {
-                request[5] = 8;
+/* rac1-decomp src/game/audio/stream.c: music_primary_start_callback() */
+void request_store_result_move_to_end(int stream, long arg) {
+    struct MusicStreamChannel *channel = (struct MusicStreamChannel *)(int)arg;
+    if (channel != 0) {
+        channel->handle = stream;
+        if (stream != 0) {
+            if (channel->state == STREAM_STARTING) {
+                channel->state = STREAM_IN_START;
             }
         } else {
-            request[5] = 0;
+            channel->state = STREAM_NONE;
         }
     }
 }
 
+
 /* Stores the result into a request that is still waiting. Prints an error if the request already had a result. */
-void request_store_result_once(int value, long address)
-{
-    char *request = (char *)(int)address;
-    if (request == 0)
-        return;
-    if (*(unsigned int *)request != 0xFFFFFFFFU) {
-        STUB_printf(g_str_request_result_message);
-        return;
+/* rac1-decomp src/game/audio/stream.c: set_sound_handle_id() */
+void request_store_result_once(int stream, long arg) {
+    struct MusicStreamChannel *channel = (struct MusicStreamChannel *)(int)arg;
+    if (channel != 0) {
+        if (channel->handle != STREAM_PENDING) {
+            STUB_printf(g_str_request_result_message);
+        } else {
+            channel->handle = stream;
+            if (stream == 0) {
+                channel->state = STREAM_ENDED;
+            }
+        }
     }
-    *(int *)request = value;
-    if (value == 0)
-        *(short *)(request + 0xA) = 7;
 }
 
 /* Called when a streamed file has loaded. Remembers the result and its quarter value for the file voice state. */
@@ -278,22 +280,32 @@ void pad_clear_port_state(void) {
 }
 
 /* Clears all the saved input values for a controller. */
-void ClearPadInput(u8 *pad) {
- s32 *slots=(s32 *)(pad+0x140);s32 remaining=15;
- *(s32 *)(pad+0x1b0)=0;*(volatile s32 *)(pad+0x1d4)=1;
- *(volatile s32 *)(pad+0x1a0)=0;*(volatile s32 *)(pad+0x1a4)=0;*(volatile s32 *)(pad+0x1a8)=0;
- *(volatile s32 *)(pad+0x1d0)=1;*(volatile s32 *)(pad+0x1b4)=0;*(volatile s32 *)(pad+0x1b8)=0;
- *(volatile s32 *)(pad+0x1c0)=0;*(volatile s32 *)(pad+0x1c4)=0;*(volatile s32 *)(pad+0x1c8)=0;*(volatile s32 *)(pad+0x1d8)=0;
- do { slots[-16]=0;remaining--;slots[0]=0;slots++; }while(remaining>=0);
+void ClearPadInput(PadState *pad) {
+    int i;
+
+    pad->raw_held = 0;
+    pad->held = 0;
+    pad->pressed = 0;
+    pad->released = 0;
+    pad->no_buttons = 1;
+    pad->raw_pressed = 0;
+    pad->raw_released = 0;
+    pad->held_unmasked = 0;
+    pad->pressed_unmasked = 0;
+    pad->released_unmasked = 0;
+    pad->no_direction = 1;
+    pad->stick_moved = 0;
+    for (i = 0; i < 16; i++) {
+        pad->analog[i] = 0.0f;
+        pad->analog_unmasked[i] = 0.0f;
+    }
 }
 
-
 /* Updates both controller ports. */
+/* rac1-decomp src/game/render/tiefunc.c: light_ties_both_halves() */
 void pad_poll_ports(void) {
-    extern void poll_pad_device_state(void *);
-    extern State g_pad_device_state;
-    poll_pad_device_state((State *)&g_pad_state);
-    poll_pad_device_state(&g_pad_device_state);
+    poll_pad_device_state(g_pad_state);
+    poll_pad_device_state(g_pad_device_state);
 }
 
 /* Original assembly: a `j` with a trapping `addi $a1,$zero,0` in its delay slot; the compiler emits only addiu. */
@@ -336,7 +348,7 @@ void part_update_falling(Particle *particle)
     int old_x, old_y;
     float ground_height;
 
-    if (g_current_map_index == 15) {
+    if (g_current_map_index == LEVEL_GORN) {
         if (fields[6] < floor_height) {
             part_kill(particle);
             return;
@@ -364,7 +376,7 @@ void part_update_falling(Particle *particle)
             return;
         }
     }
-    motion[2] -= 0.0027222223f;
+    motion[2] -= PER_SEC_SQ(9.8f);
     motion[3] = floor_height + g_particle_ground_vector[2];
 }
 
@@ -399,7 +411,7 @@ void part_update_scaling(Particle *particle)
 
     size = Fe617c30b_FUN_00283CE0(scaled_life) * 1000.0f;
     particle->size = size;
-    Fe617c30b_FUN_00282D30(motion, motion, 9.8000001907348632812500e-01f);
+    Fe617c30b_FUN_00282D30(motion, motion, 0.98f);
     Fe617c30b_FUN_00282CC0(particle->position, particle->position, motion);
     particle->spin = particle->spin + 1;
     size = Fe617c30b_FUN_00283CE0(*(int *)(motion + 0x1C));
@@ -425,9 +437,9 @@ void part_update_rising_fade(u8 *particle)
         vec_transform_or_copy((char *)position, (char *)position);
     }
     *(f32 *)(head + 0xC) = *(f32 *)(head + 0xC) + *(f32 *)(motion + 4);
-    if (*(s32 *)(motion) < 6) {
+    if (*(s32 *)motion < 6) {
         *(unsigned int *)(head + 4) = (*(unsigned int *)(head + 4) & 0xFFFFFF)
-            | ((unsigned int)(*(s32 *)(motion) * 127 / 6) << 24);
+            | ((unsigned int)(*(s32 *)motion * 127 / 6) << 24);
     }
 }
 
@@ -551,7 +563,7 @@ void part_update_flash(Particle *particle)
             particle->timer = 30;
             particle->color = *(int *)(motion + 0x14) | 0x7f000000;
         } else {
-            fade_scale = (float)(10 - particle->timer) * 9.6000003814697265625000e+00f;
+            fade_scale = (float)(10 - particle->timer) * 9.6f;
             alpha_byte = Fd1c348f5_FUN_00283CF0(fade_scale);
             particle->color = ((alpha_byte + 32) << 24) | *(int *)(motion + 0x14);
         }
@@ -560,7 +572,7 @@ void part_update_flash(Particle *particle)
         if (expired != 0) {
             Fd1c348f5_FUN_002B9180(particle);
         } else {
-            fade_scale = (float)particle->timer * 4.2333333492279052734375e+00f;
+            fade_scale = (float)particle->timer * PER_SEC(254);
             alpha_byte = Fd1c348f5_FUN_00283CF0(fade_scale);
             particle->color = (alpha_byte << 24) | *(int *)(motion + 0x14);
         }
@@ -579,26 +591,26 @@ void part_update_pulsing(OBJ *particle)
     float pulse;
     float negated;
 
-    pulse = motion[1] + motion[3] * 1.3000000268220901489258e-02f;
+    pulse = motion[1] + motion[3] * 0.013f;
     motion[1] = pulse;
     if (pulse <= 0.0f || F3c007b59_FUN_00282978(&particle->c10) != 0) {
         F3c007b59_FUN_002B9180(particle);
     } else {
         pulse = motion[1];
-        if (2.1999999880790710449219e-01f <= pulse) {
+        if (0.22f <= pulse) {
             negated = motion[3];
             negated = -negated;
             motion[3] = negated;
-            motion[1] = pulse + negated * 1.3000000268220901489258e-02f;
+            motion[1] = pulse + negated * 0.013f;
         }
-        particle->f12 = particle->f12 + 8.1900000000000000000000e+03f;
+        particle->f12 = particle->f12 + 8190.0f;
         particle->w04 = (particle->w04 & 0xFFFFFFu) |
-                 (F3c007b59_FUN_00283CF0(motion[1] * 2.5500000000000000000000e+02f) << 24);
-        motion[2] = motion[2] + 1.2000000104308128356934e-02f;
+                 (F3c007b59_FUN_00283CF0(motion[1] * 255.0f) << 24);
+        motion[2] = motion[2] + 0.012f;
         if (motion[2] > 1.0f)
             motion[2] = motion[2] - 1.0f;
-        particle->c08 = (unsigned char)(motion[2] * 2.5500000000000000000000e+02f);
-        particle->f24 = particle->f24 - 1.9999999552965164184570e-02f;
+        particle->c08 = (unsigned char)(motion[2] * 255.0f);
+        particle->f24 = particle->f24 - 0.02f;
     }
 }
 
@@ -637,14 +649,14 @@ void part_update_color_ramp(s32 *particle) {
 /* Makes a glowing particle pulse and cycle its colour while it drifts, then removes it when it has faded. */
 void part_update_glow_pulse(Particle *particle)
 {
-    float *motion = (float *)(particle->data);
+    float *motion = (float *)particle->data;
 
     if (0.0f < motion[3])
         motion[1] = motion[1] + motion[3] * 0.007f;
     else if (0.03f < motion[1])
         motion[1] = motion[1] + motion[3] * 0.007f;
     else {
-        motion[1] = motion[1] + motion[3] * 1.4000000664964318275452e-03f;
+        motion[1] = motion[1] + motion[3] * 0.0014000001f;
         particle->size = particle->size + 5460.0f;
     }
 
@@ -676,7 +688,7 @@ void part_update_following_glow(Particle *particle)
 
     if (particle == 0)
         return;
-    motion = (float *)(particle->data);
+    motion = (float *)particle->data;
     owner = *(char **)motion;
     if (owner == 0 || (owner->state & 0xF0) == 0xF0) {
         part_kill(particle);

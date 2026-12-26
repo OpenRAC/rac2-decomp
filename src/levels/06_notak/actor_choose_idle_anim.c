@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/breakable_object4050.h"
 #include "pvars/breakable_object_alt.h"
@@ -126,8 +127,8 @@ void object_start_tumble(Moby *moby)
     red = FloatToInt((float)g_machine_hit_counter * 1.5f);
     set_moby_color(moby, red, FloatToInt((float)g_machine_hit_counter * 1.25f), g_machine_hit_counter);
     if (g_machine_hit_flag != 0) {
-        vec_scale_to_length(vars, vars, 0.11666667461395264f);
-        vars->unk_08 = vars->unk_08 + 0.18333333730697632f;
+        vec_scale_to_length(vars, vars, PER_SEC(7));
+        vars->unk_08 = vars->unk_08 + PER_SEC(11);
         moby->update = moby_fade_out_update;
         moby->scale = moby->scale * 0.75f;
         set_moby_color(moby, 0x10, 0x10, 0x10);
@@ -143,16 +144,16 @@ void actor_aim_head_at_hero(Moby *moby)
     FastVecSub((char *)to_hero, g_gate_trigger_vec, moby->position);
     vec_transform_by_object_or_given(moby, (char *)to_hero, (char *)to_hero, 0);
     vars->joint0_turn.goal[0] = fast_arc_tan(to_hero[0], to_hero[1]);
-    if (vars->joint0_turn.goal[0] > 0.78539825f) {
-        vars->joint0_turn.goal[0] = 0.78539825f;
-    } else if (vars->joint0_turn.goal[0] < -0.78539825f) {
-        vars->joint0_turn.goal[0] = -0.78539825f;
+    if (vars->joint0_turn.goal[0] > DEG(45)) {
+        vars->joint0_turn.goal[0] = DEG(45);
+    } else if (vars->joint0_turn.goal[0] < -DEG(45)) {
+        vars->joint0_turn.goal[0] = -DEG(45);
     }
     vars->joint0_turn.goal[2] = -fast_arc_tan(vec_length_xy((char *)to_hero), to_hero[2]);
-    if (vars->joint0_turn.goal[2] > 0.52359885f) {
-        vars->joint0_turn.goal[2] = 0.52359885f;
-    } else if (vars->joint0_turn.goal[2] < -0.52359885f) {
-        vars->joint0_turn.goal[2] = -0.52359885f;
+    if (vars->joint0_turn.goal[2] > DEG(30)) {
+        vars->joint0_turn.goal[2] = DEG(30);
+    } else if (vars->joint0_turn.goal[2] < -DEG(30)) {
+        vars->joint0_turn.goal[2] = -DEG(30);
     }
 }
 
@@ -177,7 +178,7 @@ void breakable_l06_object_update(Moby *moby)
     case 2: {
             char offset[16];
 
-            FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
+            FastVecScale(offset, (char *)moby->rot_rows[1], -PER_SEC(2));
             part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
             PlayMobySound(0, 0, (char *)moby);
             part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
@@ -208,7 +209,7 @@ void breakable_object_alt_update(Moby *moby)
     case 2: {
             char offset[16];
 
-            FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
+            FastVecScale(offset, (char *)moby->rot_rows[1], -PER_SEC(2));
             part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
             PlayMobySound(0, 0, (char *)moby);
             part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
@@ -266,11 +267,11 @@ void actor_init_and_check_hits(Moby *moby)
         B(0x72) = 16;
         B(0x76) = 14;
         B(0x77) = 15;
-        F(0x7C) = 0.20000002f;
+        F(0x7C) = PER_SEC(12);
         F(0x80) = 0.125f;
-        F(0x84) = 0.00555555569f;
-        F(0x88) = 0.00972222257f;
-        F(0x8C) = 0.00416666688f;
+        F(0x84) = PER_SEC_SQ(20);
+        F(0x88) = PER_SEC_SQ(35);
+        F(0x8C) = PER_SEC_SQ(15);
         F(0x94) = 0.5f;
         F(0x9C) = 0.4f;
         B(0xCC) = 7;
@@ -282,7 +283,7 @@ void actor_init_and_check_hits(Moby *moby)
         F(0x5AC) = (float)B(0x34);
         B(0x29) = 1;
         F(0x30) = 0.75f;
-        F(0x47C) = math_random_signed_float_range(10.0f, 25.0f) * 0.0174532942f;
+        F(0x47C) = math_random_signed_float_range(10.0f, 25.0f) * DEG(1);
         I(0x478) = 0;
         H(0x24C) = math_random_int_range(0, 0x5F);
         I(0x498) = -1;
@@ -310,7 +311,7 @@ void actor_init_and_check_hits(Moby *moby)
             B(0xD7) = 1;
         if (hit_result == 5) {
             I(0xF0) = 0;
-            F(0xF4) = 0.837758183f;
+            F(0xF4) = PER_SEC(DEG(2880));
         }
         actor_alert_group(moby);
         moby->hit_slot = 0xFF;
@@ -346,24 +347,24 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
     FastVecSub(to_goal, (float *)goal, moby->position);
     to_goal[2] = 0.0f;
     distance = FastVecLength(to_goal);
-    accel_step = speed_scale * 0.0008333333535119891f;
+    accel_step = speed_scale * PER_SEC_SQ(3);
     if (slow_distance < distance) {
         int path_count = vars->node_count;
 
         desired_yaw = 0.0f;
         ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, vars->route_nodes, path_count, &vars->route_node,
                           &vars->route_next, turn_rate, 0.5f);
-        math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, &vars->brake, 0.0037815470714122057f, 0.0037815470714122057f, 0.29670602083206177f, 0);
-        if (FastDiffRots(moby->rot[2], desired_yaw) < 1.3089970350265503f) {
-            math_step_value_toward_target(&d, &vars->step_speed, distance, accel_step, accel_step, speed_scale * 0.01666666753590107f);
+        math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, &vars->brake, PER_SEC_SQ(DEG(780)), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020), 0);
+        if (FastDiffRots(moby->rot[2], desired_yaw) < DEG(75)) {
+            math_step_value_toward_target(&d, &vars->step_speed, distance, accel_step, accel_step, speed_scale * PER_SEC(1));
         } else {
             vars->step_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&moby->rot[2], default_yaw, &vars->brake, 0.0037815470714122057f, 0.0037815470714122057f, 0.29670602083206177f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], default_yaw, &vars->brake, PER_SEC_SQ(DEG(780)), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020), 0);
         ApproachValue(&vars->step_speed, 0.0f, accel_step);
         if (vars->step_speed == 0.0f) {
-            if (FastDiffRots(moby->rot[2], default_yaw) < 0.0872664749622345f) {
+            if (FastDiffRots(moby->rot[2], default_yaw) < DEG(5)) {
                 vars->brake = 0.0f;
                 changed = 1;
             }
@@ -371,7 +372,7 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
     }
     vec_scale_to_length(step, moby->rot_rows, vars->step_speed);
     FastVecAdd(next_pos, step, moby->position);
-    if (moby_move_over_ground(moby, moby->position, (char *)next_pos, 0.8999999761581421f, 1.0f, 0.5f, 0.7853982448577881f, 0) == 0) {
+    if (moby_move_over_ground(moby, moby->position, (char *)next_pos, 0.9f, 1.0f, 0.5f, DEG(45), 0) == 0) {
         vars->shots_fired = vars->shots_fired + 1;
     }
     /* The counter at +0x5A8 wraps at 0x14, and the actor then reports the change. */
@@ -403,10 +404,10 @@ void part_spawn_colored_burst(float *pos, int count) {
         size = math_random_float_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * 0.0166666675f);
-        velocity[2] = math_random_float_range(1.0f, 5.0f) * 0.0166666675f;
+        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd((char *)origin, (char *)pos, (char *)offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "structs/moby.h"
 
@@ -49,7 +50,7 @@ int trail_update_slot_pal(Moby *self)
     slots[source->index].u += g_trail_u_scroll_step;
     if (slots[source->index].u >= 4.0f)
         slots[source->index].u -= 4.0f;
-    vec_scale_to_length(rot, source, g_trail_rotation_rate * 0.020000001f);
+    vec_scale_to_length(rot, source, g_trail_rotation_rate * PAL_SPEED(PER_SEC(1)));
     FastVecAdd(&slots[source->index], &slots[source->index], rot);
     FastVecAdd(&slots[source->index].a, &slots[source->index].a, rot);
     return 1;

@@ -23,7 +23,7 @@ void glow_ring_update_variant(Moby *moby)
     float origin[4];
     int i;
 
-    *(VecQuad *)origin = *(VecQuad *)moby->position;
+    vec_copy(origin, moby->position);
     origin[2] += 0.25f;
     FastVecSub(sprite_pos, g_glow_ring_view_origin, origin);
     vec_scale_to_length(sprite_pos, sprite_pos, -0.3f);
@@ -40,7 +40,7 @@ void glow_ring_update_variant(Moby *moby)
             glow->phase[i] = value + 255.0f;
         if (fast_dec_word_timer(&glow->unk_30[i]))
             glow->unk_30[i] = 0xFF;
-        value = math_fabs(0.5f - IntToFloat(0xFF - glow->unk_30[i]) * 0.0039215689f);
+        value = math_fabs(0.5f - IntToFloat(0xFF - glow->unk_30[i]) * 0.003921569f);
         color = FastTweenColor(0x4040FFFF, 0x1040FFFF, value);
         part_spawn_fading(sprite_pos, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         FastVecAdd(sprite_pos, sprite_pos, sprite_step);

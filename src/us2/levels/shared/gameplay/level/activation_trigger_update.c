@@ -8,6 +8,7 @@
    hero_reset_position_and_direction argument 0x6F becomes -1, case 4 tests before MemcardSave, and
    snd_play_indexed and SetHeroMoveState become snd_play_indexed_us2 and ref_US2_L01_0040153C_00
    (SetHeroMoveState_us2 in level 1, hero_l08_set_move_state_us2 in level 8). */
+#include "enums/level.h"
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -72,7 +73,7 @@ void activation_trigger_update_us2(Moby *moby)
             if (vars->scene != -1)
                 load_scene_chunk(vars->scene, 0);
             ready = 1;
-            if (g_current_map_index == 8 && vars->unk_04 == 0) {
+            if (g_current_map_index == LEVEL_TABORA && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {
                     req_push_queue(g_activation_trigger_request_queue, 9);
                     req_push_queue(g_activation_trigger_request_queue, 0x58);

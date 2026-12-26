@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/usage_stat.h"
 #include "pvars/spark_lane.h"
 #include "structs/moby.h"
@@ -41,9 +43,9 @@ void spark_lane_update_pal(Moby *obj)
         {
             float *offset, *rate, *radius;
             i = 0;
-            radius = (float *)(vars->radii);
-            rate = (float *)(vars->rates);
-            offset = (float *)(vars->offsets);
+            radius = (float *)vars->radii;
+            rate = (float *)vars->rates;
+            offset = (float *)vars->offsets;
             for (; i < 4; i++) {
                 *offset++ = (float)i * 0.25f;
                 *rate++ = math_random_float_range(g_spark_rate_min[0], g_spark_rate_min[1]) * 0.020000001f;
@@ -70,14 +72,14 @@ void spark_lane_update_pal(Moby *obj)
                     /* each arm reads the clock itself: reorg merges the two
                      * reads into the branch's delay slot */
                     if ((unsigned short)count != 0) {
-                        if (((s32)g_frame_counter[0] * 5 + 2) / 6 - history[31].last_time > 900 || history[31].last_time == 0)
+                        if (PAL_FRAMES(g_frame_counter[0]) - history[31].last_time > 900 || history[31].last_time == 0)
                             subtitle_request_voice_line(2504, 31);
-                        else if (history[31].last_time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
-                            history[31].last_time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
+                        else if (history[31].last_time < PAL_FRAMES(g_frame_counter[0]))
+                            history[31].last_time = PAL_FRAMES(g_frame_counter[0]);
                     } else {
                         history[31].count = count + 1;
-                        if (history[31].last_time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
-                            history[31].last_time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
+                        if (history[31].last_time < PAL_FRAMES(g_frame_counter[0]))
+                            history[31].last_time = PAL_FRAMES(g_frame_counter[0]);
                         history[31].level_mask =
                             (history[31].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
                     }
@@ -94,7 +96,7 @@ void spark_lane_update_pal(Moby *obj)
     if (obj->in_view) {
         float pulse;
         vars->phase = FastAddRotations(vars->phase,
-                                            g_spark_angle_scale[0] * 0.0003490659f);
+                                            g_spark_angle_scale[0] * PAL_SPEED(DEG_PER_SEC(1)));
         pulse = FastSin(vars->phase);
         pulse = pulse * pulse;
         pulse = pulse * pulse;

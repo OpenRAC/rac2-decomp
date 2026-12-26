@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "structs/particles/keyframes.h"
 
@@ -34,7 +35,7 @@ void part_spray_thruster_pal(Moby *obj, int index, int flip) {
     intensity = FastVecLength(vars->move.velocity, basis_x);
     {
         float jitter = math_random_float_range(0.0f, 0.1f);
-        intensity *= 49.999996f;
+        intensity *= PAL_TO_USA_SPEED(60.0f);
         intensity += jitter;
     }
     if (intensity > 1.0f)
@@ -55,7 +56,7 @@ void part_spray_thruster_pal(Moby *obj, int index, int flip) {
     FastVecAdd(pos, pos, to_origin);
     for (i = 0; i < g_ship_thruster_first_spray_count; i++) {
         float jitter = math_random_float_range(0.0f, intensity * g_ship_thruster_first_spray_speed_jitter);
-        vec_scale_to_length(vel, dir, -((g_ship_thruster_first_spray_speed + jitter) * (1.0f / 49.999996f)));
+        vec_scale_to_length(vel, dir, -((g_ship_thruster_first_spray_speed + jitter) * (1.0f / PAL_TO_USA_SPEED(60.0f))));
         vec_add_random_offset(pos, g_ship_thruster_first_spray_position_jitter);
         enemy_spawn_record(pos, vel, &g_ship_thruster_first_spray_settings, (void *)math_random_int_below(2), 1);
     }
@@ -63,11 +64,11 @@ void part_spray_thruster_pal(Moby *obj, int index, int flip) {
     FastVecAdd(pos, pos, joint_pos);
     for (i = 0; (float)i < intensity * (float)g_ship_thruster_second_spray_count_scale + 2.0f; i++) {
         float jitter = math_random_float_range(0.0f, intensity * g_ship_thruster_second_spray_speed_jitter);
-        vec_scale_to_length(vel, dir, -((g_ship_thruster_second_spray_speed + jitter) * (1.0f / 49.999996f)));
+        vec_scale_to_length(vel, dir, -((g_ship_thruster_second_spray_speed + jitter) * (1.0f / PAL_TO_USA_SPEED(60.0f))));
         vec_add_random_offset(pos, g_ship_thruster_second_spray_position_jitter);
         enemy_spawn_record(pos, vel, &g_ship_thruster_second_spray_settings_a, (void *)math_random_int_below(2), 1);
         jitter = math_random_float_range(0.0f, intensity * g_ship_thruster_second_spray_speed_jitter);
-        vec_scale_to_length(vel, dir, -((g_ship_thruster_second_spray_speed + jitter) * (1.0f / 49.999996f)));
+        vec_scale_to_length(vel, dir, -((g_ship_thruster_second_spray_speed + jitter) * (1.0f / PAL_TO_USA_SPEED(60.0f))));
         vec_add_random_offset(pos, g_ship_thruster_second_spray_position_jitter);
         enemy_spawn_record(pos, vel, &g_ship_thruster_second_spray_settings_b, (void *)math_random_int_below(2), 1);
     }

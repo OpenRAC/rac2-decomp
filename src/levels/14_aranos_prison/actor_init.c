@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -87,22 +88,22 @@ void actor_init(Moby *self)
 
     s->b70 = 8;
     s->iA8 = 4;
-    s->f80 = 0.06666667014360428f;
+    s->f80 = PER_SEC(4);
     s->b71 = 0x11;
-    s->f7C = 0.10000000894069672f;
-    s->f84 = 0.004166666883975267f;
+    s->f7C = PER_SEC(6);
+    s->f84 = PER_SEC_SQ(15);
     s->f90 = 0.5f;
     s->f94 = 0.5f;
-    s->f9C = 0.4000000059604645f;
+    s->f9C = 0.4f;
     s->bCC = 3;
     s->bCD = 6;
     s->bCE = 3;
     s->b76 = 0x12;
-    s->f88 = 0.008333333767950535f;
+    s->f88 = PER_SEC_SQ(30);
     s->f20 = 16.0f;
     s->b72 = 0x11;
     s->b77 = 0x13;
-    s->f8C = 0.004166666883975267f;
+    s->f8C = PER_SEC_SQ(15);
     s->bCF = 6;
     s->bD2 = 0xD;
     s->bD3 = 0x1A;
@@ -111,18 +112,18 @@ void actor_init(Moby *self)
     self->update_dist = 0xC8;
     self->draw_dist = 0xC8;
     s->f144 = 0.25f;
-    s->f110 = 0.4000000059604645f;
+    s->f110 = 0.4f;
     s->f114 = 0.5f;
     s->f118 = 0.5f;
     s->f11C = 0.5f;
-    s->f140 = 0.2617994248867035f;
-    s->f13C = 0.0055555556900799274f;
+    s->f140 = DEG_PER_SEC(900);
+    s->f13C = PER_SEC_SQ(20);
     s->i14C = -1;
-    s->f120 = 3.141590118408203f;
-    moby_set_controller_speed_limits(self, 0.0033333334140479565f, 0.10000000894069672f,
-                0.0034906589426100254f, 0.20943954586982727f);
+    s->f120 = 3.14159f;
+    moby_set_controller_speed_limits(self, 0.0033333334f, PER_SEC(6),
+                DEG(0.2f), PER_SEC(DEG(720)));
 
-    s->f740 = s->f740 * 0.01745329424738884f;
+    s->f740 = s->f740 * DEG(1);
     s->p158 = s->area680;
     s->p15C = s->area600;
     if (s->i738 != -1)

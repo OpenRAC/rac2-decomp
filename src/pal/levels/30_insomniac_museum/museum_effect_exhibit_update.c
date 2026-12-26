@@ -1,5 +1,7 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
+#include "enums/hero_anim.h"
 #include "structs/checkpoint.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -10,14 +12,14 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/save.h"
-
-extern CheckpointState g_level_l30_checkpoint;
-
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+
+extern CheckpointState g_level_l30_checkpoint;
+
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
@@ -99,7 +101,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
             exhibit->saved=g_hero.items[0].item_id;
             g_hero.pending_item[0]=ITEM_INFILTRATOR;
             moby_set_state(obj,2,-1);
-        } else if ((g_current_map_index==21 || g_current_map_index==30) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(obj,9,-1);
+        } else if ((g_current_map_index==21 || g_current_map_index==LEVEL_INSOMNIAC_MUSEUM) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(obj,9,-1);
         break;
     case 2: {
         unsigned int camera_state;
@@ -116,26 +118,26 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
     }
     case 3:
         if (flag_set_first_pending(obj)) {
-            hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL,0);set_hero_animation_pal(0x54,0,17.0f);
-            FastVecSub(vec,g_camera_l30_position,(g_hero.motion.pos));
-            matrix_mul_vec3(vec,vec,(g_hero.inv_rot_matrix));
+            hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL,0);set_hero_animation_pal(HERO_ANIM_INFILTRATOR_START,0,17.0f);
+            FastVecSub(vec,g_camera_l30_position,g_hero.motion.pos);
+            matrix_mul_vec3(vec,vec,g_hero.inv_rot_matrix);
             SetCamera5Pose(g_camera_l30_position,g_camera_l30_position,3,100,0);
             exhibit->fade=0;
         }
         matrix_mul_vec3(vec,g_str_unused_label_a_gp,obj->rot_rows);
         FastVecAdd(vec,vec,obj->position);
-        FastVecSub(g_hero.motion.platform_delta,vec,(g_hero.motion.pos));
+        FastVecSub(g_hero.motion.platform_delta,vec,g_hero.motion.pos);
         g_hero.motion.platform_delta[2]=0;
         vec_clamp_length(g_hero.motion.platform_delta,0.015000001f);
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(obj->rot[2],3.1415927f),0.020943955f);
         g_hero.gadget_hold_timer=3;
-        if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation_pal(0x55,0,6.0f);
+        if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==HERO_ANIM_INFILTRATOR_START) set_hero_animation_pal(HERO_ANIM_INFILTRATOR_LOOP,0,6.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) moby_set_state(obj,1,-1);
         matrix_mul_vec3(pos,g_str_unused_label_b_gp,((Hero *)&g_hero));
-        FastVecAdd(pos,pos,(g_hero.motion.pos));
+        FastVecAdd(pos,pos,g_hero.motion.pos);
         qzero_nc(rot);
         matrix_mul_vec3(target,g_str_unused_label_c_gp,((Hero *)&g_hero));
-        FastVecAdd(target,target,(g_hero.motion.pos));
+        FastVecAdd(target,target,g_hero.motion.pos);
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
         object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -68,15 +69,15 @@ void target_lock_on_update(Moby *object,AimState *state)
     g_target_lock_range=35.0f;
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
         qcopy(&state->origin,&g_camera_l00_position); qcopy(&origin,&g_camera_l00_position);
-        g_target_lock_cone=0.10471976548433304f; angle=0.0872664749622345f;
+        g_target_lock_cone=DEG(6); angle=DEG(5);
         if (!state->special) state->target=0;
         state->special=1;
     } else {
         FastVecScale(&origin,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&origin,g_hero.motion.pos,&origin);
-        if (g_hero.vehicle_mode!=4) moby_transform_joint_to_world(object,1,&state->origin);
+        if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) moby_transform_joint_to_world(object,1,&state->origin);
         else moby_transform_joint_to_world(g_hero.moby,5,&state->origin);
-        angle=0.2617994248867035f; g_target_lock_cone=angle; state->special=0;
+        angle=DEG_PER_SEC(900); g_target_lock_cone=angle; state->special=0;
     }
     FastDecTimer(&state->delay); old=state->target;
     if (old) {
@@ -96,7 +97,7 @@ void target_lock_on_update(Moby *object,AimState *state)
         qcopy(&direction,&g_cam_follow_matrix);
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) direction.f[2]=0;
         FastVecScale(&state->direction,&direction,1.0f);
-        candidate=SelectCurrentOrPreferredTarget(&origin,&direction,angle,cone,range,0.7853982448577881f,0.6108653f,state->target);
+        candidate=SelectCurrentOrPreferredTarget(&origin,&direction,angle,cone,range,DEG(45),DEG(35),state->target);
         if (!candidate) {
             vec_scale_to_length(&temp,&direction,g_target_lock_range);
             FastVecAdd(&temp,&temp,&origin);
@@ -143,8 +144,8 @@ void target_lock_on_update(Moby *object,AimState *state)
     {
         matrix_from_basis_rows(matrix,object->rot_rows);
         transform_vector(&direction,&state->direction,matrix);
-        if (g_hero.vehicle_mode!=4) {
-            g_target_lock_aim_angles.yaw=FastAddRotations(1.5707964f,fast_arc_tan(direction.f[0],direction.f[1]));
+        if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) {
+            g_target_lock_aim_angles.yaw=FastAddRotations(PI / 2,fast_arc_tan(direction.f[0],direction.f[1]));
             g_target_lock_aim_angles.pitch=-fast_arc_tan(vec_length_xy(&direction),direction.f[2]);
         } else {
             g_hero_joint_eases[36].rot_target.f[2]=fast_arc_tan(direction.f[0],direction.f[1]);
@@ -153,10 +154,10 @@ void target_lock_on_update(Moby *object,AimState *state)
     }
     if (state->mode==1 && g_hero.state.current!=HERO_STATE_VISIBOMB && g_hero.state.current!=HERO_STATE_RIDE) {
         if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
-        if (g_hero.vehicle_mode!=4) joint_turn_update(object,&g_target_lock_aim_angles,g_hero.vehicle_mode==4?5:0,g_target_lock_aim_acceleration,g_target_lock_aim_damping);
-        if (g_hero.grounded_frames && !g_hero.air_frames && !g_target_lock_disabled && !g_hero.item_use_locked && (g_pad_state.held&g_hero.items[0].button_mask) && (g_hero.items[0].ready_frames>=16 || g_hero.vehicle_mode==4)) {
+        if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) joint_turn_update(object,&g_target_lock_aim_angles,g_hero.vehicle_mode==HERO_AS_RECEIVER_BOT?5:0,g_target_lock_aim_acceleration,g_target_lock_aim_damping);
+        if (g_hero.grounded_frames && !g_hero.air_frames && !g_target_lock_disabled && !g_hero.item_use_locked && (g_pad_state.held&g_hero.items[0].button_mask) && (g_hero.items[0].ready_frames>=16 || g_hero.vehicle_mode==HERO_AS_RECEIVER_BOT)) {
             if (!state->held) {
-                if (g_hero.vehicle_mode!=4) {
+                if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) {
                     VoicePoolRow *sound;
                     start_equipped_item_animation(); sound=VOICE_ROW(state->handle);
                     if ((unsigned char *)sound->voice.moby!=object || !sound->voice.state) state->handle=PlayMobySound(0,4,object);
@@ -179,7 +180,7 @@ void target_lock_on_update(Moby *object,AimState *state)
                 if ((unsigned char *)sound->voice.moby==object && sound->voice.state) snd_stop_voice(handle);
             }
             state->handle=-1;
-            if (g_hero.vehicle_mode!=4) cancel_hero_item_animation();
+            if (g_hero.vehicle_mode!=HERO_AS_RECEIVER_BOT) cancel_hero_item_animation();
             state->held=0;
         }
     }

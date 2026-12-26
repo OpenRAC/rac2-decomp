@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -23,9 +24,9 @@ int hero_try_start_grab(void)
     moby = (g_weapon_l00_table + g_item_slot_to_record[idx])->fire_anim;
     if (hero_l00_set_move_state(HERO_STATE_IDLE, 0) == 0)
         return 0;
-    vec_clamp_length(g_hero.motion.momentum, 0.0250000015f);
-    if (0.0250000015f < g_hero.ground_speed)
-        g_hero.ground_speed = 0.0250000015f;
+    vec_clamp_length(g_hero.motion.momentum, PER_SEC(1.5f));
+    if (PER_SEC(1.5f) < g_hero.ground_speed)
+        g_hero.ground_speed = PER_SEC(1.5f);
     set_hero_animation(moby, 0, 11.0f);
     if ((s32)g_hero.held_item_anim_blend[0] != 0)
         g_hero.item_anim_fade = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -39,8 +40,8 @@ void weapon_draw_beam_network_pal(void *object)
     g_beam_network_attachment_points[1][0] = FastSin(g_beam_network_phase_a) * 0.015f + 0.4f;
     g_beam_network_attachment_points[1][2] = FastCos(g_beam_network_phase_a) * 0.0149f;
     g_beam_network_attachment_points[1][1] = -FastCos(g_beam_network_phase_b) * 0.0151f;
-    g_beam_network_phase_a = FastAddRotations(g_beam_network_phase_a, 0.5026549f);
-    g_beam_network_phase_b = FastAddRotations(g_beam_network_phase_b, 0.4956736f);
+    g_beam_network_phase_a = FastAddRotations(g_beam_network_phase_a, PAL_SPEED(PER_SEC(DEG(1440))));
+    g_beam_network_phase_b = FastAddRotations(g_beam_network_phase_b, PAL_SPEED(DEG_PER_SEC(1420)));
     for (i = 0; i < attachment_count; i++)
         transform_vector(attachments[i], g_beam_network_attachment_points[i], matrix);
     weapon_get_attachment_world_pos(moby, 0, (char *)points[0], (char *)attachments[0]);
@@ -52,10 +53,10 @@ void weapon_draw_beam_network_pal(void *object)
         g_beam_network_anchor[3] = 0.0f;
     } else {
         int changed = 0;
-        vec_spring_to_target(g_beam_network_anchor, points[1], &changed, 0.3f, 0.24000001f, 0.6f);
+        vec_spring_to_target(g_beam_network_anchor, points[1], &changed, PAL_SPEED(0.25f), 0.24000001f, PAL_SPEED(0.5f));
     }
-    beam_spawn_flare((int)moby, (int)g_beam_network_anchor, 0x7F00397F, inner, *(float *)(state + 0xC) * 0.1856249869f);
-    beam_spawn_flare((int)moby, (int)g_beam_network_anchor, 0x7F0072FF, outer, *(float *)(state + 0xC) * 0.08437500149f);
+    beam_spawn_flare((int)moby, (int)g_beam_network_anchor, 0x7F00397F, inner, *(float *)(state + 0xC) * 0.18562499f);
+    beam_spawn_flare((int)moby, (int)g_beam_network_anchor, 0x7F0072FF, outer, *(float *)(state + 0xC) * 0.084375f);
     weapon_get_attachment_world_pos(moby, 1, (char *)points[2], (char *)attachments[2]);
     beam_spawn_flare((int)moby, (int)points[2], 0x7F7F2020, inner, 0.055f);
     beam_spawn_flare((int)moby, (int)points[2], 0x7FFF4040, outer, 0.025f);

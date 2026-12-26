@@ -2,6 +2,7 @@
 /* hero_handle_contact_reaction_pal, the PAL copy of hero_handle_contact_reaction: the same C, where rename fade_reduce_value becomes fade_reduce_value_pal; rename hero_l16_set_move_state becomes hero_l16_set_move_state_pal; rename AdjustPlayerHealth becomes AdjustPlayerHealth_pal. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -117,7 +118,7 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&push);
         } else {
-            hero_flatten_push_vector(&push, launch_flag, g_hero.on_magnet_ground ? 0.0f : 0.06600001f, 0.034f);
+            hero_flatten_push_vector(&push, launch_flag, g_hero.on_magnet_ground ? 0.0f : PAL_SPEED(PER_SEC(3.3f)), 0.034f);
             if (launch_flag != 0 && entry->kind == 4) {
                 cam_scale_view_space_height(&push, &push, 2.0f);
             }

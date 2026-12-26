@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -47,8 +49,8 @@ void UpdateLightningArcs_pal(Moby *object)
                 g_arc_flags[n] = 1;
             }
         }
-        g_arc_cooldown_a = (((int)(g_arc_duration_ticks_a) * 5 + 2) / 6);
-        g_arc_cooldown_b = (((int)(g_arc_duration_ticks_b) * 5 + 2) / 6);
+        g_arc_cooldown_a = PAL_FRAMES(g_arc_duration_ticks_a);
+        g_arc_cooldown_b = PAL_FRAMES(g_arc_duration_ticks_b);
         break;
     case 2:
         if (g_hero.state.current == HERO_STATE_WALLOPER_ATTACK) {
@@ -57,12 +59,12 @@ void UpdateLightningArcs_pal(Moby *object)
                 emitting = 1;
                 if (!fast_dec_word_timer(&g_arc_cooldown_a)) {
                     float elapsed = IntToFloat(g_arc_cooldown_a);
-                    elapsed /= IntToFloat((((int)(g_arc_duration_ticks_a) * 5 + 2) / 6));
+                    elapsed /= IntToFloat(PAL_FRAMES(g_arc_duration_ticks_a));
                     g_arc_fade_scale = 1.0f - elapsed;
                 } else if (distance >= 12.0f) {
                     if (!fast_dec_word_timer(&g_arc_cooldown_b)) {
                         float elapsed = IntToFloat(g_arc_cooldown_b);
-                        elapsed /= IntToFloat((((int)(g_arc_duration_ticks_b) * 5 + 2) / 6));
+                        elapsed /= IntToFloat(PAL_FRAMES(g_arc_duration_ticks_b));
                         g_arc_fade_scale = elapsed;
                     } else {
                         g_arc_fade_scale = 0.0f;
@@ -72,8 +74,8 @@ void UpdateLightningArcs_pal(Moby *object)
                 }
             }
         } else {
-            g_arc_cooldown_a = (((int)(g_arc_duration_ticks_a) * 5 + 2) / 6);
-            g_arc_cooldown_b = (((int)(g_arc_duration_ticks_b) * 5 + 2) / 6);
+            g_arc_cooldown_a = PAL_FRAMES(g_arc_duration_ticks_a);
+            g_arc_cooldown_b = PAL_FRAMES(g_arc_duration_ticks_b);
             anim_start_blended_pal(object, 1, 0, 10);
         }
         break;
@@ -103,7 +105,7 @@ void UpdateLightningArcs_pal(Moby *object)
                     for (j = 1; j < 5; j++) {
                         FastVecSub(&difference, &g_arc_bases[i].p[j - 1], &g_camera_l00_position);
                         math_apply_axis_rotation_to_quat(&random, &random, &difference,
-                                     math_random_float_range(0.174532949924469f, 0.7853982448577881f) * sign);
+                                     math_random_float_range(DEG(10), DEG(45)) * sign);
                         sign = -sign;
                         FastVecAdd(&g_arc_points[i][j], &g_arc_bases[i].p[j - 1], &random);
                     }

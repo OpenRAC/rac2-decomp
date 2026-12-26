@@ -1,5 +1,6 @@
 
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "pvars/oozla_path_ferry.h"
 #include "structs/moby.h"
@@ -134,12 +135,12 @@ void path_ferry_update(Moby *object)
                 yaw = fast_arc_tan(direction.f[0], direction.f[1]);
                 yaw = fast_subtract_rotations(yaw, object->rot[2]);
                 rate = -fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
-                if (yaw > 2.2689283f) yaw = 2.2689283f;
-                else if (yaw < -2.2689283f) yaw = -2.2689283f;
-                if (rate > 0.52359885f) rate = 0.52359885f;
-                else if (rate < -0.52359885f) rate = -0.52359885f;
+                if (yaw > DEG(130)) yaw = DEG(130);
+                else if (yaw < -DEG(130)) yaw = -DEG(130);
+                if (rate > DEG(30)) rate = DEG(30);
+                else if (rate < -DEG(30)) rate = -DEG(30);
                 context->turns[0].goal[1] = rate;
-                for (i = 0; i < 3; ++i) *(float *)((char *)context + (0xF0 + i*0x80)) = yaw * 0.33333334f;
+                for (i = 0; i < 3; ++i) *(float *)((char *)context + (0xF0 + i*0x80)) = yaw * PER_SEC(20);
             } else if ((object->anim_flags & MOBY_ANIM_ENDED) && !math_random_int_below(1)) {
                 if (object->seq == 0 && !math_random_int_below(2)) {
                     if (object->next_seq != 1) anim_start_blended(object, 1, 0, 10);
@@ -179,10 +180,10 @@ void path_ferry_update(Moby *object)
             point += i*4;
             context->sink_goal = point[7];
         }
-        ApproachValue(&context->sink, context->sink_goal, 0.33333334f);
+        ApproachValue(&context->sink, context->sink_goal, PER_SEC(20));
         {
             float rate = context->rate_2B4;
-            math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)outbound)-1), rate*0.005f, rate*0.0016666667f, context->sink*(rate*0.016666668f));
+            math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)outbound)-1), rate*0.005f, rate*PER_SEC_SQ(6), context->sink*(rate*PER_SEC(1)));
         }
         path_sample_position(outbound, 0, object->position, &direction, 0, context->lookahead);
         object->rot[2] = math_move_angle_toward_target(object->rot[2], direction.f[2], 0.5f);
@@ -197,7 +198,7 @@ void path_ferry_update(Moby *object)
             yaw = fast_arc_tan(target.f[0], target.f[1]);
             yaw = fast_subtract_rotations(yaw, object->rot[2]);
             context->turns[0].goal[0] = yaw; context->turns[0].goal[2] = yaw*0.5f;
-            context->turns[1].goal[1] = yaw*0.33333334f; context->turns[2].goal[1] = -yaw*0.5f;
+            context->turns[1].goal[1] = yaw*PER_SEC(20); context->turns[2].goal[1] = -yaw*0.5f;
         }
         target.f[0] = FastCos(object->rot[2])*10.0f;
         target.f[1] = FastSin(object->rot[2])*10.0f;
@@ -264,7 +265,7 @@ void path_ferry_update(Moby *object)
             yaw = fast_arc_tan(*(float *)((u8 *)outbound + 0x20)-direction.f[0], *(float *)((u8 *)outbound + 0x24)-direction.f[1]);
         FastVecSub(&velocity, &direction, object->position);
         rate = FastVecLength(&velocity);
-        math_approach_target_with_braking(&context->max_length, rate, 0.0016666667f, 0.0016666667f, 0.10000001f);
+        math_approach_target_with_braking(&context->max_length, rate, PER_SEC_SQ(6), PER_SEC_SQ(6), PER_SEC(6));
         vec_clamp_length(velocity.f, context->max_length);
         FastVecAdd(object->position, object->position, &velocity);
         if (object->state == 5) object->position[2] = *(float *)((u8 *)outbound + 0x18) + g_ferry_height_offsets_alt[object->state_time];
@@ -279,7 +280,7 @@ void path_ferry_update(Moby *object)
             }
         } else {
             if (object->next_seq) anim_start_blended(object, 0, 0, 10);
-            math_approach_target_with_direction_mode(&object->rot[2], yaw, (float *)(&context->turn_velocity), 0.000387851f, 0.0003393696097191423f, 0.02617994323372841f, 0);
+            math_approach_target_with_direction_mode(&object->rot[2], yaw, (float *)(&context->turn_velocity), DEG_PER_SEC_SQ(80), DEG_PER_SEC_SQ(70), PER_SEC(DEG(90)), 0);
             if (FastDiffRots(object->rot[2], yaw) < 0.001f) {
                 object->hit_slot = MOBY_NO_HIT; object->state = object->state == 5 ? 6 : 2;
                 context->lookahead = 0.0f;
@@ -297,8 +298,8 @@ void path_ferry_update(Moby *object)
     }
     case 6: {
         float rate;
-        rate = context->rate_2B8*0.0022222223f;
-        math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)inbound)-1), rate, rate, context->rate_2B8*0.16666667f);
+        rate = context->rate_2B8*PER_SEC_SQ(8);
+        math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)inbound)-1), rate, rate, context->rate_2B8*PER_SEC(10));
         path_sample_position(inbound, 0, object->position, object->rot, 0, context->lookahead);
         object->position[2] -= 1.5f;
         if ((float)(*(int *)((u8 *)inbound)-1) <= context->lookahead) {
@@ -313,7 +314,7 @@ void path_ferry_update(Moby *object)
         float rate;
         context->base_z = object->position[2];
         object->position[2] = object->position[2] - context->water_z + surface;
-        moby_wobble((float *)object, (float *)(&context->wobble_phase), (float *)(&context->wobble_turn), 0.03490659f, 0.05f, 0.01f);
+        moby_wobble((float *)object, (float *)(&context->wobble_phase), (float *)(&context->wobble_turn), DEG(2), 0.05f, 0.01f);
         for (i = 0; i < 3; ++i) joint_turn_update(object, (char *)context+0x90+i*0x80, i, 0.02f, 0.3f);
         if (object->state != 6 && object->state != 0 && !math_random_int_below(49)) {
             rate = math_random_float_range(3.0f, 5.0f); i = math_random_int_below(6);

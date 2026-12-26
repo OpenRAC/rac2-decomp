@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 #include "game/moby.h"
@@ -23,13 +24,13 @@ void extermibot_aim_torso(Moby *moby) {
     case 3: case 4: case 5: case 6: case 7:
     case 10: case 11: case 12: case 13: case 14: case 15:
         if (vars->walk_mode == 1) {
-            if (FastDiffRots(vars->aim_yaw, moby->rot[2]) > 0.6108652949333191f) {
+            if (FastDiffRots(vars->aim_yaw, moby->rot[2]) > DEG(35)) {
                 moby_step_at_own_position_factor(moby, vars->aim_yaw);
             } else {
                 if ((void *)vars->target_7C0)
                     math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,
-                                  0.006981317885220051f, 0.006981317885220051f,
-                                  0.20943955f, 0);
+                                  DEG(0.4f), DEG(0.4f),
+                                  PER_SEC(DEG(720)), 0);
                 moby_step_at_own_position(moby);
             }
         } else {
@@ -37,8 +38,8 @@ void extermibot_aim_torso(Moby *moby) {
             else moby_step_at_own_position(moby);
             if ((void *)vars->target_7C0)
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], moby->rot[2], &vars->target_turn_velocity,
-                              0.006981317885220051f, 0.006981317885220051f,
-                              0.20943955f, 0);
+                              DEG(0.4f), DEG(0.4f),
+                              PER_SEC(DEG(720)), 0);
         }
         break;
     case 8: case 9:
@@ -51,14 +52,14 @@ void extermibot_aim_torso(Moby *moby) {
         }
         if ((void *)vars->target_7C0) {
             if (vars->walk_mode == 1 &&
-                FastDiffRots(vars->aim_yaw, moby->rot[2]) < 0.6108652949333191f) {
+                FastDiffRots(vars->aim_yaw, moby->rot[2]) < DEG(35)) {
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,
-                              0.006981317885220051f, 0.006981317885220051f,
-                              0.20943955f, 0);
+                              DEG(0.4f), DEG(0.4f),
+                              PER_SEC(DEG(720)), 0);
             } else {
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], moby->rot[2], &vars->target_turn_velocity,
-                              0.006981317885220051f, 0.006981317885220051f,
-                              0.20943955f, 0);
+                              DEG(0.4f), DEG(0.4f),
+                              PER_SEC(DEG(720)), 0);
             }
         }
         break;

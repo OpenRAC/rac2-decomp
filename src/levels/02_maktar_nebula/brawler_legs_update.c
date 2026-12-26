@@ -8,6 +8,7 @@
  * argument setup order (see AGENTS.md).
  */
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -168,7 +169,7 @@ void brawler_legs_update(Actor *self)
             vec_scale_to_length(direction, direction, 30.0f);
             FastVecAdd(direction, direction, self->position);
             direction[2] = arena_get_camera_point(self->parent)[2];
-            moby_aim_move_record_at_target(self, direction, 0.33333334f, state->x7C);
+            moby_aim_move_record_at_target(self, direction, PER_SEC(20), state->x7C);
             break;
         }
         else if (self->phase == 1 && (self->x60 & 2)) {
@@ -242,7 +243,7 @@ void brawler_legs_update(Actor *self)
                     anim_start_blended(PROXY, 6, 0, 10);
                 }
                 vec_clear_128(&state->xF0);
-                moby_aim_move_record_at_target(self, g_brawler_target_position, 0.33333334f, state->x7C);
+                moby_aim_move_record_at_target(self, g_brawler_target_position, PER_SEC(20), state->x7C);
                 break;
             }
         }
@@ -282,7 +283,7 @@ void brawler_legs_update(Actor *self)
                 anim_start_blended(PROXY, 0, 0, 10);
             }
         }
-        vec_step_toward_target_limited(self->position, g_brawler_target_position, 0.16666667f);
+        vec_step_toward_target_limited(self->position, g_brawler_target_position, PER_SEC(10));
         if (state->x280 == 1 && vec_distance_xy(self->position, g_brawler_target_position) < 0.001f) {
             moby_set_state(self, 2, 1);
         }
@@ -298,7 +299,7 @@ void brawler_legs_update(Actor *self)
             self->phase = 1;
         }
         facing = FastDiffRots(yaw, self->rot[2]);
-        if (self->phase == 1 && facing > 0.78539824f) {
+        if (self->phase == 1 && facing > DEG(45)) {
             self->phase = 2;
             if (self->anim != 2) {
                 anim_start_blended(self, 2, 0, 15);
@@ -307,7 +308,7 @@ void brawler_legs_update(Actor *self)
                 anim_start_blended(PROXY, 3, 0, 10);
             }
         }
-        if (self->phase == 2 && facing < 0.17453295f) {
+        if (self->phase == 2 && facing < DEG(10)) {
             self->phase = 1;
             if (self->anim != 1) {
                 anim_start_blended(self, 1, 0, 15);
@@ -498,11 +499,11 @@ void brawler_legs_update(Actor *self)
             PROXY->x48 = 0.0f;
             self->stateTime = 0;
             FastVecSub(direction, g_camera_l02_position, PROXY->position);
-            vec_scale_to_length(direction, direction, math_random_float_range(0.083333336f, 0.116666675f));
-            direction[2] += 0.06666667f;
+            vec_scale_to_length(direction, direction, math_random_float_range(PER_SEC(5), PER_SEC(7)));
+            direction[2] += PER_SEC(4);
             if (self->state->launcher) {
                 part_spawn_flying_fragment(self->state->launcher, 0xA4C /* moby class 2636 */, self->state->launcher->position, self->state->launcher->rot, 300, 0, direction,
-                        g_zero_l02_vector, g_zero_l02_vector, 0.0013888889f);
+                        g_zero_l02_vector, g_zero_l02_vector, PER_SEC_SQ(5));
                 part_spawn_green_glitter(self, g_zero_l02_vector);
                 DeleteMoby(self->state->launcher);
                 self->state->launcher = 0;
@@ -530,9 +531,9 @@ void brawler_legs_update(Actor *self)
             SpawnExplosion(self->position, 0.7f, 0, 20, 0, 15, 10, 30, 1, 0, 0, 0, 0, 20.0f);
             moby_transform_joint_to_world(self, 8, direction);
             SpawnExplosion(self->position, 0.7f, 0, 5, 15, 5, 25, 25, 1, 0, 0, 0, 0, 20.0f);
-            vec_random_direction(curve, 0.10000001f, 0.20000002f);
+            vec_random_direction(curve, PER_SEC(6), PER_SEC(12));
             part_spawn_masked_debris(self, 0xFFF, curve, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-            vec_random_direction(curve, 0.13333334f, 0.26666668f);
+            vec_random_direction(curve, PER_SEC(8), PER_SEC(16));
             part_spawn_masked_debris(PROXY, 0x1F, curve, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             snd_play_from_class_bank(5, 0, self, 0xA44);
             brawler_switch_off_actor(self);

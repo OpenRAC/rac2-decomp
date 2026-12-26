@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -8,6 +9,7 @@
 #include "game/save.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/thrown_shot.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -64,7 +66,7 @@ void thrown_shot_update_pal(Moby *self)
         for (i = 0; i < n; i++) {
             hit_moby = ((Candidate *)g_area_hit_targets)[i].item;
             hit_info = moby_get_target_info(hit_moby);
-            if (hit_moby->oclass == 0xC4A || hit_moby == g_hero.moby
+            if (hit_moby->oclass == MOBY_CLASS_PLASMA_COIL || hit_moby == g_hero.moby
                 || !((s16)hit_moby->flags & MOBY_IS_TARGET))
                 continue;
             if (hit_info) {
@@ -78,7 +80,7 @@ void thrown_shot_update_pal(Moby *self)
             self->state = 2;
             qcopy(temp.v, state);
             vec_clear_128(state);
-            vec_scale_to_length(temp.v, temp.v, 0.040000003f);
+            vec_scale_to_length(temp.v, temp.v, PAL_SPEED(PER_SEC(2)));
             make_hit_descriptor(event.raw, self, 0x210000, temp.v,
                           (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
             *(unsigned char *)(event.raw + 24) = 1;
@@ -124,7 +126,7 @@ void thrown_shot_update_pal(Moby *self)
             self->state = 4;
             temp.params = g_thrown_shot_query_params;
             event.query.exclude = (QueryExclude){state->hit_object, 0};
-            SelectBestTargetInCone(self->position, self->rot_rows, 6.2831855f, 6.2831855f, &count,
+            SelectBestTargetInCone(self->position, self->rot_rows, (2 * PI), (2 * PI), &count,
                           event.query.targets, 3, &event.query.exclude,
                           10.0f, 0.0f, 0.0f, 0, &temp.params);
             for (i = 0; i < count; i++) {

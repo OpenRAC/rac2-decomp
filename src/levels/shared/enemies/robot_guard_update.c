@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -111,7 +112,7 @@ void robot_guard_update(Moby *moby) {
         float oldAngle = moby->rot[2];
         qcopy(&pos, moby->position);
         damage = moby_dispatch_action_by_kind(moby, &state->reaction);
-        if (state->move.velocity[2] >= g_robot_guard_time_limit * 0.01666666753590107f) {
+        if (state->move.velocity[2] >= g_robot_guard_time_limit * PER_SEC(1)) {
             STUB_printf(g_str_debug_robot_guard);
             state->move.velocity[2] = 0;
         }
@@ -205,10 +206,10 @@ destroy:
         break;
     case ROBOT_GUARD_FIGHTS:
         if (flag_set_second_pending(moby)) {
-            float turn = g_robot_guard_turn_speed * 0.00027777778450399637f;
-            float speed = g_robot_guard_move_speed * 0.01666666753590107f;
+            float turn = g_robot_guard_turn_speed * PER_SEC_SQ(1);
+            float speed = g_robot_guard_move_speed * PER_SEC(1);
             state->move.max_speed = g_robot_guard_state_value;
-            moby_set_controller_speed_limits(moby, turn, speed, 0.0017453294713050127f, 0.20943954586982727f);
+            moby_set_controller_speed_limits(moby, turn, speed, DEG_PER_SEC(6), PER_SEC(DEG(720)));
             state->move.flags |= 0x10;
         }
         if (state->hit_kind == ROBOT_GUARD_HIT_HERO_NEAR) {
@@ -238,7 +239,7 @@ destroy:
             Moby *other = state->target;
             angle = fast_arc_tan(other->position[0] - moby->position[0],
                                   other->position[1] - moby->position[1]);
-            StepAngleTowardTarget(&moby->rot[2], 0, angle, 0.10471977293491364f);
+            StepAngleTowardTarget(&moby->rot[2], 0, angle, PER_SEC(DEG(360)));
         }
         break;
     case ROBOT_GUARD_GOES_TO_POINT: {
@@ -312,7 +313,7 @@ destroy:
             Moby *other = state->target;
             angle = fast_arc_tan(other->position[0] - moby->position[0],
                                   other->position[1] - moby->position[1]);
-            StepAngleTowardTarget(&moby->rot[2], 0, angle, 6.000000476837158f);
+            StepAngleTowardTarget(&moby->rot[2], 0, angle, PER_SEC(360));
         }
         oldZ = moby->position[2];
         state->move.velocity[2] = 0;
@@ -328,13 +329,13 @@ destroy:
         }
         if (moby->position[2] < *(float *)(path + (state->next_point << 4) + 0x18) &&
             *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] > 0.8f) {
-            moby->position[2] += g_robot_guard_climb_speed * 0.01666666753590107f;
+            moby->position[2] += g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
         }
         if (moby->position[2] > *(float *)(path + (state->next_point << 4) + 0x18) &&
             *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] < -0.8f) {
-            moby->position[2] -= g_robot_guard_climb_speed * 0.01666666753590107f;
+            moby->position[2] -= g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
         }
@@ -379,7 +380,7 @@ destroy:
         break;
     case ROBOT_GUARD_FOLLOWS_ENTRY_PATH:
         if (flag_set_first_pending(moby)) {
-            moby_set_controller_speed_limits(moby, 0.008888889104127884f, 0.5333333611488342f, 0.10471977293491364f, 0.10471977293491364f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(32), PER_SEC(32), PER_SEC(DEG(360)), PER_SEC(DEG(360)));
             state->move.flags = (state->move.flags & ~0x10) | 1;
             state->entry_point = 1;
         }
@@ -422,13 +423,13 @@ destroy:
         }
         if (moby->position[2] < *(float *)(path + (state->next_point << 4) + 0x18) &&
             *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] > 0.8f) {
-            moby->position[2] += g_robot_guard_climb_speed * 0.01666666753590107f;
+            moby->position[2] += g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
         }
         if (moby->position[2] > *(float *)(path + (state->next_point << 4) + 0x18) &&
             *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] < -0.8f) {
-            moby->position[2] -= g_robot_guard_climb_speed * 0.01666666753590107f;
+            moby->position[2] -= g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
         }
@@ -446,16 +447,16 @@ destroy:
             state->state_timer = 40;
             if (moby->next_seq != 8)
                 anim_start_blended(moby, 8, 0, 20);
-            moby_set_controller_speed_limits(moby, g_robot_guard_turn_speed * 0.000034722223062999546f,
-                          g_robot_guard_move_speed * 0.0020833334419876337f,
-                          0.10471977293491364f, 0.10471977293491364f);
+            moby_set_controller_speed_limits(moby, g_robot_guard_turn_speed * 0.000034722223f,
+                          g_robot_guard_move_speed * PER_SEC_SQ(7.5f),
+                          PER_SEC(DEG(360)), PER_SEC(DEG(360)));
             state->move.max_speed = g_robot_guard_state_value * 0.25f;
         }
         if (FastDecTimer(&state->state_timer) || (distance < 4.0f && state->state_timer < 20)) {
-            float turn = g_robot_guard_turn_speed * 0.00027777778450399637f;
-            float speed = g_robot_guard_move_speed * 0.01666666753590107f;
+            float turn = g_robot_guard_turn_speed * PER_SEC_SQ(1);
+            float speed = g_robot_guard_move_speed * PER_SEC(1);
             state->move.max_speed = g_robot_guard_state_value;
-            moby_set_controller_speed_limits(moby, turn, speed, 0.0017453294713050127f, 0.20943954586982727f);
+            moby_set_controller_speed_limits(moby, turn, speed, DEG_PER_SEC(6), PER_SEC(DEG(720)));
             if (moby->next_seq != 7)
                 anim_start_blended(moby, 7, 0, 20);
             state->state_timer = 20;
@@ -473,10 +474,10 @@ destroy:
         transform_vector(&pos, g_robot_guard_effect_offset, matrix);
         angle = fast_arc_tan(state->aim.position[0] - moby->position[0],
                               state->aim.position[1] - moby->position[1]);
-        if (math_fabs(fast_subtract_rotations(moby->rot[2], angle)) > 0.174532949924469f) {
+        if (math_fabs(fast_subtract_rotations(moby->rot[2], angle)) > DEG(10)) {
             float speed = vec_distance_xy(&pos, moby->position);
-            vec_scale_to_length(&velocity, moby->rot_rows, speed * 0.01666666753590107f);
-            velocity.z = (state->aim.position[2] - pos.z) * 0.01666666753590107f;
+            vec_scale_to_length(&velocity, moby->rot_rows, speed * PER_SEC(1));
+            velocity.z = (state->aim.position[2] - pos.z) * PER_SEC(1);
         }
         if (!math_is_value_within_step(moby, g_robot_guard_step_limit)) {
 smoke:
@@ -485,17 +486,17 @@ smoke:
             part_spawn_ground_effect(&pos, (int)g_robot_guard_effect_type, limit * 0.3f, limit, g_robot_guard_effect_id, 0, i, g_zero_l12_vec, 0.0f, 0);
             break;
         }
-        if (math_fabs(fast_subtract_rotations(moby->rot[2], angle)) > 0.174532949924469f) {
-            vec_scale_to_length(&velocity, moby->rot_rows, 0.5333333611488342f);
-            velocity.z = (state->aim.position[2] - pos.z + g_robot_guard_height_offset) * 0.01666666753590107f;
+        if (math_fabs(fast_subtract_rotations(moby->rot[2], angle)) > DEG(10)) {
+            vec_scale_to_length(&velocity, moby->rot_rows, PER_SEC(32));
+            velocity.z = (state->aim.position[2] - pos.z + g_robot_guard_height_offset) * PER_SEC(1);
         } else {
             qcopy(&target, state->aim.position);
             target.z += g_robot_guard_height_offset;
             FastVecSub(&velocity, &target, &pos);
-            vec_scale_to_length(&velocity, &velocity, 0.5333333611488342f);
+            vec_scale_to_length(&velocity, &velocity, PER_SEC(32));
         }
-        if (velocity.z > g_robot_guard_max_fall_speed * 0.01666666753590107f)
-            velocity.z = g_robot_guard_max_fall_speed * 0.01666666753590107f;
+        if (velocity.z > g_robot_guard_max_fall_speed * PER_SEC(1))
+            velocity.z = g_robot_guard_max_fall_speed * PER_SEC(1);
         else if (velocity.z < -100.0f)
             velocity.z = -100.0f;
         blast_projectile_spawn(moby, &velocity, &pos, 0, (float)state->info.damage);

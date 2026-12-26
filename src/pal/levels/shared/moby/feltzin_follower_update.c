@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -97,11 +98,11 @@ void feltzin_follower_update_pal(Moby *actor)
                 if (alignment > 0.4f) {
                     if (fast_dec_word_timer(&state->timer) != 0) {
                         state->sound_1C4 = snd_play_from_class_bank(14, 0, actor, 0xFBF);
-                        state->timer = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
+                        state->timer = PAL_FRAMES(FloatToInt(math_random_float_range(180.0f, 240.0f)));
                     }
                 } else if (alignment < -0.4f && fast_dec_word_timer(&state->timer) != 0) {
                     snd_play_from_class_bank(11, 0, actor, 0xFBF);
-                    state->timer = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
+                    state->timer = PAL_FRAMES(FloatToInt(math_random_float_range(180.0f, 240.0f)));
                 }
             }
         }

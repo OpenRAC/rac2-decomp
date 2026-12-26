@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
@@ -78,12 +79,12 @@ int coll_find_clear_side_point(float *origin, float *target, void *out, void *ob
     Vec4 left, right, farLeft, farRight, start;
     float heading, angle, dleft, dright, finalDistance;
     heading = fast_arc_tan(target[0] - origin[0], target[1] - origin[1]);
-    angle = FastAddRotations(heading, 1.5707965f);
+    angle = FastAddRotations(heading, DEG(90));
     left.f[0] = FastCos(angle) * radius;
     left.f[1] = FastSin(angle) * radius;
     left.f[2] = 0;
     FastVecAdd((char *)&left, (char *)&left, (char *)origin);
-    angle = fast_subtract_rotations(heading, 1.5707965f);
+    angle = fast_subtract_rotations(heading, DEG(90));
     right.f[0] = FastCos(angle) * radius;
     right.f[1] = FastSin(angle) * radius;
     right.f[2] = 0;
@@ -99,12 +100,12 @@ int coll_find_clear_side_point(float *origin, float *target, void *out, void *ob
         else qcopy(out, &right);
         return 1;
     }
-    angle = FastAddRotations(heading, 0.78539824f);
+    angle = FastAddRotations(heading, DEG(45));
     farLeft.f[0] = FastCos(angle) * 12.0f;
     farLeft.f[1] = FastSin(angle) * 12.0f;
     farLeft.f[2] = 0;
     FastVecAdd((char *)&farLeft, (char *)&farLeft, (char *)origin);
-    angle = fast_subtract_rotations(heading, 0.78539824f);
+    angle = fast_subtract_rotations(heading, DEG(45));
     farRight.f[0] = FastCos(angle) * 12.0f;
     farRight.f[1] = FastSin(angle) * 12.0f;
     farRight.f[2] = 0;
@@ -138,7 +139,7 @@ void part_update_fading(Particle *particle)
         return;
     }
     life_ratio = IntToFloat(*(short *)(extra + 4)) / IntToFloat(*(short *)(extra + 6));
-    wave = FastSin(life_ratio * 6.283186f);
+    wave = FastSin(life_ratio * DEG(360));
     particle->color = (particle->color & 0x00FFFFFF)
                        + (FloatToInt(math_fabs(IntToFloat(*(int *)(extra + 0xC)) * wave)) << 24);
 }
@@ -254,7 +255,7 @@ void splash_projectile_update(Moby *obj) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -262,7 +263,7 @@ void splash_projectile_update(Moby *obj) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     part_emit_sparkle(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
@@ -286,7 +287,7 @@ void splash_projectile_update(Moby *obj) {
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l17_result.point.f[2];
@@ -298,10 +299,10 @@ void splash_projectile_update(Moby *obj) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -319,7 +320,7 @@ void splash_projectile_update(Moby *obj) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_l17_result.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
                     }
                 }
@@ -328,7 +329,7 @@ void splash_projectile_update(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &g_collision_l17_result.point);
                     reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
                 }
             }
@@ -355,7 +356,7 @@ void aging_projectile_update(Moby *obj) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -376,7 +377,7 @@ void aging_projectile_update(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_collision_l17_result.moby;
         if (hit) {
@@ -391,7 +392,7 @@ void aging_projectile_update(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
                 }
             }
@@ -400,7 +401,7 @@ void aging_projectile_update(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_collision_l17_result.point);
                 reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
             }
         }

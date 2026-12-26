@@ -1,8 +1,10 @@
 #include "names.h"
 #include "game/particles.h"
 #include "structs/pad.h"
-/* miniturret_spawn_shot_pal, the PAL copy of miniturret_spawn_shot: the same C, where wrap g_miniturret_shot_value (((int)({e}) * 5 + 2) / 6). */
+/* miniturret_spawn_shot_pal, the PAL copy of miniturret_spawn_shot: the same C, where wrap g_miniturret_shot_value PAL_FRAMES({e}). */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -68,12 +70,12 @@ char *miniturret_spawn_shot_pal(Vec4 *position, Vec4 *velocity)
         work->f50 = 0;
         work->f44 = 0;
         work->f4C = 1;
-        work->f40 = (((int)(g_miniturret_shot_value) * 5 + 2) / 6);
+        work->f40 = PAL_FRAMES(g_miniturret_shot_value);
         vec_clear_128(work->basis);
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
         work->basis[1] = work->basis[0];
-        work->f58 = 0.031415932f;
+        work->f58 = PAL_SPEED(PER_SEC(DEG(90)));
         work->handle = slot_alloc_for_object((unsigned char *)object, 0);
         if (work->handle == -1) {
             DeleteMoby(object);

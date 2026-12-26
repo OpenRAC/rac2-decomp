@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -100,7 +101,7 @@ char *joba_swirl_effect_create_pal(Moby *owner, void *velocity, void *position, 
         state->parameter_a = param_a;
         state->parameter_b = param_b;
         state->heading = math_random_angle();
-        state->turn = math_random_float_range(0.062831864f, 0.12566373f);
+        state->turn = math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360))));
         state->parameter_d = param_d;
 
         obj->alpha = 255;

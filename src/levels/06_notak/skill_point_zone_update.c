@@ -82,16 +82,16 @@ void skill_point_zone_update(Moby *obj)
             if(g_hero.state.current==HERO_STATE_CRANK) vars->hero_cranked=1;
             if(vars->hero_cranked && g_hero.state.current!=HERO_STATE_CRANK) {
                 for(other=g_moby_l06_list_head;other;other=other->next) {
-                    if(other->oclass==0xb57 /* moby class 2903 */ && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)(other->pvars)!=1.0f && vars->hero_cranked) {
+                    if(other->oclass==0xb57 /* moby class 2903 */ && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)other->pvars!=1.0f && vars->hero_cranked) {
                         vars->hero_cranked=0;
-                        (vars->line_kind)++;
+                        vars->line_kind++;
                         if(vars->line_kind==3 || vars->line_kind==6) subtitle_request_voice_line(0x9e2,0x39);
                     }
                 }
             }
         }
         if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)g_skill_point_state && *(int *)(g_skill_point_state + 0x24)==-1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
-            (vars->frames_inside)++;
+            vars->frames_inside++;
             if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04) && vars->frames_inside>240 && !g_subtitle_history[50].count) subtitle_request_voice_line(0x9db,0x32);
         } else {
             if(g_hero.state.control_mode==HERO_MODE_SWIM) g_subtitle_history[50].count=65535;

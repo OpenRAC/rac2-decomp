@@ -400,7 +400,7 @@ int list_page_update_pal(UiListPage *object, int flags)
     position = object->position;
     prompt_bar_set_position(prompt_bar, position[0], position[1]);
     option_list_update_pal(list, flags);
-    option_list_set_position_pal(list, (object->position)[0], (object->position)[1]);
+    option_list_set_position_pal(list, object->position[0], object->position[1]);
     return (flags >> 6) & 1;
 }
 

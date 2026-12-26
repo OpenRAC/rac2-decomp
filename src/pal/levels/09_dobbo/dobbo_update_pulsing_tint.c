@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -43,7 +44,7 @@ void dobbo_update_pulsing_tint_pal(Moby *moby) {
     f32 angle;
     f32 wave;
 
-    angle = FastAddRotations(state->angle, 0.25132746f);
+    angle = FastAddRotations(state->angle, PAL_SPEED(PER_SEC(DEG(720))));
     state->angle = angle;
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ void part_l01_update_falling(Particle *particle)
         return;
     }
     position = particle->position;
-    *(VecQuad *)step = *(VecQuad *)motion;
+    vec_copy(step, motion);
     old_x = (int)particle->position[0];
     old_y = (int)particle->position[1];
     step[3] = 0.0f;
@@ -45,10 +46,10 @@ void part_l01_update_falling(Particle *particle)
     FastVecAdd(position, position, g_weather_l01_camera_step);
     /* The height of the ground is looked up again only over another square of the grid. */
     if ((old_x != (int)particle->position[0]) || (old_y != (int)particle->position[1])) {
-        *(VecQuad *)place = *(VecQuad *)position;
+        vec_copy(place, position);
         new_ground = coll_get_heightmap_height(place);
         if (g_falling_part_floor_height <= new_ground) {
-            *(VecQuad *)place_again = *(VecQuad *)position;
+            vec_copy(place_again, position);
             ground = coll_get_heightmap_height(place_again);
         } else {
             ground = g_falling_part_floor_height;
@@ -60,7 +61,7 @@ void part_l01_update_falling(Particle *particle)
     }
     step[0] = 0.0f;
     step[1] = 0.0f;
-    step[2] = -0.00013888889f; /* gravity */
+    step[2] = -PER_SEC_SQ(0.5f); /* gravity */
     step[3] = 0.0f;
     FastVecAdd(motion, step, motion);
     motion->ground = ground + g_falling_part_height_offset;

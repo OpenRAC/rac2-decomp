@@ -92,7 +92,7 @@ update:
     *(VecQuad *)work = 0;
     work[0] = sway->position[0] + delta[0];
     work[1] = sway->position[1] + delta[1];
-    *(VecQuad *)angles = *(VecQuad *)work;
+    vec_copy(angles, work);
     if (sway->limit[0] < angles[0])
         angles[0] = sway->limit[0];
     else if (angles[0] < -sway->limit[0])

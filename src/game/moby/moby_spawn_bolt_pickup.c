@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -101,14 +102,14 @@ BoltSpawnObject *moby_spawn_bolt_pickup(BoltSpawnObject *source, void *position,
     state->angle=math_random_angle();
     state->phase=math_random_angle();
     state->startZ=object->position.f[2];
-    spin=math_random_float_range(0.0f,720.0f)*0.00029088825f;
+    spin=math_random_float_range(0.0f,720.0f)*DEG_PER_SEC(1);
     FastVecSub(&difference,&source->position,&object->position);
     FastVecCross(&crossed,&state->velocity,&difference);
     vec_scale_to_length(&state->spin,&crossed,1.0f);
     math_build_axis_angle_quat(&state->spin,(int)(&state->spin),spin);
     if (flags&2) {
         angle=0.0f;
-        if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*0.017453294f;
+        if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*DEG(1);
         pickup_start_fly_to_target((char *)object,g_hero.moby,angle,0.0f);
     }
     refresh_moby_spatial_bounds(object);

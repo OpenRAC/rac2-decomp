@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -45,8 +47,8 @@ void part_fire_blend_particles_pal(Moby *moby) {
     fast_dec_word_timer(&state->attack_delay);
     FastDecTimer(&state->look_delay);
     FastDecTimer(&state->timer);
-    joint_turn_update(moby, &state->joint0_turn, 0, 0.0432f, 0.43200004f);
-    joint_turn_update(moby, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
+    joint_turn_update(moby, &state->joint0_turn, 0, 0.0432f, PAL_ACCEL(0.3f));
+    joint_turn_update(moby, &state->joint1_turn, 1, 0.0432f, PAL_ACCEL(0.3f));
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
@@ -112,7 +114,7 @@ void rivet_bot_mark_stream_pal(Moby *moby) {
         Moby *record = record_base + ((*(unsigned short *)cursor & 0x7FFF) << 8);
 
         if ((signed char)record->state >= 0) {
-            if (record->oclass == 0xFFC) {
+            if (record->oclass == MOBY_CLASS_MEGACORP_RIVET_BOT) {
                 *(short *)(record->pvars + 0x336) = 1;
             }
         }

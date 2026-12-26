@@ -19,6 +19,6 @@ int small_list_menu_set_selected_pal(UiSmallListMenu *object, int selection)
 {
     UiOptionList *child = &object->list;
     option_list_update(child, selection);
-    option_list_set_position(child, (object->position)[0], (object->position)[1]);
+    option_list_set_position(child, object->position[0], object->position[1]);
     return 0;
 }

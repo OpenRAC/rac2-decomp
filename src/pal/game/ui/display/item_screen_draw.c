@@ -99,8 +99,8 @@ void gadget_screen_init_pal(UiGadgetScreen *self, UiPool *owner)
         position[1] = 0; position[2] = 0; position[3] = 0; position[0] = 0;
     }
     self->enabled = 1;
-    (self->position)[0] = 250.0f;
-    (self->position)[1] = 207.0f;
+    self->position[0] = 250.0f;
+    self->position[1] = 207.0f;
     sprite_init((char *)self + 0x0, g_menu_widget_desc_first, owner);
     sprite_init(&self->inner, g_menu_widget_desc_second, owner);
     sprite_init(&self->frame, g_menu_widget_desc_third, owner);

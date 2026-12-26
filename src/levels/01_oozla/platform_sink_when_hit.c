@@ -38,23 +38,23 @@ void platform_sink_when_hit(Moby *moby) {
     u8 attached_state;
     FloatingPlatformVars *vars;
     void *hit_source;
-    void *hit_class_data;
+    FloatingPlatformVars *hit_class_data;
     void *attached;
 
-    vars = (moby->pvars);
+    vars = moby->pvars;
     hit_source = ref_L01_003D9830_00(moby, 1, 0);
-    if ((hit_source != NULL) && (hit_class_data = (*(void **)((s8 *)(hit_source) + (0x20))), (hit_class_data != NULL))) {
-        class_id = (*(s16 *)((s8 *)(hit_class_data) + (0xAA)));
+    if ((hit_source != NULL) && (hit_class_data = (*(void **)((s8 *)hit_source + 0x20)), (hit_class_data != NULL))) {
+        class_id = (hit_class_data->unk_AA);
         if ((class_id == 0xB24 /* moby class 2852 */) || (class_id == MOBY_CLASS_SWAMP_MONSTER_II)) {
-            attached = (vars->attached);
+            attached = vars->attached;
             if (attached != NULL) {
-                attached_state = (*(u8 *)((s8 *)(attached) + (0x20)));
+                attached_state = (*(u8 *)((s8 *)attached + 0x20));
                 if ((attached_state != 1) && (attached_state != 4) && (attached_state != 5)) {
-                    (vars->sink_delay) = g_oozla_platform_sink_duration;
+                    vars->sink_delay = g_oozla_platform_sink_duration;
                     ref_L01_003D9830_01(moby, 2, -1);
                 }
             }
         }
     }
-    (moby->hit_slot) = 0xFF;
+    moby->hit_slot = 0xFF;
 }

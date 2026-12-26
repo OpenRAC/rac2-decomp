@@ -3,6 +3,7 @@
 /* blade_ball_update_pal, the PAL copy of blade_ball_update: the same C with the 50 Hz literals and
  * PAL's own callees, where part_spawn_ground_effect's size argument is g_blade_ball_ground_effect_param * 1.44f and its 60 becomes 50. */
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/blade_ball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -86,7 +87,7 @@ void blade_ball_update_pal(Moby *object)
     switch (object->state) {
     case 3:
         if (flag_set_first_pending(object)) {
-            moby_set_controller_speed_limits(object, 0.024f, 0.40000004f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(object, 0.024f, PAL_SPEED(PER_SEC(20)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             object->command = 0;
         }
         if (!object->command && (s32)object->state_time > state->alert_delay)
@@ -111,7 +112,7 @@ void blade_ball_update_pal(Moby *object)
                 s32 closest = 0;
                 s32 index;
                 float best;
-                moby_set_controller_speed_limits(object, 0.040000003f, 4.0000005f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(100)), PAL_SPEED(PER_SEC(200)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 state->height = *(float *)(ground + 8) + math_random_float_range(1.0f, 3.0f);
                 best = vec_distance_xy(object->position, cursor);
                 for (index = 0; index < *(s32 *)path - 1; index++) {
@@ -139,21 +140,21 @@ void blade_ball_update_pal(Moby *object)
                         state->closest = 0;
                 }
                 if (state->closest >= *(s32 *)path - 6 && state->speed >= 0.120000005f)
-                    state->speed -= 0.0036000002f;
+                    state->speed -= PAL_ACCEL(0.0025f);
                 light_moby_from_zones(object);
                 moby_turn_toward_target_and_step_pal((char *)object, point.f, state->swerve);
-                math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->height, 0.004f, 0.004f, 0.20000002f);
+                math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->height, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
             }
             if (*(s16 *)&state->was_hit) moby_set_state(object, 8, 3);
         }
         break;
     case 8:
         if (flag_set_first_pending(object))
-            moby_set_controller_speed_limits(object, 0.012f, 1.2f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(object, 0.012f, PAL_SPEED(1.0f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (range >= 1.7f)
             moby_turn_toward_target_and_step_pal((char *)object, target.f, state->swerve);
         height = *(float *)(ground + 8) + 0.7f;
-        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], height, 0.004f, 0.004f, 0.20000002f);
+        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], height, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
         if (range < 1.7f && math_fabs(object->position[2] - height) < 0.1f) {
             object->state_time = 0;
             moby_set_state(object, 10, -1);
@@ -170,11 +171,11 @@ void blade_ball_update_pal(Moby *object)
         break;
     case 11:
         if (flag_set_second_pending(object)) {
-            moby_set_controller_speed_limits(object, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             object->state_time = 0;
         }
         object->anim_speed = 1.75f;
-        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], *(float *)(ground + 8) + 0.7f, 0.004f, 0.004f, 0.20000002f);
+        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], *(float *)(ground + 8) + 0.7f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
         if (range >= 1.7f)
             moby_l01_turn_toward_target_pal((char *)object, (char *)&target);
         else if (range < 1.7f) {
@@ -212,20 +213,20 @@ void blade_ball_update_pal(Moby *object)
         }
         break;
     }
-    state->angle_170 = math_move_angle_toward_target(state->angle_170, g_blade_ball_turn_rate_x * 0.0003490659f, 0.0625f);
-    state->angle_174 = math_move_angle_toward_target(state->angle_174, g_blade_ball_turn_rate_y[0] * 0.0003490659f, 0.0625f);
-    state->angle_178 = math_move_angle_toward_target(state->angle_178, g_blade_ball_turn_rate_z[0] * 0.0003490659f, 0.0625f);
+    state->angle_170 = math_move_angle_toward_target(state->angle_170, g_blade_ball_turn_rate_x * PAL_SPEED(DEG_PER_SEC(1)), 0.0625f);
+    state->angle_174 = math_move_angle_toward_target(state->angle_174, g_blade_ball_turn_rate_y[0] * PAL_SPEED(DEG_PER_SEC(1)), 0.0625f);
+    state->angle_178 = math_move_angle_toward_target(state->angle_178, g_blade_ball_turn_rate_z[0] * PAL_SPEED(DEG_PER_SEC(1)), 0.0625f);
     object->rot[0] = FastAddRotations(object->rot[0], state->angle_170);
     object->rot[1] = FastAddRotations(object->rot[1], state->angle_174);
     object->rot[2] = FastAddRotations(object->rot[2], state->angle_178);
     if (ground && object->position[2] <= *(float *)(ground + 8) + 0.4f) {
         if (!object->in_view) {
-            state->move.velocity[2] = 0.020000001f;
+            state->move.velocity[2] = PAL_SPEED(PER_SEC(1));
             object->position[2] = *(float *)(ground + 8) + 0.3f;
         } else if (coll_test_point(object->position, 6, 0, 0.3f)) {
             float size;
             s32 side;
-            state->move.velocity[2] = 0.020000001f;
+            state->move.velocity[2] = PAL_SPEED(PER_SEC(1));
             object->position[2] = *(float *)(ground + 8) + 0.3f;
             point.f[0] = object->position[0] + math_random_float_range(-0.01f, 0.01f);
             point.f[1] = object->position[1] + math_random_float_range(-0.01f, 0.01f);
@@ -233,8 +234,8 @@ void blade_ball_update_pal(Moby *object)
             size = math_random_float_range(g_blade_ball_size_min, g_blade_ball_size_max);
             side = math_random_int_below(2);
             if (!side) side--;
-            vec_random_direction(velocity.f, g_blade_ball_spread_min * 0.020000001f, g_blade_ball_spread_max * 0.020000001f);
-            velocity.f[2] = math_random_float_range(g_blade_ball_up_speed_min, g_blade_ball_up_speed_max) * 0.020000001f;
+            vec_random_direction(velocity.f, g_blade_ball_spread_min * PAL_SPEED(PER_SEC(1)), g_blade_ball_spread_max * PAL_SPEED(PER_SEC(1)));
+            velocity.f[2] = math_random_float_range(g_blade_ball_up_speed_min, g_blade_ball_up_speed_max) * PAL_SPEED(PER_SEC(1));
             part_spawn_ground_effect(size * 0.1f, size, g_blade_ball_ground_effect_param * 1.44f, &point, 50, 0x7F007F7F, 0, side, velocity.f, 0);
         }
     }

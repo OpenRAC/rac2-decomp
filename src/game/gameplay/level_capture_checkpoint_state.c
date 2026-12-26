@@ -28,7 +28,7 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
     int i;
     int level;
     int offset;
-    if (g_hero.vehicle_mode == 4)
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT)
         return;
     mem_copy_aligned(&g_level_checkpoint_mobys, &g_level_state_mobys, 0x404);
     level = g_current_map_index;

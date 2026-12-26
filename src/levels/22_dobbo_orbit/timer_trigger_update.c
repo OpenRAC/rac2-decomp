@@ -33,18 +33,18 @@ extern struct { s32 w0; s32 w1; s32 w2; } g_timer_hud_words;
 /* Sets up a timer on first run, then resets it to 0x708 (1800 frames) and calls a helper when a condition is met. */
 void timer_trigger_update(Moby *moby) {
     TimerTriggerVars *vars;
-    void *hud_state;
+    TimerTriggerVars *hud_state;
 
-    vars = (moby->pvars);
-    if ((moby->state) == 0) {
-        (moby->state) = 1U;
-        (moby->update_dist) = 0xFF;
+    vars = moby->pvars;
+    if (moby->state == 0) {
+        moby->state = 1U;
+        moby->update_dist = 0xFF;
         vars->unk_00 = 0x708;
     }
-    if ((moby->state) == 1) {
+    if (moby->state == 1) {
         hud_state = (void *) g_timer_hud_words.w0;
-        if ((ref_L22_00415A48_00(vars, moby) != 0) && ((*(s32 *)((s8 *)(hud_state) + (8))) == 0)) {
-            if ((*(s32 *)((s8 *)(hud_state) + (0xC))) == 0) {
+        if ((ref_L22_00415A48_00(vars, moby) != 0) && ((hud_state->unk_08) == 0)) {
+            if ((hud_state->unk_0C) == 0) {
                 ref_L22_00415A48_01(0x9FD, 0x54);
                 vars->unk_00 = 0x708;
             }

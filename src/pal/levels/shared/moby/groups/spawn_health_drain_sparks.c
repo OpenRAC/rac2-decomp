@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "structs/moby.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -20,7 +22,7 @@ void SpawnHealthDrainSparks_pal(char *object)
     float direction[4];
     EffectPalette palette;
     Particle *particle;
-    char *owner;
+    Moby *owner;
     float magnitude;
     float angle;
     float elevation;
@@ -37,11 +39,11 @@ void SpawnHealthDrainSparks_pal(char *object)
             FastVecScale(reference, reference, *(float *)(slot->object + 0xC) * 0.0007812f);
             owner = slot->object;
             reference[0] += *(float *)owner * 0.0009765f;
-            reference[1] += *(float *)(owner + 4) * 0.0009765f;
-            reference[2] += *(float *)(owner + 8) * 0.0009765f;
+            reference[1] += owner->bsphere[1] * 0.0009765f;
+            reference[2] += owner->bsphere[2] * 0.0009765f;
             for (j = 0; j < 2; j++) {
                 vec_clear_128((VecQuad *)direction);
-                direction[2] = math_random_float_range(0.020000001f, 0.030000001f);
+                direction[2] = math_random_float_range(PAL_SPEED(PER_SEC(1)), 0.030000001f);
                 magnitude = math_random_float_range(0.5f, 0.75f);
                 magnitude = *(float *)(slot->object + 0xC) * (magnitude * 0.0009765f);
                 angle = math_random_angle();
@@ -49,8 +51,8 @@ void SpawnHealthDrainSparks_pal(char *object)
                 vec_build_spherical_offset(position, magnitude, angle, elevation);
                 owner = slot->object;
                 position[0] += *(float *)owner * 0.0009765f;
-                position[1] += *(float *)(owner + 4) * 0.0009765f;
-                position[2] += *(float *)(owner + 8) * 0.0009765f;
+                position[1] += owner->bsphere[1] * 0.0009765f;
+                position[2] += owner->bsphere[2] * 0.0009765f;
                 kind = math_random_int_range(1, 5);
                 particle = part_spawn_spinning_spark_pal(0.0f, 1.0f, 1.01f,
                                          math_random_float_range(0.25f, 1.0f) * 210000.0f,

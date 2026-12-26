@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
@@ -25,7 +26,7 @@ char *yeedil_boss_launch_group_shot(Moby *moby) {
     YeedilBossVars *state;
     float aimAngle;
 
-    aimAngle = 0.78539824f;
+    aimAngle = DEG(45);
     state = moby->pvars;
     yeedil_boss_compute_shot_launch(moby, (char *)pa, (char *)pb, &aimAngle);
     return turret_spawn_from_group(moby, state->group_index, pa, pb);
@@ -38,9 +39,9 @@ void yeedil_boss_launch_damage_shot(Moby *moby) {
     VecQuad launchVelocity;
     float aimAngle;
 
-    aimAngle = 0.78539824f;
+    aimAngle = DEG(45);
     yeedil_boss_compute_shot_launch(moby, (char *)&launchPos, (char *)&launchVelocity, (float *)&aimAngle);
-    vec_scale_to_length((char *)&launchVelocity, (char *)&launchVelocity, g_yeedil_shot_speed * 0.0166666675f);
+    vec_scale_to_length((char *)&launchVelocity, (char *)&launchVelocity, g_yeedil_shot_speed * PER_SEC(1));
     homing_l20_shot_spawn(moby, (char *)&launchPos, (char *)&launchVelocity, state->aim.position, g_yeedil_shot_homing_param,
                       (float)state->info.attack_damage[0], (int)state->wall_path);
 }

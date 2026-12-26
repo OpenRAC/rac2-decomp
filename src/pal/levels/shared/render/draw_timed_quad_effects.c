@@ -1,5 +1,6 @@
 /* draw_timed_quad_effects_pal, the PAL copy of DrawTimedQuadEffects: the same C, where rename MeshDrawFourSigns becomes mesh_draw_four_signs_pal; scale age; scale g_effect_lifetime_frames - 30; rewrap g_effect_lifetime_frames. */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -60,8 +61,8 @@ void draw_timed_quad_effects_pal(Moby *moby)
 
     if (moby->state != 2) {
         age = (*(s16 *)(&vars->unk_08));
-        if (age >= (((int)(g_effect_lifetime_frames - 30) * 5 + 2) / 6))
-            fade = IntToFloat((((int)(g_effect_lifetime_frames) * 5 + 2) / 6) - age) / IntToFloat(25);
+        if (age >= PAL_FRAMES(g_effect_lifetime_frames - 30))
+            fade = IntToFloat(PAL_FRAMES(g_effect_lifetime_frames) - age) / IntToFloat(25);
         else
             fade = 1.0f;
 

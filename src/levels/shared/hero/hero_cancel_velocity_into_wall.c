@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -24,7 +25,7 @@ void hero_cancel_velocity_into_wall(void)
         return;
     distance = vec_length_xy(g_hero.wall_contact_normal);
     angle = fast_arc_tan(g_hero.wall_contact_normal[2], distance);
-    if (!(angle >= 0.8726646900177002f))
+    if (!(angle >= DEG(50)))
         return;
     qcopy(vector, g_hero.wall_contact_normal);
     vector[2] = 0.0f;
@@ -33,6 +34,6 @@ void hero_cancel_velocity_into_wall(void)
     if (push_amount > 0.0f) {
         FastVecScale((char *)vector, (char *)vector, push_amount);
         FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, (char *)vector);
-        g_hero.motion.velocity[2] -= 0.030000001192092896f;
+        g_hero.motion.velocity[2] -= PER_SEC(1.8f);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -117,7 +118,7 @@ void smoke_emitter_update_pal(Moby *self)
                 value = color & 0xFFFFFF;
                 life = math_random_float_range(math_lerp_float(emitter->life_max[0], emitter->life_min[0], (float)emitter->remaining / (float)emitter->total),
                                      math_lerp_float(emitter->life_max[1], emitter->life_min[1], (float)emitter->remaining / (float)emitter->total));
-                if (emitter->remaining < ((s32)(emitter->total / 3) * 5 + 2) / 6) {
+                if (emitter->remaining < PAL_FRAMES(emitter->total / 3)) {
                     vel.f[0] += math_random_float_range(0.0f, emitter->spread[0] * 2.0f);
                     vel.f[1] += math_random_float_range(0.0f, emitter->spread[1] * 2.0f);
                     vel.f[2] += math_random_float_range(-emitter->spread[2], 0.0f);

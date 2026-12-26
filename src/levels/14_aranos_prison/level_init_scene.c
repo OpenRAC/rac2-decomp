@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "pvars/elevator_platform.h"
 #include "pvars/flying_away.h"
@@ -60,7 +62,7 @@ extern float g_flying_away_scale __attribute__((sda));
 void level_init_scene(void) {
     gfx_resident_table_reset();
     g_level_record_table_ptr = (int)g_level_record_source;
-    if (g_current_map_index == 0xE) {
+    if (g_current_map_index == LEVEL_ARANOS_PRISON) {
         level_init_record_table();
     } else {
         gfx_update_all_view_transforms();
@@ -103,13 +105,13 @@ void swinging_mover_update(Moby *self)
     switch ((unsigned char)(s8)self->state) {
     case 0:
         self->flags |= MOBY_OWN_MATRIX;
-        vars->angle_step = 0.0087266471f;
+        vars->angle_step = DEG_PER_SEC(30);
         vars->sound = -1;
         vars->ride.flags |= 1;
         if (vars->has_child != 0) {
             qcopy(vars->second_end, self->position);
             qcopy(vars->first_end, vars->start_position);
-            vars->swing_time = 1.5707964f;
+            vars->swing_time = PI / 2;
             moby_set_state(self, 4, -1);
         } else {
             qcopy(vars->first_end, self->position);
@@ -124,8 +126,8 @@ void swinging_mover_update(Moby *self)
         FastVecSub(end_offset_from_pivot, vars->second_end, vars->pivot);
         vars->first_length = FastVecLength(end_offset_from_pivot);
         FastVecCross(vars->swing_axis, end_offset_from_pivot, offset_from_pivot);
-        child_slot = (char **)(vars->children);
-        child_distance = (float *)(vars->child_distances);
+        child_slot = (char **)vars->children;
+        child_distance = (float *)vars->child_distances;
         /* The four linked-entity ids are the words at st+0xD0, just before the distances at
            st+0xF0, so each one is read eight words back from its distance. */
         for (i = 3; i >= 0; i--) {
@@ -208,7 +210,7 @@ void swinging_mover_update(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->swing_time < 1.5707964f) {
+        if (vars->swing_time < (PI / 2)) {
             moby_place_from_group_matrices(self, vars->angle_step);
         } else {
             if (vars->sound >= 0) {
@@ -276,8 +278,8 @@ int group_is_linked_to_owner(Moby *self) {
         if (entity == 0)
             break;
         /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one range test */
-        if ((entity->state) != 0xFE) {
-            if ((entity->state) != 0xFD) {
+        if (entity->state != MOBY_FREE) {
+            if (entity->state != MOBY_DELETED) {
                 linked_vars = moby_get_vars_word_18(entity);
                 if (linked_vars != 0 && *(char **)(linked_vars + 0x88) != self)
                     return 0;
@@ -302,8 +304,8 @@ int group_is_misaligned(Moby *self) {
         entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if ((entity->state) != 0xFE) {
-            if ((entity->state) != 0xFD) {
+        if (entity->state != MOBY_FREE) {
+            if (entity->state != MOBY_DELETED) {
                 if (math_fabs(entity->position[2] - self->position[2]) > 1.5f)
                     return 1;
             }
@@ -330,7 +332,7 @@ void flying_away_update(Moby *moby) {
             }
             moby_set_state(moby, 2, -1);
             {
-                float speed = g_flying_away_speed * 0.016666668f;
+                float speed = g_flying_away_speed * PER_SEC(1);
 
                 vars->speed = speed;
                 if (vars->is_leaving != 0) {
@@ -358,9 +360,9 @@ void flying_away_update(Moby *moby) {
 
                 vars->climb_speed = vars->climb_speed + current_speed;
                 if (vars->is_leaving != 0) {
-                    new_speed = current_speed - g_flying_away_rate * 0.00027777778f;
+                    new_speed = current_speed - g_flying_away_rate * PER_SEC_SQ(1);
                 } else {
-                    new_speed = current_speed + g_flying_away_rate * 0.00027777778f;
+                    new_speed = current_speed + g_flying_away_rate * PER_SEC_SQ(1);
                 }
                 {
                     float spin_step = new_speed * g_flying_away_scale;
@@ -446,7 +448,7 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
 
     frame.dir[2] = moby->rot[2];
     frame.dir[1] = moby->rot[1];
-    frame.dir[0] = 1.5707965f;
+    frame.dir[0] = DEG(90);
     frame.dir[3] = 0.0f;
     euler_to_matrix(frame.mat, frame.dir);
 
@@ -510,10 +512,10 @@ void gfx_calc_wobble_quad_corner(char *object, L14Swing *packet, int index, floa
     gfx_world_to_screen_unit(packet->rows[index], packet->pairs[index], &packet->pairs[index][1]);
     packet->pairs[index][0] += (1.0f - moby_get_state_progress(object)) * g_wobble_quad_offset
         * FastSin(math_wrap_angle_two_pi((g_wobble_frequency + g_wobble_frequency) * (moby_get_state_progress(object) * 3.1415927f)
-                                          + (float)row * 3.1415927f / g_wobble_phase_divisor));
+                                          + (float)row * PI / g_wobble_phase_divisor));
     packet->pairs[index][1] += (1.0f - moby_get_state_progress(object)) * g_wobble_quad_offset
         * FastSin(math_wrap_angle_two_pi((g_wobble_frequency + g_wobble_frequency) * (moby_get_state_progress(object) * 3.1415927f)
-                                          + (float)column * 3.1415927f / g_wobble_phase_divisor));
+                                          + (float)column * PI / g_wobble_phase_divisor));
     if (1.0f < packet->pairs[index][0])
         packet->pairs[index][0] = 1.0f;
     else if (packet->pairs[index][0] < 0.0f)

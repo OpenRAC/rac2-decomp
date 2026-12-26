@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -37,15 +38,15 @@ void level_fade_glow_colors_pal(void)
         if (g_game_l00_mode != GAME_MODE_CUTSCENE) {
             float limit;
             int which;
-            limit = FastAddRotations(g_hero.item_glow_angles[1], 0.059341207f);
+            limit = FastAddRotations(g_hero.item_glow_angles[1], PAL_SPEED(PER_SEC(DEG(170))));
             g_hero.item_glow_angles[1] = limit;
             which = 0x1ee628;
-            if (limit > 0.0f && limit < 1.9198623895645142f) {
+            if (limit > 0.0f && limit < DEG(110)) {
                 which = 0x1e1ed2;
             }
-            node->field120 = FastTweenColor(node->field120, which, 0.070000000298023224f);
+            node->field120 = FastTweenColor(node->field120, which, 0.07f);
         } else {
-            g_hero.item_glow_angles[1] = FastAddRotations(g_hero.item_glow_angles[1], 0.031415932f);
+            g_hero.item_glow_angles[1] = FastAddRotations(g_hero.item_glow_angles[1], PAL_SPEED(PER_SEC(DEG(90))));
             node->field120 = FastTweenColor(0x1e1ed2, 0x1e1e50,
                                      FastSin(*(float *)((char *)&g_hero + 0x2510)) * 0.5f + 0.5f);
         }
@@ -53,7 +54,7 @@ void level_fade_glow_colors_pal(void)
     if (g_hero.items[4].moby3 != 0) {
         if (g_game_l00_mode == GAME_MODE_CUTSCENE)
             math_store_angle_update_result((int)g_hero.items[4].moby3, (float *)&g_hero.item_glow_angles[2], 0xdcdcdc, 0x323232,
-                    0.031415932f);
+                    PAL_SPEED(PER_SEC(DEG(90))));
         else
             math_store_angle_update_result((int)g_hero.items[4].moby3, (float *)&g_hero.item_glow_angles[2], 0xdcdcdc, 0x323232,
                     0.048869226f);

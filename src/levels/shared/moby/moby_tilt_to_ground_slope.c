@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,10 +15,10 @@ void moby_tilt_to_ground_slope(Moby *object)
     SpinningObjectVars *state=object->pvars;
     vec_transform_by_object_or_given(object,(char *)&local.normal,&g_hero,0);
     state->ground_pitch=-fast_arc_tan(((float *)&local.normal)[0],((float *)&local.normal)[1]);
-    if (state->ground_pitch>0.2094395459f) {
-        state->ground_pitch=0.2094395459f;
-    } else if (state->ground_pitch<-0.2094395459f) state->ground_pitch=-0.2094395459f;
-    if (math_fabs(state->ground_pitch) <= 0.00174532947f) return;
+    if (state->ground_pitch>PER_SEC(DEG(720))) {
+        state->ground_pitch=PER_SEC(DEG(720));
+    } else if (state->ground_pitch<-PER_SEC(DEG(720))) state->ground_pitch=-PER_SEC(DEG(720));
+    if (math_fabs(state->ground_pitch) <= DEG_PER_SEC(6)) return;
     vec_scale_to_length(&local.quaternion,object->rot_rows[2],FastSin(state->ground_pitch*0.5f));
     ((float *)&local.quaternion)[3]=FastCos(state->ground_pitch*0.5f);
     quaternion_to_rotation_basis(&local.quaternion,local.matrix);

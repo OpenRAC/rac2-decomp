@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -6,6 +7,7 @@
 #include "game/collision.h"
 /* snowfall_update_pal, the PAL copy of snowfall_update: the same C, where rename part_scatter_around_camera becomes part_scatter_around_camera_pal; rename part_spawn_snow becomes part_spawn_snow_pal; expr 0.055555556f becomes 0.020000001f; expr 0.027777778f becomes 0.010000001f; expr 0.13888888f becomes 0.050000004f; lit 4.0f becomes 4.8f. */
 
+#include "enums/level.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "pvars/snowfall.h"
@@ -52,7 +54,7 @@ void snowfall_update_pal(Moby *moby) {
     case 0:
         moby->update_dist = 255;
         moby->flags |= 0x100;
-        if (g_current_map_index == 7 && g_frame_l07_counter) {
+        if (g_current_map_index == LEVEL_SIBERIUS && g_frame_l07_counter) {
             part_scatter_around_camera_pal(moby);
             moby_set_state(moby, 1, -1);
         }
@@ -62,7 +64,7 @@ void snowfall_update_pal(Moby *moby) {
         g_snowfall_moby = (char *)moby;
         break;
     case 1:
-        if (g_current_map_index == 7 && g_cutscene_l07_active_flag == 1) {
+        if (g_current_map_index == LEVEL_SIBERIUS && g_cutscene_l07_active_flag == 1) {
             moby_set_state(moby, 2, -1);
             break;
         }
@@ -80,7 +82,7 @@ void snowfall_update_pal(Moby *moby) {
         FastVecScale(&point, &g_hero_position_block[35], 4.0f);
         FastVecAdd(&tmp_vec, &point, &g_hero_position_block);
         FastVecSub(&g_snow_velocity_vec, &tmp_vec, &data->center);
-        data->scale = FastVecLength(&g_snow_velocity_vec) * 3.3333333f;
+        data->scale = FastVecLength(&g_snow_velocity_vec) * PAL_TO_USA_SPEED(4.0f);
         if (data->scale > 1.0f)
             data->scale = 1.0f;
         else if (data->scale < 0.0f)
@@ -91,7 +93,7 @@ void snowfall_update_pal(Moby *moby) {
     case 2:
         if (flag_set_first_pending(moby))
             g_snow_velocity_vec.z -= 60.0f;
-        if (g_current_map_index == 7 && g_cutscene_l07_active_flag != 1) {
+        if (g_current_map_index == LEVEL_SIBERIUS && g_cutscene_l07_active_flag != 1) {
             moby_set_state(moby, 1, -1);
             break;
         }

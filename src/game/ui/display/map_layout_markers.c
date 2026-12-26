@@ -91,9 +91,9 @@ void map_layout_markers(int map_index,int track_hero)
             else if (entry->key==-0x3B7) { entry->x=0.67f; entry->y=0.48f; }
             else if (entry->key==-0x3B6) { entry->x=0.37f; entry->y=0.8f; }
             else if (entry->key==-1) { entry->x=0.234375f; entry->y=0.30078125f; }
-            else if (entry->key==-2) { entry->x=0.5390625f; entry->y=0.365234375f; }
+            else if (entry->key==-2) { entry->x=0.5390625f; entry->y=0.36523438f; }
             else if (entry->key==-3) { entry->x=0.58203125f; entry->y=0.6875f; }
-            else if (entry->key==-4) { entry->x=0.720703125f; entry->y=0.728515625f; }
+            else if (entry->key==-4) { entry->x=0.7207031f; entry->y=0.7285156f; }
             else if (entry->key==-5) { entry->x=0.8671875f; entry->y=0.23046875f; }
             else if (entry->key==-6) { entry->x=0.48046875f; entry->y=0.5703125f; }
             else if (entry->key==-7) { entry->x=0.625f; entry->y=0.72265625f; }
@@ -176,11 +176,11 @@ void map_layout_markers(int map_index,int track_hero)
     if (!(g_map_overlay_state.entries[0].flags&4)) {
         do {
         visible_entry=&g_map_overlay_state.entries[visible_index];
-        (visible_entry->visible)=0;
-        (visible_entry->flags)&=~0x10;
-        if ((visible_entry->parent)==-1) (visible_entry->visible)=1;
-        else (visible_entry->visible)=g_menu_active_entries[(visible_entry->parent)].kind==1;
-        if (((visible_entry->flags)&0x1000) && ((g_map_marker_table[(*(short *)visible_entry)].flags^1)&1)) (*(int *)((u8 *)visible_entry+0x24))=0;
+        visible_entry->visible=0;
+        visible_entry->flags&=~0x10;
+        if (visible_entry->parent==-1) visible_entry->visible=1;
+        else visible_entry->visible=g_menu_active_entries[visible_entry->parent].kind==1;
+        if ((visible_entry->flags&0x1000) && ((g_map_marker_table[(*(short *)visible_entry)].flags^1)&1)) (*(int *)((u8 *)visible_entry+0x24))=0;
         if (g_map_overlay_state.entries[visible_index].state) g_map_overlay_state.entries[visible_index].flags|=0x10;
         visible_index++;
         } while (!(g_map_overlay_state.entries[visible_index].flags&4));

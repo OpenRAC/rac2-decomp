@@ -28,7 +28,7 @@ char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, Vec
     if (moby != 0) {
         qcopy(moby->position, position);
         header = (SpawnHeader *)moby;
-        header->rate = 0.014999999664723873f;
+        header->rate = 0.015f;
         header->kind = 0xFF;
         header->flags = 0xFF;
         header->mode = 0;

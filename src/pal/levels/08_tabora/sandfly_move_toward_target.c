@@ -1,10 +1,11 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
-/* sandfly_move_toward_target_pal, the PAL copy of sandfly_move_toward_target: the same C, where lit 0.0008726647356525064f becomes 0.0010471977f. */
+/* sandfly_move_toward_target_pal, the PAL copy of sandfly_move_toward_target: the same C, where lit 0.00087266474f becomes 0.0010471977f. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sandfly.h"
@@ -27,24 +28,24 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     distance -= stop;
     if (distance < 0)
         distance = 0;
-    scaled_distance = distance * 0.00040000002f;
+    scaled_distance = distance * PAL_ACCEL(PER_SEC_SQ(1));
     acceleration = accel;
     acceleration *= scaled_distance;
-    if (acceleration > accel * 0.00040000002f)
-        acceleration = accel * 0.00040000002f;
+    if (acceleration > accel * PAL_ACCEL(PER_SEC_SQ(1)))
+        acceleration = accel * PAL_ACCEL(PER_SEC_SQ(1));
     speed = state->speed;
     speed += acceleration;
     if (distance < speed * 10.0f)
         speed -= friction * speed;
     if (distance < stop)
         result = 8;
-    limit = max_speed * 0.020000001f;
+    limit = max_speed * PAL_SPEED(PER_SEC(1));
     if (speed > limit)
         speed = limit;
     else if (speed < -limit)
         speed = -limit;
-    MobySpringTurn(object,heading,turn*6.981318e-06f,
-                  turn_accel*6.981318e-06f,turn_damp*0.0003490659f,&state->turn_velocity);
+    MobySpringTurn(object,heading,turn*PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+                  turn_accel*PAL_ACCEL(DEG_PER_SEC_SQ(1)),turn_damp*PAL_SPEED(DEG_PER_SEC(1)),&state->turn_velocity);
     point[0]=FastCos(heading)*speed*10.0f;
     point[1]=FastSin(heading)*speed*10.0f;
     point[2]=0;
@@ -63,9 +64,9 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     result |= moby_move_and_collide(object,state->movement,0,0.0f,0.75f,0.0f);
     object->position[2]-=0.4f;
     object->rot[1]=math_turn_angle_toward_target(&state->pitch_velocity,object->rot[1],pitch,
-                                          0.0025132746f,0.0012566373f,0.0012566373f);
+                                          PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(3)),PAL_ACCEL(DEG_PER_SEC(3)));
     if (result&7) MobySpringTurn(object,heading,turn*2.0943955e-05f,
-                                turn_accel*6.981318e-06f,turn_damp*0.0010471977f,&state->turn_velocity);
+                                turn_accel*PAL_ACCEL(DEG_PER_SEC_SQ(1)),turn_damp*PAL_SPEED(DEG_PER_SEC(3)),&state->turn_velocity);
     state->speed=speed;
     return result;
 }

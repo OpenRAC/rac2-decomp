@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/breakable_object_burst.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -38,7 +39,7 @@ void breakable_object_update_burst(Moby *moby_arg)
         moby->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
-        FastVecScale((char *)offset, moby->rot_rows[1], -0.06666667f);
+        FastVecScale((char *)offset, moby->rot_rows[1], -PER_SEC(4));
         if (moby->in_view != 0 && g_breakable_alpha_check_a < 0.9f &&
             g_breakable_alpha_check_b < 0.9f && (active_count = g_breakable_count, active_count < g_breakable_active_limit)) {
             part_spawn_masked_debris(moby, 0x1F, offset, 1.0f, 3.0f, 2.0f, 5.0f, 0xFF);

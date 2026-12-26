@@ -9,6 +9,8 @@
  * takes the shake stores in channel order, and the scene, table and id locals, whose longer
  * lifetimes let loop.c hoist those values in its first pass. */
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "vector_math.h"
@@ -58,7 +60,7 @@ void damosel_update_timed_explosions_pal(void)
             }
         }
     }
-    if (g_current_map_index != 18 || g_scene_movables_state.mode != 4) {
+    if (g_current_map_index != LEVEL_DAMOSEL || g_scene_movables_state.mode != 4) {
         return;
     }
     if (g_scene_movables_state.timer == 1) {
@@ -71,7 +73,7 @@ void damosel_update_timed_explosions_pal(void)
         scene = &g_scene_movables_state;
         table = g_explosion_spots;
         spot = &table[j];
-        if (scene->timer == (((int)(spot->time) * 5 + 2) / 6)) {
+        if (scene->timer == PAL_FRAMES(spot->time)) {
             qcopy(position, spot->position);
             if (spot->camera_relative) {
                 matrix_mul_vec3(position, position, ((float *)g_camera_l18_state.matrix[0]));

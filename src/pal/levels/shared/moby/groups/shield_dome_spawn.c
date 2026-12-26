@@ -52,9 +52,9 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, VecQuad *position)
         word = entity->light;
         g_shield_dome_sound_handle = result;
         object->light = word;
-        *(VecQuad *)object->position = *(VecQuad *)pos;
+        vec_copy(object->position, pos);
         object->position[2] += 0.2f;
-        *(VecQuad *)object->rot = *(VecQuad *)entity->rot;
+        vec_copy(object->rot, entity->rot);
         if (state->unk_274 != 0)
             object->rot[1] = state->unk_284;
         vars->owner = entity;

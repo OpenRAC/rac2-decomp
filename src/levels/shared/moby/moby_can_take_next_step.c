@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/homing_projectile4467.h"
 #include "pvars/space_debris.h"
 #include "pvars/space_enemy_and.h"
@@ -74,7 +76,7 @@ void moby_randomize_reach_and_angles(Moby *moby_arg)
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
     kind_index = moby_class_id_to_table_index(moby->oclass);
-    degrees_to_radians = 0.01745329424738884f;
+    degrees_to_radians = DEG(1);
     scale = moby->scale * *(float *)((char *)&g_shot_reach_table + 4 * kind_index);
     moby->scale = scale;
     value = math_random_angle();
@@ -108,7 +110,7 @@ void moby_spawn_effect_once(Moby *moby)
     if (pvars->fire_delay != 0)
         return;
     if (moby->state == 1) {
-        if (g_current_map_index == 0xF)
+        if (g_current_map_index == LEVEL_GORN)
             SpawnSpaceProjectile(moby, 0x60008000, 1, 0.6f, 0, 2.0f, 1.0f, 1.0f, 0, -1, 0);
         else
             SpawnSpaceProjectile(moby, 0x60008000, 1, 1.0f, 0, 2.0f, 1.0f, 1.0f, 0, -1, 0);

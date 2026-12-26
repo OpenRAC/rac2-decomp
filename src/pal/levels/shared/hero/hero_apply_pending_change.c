@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/math.h"
@@ -27,8 +28,8 @@ void hero_apply_pending_change_pal(void)
         return;
     if (g_progress_statistics[31].count <= 0xFFFE)
         g_progress_statistics[31].count++;
-    if ((((int)(g_frame_counter) * 5 + 2) / 6) > g_progress_statistics[31].last_time)
-        g_progress_statistics[31].last_time = ((int)(g_frame_counter) * 5 + 2) / 6;
+    if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[31].last_time)
+        g_progress_statistics[31].last_time = PAL_FRAMES(g_frame_counter);
     g_progress_statistics[31].level_mask = g_progress_statistics[31].level_mask | (1 << g_current_map_index) | 0x80000000;
     g_hero.pending_item[0] = math_l00_return_argument_2(v);
     g_hero.quick_swap_tap_timer = 0;

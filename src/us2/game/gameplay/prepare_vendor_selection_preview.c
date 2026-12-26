@@ -3,6 +3,7 @@
  * equipment part loop tests each part's top bit directly and takes position x and z from g_display_mode_flag
  * (-22 or -19, 2.25 or 3). */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/text.h"
 #include "game/audio.h"
@@ -96,7 +97,7 @@ void PrepareVendorSelectionPreview_us2(void)
                 tex_load_level_pack_us2((void *)g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor);
             shop_set_message_text(((char *)GetLocalizedString(g_shop_armor_text_ids[g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor])));
         }
-        facing = FastAddRotations(fast_arc_tan(g_active_camera.matrix[0][0], g_active_camera.matrix[0][1]), 1.7453294f);
+        facing = FastAddRotations(fast_arc_tan(g_active_camera.matrix[0][0], g_active_camera.matrix[0][1]), DEG(100));
         while (classes.ids[g_vendor_menu_state.model_count] >= 0) {
             moby = &g_vendor_menu_state.models[g_vendor_menu_state.model_count];
             moby_init_instance(moby, classes.ids[g_vendor_menu_state.model_count]);
@@ -212,17 +213,17 @@ void PrepareVendorSelectionPreview_us2(void)
         if (value == 0xC00 || value == 0x200 || value == 12 || value == 3 || value == 0x40) {
             g_vendor_menu_state.ship_goal_turn[0] = 0.346f; g_vendor_menu_state.ship_goal_turn[1] = 0.3227f; g_vendor_menu_state.ship_goal_turn[2] = -0.7141964f;
         } else if (value == 0x30 || value == 0x2000) {
-            g_vendor_menu_state.ship_goal_turn[0] = 0.0225f; g_vendor_menu_state.ship_goal_turn[1] = 0.0239f; g_vendor_menu_state.ship_goal_turn[2] = fast_subtract_rotations(-3.0301f, 1.5707964f);
+            g_vendor_menu_state.ship_goal_turn[0] = 0.0225f; g_vendor_menu_state.ship_goal_turn[1] = 0.0239f; g_vendor_menu_state.ship_goal_turn[2] = fast_subtract_rotations(-3.0301f, PI / 2);
         } else if (value == 0x1000 || value == 0x180) {
             g_vendor_menu_state.ship_goal_turn[0] = -0.587f; g_vendor_menu_state.ship_goal_turn[1] = 0.165f; g_vendor_menu_state.ship_goal_turn[2] = 0.4842037f;
         } else if (value == 0x1F0000) {
             g_vendor_menu_state.ship_goal_turn[0] = (index & 1) ? 0.533f : 0.566f;
             g_vendor_menu_state.ship_goal_turn[1] = (index & 1) ? 0.3203f : 0.165f;
-            g_vendor_menu_state.ship_goal_turn[2] = (index & 1) ? -0.90089637f : -0.13629639f;
+            g_vendor_menu_state.ship_goal_turn[2] = (index & 1) ? -0.9008964f : -0.13629639f;
         } else if (value == 0xC000) {
-            g_vendor_menu_state.ship_goal_turn[0] = -0.5f; g_vendor_menu_state.ship_goal_turn[1] = -0.4f; g_vendor_menu_state.ship_goal_turn[2] = fast_subtract_rotations(-2.1f, 1.5707964f);
+            g_vendor_menu_state.ship_goal_turn[0] = -0.5f; g_vendor_menu_state.ship_goal_turn[1] = -0.4f; g_vendor_menu_state.ship_goal_turn[2] = fast_subtract_rotations(-2.1f, PI / 2);
         } else {
-            g_vendor_menu_state.ship_goal_turn[0] = 0; g_vendor_menu_state.ship_goal_turn[1] = 0; g_vendor_menu_state.ship_goal_turn[2] = -1.5707964f;
+            g_vendor_menu_state.ship_goal_turn[0] = 0; g_vendor_menu_state.ship_goal_turn[1] = 0; g_vendor_menu_state.ship_goal_turn[2] = -(PI / 2);
         }
         {
             int i;
@@ -248,7 +249,7 @@ void PrepareVendorSelectionPreview_us2(void)
                 g_vendor_menu_state.model_pos[1] = -2.0f;
                 if (g_display_mode_flag) g_vendor_menu_state.model_pos[2] = 2.25f;
                 else g_vendor_menu_state.model_pos[2] = 3.0f;
-                moby->rotX = 0; moby->rotY = 0; moby->rotZ = -1.5707964f;
+                moby->rotX = 0; moby->rotY = 0; moby->rotZ = -(PI / 2);
                 refresh_moby_spatial_bounds(moby);
             }
         }

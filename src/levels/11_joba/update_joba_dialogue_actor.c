@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_dialogue_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -120,7 +121,7 @@ void UpdateJobaDialogueActor(Moby *moby) {
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
             FastDiffRots(moby->rot[2],
                 fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
-                              g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
+                              g_hero.motion.body_center[1] - moby->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 data->timer_114 = 120;
             else
@@ -132,9 +133,9 @@ void UpdateJobaDialogueActor(Moby *moby) {
         if (fast_dec_word_timer(&data->timer_118)) {
             data->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             heading = FastAddRotations(moby->rot[2],
-                math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
+                math_random_float_range(-90.0f, 90.0f) * DEG(1));
             angle = math_random_float_range(0.0f, 30.0f);
-            vec_build_spherical_offset(data->look_target, 6.0f, heading, angle * 0.01745329424738884f);
+            vec_build_spherical_offset(data->look_target, 6.0f, heading, angle * DEG(1));
             FastVecAdd(data->look_target, data->look_target, moby->position);
         }
         if (data->timer_114) {
@@ -151,14 +152,14 @@ void UpdateJobaDialogueActor(Moby *moby) {
         FastVecSub(delta, target, origin);
         angle = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-        if (angle > 1.5707964897155762f)
-            angle = 1.5707964897155762f;
-        else if (angle < -1.5707964897155762f)
-            angle = -1.5707964897155762f;
-        if (pitch > 0.523598849773407f)
-            pitch = 0.523598849773407f;
-        else if (pitch < -0.523598849773407f)
-            pitch = -0.523598849773407f;
+        if (angle > DEG(90))
+            angle = DEG(90);
+        else if (angle < -DEG(90))
+            angle = -DEG(90);
+        if (pitch > DEG(30))
+            pitch = DEG(30);
+        else if (pitch < -DEG(30))
+            pitch = -DEG(30);
         data->pitch = pitch;
         data->unk_068 = angle * 0.6f;
         data->unk_0E8 = angle * 0.4f;

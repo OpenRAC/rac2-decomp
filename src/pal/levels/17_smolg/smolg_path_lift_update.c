@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -37,7 +38,6 @@ typedef struct {
     Vec4 velocity;                
 } LiftVars;
 extern LiftPath *g_path_l17_table[];
-extern int g_pad_held_flags[];
 extern float g_lift_speed __attribute__((sda));
 extern float g_lift_record_value_a __attribute__((sda));
 extern float g_lift_record_value_b __attribute__((sda));
@@ -70,7 +70,7 @@ void smolg_path_lift_update_pal(Moby *moby)
             if (vars->needs_trigger && !flag_is_third_pending_set(moby))
                 break;
             TryClaimNotice(8, 0x12EC, 1);
-            if (g_pad_held_flags[0] & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 if (!vars->at_last) {
                     moby_set_state(moby, 4, -1);
                     velocity = &vars->velocity;

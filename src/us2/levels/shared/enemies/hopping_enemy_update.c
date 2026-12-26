@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
@@ -37,8 +38,8 @@ void hopping_enemy_update_us2(Moby *moby) {
     switch (moby->behavior) {
     case HOPPING_ENEMY_IS_CALM:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.005f,0.06666667f,0.006981317885220051f,0.4188791f);
-            vars->move.anim_base_speed=g_hopping_enemy_alt_hop_rate*0.016666668f;
+            moby_set_controller_speed_limits(moby,0.005f,PER_SEC(4),DEG(0.4f),PER_SEC(DEG(1440)));
+            vars->move.anim_base_speed=g_hopping_enemy_alt_hop_rate*PER_SEC(1);
             vars->move.braking=0.006666667f;
             vars->move.arrive_distance=0.5f;
             vars->react_timer=math_random_int_range(0,30);
@@ -55,8 +56,8 @@ void hopping_enemy_update_us2(Moby *moby) {
         break;
     case HOPPING_ENEMY_IS_ALERT:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.005f,0.06666667f,0.017453294f,1.0471977f);
-            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.016666668f;
+            moby_set_controller_speed_limits(moby,0.005f,PER_SEC(4),DEG(1),DEG(60));
+            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*PER_SEC(1);
             vars->move.arrive_distance=0.05f;
         }
         if (vars->sees_hero==1) moby_set_state(moby,HOPPING_ENEMY_CHASES,HOPPING_ENEMY_FIGHTS);
@@ -64,8 +65,8 @@ void hopping_enemy_update_us2(Moby *moby) {
         break;
     case HOPPING_ENEMY_FIGHTS:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.005f,0.06666667f,0.017453294f,1.0471977f);
-            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.016666668f;
+            moby_set_controller_speed_limits(moby,0.005f,PER_SEC(4),DEG(1),DEG(60));
+            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*PER_SEC(1);
             vars->move.braking=0.006666667f;
             vars->move.arrive_distance=0.05f;
             vars->react_timer=math_random_int_range(0,30);
@@ -180,7 +181,7 @@ void hopping_enemy_update_us2(Moby *moby) {
         break;
     case HOPPING_ENEMY_CHASES:
         if (flag_set_first_pending(moby) && moby->next_seq!=6) anim_start_blended(moby,6,0,5);
-        if (!(moby->state_time&3)) vars->side=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*0.087266475f;
+        if (!(moby->state_time&3)) vars->side=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*DEG(5);
         moby_step_shared_movement(moby,&vars->aim,1);
         moby_turn_toward_target_limited(moby);
         if (vars->move.target_distance<=1.25f) moby_set_state(moby,HOPPING_ENEMY_BITES,-1);

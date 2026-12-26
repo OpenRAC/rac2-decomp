@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -104,7 +105,7 @@ void lava_l18_gun_update_pal(Moby *obj)
         if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) active = 0;
     } else g_hero.weapon_cooldown = 33;
     if ((g_pad_state.held & g_hero.items[0].button_mask) && active && get_ammo(-1) && !g_hero.item_use_locked) {
-        math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, 10.0f, 0.009000001f, 0.0024f, 12.0f);
+        math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, 10.0f, PAL_SPEED(0.0075f), PAL_SPEED(0.002f), PAL_SPEED(10.0f));
         if (state->fire_frames % 10 == 0) weapon_spend_ammo(-1, 1);
         ++state->fire_frames;
         if (!snd_is_voice_playing_for_owner(obj, state->handle)) state->handle = PlayMobySound(0, 4, obj);
@@ -123,7 +124,7 @@ void lava_l18_gun_update_pal(Moby *obj)
                             (&g_weapon_l18_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage,
                             direction);
                         hit.flag = 1;
-                        *(VecQuad *)&hit = *(VecQuad *)direction;
+                        vec_copy(&hit, direction);
                         hit.direction[3] = HIT_PUSH_MARK;
                         hit.type = 9; hit.active = 1;
                         hit.classId = *(short *)(*targets + 0xAA);
@@ -143,7 +144,7 @@ void lava_l18_gun_update_pal(Moby *obj)
         }
         state->handle = -1;
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) PlayMobySound(2, 0, obj);
-        math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, 0.0f, 0.072000004f, 0.012f, 0.15f);
+        math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, 0.0f, PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
         state->fire_frames = 0;
     }
     if (g_hero.state.current == HERO_STATE_LOOK) hero_l18_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -33,7 +34,7 @@ Particle *part_spawn_spinning_particle_pal(float life,float rotation,VecQuad *po
         *(int *)(out+5)=value;
         *(short *)((char*)out+0x1a)=extra;
         *(VecQuad *)out=*velocity;
-        out[3]=rotation*0.00040000002f;
+        out[3]=rotation*PAL_ACCEL(PER_SEC_SQ(1));
     }
     return particle;
 }

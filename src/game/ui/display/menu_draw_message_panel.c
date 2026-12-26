@@ -5,6 +5,7 @@
  * the switches.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -167,7 +168,7 @@ void menu_draw_message_panel(void)
             }
             id = g_modal_state.countdown ? 0 : 0x1137;
             memset(&tmp, 0, sizeof(tmp));
-            tmp.unk_002 = g_screen_height;
+            tmp.height = g_screen_height;
             tmp.unk_004 = 0x60;
             tmp.unk_006 = 0x1A0;
             tmp.unk_008 = 0x100;
@@ -186,7 +187,7 @@ void menu_draw_message_panel(void)
             text = GetLocalizedString(g_modal_state.saved_value ? 0x2E04 : 0x2E03);
             id = g_modal_state.countdown ? 0 : 0x1137;
             memset(&tmp2, 0, sizeof(tmp2));
-            tmp2.unk_002 = g_screen_height;
+            tmp2.height = g_screen_height;
             tmp2.unk_004 = 0x60;
             tmp2.unk_006 = 0x1A0;
             tmp2.unk_008 = 0x100;
@@ -318,7 +319,7 @@ void menu_draw_message_panel(void)
             }
             if (show) {
                 memset(&tmp, 0, sizeof(tmp));
-                tmp.unk_002 = g_screen_height;
+                tmp.height = g_screen_height;
                 tmp.unk_004 = 0x60;
                 tmp.unk_006 = 0x1A0;
                 tmp.unk_008 = 0x100;
@@ -336,7 +337,7 @@ void menu_draw_message_panel(void)
         float fade;
         int textColor, promptColor, id;
 
-        fade = 1.0f - g_modal_state.countdown * 0.033333335f;
+        fade = 1.0f - g_modal_state.countdown * PER_SEC(2);
         box = g_message_box_secondary;
         gfx_draw_rounded_box(0x64, 0x12C, 0x60, 0x1A0, (int)(fade * 80.0f), 0x40404);
         textColor = FastTweenColor(g_message_text_color_a, g_message_text_color_b, fade);

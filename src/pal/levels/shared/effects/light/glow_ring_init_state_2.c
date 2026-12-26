@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/space_pickup_home_and_reward_b.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ void glow_l05_ring_init_state_2_pal(Moby *actor) {
     state->rate[3] = 2.5f;
     fade_table = (int *)((unsigned char *)state + 0x20);
     for (j = 0; j < 4; j++) {
-        fade_table[j] = ((0x3F + j * 0x40) * 5 + 2) / 6;
+        fade_table[j] = PAL_FRAMES(0x3F + j * 0x40);
     }
     state->size[0] = 2.8f;
     state->size[1] = 3.5f;

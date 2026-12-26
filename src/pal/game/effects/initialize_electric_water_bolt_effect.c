@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "structs/vector.h"
@@ -36,7 +37,7 @@ void initialize_electric_water_bolt_effect_pal(Moby *obj) {
     if (g_tether_reset_flag) {
         g_tether_reset_flag = 0;
         g_tether_flag = 0;
-        g_tether_state_word = ((s32)g_tether_copy_value * 5 + 2) / 6;
+        g_tether_state_word = PAL_FRAMES(g_tether_copy_value);
         g_beam_halo_color = 0x7F2020;
         FastVecSub(&delta, state + 1, state);
         vec_scale_to_length(&step, &delta, g_tether_reach * 0.05f);

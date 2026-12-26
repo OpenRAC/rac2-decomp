@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/impact.h"
 #include "pvars/collision_triggered_spawner.h"
@@ -70,12 +71,12 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
         PlayMobySound(0, 0, obj);
         set_vector_unit_z(velocity);
         if (collision)
-            vec_set_length_xy(target, collision->push, g_target_approach_speed * 0.0166666675f);
+            vec_set_length_xy(target, collision->push, g_target_approach_speed * PER_SEC(1));
         else
-            vec_set_length_xy(target, g_hero.rot_matrix, g_target_approach_speed * 0.0166666675f);
-        target[2] = g_target_height_speed * 0.0166666675f;
+            vec_set_length_xy(target, g_hero.rot_matrix, g_target_approach_speed * PER_SEC(1));
+        target[2] = g_target_height_speed * PER_SEC(1);
         FastVecCross(position, velocity, target);
-        value = FastSin(g_target_l03_angle_degrees * 0.000290888245f);
+        value = FastSin(g_target_l03_angle_degrees * DEG_PER_SEC(1));
         vec_set_direction_with_complement(position, position, value * 0.5f);
         cam_moby_init_tracking(obj, 0, -1, target, position, 255, 15.0f);
         obj->collision = obj->pclass->collision;
@@ -98,17 +99,17 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
             temporary[0] = math_random_signed_float_range(0, 2);
             temporary[1] = math_random_signed_float_range(0, 2);
             temporary[2] = math_random_float_range(4, 8);
-            *(VecQuad *)velocity = *(VecQuad *)temporary;
+            vec_copy(velocity, temporary);
             value = FastVecLength(velocity);
-            vec_scale_to_length(velocity, velocity, value * 0.0166666675f);
+            vec_scale_to_length(velocity, velocity, value * PER_SEC(1));
             matrix_mul_vec3(velocity, velocity, obj->rot_rows);
             *(VecQuad *)angles = 0;
             angles[0] = math_random_angle();
             angles[1] = math_random_angle();
             angles[2] = math_random_angle();
-            *(VecQuad *)temporary = *(VecQuad *)angles;
+            vec_copy(temporary, angles);
             child = cam_moby_create(obj, 0, kind, -1, position, temporary, velocity, 255,
-                math_random_signed_float_range(45, 180) * 0.000290888245f, 20.0f);
+                math_random_signed_float_range(45, 180) * DEG_PER_SEC(1), 20.0f);
             if (child) {
                 *(void (**)(char *))(child + 0x64) = trash_can_debris_update;
                 PlayMobySound(1, 0, obj);
@@ -142,9 +143,9 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
             temporary[0] = math_random_signed_float_range(0, 2);
             temporary[1] = math_random_signed_float_range(0, 2);
             temporary[2] = math_random_float_range(5, 12);
-            *(VecQuad *)velocity = *(VecQuad *)temporary;
+            vec_copy(velocity, temporary);
             value = FastVecLength(velocity);
-            vec_scale_to_length(velocity, velocity, value * 0.0166666675f);
+            vec_scale_to_length(velocity, velocity, value * PER_SEC(1));
             kind = 0x9D7;
             if (math_random_int_below(2))
                 kind = 0x9D4;
@@ -152,9 +153,9 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
             angles[0] = math_random_angle();
             angles[1] = math_random_angle();
             angles[2] = math_random_angle();
-            *(VecQuad *)temporary = *(VecQuad *)angles;
+            vec_copy(temporary, angles);
             child = cam_moby_create(obj, 0, kind, -1, position, temporary, velocity, 255,
-                math_random_signed_float_range(45, 180) * 0.000290888245f, 20.0f);
+                math_random_signed_float_range(45, 180) * DEG_PER_SEC(1), 20.0f);
             if (child)
                 *(void (**)(char *))(child + 0x64) = trash_can_debris_update;
         }

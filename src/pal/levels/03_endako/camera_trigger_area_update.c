@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/camera.h"
@@ -54,7 +55,7 @@ void camera_trigger_area_update_pal(Moby *moby)
         }
         break;
     case 1:
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->unk_000) != 0) {
+        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->point_count) != 0) {
             SetCamera5Pose(g_camera_pose_buffer, g_camera_pose_buffer + 0x10, 1, 0, 0);
             moby_set_state(moby, 2, -1);
         }
@@ -64,7 +65,7 @@ void camera_trigger_area_update_pal(Moby *moby)
         cam_compute_aim_and_angles(moby, aim_pos, aim_angles);
         blend = 1.0f;
         FastVecSub(delta, aim_pos, g_camera_pose_buffer);
-        angle_speed = 0.0012566373f;
+        angle_speed = PAL_ACCEL(DEG_PER_SEC(3));
         distance = FastVecLength(delta);
         math_approach_target_with_braking(&vars->unk_18, distance, speed, speed, blend);
         vec_scale_to_length(delta, delta, vars->unk_18);
@@ -73,7 +74,7 @@ void camera_trigger_area_update_pal(Moby *moby)
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, &vars->unk_1C, aim_angles[1], angle_speed, angle_speed, blend, 0);
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, &vars->unk_20, aim_angles[2], angle_speed, angle_speed, blend, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->unk_000) == 0) {
+        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->point_count) == 0) {
             cam_set_mode_state(1);
             moby_set_state(moby, 1, -1);
         }

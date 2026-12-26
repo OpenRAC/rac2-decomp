@@ -90,7 +90,7 @@ void spark_projectile_update_pal(Moby *object)
         vec_scale_to_length(scratch.payload.effects.point.f, state, math_random_float_range(0.0f, 1.0f) * length);
         FastVecAdd(scratch.payload.effects.point.f, scratch.payload.effects.point.f, object->position);
         part_spawn_cloud_pal(object->position, scratch.payload.effects.velocity.f, 6, 127, 0xB0B0B0, 3,
-                      40000.0f, 1000.0f, 1.0f, -0.00039999998989515007f, 0.0f);
+                      40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
         scratch.payload.effects.axis.q = 0;
         scratch.payload.effects.axis.f[2] = 0.01f;
         matrix_mul_vec3(scratch.payload.effects.axis.f, scratch.payload.effects.axis.f, object->rot_rows);

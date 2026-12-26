@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/text.h"
 
 
@@ -27,7 +28,7 @@ void text_draw_pulsing_pal(void)
     if (1.0f < f) {
         f = 1.0f;
     }
-    f = FastCos(f * 3.14159274f);
+    f = FastCos(f * PI);
     f = f + 1.0f;
     style = FastTweenColor(f * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
     text = GetLocalizedString(0xE45);

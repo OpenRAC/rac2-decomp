@@ -26,7 +26,7 @@ void chainblade_update_effects_timers_pal(Moby *self) {
     }
     gfx_add_draw_callback_third(chainblade_draw_glows, self);
     if (self->state_time < 0xFFFF) {
-        (self->state_time)++;
+        self->state_time++;
     }
     if (g_hero.damage_source_moby != 0 &&
         (g_hero.damage_source_moby == self || g_hero.damage_source_moby->oclass == MOBY_CLASS_CHAINBLADE)) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/save.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -8,6 +9,7 @@
 
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
+#include "enums/hero_anim.h"
 #include "structs/hero.h"
 
 extern int g_current_map_index MACRO_ADDR;
@@ -54,9 +56,9 @@ void spinning_collectible_update_pal(Moby *actor)
         ((Fields *)actor)->f[0xF4 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xF8 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xFC / 4] = math_random_angle();
-        state->spin_x = g_collectible_spin_x * 0.0003490659f;
-        state->spin_y = g_collectible_spin_y * 0.0003490659f;
-        state->spin_z = g_collectible_spin_z * 0.0003490659f;
+        state->spin_x = g_collectible_spin_x * PAL_SPEED(DEG_PER_SEC(1));
+        state->spin_y = g_collectible_spin_y * PAL_SPEED(DEG_PER_SEC(1));
+        state->spin_z = g_collectible_spin_z * PAL_SPEED(DEG_PER_SEC(1));
         if (((Fields *)actor)->h[0x32 / 2] < 64)
             ((Fields *)actor)->h[0x32 / 2] = 64;
         actor->state = 1;
@@ -66,10 +68,10 @@ void spinning_collectible_update_pal(Moby *actor)
         ((Fields *)actor)->f[0x2C / 4] = actor->pclass->scale * g_collectible_speed_scale;
         ((Fields *)actor)->f[0x18 / 4] = state->base_position[2] + g_collectible_bob_base +
                                   g_collectible_bob_amplitude * FastSin(((Fields *)actor)->f[0xFC / 4]);
-        ((Fields *)actor)->f[0xF0 / 4] = FastAddRotations(((Fields *)actor)->f[0xF0 / 4], g_collectible_spin_x * 0.0003490659f);
-        ((Fields *)actor)->f[0xF4 / 4] = FastAddRotations(((Fields *)actor)->f[0xF4 / 4], g_collectible_spin_y * 0.0003490659f);
-        ((Fields *)actor)->f[0xF8 / 4] = FastAddRotations(((Fields *)actor)->f[0xF8 / 4], g_collectible_spin_z * 0.0003490659f);
-        ((Fields *)actor)->f[0xFC / 4] = FastAddRotations(((Fields *)actor)->f[0xFC / 4], g_collectible_spin_phase * 0.0003490659f);
+        ((Fields *)actor)->f[0xF0 / 4] = FastAddRotations(((Fields *)actor)->f[0xF0 / 4], g_collectible_spin_x * PAL_SPEED(DEG_PER_SEC(1)));
+        ((Fields *)actor)->f[0xF4 / 4] = FastAddRotations(((Fields *)actor)->f[0xF4 / 4], g_collectible_spin_y * PAL_SPEED(DEG_PER_SEC(1)));
+        ((Fields *)actor)->f[0xF8 / 4] = FastAddRotations(((Fields *)actor)->f[0xF8 / 4], g_collectible_spin_z * PAL_SPEED(DEG_PER_SEC(1)));
+        ((Fields *)actor)->f[0xFC / 4] = FastAddRotations(((Fields *)actor)->f[0xFC / 4], g_collectible_spin_phase * PAL_SPEED(DEG_PER_SEC(1)));
         gold_bolt_glow_rings_update_pal(actor);
         if (math_random_int_below(g_collectible_sparkle_chance) == 0)
             part_spawn_sparkle_drift_pal(actor);
@@ -102,7 +104,7 @@ void spinning_collectible_update_pal(Moby *actor)
             }
         }
         if (g_hero.anim_flags & 2)
-            set_hero_animation_pal(0, 0, 25.0f);
+            set_hero_animation_pal(HERO_ANIM_IDLE, 0, 25.0f);
         if (actor->seq == 0 && fast_dec_word_timer((u8 *)state + 0x6C) != 0) {
             g_collectible_spin_timer = 150;
             value_set_entry_by_index_pal(0x1234, -1);

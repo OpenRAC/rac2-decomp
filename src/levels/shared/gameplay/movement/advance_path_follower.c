@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -28,7 +29,7 @@ void AdvancePathFollower(Moby *moby, int use_fixed_speed) {
             pvars->speed += (0.03333f / pvars->speed) * 0.00008333333f;
         }
     } else {
-        pvars->speed = 0.4166667f;
+        pvars->speed = PER_SEC(25);
     }
     FastVecSub(step, (float *)(pvars->path + (pvars->segment * 16 + 0x20)), moby->position);
     vec_scale_to_length(step, step, pvars->speed);

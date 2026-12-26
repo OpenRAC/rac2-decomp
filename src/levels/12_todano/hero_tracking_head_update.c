@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/todano_hero_tracking.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -40,7 +41,7 @@ void hero_tracking_head_update(Moby *moby) {
     case 2: {
         float *target;
 
-        yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]), moby->rot[2]), 1.5707964897155762f);
+        yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]), moby->rot[2]), DEG(90));
         target = &g_hero.motion;
         pitch = fast_arc_tan(vec_distance_xy(target, moby->position), moby->position[2] - g_hero.motion.pos[2]);
         if (vec_distance_xy(moby->position, target) > 20.0f) {
@@ -70,7 +71,7 @@ void hero_tracking_head_update(Moby *moby) {
         DeleteMoby(moby);
         return;
     }
-    if (math_fabs(fast_subtract_rotations(yaw, vars->yaw)) > g_tracking_head_max_yaw * 0.017453294f) {
+    if (math_fabs(fast_subtract_rotations(yaw, vars->yaw)) > g_tracking_head_max_yaw * DEG(1)) {
         VoicePoolRow *effect = VOICE_ROW(vars->effect_id);
 
         if ((u8 *)effect->voice.moby != moby || !effect->voice.state)
@@ -87,9 +88,9 @@ void hero_tracking_head_update(Moby *moby) {
         vars->effect_id = -1;
     }
     acceleration = 0.03f;
-    math_approach_target_with_direction_mode(&vars->yaw, yaw, &vars->yaw_velocity, 0.0017453295f, 0.0017453295f, 0.10471977f, 0);
+    math_approach_target_with_direction_mode(&vars->yaw, yaw, &vars->yaw_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
     damping = 0.3f;
-    math_approach_target_with_direction_mode(&vars->pitch, pitch, &vars->pitch_velocity, 0.0017453295f, 0.0017453295f, 0.10471977f, 0);
+    math_approach_target_with_direction_mode(&vars->pitch, pitch, &vars->pitch_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
     half_pitch = vars->pitch * 0.5f;
     half_yaw = vars->yaw * 0.5f;
     vars->unk_068 = half_yaw;

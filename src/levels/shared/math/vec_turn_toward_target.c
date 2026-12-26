@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 
 extern float FastArcSin(float);
@@ -29,14 +30,14 @@ void vec_turn_toward_target(char *origin, char *forward, char *target, int mode,
     length_product *= FastVecLength(to_target);
     if (length_product == 0.0f)
         return;
-    angle = 1.5707964f - FastArcSin(dot_product / length_product);
-    if (angle > 2.8797936f) {
+    angle = (PI / 2) - FastArcSin(dot_product / length_product);
+    if (angle > DEG_PER_SEC(9900)) {
         FastVecCross(quat, forward, side_vec);
         FastVecCross(axis, quat, forward);
         side_vec = quat;
     } else {
         side_vec = quat;
-        if (distance < close_range && angle < 1.5707965f) {
+        if (distance < close_range && angle < DEG(90)) {
             turn_param_b = 1.0f;
             turn_param_a = 0.5f;
         }

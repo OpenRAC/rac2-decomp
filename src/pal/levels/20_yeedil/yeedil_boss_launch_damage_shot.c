@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,9 +25,9 @@ char *yeedil_boss_launch_damage_shot_pal(Moby *moby) {
     VecQuad velocity;
     float aim_angle;
 
-    aim_angle = 0.78539824f;
+    aim_angle = DEG(45);
     yeedil_boss_compute_shot_launch_pal(moby, (char *)&position, (char *)&velocity, (float *)&aim_angle);
-    vec_scale_to_length((char *)&velocity, (char *)&velocity, g_yeedil_shot_speed * 0.020000001f);
-    return homing_l20_shot_spawn_pal(moby, (char *)&position, (char *)&velocity, state->aim.position, (g_yeedil_shot_homing_param * 5 + 2) / 6,
+    vec_scale_to_length((char *)&velocity, (char *)&velocity, g_yeedil_shot_speed * PAL_SPEED(PER_SEC(1)));
+    return homing_l20_shot_spawn_pal(moby, (char *)&position, (char *)&velocity, state->aim.position, PAL_FRAMES(g_yeedil_shot_homing_param),
                                  (float)state->info.attack_damage[0], (s32)state->wall_path);
 }

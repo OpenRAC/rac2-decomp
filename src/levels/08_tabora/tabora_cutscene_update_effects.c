@@ -4,6 +4,8 @@
  * rematerializing PRE's spilled reaching register for %hi(g_tabora_scene).
  */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -77,10 +79,10 @@ void tabora_cutscene_update_effects(void) {
             if (moby && moby->oclass==0xE29 /* moby class 3625 */) moby->flags |= 0x800;
             if (moby->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(moby);
             if (moby && moby->oclass==MOBY_CLASS_TV_SCREENS && moby->pvars)
-            math_store_angle_update_result(moby,((char *)moby->pvars)+12,0x80AAAAD2,0x80396464,0.061086535f);
+            math_store_angle_update_result(moby,((char *)moby->pvars)+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }
-    if (g_current_map_index != 8) return;
+    if (g_current_map_index != LEVEL_TABORA) return;
     {
         if (g_tabora_scene.phase==0) {
             int j;
@@ -88,7 +90,7 @@ void tabora_cutscene_update_effects(void) {
             for (j=0;j<4;++j) {
                 TaboraEffectEntry *entry=&g_tabora_effect_entries[j];
                 if (g_tabora_scene.frame==entry->frame) {
-                    *(VecQuad *)vec_a=*(VecQuad *)entry->position;
+                    vec_copy(vec_a, entry->position);
                     FastVecAdd(vec_a,vec_a,g_cutscene_effect_offset);
                     SpawnExplosion(vec_a, entry->radius, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
                     if (entry->shake>0.0f) {
@@ -120,7 +122,7 @@ void tabora_cutscene_update_effects(void) {
                 *(VecQuad *)vec_a = 0;
                 vec_a[2]=0.01f;
                 vec_a[3]=1.0f;
-                frameStep=0.008333334f;
+                frameStep=PER_SEC_SQ(30);
                 for (i=0;i<burst_count;++i) {
                     life=math_random_int_range(90,117);
                     qzero(vec_b);
@@ -135,9 +137,9 @@ void tabora_cutscene_update_effects(void) {
                     angle=math_random_float_range(1.0f,1.013f);
                     spin=math_random_int_range(-2,2);
                     size=math_random_float_range(0.1f,0.3f);
-                    vec_a[0]=math_random_signed_float_range(0.0f,0.011666667f);
-                    vec_a[1]=math_random_signed_float_range(0.0f,0.011666667f);
-                    vec_a[2]=math_random_float_range(frameStep*0.1f,0.008333334f);
+                    vec_a[0]=math_random_signed_float_range(0.0f,PER_SEC_SQ(42));
+                    vec_a[1]=math_random_signed_float_range(0.0f,PER_SEC_SQ(42));
+                    vec_a[2]=math_random_float_range(frameStep*0.1f,PER_SEC_SQ(30));
                     FastVecScale(vec_a,vec_a,scale);
                     particle=SpawnSpinningSparkParticle(vec_b, 0.1f, 1.0f, angle, spin, vec_a, size*210000.0f, colour, 0);
                     if (particle) {
@@ -161,7 +163,7 @@ void tabora_cutscene_update_effects(void) {
         vec_a[2]+=0.8f;
         FastVecSub(vec_b,first->position,second->position);
         vec_scale_to_length(vec_b,vec_b,0.035f);
-        vec_b[2]=0.041666668f;
+        vec_b[2]=PER_SEC(2.5f);
         SpawnTintedEffects(0, vec_a, 0.75f, 40, 0, vec_b, 1.3f, 0.2f, 0x39969696, 0.37f, 0);
         g_camera_l08_state.shake[2].amplitude=0.047f;
         g_camera_l08_state.shake[2].frames=35;
@@ -182,16 +184,16 @@ void tabora_cutscene_update_effects(void) {
         g_tabora_rotation_angles[2]=0;
     }
     if ((unsigned)(g_tabora_scene.frame-421)>=177) return;
-    *(VecQuad *)vec_a=*(VecQuad *)g_tabora_scene.objects[3]->position;
+    vec_copy(vec_a, g_tabora_scene.objects[3]->position);
     vec_a[2]+=0.5f;
     if (g_tabora_scene.frame<568) {
         int j;
         int spin;
         float size;
-        g_tabora_rotation_angles[0]=FastAddRotations(g_tabora_rotation_angles[0],g_cutscene_rotation_speed_x*0.00029088824f);
-        g_tabora_rotation_angles[1]=FastAddRotations(g_tabora_rotation_angles[1],g_cutscene_rotation_speed_y*0.00029088824f);
-        g_tabora_rotation_angles[2]=FastAddRotations(g_tabora_rotation_angles[2],g_cutscene_rotation_speed_z*0.00029088824f);
-        g_tabora_rotation_angles[3]=FastAddRotations(g_tabora_rotation_angles[3],g_cutscene_rotation_speed_w*0.00029088824f);
+        g_tabora_rotation_angles[0]=FastAddRotations(g_tabora_rotation_angles[0],g_cutscene_rotation_speed_x*DEG_PER_SEC(1));
+        g_tabora_rotation_angles[1]=FastAddRotations(g_tabora_rotation_angles[1],g_cutscene_rotation_speed_y*DEG_PER_SEC(1));
+        g_tabora_rotation_angles[2]=FastAddRotations(g_tabora_rotation_angles[2],g_cutscene_rotation_speed_z*DEG_PER_SEC(1));
+        g_tabora_rotation_angles[3]=FastAddRotations(g_tabora_rotation_angles[3],g_cutscene_rotation_speed_w*DEG_PER_SEC(1));
         euler_rotation_basis(matrix,g_tabora_rotation_angles);
         for(j=0;j<4;++j) {
             FastVecSub(start,g_hero_position_vec,vec_a);
@@ -203,7 +205,7 @@ void tabora_cutscene_update_effects(void) {
             vec_scale_to_length(direction,direction,3.5f);
             FastVecAdd(direction,direction,end);
             FastVecSub(vec_b,end,direction);
-            vec_scale_to_length(vec_b,vec_b,0.058333337f);
+            vec_scale_to_length(vec_b,vec_b,PER_SEC(3.5f));
             size=math_random_float_range(0.2f,0.32f);
             part_spawn_fading_drift(direction, vec_b, 60, 0x804080, spin, 0, 63, size*210000.0f, 147000.0f, 0.0f, 6);
         }
@@ -217,17 +219,17 @@ void tabora_cutscene_update_effects(void) {
         int alpha;
         int j;
         int duration, lifeStep;
-        *(VecQuad *)vec_b=*(VecQuad *)vec_a;
+        vec_copy(vec_b, vec_a);
         vec_b[2]+=1.0f;
         if (math_random_int_below(4)==0) {
             FastVecSub(forward,g_hero_position_vec,vec_b);
-            timeScale=0.016666668f;
-            frameStep=0.008333334f;
+            timeScale=PER_SEC(1);
+            frameStep=PER_SEC_SQ(30);
             vec_scale_to_length(forward,forward,5.0f);
             FastVecAdd(vec_b,forward,vec_b);
             vec_random_direction(matrix,rate,rate);
             size=(g_tabora_scene.frame-480);
-            size*=0.06666667f;
+            size*=PER_SEC(4);
             alpha=math_random_int_below(255)&255;
             duration=60;
             lifeStep=0;
@@ -258,7 +260,7 @@ void tabora_cutscene_update_effects(void) {
             if(j&2) alpha<<=1;
             if(j&1) alpha=full-alpha;
             value=alpha&255;
-            size=(IntToFloat(j)+5.0f)*0.008333334f;
+            size=(IntToFloat(j)+5.0f)*PER_SEC_SQ(30);
             size*=(g_tabora_scene.frame-480);
             part_spawn_fading(forward,colour,value,53,1,2,0,size);
             FastVecAdd(forward,forward,direction);

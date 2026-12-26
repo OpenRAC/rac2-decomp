@@ -5,7 +5,7 @@
 /* Stores two whole numbers as floats in the element's value pair. */
 void icon_set(UiIcon *obj,s32 x,s32 y) {
  *obj->icon=(f32)x;
- (obj->icon)[1]=(f32)y;
+ obj->icon[1]=(f32)y;
 }
 
 /* reads a float through double indirection and returns its integer value; byte-identical across all 27 levels. */
@@ -33,7 +33,7 @@ void label_init(UiLabel *obj)
     obj->style = 1;
     obj->text = 0;
     *obj->base.scale = 1.0f;
-    (obj->base.scale)[1] = 1.0f;
+    obj->base.scale[1] = 1.0f;
     obj->alignment = 1;
 }
 

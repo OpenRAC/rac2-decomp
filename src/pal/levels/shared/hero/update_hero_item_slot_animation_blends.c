@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -69,7 +70,7 @@ void update_hero_item_slot_animation_blends_pal(void)
   StateAED68 *g=((StateAED68 *)&g_hero);
   SlotAED68 *t0=((SlotAED68 **)g_hero.hand_anim_slot)[i];
   if(t0 && t0->destroy) {
-   if(ApproachValue(&t0->opacity,0.0f,0.120000005f)==0.0f)
+   if(ApproachValue(&t0->opacity,0.0f,PAL_SPEED(0.1f))==0.0f)
     release_moby_animation_slot(g->f2290,&((StateAED68 *)&g_hero)->slots[i]);
   } else {
    enabled=0;
@@ -89,7 +90,7 @@ void update_hero_item_slot_animation_blends_pal(void)
    } else {
     StateAED68 *h=((StateAED68 *)&g_hero);
     if(!((SlotAED68 **)g_hero.hand_anim_slot)[i]) continue;
-    if(ApproachValue(&((StateAED68 *)&g_hero)->slots[i]->opacity,0.0f,0.18f)==0.0f)
+    if(ApproachValue(&((StateAED68 *)&g_hero)->slots[i]->opacity,0.0f,PAL_SPEED(0.15f))==0.0f)
      release_moby_animation_slot(h->f2290,&((StateAED68 *)&g_hero)->slots[i]);
    }
   }
@@ -108,9 +109,9 @@ void update_hero_item_slot_animation_blends_pal(void)
   active=hero_get_item_aim_adjustment(g->f2290->modes[1],&amount);
   if(active || p->active) {
    if(amount!=0.0f) {
-    g_hero_joint_eases.f6d4=0.072000004f; g_hero_joint_eases.f6d8=0.43200004f;
+    g_hero_joint_eases.f6d4=PAL_ACCEL(0.05f); g_hero_joint_eases.f6d8=PAL_ACCEL(0.3f);
     g_hero_joint_eases.f694=amount; g_hero_joint_eases.f5e4=amount;
-    g_hero_joint_eases.f624=0.072000004f; g_hero_joint_eases.f628=0.43200004f;
+    g_hero_joint_eases.f624=PAL_ACCEL(0.05f); g_hero_joint_eases.f628=PAL_ACCEL(0.3f);
    }
    if(active && (!p->active || p->modes[1])) {
      if(p->modes[0]==p->modes[1] || p->progress>0.5f) { p->modes[0]=p->modes[1]; p->ids[0]=p->ids[1]; }
@@ -122,7 +123,7 @@ void update_hero_item_slot_animation_blends_pal(void)
      p->modes[1]=hero_get_value_or_default(g->f2290,g->f2290->modes[1]);
      p->ids[1]=0; p->fading=1; p->progress=0; p->scale=0;
     } else {
-     p->progress+=0.120000005f; if(p->progress>1.0f) p->progress=1.0f;
+     p->progress+=PAL_SPEED(0.1f); if(p->progress>1.0f) p->progress=1.0f;
      if(p->progress==1.0f) p->active=0;
     }
    } else p->scale=1.0f;

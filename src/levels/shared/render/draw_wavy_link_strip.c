@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -67,7 +68,7 @@ void DrawWavyLinkStrip(Moby *moby)
         step = 0.2f;
         if (distance - progress < step) step = distance - progress;
         progress += step;
-        phase = 3.1415927f; phase = progress * phase; timewave = FastSin(phase / distance);
+        phase = PI; phase = progress * phase; timewave = FastSin(phase / distance);
         thickness = phase / data->unk_1C;
         thickness = FastNormalizeAngle(thickness);
         thickness = FastSin(thickness);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -66,8 +67,8 @@ void water_raft_update_pal(Moby *moby)
             qzero_nc(vars->tilt_velocity);
             if(vars->linked_moby!=-1) {
                 moby->position[2]=vars->highest_z-5.0f;
-                moby->rot[0]=math_random_float_range(-1.57079637f,1.57079637f);
-                moby->rot[1]=math_random_float_range(-1.57079637f,1.57079637f);
+                moby->rot[0]=math_random_float_range(-(PI / 2),(PI / 2));
+                moby->rot[1]=math_random_float_range(-(PI / 2),(PI / 2));
                 moby->state=1;
             } else {
                 STUB_printf(g_str_water_raft_debug,moby->uid,moby->oclass);
@@ -77,7 +78,7 @@ void water_raft_update_pal(Moby *moby)
         break;
     case 1:
         linked_moby=g_moby_l01_table+(vars->linked_moby<<8);
-        if(!linked_moby || linked_moby->state==0xFE || linked_moby->state==0xFD) moby->state=2;
+        if(!linked_moby || linked_moby->state==MOBY_FREE || linked_moby->state==MOBY_DELETED) moby->state=2;
         break;
     case 2:
         if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
@@ -86,8 +87,8 @@ void water_raft_update_pal(Moby *moby)
             offset_y=FastVecDot(relative,moby->rot_rows[1]);
             tilt=g_raft_tilt_scale;
             pitch=-tilt*offset_y;
-            *(VecQuad *)old_angle=*(VecQuad *)vars->rotation_b;
-            *(VecQuad *)old_pos=*(VecQuad *)moby->position;
+            vec_copy(old_angle, vars->rotation_b);
+            vec_copy(old_pos, moby->position);
             scale=tilt*offset_x;
             math_approach_with_velocity(vars->rotation_b,pitch,vars->tilt_velocity,g_raft_tilt_approach_accel*1.44f,g_raft_tilt_approach_max_speed*1.44f,g_raft_tilt_approach_damping*1.2f,0);
             math_approach_with_velocity(&vars->rotation_b[1],scale,&vars->tilt_velocity[1],g_raft_tilt_approach_accel*1.44f,g_raft_tilt_approach_max_speed*1.44f,g_raft_tilt_approach_damping*1.2f,0);
@@ -96,9 +97,9 @@ void water_raft_update_pal(Moby *moby)
             g_hero.motion.platform_delta[2]+=moby->position[2]-old_pos[2];
         } else {
             speed=g_raft_speed;
-            step=(vars->highest_z-moby->position[2])*0.020000001f;
+            step=(vars->highest_z-moby->position[2])*PAL_SPEED(PER_SEC(1));
             moby->position[2]=moby->position[2]+speed*step;
-            if(moby->position[2]<vars->highest_z-2.0f) moby->position[2]+=speed*0.020000001f;
+            if(moby->position[2]<vars->highest_z-2.0f) moby->position[2]+=speed*PAL_SPEED(PER_SEC(1));
             else {
                 math_approach_with_velocity(vars->rotation_b,0.0f,vars->tilt_velocity,g_raft_level_approach_accel*1.44f,g_raft_level_approach_max_speed*1.44f,g_raft_level_approach_damping*1.2f,0);
                 math_approach_with_velocity(&vars->rotation_b[1],0.0f,&vars->tilt_velocity[1],g_raft_level_approach_accel*1.44f,g_raft_level_approach_max_speed*1.44f,g_raft_level_approach_damping*1.2f,0);
@@ -109,7 +110,7 @@ void water_raft_update_pal(Moby *moby)
                 vars->is_in_water=1;
             }
         }
-        moby_wobble(moby,&vars->wobble_phase,&vars->wobble_turn,0.0200712885708f,0.008726647f,0.010821043f);
+        moby_wobble(moby,&vars->wobble_phase,&vars->wobble_turn,DEG_PER_SEC(69),0.008726647f,PAL_SPEED(DEG_PER_SEC(31)));
         moby->rot[0]=FastAddRotations(vars->rotation_b[0],moby->rot[0]);
         moby->rot[1]=FastAddRotations(vars->rotation_b[1],moby->rot[1]);
         FastVecAdd(delta,delta,moby->position);

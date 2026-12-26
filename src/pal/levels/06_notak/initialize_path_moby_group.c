@@ -1,7 +1,8 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "globals/moby_entry_data.h"
-/* initialize_path_moby_group_pal, the PAL copy of InitializePathMobyGroup: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_range(g_spawn_timer_min, g_spawn_timer_max). */
+/* initialize_path_moby_group_pal, the PAL copy of InitializePathMobyGroup: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state PAL_FRAMES({e}); rewrap math_random_int_range(g_spawn_timer_min, g_spawn_timer_max). */
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "structs/moby.h"
 extern unsigned short *g_group_l06_id_lists[];

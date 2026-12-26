@@ -1,11 +1,12 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
 /* thrown_l11_projectile_update_pal, the PAL copy of thrown_l11_projectile_update: the same C, where the spin step 1
- * becomes 1.2f (also the distance test), 0.06666667f becomes 0.080000006f, 1.66666675f becomes
+ * becomes 1.2f (also the distance test), 0.06666667f becomes 0.080000006f, 1.6666667f becomes
  * 2.0000002f and the particle counts 15, 10, 20 become 12, 8, 17 (the 50 Hz scale of each).
  */
 #include "structs/moby.h"
@@ -33,13 +34,13 @@ void thrown_l11_projectile_update_pal(Moby *moby) {
         float size; int sign;
         vars->speed+=1.2f;
         vec_scale_to_length(&vars->velocity,vars->direction,vars->speed);
-        vec_scale_to_length(velocity,vars->direction,0.080000006f);
+        vec_scale_to_length(velocity,vars->direction,PAL_SPEED(PER_SEC(4)));
         make_hit_descriptor(collision,moby,0x10001,velocity,scale);
         *(unsigned short *)(collision+0x1A)=(u16)moby->oclass;
         FastVecAdd(&vars->velocity,vars,&vars->velocity);
         if(CollLine(vars,&vars->velocity,0,moby,collision)) {
             impact=(float *)g_aim_position;
-            *(VecQuad *)&vars->velocity=*(VecQuad *)impact;
+            vec_copy(&vars->velocity, impact);
             if(!flag_is_third_pending_set(moby)) {
                 part_l11_spawn_impact_burst_pal(impact,6);
                 moby_set_flag_bit(moby,1);
@@ -60,20 +61,20 @@ void thrown_l11_projectile_update_pal(Moby *moby) {
             float size; int sign;
             vars->speed+=1.2f;
             vec_scale_to_length(&vars->velocity,vars->direction,vars->speed);
-            vec_scale_to_length(velocity,vars->direction,0.080000006f);
+            vec_scale_to_length(velocity,vars->direction,PAL_SPEED(PER_SEC(4)));
             make_hit_descriptor(collision,moby,0x10001,velocity,scale);
             *(unsigned short *)(collision+0x1A)=(u16)moby->oclass;
             FastVecAdd(&vars->velocity,vars,&vars->velocity);
             if(CollLine(vars,&vars->velocity,0,moby,collision)) {
                 impact=(float *)g_aim_position;
-            *(VecQuad *)&vars->velocity=*(VecQuad *)impact;
+            vec_copy(&vars->velocity, impact);
                 if(!flag_is_third_pending_set(moby)) {
                     part_l11_spawn_impact_burst_pal(impact,3);
                     moby_set_flag_bit(moby,1);
                 }
                 DeleteMoby(moby); return;
             }
-            vec_scale_to_length(pos,vars->direction,2.0000002f);
+            vec_scale_to_length(pos,vars->direction,PAL_SPEED(PER_SEC(100)));
             FastVecAdd(vars,vars,pos);
             size=math_random_float_range(1,4);
             sign=math_random_int_range(25,35); if(!sign) sign--;

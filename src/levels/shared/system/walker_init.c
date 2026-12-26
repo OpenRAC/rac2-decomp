@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -106,7 +107,7 @@ void walker_init(Moby *object) {
     state->info.weight = 3;
     state->info.unk_0F = 2;
     state->reaction.behavior = 5;
-    state->reaction.drag = 0.0013888889f;
+    state->reaction.drag = PER_SEC_SQ(5);
     state->reaction.gravity = 0.0025f;
     state->reaction.fall_gravity = 0.0025f;
     state->reaction.radius = 1.5f;
@@ -121,10 +122,10 @@ void walker_init(Moby *object) {
     state->move.max_step_down = 0;
     state->move.gravity = 0;
     state->move.radius = 3.5f;
-    state->move.max_slope = 3.141593f;
-    state->move.walk_angle = 0.52359885f;
-    moby_set_controller_speed_limits(object, ref_L09_003EA798_00 * 0.00027777778f, ref_L09_003EA798_01 * 0.016666668f,
-                  ref_L09_003EA798_02 * 4.8481374e-06f, ref_L09_003EA798_03 * 0.00029088825f);
+    state->move.max_slope = DEG(180);
+    state->move.walk_angle = DEG(30);
+    moby_set_controller_speed_limits(object, ref_L09_003EA798_00 * PER_SEC_SQ(1), ref_L09_003EA798_01 * PER_SEC(1),
+                  ref_L09_003EA798_02 * DEG_PER_SEC_SQ(1), ref_L09_003EA798_03 * DEG_PER_SEC(1));
     state->state_flag = state->unk_374;
     path_get_entry_length(state->path);
     path_get_entry_length(state->path_index);

@@ -51,7 +51,7 @@ void part_update_burst_effect_pal(char *p) {
   a=IntToFloat(*(unsigned char *)(q+0x15));
   f=(a-IntToFloat(*(short *)(p+0xA)))/a;
   *(int *)(p+4)=FastTweenColor((*(unsigned char *)(q+0x16)<<24)|0x4060,0x8fafff,f);
-  if(f<0.6f)*(float *)(p+0xC)+=10836.001f;else *(float *)(p+0xC)-=2.016e+04f;
+  if(f<0.6f)*(float *)(p+0xC)+=10836.001f;else *(float *)(p+0xC)-=20160.0f;
   p[2]=g_part_tex_burst_ember_table[rand()&7];
   if((((p-g_particle_pool_base[0])>>6)&1))p[8]++;else p[8]--;
   if(FastDecTimer((short *)(p+10)))part_kill(p);

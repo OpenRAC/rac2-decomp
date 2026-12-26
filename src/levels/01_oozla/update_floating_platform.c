@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/floating_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -92,14 +93,14 @@ void UpdateFloatingPlatform(Moby *moby)
             scale=g_swing_object_scale;
             y=-scale*dotY;
             x=scale*dotX;
-            *(VecQuad *)prevRot=*(VecQuad *)vars->rotation_b;
-            *(VecQuad *)prevPos=*(VecQuad *)moby->position;
-            math_approach_with_velocity(vars->rotation_b,y,(float *)(vars->tilt_velocity),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
-            math_approach_with_velocity(&vars->rotation_b[1],x,(float *)(&vars->tilt_velocity[1]),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
+            vec_copy(prevRot, vars->rotation_b);
+            vec_copy(prevPos, moby->position);
+            math_approach_with_velocity(vars->rotation_b,y,(float *)vars->tilt_velocity,g_swing_tilt_accel*DEG_PER_SEC_SQ(1),g_swing_tilt_max_speed,g_swing_tilt_damping*DEG_PER_SEC(1),0);
+            math_approach_with_velocity(&vars->rotation_b[1],x,(float *)(&vars->tilt_velocity[1]),g_swing_tilt_accel*DEG_PER_SEC_SQ(1),g_swing_tilt_max_speed,g_swing_tilt_damping*DEG_PER_SEC(1),0);
             mat_transform_offset_two_matrices(g_hero.motion.pos,out,moby->position,prevRot,vars->rotation_b);
         } else {
-            math_approach_with_velocity(vars->rotation_b,0.0f,(float *)(vars->tilt_velocity),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);
-            math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)(&vars->tilt_velocity[1]),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);
+            math_approach_with_velocity(vars->rotation_b,0.0f,(float *)vars->tilt_velocity,g_swing_return_accel*DEG_PER_SEC_SQ(1),g_swing_return_max_speed,g_swing_return_damping*DEG_PER_SEC(1),0);
+            math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)(&vars->tilt_velocity[1]),g_swing_return_accel*DEG_PER_SEC_SQ(1),g_swing_return_max_speed,g_swing_return_damping*DEG_PER_SEC(1),0);
             other=vars->attached;
             if(other!=0 && other->state!=MOBY_FREE && other->state!=MOBY_DELETED && other->behavior>=2) {
                 float dist,dist2;
@@ -181,8 +182,8 @@ void UpdateFloatingPlatform(Moby *moby)
             }
         }
         moby->position[2]=height;
-        moby_bob(moby,fieldD8,fieldDC,0.08f,0.008726648055016994f,-1.0f);
-        moby_wobble(moby,fieldD0,fieldD4,0.04363323748111725f,0.007272206246852875f,0.00901753549f);
+        moby_bob(moby,fieldD8,fieldDC,0.08f,PER_SEC(DEG(30)),-1.0f);
+        moby_wobble(moby,fieldD0,fieldD4,DEG_PER_SEC(150),DEG_PER_SEC(25),DEG_PER_SEC(31));
         moby->rot[0]=FastAddRotations(vars->rotation_b[0],moby->rot[0]);
         moby->rot[1]=FastAddRotations(vars->rotation_b[1],moby->rot[1]);
         platform_sink_when_hit(moby);

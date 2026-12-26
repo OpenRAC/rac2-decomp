@@ -27,7 +27,7 @@ void emit_trail_effects_pal(Moby *owner, void *pos, void *dir, float length)
     float chance, angle, inc, magnitude;
     int count, type, i;
 
-    *(VecQuad *)origin = *(VecQuad *)pos;
+    vec_copy(origin, pos);
     frame.types = g_trail_particle_types;
     frame.sizes = g_trail_particle_sizes;
     chance = math_random_float_range(0.0f, 1.0f);

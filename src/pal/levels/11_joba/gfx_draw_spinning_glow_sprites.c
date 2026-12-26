@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -31,8 +32,8 @@ void gfx_draw_spinning_glow_sprites_pal(Moby *moby)
     vector[3] = 1.0f;
     *(VecQuad *)temp = 0;
     temp[0] = IntToFloat(g_arena_progress_level[0] % 500) *
-        (1.0f / 600.0f) * 2.0f * 3.14159274f - 3.14159274f;
-    *(VecQuad *)angles = *(VecQuad *)temp;
+        (1.0f / 600.0f) * 2.0f * PI - PI;
+    vec_copy(angles, temp);
     euler_to_matrix(rotation, angles);
     euler_to_matrix(matrix, moby->rot);
     qcopy(matrix + 12, moby->position);
@@ -50,7 +51,7 @@ void gfx_draw_spinning_glow_sprites_pal(Moby *moby)
         packets[1].colors[i] += *(int *)vars;
     }
     vec_clear_128(angles);
-    angles[0] = 0.52359879f;
+    angles[0] = 0.5235988f;
     euler_rotation_basis(spin, angles);
     multiply_matrix3x3(transform, spin, spin);
     for (k = 0; k < 16; k++) {

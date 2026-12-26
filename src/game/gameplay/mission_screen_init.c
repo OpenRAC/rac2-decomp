@@ -42,8 +42,8 @@ void mission_screen_init(UiMissionScreen *screen, UiPool *parent)
         position[3] = 0.0f;
         position[0] = 0.0f;
     }
-    (screen->position)[0] = 256.0f;
-    (screen->position)[1] = 198.0f;
+    screen->position[0] = 256.0f;
+    screen->position[1] = 198.0f;
     name = screen->labels;
     title = screen->sprites;
     city = &screen->sprites[1];

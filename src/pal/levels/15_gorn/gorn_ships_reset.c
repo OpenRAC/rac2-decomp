@@ -10,7 +10,7 @@
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
 static __inline__ void GornCopyQuad(void *dst, void *src) {
-    *(VecQuad *)dst = *(VecQuad *)src;
+    vec_copy(dst, src);
 }
 typedef struct GornPathPoint {
     float position[3];

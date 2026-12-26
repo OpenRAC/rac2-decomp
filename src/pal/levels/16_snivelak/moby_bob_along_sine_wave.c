@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -35,16 +36,16 @@ void moby_bob_along_sine_wave_pal(Moby *moby)
     Moby *self;
     SnivelakVars *state;
     float bob_height;
-    float period = 1e+02f;
+    float period = 100.0f;
 
     self = moby;
     state = moby->pvars;
     bob_height = 10.0f;
     if (self->state == 0xD || self->state == 0xF || self->state == 0xE || self->state == 0x11)
         bob_height = 25.0f;
-    bob_height = bob_height + FastSin((float)(g_frame_l16_counter % FloatToInt(1e+02f)) / period * 6.2831855f - 3.1415927f);
+    bob_height = bob_height + FastSin((float)(g_frame_l16_counter % FloatToInt(100.0f)) / period * (2 * PI) - PI);
     math_step_value_toward_target(&self->position[2], &state->rise_speed, state->initial_height + bob_height,
-                  0.012f, 0.004f, 0.20000002f);
+                  0.012f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
     snivelak_emit_fire_burst_pal(self);
 }
 

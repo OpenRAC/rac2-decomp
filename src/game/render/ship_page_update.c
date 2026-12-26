@@ -63,25 +63,25 @@ next_done:
         int choice = g_preview_choices[g_preview_selection.selection].selection_mask;
         if (choice == 0xc00 || choice == 0x200 || choice == 0x40) goto default_rotation;
         else if (choice == 0x30 || choice == 0x2000) {
-            g_menu_system.preview_position[0] = -0.01605300046503544f;
-            g_menu_system.preview_position[1] = -0.028157999739050865f;
-            g_menu_system.preview_position[2] = 0.07763200253248215f;
+            g_menu_system.preview_position[0] = -0.016053f;
+            g_menu_system.preview_position[1] = -0.028158f;
+            g_menu_system.preview_position[2] = 0.077632f;
         }
         else if (choice == 0x1000 || choice == 0x180) {
-            g_menu_system.preview_position[0] = -0.5713149905204773f;
-            g_menu_system.preview_position[1] = -0.007104999851435423f;
-            g_menu_system.preview_position[2] = -0.6278929710388184f;
+            g_menu_system.preview_position[0] = -0.571315f;
+            g_menu_system.preview_position[1] = -0.007105f;
+            g_menu_system.preview_position[2] = -0.627893f;
         }
         else if (choice == 0xc000) {
-            g_menu_system.preview_position[0] = -0.0807889997959137f;
-            g_menu_system.preview_position[1] = -0.547631025314331f;
-            g_menu_system.preview_position[2] = 0.4349989891052246f;
+            g_menu_system.preview_position[0] = -0.080789f;
+            g_menu_system.preview_position[1] = -0.547631f;
+            g_menu_system.preview_position[2] = 0.434999f;
         }
         else {
 default_rotation:
-            g_menu_system.preview_position[0] = 0.21184299886226654f;
-            g_menu_system.preview_position[1] = 0.33421000838279724f;
-            g_menu_system.preview_position[2] = -2.782352924346924f;
+            g_menu_system.preview_position[0] = 0.211843f;
+            g_menu_system.preview_position[1] = 0.33421f;
+            g_menu_system.preview_position[2] = -2.782353f;
         }
     }
     if (old_selection != g_preview_selection.selection) {
@@ -98,7 +98,7 @@ default_rotation:
     pos.f[2] = 65.0f;
     color = math_ping_pong_blend_values(0xffffff, 0x606060, 30, 1, 0);
     for (i = 0; i < g_menu_system.preview_part_count; i++) {
-        float step = 0.0057142856530845165f;
+        float step = 0.0057142857f;
         preview_obj = g_menu_system.preview_parts + i * 0x100;
         *(VecQuad *)preview_obj->position = pos.q;
         if (g_menu_system.preview_timer <= 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/camera.h"
 
@@ -28,10 +29,10 @@ void EaseHeroPositionToGoal_pal(void)
                     return;
                 }
                 vec_spring_to_target((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point, &g_hero.ground_spring_velocity,
-                              0.072000004f, 0.3024f, 0.10000001f);
+                              PAL_ACCEL(0.05f), PAL_ACCEL(0.21f), PAL_SPEED(PER_SEC(5)));
             } else {
                 vec_spring_to_target((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point, &g_hero.ground_spring_velocity,
-                              0.072000004f, 0.3024f, 0.10000001f);
+                              PAL_ACCEL(0.05f), PAL_ACCEL(0.21f), PAL_SPEED(PER_SEC(5)));
             }
         } else {
             g_hero.ground_spring_velocity = 0.0f;
@@ -46,7 +47,7 @@ void EaseHeroPositionToGoal_pal(void)
                     return;
                 }
                 math_spring_float_to_goal(&g_hero.motion.pos[2], g_hero.ground_z, &g_hero.ground_spring_velocity,
-                              0.072000004f, 0.24480002f, 0.10000001f);
+                              PAL_ACCEL(0.05f), PAL_ACCEL(0.17f), PAL_SPEED(PER_SEC(5)));
             } else {
                 if (g_hero.motion.resolved_velocity[2] < 0.0f) {
                     g_hero.motion.pos[2] -= g_hero.motion.resolved_velocity[2];
@@ -54,7 +55,7 @@ void EaseHeroPositionToGoal_pal(void)
                         g_hero.motion.pos[2] = g_hero.ground_z;
                 }
                 math_spring_float_to_goal(&g_hero.motion.pos[2], g_hero.ground_z, &g_hero.ground_spring_velocity,
-                              0.072000004f, 0.24480002f, 0.10000001f);
+                              PAL_ACCEL(0.05f), PAL_ACCEL(0.17f), PAL_SPEED(PER_SEC(5)));
             }
         } else {
             g_hero.ground_spring_velocity = 0.0f;

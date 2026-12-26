@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -42,6 +43,6 @@ void entity_launch_member_b_pal(Moby *moby, int from_pos, int to_pos, int owner,
     moby_set_state(moby, 8, -1);
     moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     moby->collision = moby->pclass->collision;
-    life = ((s32)(math_random_int_range(0x2D, 0x4B)) * 5 + 2) / 6;
+    life = PAL_FRAMES(math_random_int_range(0x2D, 0x4B));
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, life, owner, flag);
 }

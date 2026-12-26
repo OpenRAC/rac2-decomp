@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/secret_door.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,9 +39,9 @@ void secret_door_update(Moby *self)
             vars->open_delay = 0x3C;
         }
         if (fast_dec_word_timer(&vars->open_delay))
-            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 0.0f, 0.00055555557f, 0.00055555557f, 0.06666667f);
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 0.0f, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(4));
         else
-            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 1.0f, 0.00055555557f, 0.00055555557f, 0.06666667f);
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 1.0f, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(4));
         if (vars->open_speed != 0.0f) {
             *(VecQuad *)vec = 0;
             vec[0] = 1.0f;

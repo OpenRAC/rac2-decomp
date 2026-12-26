@@ -21,7 +21,7 @@ void part_add_trail_entry_pal(Moby *obj, void *other)
 
             vars->shots += 1;
             e->owner = obj;
-            e->life = 1e+02f;
+            e->life = 100.0f;
             qcopy(&e->unk_010, other);
             qcopy(e, &joint_pos);
             break;

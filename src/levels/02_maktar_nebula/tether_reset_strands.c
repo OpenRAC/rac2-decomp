@@ -54,7 +54,7 @@ void tether_reset_strands(Moby *actor) {
         g_tether_state_flag = 0;
         FastVecSub(span, state + 0x30, state + 0x20);
         vec_scale_to_length(stepVec, span, g_tether_strand_length * 0.05f);
-        *(VecQuad *)g_tether_strand_points[0] = *(VecQuad *)(state + 0x20);
+        vec_copy(g_tether_strand_points[0], state + 0x20);
         for (i = 1; i < 20; i++) {
             FastVecAdd(g_tether_strand_points[i], g_tether_strand_points[i - 1], stepVec);
             g_tether_strand_prev_heights[i] = 0;

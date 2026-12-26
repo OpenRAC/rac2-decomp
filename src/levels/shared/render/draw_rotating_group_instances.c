@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -40,13 +41,13 @@ void DrawRotatingGroupInstances(Moby *object)
     sphere[0] = 30.0f;
     sphere[3] = 1.0f;
     *(VecQuad *)projected = 0;
-    phase = IntToFloat(g_frame_l16_counter % 1200) * 0.00083333335f;
-    projected[2] = (phase + phase) * 3.1415927f - 3.1415927f;
-    *(VecQuad *)angles = *(VecQuad *)projected;
+    phase = IntToFloat(g_frame_l16_counter % 1200) * PER_SEC_SQ(3);
+    projected[2] = (phase + phase) * PI - PI;
+    vec_copy(angles, projected);
     euler_to_matrix(rotation, angles);
-    list = g_group_l16_id_lists[(object->group)];
-    while ((object->group) != 255 && (object->group) <= g_group_id_limit && list &&
-            ((list && (s16)list[-1] >= 0) || list == g_group_l16_id_lists[(object->group)])) {
+    list = g_group_l16_id_lists[object->group];
+    while (object->group != 255 && object->group <= g_group_id_limit && list &&
+            ((list && (s16)list[-1] >= 0) || list == g_group_l16_id_lists[object->group])) {
         other = g_moby_instance_table[0] + ((*list & 0x7FFF) << 8);
         if (!other)
             break;

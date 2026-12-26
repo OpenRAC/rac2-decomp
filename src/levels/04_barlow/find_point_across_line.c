@@ -13,8 +13,8 @@ void find_point_across_line(Moby *object,Vec4 *output)
 {
     Vec4 origin,axis,difference,direction;
     origin.q=0;axis.q=0;
-    origin.f[0]=604.7000122070312f;origin.f[1]=812.5f;origin.f[2]=327.95001220703125f;
-    axis.f[0]=0.8644319772720337f;axis.f[1]=0.5027499794960022f;
+    origin.f[0]=604.7f;origin.f[1]=812.5f;origin.f[2]=327.95f;
+    axis.f[0]=0.864432f;axis.f[1]=0.50275f;
     FastVecSub(&difference,object->position,&origin);
     difference.f[2]=0;
     vec_scale_to_length(&direction,&difference,1.0f);

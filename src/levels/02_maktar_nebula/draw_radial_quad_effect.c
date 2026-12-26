@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -44,7 +45,7 @@ void DrawRadialQuadEffect(Moby *actor) {
     float temp[4];
     DrawRadialQuadEffectVars *state=actor->pvars;
     float angle=state->angle;
-    float step=6.283185482025146484375f / IntToFloat(g_spark_segment_count);
+    float step=(2 * PI) / IntToFloat(g_spark_segment_count);
     float alpha, size, halfSize;
     unsigned color;
     int i, j, kind;
@@ -73,24 +74,24 @@ void DrawRadialQuadEffect(Moby *actor) {
             quad.uv[j][1]=g_spark_quad_uv_v_table[j*2];
         }
         FastVecSub(temp, inner, ni);
-        *(VecQuad *)(quad.v[0])=*(VecQuad *)(temp);
+        vec_copy(quad.v[0], (temp));
         FastVecAdd(temp, inner, ni);
-        *(VecQuad *)(quad.v[1])=*(VecQuad *)(temp);
+        vec_copy(quad.v[1], (temp));
         FastVecSub(temp, outer, no);
-        *(VecQuad *)(quad.v[2])=*(VecQuad *)(temp);
+        vec_copy(quad.v[2], (temp));
         FastVecAdd(temp, outer, no);
-        *(VecQuad *)(quad.v[3])=*(VecQuad *)(temp);
+        vec_copy(quad.v[3], (temp));
         draw_world_quad(&quad, 0, 0);
         vec_scale_to_length(ni, ni, g_spark_outer_normal_length);
         vec_scale_to_length(no, no, g_spark_outer_normal_length);
         FastVecSub(temp, inner, ni);
-        *(VecQuad *)(quad.v[0])=*(VecQuad *)(temp);
+        vec_copy(quad.v[0], (temp));
         FastVecAdd(temp, inner, ni);
-        *(VecQuad *)(quad.v[1])=*(VecQuad *)(temp);
+        vec_copy(quad.v[1], (temp));
         FastVecSub(temp, outer, no);
-        *(VecQuad *)(quad.v[2])=*(VecQuad *)(temp);
+        vec_copy(quad.v[2], (temp));
         FastVecAdd(temp, outer, no);
-        *(VecQuad *)(quad.v[3])=*(VecQuad *)(temp);
+        vec_copy(quad.v[3], (temp));
         gfx_init_quad_packet_state(&quad, 0x2B, 1, 0x80);
         quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=g_spark_l02_quad_color;
         draw_world_quad(&quad, 0, 0);
@@ -108,6 +109,6 @@ void DrawRadialQuadEffect(Moby *actor) {
     state->unk_E0+=g_spark_uv_scroll_step;
     if (state->unk_E0>1.0f) state->unk_E0-=2.0f;
     if (state->unk_E0<-1.0f) state->unk_E0+=2.0f;
-    state->angle+=g_spark_rotation_speed*0.0002908882452175021f;
+    state->angle+=g_spark_rotation_speed*DEG_PER_SEC(1);
     if (state->angle>step) state->angle=0;
 }

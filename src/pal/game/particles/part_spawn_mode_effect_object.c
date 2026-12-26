@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "game/audio.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
@@ -12,8 +13,6 @@ extern s16 g_effect_object_id MACRO_ADDR;
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 
 extern void shop_setup_preview_object(void);
-extern s16 snd_pump_music_and_disc_read_pal(s32 unk_mode);
-extern void SwitchCachedDiscAsset_pal(s32 oclass);
 extern Moby *part_init_shared_effect_object(s32 oclass, s32 seq);
 
 /* Puts the shared preview moby in the place of a moby, as the item that is chosen now. What the class of a weapon needs

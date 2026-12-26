@@ -22,10 +22,10 @@ void chainblade_pick_wander_goal(Moby *self) {
 
     *(VecQuad *)vec = *(VecQuad *)(((char *)state->target) + 0x10);
     vec[2] += 1.0f;
-    *(VecQuad *)state->waypoint = *(VecQuad *)self->position;
+    vec_copy(state->waypoint, self->position);
     PlacePointWithPolarJitter(state->waypoint, vec, 13.0f, 45.0f, 0.2f, 0.2f);
     if (vec_distance_xy(state->waypoint, &g_chainblade_landing_point) > 10.0f) {
-        *(VecQuad *)state->waypoint = *(VecQuad *)&g_chainblade_landing_point;
+        vec_copy(state->waypoint, &g_chainblade_landing_point);
         state->waypoint[2] += 1.0f;
     }
 }

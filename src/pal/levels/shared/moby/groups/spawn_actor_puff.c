@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 #include "pvars/projectile3.h"
@@ -25,7 +26,7 @@ void spawn_actor_puff_pal(void *moby)
     vars = moby_ref->pvars;
     random_value = math_random_float_range(g_puff_random_min, g_puff_random_max);
     spawn_scale = random_value * 210000.0f;
-    life = ((s32)(math_random_int_range(vars->count_min, vars->count_max)) * 5 + 2) / 6;
+    life = PAL_FRAMES(math_random_int_range(vars->count_min, vars->count_max));
     if (moby_ref->oclass == 0xB5A) {
         params[0] = g_growing_puff_param_a;
         params[1] = g_growing_puff_param_b;

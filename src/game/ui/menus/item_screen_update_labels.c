@@ -100,13 +100,13 @@ void item_screen_update_labels(UiItemScreen *menu)
     label_draw(&menu->status);
     if (menu->selected == sel) {
         widget_set_visible(&menu->name_label, 1);
-        widget_set_position(&menu->name_label, (menu->position)[0] + -117.0f,
-                      (menu->position)[1] + 3.0f, 0.0f, 0.0f);
+        widget_set_position(&menu->name_label, menu->position[0] + -117.0f,
+                      menu->position[1] + 3.0f, 0.0f, 0.0f);
         label_draw(&menu->name_label);
     }
     if (sel == 0) {
-        int x = (menu->position)[0];
-        int y = (menu->position)[1];
+        int x = menu->position[0];
+        int y = menu->position[1];
         AppendScreenRectPacket(x + g_grid_label_rect_left, y + g_grid_label_rect_top, x + g_grid_label_rect_right, y + g_grid_label_rect_bottom,
                       0x55F0C070, 0);
     }

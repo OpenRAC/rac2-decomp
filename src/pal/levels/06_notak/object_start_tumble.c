@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -31,8 +32,8 @@ void object_start_tumble_pal(Moby *moby)
     red = FloatToInt((float)g_machine_hit_counter * 1.5f);
     set_moby_color(moby, red, FloatToInt((float)g_machine_hit_counter * 1.25f), g_machine_hit_counter);
     if (g_machine_hit_flag != 0) {
-        vec_scale_to_length(vars, vars, 0.14000002f);
-        vars->unk_08 = vars->unk_08 + 0.22000001f;
+        vec_scale_to_length(vars, vars, PAL_SPEED(PER_SEC(7)));
+        vars->unk_08 = vars->unk_08 + PAL_SPEED(PER_SEC(11));
         moby->update = moby_fade_out_update_pal;
         moby->scale = moby->scale * 0.75f;
         set_moby_color(moby, 0x10, 0x10, 0x10);
@@ -63,7 +64,7 @@ void breakable_l06_object_update_pal(Moby *moby)
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)moby->rot_rows[1], -0.040000003f);
+        FastVecScale(impulse, (char *)moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
         part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
@@ -94,7 +95,7 @@ void breakable_object_alt_update_pal(Moby *moby)
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)moby->rot_rows[1], -0.040000003f);
+        FastVecScale(impulse, (char *)moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
         part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);

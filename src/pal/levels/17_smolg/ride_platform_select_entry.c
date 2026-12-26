@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -44,7 +45,7 @@ void ride_platform_select_entry_pal(Moby *self) {
             moby->command = i;
             moby->state = 2;
             moby->draw_dist = 0x80;
-            data->cooldown = g_platform_move_speed * 0.020000001f;
+            data->cooldown = g_platform_move_speed * PAL_SPEED(PER_SEC(1));
             data->active = 1;
             data->current = -1;
             return;

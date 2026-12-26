@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -57,7 +58,7 @@ s32 enemy_aim_at_group_entity_in_cone_c(Moby *obj)
     aim_point[1] = obj->position[1];
     aim_point[2] = obj->position[2];
     aim_point[3] = 2.0f;
-    *(VecQuad *)pos_copy = *(VecQuad *)aim_point;
+    vec_copy(pos_copy, aim_point);
     if (fast_bsphere_check(pos_copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -74,12 +75,12 @@ s32 enemy_aim_at_group_entity_in_cone_c(Moby *obj)
         if (!(vec_distance_xy(obj->position, entity->position) < g_enemy_aim_range_c))
             continue;
         angle_to_entity = fast_arc_tan(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->rot[2], angle_to_entity) < g_enemy_aim_cone_deg_c * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], angle_to_entity) < g_enemy_aim_cone_deg_c * DEG(1)))
             continue;
         if (id_ptr == 0)
             return 0;
         FastVecSub(aim_point, obj->position, entity->position);
-        turn_angle = g_enemy_aim_turn_deg_c * 0.017453294f;
+        turn_angle = g_enemy_aim_turn_deg_c * DEG(1);
         angle_to_entity = fast_arc_tan(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
         math_apply_axis_rotation_to_quat(aim_point, aim_point, ((unsigned char *)obj->rot_rows[2]),
                       fast_subtract_rotations(obj->rot[2], angle_to_entity) >= 0.0f ? -turn_angle : turn_angle);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/hero.h"
 #include "vector_math.h"
@@ -28,12 +29,12 @@ void spinning_object_move_along_ground_pal(Moby *object)
     matrix_mul_vec3(&local.velocity,&local.velocity,object->rot_rows);
     alignment=FastVecDot(&local.previous,g_hero.motion.move_dir);
     if (g_hero.stick_magnitude>0.5f && alignment>0.5f)
-        ApproachValue(&vars->roll_speed,alignment*0.10000001f,0.002f);
+        ApproachValue(&vars->roll_speed,alignment*PAL_SPEED(PER_SEC(5)),0.002f);
     else ApproachValue(&vars->roll_speed,0.0f,0.002f);
     if (vars->roll_speed!=0.0f) {
         vec_scale_to_length(&local.lateral,g_hero.motion.move_dir,vars->roll_speed);
         FastVecAdd(&local.velocity,&local.velocity,&local.lateral);
-        vars->roll+=vars->roll_speed/(vars->radius*6.28318548f);
+        vars->roll+=vars->roll_speed/(vars->radius*(2 * PI));
         if (vars->roll>1.0f) vars->roll=1.0f;
     }
     FastVecAdd(&local.velocity,&local.velocity,object->position);

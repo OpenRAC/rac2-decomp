@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -96,7 +97,7 @@ void joba_enemy_update_state_machine(Moby *self) {
             vec_clear_128(pvars->velocity);
             if (self->behavior == 2) pvars->velocity[2]=g_joba_move_distance / (f32)g_joba_move_frame_count;
             else pvars->velocity[2]=-g_joba_move_distance / (f32)g_joba_move_frame_count;
-            pvars->roll=3.1415927410125732f / (f32)g_joba_move_frame_count;
+            pvars->roll=PI / (f32)g_joba_move_frame_count;
             pvars->move_frames=0;
         } else if (self->command == 0) {
             if (self->anim_flags&MOBY_ANIM_ENDED) { self->command=1; SetAnimation(self,10,0,0); }
@@ -187,12 +188,12 @@ void joba_enemy_update_state_machine(Moby *self) {
             arena_center=arena_get_center_point(((s32)self->parent));
             FastVecSub(pvars->velocity,arena_center,self->position);
             pvars->velocity[2]=0;
-            vec_scale_to_length(pvars->velocity,pvars->velocity,0.1666666716337204f);
+            vec_scale_to_length(pvars->velocity,pvars->velocity,PER_SEC(10));
             self->anim_speed=g_joba_state_value_a;
             joba_enemy_clear_counters(self);
             self->flags&=0xEFFF;
         }
-        pvars->velocity[2]-=0.0027777778450399637f;
+        pvars->velocity[2]-=PER_SEC_SQ(10);
         FastVecAdd(self->position,self->position,pvars->velocity);
         arena_center=arena_get_center_point(((s32)self->parent));
         if (self->position[2]<arena_center[2]+5 || !math_random_int_below(0x1C2) || self->state_time>=301) {

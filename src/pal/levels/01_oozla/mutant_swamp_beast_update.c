@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -87,8 +88,8 @@ void mutant_swamp_beast_update_pal(Moby *moby)
             switch (moby->state) {
             case 0:
                 if (STATE_INT(0x32C)>=18)
-                    ApproachValue((float *)&state->movement_step,0.040000003f,0.0016000001f);
-                else ApproachValue((float *)&state->movement_step,0.0f,0.0016000001f);
+                    ApproachValue((float *)&state->movement_step,PAL_SPEED(PER_SEC(2)),PAL_ACCEL(PER_SEC_SQ(4)));
+                else ApproachValue((float *)&state->movement_step,0.0f,PAL_ACCEL(PER_SEC_SQ(4)));
                 if (fast_dec_word_timer((int *)&state->handle)) {
                     if (moby->next_seq!=4) anim_start_blended_pal(moby,4,0,math_random_int_range(18,24));
                     moby_set_state(moby,1,-1);
@@ -109,12 +110,12 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                 if (fast_dec_word_timer((int *)(&state->timer_360))) {
                     swamp_beast_find_best_patrol_position(moby,&local.target);
                     FastVecSub(&local.delta,&local.target,moby->position);
-                    if (FastVecLength(&local.delta)*0.03333333507180214f < 0.16000001f)
-                        speed=FastVecLength(&local.delta)*0.03333333507180214f;
-                    else speed=0.16000001f;
+                    if (FastVecLength(&local.delta)*PER_SEC(2) < PAL_SPEED(PER_SEC(8)))
+                        speed=FastVecLength(&local.delta)*PER_SEC(2);
+                    else speed=PAL_SPEED(PER_SEC(8));
                     vec_scale_to_length(&local.delta,&local.delta,speed);
                     duration=0.0f;
-                    ((float *)&local.delta)[2]=weapon_compute_shot_launch_speed(moby->position,&local.target,&duration,speed,-0.0072000003f);
+                    ((float *)&local.delta)[2]=weapon_compute_shot_launch_speed(moby->position,&local.target,&duration,speed,-PAL_ACCEL(0.005f));
                     qcopy(state->last_step, &local.delta);
                     qcopy(state->patrol_goal, &local.target);
                     PlayMobySound(5,0,(char *)moby);
@@ -144,7 +145,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
             angle=fast_arc_tan(STATE_FLOAT(0x2E0)-moby->position[0],STATE_FLOAT(0x2E4)-moby->position[1]);
             MobySpringTurn(moby,angle,STATE_FLOAT(0x124)*10.0f,STATE_FLOAT(0x134)*10.0f,STATE_FLOAT(0x12C)*10.0f,
                           &state->move.turn_velocity);
-            STATE_FLOAT(0x2F8)-=0.0072000003f;
+            STATE_FLOAT(0x2F8)-=PAL_ACCEL(0.005f);
             if (!(STATE_FLOAT(0x2F8)<0.0f)) goto phase_done;
             if (!(math_fabs(moby->position[2]-STATE_FLOAT(0x2E8)) < -STATE_FLOAT(0x2F8))) goto phase_done;
             moby->collision=moby->pclass->collision;
@@ -161,8 +162,8 @@ void mutant_swamp_beast_update_pal(Moby *moby)
             switch (action) {
             case 0:
                 if (STATE_INT(0x32C)>=18)
-                    ApproachValue((float *)&state->movement_step,0.040000003f,0.0016000001f);
-                else ApproachValue((float *)&state->movement_step,0.0f,0.0016000001f);
+                    ApproachValue((float *)&state->movement_step,PAL_SPEED(PER_SEC(2)),PAL_ACCEL(PER_SEC_SQ(4)));
+                else ApproachValue((float *)&state->movement_step,0.0f,PAL_ACCEL(PER_SEC_SQ(4)));
                 if (fast_dec_word_timer((int *)&state->handle)) {
                     if (!moby->command) {
                         STATE_INT(0x32C)=150;
@@ -194,14 +195,14 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                 }
                 break;
             case 2:
-                weave=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.013962637f))*0.8726646900177002f;
+                weave=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.013962637f))*DEG(50);
                 if (vec_distance_xy(moby->position,state->aim.position)<4.75f) weave=0.0f;
                 swamp_beast_move_with_speed_pal(moby,state->patrol_goal,&weave);
                 part_spawn_surface_particles((char *)moby,1,-1.0f);
                 if (vec_distance_xy(moby->position,STATE_POINTER(0x240)+0x10)<3.75f) {
                     if (math_fabs(moby->position[2]-*(float *)(STATE_POINTER(0x240)+0x18))<0.5f) {
                         angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-moby->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-moby->position[1]);
-                        if (FastDiffRots(moby->rot[2],angle)<0.174532949924469f) {
+                        if (FastDiffRots(moby->rot[2],angle)<DEG(10)) {
                             qzero(state->move.velocity);
                             state->touches_hero=0;
                             if (moby->next_seq!=10) anim_start_blended_pal(moby,10,g_swamp_beast_anim_blend_frames,math_random_int_range(16,22));
@@ -237,7 +238,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                     g_moby_l01_table[STATE_INT(0x38C)*256+0xBC])) moby_set_state(moby,7,-1);
                 break;
             case 7:
-                pursuit=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.013962637f))*0.8726646900177002f;
+                pursuit=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.013962637f))*DEG(50);
                 qcopy(state->patrol_goal, g_swamp_patrol_positions[STATE_INT(0x380)].position);
                 swamp_beast_move_with_speed_pal(moby,state->patrol_goal,&pursuit);
                 part_spawn_surface_particles((char *)moby,1,-1.0f);
@@ -295,7 +296,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
             if (vec_distance_xy(moby->position,STATE_POINTER(0x240)+0x10)<3.5f) {
                 if (math_fabs(moby->position[2]-*(float *)(STATE_POINTER(0x240)+0x18))<0.5f) {
                     angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-moby->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-moby->position[1]);
-                    if (FastDiffRots(moby->rot[2],angle)<0.523598849773407f) {
+                    if (FastDiffRots(moby->rot[2],angle)<DEG(30)) {
                         qzero(state->move.velocity);
                         state->touches_hero=0;
                         if (moby->next_seq!=10) anim_start_blended_pal(moby,10,g_swamp_beast_anim_blend_frames,math_random_int_range(8,12));
@@ -398,12 +399,12 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                 }
                 yaw=fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[0]);
                 pitch=-fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[1]);
-                if (yaw>0.698131799697876f) yaw=0.698131799697876f;
-                else if (yaw<-0.698131799697876f) yaw=-0.698131799697876f;
-                if (pitch>0.698131799697876f) pitch=0.698131799697876f;
-                else if (pitch<-0.698131799697876f) pitch=-0.698131799697876f;
-                math_approach_target_with_direction_mode(&moby->rot[1],yaw,0.0025132746f,0.0025132746f,0.12566373f,&state->pitch_velocity,0);
-                math_approach_target_with_direction_mode(moby->rot,pitch,0.0025132746f,0.0025132746f,0.12566373f,&state->yaw_velocity,0);
+                if (yaw>DEG(40)) yaw=DEG(40);
+                else if (yaw<-DEG(40)) yaw=-DEG(40);
+                if (pitch>DEG(40)) pitch=DEG(40);
+                else if (pitch<-DEG(40)) pitch=-DEG(40);
+                math_approach_target_with_direction_mode(&moby->rot[1],yaw,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))),&state->pitch_velocity,0);
+                math_approach_target_with_direction_mode(moby->rot,pitch,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))),&state->yaw_velocity,0);
             }
             swamp_beast_update_timers_pal(moby);
     }

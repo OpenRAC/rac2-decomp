@@ -44,7 +44,7 @@ void gfx_draw_record_glow_markers(Moby *moby) {
     entry = list_start;
     do {
         record = g_record_table + ((*entry & 0x7FFF) << 6);
-        *(VecQuad *)position = *(VecQuad *)(record + 0x30);
+        vec_copy(position, record + 0x30);
         matrix_mul_vec3(offset, g_record_glow_marker_vec, record);
         FastVecAdd(position, position, offset);
         FastVecSub(to_camera, g_camera_l02_position, position);

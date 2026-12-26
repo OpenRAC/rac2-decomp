@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -41,11 +42,15 @@ extern DrawCallback_r002E6CF0 r1_D_0018DC40_002E6CF0[];
 
 extern void *r1_D_0018DD40_002E6CF0[];
 
-/* rac1-decomp src/game/draw.c: func_001F49B0 */
+/* Functions that draw something in this frame, in four lists for four moments of it. */
+typedef void (*DrawCallback)(void *);
+#define DRAW_CALLBACKS 64 /* in each list */
+
 /* Adds a draw callback and its argument to the first list, if there is room. */
-void gfx_add_draw_callback_first(DrawCallback_r002E6CF0 fn, void *arg) {
+/* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
+void gfx_add_draw_callback_first(DrawCallback fn, void *arg) {
     int count = r1_D_0015F564_002E6CF0;
-    if (count < 0x40) {
+    if (count < DRAW_CALLBACKS) {
         r1_D_0018DC40_002E6CF0[count] = fn;
         r1_D_0018DD40_002E6CF0[count] = arg;
         r1_D_0015F564_002E6CF0 = count + 1;
@@ -81,11 +86,11 @@ extern DrawCallback_r002E6DB8 r1_D_0018DC40_002E6DB8[];
 
 extern void *r1_D_0018DD40_002E6DB8[];
 
-/* rac1-decomp src/game/draw.c: func_001F49B0 */
 /* Adds a draw callback and its argument to the second list, if there is room. */
+/* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
 void gfx_add_draw_callback_second(DrawCallback_r002E6DB8 fn, void *arg) {
     int count = r1_D_0015F564_002E6DB8;
-    if (count < 0x40) {
+    if (count < DRAW_CALLBACKS) {
         r1_D_0018DC40_002E6DB8[count] = fn;
         r1_D_0018DD40_002E6DB8[count] = arg;
         r1_D_0015F564_002E6DB8 = count + 1;
@@ -132,11 +137,11 @@ extern DrawCallback_r002E6EF8 r1_D_0018DC40_002E6EF8[];
 
 extern void *r1_D_0018DD40_002E6EF8[];
 
-/* rac1-decomp src/game/draw.c: func_001F49B0 */
 /* Adds a draw callback and its argument to the third list, if there is room. */
+/* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
 void gfx_add_draw_callback_third(DrawCallback_r002E6EF8 fn, void *arg) {
     int count = r1_D_0015F564_002E6EF8;
-    if (count < 0x40) {
+    if (count < DRAW_CALLBACKS) {
         r1_D_0018DC40_002E6EF8[count] = fn;
         r1_D_0018DD40_002E6EF8[count] = arg;
         r1_D_0015F564_002E6EF8 = count + 1;
@@ -211,7 +216,7 @@ void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *veloci
     int first, middle, last;
     int texture = 0x1003C;
     float scale, small;
-    gravity *= 0.00027777778f;
+    gravity *= PER_SEC_SQ(1);
     palette &= 0xFF;
     for (i = 0; i < count; i++) {
         vec_random_direction(&position, 0.0f, positionSpread);
@@ -265,20 +270,20 @@ extern float ref_L00_002ED808_00(float, float);
 extern void ref_L00_002ED808_01(void *, int, int);
 
 /* Steps the sixteen slots: eases the angle down by five degrees a tick and drops a slot
-   when its countdown reaches zero. 0.087266475f is 0x3DB2B8C4 as retail materialises it. */
+   when its countdown reaches zero. DEG(5) is 0x3DB2B8C4 as retail materialises it. */
 void part_l00_update_effect_slots(void) {
     ParticleEffectSlotsData *entry = g_particle_l00_effect_slots;
     int i = 15;
 
     do {
-        if ((short)entry->unk_010 > 0) {
-            entry->unk_018 = ref_L00_002ED808_00(entry->unk_018, 0.087266475f);
-            if ((short)entry->unk_010 >= 13)
-                entry->unk_012 += 5;
+        if ((short)entry->frames > 0) {
+            entry->angle = ref_L00_002ED808_00(entry->angle, DEG(5));
+            if ((short)entry->frames >= 13)
+                entry->alpha += 5;
             else
-                entry->unk_012 -= 5;
-            entry->unk_010--;
-            if ((short)entry->unk_010 <= 0)
+                entry->alpha -= 5;
+            entry->frames--;
+            if ((short)entry->frames <= 0)
                 ref_L00_002ED808_01(entry, 0, 0x20);
         }
         i--;

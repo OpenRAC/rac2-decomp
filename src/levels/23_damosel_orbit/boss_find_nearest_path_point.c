@@ -32,7 +32,7 @@ void boss_find_nearest_path_point(char *outPoint, char *nearPos, int onlyAllowed
 
                 if (d < best) {
                     best = d;
-                    *(VecQuad *)outPoint = *(VecQuad *)e;
+                    vec_copy(outPoint, e);
                 }
             }
         }

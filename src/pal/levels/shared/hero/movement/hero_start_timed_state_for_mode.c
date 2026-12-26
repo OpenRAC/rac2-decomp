@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/hero.h"
@@ -71,7 +72,7 @@ void UpdateHeroSlotCallbacks_pal(void)
                     && *(int *)(block + 0x1248) != 10)
                     continue;
             }
-            if (entry != 0 && entry->state != 254 && entry->state != 253 && i != 6) {
+            if (entry != 0 && entry->state != MOBY_FREE && entry->state != MOBY_DELETED && i != 6) {
                 callback = entry->update;
                 if (callback != 0)
                     callback((char *)entry);
@@ -86,11 +87,9 @@ extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
 extern void hero_update_collision_capsule_pal(void);
 extern int hero_l00_set_move_state_pal(int, int);
-extern int g_pad_pressed_flags[];
 extern char g_str_timed_state_text_a[];
 extern char g_str_timed_state_text_b[];
 extern char g_str_timed_state_text_c[];
-extern int g_pad_pressed_flags[];
 
 /* Reset the hero update state, install the requested mode and object, and update the mode-one counters. */
 void SetHeroMode_pal(int mode, int value, char *object)
@@ -118,7 +117,7 @@ void SetHeroMode_pal(int mode, int value, char *object)
         q[0x22B4] = (char)mode;
         *(int *)(q + 0xC14) = (int)object;
         *(int *)(q + 0x2290) = (int)object;
-        if ((unsigned char)mode == 1 && (g_pad_pressed_flags[0] & 0x10) != 0) {
+        if ((unsigned char)mode == 1 && (g_pad_state.held & PAD_TRIANGLE) != 0) {
             hud_set_slot_contents(0x23, 0, g_str_timed_state_text_a,
                              g_str_timed_state_text_b, g_str_timed_state_text_c, 0, 0);
             level_run_slot_callback(3);

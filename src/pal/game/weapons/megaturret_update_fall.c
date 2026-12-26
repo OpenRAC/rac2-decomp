@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -18,9 +19,9 @@ void megaturret_update_fall_pal(void *obj)
     void *vars = moby->pvars;
     VecQuad local;
 
-    *(VecQuad *)&local = *(VecQuad *)position;
+    vec_copy(&local, position);
     FastVecAdd(position, position, vars);
-    vec_add_object_direction_scaled(position, vars, g_object_direction_scale * 4.0000003e-05f);
+    vec_add_object_direction_scaled(position, vars, g_object_direction_scale * PAL_ACCEL(PER_SEC_SQ(0.1f)));
     if (CollLine(&local, position, 0x10, moby, 0) != 0)
         moby->state = 8;
 }

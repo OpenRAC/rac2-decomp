@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/cloud_sparkle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -46,14 +47,14 @@ void cloud_sparkle_field_update(Moby *moby) {
             return;
         }
         {
-        float step = 0.0166666675f;
-        float angle0 = 1.047197699546814f;
-        float angle1 = 2.094395399093628f;
+        float step = PER_SEC(1);
+        float angle0 = DEG(60);
+        float angle1 = DEG(120);
         float angle2;
         int alpha=255;
         vars->phase = 0.0f;
         vars->phase_speed = step;
-        angle2=-2.094395399093628f;
+        angle2=-DEG(120);
         scratch.init.rotations[0].q=0; scratch.init.rotations[1].q=0; scratch.init.rotations[2].q=0;
         scratch.init.rotations[0].v.z=angle0;
         scratch.init.rotations[1].v.z=angle1;
@@ -112,24 +113,24 @@ void cloud_sparkle_field_update(Moby *moby) {
             vec_subtract_vec4(&scratch.update.visible,&scratch.update.temp,g_view_origin_vec);
             if(FastVecDot(g_view_origin_vec+0x230,&scratch.update.visible)<=0.0f) continue;
             {
-            float one=1.0f, lower=1.396263599395752f, lowEnd, highStart, upper;
+            float one=1.0f, lower=DEG(80), lowEnd, highStart, upper;
             weight=0.0f;
-            lowEnd=1.466076731681824f;
-            yaw=math_wrap_angle_to_pi(vars->phase*0.392699122f);
-            highStart=1.65806293f;
-            upper=2.26892829f;
-            pitch=math_wrap_angle_to_pi(vars->phase*0.581194639f);
+            lowEnd=DEG(84);
+            yaw=math_wrap_angle_to_pi(vars->phase*DEG_PER_SEC(1350));
+            highStart=DEG(95);
+            upper=DEG(130);
+            pitch=math_wrap_angle_to_pi(vars->phase*0.58119464f);
             cos_pitch=FastSin(pitch);
             scratch.update.direction.v.x=cos_pitch*FastCos(yaw);
             scratch.update.direction.v.y=cos_pitch*FastSin(yaw);
             scratch.update.direction.v.z=FastCos(pitch);
             vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,moby->position);
             vec_scale_to_length(&scratch.update.position,&scratch.update.position,one);
-            elevation=1.57079637f-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
+            elevation=(PI / 2)-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
             if(elevation>lower) {
-                if(elevation<=lowEnd) weight=math_smooth_step((elevation-lower)/0.0698131323f);
+                if(elevation<=lowEnd) weight=math_smooth_step((elevation-lower)/0.06981313f);
                 else if(elevation<=highStart) weight=one;
-                else if(elevation<=upper) weight=one-math_smooth_step((elevation-highStart)/0.610865355f);
+                else if(elevation<=upper) weight=one-math_smooth_step((elevation-highStart)/0.61086535f);
             }
             color=32;
             if(weight!=0) {

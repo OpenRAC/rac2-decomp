@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -45,20 +46,20 @@ void drone_launcher_update_state_pal(Moby *moby)
         vars->info.look_height = FloatToInt(12.0f);
         vars->sway =
             math_random_float_range(-vars->sway, vars->sway) *
-            0.01745329424738884f;
+            DEG(1);
         moby->update_dist = 0x80;
         vars->unk_1D4 = 1;
-        vars->speed *= 0.020000001f;
-        moby_set_controller_speed_limits(moby, 0.040000003f, 2.0000002f,
-                      0.0016755164f, 0.12566373f);
+        vars->speed *= PAL_SPEED(PER_SEC(1));
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(100)), PAL_SPEED(PER_SEC(100)),
+                      PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         vars->move.flags |= 4;
         vars->move.radius = 0.75f;
         vars->move.max_step_up = 0.75f;
         vars->move.clearance = 0;
         vars->move.max_step_down = 0.5f;
-        vars->move.max_slope = 1.134464144706726f;
-        vars->move.walk_angle = 0.523598849773407f;
-        vars->move.gravity = 0.004f;
+        vars->move.max_slope = DEG(65);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PAL_ACCEL(PER_SEC_SQ(10));
         get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         vars->info.weight = 3;
         vars->info.aim_height = 0;
@@ -114,7 +115,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             vec_random_direction(jitter, -0.2f, 0.2f);
             FastVecAdd(push, push, jitter);
             if (vars->mode == 0) {
-                push[2] = math_random_float_range(0.0f, 0.0f) * 0.00040000002f;
+                push[2] = math_random_float_range(0.0f, 0.0f) * PAL_ACCEL(PER_SEC_SQ(1));
                 push[3] = HIT_PUSH_MARK;
             } else {
                 FastVecSub(to_center, arena_get_center_point(moby->parent),
@@ -130,7 +131,7 @@ void drone_launcher_update_state_pal(Moby *moby)
                 }
             }
             FastVecAdd(vars->move.velocity, vars->move.velocity, push);
-            vec_random_direction(jitter, 0.0025132746f, 0.010053098f);
+            vec_random_direction(jitter, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG(0.4f)));
             vars->spin[0] = FastAddRotations(vars->spin[0], jitter[0]);
             vars->spin[1] = FastAddRotations(vars->spin[1], jitter[1]);
             vars->spin[2] = FastAddRotations(vars->spin[2], jitter[2]);

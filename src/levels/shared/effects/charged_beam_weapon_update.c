@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/charged_beam_weapon.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -52,7 +53,7 @@ void charged_beam_weapon_update(Moby *moby)
     switch (moby->state) {
     case 0: {
         int i, handle;
-        state->cooldown = 0.3666666746f;
+        state->cooldown = PER_SEC(22);
         moby->state = 1;
         g_charged_beam_state.time = -1.0f;
         g_charged_beam_phase = 0;
@@ -68,16 +69,16 @@ void charged_beam_weapon_update(Moby *moby)
         for (i = 0; i < 4; i++) {
             BeamOscillatorEntry *entry = &g_beam_oscillator_table[i];
             entry->angle0[0] = 0.0f; entry->angle0[1] = 0.0f; entry->angle0[2] = 0.0f;
-            entry->unk_00C[0] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_00C[1] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_00C[2] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds[0] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds[1] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds[2] = math_random_signed_float_range(0.05f, 0.3f);
             entry->scale0[0] = math_random_float_range(0.25f, 0.75f);
             entry->scale0[1] = math_random_float_range(0.25f, 0.75f);
             entry->scale0[2] = math_random_float_range(0.25f, 0.75f);
             entry->angle1[0] = 0.0f; entry->angle1[1] = 0.0f; entry->angle1[2] = 0.0f;
-            entry->unk_030[0] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_030[1] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->unk_030[2] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds_2[0] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds_2[1] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->speeds_2[2] = math_random_signed_float_range(0.05f, 0.3f);
             entry->scale1[0] = math_random_float_range(0.25f, 0.75f);
             entry->scale1[1] = math_random_float_range(0.25f, 0.75f);
             entry->scale1[2] = math_random_float_range(0.25f, 0.75f);
@@ -157,14 +158,14 @@ updateCharge:
         if (charge > limit) {
             float speed;
             moby_transform_joint_to_world(moby, 0, (char *)origin);
-            speed = 0.3333333433f;
+            speed = PER_SEC(20);
             if (g_hero.item_near_wall == 1) {
                 speed = -speed;
                 vec_scale_to_length(velocity, moby->rot_rows[1], speed);
             } else
                 vec_scale_to_length(velocity, g_hero.facing, speed);
             if (g_hero.aim_target)
-                vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, 0.3333333433f);
+                vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, PER_SEC(20));
             g_charged_beam_effect_moby = effect_spawn_moby(moby, (char *)state->handle, (char *)origin, (char *)velocity);
             if (g_charged_beam_effect_moby)
                 *(char **)(g_charged_beam_effect_moby + 0xB8) = moby;
@@ -185,7 +186,7 @@ updateCharge:
     }
     if (moby->in_view)
         ref_L00_003A0F30_00(weapon_draw_beam_network, moby);
-    state->glow_phase = FastAddRotations(state->glow_phase, state->charge * 0.3141593039f);
+    state->glow_phase = FastAddRotations(state->glow_phase, state->charge * DEG(18));
     state->glow_sin = FastSin(state->glow_phase * 0.5f);
     state->glow_cos = FastCos(state->glow_phase * 0.5f);
     }

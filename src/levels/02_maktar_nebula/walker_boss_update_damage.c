@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
@@ -49,10 +50,10 @@ void walker_boss_update_damage(Moby *moby) {
         init_vars->weight = 1.0f;
         init_vars->scale = 1.0f;
         init_vars->phase = 2;
-        init_vars->turn = 1.1344641f;
-        init_vars->maximum = 0.52359885f;
+        init_vars->turn = DEG(65);
+        init_vars->maximum = DEG(30);
         init_vars->epsilon = 0.01f;
-        init_vars->rate = 0.013888889f;
+        init_vars->rate = PER_SEC_SQ(50);
         init_vars->radius = 11.0f;
         init_vars->ready = 0;
         init_vars->enabled = 0;
@@ -114,7 +115,7 @@ void walker_boss_update_damage(Moby *moby) {
         qcopy(vars->target_position, body_part->position);
     if (vars->info.morph == 2) {
         hit_source = vars->hit_source;
-        if (hit_source && hit_source->state != 254 && hit_source->state != 253 &&
+        if (hit_source && hit_source->state != MOBY_FREE && hit_source->state != MOBY_DELETED &&
             hit_source->state >= 3) {
             chainblade_advance_health_phase(vars->hit_source);
             arena_set_current_boss(moby->parent, vars->hit_source);

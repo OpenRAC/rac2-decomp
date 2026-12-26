@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/hit_info.h"
 #include "pvars/sweeping_laser.h"
 #include "structs/voice.h"
@@ -37,8 +39,8 @@ void sweeping_laser_update(Moby *object)
     case 0:
         object->position[2]+=0.57f;
         qcopy(state,object->position);
-        ((float *)&local.beam)[0]=FastCos(FastAddRotations(object->rot[2],1.570796490f))*9.5f;
-        ((float *)&local.beam)[1]=FastSin(FastAddRotations(object->rot[2],1.570796490f))*9.5f;
+        ((float *)&local.beam)[0]=FastCos(FastAddRotations(object->rot[2],DEG(90)))*9.5f;
+        ((float *)&local.beam)[1]=FastSin(FastAddRotations(object->rot[2],DEG(90)))*9.5f;
         ((float *)&local.beam)[2]=0.0f;
         FastVecAdd(state->target,((float *)&local.beam),object->position);
         state->sound=-1;
@@ -47,15 +49,15 @@ void sweeping_laser_update(Moby *object)
         break;
     case 1:
         sound4=VOICE_ROW(state->sound);
-        if(((char *)sound4->voice.moby)!=object || (sound4->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object->position,state->target,&state->velocity,0.001111111138f,0.002222222276f,0.06666667014f);
-        if(vec_distance_xy(object->position,state->target)<0.03333333507f) moby_set_state((unsigned char *)object,2,-1);
+        if(((char *)sound4->voice.moby)!=object || sound4->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        vec_spring_to_target(object->position,state->target,&state->velocity,PER_SEC_SQ(4),PER_SEC_SQ(8),PER_SEC(4));
+        if(vec_distance_xy(object->position,state->target)<PER_SEC(2)) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
         sound2=VOICE_ROW(state->sound);
-        if(((char *)sound2->voice.moby)!=object || (sound2->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object->position,state,&state->velocity,0.001111111138f,0.002222222276f,0.06666667014f);
-        if(vec_distance_xy(object->position,state)<0.03333333507f) moby_set_state((unsigned char *)object,1,-1);
+        if(((char *)sound2->voice.moby)!=object || sound2->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        vec_spring_to_target(object->position,state,&state->velocity,PER_SEC_SQ(4),PER_SEC_SQ(8),PER_SEC(4));
+        if(vec_distance_xy(object->position,state)<PER_SEC(2)) moby_set_state((unsigned char *)object,1,-1);
         break;
     }
     gfx_add_draw_callback_first(DrawBeamQuads,object);
@@ -69,7 +71,7 @@ void sweeping_laser_update(Moby *object)
         handle=state->handle;
         if(handle!=-1) {
             sound=VOICE_ROW(handle);
-            if(((char *)sound->voice.moby)==object && (sound->voice.state)!=VOICE_FREE) goto sound_ready;
+            if(((char *)sound->voice.moby)==object && sound->voice.state!=VOICE_FREE) goto sound_ready;
         }
         state->handle=snd_play_from_class_bank(1,0,object,0x113a);
     }
@@ -79,7 +81,7 @@ sound_ready:
     if(target!=0) {
         math_closest_point_on_segment(&local.closest,object->position,((float *)&local.beam),target->position);
         if(vec_distance_xy(&local.closest,target->position)<0.15f) {
-            if(target->oclass==0xb58) {
+            if(target->oclass==MOBY_CLASS_SPIDER_BOT) {
                 if(target->state!=5) tracked_moby_set_state(1,2);
             } else if(target->state!=5) global_object_start((char *)1,2);
         }

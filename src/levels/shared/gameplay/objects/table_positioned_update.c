@@ -22,6 +22,6 @@ void table_positioned_update(Moby *object)
     entry = g_positioned_entry_table[vars->entry_index];
     vars->unk_18 = entry;
     vars->unk_14 = 0;
-    *(VecQuad *)object->position = *(VecQuad *)(entry + 0x10);
+    vec_copy(object->position, entry + 0x10);
     moby_set_state(object, 1, -1);
 }

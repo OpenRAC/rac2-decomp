@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "game/moby.h"
@@ -32,7 +33,7 @@ void yeedil_boss_init_damage(Moby *moby) {
   pvars->move.clearance=0.5f; pvars->move.radius=4.0f;
   pvars->move.ground_height=coll_probe_ground_height_below(moby->position,0,0.5f);
   pvars->move.max_step_up=2.0f; pvars->move.max_step_down=2.0f;
-  pvars->move.max_slope=3.1415927f; pvars->attack_mask=15;
+  pvars->move.max_slope=PI; pvars->attack_mask=15;
   health=IntToFloat(pvars->info.max_health);
   pvars->next_health=(2.0f-(float)pvars->stage)*(health*0.33333f);
   yeedil_boss_init_group(moby); yeedil_boss_disable_hazards(moby,0);

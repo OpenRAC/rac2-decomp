@@ -1,6 +1,8 @@
 /* level_script_update_us2, the USA v2.00 copy of level_script_update: the same C,
  * where the 0xFA0 objects also skip the call while g_current_map_index is 0x33. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -77,11 +79,11 @@ void level_script_update_us2(void *incoming)
                 int wanted = MOBY_CLASS_TV_SCREENS;
                 if (object->oclass == wanted && g_current_map_index != 0x33 && object->pvars)
                     math_store_angle_update_result((char *)object,(float *)(object->pvars+0xC),
-                                      0x80AAAAD2,0x80396464,0.06108653545f);
+                                      0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }
         }
     }
-    if (g_current_map_index != 20) return;
+    if (g_current_map_index != LEVEL_YEEDIL) return;
     if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
         {
             Hero *hero = ((Hero *)&g_hero);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -44,7 +45,7 @@ expired:
 update:
     motion.f[0] = 0.0f;
     motion.f[1] = 0.0f;
-    motion.f[2] = -0.00020000001f;
+    motion.f[2] = -PAL_ACCEL(PER_SEC_SQ(0.5f));
     motion.f[3] = 0.0f;
     FastVecAdd(velocity, motion.f, velocity);
     velocity[3] = floor + g_particle_floor_offset;
@@ -81,7 +82,7 @@ void part_update_owner_following_spark_pal(char *self)
     p->vz = v[2];
     if (g_current_game_mode == GAME_MODE_PLAY) {
         owner = p->owner;
-        if (owner != 0 && owner->state != 0xFE && owner->state != 0xFD) {
+        if (owner != 0 && owner->state != MOBY_FREE && owner->state != MOBY_DELETED) {
             w[0] = p->ox;
             w[1] = p->oy;
             w[2] = p->oz;

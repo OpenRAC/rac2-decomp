@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 
+#include "structs/pad.h"
 #include "structs/hero.h"
 extern u8 g_item_slot_to_record[];
 extern void weapon_wheel_init_pal(void);
@@ -14,7 +15,6 @@ extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
 extern s32 hero_l20_set_move_state_pal(s32, s32);
 extern void set_hero_animation_pal(f32, s32, s32);
-extern s32 g_pad_pressed_flags[];
 extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 
 /*W23E*/
@@ -41,7 +41,7 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *att
     g_hero.vehicle_moby = (s32)attach_object;
     g_hero.moby = (s32)attach_object;
     if ((new_mode & 0xFF) == 1) {
-        if (g_pad_pressed_flags[0] & 0x10) {
+        if (g_pad_state.held & PAD_TRIANGLE) {
             hud_set_slot_contents(0x23, 0, (void *)weapon_wheel_init_pal, (void *)UpdateRadialMenuSelection_pal,
                           (void *)DrawRadialSelectorPanel_pal, 0, 0);
             level_run_slot_callback(3);

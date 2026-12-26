@@ -1,18 +1,15 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "structs/movie.h"
 
 
 /* Returns the next free video output frame, or 0 if there is none. */
-void *mpeg_vobuf_get_next_frame(int *pool)
-{
-    int result;
-    long isFull;
-    isFull = voBufIsFull((unsigned char *)pool);
-    if (isFull == 0)
-        result = *pool + pool[2] * 0xd0000;
-    else
-        result = 0;
-    return result;
+/* rac1-decomp src/game/movie/vobuf.c: voBufGetData() */
+char *mpeg_vobuf_get_next_frame(VoBuf *buf) {
+    if (voBufIsFull(buf)) {
+        return 0;
+    }
+    return buf->frames + buf->put * VO_FRAME_SIZE;
 }
 
 /* Returns true when no video output frame is filled. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -26,8 +27,8 @@ void beam_draw_anchor_glow_level(Moby *moby) {
     Vec4 *vars = moby->pvars;
     float size;
     int i;
-    if (g_current_map_index == 1 && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_first;
-    if (g_current_map_index == 20 && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_second;
+    if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_first;
+    if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_second;
     quad.tex0 = GetEffectTextureDescriptor(11);
     quad.alpha = 0x8000000048ULL;
     quad.tex1 = 0xFF9000000260ULL;

@@ -17,7 +17,7 @@ void part_update_dragged_falling_pal(char *self)
     FastVecAdd(self + 0x10, self + 0x10, motion);
     *(float *)(motion + 8) = *(float *)(motion + 8) - 0.0043200003f;
     len = vec_length_xy(motion);
-    f = (len * 9.7000002861022949218750e-01f - 1.0f) * 1.2f + 1.0f;
+    f = (len * 0.97f - 1.0f) * 1.2f + 1.0f;
     f = f / len;
     *(float *)(self + 0x20) = *(float *)(self + 0x20) * f;
     *(float *)(motion + 4) = *(float *)(motion + 4) * f;

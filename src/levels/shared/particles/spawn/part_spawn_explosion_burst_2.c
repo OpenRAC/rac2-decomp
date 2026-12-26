@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/explosion.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
@@ -165,7 +166,7 @@ void part_l00_spawn_explosion_burst_2(Moby *moby, void *unused)
     }
     if (vars->has_shockwave) {
         *(Quad *)velocity = 0;
-        velocity[2] = vars->scale * 0.13333334f;
+        velocity[2] = vars->scale * PER_SEC(8);
         *(Quad *)position = *(Quad *)velocity;
         part_spawn_shockwave_ring(moby, moby->position, position, 16, 255, 0, 0, 40, vars->scale * 3.5f);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -52,7 +53,7 @@ void boss_update_us2(Moby *boss)
     case 0:
     case 1:
         if (boss->state != 3 && boss->state != 11) boss_setup_screen_effect(boss);
-        if (boss->behavior == 0) g_boss_l07_turn_rate_2 = 0.6981318f;
+        if (boss->behavior == 0) g_boss_l07_turn_rate_2 = DEG(40);
         break;
     case 2:
         if (state->camera) {
@@ -148,11 +149,11 @@ start_path:
     case 11:
         if (flag_set_first_pending(boss)) {
             if (boss->next_seq!=4) anim_start_blended(boss,4,0,20);
-            state->move_speed=1.0833334f;
+            state->move_speed=PER_SEC(65);
         }
         boss_move_toward_target(boss,state->move_speed);
-        ApproachValue((f32 *)&state->move_speed,0.0f,0.0055555557f);
-        ApproachValue((f32 *)&state->move_goal[2],18.0f,0.033333335f);
+        ApproachValue((f32 *)&state->move_speed,0.0f,PER_SEC_SQ(20));
+        ApproachValue((f32 *)&state->move_goal[2],18.0f,PER_SEC(2));
         if (!boss->in_view) {
             moby_set_state(boss,1,2);
             boss_reset_with_children(boss);

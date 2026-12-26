@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -37,7 +39,7 @@ void entity_sender_update_pal(Moby *moby)
     unsigned char *target;
     float angle, size, speed;
     const float lift = 0.05f;
-    const float turn = 0.0003490659f;
+    const float turn = PAL_SPEED(DEG_PER_SEC(1));
     int color, life;
     switch (moby->state) {
     case 0:
@@ -96,7 +98,7 @@ void entity_sender_update_pal(Moby *moby)
             size=math_random_float_range(g_sender_size_range[0],g_sender_size_range[1]);
             color=FastTweenColor(g_sender_color_pair_gp[0],g_sender_color_pair[1],math_random_float_range(0,1));
             speed=math_random_float_range(1,2);
-            life=((s32)(math_random_int_range(30,60)) * 5 + 2) / 6;
+            life=PAL_FRAMES(math_random_int_range(30,60));
             qcopy(particle_vel,point_b);
             particle_vel[2]=speed/IntToFloat(life);
             part_spawn_hero_relative(particle_pos,particle_vel,color,size,(unsigned char)life,(unsigned char)math_random_int_below(255),0);

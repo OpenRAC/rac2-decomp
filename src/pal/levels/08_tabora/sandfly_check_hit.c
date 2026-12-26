@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -43,7 +44,7 @@ void sandfly_check_hit_pal(Moby *moby)
     if (hit_result != 0) {
         if (vars->info.health <= 0.0f) {
             vars->reaction.flags |= 2;
-            vars->reaction.spin[1] = 1.0053098f;
+            vars->reaction.spin[1] = PAL_SPEED(PER_SEC(DEG(2880)));
         } else {
             vars->stuck_frames = 275;
         }

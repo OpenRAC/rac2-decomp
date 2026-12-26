@@ -272,7 +272,7 @@ int moby_push_out_of_hit_point(Moby *obj)
     int sphere_hit;
     float depth;
 
-    matrix_mul_vec3(center, pvars->center_radius, (float *)(obj->rot_rows));
+    matrix_mul_vec3(center, pvars->center_radius, (float *)obj->rot_rows);
     F4778f810_FUN_00282CC0((char *)center, (char *)center, obj->position);
     sphere_hit = coll_test_point(center, 0x62, pvars->center_radius[3], pvars->p054);
     if (sphere_hit != 0) {
@@ -286,7 +286,7 @@ int moby_push_out_of_hit_point(Moby *obj)
             }
             if (held)
                 continue;
-            matrix_mul_vec3(point, pvars->points[i], (float *)(obj->rot_rows));
+            matrix_mul_vec3(point, pvars->points[i], (float *)obj->rot_rows);
             F4778f810_FUN_00282CC0((char *)point, (char *)point, obj->position);
             if (coll_test_segment_hit(center, point, sphere_hit, 0) != 0) {
                 hit_data = g_coll_hit_position;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -31,7 +32,7 @@ void object_ring_spin_update_pal(Moby *moby)
     char *point_ptr = vars->directions;
     char *obj_ptr = vars->effects;
     char *center = moby->position;
-    float step = 0.0003490659f;
+    float step = PAL_SPEED(DEG_PER_SEC(1));
     float one = 1.0f;
     int i;
 
@@ -43,7 +44,7 @@ void object_ring_spin_update_pal(Moby *moby)
         matrix_mul_vec3(v0, point_ptr, axes);
         point_ptr += 0x10;
         FastVecScale((char *)v0, (char *)v0, 3.0f);
-        FastVecScale((char *)v1, (char *)v0, 3.3333335f);
+        FastVecScale((char *)v1, (char *)v0, PER_SEC(200));
         FastVecAdd((char *)v0, (char *)v0, center);
         FastVecAdd((char *)v1, (char *)v1, center);
         v0[3] = one;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -7,15 +8,15 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "structs/cuboid.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
 
 extern CheckpointState g_level_l19_checkpoint;
 /* triggered_move_to_target_update_pal, the PAL copy of triggered_move_to_target_update: the same C, where 1.0f/12.0f becomes
  * 0.10000001f, the duration F(state,0x84) is scaled to 50 Hz, and three callees take their
  * func_PAL_ names. */
 #include "pvars/triggered.h"
-#include "structs/moby.h"
-#include "structs/hero.h"
-#include "structs/vector.h"
 
 #define B(p,o) (*((u8 *)(p)+(o)))
 /* A rotation component written through its int/float union: such a store may alias any later load. */
@@ -37,8 +38,8 @@ void triggered_move_to_target_update_pal(Moby *obj)
     float offset[4] __attribute__((aligned(16)));
     TriggeredVars *state = obj->pvars;
     float ease;
-    *(VecQuad *)old_position = *(VecQuad *)obj->position;
-    *(VecQuad *)old_rotation = *(VecQuad *)obj->rot;
+    vec_copy(old_position, obj->position);
+    vec_copy(old_rotation, obj->rot);
     switch (B((u8 *)obj,0x20)) {
     case 0:
         if (state->target_index==-1) {
@@ -48,8 +49,8 @@ void triggered_move_to_target_update_pal(Moby *obj)
         }
         state->amount=0;
         state->ride.flags|=1;
-        *(VecQuad *)state->start_position = *(VecQuad *)obj->position;
-        *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
+        vec_copy(state->start_position, obj->position);
+        vec_copy(state->start_rotation, obj->rot);
         if (g_level_l19_checkpoint.mobys.gone[state->linked_moby] ||
             (B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,state->cuboid))) {
@@ -90,14 +91,14 @@ void triggered_move_to_target_update_pal(Moby *obj)
         if (flag_set_first_pending(obj) && (obj->oclass==0xEDB || obj->oclass==0x1146)) PlayMobySound(0,0,obj);
         state->amount+=1.0f/((state->move_frames*5.0f+2.0f)*0.16666667f);
         if (state->amount>1) state->amount=1;
-        ease=1.0f-FastCos(state->amount*3.1415927f);
+        ease=1.0f-FastCos(state->amount*PI);
         ease*=0.5f;
         FastVecSub(delta,g_linked_object_table[state->target_index].position,state->start_position);
         FastVecScale(delta,delta,ease);
         FastVecAdd(obj->position,state->start_position,delta);
         (((Word *)(&obj->rot[2]))->f)=math_move_angle_toward_target(state->start_rotation[2],g_linked_object_table[state->target_index].rotation[2],ease);
         (((Word *)(&obj->rot[1]))->f)=math_move_angle_toward_target(state->start_rotation[1],g_linked_object_table[state->target_index].rotation[1],ease);
-        (((Word *)(obj->rot))->f)=math_move_angle_toward_target(state->start_rotation[0],g_linked_object_table[state->target_index].rotation[0],ease);
+        (((Word *)obj->rot)->f)=math_move_angle_toward_target(state->start_rotation[0],g_linked_object_table[state->target_index].rotation[0],ease);
         if (state->amount>=1) moby_set_state(obj,3,-1);
         break;
     case 3:

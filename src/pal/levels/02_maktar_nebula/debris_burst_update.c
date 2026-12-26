@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -54,12 +56,12 @@ void debris_burst_update_pal(Moby *moby) {
     case 2:
         if (fast_dec_word_timer(&vars->burst_delay) != 0 || vars->burst_delay >= 0x4C) {
             *(VecQuad *)world_pos = 0;
-            world_pos[1] = -0.020000001f;
+            world_pos[1] = -PAL_SPEED(PER_SEC(1));
             world_pos[2] = 0.060000002f;
             matrix_mul_vec3(world_pos, world_pos, moby->rot_rows);
-            part_l00_spawn_spark_burst_pal(moby,origin,0.0f,world_pos,0.040000003f,math_random_int_range(3,6),0,0.5f,15.0f,2.0f);
-            part_l00_spawn_spark_burst_pal(moby,origin,0.0f,world_pos,0.040000003f,math_random_int_range(3,6),1,0.5f,15.0f,2.0f);
-            vars->burst_delay = ((s32)(math_random_int_range(0x2D, 0x5A)) * 5 + 2) / 6;
+            part_l00_spawn_spark_burst_pal(moby,origin,0.0f,world_pos,PAL_SPEED(PER_SEC(2)),math_random_int_range(3,6),0,0.5f,15.0f,2.0f);
+            part_l00_spawn_spark_burst_pal(moby,origin,0.0f,world_pos,PAL_SPEED(PER_SEC(2)),math_random_int_range(3,6),1,0.5f,15.0f,2.0f);
+            vars->burst_delay = PAL_FRAMES(math_random_int_range(0x2D, 0x5A));
         }
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -62,7 +63,7 @@ s32 process_object_collision_damage_pal(Moby *moby, s32 keep)
             snd_play_from_class_bank(0xD, 0, moby, 0xFBF);
         if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oclass == 0xF8E) {
             snd_play_from_class_bank(3, 0, moby, 0xF8E);
-            g_collision_effect_timer = ((s32)(FloatToInt(math_random_float_range(10.0f, 20.0f))) * 5 + 2) / 6;
+            g_collision_effect_timer = PAL_FRAMES(FloatToInt(math_random_float_range(10.0f, 20.0f)));
         }
         if (*health <= 0.0f) {
             *health = 0.0f;

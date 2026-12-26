@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -39,7 +40,7 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
 
     for (i = 19; i >= 0; i--) {
         random_value = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero.gravity_dir, -(random_value * 0.020000001f));
+        FastVecScale((char *)dir, g_hero.gravity_dir, -(random_value * PAL_SPEED(PER_SEC(1))));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         random_value = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -57,9 +58,9 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
             *(unsigned char *)(q + 0xB) = *(unsigned char *)((char *)particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
-        pitch = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(camera_heading, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(dir, scale * 0.020000001f, angle, pitch);
+        pitch = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(camera_heading, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, pitch);
         out[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
         out[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
         out[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);

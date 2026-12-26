@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,16 +13,16 @@ void camera_marker_update(Moby *object)
     Vec4 difference, projected;
     float amount;
     if (g_camera_target_view.current) {
-        (*(VecQuad *)object->position)=(*(VecQuad *)((char *)(g_camera_target_view.current)+0x30));
+        (*(VecQuad *)object->position)=(*(VecQuad *)((char *)g_camera_target_view.current+0x30));
         FastVecSub(&difference,object->position,g_hero.motion.pos);
         amount=FastVecDot(&difference,g_hero.moby->rot_rows[2]);
         FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
         FastVecSub(&difference,&difference,&projected);
         if (math_fabs(amount)<2.5f) {
             if (FastVecLength(&difference)<0.1f ||
-                FastDiffRots(g_hero.motion.rot[2],g_camera_target_view.rot[2])<2.3561947f ||
+                FastDiffRots(g_hero.motion.rot[2],g_camera_target_view.rot[2])<DEG_PER_SEC(8100) ||
                 g_hero.motion.flat_speed<0.0016666668f) {
-                (object->position[0])=(object->position[1])=(object->position[2])=15;
+                object->position[0]=object->position[1]=object->position[2]=15;
             }
             else {
                 amount=FastVecDot(object->position,g_hero.moby->rot_rows[2]);
@@ -33,6 +34,6 @@ void camera_marker_update(Moby *object)
             }
         }
     } else {
-        (object->position[0])=(object->position[1])=(object->position[2])=5;
+        object->position[0]=object->position[1]=object->position[2]=5;
     }
 }

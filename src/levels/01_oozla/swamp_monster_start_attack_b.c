@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/debris_piece.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -136,12 +137,12 @@ void debris_l01_piece_update(Moby *moby)
         moby->alpha = FloatToInt((float)vars->timer * 12.8f);
         break;
     }
-    vars->sway_phase = FastAddRotations(vars->sway_phase, 0.034906592f);
+    vars->sway_phase = FastAddRotations(vars->sway_phase, PER_SEC(DEG(120)));
     moby->rot[2] = FastAddRotations(moby->rot[2],
                                            vars->sway * FastSin(vars->sway_phase));
     moby->rot[0] += (vars->target_pitch - moby->rot[0]) * 0.02f;
     if (moby->state != 2) {
-        tilt = FastCos(vars->sway_phase) * 0.17453295f;
+        tilt = FastCos(vars->sway_phase) * DEG(10);
         drift_scale = g_debris_drift_scale;
         moby->rot[1] = tilt;
         saved_height = vars->height;
@@ -153,7 +154,7 @@ void debris_l01_piece_update(Moby *moby)
         if (vars->height < vars->floor_height)
             vars->height = vars->floor_height;
     } else {
-        moby->rot[1] += (0.17453295f - moby->rot[1]) * 0.1f;
+        moby->rot[1] += (DEG(10) - moby->rot[1]) * 0.1f;
     }
     pos[2] += 1.0f;
     if (CollLine(pos, moby->position, 2, moby, 0)) {

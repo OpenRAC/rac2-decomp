@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
@@ -8,6 +9,7 @@
 #include "game/particles.h"
 #include "globals/object_preview_state.h"
 #include "globals/screen_adjust_offsets.h"
+#include "structs/dma_regs.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
@@ -215,16 +217,20 @@ void gfx_install_dma_handlers(void)
     kernel_process_queue_entry_d(1);
 }
 
+#define DMA_VIF1_MAY_INTERRUPT 0x20000 /* DMA_STATUS; writing a 1 changes it */
+#define DMA_CHANNEL_VIF1 1
+#define DMA_CHANNEL_BUS_ERROR 15
+
 /* shared native body of family 349daa693c44d158 */
 /* Removes the two DMA interrupt handlers and clears their ids. */
-void gfx_remove_dma_handlers(void)
-{
-    if ((D_STAT & 0x20000) != 0) {
-        D_STAT = 0x20000;
+/* rac1-decomp src/game/render/vuchain.c: DMAC_VIF1_Disable() */
+void gfx_remove_dma_handlers(void) {
+    if ((HW_REG(DMA_STATUS) & DMA_VIF1_MAY_INTERRUPT) != 0) {
+        HW_REG(DMA_STATUS) = DMA_VIF1_MAY_INTERRUPT;
     }
-    RemoveDmacHandler(1, g_dmac_handler_id_a);
-    RemoveDmacHandler(15, g_dmac_handler_id_b);
-    kernel_process_queue_entry_c(1);
+    RemoveDmacHandler(DMA_CHANNEL_VIF1, g_dmac_handler_id_a);
+    RemoveDmacHandler(DMA_CHANNEL_BUS_ERROR, g_dmac_handler_id_b);
+    kernel_process_queue_entry_c(DMA_CHANNEL_VIF1);
     g_dmac_handler_id_a = 0;
     g_dmac_handler_id_b = 0;
 }
@@ -544,9 +550,9 @@ void PlaceObjectBeforeCamera(Moby *object)
     }
     FastVecAdd(object->position, g_active_camera.pos, offset);
     if (g_object_preview_state.spin)
-        object->rot[0] = FastAddRotations(object->rot[0], 0.03490659f);
+        object->rot[0] = FastAddRotations(object->rot[0], DEG(2));
     else
-        object->rot[2] = FastAddRotations(object->rot[2], 0.03490659f);
+        object->rot[2] = FastAddRotations(object->rot[2], DEG(2));
     euler_rotation_basis(basis, object->rot);
     if (g_object_preview_state.spin) {
         if (compact) {

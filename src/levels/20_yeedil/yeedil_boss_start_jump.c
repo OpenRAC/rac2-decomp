@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
@@ -18,9 +19,9 @@ void yeedil_boss_start_jump(Moby *actor)
 {
     YeedilBossVars *state = actor->pvars;
     moby_set_controller_speed_limits((unsigned char *)actor, 0.0f, 0.0f,
-                 g_yeedil_jump_small_angle * 4.84813745e-06f,
-                 g_yeedil_jump_angle * 0.000290888245f);
-    state->move.gravity = g_yeedil_jump_accel * 0.000277777785f;
+                 g_yeedil_jump_small_angle * DEG_PER_SEC_SQ(1),
+                 g_yeedil_jump_angle * DEG_PER_SEC(1));
+    state->move.gravity = g_yeedil_jump_accel * PER_SEC_SQ(1);
     state->move.ground_height = coll_probe_ground_height_below(actor->position, 0, 0.5f);
     qzero(state->move.velocity);
     state->move.velocity[2] = square_root(state->move.gravity * 2.0f * g_yeedil_jump_height);

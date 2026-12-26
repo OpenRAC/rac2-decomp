@@ -143,13 +143,15 @@ extern StashBlock r1_D_001DD568[];
 
 extern int gfx_get_buffer_slot_record_count(unsigned int);
 
-/* rac1-decomp src/game/stash.c: func_00234350 */
+#define STASH_BLOCKS 64
+
 /* Returns how many 16-byte records the given buffer slot holds, or -3 if the slot number is out of range. */
-int gfx_get_buffer_slot_record_count(unsigned int slot) {
-    if (slot >= 0x40) {
+/* rac1-decomp src/game/system/stash.c: stash_get_reserved_qwords() */
+int gfx_get_buffer_slot_record_count(unsigned int block) {
+    if (block >= STASH_BLOCKS) {
         return -3;
     }
-    return r1_D_001DD568[slot].qwc;
+    return r1_D_001DD568[block].qwc;
 }
 
 /* shared native body of family 9328256ba62fe2c4 */

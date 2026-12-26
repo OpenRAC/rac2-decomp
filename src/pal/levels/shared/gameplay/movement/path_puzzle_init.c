@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -102,5 +103,5 @@ void path_puzzle_init_pal(Moby *moby) {
     path->next = 0;
     path->cursor = 0;
     path->depth = 0;
-    path->timer = ((s32)(g_path_puzzle_duration) * 5 + 2) / 6;
+    path->timer = PAL_FRAMES(g_path_puzzle_duration);
 }

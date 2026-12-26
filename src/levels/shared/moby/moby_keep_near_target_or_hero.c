@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -37,19 +38,19 @@ void moby_keep_near_target_or_hero(Moby *object, char *state)
     switch (object->command) {
     case 0:
         ref_L00_003D4548_02(object, state, state + 0x30,
-                           0.00174532947f, 0.000872664736f, 0.191986248f);
+                           DEG_PER_SEC(6), DEG_PER_SEC(3), DEG_PER_SEC(660));
         object->command = 2;
         break;
     case 2:
         target = *(char **)(state + 0x28);
         if (!target)
             ref_L00_003D4548_02(object, state, state + 0x30,
-                               0.00174532947f, 0.000872664736f, 0.191986248f);
+                               DEG_PER_SEC(6), DEG_PER_SEC(3), DEG_PER_SEC(660));
         else
             ref_L00_003D4548_02(object, target + 0x10, state + 0x30,
-                               g_keep_near_yaw_rate * 4.84813745e-6f,
-                               g_keep_near_pitch_rate * 4.84813745e-6f,
-                               g_keep_near_turn_rate * 0.000290888245f);
+                               g_keep_near_yaw_rate * DEG_PER_SEC_SQ(1),
+                               g_keep_near_pitch_rate * DEG_PER_SEC_SQ(1),
+                               g_keep_near_turn_rate * DEG_PER_SEC(1));
         ref_L00_003D4548_03(difference, difference, 0.04f);
         ref_L00_003D4548_00(difference, difference, state + 0x10);
         if (distance > 1.3f)

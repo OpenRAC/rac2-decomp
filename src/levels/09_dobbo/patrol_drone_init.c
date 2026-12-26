@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/patrol_drone.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -19,9 +20,9 @@ void patrol_drone_init(Moby *moby) {
  PatrolDroneVars *vars = moby->pvars;
  moby_get_target_info(moby)[14] = 1;
  vars->reaction.state=2; vars->reaction.behavior=2; vars->reaction.small_anim=1; vars->reaction.big_anim=1; vars->reaction.death_anim=1; vars->reaction.tumble_anim=1;
- vars->reaction.speed=0.016666668f; vars->reaction.rise_speed=0.016666668f;
- vars->reaction.gravity=0.004166667f; vars->reaction.fall_gravity=0.008333334f;
- vars->reaction.drag=0.004166667f; vars->reaction.radius=1.0f;
+ vars->reaction.speed=PER_SEC(1); vars->reaction.rise_speed=PER_SEC(1);
+ vars->reaction.gravity=PER_SEC_SQ(15); vars->reaction.fall_gravity=PER_SEC_SQ(30);
+ vars->reaction.drag=PER_SEC_SQ(15); vars->reaction.radius=1.0f;
  vars->reaction.height=-0.25f; vars->reaction.bounce=0.4f;
 
  vars->reaction.small_top_time=7; vars->reaction.small_land_time=12; vars->reaction.big_top_time=3; vars->reaction.big_land_time=5;

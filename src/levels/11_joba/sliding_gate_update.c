@@ -53,7 +53,7 @@ void sliding_l11_gate_update(Moby *self) {
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
-            VecQuad *out = (VecQuad *)(state->child_1C->rot_rows);
+            VecQuad *out = (VecQuad *)state->child_1C->rot_rows;
             int count = 0;
             do {
                 qcopy(out, row);
@@ -130,7 +130,7 @@ void sliding_l11_gate_update(Moby *self) {
         {
         Moby *childMatrix = (void *)state->child_1C;
         source = (VecQuad *)self->rot_rows;
-        destination = (VecQuad *)(childMatrix->rot_rows);
+        destination = (VecQuad *)childMatrix->rot_rows;
         for (i = 0; i < 3; i++) {
             *destination = *source;
             source++;

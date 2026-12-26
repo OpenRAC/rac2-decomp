@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/animation.h"
@@ -86,17 +88,17 @@ void todano_scene_update_events_pal(void)
         moby_transform_joint_to_world(emitter_moby, 5, &point_b);
         lerp_vector(&point_a, &point_a, &point_b, 0.5f);
         vel_tmp.q = 0;
-        vel_tmp.f[2] = -(math_random_float_range(g_scene_random_min, g_scene_random_max[0]) * 0.020000001f);
+        vel_tmp.f[2] = -(math_random_float_range(g_scene_random_min, g_scene_random_max[0]) * PAL_SPEED(PER_SEC(1)));
         vel_vec.q = vel_tmp.q;
         if (g_frame_l12_counter[0] & 1) {
-            part_spawn_scaling(&point_a, velocity, g_scene_spawn_param_a, g_scene_spawn_param_b[0], ((s32)(math_random_int_range(18, 22)) * 5 + 2) / 6,
+            part_spawn_scaling(&point_a, velocity, g_scene_spawn_param_a, g_scene_spawn_param_b[0], PAL_FRAMES(math_random_int_range(18, 22)),
                           g_scene_spawn_param_g, -10, 1);
         } else {
-            part_spawn_scaling(&point_a, velocity, g_scene_spawn_param_c[0], g_scene_spawn_param_d[0], ((s32)(math_random_int_range(20, 24)) * 5 + 2) / 6,
+            part_spawn_scaling(&point_a, velocity, g_scene_spawn_param_c[0], g_scene_spawn_param_d[0], PAL_FRAMES(math_random_int_range(20, 24)),
                           g_scene_spawn_param_h[0], -10, 1);
         }
         emitter_list++;
-        part_spawn_scaling(&point_a, velocity, g_scene_spawn_param_e[0], g_scene_spawn_param_f[0], ((s32)(math_random_int_range(10, 15)) * 5 + 2) / 6,
+        part_spawn_scaling(&point_a, velocity, g_scene_spawn_param_e[0], g_scene_spawn_param_f[0], PAL_FRAMES(math_random_int_range(10, 15)),
                       g_scene_spawn_param_i[0], -10, 1);
     }
 
@@ -140,7 +142,7 @@ void todano_scene_update_events_pal(void)
             qcopy(&point_b, &point_a);
             vec_add_random_offset(&point_b, 0.3f);
             FastVecSub(velocity, &point_b, &point_a);
-            vec_scale_to_length(velocity, velocity, math_random_float_range(0.0f, 1.0f) * 0.020000001f);
+            vec_scale_to_length(velocity, velocity, math_random_float_range(0.0f, 1.0f) * PAL_SPEED(PER_SEC(1)));
             part_l00_spawn_spinning_pal(&point_b, velocity, 250);
         }
         break;

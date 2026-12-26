@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/collectible_marker.h"
 #include "structs/voice.h"
@@ -49,8 +50,8 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     distance = vec_distance_xy(obj->position, state->aim.moby->position);
     height = state->aim.moby->position[2] - obj->position[2];
     angle = fast_subtract_rotations(fast_arc_tan(distance, height), obj->rot[1]);
-    if (angle > 0.3490659f) angle = 0.3490659f;
-    else if (angle < -0.3490659f) angle = -0.3490659f;
+    if (angle > DEG(20)) angle = DEG(20);
+    else if (angle < -DEG(20)) angle = -DEG(20);
     angle = FastAddRotations(angle, obj->rot[1]);
     yaw = obj->rot[2];
 
@@ -101,10 +102,10 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
             particlePos[1] += math_random_float_range(-0.18f, 0.18f);
             particlePos[2] += math_random_float_range(-0.18f, 0.18f);
             vec_build_spherical_offset(velocity, 0.15f, yaw, angle);
-            velocity[2] += math_random_float_range(0.0075000003f, 0.009166667f);
-            vec_build_spherical_offset(acceleration, 0.008333334f,
-                          FastAddRotations(yaw, math_random_float_range(-9.0f, 9.0f) * 0.017453294f), angle);
-            acceleration[2] += math_random_float_range(-0.030000001f, -0.03666667f);
+            velocity[2] += math_random_float_range(PER_SEC_SQ(27), PER_SEC_SQ(33));
+            vec_build_spherical_offset(acceleration, PER_SEC_SQ(30),
+                          FastAddRotations(yaw, math_random_float_range(-9.0f, 9.0f) * DEG(1)), angle);
+            acceleration[2] += math_random_float_range(-PER_SEC(1.8f), -PER_SEC(2.2f));
             life = FloatToInt(math_random_float_range(2.0f, 4.0f));
             size = FloatToInt(math_random_float_range(20.0f, 24.0f));
             duration = FloatToInt(math_random_float_range(30.0f, 36.0f));
@@ -135,15 +136,15 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
             particlePos[0] += math_random_float_range(-0.24f, 0.24f);
             particlePos[1] += math_random_float_range(-0.24f, 0.24f);
             particlePos[2] += math_random_float_range(-0.24f, 0.24f);
-            vec_build_spherical_offset(velocity, 0.16666667f,
-                          FastAddRotations(yaw, math_random_float_range(-18.0f, 18.0f) * 0.017453294f), angle);
-            velocity[2] += math_random_float_range(0.0058333334f, 0.012500001f);
-            vec_build_spherical_offset(acceleration, 0.008333334f,
-                          FastAddRotations(yaw, math_random_float_range(-4.0f, 4.0f) * 0.017453294f), angle);
-            acceleration[2] += math_random_float_range(-0.014f, -0.030000001f);
+            vec_build_spherical_offset(velocity, PER_SEC(10),
+                          FastAddRotations(yaw, math_random_float_range(-18.0f, 18.0f) * DEG(1)), angle);
+            velocity[2] += math_random_float_range(PER_SEC_SQ(21), PER_SEC(0.75f));
+            vec_build_spherical_offset(acceleration, PER_SEC_SQ(30),
+                          FastAddRotations(yaw, math_random_float_range(-4.0f, 4.0f) * DEG(1)), angle);
+            acceleration[2] += math_random_float_range(-0.014f, -PER_SEC(1.8f));
             life = FloatToInt(math_random_float_range(2.0f, 4.0f));
             size = FloatToInt(math_random_float_range(20.0f, 24.0f));
-            duration = FloatToInt(math_random_float_range(100.0f, 120.00001f));
+            duration = FloatToInt(math_random_float_range(100.0f, PER_SEC(7200)));
             spawned = part_spawn_trail(particlePos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
             if (spawned && variant) spawned[3] = 0x48;
@@ -222,7 +223,7 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
             FastVecAdd(pos,target->position,delta);
         } else qcopy(pos,obj->position);
         FastVecSub(delta,pos,obj->position);
-        clamp_vector_length(delta,delta,0.10000000894069671631f);
+        clamp_vector_length(delta,delta,PER_SEC(6));
         FastVecAdd(obj->position,obj->position,delta);
         if (obj->position[2]<pos[2]) obj->position[2]=pos[2]+0.001f;
     } else {
@@ -309,7 +310,7 @@ void pose_ease_update(Moby *m)
     case 2:
         p->t += 1.0f / p->duration;
         if (p->t > 1.0f) p->t = 1.0f;
-        blend = (1.0f - FastCos(p->t * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(p->t * PI)) * 0.5f;
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(m->position, p->start_position, delta);
@@ -350,7 +351,7 @@ void collectible_marker_update(Moby *obj) {
     u16 id;
     u32 color;
     if (!state) return;
-    state->glow_phase = FastAddRotations(state->glow_phase, 0.10471977293491364f);
+    state->glow_phase = FastAddRotations(state->glow_phase, PER_SEC(DEG(360)));
     if (obj->state == 0) {
         moby_transform_joint_to_world(obj, 0, pos);
         dist = vec_distance_xy(g_hero.motion.pos, pos);
@@ -375,7 +376,7 @@ void collectible_marker_update(Moby *obj) {
 activate:
                 obj->state = 1;
                 obj->command = 1;
-                if (state->unk_00 != -1) g_moby_l01_table[state->unk_00].unk_000[0xBC] = 1;
+                if (state->unk_00 != -1) g_moby_l01_table[state->unk_00].bytes[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(state->glow_phase) * 4.0f - 3.0f) * 128.0f);

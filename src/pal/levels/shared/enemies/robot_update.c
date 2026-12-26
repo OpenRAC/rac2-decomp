@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -156,7 +157,7 @@ void robot_l02_update_pal(Moby *self)
                         anim_start_blended_pal(self, 1, 0, 3);
                 } else if (self->next_seq != 5) {
                     int variant = math_random_int_below(2);
-                    anim_start_blended_pal(self, 5, variant, (math_random_int_range(10, 20) * 5 + 2) / 6);
+                    anim_start_blended_pal(self, 5, variant, PAL_FRAMES(math_random_int_range(10, 20)));
                 }
                 if (vars->unk_288 != -1) {
                     moby_set_state(self, 0xA, 1);
@@ -171,14 +172,14 @@ void robot_l02_update_pal(Moby *self)
                     anim_start_blended_pal(self, 1, 0, 3);
             } else if (self->next_seq != 5) {
                 int variant = math_random_int_below(2);
-                anim_start_blended_pal(self, 5, variant, (math_random_int_range(10, 20) * 5 + 2) / 6);
+                anim_start_blended_pal(self, 5, variant, PAL_FRAMES(math_random_int_range(10, 20)));
             }
             vars->unk_294 = 1;
         } else if (vars->unk_276 != 0 && vars->unk_294 != 0) {
             moby_set_state(self, 9, 3);
             vars->unk_276 = 0;
             if (vars->unk_270 < 250)
-                vars->unk_270 = (math_random_int_range(480, 600) * 5 + 2) / 6;
+                vars->unk_270 = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 2: {
@@ -228,7 +229,7 @@ void robot_l02_update_pal(Moby *self)
                     anim_start_blended_pal(self, 1, 0, 3);
             } else if (self->next_seq != 5) {
                 int variant = math_random_int_below(2);
-                anim_start_blended_pal(self, 5, variant, (math_random_int_range(10, 20) * 5 + 2) / 6);
+                anim_start_blended_pal(self, 5, variant, PAL_FRAMES(math_random_int_range(10, 20)));
             }
         } else if (vars->unk_270 == 0) {
             moby_set_state(self, 2, 0);
@@ -245,20 +246,20 @@ void robot_l02_update_pal(Moby *self)
                 moby_set_state(self, 9, 3);
                 if (self->next_seq != 7) {
                     int variant = math_random_int_below(2);
-                    anim_start_blended_pal(self, 7, variant, (math_random_int_range(10, 20) * 5 + 2) / 6);
+                    anim_start_blended_pal(self, 7, variant, PAL_FRAMES(math_random_int_range(10, 20)));
                 }
-                vars->unk_270 = (math_random_int_range(580, 600) * 5 + 2) / 6;
+                vars->unk_270 = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;
     case 5: {
         int flags = moby_dispatch_action_by_kind(self, (char *)vars + 0x60);
         if ((flags & 1) || (vars->unk_20 <= 0.0f && vars->unk_2EC == 0)) {
-            char *child;
+            Moby *child;
             PlayMobySound(0xD, 0, self);
             group_destroy_attached_parts(self, &vars->entries);
             child = vars->child;
-            if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7)
+            if (child != 0 && child->oclass == 0xAB7)
                 DeleteMoby(child);
             *(VecQuad *)v = 0;
             v[2] = 0.75f;
@@ -283,7 +284,7 @@ void robot_l02_update_pal(Moby *self)
                 moby_set_state(self, 9, 3);
                 if (self->next_seq != 7)
                     anim_start_blended_pal(self, 7, 0, 0x8);
-                vars->unk_270 = (math_random_int_range(580, 600) * 5 + 2) / 6;
+                vars->unk_270 = PAL_FRAMES(math_random_int_range(580, 600));
             }
             if (vars->unk_294 != 1)
                 vars->unk_294 = 1;
@@ -390,7 +391,7 @@ void robot_l02_update_pal(Moby *self)
             math_step_value_toward_target(&self->position[2], (char *)vars + 0x280, height, 0.020000001f, 0.19600002f, 0.20000002f);
         } else {
             int index = vars->sound;
-            char *child;
+            Moby *child;
             if (index != -1) {
                 VoicePoolRow *slot = VOICE_ROW(index);
                 if ((char *)slot->voice.moby == self && slot->voice.state != VOICE_FREE)
@@ -403,7 +404,7 @@ void robot_l02_update_pal(Moby *self)
                 anim_start_blended_pal(self, 0xF, 0, 2);
             self->collision = self->pclass->collision;
             child = vars->child;
-            if (*(s16 *)(child + 0xAA) == 0xAB7)
+            if (child->oclass == 0xAB7)
                 DeleteMoby(child);
             vars->unk_30 = 0.5f;
             self->flags |= MOBY_IS_TARGET;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -58,12 +60,12 @@ void hero_update_lock_on_weapon_fire(void) {
             if (fast_dec_word_timer((int *)&g_hero.beam_timer)) {
                 Obj2318 *object;
                 for (object_index = 0; (object = g_target_l00_list[object_index]) != 0; object_index++) {
-                    if (object->type && object->type->kind == 5 && object && object->state != 254 && object->state != 253 && moby_get_target_info(object)) {
+                    if (object->type && object->type->kind == 5 && object && object->state != MOBY_FREE && object->state != MOBY_DELETED && moby_get_target_info(object)) {
                         FastVecSub(scratch_vec, object->pos, g_hero.motion.pos);
                         if (!(16.0f < vec_length_xy(scratch_vec))) g_hero.beam_target = object;
                     }
                 }
-                if (g_hero.beam_target && (((Obj2318 *)g_hero.beam_target))->type->kind == 5 && (((Obj2318 *)g_hero.beam_target))->state != 254 && (((Obj2318 *)g_hero.beam_target))->state != 253
+                if (g_hero.beam_target && (((Obj2318 *)g_hero.beam_target))->type->kind == 5 && (((Obj2318 *)g_hero.beam_target))->state != MOBY_FREE && (((Obj2318 *)g_hero.beam_target))->state != MOBY_DELETED
                     && CollLine(g_hero.glow_pos[3], (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
                     FastVecSub(scratch_vec, (((Obj2318 *)g_hero.beam_target))->pos, g_hero.motion.pos);
                     if (vec_length_xy(scratch_vec) < 16.0f) {
@@ -82,7 +84,7 @@ void hero_update_lock_on_weapon_fire(void) {
                 }
             } else {
                 angle = FastDiffRots(fast_arc_tan((((Obj2318 *)g_hero.beam_target))->pos[0] - g_hero.motion.pos[0], (((Obj2318 *)g_hero.beam_target))->pos[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
-                if (angle > 1.3962636f && g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level) {
+                if (angle > DEG(80) && g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level) {
                     Obj2318 *weapon = g_hero.items[3].moby2;
                     weapon->colour = 0x800000ff;
                     weapon->flags |= 0x10;
@@ -111,7 +113,7 @@ void hero_update_lock_on_weapon_fire(void) {
                     }
                 }
                 qcopy(scratch_vec, g_hero.glow_pos[3]);
-                if (angle < 1.3962636f) {
+                if (angle < DEG(80)) {
                     for (j = 0; j < 20; j++) {
                         spark_a[0] = scratch_vec[0] + math_random_signed_float_range(0.0f, 0.04f);
                         spark_a[1] = scratch_vec[1] + math_random_signed_float_range(0.0f, 0.04f);

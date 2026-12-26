@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spinning_sprite_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -44,7 +45,7 @@ void spinning_sprite_burst_update(Moby *obj)
         i = 3;
         do {
             i--;
-            obj->rot[2] = FastAddRotations(obj->rot[2], 1.5707964f);
+            obj->rot[2] = FastAddRotations(obj->rot[2], PI / 2);
             euler_rotation_basis(pos, rot);
             part_spawn_masked_debris(obj, 0xF, &g_default_l13_effect_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             obj->parts_left = 0;

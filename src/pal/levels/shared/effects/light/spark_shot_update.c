@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -39,20 +40,20 @@ void spark_l18_shot_update_pal(Moby *moby) {
         random_dir[0] = math_random_float_range(-1.0f,1.0f);
         random_dir[1] = math_random_float_range(-1.0f,1.0f);
         random_dir[2] = math_random_float_range(-1.0f,1.0f);
-        *(VecQuad *)burst_vel = *(VecQuad *)random_dir;
+        vec_copy(burst_vel, random_dir);
         vec_scale_to_length(burst_vel,burst_vel,math_random_float_range(g_spark_params.f[0],g_spark_params.f[1]) * (0.020000001f));
         FastVecScale(spawn_pos,vars,math_random_float_range(g_spark_params.f[2],g_spark_params.f[3]));
         FastVecAdd(burst_vel,burst_vel,spawn_pos);
         vec_scale_to_length(spawn_pos,vars,math_random_float_range(0.0f,1.0f)*speed_len);
         FastVecAdd(spawn_pos,spawn_pos,moby->position);
-        part_spawn_cloud(moby->position,burst_vel,((s32)(g_spark_params.i[4]) * 5 + 2) / 6,g_spark_params.i[5],g_spark_params.i[6],g_spark_params.i[7],g_spark_params.f[8],g_spark_params.f[9],g_spark_params.f[10],g_spark_params.f[11],0.0f);
+        part_spawn_cloud(moby->position,burst_vel,PAL_FRAMES(g_spark_params.i[4]),g_spark_params.i[5],g_spark_params.i[6],g_spark_params.i[7],g_spark_params.f[8],g_spark_params.f[9],g_spark_params.f[10],g_spark_params.f[11],0.0f);
         *(VecQuad *)offset = 0;
         offset[2] = g_spark_params.f[12];
-        *(VecQuad *)random_dir = *(VecQuad *)offset;
+        vec_copy(random_dir, offset);
         matrix_mul_vec3(random_dir,random_dir,moby->rot_rows);
         math_apply_axis_rotation_to_quat(random_dir,random_dir,moby->rot_rows,math_random_angle());
         if (rand() & 1)
-            part_spawn_trailing_spark(spawn_pos,random_dir,g_spark_params.i[13],g_spark_params.i[14],(float)g_spark_params.i[15],((s32)(g_spark_params.i[16]) * 5 + 2) / 6,g_spark_params.i[17]);
+            part_spawn_trailing_spark(spawn_pos,random_dir,g_spark_params.i[13],g_spark_params.i[14],(float)g_spark_params.i[15],PAL_FRAMES(g_spark_params.i[16]),g_spark_params.i[17]);
         }
     }
     {

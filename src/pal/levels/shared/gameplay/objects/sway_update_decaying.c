@@ -25,7 +25,7 @@ void sway_update_decaying_pal(Moby *obj) {
     if (vars->amplitude == 0.0f) {
         if (vars->turn_speed == 0.0f)
             return;
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)vars->up;
+        vec_copy(obj->rot_rows[2], vars->up);
         vars->turn_speed = 0.0f;
         return;
     }

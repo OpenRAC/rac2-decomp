@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -216,7 +217,7 @@ void talking_npc_update_pal(Moby *obj) {
         player = &g_hero.motion;
         active = 1;
         if (vec_distance_xy(obj->position, player) < 8.0f
-            && FastDiffRots(obj->rot[2], yawToHero(obj)) < 1.57079649f) {
+            && FastDiffRots(obj->rot[2], yawToHero(obj)) < DEG(90)) {
             if (FastVecLength(player + 0x90) > 0.01f) {
                 data->timer_110 = 100;
             } else {
@@ -228,8 +229,8 @@ void talking_npc_update_pal(Moby *obj) {
         }
         if (FastDecTimer(&data->timer_112)) {
             data->timer_112 = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
-            random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
-            pitch = math_random_float_range(0.0f, 30.0f) * 0.017453294f;
+            random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * DEG(1));
+            pitch = math_random_float_range(0.0f, 30.0f) * DEG(1);
             vec_build_spherical_offset(data->look_target, 6.0f, random_yaw, pitch);
             FastVecAdd(data->look_target, data->look_target, obj->position);
         }
@@ -247,15 +248,15 @@ void talking_npc_update_pal(Moby *obj) {
         FastVecSub(delta, target, pos);
         yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), obj->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-        if (yaw > 1.57079649f) {
-            yaw = 1.57079649f;
-        } else if (yaw < -1.57079649f) {
-            yaw = -1.57079649f;
+        if (yaw > DEG(90)) {
+            yaw = DEG(90);
+        } else if (yaw < -DEG(90)) {
+            yaw = -DEG(90);
         }
-        if (pitch > 0.52359885f) {
-            pitch = 0.52359885f;
-        } else if (pitch < -0.52359885f) {
-            pitch = -0.52359885f;
+        if (pitch > DEG(30)) {
+            pitch = DEG(30);
+        } else if (pitch < -DEG(30)) {
+            pitch = -DEG(30);
         }
         data->pitch = pitch;
         data->head_yaw = yaw * 0.6f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -16,10 +17,10 @@ void barlow_puff_update_pal(Moby *moby)
         PlayMobySound(0, 0, moby);
         qcopy(position, moby->position);
         position[2] += 0.75f;
-        vec_random_direction(velocity, 0.080000006f, 0.120000005f);
+        vec_random_direction(velocity, PAL_SPEED(PER_SEC(4)), 0.120000005f);
         velocity[2] = math_fabs(velocity[2]) * 1.5f;
         part_spawn_glow_fade_effects_pal(moby, position, 15, 1, velocity, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
-        vec_random_direction(velocity, 0.080000006f, 0.120000005f);
+        vec_random_direction(velocity, PAL_SPEED(PER_SEC(4)), 0.120000005f);
         velocity[2] = math_fabs(velocity[2]) * 1.5f;
         part_spawn_glow_fade_effects_pal(moby, position, 15, 1, velocity, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
         moby->hit_slot = MOBY_NO_HIT;

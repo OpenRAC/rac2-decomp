@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -33,5 +34,5 @@ int moby_is_target_outside_turn_limit(Moby *self, float limit) {
     vec_scale_to_length(proj, fwd, FastVecDot(fwd, dir));
     FastVecSub(dir, dir, proj);
     vec_scale_to_length(dir, dir, 1.0f);
-    return limit * 0.017453294f < math_fabs(1.5707964f - FastArcSin(FastVecDot(dir, up)));
+    return limit * DEG(1) < math_fabs((PI / 2) - FastArcSin(FastVecDot(dir, up)));
 }

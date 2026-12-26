@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -9,6 +11,8 @@
    scaled by 5/6, the +0x240 timer reloads are scaled and its limit 300 becomes 250, moby_set_controller_speed_limits's
    arguments and vec_scale_to_length's factors take PAL's values, and states 21 and 22 call
    blast_projectile_spawn_pal unconditionally, as in USA v2.00. */
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
@@ -124,7 +128,7 @@ void guard_alt_update_pal(Moby *moby)
             }
             vars->alarmed = 0;
             if (vars->alert_timer < 0xFA) {
-                vars->alert_timer = (math_random_int_range(0x1E0, 0x258) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(0x1E0, 0x258));
             }
         }
         break;
@@ -276,14 +280,14 @@ void guard_alt_update_pal(Moby *moby)
     case 2: {
         s32 flag;
         if (flag_set_second_pending(moby) != 0) {
-            moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.010053098f, 1.0053098f);
+            moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
         }
         if (vars->target_near != 1 && vars->target_far != 1 && moby->state != 0x12) {
             moby_set_state(moby, 0xD, 1);
             if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x19);
             }
-            vars->alert_timer = (math_random_int_range(0x244, 0x258) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(0x244, 0x258));
             flag = math_random_int_below(4);
             vars->shots_fired = 0;
             vars->shots_to_fire = vars->min_shots + flag;
@@ -329,7 +333,7 @@ void guard_alt_update_pal(Moby *moby)
                     }
                 }
                 moby_set_state(moby, 0xD, 1);
-                vars->alert_timer = (math_random_int_range(0x244, 0x258) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(0x244, 0x258));
             }
             if (vars->patrol_path != -1 && vars->has_noticed == 0) {
                 moby_set_state(moby, 0x10, -1);
@@ -584,7 +588,7 @@ void guard_alt_update_pal(Moby *moby)
         break;
     }
     case 29:
-        *(VecQuad *)mat = *(VecQuad *)vars->start_position;
+        vec_copy(mat, vars->start_position);
         if (vars->on_curved_ground != 0) {
             creature_move_along_ground_pal(moby, mat);
         } else {
@@ -653,7 +657,7 @@ void guard_alt_update_pal(Moby *moby)
         Moby *hit;
         if (FastDiffRots(moby->rot[2],
                           fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                        vars->aim.position[1] - moby->position[1])) < 0.78539824f) {
+                                        vars->aim.position[1] - moby->position[1])) < DEG(45)) {
             moby_transform_joint_to_world(moby, 2, mat);
             FastVecSub(vec, vars->aim.position, mat);
             vec_scale_to_length(vec, vec, 0.6f);
@@ -671,8 +675,8 @@ void guard_alt_update_pal(Moby *moby)
                 hit = *(u8 * *)&g_collision_l13_result.moby;
                 if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
                                  || hit->oclass == 0xC87 || hit->oclass == 0xC86
-                                 || hit->oclass == 0x1F4 || hit->oclass == 0x200
-                                 || hit->oclass == 0x1FF)) {
+                                 || hit->oclass == MOBY_CLASS_CRATE || hit->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE
+                                 || hit->oclass == MOBY_CLASS_AMMO_CRATE)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 0x8);
                     }
@@ -713,12 +717,12 @@ void guard_alt_update_pal(Moby *moby)
         if (math_is_value_within_step_pal(moby, 1.0f) != 0) {
             if (FastDiffRots(moby->rot[2],
                               fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                            vars->aim.position[1] - moby->position[1])) < 0.78539824f) {
+                                            vars->aim.position[1] - moby->position[1])) < DEG(45)) {
                 moby_transform_joint_to_world(vars->weapon, 0, mat);
                 FastVecSub(vec, vars->aim.position, mat);
                 vec_scale_to_length(vec, vec, 0.6f);
                 blast_projectile_spawn_pal(moby, vec, mat, 0, vars->info.damage);
-                (vars->shots_fired)++;
+                vars->shots_fired++;
             }
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
@@ -753,8 +757,8 @@ void guard_alt_update_pal(Moby *moby)
         if (math_is_value_within_step_pal(moby, 1.0f) != 0) {
             if (FastDiffRots(moby->rot[2],
                               fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                            vars->aim.position[1] - moby->position[1])) < 0.78539824f) {
-                (vars->shots_fired)++;
+                                            vars->aim.position[1] - moby->position[1])) < DEG(45)) {
+                vars->shots_fired++;
                 moby_transform_joint_to_world(vars->weapon, 0, mat);
                 FastVecSub(vec, vars->aim.position, mat);
                 vec_scale_to_length(vec, vec, 0.6f);
@@ -786,15 +790,15 @@ void guard_alt_update_pal(Moby *moby)
         if (math_is_value_within_step_pal(moby, 1.0f) != 0) {
             moby_transform_joint_to_world(vars->weapon, 0, mat);
             FastVecSub(vec, vars->aim.position, mat);
-            vec_scale_to_length(vec, vec, 0.50000006f);
+            vec_scale_to_length(vec, vec, PAL_SPEED(PER_SEC(25)));
             blast_projectile_spawn_pal(moby, vec, mat, 0, vars->info.damage);
-            (vars->shots_fired)++;
+            vars->shots_fired++;
         }
         break;
     case 23:
         moby_start_effect_from_entry(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
                                              vars->aim.moby->position[1] - moby->position[1]));
-        if (g_current_map_index[0] != 0x10) {
+        if (g_current_map_index[0] != LEVEL_SNIVELAK) {
             if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 moby_set_state(moby, 0x19, -1);
                 if (moby->next_seq != 4) {

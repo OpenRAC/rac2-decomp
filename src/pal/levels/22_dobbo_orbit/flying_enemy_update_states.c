@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -32,9 +34,9 @@ void flying_enemy_update_states_pal(Moby *moby) {
         vars->move.flags|=5;
         vars->move.arrive_distance=0.5f; vars->move.clearance=-7.0f; vars->move.radius=7.0f;
         vars->move.max_step_up=0.4f; vars->move.max_step_down=0.4f;
-        vars->move.max_slope=1.5707964897155762f;
-        vars->move.walk_angle=1.5533431768417358f;
-        moby_set_controller_speed_limits(moby,0.0096f,0.24000001f,0.0025132746f,0.25132746f);
+        vars->move.max_slope=DEG(90);
+        vars->move.walk_angle=DEG(89);
+        moby_set_controller_speed_limits(moby,0.0096f,0.24000001f,PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(720))));
         vars->ship_mode=0; vars->has_crashed=1; moby->collision=0;
         moby->flags=(moby->flags|0x41)&0xefff;
         moby_set_state(moby,1,4);
@@ -78,7 +80,7 @@ respawn:
                     moby->collision=moby->pclass->collision;
                     qcopy(moby->position,g_flying_enemy_home_point);
                     moby_set_state(moby,8,5);
-                    g_flying_enemy_spawn_blocked=(((int)(g_flyer_default_state) * 5 + 2) / 6);
+                    g_flying_enemy_spawn_blocked=PAL_FRAMES(g_flyer_default_state);
                     vars->ship_mode=g_space_ship_mode;
                 }
             }

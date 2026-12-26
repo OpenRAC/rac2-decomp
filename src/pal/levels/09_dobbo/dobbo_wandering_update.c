@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -40,12 +42,12 @@ void dobbo_wandering_update_pal(Moby *obj)
     if (g_dobbo_wander_disabled) return;
     data = obj->pvars;
     dobbo_update_release_record_pal(obj);
-    if (!obj || obj->state == 0xFE || obj->state == 0xFD) return;
+    if (!obj || obj->state == MOBY_FREE || obj->state == MOBY_DELETED) return;
     switch (obj->behavior) {
     case 0:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.0016000001f,0.040000003f,0.010053098f,0.5026549f);
-            data->move.braking=0.0096f;
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(PER_SEC_SQ(4)),PAL_SPEED(PER_SEC(2)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(1440))));
+            data->move.braking=PAL_ACCEL(0.006666667f);
             data->move.arrive_distance=0.5f;
         }
         if (data->sees_target==1 && fast_dec_word_timer(&data->timer)) {
@@ -55,13 +57,13 @@ void dobbo_wandering_update_pal(Moby *obj)
             if (!math_random_int_below(1)) moby_set_state(obj,7,1);
             else moby_set_state(obj,6,1);
             data->was_hit=0;
-            if (data->call_delay<250) data->call_delay=(((int)(math_random_int_range(480,600)) * 5 + 2) / 6);
+            if (data->call_delay<250) data->call_delay=PAL_FRAMES(math_random_int_range(480,600));
         }
         break;
     case 1:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.0032000002f,0.10000001f,0.010053098f,0.5026549f);
-            data->move.anim_base_speed=g_dobbo_slow_move_speed*0.020000001f;
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(5)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(1440))));
+            data->move.anim_base_speed=g_dobbo_slow_move_speed*PAL_SPEED(PER_SEC(1));
             data->move.arrive_distance=0.05f;
         }
         if (data->sees_target==1) moby_set_state(obj,9,2);
@@ -69,15 +71,15 @@ void dobbo_wandering_update_pal(Moby *obj)
         break;
     case 2:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.0048f,0.10000001f,0.010053098f,0.5026549f);
-            data->move.anim_base_speed=g_dobbo_slow_move_speed*0.020000001f;
-            data->move.braking=0.0096f;
+            moby_set_controller_speed_limits(obj,PAL_ACCEL(0.0033333334f),PAL_SPEED(PER_SEC(5)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(1440))));
+            data->move.anim_base_speed=g_dobbo_slow_move_speed*PAL_SPEED(PER_SEC(1));
+            data->move.braking=PAL_ACCEL(0.006666667f);
             data->move.arrive_distance=0.05f;
-            data->timer=(((int)(math_random_int_range(0,30)) * 5 + 2) / 6);
+            data->timer=PAL_FRAMES(math_random_int_range(0,30));
         }
         if (data->sees_target!=1 && fast_dec_word_timer(&data->timer)) {
             moby_set_state(obj,3,1);
-            data->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+            data->call_delay=PAL_FRAMES(math_random_int_range(580,600));
         }
         break;
     case 3:
@@ -87,7 +89,7 @@ void dobbo_wandering_update_pal(Moby *obj)
             if (data->sees_target==1) moby_set_state(obj,9,2);
             else {
                 moby_set_state(obj,3,1);
-                data->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+                data->call_delay=PAL_FRAMES(math_random_int_range(580,600));
             }
         }
         break;
@@ -98,7 +100,7 @@ void dobbo_wandering_update_pal(Moby *obj)
         if (flag_set_first_pending(obj)) {
             animation=!math_random_int_below(4);
             if (obj->next_seq!=animation) anim_start_blended_pal(obj,animation,0,17);
-            data->idle_frames=(((int)(math_random_int_range(60,120)) * 5 + 2) / 6);
+            data->idle_frames=PAL_FRAMES(math_random_int_range(60,120));
         }
         if (obj->next_seq==1) {
             if (obj->anim_flags&2) anim_start_blended_pal(obj,0,0,17);
@@ -175,8 +177,8 @@ void dobbo_wandering_update_pal(Moby *obj)
         break;
     case 8:
         if (flag_set_first_pending(obj)) {
-            data->move.turn_accel=0.025551625f;
-            data->move.max_turn_speed=1.2775812f;
+            data->move.turn_accel=PAL_ACCEL(DEG_PER_SEC(61));
+            data->move.max_turn_speed=PAL_SPEED(DEG_PER_SEC(3660));
             if (obj->next_seq!=math_random_int_below(2)+2) anim_start_blended_pal(obj,math_random_int_below(2)+2,0,8);
         }
         target=(char *)data->aim.moby;
@@ -184,14 +186,14 @@ void dobbo_wandering_update_pal(Moby *obj)
         flags = obj->anim_flags;
         flags &= 2;
         if (flags) {
-            data->move.turn_accel=0.010053098f;
-            data->move.max_turn_speed=0.5026549f;
+            data->move.turn_accel=PAL_ACCEL(DEG(0.4f));
+            data->move.max_turn_speed=PAL_SPEED(PER_SEC(DEG(1440)));
             moby_set_state(obj,9,-1);
         }
         break;
     case 9:
         if (flag_set_first_pending(obj)) dobbo_start_slow_move_anim_pal(obj,5);
-        if (!(obj->state_time&3)) data->turn_speed=moby_count_group_side_from_object(obj,(void *)data->aim.moby,-1)*0.08726647496f;
+        if (!(obj->state_time&3)) data->turn_speed=moby_count_group_side_from_object(obj,(void *)data->aim.moby,-1)*DEG(5);
         dobbo_move_toward_point_pal(obj,data->aim.position,1);
         moby_turn_toward_target_limited(obj);
         if (data->move.target_distance<=1.25f) moby_set_state(obj,10,-1);

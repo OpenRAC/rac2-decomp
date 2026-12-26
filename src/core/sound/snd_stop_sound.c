@@ -28,8 +28,8 @@
 
 
 /* Stops the sound with HANDLE. */
-void snd_stop_sound(s32 handle) {
-    s32 payload[1];
-    payload[0] = handle;
-    snd_SendIOPCommandNoWait(SND_CMD_STOP_SOUND, 4, payload, 0, 0);
+/* rac1-decomp src/core/sound/989snd.c: snd_stop_sound() */
+void snd_stop_sound(int handle) {
+    int local = handle;
+    snd_SendIOPCommandNoWait(SND_CMD_STOP_SOUND, 4, &local, 0, 0);
 }

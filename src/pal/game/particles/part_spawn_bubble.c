@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -39,7 +40,7 @@ Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale,
         p->unk01 = 0;
         p->unk03 = 0x44;
         m->scale = math_random_float_range(0.75f, 1.25f) * scale;
-        p->size = 5.25e+03f;
+        p->size = 5250.0f;
         p->unk08 = math_random_int_range(-10, 10) - 0x80;
         p->unk02 = *g_part_tex_bubble;
         p->life = math_random_int_range(0x3A, 0x75);
@@ -54,7 +55,7 @@ Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale,
         }
         m->angle = math_random_angle();
         m->spin = math_random_float_range(0.03490659f, 0.13962635f);
-        m->drift = math_random_float_range(0.010000001f, 0.028f);
+        m->drift = math_random_float_range(PAL_SPEED(PER_SEC_SQ(30)), 0.028f);
         m->velocity[0] = velocity[0];
         m->velocity[1] = velocity[1];
         m->velocity[2] = velocity[2];

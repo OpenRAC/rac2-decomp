@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -50,7 +51,7 @@ void DrawParticleGlows(char *obj)
     for (i = 0; i < 100; i++) {
         char *e = g_spark_records + i * 0x40;
         if (*(char **)(e + 0x34) == obj) {
-            s = (FastCos(*(float *)(e + 0x30) - 3.1415927f) + 1.0f) * 0.5f;
+            s = (FastCos(*(float *)(e + 0x30) - PI) + 1.0f) * 0.5f;
             n = FloatToInt(s * 128.0f);
             gfx_draw_facing_sprite_near_cam(e + 0x10, 0x103080, n, 0.125f, 0.0f, 0x2E, 2, 0.011f);
             gfx_draw_facing_sprite_near_cam(e + 0x10, 0x7F7F7F, n, 0.0625f, 0.0f, 0x2E, 2, 0.011f);

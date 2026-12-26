@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -21,8 +22,8 @@ void swingshot_hook_update_pal(Moby *self)
     if (data == 0)
         return;
     peer = *(unsigned char **)data;
-    if (peer == 0 || peer->oclass != 0xD0 || peer->state == 0xFE ||
-        peer->state == 0xFD || *(unsigned char **)(peer->pvars + 0x14) != self)
+    if (peer == 0 || peer->oclass != MOBY_CLASS_SWINGSHOT || peer->state == MOBY_FREE ||
+        peer->state == MOBY_DELETED || *(unsigned char **)(peer->pvars + 0x14) != self)
         goto destroy;
     if ((peer->flags & 1) || g_swingshot_peer_flag != 0)
         self->flags |= 0x41;
@@ -106,7 +107,7 @@ void moby_fade_out_update_pal(Moby *self)
     switch (self->state) {
     case 0:
         if (cam_moby_update(self) != 0 ||
-            (g_draw_frame_time_ratio[0] > 0.949999988079071044921875f && math_random_int_below(10) == 0)) {
+            (g_draw_frame_time_ratio[0] > 0.95f && math_random_int_below(10) == 0)) {
             moby_set_state(self, 1, -1);
             self->flags |= 0x2800;
         }

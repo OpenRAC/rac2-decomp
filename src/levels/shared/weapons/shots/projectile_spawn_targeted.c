@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -101,7 +102,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
             qcopy(projectile->rot_rows[0], g_hero.facing);
             basis = projectile->rot_rows[0];
             if (g_hero.item_mode)
-                math_compute_aim_direction(basis, pos, 1.0f, 75.0f, 0.52359885f);
+                math_compute_aim_direction(basis, pos, 1.0f, 75.0f, DEG(30));
             FastVecCross(projectile->rot_rows[1], basis, g_hero.basis[2]);
             vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], 1.0f);
             FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], basis);
@@ -149,7 +150,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
             data->scale = aim_height;
         }
 
-        *(VecQuad *)w = *(VecQuad *)(owner->position);
+        vec_copy(w, owner->position);
         w[2] = ((float *)pos)[2];
 
         if (CollLine(w, pos, 0, g_hero.moby, 0)) {

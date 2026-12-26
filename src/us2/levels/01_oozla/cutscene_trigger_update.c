@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/swamp_monster_arm.h"
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
@@ -82,7 +83,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        moby->rot[2] = FastAddRotations(moby->rot[2], 0.078539826f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
@@ -95,7 +96,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         break;
     case 2:
         screen_mode = g_hero_l01_control_mode;
-        (moby->state_time)++;
+        moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
             moby->flags |= 1;

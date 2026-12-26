@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -39,16 +41,16 @@ void gorn_part_spawn_smoke_pal(char *object, int joint, int unused, float radius
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
-    speed = math_random_float_range(radius * 0.010000001f,
-                          radius * 0.020000001f);
-    tilt = math_random_signed_float_range(0, 1.396263599395752f);
-    yaw = FastAddRotations(heading, math_random_signed_float_range(0, 1.5707964897155762f));
+    speed = math_random_float_range(radius * PAL_SPEED(PER_SEC_SQ(30)),
+                          radius * PAL_SPEED(PER_SEC(1)));
+    tilt = math_random_signed_float_range(0, DEG(80));
+    yaw = FastAddRotations(heading, math_random_signed_float_range(0, DEG(90)));
     vec_build_spherical_offset(velocity, speed, yaw, tilt);
     particle = part_spawn_spinning_spark_pal(0, 1.0f, 1.01f, radius * 210000.0f,
                             point, -1, velocity, 0x307F7F7F, 0);
     if (particle != 0) {
         particle->blend = 0x48;
-        particle->timer = (((int)(math_random_int_range(40, 70)) * 5 + 2) / 6);
+        particle->timer = PAL_FRAMES(math_random_int_range(40, 70));
         particle->draw_range = FloatToInt(4.0f) + 0x60;
         data = particle->data;
         *(float *)(data + 0x1C) = IntToFloat(((int)((math_random_int_range(1, 10))) * 5 + 2) / 6);

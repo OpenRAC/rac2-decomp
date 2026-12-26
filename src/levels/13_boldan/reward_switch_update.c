@@ -2,6 +2,7 @@
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
+#include "enums/level.h"
 #include "pvars/item_trigger.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -95,7 +96,7 @@ void reward_switch_update(Moby *moby)
         }
         vars->tail.b.has_request = 1;
         req_launch_queued(g_request_l13_queue);
-        if (g_game_l13_frame_counter < 5 || (g_current_map_index == 6 && vars->request_list == 0))
+        if (g_game_l13_frame_counter < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
             game_set_slowdown_factor();
         moby_set_state(moby, 3, -1);
         break;
@@ -107,7 +108,7 @@ void reward_switch_update(Moby *moby)
             }
             moby_set_state(moby, 4, -1);
         }
-        if (g_current_map_index != 0)
+        if (g_current_map_index != LEVEL_ARANOS_TUTORIAL)
             break;
         if (vars->item == -1)
             break;

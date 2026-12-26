@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
@@ -49,13 +50,13 @@ int cam_moby_update_colliding_pal(Moby *object)
         if (FastVecDot(direction, g_coll_hit_normal) > 0.7f) {
             distance = FastVecDot(state, g_coll_hit_normal);
             step = distance * 0.5f;
-            if (math_fabs(step) < 0.040000003f)
+            if (math_fabs(step) < PAL_SPEED(PER_SEC(2)))
                 step = 0.0f;
             vec_scale_to_length(distance + step, scaled, g_coll_hit_normal);
             FastVecSub(state, state, scaled);
             if (step == 0.0f) {
                 length = FastVecLength(state);
-                ApproachValue(&length, 0.040000003f, 0.0028000001f);
+                ApproachValue(&length, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(7)));
                 vec_scale_to_length(length, state, state);
                 FastVecCross(correction, state, g_coll_hit_normal);
                 factor = FastVecLength(correction) * -0.5f;
@@ -63,7 +64,7 @@ int cam_moby_update_colliding_pal(Moby *object)
                 vec_set_direction_with_complement(correction, correction, factor);
                 quaternion_nlerp(orientation, orientation, correction, 0.1f);
             }
-            if (math_fabs(distance) >= 0.040000003f) {
+            if (math_fabs(distance) >= PAL_SPEED(PER_SEC(2))) {
                 if (state->unk_5E != 0xFF)
                     sound = PlayMobySound(state->unk_5E, 0, object);
                 else

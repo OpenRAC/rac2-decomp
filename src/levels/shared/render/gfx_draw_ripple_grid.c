@@ -72,7 +72,7 @@ void gfx_draw_ripple_grid(Moby *moby)
         char *matrix=matrices+matrix_index*64;
         euler_to_matrix(matrix,moby->rot);
         multiply_matrix(matrix,matrix,rotation);
-        *(VecQuad *)(matrix+0x30) = *(VecQuad *)moby->position;
+        vec_copy(matrix+0x30, moby->position);
         *(float *)((u8 *)matrix + 0x38)+=IntToFloat(matrix_index+1)*vars->unk_08;
     }
     texture=GetEffectTextureDescriptor(14);

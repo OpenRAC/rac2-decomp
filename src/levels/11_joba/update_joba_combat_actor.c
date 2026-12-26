@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -86,11 +87,11 @@ void UpdateJobaCombatActor(Moby *actor)
     }
     animationFrame = moby_get_anim_value(actor);
     if (data->target) {
-        *(VecQuad *)target = *(VecQuad *)(data->target->position);
+        vec_copy(target, data->target->position);
         heading = fast_arc_tan(data->target->position[0] - actor->position[0],
                                 data->target->position[1] - actor->position[1]);
     } else {
-        *(VecQuad *)target = *(VecQuad *)&g_hero.motion;
+        vec_copy(target, &g_hero.motion);
         heading = fast_arc_tan(g_hero.motion.pos[0] - actor->position[0],
                                 g_hero.motion.pos[1] - actor->position[1]);
     }
@@ -102,7 +103,7 @@ void UpdateJobaCombatActor(Moby *actor)
     case 2:
         if (flag_set_second_pending(actor)) {
             actor->anim_speed = math_random_float_range(0.5f, 1.25f);
-            moby_set_controller_speed_limits(actor, 0.00222222228f, 0.0666666701f, 0.00116355298f, 0.104719773f);
+            moby_set_controller_speed_limits(actor, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             if (actor->next_seq != secondaryState) anim_start_blended(actor, 2, 0, 10);
             actor->command = 0;
             fighter_pick_goal_near_target(actor, arena_get_center_point(actor->parent));
@@ -156,7 +157,7 @@ void UpdateJobaCombatActor(Moby *actor)
         break;
     case 6:
         if (flag_set_first_pending(actor)) {
-            moby_set_controller_speed_limits(actor, 0.00222222228f, 0.0666666701f, 0.00116355298f, 0.104719773f);
+            moby_set_controller_speed_limits(actor, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             if (actor->next_seq != 2) anim_start_blended(actor, 2, 0, 10);
         }
         moby_l01_turn_toward_target(actor, target);
@@ -165,7 +166,7 @@ void UpdateJobaCombatActor(Moby *actor)
         break;
     case 7:
         if (flag_set_first_pending(actor)) {
-            moby_set_controller_speed_limits(actor, 0.00333333341f, 0.100000009f, 0.00116355298f, 0.104719773f);
+            moby_set_controller_speed_limits(actor, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 10);
             actor->state_time = 0;
         }
@@ -178,13 +179,13 @@ void UpdateJobaCombatActor(Moby *actor)
                 if (entity == 0) break;
                 if (entity->oclass == 0xDF9) continue;
                 if (FastDiffRots(actor->rot[2], fast_arc_tan(entity->position[0] - actor->position[0],
-                                                        entity->position[1] - actor->position[1])) < 0.52359885f &&
+                                                        entity->position[1] - actor->position[1])) < DEG(30) &&
                     vec_distance_squared_xy(actor->position, entity->position) < 20.0f) {
                     data->aimTarget = entity;
                     break;
                 }
             }
-        } else if (data->aimTarget == 0 || (data->aimTarget->state == 0xFE || (data->aimTarget->state == 0xFD || data->aimTarget->state < 2))) {
+        } else if (data->aimTarget == 0 || (data->aimTarget->state == MOBY_FREE || (data->aimTarget->state == MOBY_DELETED || data->aimTarget->state < 2))) {
             data->aimTarget = 0;
         }
         if (!joba_turn_toward_group_entity(actor)) {
@@ -194,14 +195,14 @@ void UpdateJobaCombatActor(Moby *actor)
         moby_transform_joint_to_world(actor, 1, scratch);
         joba_damage_objects_in_radius(actor, (int)scratch, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
                           g_fighter_hit_param_a, g_fighter_hit_param_c, g_fighter_hit_param_e);
-        if (distance < 2.7f && delta < 0.3490659f) moby_set_state(actor, 11, -1);
+        if (distance < 2.7f && delta < DEG(20)) moby_set_state(actor, 11, -1);
         if (g_fighter_state_timeout < actor->state_time) moby_set_state(actor, 6, -1);
         break;
     case 9:
         if (flag_set_first_pending(actor)) {
             if (actor->next_seq != 4) anim_start_blended(actor, 4, 0, 10);
-            data->step = 0.0069444445f;
-            moby_set_controller_speed_limits(actor, 0.00666666683f, 0.200000018f, 0.000218166184f, 0.00639954163f);
+            data->step = PER_SEC_SQ(25);
+            moby_set_controller_speed_limits(actor, 0.006666667f, PER_SEC(12), DEG_PER_SEC_SQ(45), PER_SEC(DEG(22)));
         }
         if (data->aimTarget == 0 && (g_arena_progress_level[0] & 0x3F) == (((s32)actor >> 8) & 0x3F)) {
             for (ids = g_group_id_lists[arena_get_group_index(actor->parent)];
@@ -212,13 +213,13 @@ void UpdateJobaCombatActor(Moby *actor)
                 if (entity == 0) break;
                 if (entity->oclass == 0xDF9) continue;
                 if (FastDiffRots(actor->rot[2], fast_arc_tan(entity->position[0] - actor->position[0],
-                                                        entity->position[1] - actor->position[1])) < 0.52359885f &&
+                                                        entity->position[1] - actor->position[1])) < DEG(30) &&
                     vec_distance_squared_xy(actor->position, entity->position) < 20.0f) {
                     data->aimTarget = entity;
                     break;
                 }
             }
-        } else if (data->aimTarget == 0 || (data->aimTarget->state == 0xFE || (data->aimTarget->state == 0xFD || data->aimTarget->state < 2))) {
+        } else if (data->aimTarget == 0 || (data->aimTarget->state == MOBY_FREE || (data->aimTarget->state == MOBY_DELETED || data->aimTarget->state < 2))) {
             data->aimTarget = 0;
         }
         if (data->aimTarget) {
@@ -233,12 +234,12 @@ void UpdateJobaCombatActor(Moby *actor)
         joba_damage_objects_in_radius(actor, (int)scratch, g_fighter_damage_radius, (float)data->contactDamage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_c, g_fighter_hit_param_e);
         if (g_hero.damage_source_moby == actor) moby_set_state(actor, 10, -1);
-        if (0.38397247f < delta) moby_set_state(actor, 8, -1);
+        if (DEG(22) < delta) moby_set_state(actor, 8, -1);
         break;
     case 10:
         if (flag_set_first_pending(actor)) {
             if (actor->next_seq != 5) anim_start_blended(actor, 5, 0, 3);
-            moby_set_controller_speed_limits(actor, 0.00416666688f, 0.0333333351f, 0.000436332368f, 0.0130899716f);
+            moby_set_controller_speed_limits(actor, PER_SEC_SQ(15), PER_SEC(2), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         }
         scratch[0] = 4.0f * FastCos(actor->rot[2]);
         scratch[1] = 4.0f * FastSin(actor->rot[2]);
@@ -272,7 +273,7 @@ void UpdateJobaCombatActor(Moby *actor)
         if (actor->seq == 6 && animationFrame >= 10.0f && animationFrame <= 15.0f)
             coll_test_hit_at_bone(actor, 1, 1.0f, (float)data->meleeDamage, 1, 1.0f, 0, 1, 0);
         if (actor->anim_flags & 2) {
-            if (distance < 2.7f && delta < 0.3490659f) moby_set_state(actor, 11, -1);
+            if (distance < 2.7f && delta < DEG(20)) moby_set_state(actor, 11, -1);
             else fighter_choose_action(actor);
         }
         break;

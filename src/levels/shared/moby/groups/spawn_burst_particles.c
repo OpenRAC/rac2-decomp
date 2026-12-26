@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -40,18 +41,18 @@ void SpawnBurstParticles(char *object, char *unused)
             size = g_particle_effect_size_scale * state->scale * 210000.0f;
             speed = g_particle_effect_speed_scale * state->scale * 210000.0f;
             particle = part_spawn_gravity_fade(&velocity, g_default_vector, g_particle_effect_texture, 0xF78E38, 0, 100, 0, size, speed, 0.0f, 0);
-            if (particle) particle[2] = (g_part_tex_l00_by_type.fire_colors)[0];
+            if (particle) particle[2] = g_part_tex_l00_by_type.fire_colors[0];
             particle = part_spawn_gravity_fade(&velocity, g_default_vector, g_particle_effect_texture, 0xF7, 0, 100, 0, size, speed, 0.0f, 0);
-            if (particle) particle[2] = (g_part_tex_l00_by_type.fire_colors)[0];
+            if (particle) particle[2] = g_part_tex_l00_by_type.fire_colors[0];
             for (j = 0; j < 2; j++) {
                 char *particle;
                 particle = part_spawn_gravity_fade(&velocity, g_default_vector, g_particle_effect_texture, 0xF78E38, 0, 127, 0, size, speed, 0.0f, 0);
-                if (particle) particle[2] = (g_part_tex_l00_by_type.fire_colors)[5];
+                if (particle) particle[2] = g_part_tex_l00_by_type.fire_colors[5];
             }
             for (j = 0; j < 2; j++) {
                 char *particle;
                 particle = part_spawn_gravity_fade(&velocity, g_default_vector, g_particle_effect_texture, 0xF78E38, 0, 127, 0, size, speed, 0.0f, 0);
-                if (particle) particle[2] = (g_part_tex_l00_by_type.fire_colors)[6];
+                if (particle) particle[2] = g_part_tex_l00_by_type.fire_colors[6];
             }
         }
     }
@@ -68,15 +69,15 @@ void SpawnBurstParticles(char *object, char *unused)
         position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.6f, 1.0f) * state->scale;
         speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
-        dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        velocity.f[0] = FastCos(dir) * 0.01666666753590107f * speed;
-        velocity.f[1] = FastSin(dir) * 0.01666666753590107f * speed;
+        dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(80)));
+        velocity.f[0] = FastCos(dir) * PER_SEC(1) * speed;
+        velocity.f[1] = FastSin(dir) * PER_SEC(1) * speed;
         velocity.f[2] = 0.0f;
         speed = 2.0f * (math_random_float_range(3.0f, 12.0f) * state->scale);
-        velocity.f[2] = speed * 0.01666666753590107f;
-        part_spawn_fading_drift(&position, &velocity, life, 0xF78E38, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055555909872055f, 1);
-        particle = part_spawn_fading_drift(&position, &velocity, life, 0xF71E00, turn * -2, 48, 48, size * 1260000.0f, state->scale * 4200.0f, 0.004055555909872055f, 0);
-        if (particle) particle[2] = (g_part_tex_l00_by_type.spark_colors)[0];
+        velocity.f[2] = speed * PER_SEC(1);
+        part_spawn_fading_drift(&position, &velocity, life, 0xF78E38, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055556f, 1);
+        particle = part_spawn_fading_drift(&position, &velocity, life, 0xF71E00, turn * -2, 48, 48, size * 1260000.0f, state->scale * 4200.0f, 0.004055556f, 0);
+        if (particle) particle[2] = g_part_tex_l00_by_type.spark_colors[0];
     }
     for (i = 0; i < state->largeCount; i++) {
         float size, speed, angle, dir;
@@ -90,13 +91,13 @@ void SpawnBurstParticles(char *object, char *unused)
         position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.75f, 1.5f) * state->scale;
         speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
-        dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        velocity.f[0] = FastCos(dir) * 0.01666666753590107f * speed;
-        velocity.f[1] = FastSin(dir) * 0.01666666753590107f * speed;
+        dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(80)));
+        velocity.f[0] = FastCos(dir) * PER_SEC(1) * speed;
+        velocity.f[1] = FastSin(dir) * PER_SEC(1) * speed;
         velocity.f[2] = 0.0f;
         speed = 2.0f * (math_random_float_range(3.0f, 12.0f) * state->scale);
-        velocity.f[2] = speed * 0.01666666753590107f;
-        part_spawn_fading_drift(&position, &velocity, life, 0xF78E38, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055555909872055f, 5);
+        velocity.f[2] = speed * PER_SEC(1);
+        part_spawn_fading_drift(&position, &velocity, life, 0xF78E38, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055556f, 5);
     }
     for (i = 0; i < state->smallCount; i++) {
         float size, speed, angle, dir;
@@ -110,17 +111,17 @@ void SpawnBurstParticles(char *object, char *unused)
         position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.6f, 1.0f) * state->scale;
         speed = math_random_float_range(9.0f, 12.0f) * state->scale;
-        dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        velocity.f[0] = FastCos(dir) * 0.01666666753590107f * speed;
-        velocity.f[1] = FastSin(dir) * 0.01666666753590107f * speed;
+        dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(80)));
+        velocity.f[0] = FastCos(dir) * PER_SEC(1) * speed;
+        velocity.f[1] = FastSin(dir) * PER_SEC(1) * speed;
         velocity.f[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * state->scale;
-        velocity.f[2] = speed * 0.01666666753590107f;
-        part_spawn_fading_drift(&position, &velocity, life, 0xF71E00, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055555909872055f, 3);
+        velocity.f[2] = speed * PER_SEC(1);
+        part_spawn_fading_drift(&position, &velocity, life, 0xF71E00, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055556f, 3);
     }
     if (state->shockwave) {
         velocity.q = 0;
-        velocity.f[2] = state->scale * 0.13333334028720856f;
+        velocity.f[2] = state->scale * PER_SEC(8);
         position.q = velocity.q;
         part_spawn_shockwave_ring(object, self->position, &position, 16, 0, 0, 255, 40, state->scale * 3.5f);
     }
@@ -135,12 +136,12 @@ void SpawnBurstParticles(char *object, char *unused)
         position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
         position.f[1] = self->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
         position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
-        size = math_random_float_range(0.01666666753590107f, 0.03333333507180214f) * state->scale;
-        spread = math_random_signed_float_range(0.0f, 1.396263599395752f);
-        angle = math_random_signed_float_range(0.0f, 1.5707964897155762f);
+        size = math_random_float_range(PER_SEC(1), PER_SEC(2)) * state->scale;
+        spread = math_random_signed_float_range(0.0f, DEG(80));
+        angle = math_random_signed_float_range(0.0f, DEG(90));
         angle = FastAddRotations(heading, angle);
         vec_build_spherical_offset(&velocity, size, angle, spread);
-        particle = SpawnSpinningSparkParticle(&position, 0.0f, 1.0f, 1.0099999904632568f, sign, &velocity, state->scale * 315000.0f, 0x323232, 0);
+        particle = SpawnSpinningSparkParticle(&position, 0.0f, 1.0f, 1.01f, sign, &velocity, state->scale * 315000.0f, 0x323232, 0);
         if (particle) {
             char *particleState = particle + 0x20;
             particle[3] = 0x44;

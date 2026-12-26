@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -56,16 +57,16 @@ void rotated_rig_update_pal(Moby *moby)
         return;
     case 1:
         if (g_mover_var_index[0] == rig->unk_00C) {
-            turn[0] = rig->unk_010 * 0.0003490659f;
-            turn[1] = rig->unk_014 * 0.0003490659f;
-            turn[2] = rig->unk_018 * 0.0003490659f;
+            turn[0] = rig->unk_010 * PAL_SPEED(DEG_PER_SEC(1));
+            turn[1] = rig->unk_014 * PAL_SPEED(DEG_PER_SEC(1));
+            turn[2] = rig->unk_018 * PAL_SPEED(DEG_PER_SEC(1));
             euler_rotation_basis(mat, turn);
             multiply_matrix3x3(moby->rot_rows, moby->rot_rows, mat);
             joint = (char *)rig + 0x30;
             do {
-                turn[0] = rig->unk_01C * 0.0003490659f;
-                turn[1] = rig->unk_020 * 0.0003490659f;
-                turn[2] = rig->unk_024 * 0.0003490659f;
+                turn[0] = rig->unk_01C * PAL_SPEED(DEG_PER_SEC(1));
+                turn[1] = rig->unk_020 * PAL_SPEED(DEG_PER_SEC(1));
+                turn[2] = rig->unk_024 * PAL_SPEED(DEG_PER_SEC(1));
                 euler_rotation_basis(mat, turn);
                 multiply_matrix3x3(joint, joint, mat);
                 tag = *(u8 *)(joint + 0x4A);

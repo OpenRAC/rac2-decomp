@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -27,16 +28,16 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
         entity->in_view = 1;
         entity->state = 0;
         entity->light = *(long long *)(q + 0x38);
-        *(VecQuad *)entity->position = *(VecQuad *)p;
+        vec_copy(entity->position, p);
         p = entity->pvars;
-        *(VecQuad *)p = *(VecQuad *)direction;
+        vec_copy(p, direction);
         p->owner = q;
         p->damage = param;
-        *(float *)(&p->pad_18[8]) = 0.1500000059604645f;
+        *(float *)(&p->pad_18[8]) = 0.15f;
         entity->flags |= 0x208;
 
         entity->rot[2] =
-            FastAddRotations(fast_arc_tan(*(float *)direction, *(float *)(direction + 4)), 1.5707964906692505f);
+            FastAddRotations(fast_arc_tan(*(float *)direction, *(float *)(direction + 4)), DEG(90));
         entity->rot[0] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
         angle = math_random_angle();
 
@@ -50,10 +51,10 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
         entity->scale = g_effect_object_scale;
         p->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_a, scale * 0.30000001192092896f, 0, 0xA,
+        part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_a, scale * 0.3f, 0, 0xA,
                     (int)g_default_l13_effect_vector, scale, 0.0f, 0);
-        part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_b, scale * 0.03999999910593033f, 1, -0xA,
-                    (int)g_default_l13_effect_vector, scale * 0.4000000059604645f, 0.0f, 0);
+        part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_b, scale * 0.04f, 1, -0xA,
+                    (int)g_default_l13_effect_vector, scale * 0.4f, 0.0f, 0);
         PlayMobySound(0, 0, entity);
     }
     return entity;

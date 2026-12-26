@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "pvars/space_enemy_and.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -25,7 +26,7 @@ void moby_spawn_effect_once_pal(Moby *obj)
     if (s1->fire_delay != 0)
         return;
     if (obj->state == 1) {
-        if (g_current_map_index == 0xF)
+        if (g_current_map_index == LEVEL_GORN)
             SpawnSpaceProjectile(obj, 0x60008000, 1, 0, 0.6f, 2.0f, 1.0f, 1.0f, 0, -1, 0);
         else
             SpawnSpaceProjectile(obj, 0x60008000, 1, 0, 1.0f, 2.0f, 1.0f, 1.0f, 0, -1, 0);

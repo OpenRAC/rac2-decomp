@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -73,7 +74,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
         flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)&state->reaction.fade.timer);
         if ((flags & 1UL) == 1UL) {
             for (i = 0; i < 4; i++) {
-                vec_random_direction(velocity, 0.13333334f, 0.20000002f);
+                vec_random_direction(velocity, PER_SEC(8), PER_SEC(12));
                 velocity[2] = math_fabs(velocity[2]);
                 velocity[2] *= 1.5f;
                 FastVecAdd(velocity, velocity, g_particle_template);
@@ -91,9 +92,9 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
             g_camera_l16_state.duration = 60;
             g_camera_l16_state.damping = 0.1f;
             g_camera_l16_state.timer = 0;
-            velocity[0] = math_random_signed_float_range(0.5f, 4.0f) * 0.016666668f;
-            velocity[1] = math_random_signed_float_range(0.0f, 4.0f) * 0.016666668f;
-            velocity[2] = math_random_float_range(7.0f, 9.0f) * 0.016666668f;
+            velocity[0] = math_random_signed_float_range(0.5f, 4.0f) * PER_SEC(1);
+            velocity[1] = math_random_signed_float_range(0.0f, 4.0f) * PER_SEC(1);
+            velocity[2] = math_random_float_range(7.0f, 9.0f) * PER_SEC(1);
             velocity[2] = math_fabs(velocity[2]);
             velocity[2] *= 3.0f;
             FastVecAdd(velocity, velocity, g_particle_template);
@@ -124,7 +125,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
         if (math_is_value_within_step(moby, 1.0f)) {
             moby_transform_joint_to_world((char *)moby, 2, (char *)velocity);
             FastVecSub(aim, state->aim.position, velocity);
-            vec_scale_to_length(aim, aim, 0.416666687f);
+            vec_scale_to_length(aim, aim, PER_SEC(25));
             snivelak_spawn_spark_projectile(moby, aim, velocity, 0, 2.0f);
         }
         if (state->path != -1)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -30,7 +31,7 @@ void rising_moby_update_pal(Moby *object)
         break;
     case 3:
         math_step_value_toward_target(&object->position[2], &vars->rise_velocity, vars->home[2] + 2.8f,
-                     0.0006f, 0.0006f,
+                     PAL_ACCEL(PER_SEC_SQ(1.5f)), PAL_ACCEL(PER_SEC_SQ(1.5f)),
                      0.060000002f);
         if (vars->home[2] + 2.8f <= object->position[2])
             object->flags |= MOBY_NO_UPDATE;

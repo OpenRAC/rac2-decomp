@@ -90,5 +90,5 @@ void trigger_phase_update(Moby *obj)
         break;
     }
     }
-    (obj->state_time)++;
+    obj->state_time++;
 }

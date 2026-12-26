@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ typedef struct {
 } ChunkVars;
 
 #define CHUNK_CLASS 3032
-#define DEGREES_PER_SECOND 0.00029088825f /* radians each frame */
+#define DEGREES_PER_SECOND DEG_PER_SEC(1) /* radians each frame */
 
 
 /* Spawns a flying chunk of half its size that turns 180 to 360 degrees a second. It returns the moby, or 0 when there
@@ -31,8 +32,8 @@ Moby *part_spawn_flying_chunk_b(Moby *owner, void *position, void *velocity)
     if (moby != 0) {
         vars = moby->pvars;
         vars->owner = owner;
-        *(VecQuad *)moby->position = *(VecQuad *)position;
-        *(VecQuad *)vars->velocity = *(VecQuad *)velocity;
+        vec_copy(moby->position, position);
+        vec_copy(vars->velocity, velocity);
         vars->unk_10 = 0;
         vars->pitch_speed = math_random_float_range(180.0f, 360.0f) * DEGREES_PER_SECOND;
         vars->yaw_speed = math_random_float_range(180.0f, 360.0f) * DEGREES_PER_SECOND;

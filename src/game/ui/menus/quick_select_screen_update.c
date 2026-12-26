@@ -107,7 +107,7 @@ int quick_select_screen_update(UiQuickSelectScreen *self, int buttons)
         case 1: quick_select_screen_move_gadget(self,buttons); break;
         }
     }
-    if (g_pad_state.pressed_unmasked&12) math_ping_pong_blend_values(0,0,1,0,1);
+    if (g_pad_state.pressed_unmasked&(PAD_L1 | PAD_R1)) math_ping_pong_blend_values(0,0,1,0,1);
     {
         int *p=widget_get_colors(&self->ring_cursor);
         *p=math_ping_pong_blend_values(0x60442D00,0x70FFFEED,20,0,0);

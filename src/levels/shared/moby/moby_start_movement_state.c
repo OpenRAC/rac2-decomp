@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/ship_item.h"
 #include "structs/particle.h"
 #include "pvars/homing_projectile4467.h"
@@ -121,7 +122,7 @@ void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, floa
         return;
     *(int *)(motion + 0x104) = 0;
     *(int *)(motion + 0x108) = 0;
-    view_half_angle = 0.7068582773f;
+    view_half_angle = 0.7068583f;
     if (g_player_view_mode == 1)
         return;
     if (fast_vec_dist(*(char **)(motion + 0x120) + 0x10, moby->position) > max_distance)
@@ -271,7 +272,7 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
         size = math_random_float_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) --sign;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         vec_scale_to_length(velocity, velocity, math_random_float_range(0.05f, 3.0f) * (1.0f/60.0f));
         velocity[2] = math_random_float_range(1.0f, 5.0f) * (1.0f/60.0f);
@@ -387,7 +388,7 @@ void EmitScaledParticleBurst(Moby *moby)
         pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
         scale = math_random_float_range(0.6f, 1.0f) * pvars->spread;
         part_spawn_random_direction_effect(vel, 0.06f, 0.1f);
-        part_spawn_fading_particle(pos, vel, lifetime, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, 0.0019444444915279746f);
+        part_spawn_fading_particle(pos, vel, lifetime, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, PER_SEC_SQ(7));
     }
 
     for (j = 0; j < pvars->ring_size; j++) {
@@ -401,7 +402,7 @@ void EmitScaledParticleBurst(Moby *moby)
         pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.1f) * pvars->spread;
         scale = math_random_float_range(0.75f, 1.5f) * pvars->spread;
         part_spawn_random_direction_effect(vel, 0.5f, 0.8f);
-        part_spawn_fading_particle(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055555909872055f);
+        part_spawn_fading_particle(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055556f);
     }
 
     hero_yaw = fast_arc_tan(g_camera_l05_state.pos[0] - moby->position[0], g_camera_l05_state.pos[1] - moby->position[1]);
@@ -413,11 +414,11 @@ void EmitScaledParticleBurst(Moby *moby)
         sign = -sign;
         pos[1] = moby->position[1] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
         pos[2] = moby->position[2] + math_random_signed_float_range(0.0f, 0.5f) * pvars->spread;
-        scale = math_random_float_range(0.01666666753590107f, 0.02500000223517418f) * pvars->spread;
-        elevation = math_random_signed_float_range(0.0f, 1.396263599395752f);
-        yaw_offset = math_random_signed_float_range(0.0f, 1.5707964897155762f);
+        scale = math_random_float_range(PER_SEC(1), PER_SEC(1.5f)) * pvars->spread;
+        elevation = math_random_signed_float_range(0.0f, DEG(80));
+        yaw_offset = math_random_signed_float_range(0.0f, DEG(90));
         vec_build_spherical_offset(vel, scale, FastAddRotations(hero_yaw, yaw_offset), elevation);
-        particle = SpawnSpinningSparkParticle(pos, 0.0f, 1.0f, 1.01f, sign, vel, pvars->spread * 31500.001953125f, pvars->is_bright ? 0xD10572 : 0x5A182, 0);
+        particle = SpawnSpinningSparkParticle(pos, 0.0f, 1.0f, 1.01f, sign, vel, pvars->spread * 31500.002f, pvars->is_bright ? 0xD10572 : 0x5A182, 0);
         colors = g_record_particle_colors;
         if (particle) {
             particle_data = particle->data;
@@ -541,14 +542,14 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby 
 
     if (target == 0)
         return;
-    if (target->state == 0xFE)
+    if (target->state == MOBY_FREE)
         return;
-    if (target->state == 0xFD)
+    if (target->state == MOBY_DELETED)
         return;
     gravity_get_up_direction(position, (char *)lead_direction, 1);
     target_values = moby_get_target_info(target);
     FastVecScale(lead_offset, lead_direction, target_values->aim_height);
-    FastVecAdd(aim_point, (float *)(target->position), lead_offset);
+    FastVecAdd(aim_point, (float *)target->position, lead_offset);
     moby_rotate_toward_vector(position, direction, aim_point, spring_state, f0, f1, f2, lead_direction);
 }
 
@@ -581,8 +582,8 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
     if (length_product == 0.0f)
         return;
     angle_term = FastArcSin(dot / length_product);
-    angle_error = 1.5707964f - angle_term;
-    if (math_fabs(angle_error) > 2.879793643951416f) {
+    angle_error = (PI / 2) - angle_term;
+    if (math_fabs(angle_error) > DEG_PER_SEC(9900)) {
         FastVecCross(side, direction, fallback_axis);
         FastVecCross(axis, side, direction);
     }

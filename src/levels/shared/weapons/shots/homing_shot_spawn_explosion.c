@@ -37,6 +37,6 @@ void homing_shot_spawn_explosion(Moby *moby, void *normal, int hitTarget)
         else
             StartAttachedEffect(g_area_hit_targets[i], 0x1B, (int)moby->parent);
     }
-    *(VecQuad *)blast.vec = *(VecQuad *)moby->position;
+    vec_copy(blast.vec, moby->position);
     moby_queue_knockback_for_nodes(moby, blast.vec, g_area_hit_targets, count, blast.arg, 0x810000, 3, 1, scale, 1.0f, 1.0f);
 }

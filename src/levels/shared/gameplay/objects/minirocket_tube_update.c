@@ -1,5 +1,7 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
+#include "enums/hero_anim.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -84,7 +86,7 @@ void minirocket_tube_update(Moby *moby)
             vars->candidateTimer = 5;
         }
         vars->aiming = 1;
-        horizontal = vertical = 0.06981317699f;
+        horizontal = vertical = DEG(4);
         if (vars->cooldown > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else
@@ -95,8 +97,8 @@ void minirocket_tube_update(Moby *moby)
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
         vars->aiming = 0;
-        horizontal = 0.3141593039f;
-        vertical = 0.2967059910f;
+        horizontal = DEG(18);
+        vertical = DEG(17);
         if (g_hero.item_near_wall != 0)
             FastVecScale(&direction, &moby->rot_rows[1], -1.0f);
         else
@@ -108,7 +110,7 @@ void minirocket_tube_update(Moby *moby)
 
     if (vars->target != 0) {
         float *hp = ((float *)moby_get_target_info(vars->target));
-        if (vars->target == 0 || vars->target->state == 0xFE || vars->target->state == 0xFD ||
+        if (vars->target == 0 || vars->target->state == MOBY_FREE || vars->target->state == MOBY_DELETED ||
             (hp != 0 && *hp <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
             vars->target = 0;
             vars->candidateTimer = 5;
@@ -177,9 +179,9 @@ void minirocket_tube_update(Moby *moby)
                             continue;
                         if (hit == 0)
                             continue;
-                        if (hit->state == 0xFE)
+                        if (hit->state == MOBY_FREE)
                             continue;
-                        if (hit->state == 0xFD)
+                        if (hit->state == MOBY_DELETED)
                             continue;
                         if (hit->oclass == 0xC87 /* moby class 3207 */)
                             continue;
@@ -202,7 +204,7 @@ void minirocket_tube_update(Moby *moby)
             part_spawn_fragment_fan_and_smoke(moby);
             weapon_spawn_muzzle_effect(moby);
             if (g_hero.state.control_mode == HERO_MODE_IDLE || (g_hero.state.current == HERO_STATE_RUN && g_hero.stick_magnitude < 0.7f))
-                set_hero_animation(0x36, 1, 10.0f);
+                set_hero_animation(HERO_ANIM_ITEM_RELEASE, 1, 10.0f);
             else
                 start_equipped_item_animation();
             anim_start_blended(moby, 2, 0, 0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -26,11 +27,11 @@ void boss_turret_update_pal(Moby *moby)
     snivelak_sync_child(moby);
     if (!state->joint7_part.attached) AttachManipulator(moby, 7, &state->joint7_part);
     build_axis_rotation_quaternion(state->joint7_part.quat.f, 2, state->part_heading);
-    state->part_heading = fast_subtract_rotations(state->part_heading, 0.49916422f);
+    state->part_heading = fast_subtract_rotations(state->part_heading, PAL_SPEED(DEG_PER_SEC(1430)));
     if (state->third_part_lost) {
         make_hit_descriptor(query, moby, 1, moby->rot_rows[2], 10.0f);
         *(u16 *)(query + 0x1A) = (u16)moby->oclass;
-        *(VecQuad *)pos = *(VecQuad *)moby->position;
+        vec_copy(pos, moby->position);
         pos[2] += 3.5f;
         vec_scale_to_length(delta, moby->rot_rows, -1.3f);
         FastVecAdd(pos, delta, pos);

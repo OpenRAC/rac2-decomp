@@ -14,7 +14,7 @@ u8 *moby_get_or_find_target(void *origin, void *direction, float cone_angle, flo
     float found_count[4];
     Moby *target = g_hero.lock_target;
     float *health;
-    if (target != 0 && (target->state) != 0xfe && (target->state) != 0xfd) {
+    if (target != 0 && target->state != 0xfe && target->state != 0xfd) {
         health = moby_get_target_info(target);
         if (health != 0 && *health > 0.0f)
             return g_hero.lock_target;

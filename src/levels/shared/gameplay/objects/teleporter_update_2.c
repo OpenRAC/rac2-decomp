@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -28,7 +30,6 @@ extern void math_store_clamped_complement(u8 *);
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
-extern u32 g_pad_held_flags NOT_SDA;
 extern int g_teleporter_state __attribute__((sda));
 extern u8 *g_moby_l02_pool MACRO_ADDR;
 extern float g_teleporter_orbit_speed __attribute__((sda));
@@ -73,7 +74,7 @@ void teleporter_l02_update(Moby *object)
         if(state->primary!=-1 && g_hero.ground_moby==object) {
             if(g_hero.air_frames) break;
             hud_show_message_for_state(object);
-            if((g_pad_held_flags&0x10) && g_teleporter_state==11) {
+            if((g_pad_state.pressed&PAD_TRIANGLE) && g_teleporter_state==11) {
                 PlayMobySound(0,0,(char *)object);
                 object->state=2;state->rateA=0;state->rateB=0;
                 hero_start_target_state((VecQuad *)object->position,0,object->rot[2]);
@@ -91,9 +92,9 @@ void teleporter_l02_update(Moby *object)
         } while(--left>=0);
         answer=hero_get_target_state_kind();
         if(state->orbitA<1.0f) {
-            math_step_value_toward_target(&state->orbitA,&state->rateA,1.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+            math_step_value_toward_target(&state->orbitA,&state->rateA,1.0f,g_teleporter_orbit_speed*PER_SEC_SQ(1),g_teleporter_orbit_accel*PER_SEC_SQ(1),g_teleporter_orbit_rate_limit*PER_SEC(1));
         } else if(state->orbitB<1.0f) {
-            math_step_value_toward_target(&state->orbitB,&state->rateB,1.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+            math_step_value_toward_target(&state->orbitB,&state->rateB,1.0f,g_teleporter_orbit_speed*PER_SEC_SQ(1),g_teleporter_orbit_accel*PER_SEC_SQ(1),g_teleporter_orbit_rate_limit*PER_SEC(1));
         } else if(g_teleporter_state!=11 || !(state->orbitA>0.25f)) {
             if(answer==2) {hero_l00_set_move_state(HERO_STATE_STAND_STILL,1);state->timer=1.95f;object->state=3;}
             else if(answer==0) object->state=4;
@@ -112,7 +113,7 @@ void teleporter_l02_update(Moby *object)
         } while(--left>=0);
         if(state->timer!=0.0f) {
             gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);
-            ApproachValue(&state->timer,0,0.06666667f);
+            ApproachValue(&state->timer,0,PER_SEC(4));
             break;
         }
             g_hero.hide_hero=1;
@@ -143,12 +144,12 @@ void teleporter_l02_update(Moby *object)
         } while(--left>=0);
         if(state->timer<1.95f) {
             gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);
-            ApproachValue(&state->timer,1.95f,0.06666667f);
+            ApproachValue(&state->timer,1.95f,PER_SEC(4));
         } else {
             if(state->orbitB>0.0f) {
-                math_step_value_toward_target(&state->orbitB,&state->rateA,0.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+                math_step_value_toward_target(&state->orbitB,&state->rateA,0.0f,g_teleporter_orbit_speed*PER_SEC_SQ(1),g_teleporter_orbit_accel*PER_SEC_SQ(1),g_teleporter_orbit_rate_limit*PER_SEC(1));
             } else if(state->orbitA>0.0f) {
-                math_step_value_toward_target(&state->orbitA,&state->rateB,0.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+                math_step_value_toward_target(&state->orbitA,&state->rateB,0.0f,g_teleporter_orbit_speed*PER_SEC_SQ(1),g_teleporter_orbit_accel*PER_SEC_SQ(1),g_teleporter_orbit_rate_limit*PER_SEC(1));
             } else object->state=1;
         }
         teleporter_update_orbiting_children(object);

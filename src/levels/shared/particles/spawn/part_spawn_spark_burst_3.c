@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/homing_missile.h"
 #include "structs/blast_effect.h"
 #include "structs/moby.h"
@@ -88,7 +89,7 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
     FastVecSub(to_camera, g_camera_l00_position, position);
     camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
     for (i = SPARK_COUNT - 1; i >= 0; i--) {
-        FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * 0.016666668f));
+        FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * PER_SEC(1)));
         spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.3f, 0.75f) * PARTICLE_SIZE_ONE;
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -106,9 +107,9 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
             puff->max_timer = particle->timer;
         }
         speed = math_random_float_range(1.0f, 2.0f);
-        pitch = math_random_float_range(0.0f, 1.3962636f);
-        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, 1.3962636f));
-        vec_build_spherical_offset(velocity, speed * 0.016666668f, yaw, pitch);
+        pitch = math_random_float_range(0.0f, DEG(80));
+        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(velocity, speed * PER_SEC(1), yaw, pitch);
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);
@@ -154,9 +155,9 @@ void part_spawn_small_spark_spray(float *position)
         spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         math_random_float_range(0.05f, 0.2f); /* nothing uses this one */
         size_one = PARTICLE_SIZE_ONE;
-        pitch = math_random_float_range(0.0f, 1.3962636f);
-        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, 1.3962636f));
-        vec_build_spherical_offset(velocity, speed * 0.016666668f, yaw, pitch);
+        pitch = math_random_float_range(0.0f, DEG(80));
+        yaw = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(velocity, speed * PER_SEC(1), yaw, pitch);
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.075f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.075f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.075f);
@@ -175,9 +176,9 @@ void moby_update_pulsating_scale(Moby *moby)
 
     vars = moby->pvars;
     euler_rotation_basis(moby->rot_rows, moby->rot);
-    scale_x = FastSin(vars->spin_x) * 0.15f + 0.35000002f;
-    scale_y = FastSin(vars->spin_y) * 0.15f + 0.35000002f;
-    scale_z = FastSin(vars->spin_z) * 0.15f + 0.35000002f;
+    scale_x = FastSin(vars->spin_x) * 0.15f + PER_SEC(21);
+    scale_y = FastSin(vars->spin_y) * 0.15f + PER_SEC(21);
+    scale_z = FastSin(vars->spin_z) * 0.15f + PER_SEC(21);
     FastVecScale(moby->rot_rows[0], moby->rot_rows[0], scale_x);
     FastVecScale(moby->rot_rows[1], moby->rot_rows[1], scale_y);
     FastVecScale(moby->rot_rows[2], moby->rot_rows[2], scale_z);
@@ -244,7 +245,7 @@ void part_spawn_line_at_moby(Moby *moby)
     FastVecAdd(origin, origin, back_offset);
     FastVecScale(up_step, moby->rot_rows[2], 0.15f);
     FastVecAdd(origin, origin, up_step);
-    FastVecScale(up_step, moby->rot_rows[2], -0.033333335f);
+    FastVecScale(up_step, moby->rot_rows[2], -PER_SEC(2));
     pictures = g_part_tex_l00_by_type;
     for (i = 8; i >= 0; i--) {
         point[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
@@ -293,21 +294,21 @@ void part_spawn_blast_sparks(Moby *moby, float *position)
     random[1] = math_random_float_range(-1.0f, 1.0f);
     random[2] = math_random_float_range(-1.0f, 1.0f);
     to_camera[2] += distance * 0.5f;
-    *(VecQuad *)velocity = *(VecQuad *)random;
+    vec_copy(velocity, random);
     vec_scale_to_length(velocity, velocity, distance * 0.0033333336f);
-    vec_scale_to_length(to_camera, to_camera, (distance + distance) * 0.016666668f);
+    vec_scale_to_length(to_camera, to_camera, (distance + distance) * PER_SEC(1));
     FastVecAdd(velocity, velocity, to_camera);
-    clamp_vector_length(velocity, velocity, 0.16666667f);
+    clamp_vector_length(velocity, velocity, PER_SEC(10));
     ref_L00_003E5340_00(position, velocity, math_random_int_range(60, 90), 0, 0);
     for (; i >= 0; i--) {
         float pitch, yaw, speed;
 
         mode = 0;
-        pitch = math_random_float_range(0.26179942f, 1.308997f);
+        pitch = math_random_float_range(DEG_PER_SEC(900), DEG(75));
         yaw = math_random_angle();
         speed = math_random_float_range(8.0f, 12.0f);
-        vec_build_spherical_offset(random, speed * 0.016666668f, yaw, pitch);
-        random[2] += 0.050000004f;
+        vec_build_spherical_offset(random, speed * PER_SEC(1), yaw, pitch);
+        random[2] += PER_SEC(3);
         if ((rand() % divisor) == 0) {
             mode = 1;
         }

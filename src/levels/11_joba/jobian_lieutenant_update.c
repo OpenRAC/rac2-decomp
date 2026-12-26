@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -51,9 +52,9 @@ s32 jobian_lieutenant_update(Moby *object) {
             STUB_printf(g_str_jobian_lieutenant_debug, data->collision);
         }
         if (data->margin == 0.0f)
-            data->margin = math_random_signed_float_range(15.0f, 25.0f) * 0.01745329424738884f;
+            data->margin = math_random_signed_float_range(15.0f, 25.0f) * DEG(1);
         else
-            data->margin *= 0.01745329424738884f;
+            data->margin *= DEG(1);
         if (math_random_int_below(2) == 1) {
             object->flags |= MOBY_MIRRORED;
             moby_set_flag_bit(object, 1);
@@ -63,11 +64,11 @@ s32 jobian_lieutenant_update(Moby *object) {
         data->reaction.big_anim = 7;
         data->reaction.small_anim = 6;
         data->reaction.death_anim = 8;
-        data->reaction.speed = 0.20000002f;
+        data->reaction.speed = PER_SEC(12);
         data->reaction.rise_speed = 0.125f;
-        data->reaction.gravity = 0.00555555569f;
-        data->reaction.fall_gravity = 0.00972222257f;
-        data->reaction.drag = 0.00416666688f;
+        data->reaction.gravity = PER_SEC_SQ(20);
+        data->reaction.fall_gravity = PER_SEC_SQ(35);
+        data->reaction.drag = PER_SEC_SQ(15);
         data->reaction.radius = 0.75f;
         data->reaction.height = 0.75f;
         data->reaction.bounce = 0;
@@ -89,11 +90,11 @@ s32 jobian_lieutenant_update(Moby *object) {
         data->move.max_step_down = 0.6f;
         if (data->start_path != -1)
             data->move.area_path = data->start_path;
-        data->move.max_slope = 1.483530044555664f;
-        data->move.gravity = 0.00138888892f;
-        data->move.walk_angle = 1.483530044555664f;
+        data->move.max_slope = DEG(85);
+        data->move.gravity = PER_SEC_SQ(5);
+        data->move.walk_angle = DEG(85);
         data->move.arrive_distance = 1.5f;
-        moby_set_controller_speed_limits(object, 0.00152777787f, 0.0458333343f, 0.00116355298f, 0.104719773f);
+        moby_set_controller_speed_limits(object, PER_SEC_SQ(5.5f), PER_SEC(2.75f), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         data->info.weight = 3;
         data->info.unk_09 = 1;
         data->info.aim_height = 0.75f;
@@ -198,7 +199,7 @@ s32 jobian_lieutenant_update(Moby *object) {
         MobyAnimAdvance((void *)data->child_278);
         refresh_moby_spatial_bounds((void *)data->child_278);
         copy_matrix3x4(data->child_278->rot_rows, vectors);
-        math_apply_axis_rotation_to_quat(data->child_278->rot_rows[1], data->child_278->rot_rows[1], data->child_278->rot_rows[2], 3.14159298f);
+        math_apply_axis_rotation_to_quat(data->child_278->rot_rows[1], data->child_278->rot_rows[1], data->child_278->rot_rows[2], DEG(180));
         mat_normalize_columns(data->child_278->rot_rows);
         refresh_moby_spatial_bounds_from_basis((void *)data->child_278);
         data->child_278->flags |= 6;
@@ -228,7 +229,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             part_l11_spawn_paired_sparks(vectors, 8);
         }
         if (damage == 5) {
-            data->reaction.spin[1] = 0.837758183f;
+            data->reaction.spin[1] = PER_SEC(DEG(2880));
             *(s32 *)data->reaction.spin = 0;
             if ((void *)data->child_29C) {
                 part_spawn_explosion_with_sparks(object, data->child_29C->position, -1, 0.5f, 3.0f);
@@ -254,7 +255,7 @@ s32 jobian_lieutenant_update(Moby *object) {
     data->zone = hero_check_distance_zones(object, &data->zone_target, data->far_zone, data->near_zone, 0, data->pos_override, data->near_distance);
     if (object->behavior != 4) {
         f32 floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
-        object->position[2] -= 0.313333333f;
+        object->position[2] -= 0.31333333f;
         if (object->position[2] < floor) object->position[2] = floor;
     }
     if (object->position[2] < 61.0f && g_arena_progress_level >= 6) {

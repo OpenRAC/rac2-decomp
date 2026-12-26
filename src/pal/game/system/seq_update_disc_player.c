@@ -1,7 +1,10 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/save.h"
 #include "game/gameplay.h"
+#include "structs/pad.h"
 #include "globals/disc_player_seq_state.h"
 #include "structs/disc_table.h"
 
@@ -24,7 +27,6 @@ extern DiscPlayerSeqState g_disc_player_seq_state;
 
 extern DiscTable g_disc_table;
 
-extern int g_pad_held_flags;
 extern short g_sequence_active_flag;
 extern unsigned char g_pal_region_mode MACRO_ADDR;
 extern int g_screen_width __attribute__((sda));
@@ -41,7 +43,7 @@ void seq_update_disc_player_pal(void)
 {
     int row_count;
 
-    if (g_pad_held_flags & 2) {
+    if (g_pad_state.pressed & PAD_R2) {
         if (g_level_sequence_state == 0) {
             g_disc_player_seq_state.row = 1;
             g_level_sequence_state = 1;
@@ -119,7 +121,7 @@ void seq_update_disc_player_pal(void)
         g_disc_player_seq_state.timer = 75;
         g_disc_player_seq_state.step = 8;
         g_disc_player_seq_state.base = 258;
-        g_disc_player_seq_state.duration = (float)g_screen_width * 2.64f;
+        g_disc_player_seq_state.duration = (float)g_screen_width * PAL_SPEED(2.2f);
         g_disc_player_seq_state.rate = 0.19379845f;
         g_disc_player_seq_state.repeats = 5;
         g_disc_player_seq_state.speed = 0.03f;
@@ -167,7 +169,7 @@ void seq_update_disc_player_pal(void)
         break;
     }
     case 4: {
-        ApproachValue(&g_screen_fade, 0.0f, 0.080000006f);
+        ApproachValue(&g_screen_fade, 0.0f, PAL_SPEED(PER_SEC(4)));
         if (data_query_shared_block()) {
             g_disc_player_seq_state.state = 2;
             g_disc_player_seq_state.frame = g_disc_player_seq_table.rows[g_disc_player_seq_state.row].frame;
@@ -201,5 +203,5 @@ void table_set_slot_values_pal(int key, int first, int last, int frame, int w4, 
     g_slot_l04_value_table[slot].v[6] = kind;
     g_slot_l04_value_table[slot].v[7] = count;
     g_slot_l04_value_table[slot].v[8] = w8;
-    g_slot_l04_value_table[slot].v[9] = ((s32)(delay) * 5 + 2) / 6;
+    g_slot_l04_value_table[slot].v[9] = PAL_FRAMES(delay);
 }

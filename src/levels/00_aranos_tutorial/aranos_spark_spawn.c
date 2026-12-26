@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "pvars/aranos_projectile_falling.h"
@@ -125,15 +126,43 @@ void *aranos_spark_spawn(VecQuad *position, VecQuad *velocity, int frames, int s
 }
 
 
+/* A particle (create_part returns one, KillPart frees it): 64 bytes. The second half is the type's own data; each type
+   reads it through its own view. docs/game/effects.md. */
+struct PartBase {
+    u8 type; /* 0x00: PART_TYPE_* */
+    u8 shape; /* 0x01: 0 faces the camera, 1 lies flat, 2 and 3 are a line between two places; bit 5: it was
+                 in view when it was last drawn; bit 7: it is gone */
+    u8 texture; /* 0x02: from the type's texture table */
+    u8 blend; /* 0x03: PART_* */
+    s32 color; /* 0x04: RGBA, alpha in the top byte */
+    u8 spin; /* 0x08: rotation as a byte angle */
+    /* 0x09: where it is drawn: low half, not nearer than this / 4 units; high half, not further than this * 32 units */
+    u8 draw_range;
+    s16 timer; /* 0x0A: frames left (FastDecTimer) */
+    f32 size; /* 0x0C */
+    Vec4 pos; /* 0x10 */
+    u8 data[32]; /* 0x20: the own data of the type */
+};
+typedef struct PartBase Particle;
+/* PART_TYPE_TUMBLING */
+typedef struct TumblingData {
+    Vec4f vel; /* 0x00 */
+    f32 inv_half_life; /* 0x10: 2 / its life */
+    s32 color_start; /* 0x14: also at the end: without alpha */
+    s32 color_middle; /* 0x18 */
+    s8 spin_speed; /* 0x1C */
+} TumblingData;
+
 /* Moves a spark, fades it out over time and removes it when its life runs out. */
-void aranos_spark_update(char *obj) {
-    char *tail = obj + 0x20;
-    obj[8] += tail[0x1C];
-    FastVecAdd(obj + 0x10, obj + 0x10, tail);
-    *(int *)(obj + 4) = FastTweenColor(*(char **)(tail + 0x18), *(char **)(tail + 0x14),
-        math_fabs(IntToFloat(*(short *)(obj + 0x0A)) * *(float *)(tail + 0x10) - 1.0f));
-    if (FastDecTimer(obj + 0x0A) != 0) {
-        part_kill(obj);
+/* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: update_tumbling_particle() */
+void aranos_spark_update(Particle *part) {
+    TumblingData *data = (TumblingData *)part->data;
+    *(char *)&part->spin += data->spin_speed;
+    FastVecAdd(&part->pos, &part->pos, &data->vel);
+    part->color = FastTweenColor(data->color_middle, data->color_start,
+                                 math_fabs(IntToFloat(part->timer) * data->inv_half_life - 1.0f));
+    if (FastDecTimer(&part->timer)) {
+        part_kill(part);
     }
 }
 
@@ -221,7 +250,7 @@ void projectile_falling_update(Moby *obj) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -229,7 +258,7 @@ void projectile_falling_update(Moby *obj) {
     part_steer_effect_direction(ctx->effect, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
-    vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
+    vec_add_object_direction_scaled(position, ctx, PER_SEC_SQ(11));
     part_emit_sparkle(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
@@ -253,7 +282,7 @@ void projectile_falling_update(Moby *obj) {
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->fade_frames = 1;
             vec_clear_128(ctx);
-            ctx->target_pitch = -0.025000002f;
+            ctx->target_pitch = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
@@ -265,10 +294,10 @@ void projectile_falling_update(Moby *obj) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -286,7 +315,7 @@ void projectile_falling_update(Moby *obj) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_result.point);
                         reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
                     }
                 }
@@ -295,7 +324,7 @@ void projectile_falling_update(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &g_collision_result.point);
                     reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
                 }
             }
@@ -321,7 +350,7 @@ void projectile_bouncing_update(Moby *obj) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -342,7 +371,7 @@ void projectile_bouncing_update(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (ctx->fade_frames)++;
+    ctx->fade_frames++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_collision_result.moby;
         if (hit) {
@@ -357,7 +386,7 @@ void projectile_bouncing_update(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
                 }
             }
@@ -366,7 +395,7 @@ void projectile_bouncing_update(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_collision_result.point);
                 reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
             }
         }
@@ -410,7 +439,7 @@ void path_walker_update(Moby *self)
     switch (self->behavior) {
     case 0:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
+            moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if (d->sees_target==1 && fast_dec_word_timer(&d->timer_2A4) && d->can_attack) {
             if (d->launch_path==-1) {
                 moby_set_state(self,6,2);
@@ -422,11 +451,11 @@ void path_walker_update(Moby *self)
             d->was_hit=0;
             if (d->call_delay<300) d->call_delay=math_random_int_range(480,600);
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 1:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
+            moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if ((d->sees_target==1 || d->sees_target_2==1) && d->can_attack) {
             if (d->launch_path!=-1) moby_set_state(self,4,2);
             else {
@@ -435,11 +464,11 @@ void path_walker_update(Moby *self)
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             }
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 2:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
+            moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if (d->sees_target!=1 && d->sees_target_2!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended(self,0,0,20);
@@ -496,22 +525,22 @@ void path_walker_update(Moby *self)
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,d->move.speed);
             FastVecAdd(self->position,self->position,delta);
-            if (vec_distance_xy(self->position,target)<0.5f) (d->path_point)++;
-            if (d->path_point>=*(int *)path-6 && d->move.speed>=0.10000001f)
-                d->move.speed-=0.0022222223f;
+            if (vec_distance_xy(self->position,target)<0.5f) d->path_point++;
+            if (d->path_point>=*(int *)path-6 && d->move.speed>=PER_SEC(6))
+                d->move.speed-=PER_SEC_SQ(8);
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
             d->unk_28C=self->position[2];
             light_moby_from_zones(self);
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 5:
         savedHeight=self->position[2];
         moby_turn_toward_target_and_step(self,d->aim.position,d->turn_speed);
         self->position[2]=savedHeight;
         if (vec_distance_xy(self->position,d->aim.moby->position)<1.3f) moby_set_state(self,7,-1);
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 6:
         if (self->anim_flags&2) {
@@ -580,9 +609,9 @@ void aranos_drift_update(AranosMoby *obj) {
     if (obj->state != 1)
         return;
     angle = obj->rotation.f[2];
-    point[0] = FastCos(angle) * 0.4166667f;
+    point[0] = FastCos(angle) * PER_SEC(25);
     angle = obj->rotation.f[2];
-    point[1] = FastSin(angle) * 0.4166667f;
+    point[1] = FastSin(angle) * PER_SEC(25);
     point[2] = 0.0f;
     FastVecAdd(&obj->position, &obj->position, point);
     ctx->frames += 1;
@@ -601,7 +630,7 @@ void random_turner_update(Moby *obj) {
         ctx->turn_limit = math_random_signed_float_range(5.0f, 15.0f);
         obj->state = 1;
         ctx->timer = math_random_int_range(0x3C, 0x78);
-        limit = ctx->turn_limit * 0.017453294f;
+        limit = ctx->turn_limit * DEG(1);
         if (obj->rot[0] < limit) {
             PlayMobySound(0, 0, obj);
         } else {
@@ -609,13 +638,13 @@ void random_turner_update(Moby *obj) {
         }
     }
     if (obj->state != 1) return;
-    limit = ctx->turn_limit * 0.017453294f;
+    limit = ctx->turn_limit * DEG(1);
     math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
-        0.0008726647356525064f, 0.0008726647356525064f, 0.004363324f);
+        DEG_PER_SEC(3), DEG_PER_SEC(3), PER_SEC(DEG(15)));
     euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(&ctx->timer) != 0) {
         obj->state = 0;
-    } else if (obj->rot[0] == ctx->turn_limit * 0.017453294f) {
+    } else if (obj->rot[0] == ctx->turn_limit * DEG(1)) {
         obj->state = 0;
     }
 }
@@ -644,7 +673,7 @@ void aranos_spark_burst_update(AranosMoby *obj) {
         for (i = 15; i >= 0; i--)
             ctx->sparks[i] = 0;
         if (obj->classId == 0xAC9) {
-            obj->rotation.f[1] += 0.78539824f;
+            obj->rotation.f[1] += DEG(45);
             euler_rotation_basis(obj->matrix, &obj->rotation);
         }
         moby_set_state(obj, 1, -1);
@@ -664,17 +693,17 @@ void aranos_spark_burst_update(AranosMoby *obj) {
             vec_random_direction(&frame.offset, 0.85f, 1.95f);
             coll_scatter_points_in_shapes(obj, 1, &frame.position, 0xFFFF, 1000.0f);
             FastVecAdd(&frame.offset, &frame.offset, &frame.position);
-            frame.velocity.f[2] = math_random_float_range(0.0f, 5.0f) * 0.016666668f;
-            frame.velocity.f[1] = math_random_float_range(-6.0f, 6.0f) * 0.016666668f;
+            frame.velocity.f[2] = math_random_float_range(0.0f, 5.0f) * PER_SEC(1);
+            frame.velocity.f[1] = math_random_float_range(-6.0f, 6.0f) * PER_SEC(1);
             if (math_random_int_below(4)) {
                 type = 1;
-                ctx->decay[n] = math_random_float_range(20.0f, 40.0f) * 0.00027777778f;
-                frame.velocity.f[0] = math_random_float_range(-8.0f, -4.0f) * 0.016666668f;
+                ctx->decay[n] = math_random_float_range(20.0f, 40.0f) * PER_SEC_SQ(1);
+                frame.velocity.f[0] = math_random_float_range(-8.0f, -4.0f) * PER_SEC(1);
                 life = math_random_float_range(5.0f, 10.0f);
             } else {
                 type = 2;
                 ctx->decay[n] = 0.0f;
-                frame.velocity.f[0] = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
+                frame.velocity.f[0] = math_random_float_range(2.0f, 4.0f) * PER_SEC(1);
                 life = math_random_float_range(15.0f, 20.0f);
             }
             child = cam_moby_create(obj, type, 0x43E, math_random_int_below(4), &frame.offset, &obj->rotation, &frame.velocity,

@@ -28,7 +28,7 @@ int cam_advance_blend(char *target, char *blend)
     *(float *)(blend + 0x40) = x + (*(float *)(target + 0x30) - x) * posEase;
     *(float *)(blend + 0x44) = y + (*(float *)(target + 0x34) - y) * posEase;
     *(float *)(blend + 0x48) = z + (*(float *)(target + 0x38) - z) * posEase;
-    *(VecQuad *)g_camera_eye_state = *(VecQuad *)(blend + 0x40);
+    vec_copy(g_camera_eye_state, blend + 0x40);
     mat_transform_via_copy(&scratch.vec, target);
     rotEase = math_cosine_blend(0.0f, 1.0f, weights[0]);
     quaternion_nlerp(blend + 0x50, blend + 0x20, &scratch.vec, rotEase);

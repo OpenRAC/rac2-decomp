@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -45,7 +46,7 @@ void UpdateRotatingTransformGroups(Moby *moby)
             }
             /* The transfer helper also preserves the original address recomputation. */
             qzero_nc(rotation);
-            new_angle = FastAddRotations(group_state->angles[i], g_group_rotation_speeds[i] * 0.00029088824f);
+            new_angle = FastAddRotations(group_state->angles[i], g_group_rotation_speeds[i] * DEG_PER_SEC(1));
             group_state->angles[i] = new_angle;
             rotation[2] = new_angle;
             for (matrix_index_ptr = g_group_l07_id_lists[group_state->groups[i]];

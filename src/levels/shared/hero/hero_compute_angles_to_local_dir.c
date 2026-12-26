@@ -15,7 +15,7 @@ void hero_compute_angles_to_local_dir(Vec4f *in, float *out)
     Vec4f vector;
     Vec4f *vp = &vector;
 
-    *(VecQuad *)vp = *(VecQuad *)in;
+    vec_copy(vp, in);
     euler_to_matrix(first, (char *)g_pHeroMoby + 0xF0);
     matrix_from_basis_rows(second, first);
     transform_vector(vp, vp, second);

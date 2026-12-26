@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -25,10 +26,10 @@ float creature_turn_toward_target(Moby *moby, MoveController *state, char *targe
     char scratch[0x50];
     float heading_error;
 
-    *(VecQuad *)scratch = *(VecQuad *)target_position;
+    vec_copy(scratch, target_position);
     heading_error = vec_get_heading_angle(moby, scratch, a3);
     *(int *)(scratch + 0x40) = 0;
-    math_approach_target_with_direction_mode(scratch + 0x40, heading_error, &state->turn_velocity, 0.0034906589426100254f, 0.0034906589426100254f, 0.29786956310272217f, 0);
+    math_approach_target_with_direction_mode(scratch + 0x40, heading_error, &state->turn_velocity, DEG(0.2f), DEG(0.2f), 0.29786956f, 0);
     *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = state->turn_velocity;
     euler_rotation_basis(scratch + 0x10, scratch);

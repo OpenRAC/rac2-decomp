@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -101,7 +102,7 @@ void radar_draw(Moby *vehicle)
             dot_y = distance / g_radar_max_range;
             dot_y *= g_radar_dot_y_scale;
             euler.q = 0;
-            euler.f[2] = 1.5707964f;
+            euler.f[2] = PI / 2;
             euler_rotation_basis(rotation, &euler);
             FastVecSub(&offset, blip + 0x10, vehicle->position);
             vec_scale_to_length(&offset, &offset, dot_y);

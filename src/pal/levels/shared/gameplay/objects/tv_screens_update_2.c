@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  * 
@@ -52,7 +53,7 @@ void tv_l07_screens_update_pal(Moby *moby) {
             if (ref_L07_00409300_00 == 2) {
                 ref_L07_00409300_02(moby, vars + 0xC, 0x80AABED2, 0x80466464, 0.06632252f);
             } else {
-                ref_L07_00409300_02(moby, vars + 0xC, 0x8096AAAA, 0x80466464, 0.04537857f);
+                ref_L07_00409300_02(moby, vars + 0xC, 0x8096AAAA, 0x80466464, PAL_SPEED(PER_SEC(DEG(130))));
             }
         }
         break;

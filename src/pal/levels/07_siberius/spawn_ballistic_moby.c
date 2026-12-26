@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
@@ -120,7 +121,7 @@ void beam_update_pal(Moby *moby)
         }
         break;
     }
-    vars->angle = FastAddRotations(vars->angle, g_beam_spin_rate * 0.0003490659f);
+    vars->angle = FastAddRotations(vars->angle, g_beam_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam);
     if (0.333f < vars->strength) {
         beam_get_end_points(beam, start, end);

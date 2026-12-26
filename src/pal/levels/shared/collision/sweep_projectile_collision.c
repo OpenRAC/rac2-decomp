@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -70,7 +71,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     int line_hit;
     int collided = 0;
 
-    *(VecQuad *)pos = *(VecQuad *)position;
+    vec_copy(pos, position);
     probe.flags = 0x30000;
     probe.radius = 2;
     probe.owner = projectile;
@@ -126,7 +127,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
                 vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
             }
         } else if (g_probe_hit.count > 0) {
-            *(VecQuad *)forward = *(VecQuad *)direction;
+            vec_copy(forward, direction);
             sceVu0Normalize(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal);
             sceVu0Normalize(forward, forward);
             dot = FastVecDot(forward, &g_probe_hit.hit.normal);
@@ -149,7 +150,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
             }
         }
     }
-    *(VecQuad *)position = *(VecQuad *)pos;
+    vec_copy(position, pos);
     return result;
 }
 
@@ -178,10 +179,10 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
             *(float *)(*(unsigned char **)(&moby->pclass) + 0x24) * 3.0f;
         state = moby->pvars;
         if (target == 0) {
-            ref_L04_003FA5A8_00(matrix, 0.40000004f, angle, tilt);
-            *(VecQuad *)position = *(VecQuad *)pos;
+            ref_L04_003FA5A8_00(matrix, PAL_SPEED(PER_SEC(20)), angle, tilt);
+            vec_copy(position, pos);
             target = ref_L04_003FA5A8_01(moby, position, matrix, &x, &y, &z,
-                0.349065899848938f, 30.0f);
+                0.3490659f, 30.0f);
         }
         *(void **)(state + 0x20) = owner;
         qcopy(moby->position, pos);
@@ -208,7 +209,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
             *(short *)(state + 0x4E) = 1;
             *(short *)(state + 0x4C) = 1;
         }
-        *(VecQuad *)origin = *(VecQuad *)owner->position;
+        vec_copy(origin, owner->position);
         origin[2] = pos[2];
         ref_L04_003FA5A8_02(matrix, pos, origin);
         if (target != 0 && target->oclass != 0xBBC) {
@@ -240,8 +241,8 @@ void blast_effect_update_pal(Moby *moby)
     int sound_handle;
     VoicePoolRow *slot;
 
-    *(VecQuad *)moby->position = *(VecQuad *)(vars->owner + 0x10);
-    StepAngleTowardTarget(&moby->rot[2], 0, *(float *)(vars->owner + 0xF8), 0.031415932f);
+    vec_copy(moby->position, vars->owner + 0x10);
+    StepAngleTowardTarget(&moby->rot[2], 0, *(float *)(vars->owner + 0xF8), PAL_SPEED(PER_SEC(DEG(90))));
     vars->age = vars->age + 1.0f;
     if (vars->timer != 0 && fast_dec_word_timer(&vars->timer) != 0) {
         sound_handle = g_shield_dome_sound_handle;

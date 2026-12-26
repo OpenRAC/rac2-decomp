@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/rise_slam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +11,7 @@
 #include "structs/camera.h"
 
 /* rise_slam_object_update_pal, the PAL copy of rise_slam_object_update: the same behaviour, where the first
-   countdown becomes ((x + 60) * 5 + 2) / 6 and its 60 becomes 50. The division's trap check keeps
+   countdown becomes PAL_FRAMES(x + 60) and its 60 becomes 50. The division's trap check keeps
    stores from crossing it, so the setup here runs in field order. */
 /* The resident position is copied as a complete 16-byte vector elsewhere. */
 extern CameraSystem g_camera_l19_state;
@@ -26,7 +27,7 @@ void rise_slam_object_update_pal(Moby *moby)
         vars->fall_acceleration=0.55f;
         vars->rise_speed=0.01f;
         vars->acceleration=0.05f;
-        vars->timer=((vars->start_delay+60)*5+2)/6;
+        vars->timer=PAL_FRAMES(vars->start_delay+60);
         vars->unk_20=50;
         vars->burst_amount=0;
         vars->rise_height=1.0f;

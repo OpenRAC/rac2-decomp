@@ -39,8 +39,8 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
     int i, j;
     unsigned short kind;
     float t, alpha, numerator, denominator;
-    *(VecQuad *)origin = *(VecQuad *)pos;
-    *(VecQuad *)direction = *(VecQuad *)velocity;
+    vec_copy(origin, pos);
+    vec_copy(direction, velocity);
     moby = CreateMoby(0xABC);
     if (moby) {
         vars = moby->pvars;
@@ -60,14 +60,14 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
         probe.flags = 0x30000;
         probe.damage = 13.0f;
         probe.has_push = 1;
-        *(VecQuad *)probe.push.f = *(VecQuad *)vars->velocity;
+        vec_copy(probe.push.f, vars->velocity);
         vec_set_length_xy(&probe, &probe, 1.0f);
         probe.push.f[2] = 1;
         probe.push.f[3] = HIT_PUSH_MARK;
         probe.kind = 1;
         probe.strength = 1;
         kind = (u16)moby->oclass;
-        *(VecQuad *)start = *(VecQuad *)(owner + 0x10);
+        vec_copy(start, owner + 0x10);
         probe.source_class = kind;
         start[2] = origin[2];
         if (CollLine(start, origin, 0, (void *)owner, &probe)) {
@@ -77,7 +77,7 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
                 random[0] = math_random_float_range(-1, 1);
                 random[1] = math_random_float_range(-1, 1);
                 random[2] = math_random_float_range(-1, 1);
-                *(VecQuad *)temp = *(VecQuad *)random;
+                vec_copy(temp, random);
                 reflect_vector(random, vars, g_scratch_direction_quad);
                 vec_scale_to_length((char *)temp, (char *)temp, FastVecLength(random) * 0.5f);
                 FastVecAdd(random, random, temp);

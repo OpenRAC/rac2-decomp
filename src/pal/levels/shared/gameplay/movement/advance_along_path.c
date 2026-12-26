@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "vector_math.h"
 
@@ -30,17 +31,17 @@ int AdvanceAlongPath_pal(Moby *moby, u8 *path) {
     if (vars->entry_point > 0) {
         FastVecSub(rot, path + ((vars->entry_point << 4) + 0x10),
                       path + (vars->entry_point << 4));
-        *(VecQuad *)dir = *(VecQuad *)rot;
+        vec_copy(dir, rot);
         len = FastVecLength(dir);
-        if (g_enemy_path_speed * 0.020000001f < len)
-            vec_scale_to_length(dir, dir, g_enemy_path_speed * 0.020000001f);
+        if (g_enemy_path_speed * PAL_SPEED(PER_SEC(1)) < len)
+            vec_scale_to_length(dir, dir, g_enemy_path_speed * PAL_SPEED(PER_SEC(1)));
         FastVecAdd(moby->position, moby->position, dir);
     } else {
         FastVecSub(rot, zone + 0x10, path + (*(s32 *)path << 4));
-        *(VecQuad *)dir = *(VecQuad *)rot;
+        vec_copy(dir, rot);
         len = FastVecLength(dir);
-        if (g_enemy_path_speed * 0.020000001f < len)
-            vec_scale_to_length(dir, dir, g_enemy_path_speed * 0.020000001f);
+        if (g_enemy_path_speed * PAL_SPEED(PER_SEC(1)) < len)
+            vec_scale_to_length(dir, dir, g_enemy_path_speed * PAL_SPEED(PER_SEC(1)));
         FastVecAdd(moby->position, moby->position, dir);
     }
     if (fast_vec_dist(moby->position, entry) <= 0.5f) {

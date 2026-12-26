@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -32,7 +33,7 @@ void flying_away_update_pal(Moby *moby) {
             }
             moby_set_state(moby, 2, -1);
             {
-                float s = g_flying_away_speed * 0.020000001f;
+                float s = g_flying_away_speed * PAL_SPEED(PER_SEC(1));
 
                 vars->speed = s;
                 if (vars->is_leaving != 0) {
@@ -60,9 +61,9 @@ void flying_away_update_pal(Moby *moby) {
 
                 vars->climb_speed = vars->climb_speed + old;
                 if (vars->is_leaving != 0) {
-                    m = old - g_flying_away_rate * 0.00040000002f;
+                    m = old - g_flying_away_rate * PAL_ACCEL(PER_SEC_SQ(1));
                 } else {
-                    m = old + g_flying_away_rate * 0.00040000002f;
+                    m = old + g_flying_away_rate * PAL_ACCEL(PER_SEC_SQ(1));
                 }
                 {
                     float x = m * g_flying_away_scale;

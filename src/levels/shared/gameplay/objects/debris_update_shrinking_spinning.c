@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/debris_shrinking_spinning.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -10,7 +11,7 @@
 void debris_update_shrinking_spinning(Moby *object)
 {
     DebrisShrinkingSpinningVars *data = object->pvars;
-    float step = 0.05235988646745682f;
+    float step = PER_SEC(DEG(180));
     float numerator = IntToFloat(data->duration - data->timer);
     float denominator = IntToFloat(data->duration);
     object->scale = numerator * data->full_size / denominator;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -62,9 +63,9 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
     if (g_mothership_boss_moby != 0) {
         pvars = moby->pvars;
         g_spinning_quad_scale = g_mothership_scale_factor * 1.1f;
-        pvars->angle = FastAddRotations(pvars->angle, (float)g_spinning_quad_turn_speed * 0.00029088825f);
+        pvars->angle = FastAddRotations(pvars->angle, (float)g_spinning_quad_turn_speed * DEG_PER_SEC(1));
         period = g_spinning_quad_period;
-        wave = FastSin((float)(s32)(moby->state_time % period) * (1.0f / (float)period) * 3.1415927f);
+        wave = FastSin((float)(s32)(moby->state_time % period) * (1.0f / (float)period) * PI);
         alpha_value = g_spinning_quad_alpha_base;
         base_alpha = alpha_value;
         alpha_value = (s32)(wave * g_spinning_quad_alpha_scale) + base_alpha;
@@ -87,7 +88,7 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         *(VecQuad *)v4 = 0;
         v4[3] = 1.0f;
         v4[2] = g_quad_l23_depth;
-        *(VecQuad *)offset = *(VecQuad *)v4;
+        vec_copy(offset, v4);
         multiply_vectors_xyz(offset, offset, g_mothership_boss_moby + 0xE0);
         FastVecAdd(position, g_mothership_boss_moby + 0x10, offset);
         qzero_nc(v4);

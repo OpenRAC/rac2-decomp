@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -51,7 +52,7 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
         vec_scale_to_length(&up, g_hero.moby->rot_rows[2], 1.0f);
         goal_orbit.v[2] = 0.0f;
         goal_orbit.v[1] = 0.0f;
-        goal_orbit.v[0] = 3.1415927f;
+        goal_orbit.v[0] = PI;
     }
     dyaw = fast_subtract_rotations(goal_orbit.v[0], orbit->yaw);
     orbit->yaw = FastAddRotations(orbit->yaw, dyaw * blend);
@@ -69,18 +70,18 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     dot = FastVecDot(&axes[2], goal);
     FastVecScale(&proj, &axes[2], dot);
     FastVecSub(&diff, goal, &proj);
-    yaw = 1.57079637f - FastArcSin(FastVecDot(&axes[0], &diff) / FastVecLength(&diff));
+    yaw = (PI / 2) - FastArcSin(FastVecDot(&axes[0], &diff) / FastVecLength(&diff));
     sign = -1.0f;
     if (FastVecDot(&diff, &axes[1]) >= 0.0f) {
         sign = 1.0f;
     }
     yaw = yaw * sign;
-    if (math_fabs(dyaw) > 1.5707965f
+    if (math_fabs(dyaw) > DEG(90)
         && ((dyaw >= 0.0f && sign < 0.0f) || (dyaw < 0.0f && sign >= 0.0f))) {
         if (yaw < 0.0f) {
-            yaw += 6.283186f;
+            yaw += DEG(360);
         } else {
-            yaw -= 6.283186f;
+            yaw -= DEG(360);
         }
     }
     yaw_step = yaw * blend;
@@ -98,7 +99,7 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
         math_build_axis_angle_quat(&temp_rot, &axes[2], yaw);
         vec_rotate_by_quaternion(&tmp_quat, &axes[0], &temp_rot);
     }
-    yaw = 1.57079637f - FastArcSin(FastVecDot(&tmp_quat, goal));
+    yaw = (PI / 2) - FastArcSin(FastVecDot(&tmp_quat, goal));
     dot = FastVecDot(&tmp_quat, &goal->basis[2]);
     pitch_sign = -1.0f;
     if (dot >= 0.0f) {

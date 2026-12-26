@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -42,8 +44,8 @@ void level_update_moby_list_effects_us2(void) {
         if (mob->type == 0xD54)
             UpdateEquipmentPieces_us2(mob);
         if (mob != 0 && mob->type == 0xFA0 && g_current_map_index != 0x33 && mob->p68 != 0)
-            math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
+            math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == 2 && g_mob_list.mode == 2)
+    if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_mob_list.mode == 2)
         gfx_add_draw_callback_first(cutscene_draw_intro_overlays, 0);
 }

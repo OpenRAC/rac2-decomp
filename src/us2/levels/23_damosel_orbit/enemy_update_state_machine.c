@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -76,14 +77,14 @@ void enemy_update_state_machine_us2(Moby *moby)
         moby_clear_selected((char *)moby);
     if (moby->state!=13) {
         vars->height=gravity_get_center_distance(moby->position);
-        FastVecSub(delta,(g_hero.motion.pos),moby->position);
-        if (moby_measure_step_angle((char *)moby,(VecQuad *)delta,0)<=0.7853982f) facing=1;
+        FastVecSub(delta,g_hero.motion.pos,moby->position);
+        if (moby_measure_step_angle((char *)moby,(VecQuad *)delta,0)<=(PI / 4)) facing=1;
         distance=fast_vec_dist(g_hero.motion.pos,moby->position);
         range=g_enemy_range;
         vars->distance=distance;
         vars->sees_hero=0;
         if (distance<range)
-            vars->sees_hero=IsPathClear(moby,moby->position,(g_hero.motion.pos));
+            vars->sees_hero=IsPathClear(moby,moby->position,g_hero.motion.pos);
         qcopy(vars->goal, moby->position);
         mothership_project_point_onto_surface(vars->goal,0.0f);
     }
@@ -95,7 +96,7 @@ void enemy_update_state_machine_us2(Moby *moby)
         if (moby->next_seq==8 && FastVecLength(vars->reaction.velocity)>0.0f) {
             if (vars->height<g_mothership_surface_radius) mothership_project_point_onto_surface(moby->position,0.0f);
             *(VecQuad *)local=0; local[2]=vars->reaction.height;
-            *(VecQuad *)point=*(VecQuad *)local;
+            vec_copy(point, local);
             matrix_mul_vec3(point,point,moby->rot_rows);
             FastVecAdd(point,point,moby->position);
             vec_scale_to_length(delta,vars->reaction.velocity,4.0f);
@@ -110,7 +111,7 @@ void enemy_update_state_machine_us2(Moby *moby)
                 qcopy(delta, moby->position);
                 mothership_project_point_onto_surface((char *)delta,0.0f);
                 index=boss_pick_random_ready_attack();
-                if (index!=-1) stored_object_forward((int)(g_hero.motion.pos),index);
+                if (index!=-1) stored_object_forward((int)g_hero.motion.pos,index);
             }
             qcopy(moby->position, g_hero.motion.pos);
             mothership_project_point_onto_surface(moby->position,(-g_mothership_surface_radius)*2.0f);
@@ -184,7 +185,7 @@ void enemy_update_state_machine_us2(Moby *moby)
         if (flag_set_second_pending(moby)) {
             vars->unk_250=200;
             vars->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
-            vars->target=(char *)(g_hero.motion.pos);
+            vars->target=(char *)g_hero.motion.pos;
         }
         if (!moby->in_view) vars->attack_delay=g_enemy_timer_float_idle;
         else if (vars->attack_delay==g_enemy_timer_float_idle)
@@ -204,7 +205,7 @@ void enemy_update_state_machine_us2(Moby *moby)
             moby_set_state(moby,5,0); vars->unk_250=0;
         } else if (vars->distance>g_enemy_chase_time_limit ||
                    ((unsigned int)(moby->next_seq-5)<2 && vars->distance>g_enemy_chase_time_limit-2.0f)) {
-            vars->target=(char *)(g_hero.motion.pos); UpdatePathFollowing(moby);
+            vars->target=(char *)g_hero.motion.pos; UpdatePathFollowing(moby);
         } else {
             moby_play_anim_and_link((char *)moby,3,0,10,1,1.0f); moby_update_collision_controller((char *)moby);
         }
@@ -227,7 +228,7 @@ void enemy_update_state_machine_us2(Moby *moby)
         moby_transform_joint_to_world(vars->target_moby,1,vars->start_pos);
         moby_transform_joint_to_world(vars->target_moby,0,vars->target_pos);
         if ((int)moby->state_time>g_enemy_high_health_threshold) {
-            vars->target=(char *)(g_hero.motion.pos);
+            vars->target=(char *)g_hero.motion.pos;
             if (vars->distance<g_enemy_min_state_time) moby_set_state(moby,10,2);
             UpdatePathFollowing(moby);
         }

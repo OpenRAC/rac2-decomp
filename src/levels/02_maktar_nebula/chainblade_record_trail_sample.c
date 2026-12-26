@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -47,18 +48,18 @@ void chainblade_record_trail_sample(char *self, int joint) {
             do {
                 int next;
                 error = math_fabs(math_step_value_toward_target(previous_end, &g_trail_end_state_x, endpoint[0],
-                    g_trail_sample_unit_x * 0.00027777778f, g_trail_sample_unit_y * 0.00027777778f, g_trail_sample_unit_z * 0.016666668f));
+                    g_trail_sample_unit_x * PER_SEC_SQ(1), g_trail_sample_unit_y * PER_SEC_SQ(1), g_trail_sample_unit_z * PER_SEC(1)));
                 error += math_fabs(math_step_value_toward_target(previous_end + 1, &g_trail_end_state_y, endpoint[1],
-                    g_trail_sample_unit_x * 0.00027777778f, g_trail_sample_unit_y * 0.00027777778f, g_trail_sample_unit_z * 0.016666668f));
+                    g_trail_sample_unit_x * PER_SEC_SQ(1), g_trail_sample_unit_y * PER_SEC_SQ(1), g_trail_sample_unit_z * PER_SEC(1)));
                 error += math_fabs(math_step_value_toward_target(previous_end + 2, &g_trail_end_state_z, endpoint[2],
-                    g_trail_sample_unit_x * 0.00027777778f, g_trail_sample_unit_y * 0.00027777778f, g_trail_sample_unit_z * 0.016666668f));
+                    g_trail_sample_unit_x * PER_SEC_SQ(1), g_trail_sample_unit_y * PER_SEC_SQ(1), g_trail_sample_unit_z * PER_SEC(1)));
                 qcopy_nc(g_blade_trail_end_points + 1 + g_blade_trail_count, previous_end);
                 error += math_fabs(math_step_value_toward_target(previous_origin, &g_trail_origin_state_x, origin[0],
-                    g_trail_sample_unit_x * 0.00027777778f, g_trail_sample_unit_y * 0.00027777778f, g_trail_sample_unit_z * 0.016666668f));
+                    g_trail_sample_unit_x * PER_SEC_SQ(1), g_trail_sample_unit_y * PER_SEC_SQ(1), g_trail_sample_unit_z * PER_SEC(1)));
                 error += math_fabs(math_step_value_toward_target(previous_origin + 1, &g_trail_origin_state_y, origin[1],
-                    g_trail_sample_unit_x * 0.00027777778f, g_trail_sample_unit_y * 0.00027777778f, g_trail_sample_unit_z * 0.016666668f));
+                    g_trail_sample_unit_x * PER_SEC_SQ(1), g_trail_sample_unit_y * PER_SEC_SQ(1), g_trail_sample_unit_z * PER_SEC(1)));
                 error += math_fabs(math_step_value_toward_target(previous_origin + 2, &g_trail_origin_state_z, origin[2],
-                    g_trail_sample_unit_x * 0.00027777778f, g_trail_sample_unit_y * 0.00027777778f, g_trail_sample_unit_z * 0.016666668f));
+                    g_trail_sample_unit_x * PER_SEC_SQ(1), g_trail_sample_unit_y * PER_SEC_SQ(1), g_trail_sample_unit_z * PER_SEC(1)));
                 qcopy_nc(g_blade_trail_base_points + 1 + g_blade_trail_count, previous_origin);
                 next = g_blade_trail_count;
                 if (next >= 50)

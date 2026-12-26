@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "units.h"
 #include "vector_math.h"
 
 /* The effect's own data. */
@@ -32,7 +33,7 @@ Moby *part_spawn_spinning_effect_moby(Moby *parent, f32 *rot, f32 *position, s32
         effect->parent = parent;
         effect->scale = scale;
         effect->angle = math_random_angle();
-        effect->turn = math_random_float_range(0.20943955f, 0.6283186f);
+        effect->turn = math_random_float_range(PER_SEC(DEG(720)), DEG(36));
         effect->size_factor = 1.0f;
         effect->unk_24 = unk_value;
         moby->alpha = 0x5D;

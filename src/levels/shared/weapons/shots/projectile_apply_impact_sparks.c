@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/projectile4482.h"
 #include "structs/moby.h"
@@ -53,7 +54,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
             position[2] = origin.f[2] + math_random_signed_float_range(0.0f, spread);
             angle_a = math_random_angle();
             angle_b = math_random_angle();
-            vec_build_spherical_offset(&direction, 0.050000004f, angle_a, angle_b);
+            vec_build_spherical_offset(&direction, PER_SEC(3), angle_a, angle_b);
             spin = math_random_int_range(-3, 3);
             particle = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.0f, spin, &direction, speed * 210000.0f, 0x7fffffff, 0);
             if (particle) {

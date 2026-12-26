@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -90,7 +91,7 @@ void gfx_draw_barrier_field_strips(Moby *self)
     else if (pvars->position < -1.0f)
         pvars->position = -1.0f;
     phase = pvars->phase;
-    pvars->phase = phase + 0.008333334f;
+    pvars->phase = phase + PER_SEC_SQ(30);
     if (pvars->phase > 1.0f)
         pvars->phase -= 1.0f;
     phase_step = 0.5f / g_path_waypoint_table[0][pvars->transform].rows[2].f.x;

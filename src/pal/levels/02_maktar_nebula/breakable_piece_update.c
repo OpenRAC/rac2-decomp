@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/breakable_piece.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -49,9 +50,9 @@ void breakable_piece_update_pal(Moby *moby) {
             if ((piece_mask >> i) & 1) {
                 piece_size = math_random_float_range(g_breakable_piece_size_min, D_L02_001B2040_1[1]);
                 piece_spin = math_random_float_range(D_L02_001B2040_1[2], D_L02_001B2040_1[3]);
-                pos[0] = math_random_float_range(g_breakable_piece_speed_min, D_L02_001B2020_1[4]) * 0.020000001f;
-                pos[1] = math_random_signed_float_range(D_L02_001B2020_1[1], D_L02_001B2020_1[5]) * 0.020000001f;
-                pos[2] = math_random_float_range(D_L02_001B2020_1[2], D_L02_001B2020_1[6]) * 0.020000001f;
+                pos[0] = math_random_float_range(g_breakable_piece_speed_min, D_L02_001B2020_1[4]) * PAL_SPEED(PER_SEC(1));
+                pos[1] = math_random_signed_float_range(D_L02_001B2020_1[1], D_L02_001B2020_1[5]) * PAL_SPEED(PER_SEC(1));
+                pos[2] = math_random_float_range(D_L02_001B2020_1[2], D_L02_001B2020_1[6]) * PAL_SPEED(PER_SEC(1));
                 matrix_mul_vec3(pos, pos, moby->rot_rows);
                 cam_moby_create_pal((char *)moby, 2, 0xD0D, i, (char *)moby->position, (char *)moby->rot, pos, piece_spin, piece_size, 0xFF);
             }
@@ -61,9 +62,9 @@ void breakable_piece_update_pal(Moby *moby) {
         pos[2] = 1.5f;
         matrix_mul_vec3(pos, pos, moby->rot_rows);
         FastVecAdd(pos, pos, moby->position);
-        vec_scale_to_length(back, moby->rot_rows, -0.10000001f);
+        vec_scale_to_length(back, moby->rot_rows, -PAL_SPEED(PER_SEC(5)));
         part_spawn_glow_fade_effects_pal((char *)moby, (char *)pos, 0.25f, 4, 1, (char *)back, 5.0f, 0x50404040, 0, 0.5f, 1.0f);
-        part_throw_spark_burst_pal(moby, -0.10000001f, -0.3f);
+        part_throw_spark_burst_pal(moby, -PAL_SPEED(PER_SEC(5)), -PAL_SPEED(0.25f));
         moby_set_state(moby, 3, -1);
         break;
     }

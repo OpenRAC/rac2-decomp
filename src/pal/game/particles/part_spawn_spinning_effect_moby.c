@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
@@ -30,7 +31,7 @@ Moby *part_spawn_spinning_effect_moby_pal(Moby *parent, f32 *rot, f32 *pos, s32 
         pv->parent = parent;
         pv->scale = scale;
         pv->f18 = math_random_angle();
-        pv->f1C = math_random_float_range(0.25132746f, 0.75398237f);
+        pv->f1C = math_random_float_range(PAL_SPEED(PER_SEC(DEG(720))), PAL_SPEED(DEG(36)));
         pv->f20 = 1.0f;
         pv->f24 = arg;
         m->alpha = 0x5D;

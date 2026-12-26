@@ -1,11 +1,12 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "enums/item_id.h"
 
-#define ANGLE_60 1.0471977f /* 60 degrees */
+#define ANGLE_60 DEG(60) /* 60 degrees */
 #define SPARK_LIFE 60 /* frames */
 #define SPARK_ALPHA 0x7F000000
 #define WHITE 0x7F7F7F7F

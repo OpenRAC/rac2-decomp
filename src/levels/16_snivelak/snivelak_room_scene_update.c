@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -50,10 +53,10 @@ void snivelak_room_scene_update(void)
             entry->flags |= 0x800;
         if (entry->oclass == 0xd54)
             UpdateEquipmentPieces(entry);
-        if (entry && entry->oclass == 4000 && entry->pvars)
-            math_store_angle_update_result(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, 0.06108653545379639f);
+        if (entry && entry->oclass == MOBY_CLASS_TV_SCREENS && entry->pvars)
+            math_store_angle_update_result(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index[0] == 16 && g_snivelak_scene.state == 1) {
+    if (g_current_map_index[0] == LEVEL_SNIVELAK && g_snivelak_scene.state == 1) {
         object = g_snivelak_scene.objects[6];
         object->glow_color = 0xff0020ff;
         object->flags |= MOBY_GLOWS;
@@ -72,7 +75,7 @@ void snivelak_room_scene_update(void)
             transform_vector(&position, &position, orientation);
             FastVecScale(step, orientation + 8, 0.15f);
             FastVecAdd(&position, &position, step);
-            FastVecScale(step, orientation + 8, -0.03333333507180214f);
+            FastVecScale(step, orientation + 8, -PER_SEC(2));
             particleIndex = 29;
             do {
                 int random;

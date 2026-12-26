@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -35,9 +36,9 @@ void hero_resolve_stick_direction(int mode,float scale) {
         g_hero.motion.move_yaw=fast_arc_tan(-y,-stick.x);
         if(g_hero.locked_on) {
             angle=fast_arc_tan(g_hero.stick_x,g_hero.stick_y);dir=2;
-            if(FastDiffRots(angle,1.5707964897155762f)<0.7853982448577881f) dir=3;
-            else if(FastDiffRots(angle,0.0f)<0.7853982448577881f) dir=1;
-            else if(FastDiffRots(angle,3.1415929794311523f)<0.7853982448577881f) dir=0;
+            if(FastDiffRots(angle,DEG(90))<DEG(45)) dir=3;
+            else if(FastDiffRots(angle,0.0f)<DEG(45)) dir=1;
+            else if(FastDiffRots(angle,DEG(180))<DEG(45)) dir=0;
             g_hero.strafe_anim_state=dir;
             if(dir==3 && g_hero.stick_magnitude>0.15f) g_hero.lock_no_strafe=1;else g_hero.lock_no_strafe=0;
         }

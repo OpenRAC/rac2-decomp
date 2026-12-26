@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* projectile_spawn_with_target_pal and projectile_l05_spawn_pal, the PAL copies of projectile_spawn_with_target and projectile_l05_spawn:
  * the same C at 50 Hz, where 1/60 becomes 0.02 and the frame count at 0x28 is scaled by 5/6. */
@@ -43,7 +44,7 @@ char *projectile_spawn_with_target_pal(char *pos, char *vec, int value_10, char 
         vars->target = owner;
         vars->unk_14 = 0;
         vars->step = 1.0f / travel_frames;
-        vars->spawn_delay = ((s32)(spawn_delay) * 5 + 2) / 6;
+        vars->spawn_delay = PAL_FRAMES(spawn_delay);
         vars->has_trail = value_2c;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         qcopy(obj->position, pos);
@@ -84,7 +85,7 @@ char *projectile_l05_spawn_pal(char *pos, char *vec, int value_10, char *owner, 
         vars->target = owner;
         vars->unk_14 = 0;
         vars->step = one / travel_frames;
-        vars->spawn_delay = ((s32)(spawn_delay) * 5 + 2) / 6;
+        vars->spawn_delay = PAL_FRAMES(spawn_delay);
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         qcopy(obj->position, pos);
         vec_scale_to_length(vars, vec, frame_step);

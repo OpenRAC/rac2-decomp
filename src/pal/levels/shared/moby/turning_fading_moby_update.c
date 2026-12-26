@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ void turning_fading_moby_update_pal(char *object)
         }
         result = FastAddRotations(moby->rot[0], 0.04188791f);
         moby->rot[0] = result;
-        result = FastAddRotations(moby->rot[1], 0.15707967f);
+        result = FastAddRotations(moby->rot[1], PAL_SPEED(DEG_PER_SEC(450)));
         moby->rot[1] = result;
         moby_fade_colour_by_countdown_pal(moby);
         break;

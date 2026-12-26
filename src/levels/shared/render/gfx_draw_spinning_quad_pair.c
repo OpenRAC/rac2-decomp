@@ -4,6 +4,7 @@
  * The renderer reads a complete 0x90-byte packet, so its vertices, colors,
  * UVs and four 64-bit states belong to one fully initialized C object. */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -43,12 +44,12 @@ void gfx_draw_spinning_quad_pair(Moby *object)
         unsigned long texture;
         float radius = square_root(state->direction.x * state->direction.x +
                                     state->direction.z * state->direction.z);
-        angles.x = FastAddRotations(-fast_arc_tan(radius, state->direction.y), 1.5707963705062866f);
+        angles.x = FastAddRotations(-fast_arc_tan(radius, state->direction.y), PI / 2);
         angles.y = fast_arc_tan(state->direction.z, state->direction.x);
         angles.z = 0.0f;
         angles.w = 0.0f;
         g_spinning_quad_rotors_gp[0].x = 0.0f;
-        phase = FastNormalizeAngle(IntToFloat(g_frame_l00_counter % 180) * 0.03490659f);
+        phase = FastNormalizeAngle(IntToFloat(g_frame_l00_counter % 180) * DEG(2));
         if (side)
             phase = -phase;
         g_spinning_quad_rotors[0].y = phase;

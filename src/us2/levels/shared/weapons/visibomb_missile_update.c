@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -6,6 +7,7 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/collision.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 #include "structs/voice.h"
@@ -70,7 +72,7 @@ void visibomb_missile_update_us2(Moby *missile) {
     Vec4 *fin;
     int timer, player_hit = 0, i, hits;
     blast.q = 0; blast_normal.q = 0;
-    blast.f[2] = 0.13333334f; blast_normal.f[2] = 1;
+    blast.f[2] = PER_SEC(8); blast_normal.f[2] = 1;
     g_visibomb_phase_flag = 1; g_visibomb_missile_active = 1;
     level_start_timed_object_once(); g_cinematic_phase_flag = 1; ForceClaimNotice(6, 0, 1);
     timer = --state->timer;
@@ -78,7 +80,7 @@ void visibomb_missile_update_us2(Moby *missile) {
         g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode > 12 ||
         g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE ||
         g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || ref_US2_L00_00392CE0_01 > 0.0f || !g_hero.grounded_frames ||
-        ((mount = g_hero.ground_moby) && (mount->oclass == 0x13E || mount->oclass == 0x46F)) || g_pad_device_idle_flag) {
+        ((mount = g_hero.ground_moby) && (mount->oclass == 0x13E || mount->oclass == MOBY_CLASS_TELEPORTER)) || g_pad_device_idle_flag) {
         tether_release(missile, state); return;
     }
     if (timer < 0) {
@@ -86,13 +88,13 @@ void visibomb_missile_update_us2(Moby *missile) {
         if (state->attached) cam_follow_update_target_us2(state->attached, missile);
         level_restore_lighting(missile, 0); visibomb_place_flame(missile, state); return;
     }
-    desired_speed = g_visibomb_min_speed * 0.016666668f;
-    if (g_pad_state.held & PAD_CROSS) desired_speed = g_visibomb_max_speed * 0.016666668f;
+    desired_speed = g_visibomb_min_speed * PER_SEC(1);
+    if (g_pad_state.held & PAD_CROSS) desired_speed = g_visibomb_max_speed * PER_SEC(1);
     state->target_speed += (desired_speed - state->target_speed) * g_visibomb_target_speed_blend;
     state->speed += (state->target_speed - state->speed) * g_visibomb_speed_blend;
-    if (state->speed > g_visibomb_max_speed * 0.016666668f) state->speed = g_visibomb_max_speed * 0.016666668f;
-    snd_set_voice_pitch_bend(state->sound, FloatToInt((state->target_speed - (g_visibomb_min_speed * 0.016666668f) /
-                      (g_visibomb_max_speed * 0.016666668f - g_visibomb_min_speed * 0.016666668f)) * g_visibomb_pitch_scale));
+    if (state->speed > g_visibomb_max_speed * PER_SEC(1)) state->speed = g_visibomb_max_speed * PER_SEC(1);
+    snd_set_voice_pitch_bend(state->sound, FloatToInt((state->target_speed - (g_visibomb_min_speed * PER_SEC(1)) /
+                      (g_visibomb_max_speed * PER_SEC(1) - g_visibomb_min_speed * PER_SEC(1))) * g_visibomb_pitch_scale));
     if ((u32)(state->timer - 1) < 0xBB2) {
         float stick_x = g_hero.stick_x, stick_y = g_hero.stick_y;
         state->input_x += (stick_x - state->input_x) * 0.1f;
@@ -118,8 +120,8 @@ void visibomb_missile_update_us2(Moby *missile) {
             missile->rot[0] += (state->input_x - missile->rot[0]) * 0.06f;
             angle = fast_subtract_rotations(missile->rot[1], state->input_y * 0.012271847f);
             missile->rot[1] = angle;
-            if (angle >= 1.5707964f) missile->rot[1] = 1.5697963f;
-            else if (angle <= -1.5707964f) missile->rot[1] = -1.5697963f;
+            if (angle >= PI / 2) missile->rot[1] = 1.5697963f;
+            else if (angle <= -(PI / 2)) missile->rot[1] = -1.5697963f;
             missile->rot[2] = fast_subtract_rotations(missile->rot[2], state->input_x * 0.012271847f);
             part_queue_ground_shadow(missile, 0.2f);
         }
@@ -132,8 +134,8 @@ void visibomb_missile_update_us2(Moby *missile) {
         height = coll_probe_ground_height_below(missile->position, 0, 0.5f) + state->hover;
         if (missile->position[2] < height && (!g_collision_result.hit ||
             (g_collision_result.hit->pclass && *(s16 *)((char *)g_collision_result.hit->pclass + 0x46) == 5))) {
-            turn = fast_arc_tan(state->speed, ApproachValue(&missile->position[2], height, 0.10000001f));
-            if (turn > 0.026179943f) turn = 0.026179943f;
+            turn = fast_arc_tan(state->speed, ApproachValue(&missile->position[2], height, PER_SEC(6)));
+            if (turn > PER_SEC(DEG(90))) turn = PER_SEC(DEG(90));
             missile->rot[1] -= turn;
         }
     }
@@ -143,9 +145,9 @@ void visibomb_missile_update_us2(Moby *missile) {
     }
     visibomb_place_flame(missile, state);
     build_axis_rotation_quaternion(state->left_fin->position, 1,
-                  -(state->input_y * 0.5f + math_fabs(state->input_x * 0.33333334f) + (state->input_x - missile->rot[0]) * 1.1f) * 0.7f);
+                  -(state->input_y * 0.5f + math_fabs(state->input_x * PER_SEC(20)) + (state->input_x - missile->rot[0]) * 1.1f) * 0.7f);
     fin = state->right_fin->position;
-    roll = (state->input_y * 0.5f + math_fabs(state->input_x * 0.33333334f));
+    roll = (state->input_y * 0.5f + math_fabs(state->input_x * PER_SEC(20)));
     build_axis_rotation_quaternion(fin, 1, ((state->input_x - missile->rot[0]) * 1.1f - roll) * 0.7f);
     damage.flags = 0x830000; damage.direction.q = (VecQuad)velocity.q; damage.owner = missile;
     damage.mode = 1; damage.power = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_VISIBOMB]])->damage;
@@ -158,7 +160,7 @@ void visibomb_missile_update_us2(Moby *missile) {
         missile->command = 2;
         qcopy(&contact_edge, &g_cam_follow_matrix);
         temp.q = 0; temp.f[2] = 1; temp.f[3] = 1;
-        reflect_vector(&blast, &velocity, &temp); vec_scale_to_length(&blast, &blast, 0.033333335f);
+        reflect_vector(&blast, &velocity, &temp); vec_scale_to_length(&blast, &blast, PER_SEC(2));
         vec_scale_to_length(&blast_normal, &temp, 1);
         if (state->sound != -1) {
             sound = VOICE_ROW(state->sound);
@@ -173,7 +175,7 @@ void visibomb_missile_update_us2(Moby *missile) {
             qcopy(missile->position, &g_collision_result.position);
             FastVecSub(&contact_edge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
             vec_scale_to_length(&contact_edge, &contact_edge, 1);
-            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
+            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, PER_SEC(2));
             vec_scale_to_length(&blast_normal, &g_collision_result.normal, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);
@@ -184,7 +186,7 @@ void visibomb_missile_update_us2(Moby *missile) {
             missile->command = 1; qcopy(missile->position, &g_collision_result.position);
             FastVecSub(&contact_edge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
             vec_scale_to_length(&contact_edge, &contact_edge, 1);
-            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
+            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, PER_SEC(2));
             vec_scale_to_length(&blast_normal, &g_collision_result.normal, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);

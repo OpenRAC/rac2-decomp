@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "pvars/warp_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,7 +10,6 @@
 #include "game/math.h"
 #include "game/audio.h"
 
-extern int g_pad_held_flags[];
 extern int g_warp_state __attribute__((sda));
 extern char *g_hero_ptr_table[];
 extern float g_warp_pad_glow_amount;
@@ -31,7 +32,7 @@ void warp_pad_update(Moby *moby)
             if (vars->notice_kind == 0) TryClaimNotice(8, 0x27FA, 1);
             else if (vars->notice_kind == 1) TryClaimNotice(8, 0x27FC, 1);
             else TryClaimNotice(8, 0x27F9, 1);
-            if ((g_pad_held_flags[0] & 0x10) && g_warp_state == 8 && g_hero.move_lock_timer == 0 && *(short *)(g_hero_ptr_table[0]+0x86) != 5) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && g_warp_state == 8 && g_hero.move_lock_timer == 0 && *(short *)(g_hero_ptr_table[0]+0x86) != 5) {
                 moby->state_time = 0;
                 g_hero.move_lock_timer = 2;
                 moby_set_state(moby, 2, -1);
@@ -39,7 +40,7 @@ void warp_pad_update(Moby *moby)
         }
     }
     if (moby->state == 2) {
-        ApproachValue(&g_warp_pad_glow_amount, 1.0f, 0.033333335f);
+        ApproachValue(&g_warp_pad_glow_amount, 1.0f, PER_SEC(2));
         timer = moby->state_time;
         waiting = timer++ < 0x20;
         moby->state_time = timer;
@@ -54,7 +55,7 @@ void warp_pad_update(Moby *moby)
         } else g_hero.move_lock_timer = 2;
     }
     if (moby->state == 3) {
-        ApproachValue(&g_warp_pad_glow_amount, 0.0f, 0.033333335f);
+        ApproachValue(&g_warp_pad_glow_amount, 0.0f, PER_SEC(2));
         if (g_warp_pad_glow_amount <= 0.0f) {
             g_warp_pad_glow_amount = 0.0f;
             moby_set_state(moby, 1, -1);

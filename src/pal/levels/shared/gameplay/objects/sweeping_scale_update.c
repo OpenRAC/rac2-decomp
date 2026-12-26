@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ void sweeping_scale_update_pal(Moby *moby)
         return;
 
     pos = moby->position[1];
-    pos = pos - 2.0000002f;
+    pos = pos - PAL_SPEED(PER_SEC(100));
     moby->position[1] = pos;
     distance = math_fabs(pos);
 

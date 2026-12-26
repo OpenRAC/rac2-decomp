@@ -3,9 +3,11 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 #include "game/moby.h"
+#include "game/math.h"
 
-extern void moby_init_spawned_sub_object_pal(u8 *a0, s32 a1);
+
 extern void level_set_object_state_field(u8 *a0, s32 a1);
 extern void feltzin_target_spawner_init_pal(Moby *a0);
 
@@ -23,5 +25,3 @@ void feltzin_target_spawner_init_pal(Moby *moby) {
     vars->info.health = 10.0f;
     level_set_object_state_field(moby, 0xFFFF);
 }
-
-/* shared native body of family 5a97ab89858c */

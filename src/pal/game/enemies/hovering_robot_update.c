@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -68,7 +70,7 @@ void hovering_robot_update_pal(Moby *self)
     switch (self->behavior) {
     case ROBOT_IS_CALM:
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->target_near == 1 && vars->may_fight != 0
             && math_fabs(self->position[2] - vars->aim.position[2]) < 2.0f && g_current_game_mode != GAME_MODE_CUTSCENE) {
             moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
@@ -83,13 +85,13 @@ void hovering_robot_update_pal(Moby *self)
             moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
             vars->alarmed = 0;
             if (vars->alert_timer < 250)
-                vars->alert_timer = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case ROBOT_WAITS_TO_DROP: {
         Moby *hit;
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
             moby_set_state(self, ROBOT_STARTS_FALL, -1);
             if (self->next_seq != 0x19)
@@ -121,7 +123,7 @@ void hovering_robot_update_pal(Moby *self)
     }
     case ROBOT_IS_ALERT:
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if ((vars->target_near == 1 || vars->target_far == 1) && vars->may_fight != 0) {
             moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
             if (self->next_seq != 1)
@@ -134,13 +136,13 @@ void hovering_robot_update_pal(Moby *self)
         break;
     case ROBOT_FIGHTS:
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->target_near != 1 && vars->target_far != 1) {
             if (self->state != ROBOT_STARTS_FALL) if (self->state != ROBOT_FALLS) {
                 moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
                 if (self->next_seq != 6)
                     anim_start_blended_pal(self, 6, 0, 8);
-                vars->alert_timer = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;
@@ -181,7 +183,7 @@ void hovering_robot_update_pal(Moby *self)
                 moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
                 if (self->next_seq != 6)
                     anim_start_blended_pal(self, 6, 0, 8);
-                vars->alert_timer = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;
@@ -194,7 +196,7 @@ void hovering_robot_update_pal(Moby *self)
             moby_step_at_own_position_pal(self);
         break;
     case ROBOT_HANGS:
-        moby_wobble(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.062831864f, 0.015707966f);
+        moby_wobble(self, vars->sway_phase, &vars->sway_phase[1], DEG(4), PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(45))));
         break;
     case ROBOT_STARTS_FALL: {
         VoicePoolRow *slot = VOICE_ROW(vars->fall_sound);
@@ -204,8 +206,8 @@ void hovering_robot_update_pal(Moby *self)
         if ((char *)slot->voice.moby != self || slot->voice.state == VOICE_FREE)
             vars->fall_sound = PlayMobySound(0xD, 4, self);
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.020000001f, 0.0f, 0.080000006f);
-        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, 0.020000001f, 0.0f, 0.080000006f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
+        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         y = self->position[2];
         if (y - height > 0.05f) {
@@ -234,13 +236,13 @@ void hovering_robot_update_pal(Moby *self)
         float above;
         vars->fall_frames += 1;
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.020000001f, 0.0f, 0.080000006f);
-        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, 0.020000001f, 0.0f, 0.080000006f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
+        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, 0.020000001f, 0.19600002f, 0.20000002f);
+            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(9.8f)), PAL_SPEED(PER_SEC(10)));
         } else {
             int index;
             Moby *child;
@@ -274,14 +276,14 @@ void hovering_robot_update_pal(Moby *self)
     case ROBOT_SLOWS: {
         float height;
         float above;
-        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.020000001f, 0.0f, 0.080000006f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         euler_rotation_basis(self->rot_rows, self->rot);
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, 0.030000001f, 0.19600002f, 0.3f);
+            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, 0.030000001f, PAL_SPEED(PER_SEC(9.8f)), PAL_SPEED(0.25f));
         } else {
             moby_set_state(self, ROBOT_LANDS, -1);
             if (self->next_seq != 0xE)
@@ -304,7 +306,7 @@ void hovering_robot_update_pal(Moby *self)
         self->rot[2] = fast_arc_tan(w[0], w[1]);
         self->rot[1] = fast_arc_tan(vec_length_xy(w), w[2]);
         euler_rotation_basis(self->rot_rows, self->rot);
-        vec_spring_to_target(self->position, v, &vars->fall_velocity, 0.020000001f, 0.0f, 0.40000004f);
+        vec_spring_to_target(self->position, v, &vars->fall_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(20)));
         if (fast_vec_dist(self->position, v) < 0.4f) {
             if (self->next_seq != 0xD)
                 anim_start_blended_pal(self, 0xD, 0, 8);
@@ -314,18 +316,18 @@ void hovering_robot_update_pal(Moby *self)
     case ROBOT_NOTICES:
         moby_step_at_own_position_pal(self);
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_controller_speed_limits(self, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             moby_set_state(self, ROBOT_CHASES, -1);
             if (self->next_seq != 0x1C)
                 anim_start_blended_pal(self, 0x1C, 0, 0xC);
         }
         break;
     case ROBOT_CHASES:
-        moby_set_controller_speed_limits(self, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
+        moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vec_distance_xy(self->position, vars->aim.moby->position) < 2.8f
             && FastDiffRots(self->rot[2],
                              fast_arc_tan(vars->aim.position[0] - self->position[0],
-                                           vars->aim.position[1] - self->position[1])) < 0.38397247f) {
+                                           vars->aim.position[1] - self->position[1])) < DEG(22)) {
         } else if (vec_distance_xy(self->position, vars->aim.moby->position) > 2.8f) {
             moby_turn_toward_target_and_step_pal(self, vars->aim.position, vars->approach_angle);
         } else {
@@ -350,12 +352,12 @@ void hovering_robot_update_pal(Moby *self)
     case ROBOT_ENDS_ATTACK:
         if (self->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(self->position, vars->aim.moby->position) > 4.0f) {
-                moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 moby_set_state(self, ROBOT_CHASES, -1);
                 if (self->next_seq != 0x1C)
                     anim_start_blended_pal(self, 0x1C, 0, 8);
             } else {
-                moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 moby_set_state(self, ROBOT_CHASES, -1);
                 if (self->next_seq != 7)
                     anim_start_blended_pal(self, 7, 0, 8);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -42,8 +43,8 @@ float entity_move_to_tracked_height(Moby *moby, float *goal_pos, float turn_rate
     else if (h < lo) h = lo;
     floor = coll_probe_ground_height_below(moby->position, 0, 0.5f) + g_tracked_height_offset;
     if (h < floor) h = floor;
-    math_approach_target_with_braking(vars->cam, h - moby->position[2], g_group_entity_accel_step * 0.000277777785f, g_group_entity_accel_step * 0.000277777785f,
-                  g_group_entity_speed_limit * 0.0166666675f);
+    math_approach_target_with_braking(vars->cam, h - moby->position[2], g_group_entity_accel_step * PER_SEC_SQ(1), g_group_entity_accel_step * PER_SEC_SQ(1),
+                  g_group_entity_speed_limit * PER_SEC(1));
     moby_turn_toward_target_and_step(moby, goal_pos, turn_rate);
     return vars->f1EC;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/audio.h"
@@ -62,7 +63,7 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
                 vec_add_random_offset(third, strength * 0.009f + 0.005f);
                 if (strength > 0.0f || g_exhaust_fade_timer > 0 || *(int *)(vars + 0x278) > 0) {
                     if (strength == 0.0f && *(int *)(vars + 0x278) == 0) {
-                        fade = (float)g_exhaust_fade_timer * 0.033333335f;
+                        fade = (float)g_exhaust_fade_timer * PER_SEC(2);
                         g_exhaust_fade_timer--;
                     } else {
                         fade = 1.0f;
@@ -72,12 +73,12 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
                     spread += 0.01f;
                     vec_add_random_offset(first, spread);
                     vec_add_random_offset(second, spread);
-                    velocity[0] = (math_random_float_range(3.0f, 5.25f) + strength * 2.0f) * 0.020000001f;
+                    velocity[0] = (math_random_float_range(3.0f, 5.25f) + strength * 2.0f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
                     velocity[0] *= fade;
                     part_spawn_object_relative_particle(moby, first, velocity, parameters + 0x30, 1);
-                    velocity[0] = (math_random_float_range(1.0f, 2.25f) + strength * 3.0f) * 0.020000001f;
+                    velocity[0] = (math_random_float_range(1.0f, 2.25f) + strength * 3.0f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
                     velocity[0] *= fade;
@@ -90,15 +91,15 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
                         if ((unsigned char *)record->voice.moby == moby && record->voice.state) snd_stop_voice(handle);
                     }
                     *(int *)(vars + 0x714) = -1;
-                    velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 1.5f) * 0.020000001f;
+                    velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 1.5f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
                     part_spawn_object_relative_particle(moby, first, velocity, parameters, 1);
-                    velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 2.45f) * 0.020000001f;
+                    velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 2.45f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
                     part_spawn_object_relative_particle(moby, second, velocity, parameters + 0x10, 1);
-                    velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 3.25f) * 0.020000001f;
+                    velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 3.25f) * PAL_SPEED(PER_SEC(1));
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;
                     part_spawn_object_relative_particle(moby, third, velocity, parameters + 0x20, 1);

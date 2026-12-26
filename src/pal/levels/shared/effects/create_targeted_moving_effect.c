@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 
 #include "pvars/lancer.h"
 #include "structs/moby.h"
@@ -64,7 +65,7 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, char *target, floa
             ref_L00_003E2180_09((u8 *)state + 0x20, point, pos);
             ref_L00_003E2180_04((u8 *)state + 0x20, (u8 *)state + 0x20, speed);
         } else if (g_moving_effect_hero_state.flag) {
-            ref_L00_003E2180_10((u8 *)state + 0x20, pos, speed, 30.0f, 0.349065899848938f);
+            ref_L00_003E2180_10((u8 *)state + 0x20, pos, speed, 30.0f, DEG(20));
         } else {
             ref_L00_003E2180_04((u8 *)state + 0x20, g_moving_effect_hero_state.v, speed);
         }
@@ -83,9 +84,9 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, char *target, floa
             if (data) *(unsigned short *)(data + 0x1e) |= 0x80;
         }
         *(float *)((u8 *)state + 0x40) = 1.0f;
-        *(float *)((u8 *)state + 0x44) = ref_L00_003E2180_14(0.0f, 0.06981317698955536f);
-        *(float *)((u8 *)state + 0x48) = ref_L00_003E2180_14(0.0f, 0.13962635397911072f);
-        *(float *)((u8 *)state + 0x4c) = ref_L00_003E2180_14(0.0f, 0.27925270795822144f);
+        *(float *)((u8 *)state + 0x44) = ref_L00_003E2180_14(0.0f, 0.06981318f);
+        *(float *)((u8 *)state + 0x48) = ref_L00_003E2180_14(0.0f, 0.13962635f);
+        *(float *)((u8 *)state + 0x4c) = ref_L00_003E2180_14(0.0f, 0.2792527f);
         object->rot[0] = ref_L00_003E2180_15();
         object->rot[1] = ref_L00_003E2180_15();
         object->rot[2] = ref_L00_003E2180_15();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -16,10 +17,10 @@ void barlow_puff_update(Moby *obj)
         PlayMobySound(0, 0, obj);
         qcopy(pos, obj->position);
         pos[2] += 0.75f;
-        vec_random_direction(vel, 0.06666667f, 0.100000009f);
+        vec_random_direction(vel, PER_SEC(4), PER_SEC(6));
         vel[2] = math_fabs(vel[2]) * 1.5f;
         SpawnTintedEffects(obj, pos, 15, 1, vel, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
-        vec_random_direction(vel, 0.06666667f, 0.100000009f);
+        vec_random_direction(vel, PER_SEC(4), PER_SEC(6));
         vel[2] = math_fabs(vel[2]) * 1.5f;
         SpawnTintedEffects(obj, pos, 15, 1, vel, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
         obj->hit_slot = MOBY_NO_HIT;

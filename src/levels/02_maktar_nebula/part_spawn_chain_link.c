@@ -29,7 +29,7 @@ char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
             *(VecQuad *)node->position = *pos;
             *(short *)(tail + 0x1E) = 1;
         } else {
-            *(VecQuad *)node->position = *(VecQuad *)(prev + 0x10);
+            vec_copy(node->position, prev + 0x10);
             node->position[2] -= 0.15f;
             *(short *)(tail + 0x1E) = 0;
         }

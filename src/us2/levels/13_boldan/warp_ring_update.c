@@ -2,6 +2,8 @@
  * same C, where mode 0 also resets g_level_l13_once_flag from g_arena_state_flag, and the locked sound can come from g_saved_map_index.
  * Each sound keeps its own call: jump2 cross-jumps them, and a selected value before one call becomes a movn. */
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 #include "game/math.h"
@@ -22,7 +24,6 @@ typedef struct {
 } RingState_L13;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
-extern unsigned int g_pad_held_flags[];
 extern int g_warp_ring_state;
 extern ObjectTableBase *g_object_table_base;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
@@ -61,7 +62,7 @@ void warp_ring_update_us2(ObjectTableBase *object)
         if (g_hero.ground_moby != object || g_hero.air_frames != 0)
             return;
         l13_claim_notice_by_kind_us2(object);
-        if (!(g_pad_held_flags[0] & 0x10))
+        if (!(g_pad_state.pressed & PAD_TRIANGLE))
             return;
         if (g_warp_ring_state == 11) {
             PlayMobySound(0, 0, object);
@@ -118,26 +119,26 @@ void warp_ring_update_us2(ObjectTableBase *object)
             return;
         }
         gfx_add_draw_callback_first(DrawMobyRadiusRing, object);
-        ApproachValue(&state->timer, 0.0f, 0.06666667f);
+        ApproachValue(&state->timer, 0.0f, PER_SEC(4));
         return;
     case 4:
         if (state->timer < 1.95f) {
             gfx_add_draw_callback_first(DrawMobyRadiusRing, object);
-            ApproachValue(&state->timer, 1.95f, 0.06666667f);
+            ApproachValue(&state->timer, 1.95f, PER_SEC(4));
             return;
         }
         if (state->f24 > 0.0f) {
             math_step_value_toward_target(&state->f24, (float *)&state->i28, 0.0f,
-                g_warp_ring_motion_settings.acceleration * 0.00027777778f,
-                g_warp_ring_motion_settings.deceleration * 0.00027777778f,
-                g_warp_ring_motion_settings.speed * 0.016666668f);
+                g_warp_ring_motion_settings.acceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.deceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.speed * PER_SEC(1));
             return;
         }
         if (state->f20 > 0.0f) {
             math_step_value_toward_target(&state->f20, (float *)&state->i2C, 0.0f,
-                g_warp_ring_motion_settings.acceleration * 0.00027777778f,
-                g_warp_ring_motion_settings.deceleration * 0.00027777778f,
-                g_warp_ring_motion_settings.speed * 0.016666668f);
+                g_warp_ring_motion_settings.acceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.deceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.speed * PER_SEC(1));
             return;
         }
         object->mode = 1;

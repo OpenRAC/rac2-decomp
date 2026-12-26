@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -31,8 +32,8 @@ void part_spawn_sparkles_pal(Moby *object)
     FastVecSub(first, g_camera_eye_state, object->position);
     basis = g_hero.gravity_dir;
     FastVecScale(second, basis,
-                  math_random_float_range(g_sparkle_time_min * 0.020000001f,
-                               g_sparkle_time_max * 0.020000001f));
+                  math_random_float_range(g_sparkle_time_min * PAL_SPEED(PER_SEC(1)),
+                               g_sparkle_time_max * PAL_SPEED(PER_SEC(1))));
     math_apply_axis_rotation_to_quat(third, second, first, math_random_angle());
 
     effect = state->uses_second_colors != 0 ? g_sparkle_other_color : g_sparkle_default_color;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 extern char g_camera_l00_position[];
@@ -30,9 +31,9 @@ void part_l00_spawn_spark_spray_2_pal(float *pos)
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         math_random_float_range(0.05f, 0.2f);
         speed = 210000.0f;
-        elevation = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(base_angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(dir, scale * 0.020000001f, angle, elevation);
+        elevation = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(base_angle, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(dir, scale * PAL_SPEED(PER_SEC(1)), angle, elevation);
         spawn_pos[0] = pos[0] + math_random_signed_float_range(0.0f, 0.1f);
         spawn_pos[1] = pos[1] + math_random_signed_float_range(0.0f, 0.1f);
         spawn_pos[2] = pos[2] + math_random_signed_float_range(0.0f, 0.1f);

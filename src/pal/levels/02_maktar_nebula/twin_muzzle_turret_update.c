@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -94,19 +96,19 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
         state->old_colour = state->target_colour;
         state->colour_fraction = 0;
     }
-    phase = FastSin((float)(g_frame_l02_counter % 120) * 0.052359883f - 3.1415927f);
+    phase = FastSin((float)(g_frame_l02_counter % 120) * DEG(3) - PI);
     colour = (state->colour & 0xFFFFFF)
             | ((int)(phase * phase * (float)*((unsigned char *)&state->target_colour + 3)) << 24);
     state->colour = colour;
     *(unsigned int *)(PROXY + 0x78) = colour;
     if (self->state != 9 && self->state != 10 && self->state != 11 && self->state != 7) {
         fraction = state->elapsed / (float)state->duration;
-        limit = (fraction * -330.0f + 360.0f) * 6.981318e-06f;
+        limit = (fraction * -330.0f + 360.0f) * PAL_ACCEL(DEG_PER_SEC_SQ(1));
         math_approach_target_with_direction_mode(&state->yaw, &state->yaw_speed, 0,
-                yaw, limit, limit, (fraction * -225.0f + 240.0f) * 0.0003490659f);
+                yaw, limit, limit, (fraction * -225.0f + 240.0f) * PAL_SPEED(DEG_PER_SEC(1)));
         *(VecQuad *)work.rotation.original = 0;
         work.rotation.original[2] = state->yaw;
-        *(VecQuad *)work.rotation.angles = *(VecQuad *)work.rotation.original;
+        vec_copy(work.rotation.angles, work.rotation.original);
         euler_rotation_basis(PROXY + 0xC0, &work);
         object = (TurretObject *)PROXY;
         mat_get_euler_angles(object->matrix, object->rotation);
@@ -117,41 +119,41 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
         FastVecSub(work.aim.difference, state->target + 0x10, work.aim.origin);
         limit = vec_distance_xy(state->target + 0x10, work.aim.origin);
         *(VecQuad *)angles = 0;
-        angles[1] = fast_arc_tan(work.aim.difference[2], limit) + -1.5707964f;
-        if (angles[1] > 1.5707965f) angles[1] = 1.5707965f;
-        else if (angles[1] < -1.5707965f) angles[1] = -1.5707965f;
-        if (difference < 0.17453295f) {
+        angles[1] = fast_arc_tan(work.aim.difference[2], limit) + -(PI / 2);
+        if (angles[1] > DEG(90)) angles[1] = DEG(90);
+        else if (angles[1] < -DEG(90)) angles[1] = -DEG(90);
+        if (difference < DEG(10)) {
             angles[2] = fast_arc_tan(work.aim.difference[0], work.aim.difference[1]);
             angles[2] = fast_subtract_rotations(angles[2], *(float *)(PROXY + 0xF8));
             angles[2] = FastNormalizeAngle(angles[2]);
         }
-        if (!(angles[2] > 0.9599312f)) {
-            if (angles[2] < -0.13962635f) angles[2] = -0.13962635f;
-        } else angles[2] = 0.9599312f;
+        if (!(angles[2] > DEG(55))) {
+            if (angles[2] < -DEG(8)) angles[2] = -DEG(8);
+        } else angles[2] = DEG(55);
         mat_build_rotation_from_angles(orientation, angles);
         vec_step_toward_target_limited(state->left_joint, orientation, 0.01f);
         moby_transform_joint_to_world((char *)PROXY, 3, (char *)work.aim.origin);
         FastVecSub(work.aim.difference, state->target + 0x10, work.aim.origin);
         limit = vec_distance_xy(state->target + 0x10, work.aim.origin);
-        angles[1] = fast_arc_tan(work.aim.difference[2], limit) + -1.5707964f;
-        if (angles[1] > 1.5707965f) angles[1] = 1.5707965f;
-        else if (angles[1] < -1.5707965f) angles[1] = -1.5707965f;
-        if (difference < 0.17453295f) {
+        angles[1] = fast_arc_tan(work.aim.difference[2], limit) + -(PI / 2);
+        if (angles[1] > DEG(90)) angles[1] = DEG(90);
+        else if (angles[1] < -DEG(90)) angles[1] = -DEG(90);
+        if (difference < DEG(10)) {
             angles[2] = fast_arc_tan(work.aim.difference[0], work.aim.difference[1]);
             angles[2] = fast_subtract_rotations(angles[2], *(float *)(PROXY + 0xF8));
             angles[2] = FastNormalizeAngle(angles[2]);
         }
-        if (!(angles[2] > 0.13962635f)) {
-            if (angles[2] < -0.9599312f) angles[2] = -0.9599312f;
-        } else angles[2] = 0.13962635f;
+        if (!(angles[2] > DEG(8))) {
+            if (angles[2] < -DEG(55)) angles[2] = -DEG(55);
+        } else angles[2] = DEG(8);
         mat_build_rotation_from_angles(orientation, angles);
         vec_step_toward_target_limited(state->right_joint, orientation, 0.01f);
         if (FastDecTimer(&state->fire_timer) && distance < 45.0f
-                && distance > 0.0f && difference < 3.141593f) {
+                && distance > 0.0f && difference < DEG(180)) {
             if (OBJ.next_animation != 5) anim_start_blended_pal((char *)&OBJ, 5, 0, 2);
             PROXY[0xBC] = 0;
             if (self->state == 5)
-                state->fire_timer = ((s32)(FloatToInt((state->elapsed / (float)state->duration) * 40.0f + 20.0f)) * 5 + 2) / 6;
+                state->fire_timer = PAL_FRAMES(FloatToInt((state->elapsed / (float)state->duration) * 40.0f + 20.0f));
             else state->fire_timer = 50;
         }
     } else {
@@ -161,11 +163,11 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
     switch (PROXY[0x42]) {
     case 0:
         state->target_colour = 0x40FF00EA;
-        if (self->state != 5 || !(distance > 45.0f) || !(distance < 0.0f) || !(difference > 3.141593f)) return;
+        if (self->state != 5 || !(distance > 45.0f) || !(distance < 0.0f) || !(difference > DEG(180))) return;
         if (OBJ.next_animation != 1) anim_start_blended_pal((char *)&OBJ, 1, 0, 8);
         return;
     case 1: case 2: case 3: case 4:
-        if (!(distance < 45.0f) || !(distance > 0.0f) || !(difference < 3.141593f)) return;
+        if (!(distance < 45.0f) || !(distance > 0.0f) || !(difference < DEG(180))) return;
         if (OBJ.next_animation) anim_start_blended_pal((char *)&OBJ, 0, 0, 8);
         return;
     case 5:
@@ -204,7 +206,7 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
             state->yaw = FastNormalizeAngle(state->yaw);
             *(VecQuad *)work.rotation.original = 0;
             work.rotation.original[2] = state->yaw;
-            *(VecQuad *)work.rotation.angles = *(VecQuad *)work.rotation.original;
+            vec_copy(work.rotation.angles, work.rotation.original);
             euler_rotation_basis(PROXY + 0xC0, &work);
             object = (TurretObject *)PROXY;
             mat_get_euler_angles(object->matrix, object->rotation);
@@ -219,7 +221,7 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
         state->yaw = FastNormalizeAngle(state->yaw);
         *(VecQuad *)work.rotation.original = 0;
         work.rotation.original[2] = state->yaw;
-        *(VecQuad *)work.rotation.angles = *(VecQuad *)work.rotation.original;
+        vec_copy(work.rotation.angles, work.rotation.original);
         euler_rotation_basis(PROXY + 0xC0, &work);
         object = (TurretObject *)PROXY;
         mat_get_euler_angles(object->matrix, object->rotation);

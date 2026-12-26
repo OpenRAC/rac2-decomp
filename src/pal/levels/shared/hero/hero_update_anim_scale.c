@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "enums/hero_anim.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -31,7 +32,7 @@ void hero_update_anim_scale_pal(void)
         return;
     }
     if (g_hero.moby->next_seq == 20) {
-        set_hero_animation_pal(g_hero.state.step + 3, 0, 6.0f);
+        set_hero_animation_pal(g_hero.state.step + HERO_ANIM_WALK, 0, 6.0f);
     } else if (g_hero.step_frames > 3 && g_hero.run_start_blending == 0) {
         float time = g_hero.ground_speed;
         float start;
@@ -47,7 +48,7 @@ void hero_update_anim_scale_pal(void)
                     } while (time < animation_ranges[g_hero.state.step].x * 0.020000001f);
                 }
             } else {
-                while (g_hero_anim_range_table[g_hero.state.step][0] * 0.020000001f < time) (g_hero.state.step)++;
+                while (g_hero_anim_range_table[g_hero.state.step][0] * 0.020000001f < time) g_hero.state.step++;
             }
             if (g_hero.state.step < 0) g_hero.state.step = 0;
             if (g_hero.state.step > 1) g_hero.state.step = 1;
@@ -57,7 +58,7 @@ void hero_update_anim_scale_pal(void)
                 int before = frames->entry[old + 3][0x10];
                 int after = frames->entry[g_hero.state.step + 3][0x10];
                 int offset = g_hero_anim_offset_table[old][g_hero.state.step];
-                set_hero_animation_pal(g_hero.state.step + 3, ((unsigned char)(s8)object->next_frame * after / before + offset) % after, 7.0f);
+                set_hero_animation_pal(g_hero.state.step + HERO_ANIM_WALK, ((unsigned char)(s8)object->next_frame * after / before + offset) % after, 7.0f);
             }
         }
     }

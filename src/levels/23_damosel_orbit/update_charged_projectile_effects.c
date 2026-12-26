@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -70,7 +71,7 @@ void UpdateChargedProjectileEffects(Moby *moby)
                 g_screen_effect[0].enabled=1;
                 g_screen_effect[0].color=0xFFFF00;
             }
-            charge=IntToFloat(++pvars->charge)*0.033333335f;
+            charge=IntToFloat(++pvars->charge)*PER_SEC(2);
             if (charge>1.0f) charge=1.0f;
             charge *= charge * (pvars->kind ? 10.0f : 5.0f);
             for (j=0;j<FloatToInt(charge);j++) {
@@ -110,7 +111,7 @@ void UpdateChargedProjectileEffects(Moby *moby)
                 if (n>50) n=50;
                 if (n<0) n=0;
                 g_light_effect_table[pvars->light].position.f.w=IntToFloat(n)*0.14f; }
-                light_charge=IntToFloat(pvars->charge)*0.033333335f;
+                light_charge=IntToFloat(pvars->charge)*PER_SEC(2);
                 if (light_charge>1) light_charge=1;
                 part_spawn_glow_record(&g_light_effect_table[pvars->light].position,
                     math_random_int_range(15,47)&255,math_random_int_range(47,63)&255,math_random_int_range(63,127)&255,20,light_charge*840000.0f,0.0f);
@@ -137,8 +138,8 @@ void UpdateChargedProjectileEffects(Moby *moby)
                 g_enemy_charge_sound_handle=snd_start_in_slot(21,0,0);
             }
             if (!g_hero_special_mode) {
-                pvars->velocity.f.x=FastCos(g_hero.motion.rot[2])*0.6666667f;
-                pvars->velocity.f.y=FastSin(g_hero.motion.rot[2])*0.6666667f;
+                pvars->velocity.f.x=FastCos(g_hero.motion.rot[2])*PER_SEC(40);
+                pvars->velocity.f.y=FastSin(g_hero.motion.rot[2])*PER_SEC(40);
                 pvars->velocity.f.z=0;
                 moby->state=1;
                 pvars->age=0;
@@ -152,7 +153,7 @@ void UpdateChargedProjectileEffects(Moby *moby)
     }
     case 1: {
         float extra = 3.5f;
-        radius=IntToFloat(pvars->age)*0.33333334f+1.3f;
+        radius=IntToFloat(pvars->age)*PER_SEC(20)+1.3f;
         ++pvars->age;
         gravity_get_up_direction(moby->position,&frame.position,1);
         spread=radius+extra;
@@ -167,7 +168,7 @@ void UpdateChargedProjectileEffects(Moby *moby)
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
         multiply_matrix3x3(moby->rot_rows,frame.matrix,moby->rot_rows);
         if (pvars->override) {
-            if (pvars->kind) FastVecScale(&frame.scaled,&pvars->direction,0.6666667f);
+            if (pvars->kind) FastVecScale(&frame.scaled,&pvars->direction,PER_SEC(40));
             else FastVecScale(&frame.scaled,&pvars->direction,1.0f);
             vec_scale_to_length(&frame.temp,&frame.scaled,1.0f);
             qcopy(moby->rot_rows, &frame.temp);
@@ -217,7 +218,7 @@ void UpdateChargedProjectileEffects(Moby *moby)
                 int high=(g<<8)|0x4F000000;
                 SpawnJointFollowParticle(moby,(b<<16)|high|r,count,-1,effect);
                 }
-                part_spawn_random_direction_effect(&frame.velocity,spread*0.016666668f,diameter*0.016666668f);
+                part_spawn_random_direction_effect(&frame.velocity,spread*PER_SEC(1),diameter*PER_SEC(1));
                 {
                 int b=math_random_int_range(63,127);
                 int g=math_random_int_range(47,63);
@@ -228,7 +229,7 @@ void UpdateChargedProjectileEffects(Moby *moby)
                 }
                 i=5;
                 do {
-                    part_spawn_random_direction_effect(&frame.velocity,spread*0.016666668f,(spread+spread)*0.016666668f);
+                    part_spawn_random_direction_effect(&frame.velocity,spread*PER_SEC(1),(spread+spread)*PER_SEC(1));
                     part_spawn_random_direction_effect(&frame.random,0.0f,spread*0.5f);
                     add_vectors(&frame.position,&frame.random,moby->position);
                     particle=part_spawn_short_lived(&frame.random,&frame.velocity,127,moby);
@@ -270,7 +271,7 @@ void UpdateChargedProjectileEffects(Moby *moby)
                 SpawnJointFollowParticle(moby,(r<<16)|high|b,count,-1,effect);
                 }
                 }
-                part_spawn_random_direction_effect(&frame.velocity,spread*0.016666668f,(spread+spread)*0.016666668f);
+                part_spawn_random_direction_effect(&frame.velocity,spread*PER_SEC(1),(spread+spread)*PER_SEC(1));
                 {
                 int r=math_random_int_range(15,47);
                 int g=math_random_int_range(31,47);

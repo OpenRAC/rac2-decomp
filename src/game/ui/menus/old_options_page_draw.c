@@ -241,20 +241,18 @@ int options_page_enter(void)
     return 0;
 }
 
-extern int g_menu_input_flags;
 extern int resident_popup_update_position_alt(int);
 
 /* Runs the common menu button handling with the current pressed buttons. */
 int load_prompts_update(void) {
-    resident_popup_update_position_alt(g_menu_input_flags);
+    resident_popup_update_position_alt(g_pad_state.pressed_unmasked);
     return 0;
 }
 
-extern int g_menu_input_flags;
 extern int resident_popup_update_position_alt(int);
 
 /* Runs the common menu button handling with the current pressed buttons. */
 int save_prompts_update(void) {
-    resident_popup_update_position_alt(g_menu_input_flags);
+    resident_popup_update_position_alt(g_pad_state.pressed_unmasked);
     return 0;
 }

@@ -245,7 +245,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
         }
         s->life = 300;
         if (target) {
-            float *target_position = (float *)(target->position);
+            float *target_position = (float *)target->position;
 
             s->last_target[0] = target->position[0];
             s->last_target[1] = target_position[1];
@@ -254,7 +254,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
         }
 
         /* Trace from the owner (at the spawn height) to the spawn point. */
-        *(VecQuad *)offset = *(VecQuad *)owner->position;
+        vec_copy(offset, owner->position);
         offset[2] = ((float *)position)[2];
         if (CollLine(offset, position, 0, g_hero.moby, 0)) {
             m->command = 1;

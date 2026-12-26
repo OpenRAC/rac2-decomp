@@ -1,4 +1,6 @@
 #include "common.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -35,7 +37,7 @@ void trooper_legs_update_frame_pal(Moby *object)
     }
     if (object->hit_slot == MOBY_NO_HIT) {
         Moby *child = state->torso;
-        if (child && child->oclass == 0xD0E && child->state != MOBY_FREE && child->state != MOBY_DELETED) {
+        if (child && child->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child->state != MOBY_FREE && child->state != MOBY_DELETED) {
             if (child->hit_slot != MOBY_NO_HIT) {
                 int index = child->hit_slot;
                 TargetSlotEntry *slots = g_target_slot_table;
@@ -48,7 +50,7 @@ void trooper_legs_update_frame_pal(Moby *object)
     }
     before = object->state;
     result = moby_apply_damage_to_object(object, &state->reaction, 0);
-    if (g_current_map_index == 9 && state->reaction.attacker_slot != -1) {
+    if (g_current_map_index == LEVEL_DOBBO && state->reaction.attacker_slot != -1) {
         if (!moby_is_hero_or_special(g_moby_record_table + (state->reaction.attacker_slot << 8))) g_release_busy_flag = 0;
         state->reaction.attacker_slot = -1;
     }
@@ -114,7 +116,7 @@ void trooper_legs_update_frame_pal(Moby *object)
     if (state->info.morph == 2) remove = 1;
     else {
         Moby *child = state->torso;
-        if (child && child->oclass == 0xD0E && child->state != MOBY_FREE && child->state != MOBY_DELETED)
+        if (child && child->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child->state != MOBY_FREE && child->state != MOBY_DELETED)
             remove = ((u8 *)child->pvars)[0x2E] == 2;
     }
     if (remove) {

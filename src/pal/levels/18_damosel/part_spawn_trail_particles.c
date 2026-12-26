@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "globals/trail_particle_settings.h"
@@ -25,7 +26,7 @@ void part_spawn_trail_particles_pal(u8 *object)
         qcopy(position, object + 0x10);
         vec_add_random_offset(position, g_trail_position_jitter);
         vec_scale_to_length(direction, object + 0xC0,
-                      -(math_random_float_range(g_trail_l18_speed_min, g_trail_l18_speed_max) * 0.020000001f));
+                      -(math_random_float_range(g_trail_l18_speed_min, g_trail_l18_speed_max) * PAL_SPEED(PER_SEC(1))));
         enemy_spawn_record(position, direction, &g_trail_particle_settings, math_random_int_below(2),
                           math_random_int_range(-2, 2));
     }

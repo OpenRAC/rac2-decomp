@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 /* Damps an angular delta and applies its complete three-row rotation matrix.
@@ -20,7 +21,7 @@ float moby_turn_by_damped_angle(char *object, char *state, VecQuad *input, char 
     scratch.vector.q = *input;
     angle_delta = vec_get_heading_angle(object, scratch.vector.f, transform);
     scratch.damping = 0.0f;
-    math_approach_target_with_direction_mode(&scratch.damping, angle_delta, (float *)(state + 0xB4), *(float *)(state + 0x14), *(float *)(state + 0x18), 3.141592653589793f, 0);
+    math_approach_target_with_direction_mode(&scratch.damping, angle_delta, (float *)(state + 0xB4), *(float *)(state + 0x14), *(float *)(state + 0x18), PI, 0);
     qzero(&scratch.vector);
     scratch.vector.f[2] = *(float *)(state + 0xB4);
     rot_matrix = scratch.matrix;

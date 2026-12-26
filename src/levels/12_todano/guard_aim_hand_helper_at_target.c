@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -33,12 +34,12 @@ void guard_aim_hand_helper_at_target(Moby *moby)
             vars->shot_timer=g_guard_attack_sequence_value;
             moby_transform_joint_to_world(((SlotVars *)vars)->slots[side],0,hand_pos);
             FastVecSub(delta,vars->aim.position,hand_pos);
-            vec_scale_to_length(delta,delta,g_guard_hand_aim_speed * 0.016666668f);
+            vec_scale_to_length(delta,delta,g_guard_hand_aim_speed * PER_SEC(1));
             if (!near && !vars->shoots_up) {
-                if (delta[2] > 0.033333335f) delta[2]=0.033333335f;
-                else if (delta[2] < -0.033333335f) delta[2]=-0.033333335f;
+                if (delta[2] > PER_SEC(2)) delta[2]=PER_SEC(2);
+                else if (delta[2] < -PER_SEC(2)) delta[2]=-PER_SEC(2);
             }
-            vec_scale_to_length(delta,delta,g_guard_hand_aim_speed * 0.016666668f);
+            vec_scale_to_length(delta,delta,g_guard_hand_aim_speed * PER_SEC(1));
             moby_spawn_aimed_effect(moby,delta,(f32)vars->info.damage,hand_pos);
         }
     } else vars->shot_timer=g_guard_attack_sequence_value;

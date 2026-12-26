@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/mob_list.h"
 #include "structs/collision.h"
 #include "vector_math.h"
@@ -130,7 +131,7 @@ void *part_spawn_sparkle_pal(void *position, void *target, u32 duration, f32 siz
         particle->unk_02 = *(u8 *)g_part_tex_sparkle;
         particle->unk_0C = size * 105000.0f;
         particle->unk_08 = (u8)math_random_int_below(0xFF);
-        particle->unk_0A = (u16)(((int)(duration) * 5 + 2) / 6);
+        particle->unk_0A = (u16)(PAL_FRAMES(duration));
         quad = *(VecQuad *)target;
         particle->unk_20 = quad;
         tail->unk_0C = 0;

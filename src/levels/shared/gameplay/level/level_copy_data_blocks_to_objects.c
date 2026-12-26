@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/font_window.h"
 #include "structs/weapon_row.h"
@@ -14,6 +15,7 @@
 #include "globals/sound_state_params.h"
 #include "structs/disc_table.h"
 #include "structs/vendor.h"
+#include "structs/voice.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupVars {
@@ -192,23 +194,31 @@ void resolve_lookup_record(Query *query)
     query->value = g_sound_lookup_table[i].value;
 }
 
+/* A box of the level (level_cuboids), or a place with a direction. */
+typedef struct LevelCuboid {
+    Vec4 axis[3]; /* 0x00 half of each side */
+    Vec4 pos; /* 0x30 of its middle */
+    u8 inverse[48]; /* 0x40 from a place in the level to one in the box */
+    Vec4 rot; /* 0x70 */
+} LevelCuboid;
+
 /* Sets the screen effect values and marks which parts changed so they get updated. */
-void gfx_configure_screen_effect(int value60, int selector68, int value64, int axis69, int mode6A)
-{
-    SoundStateParams *state = g_sound_state_params;
-    state->unk_060 = value60;
-    if (state->selector_68 != selector68) {
-        state->selector_68 = selector68;
-        state->dirty_6b |= 1;
+/* rac1-decomp src/overlays/shared/requested_state_changes.c: set_reverb() */
+void gfx_configure_screen_effect(int owner, int type, int depth, int delay, int feedback) {
+    SoundVoices *voices = &g_sound_state_params;
+    voices->reverb_owner = (SoundUpdater *)owner;
+    if (voices->reverb_type != type) {
+        voices->reverb_type = type;
+        voices->reverb_commands |= REVERB_NEW_TYPE;
     }
-    if (state->unk_064 != value64) {
-        state->unk_064 = value64;
-        state->dirty_6b |= 4;
+    if (voices->reverb_depth != depth) {
+        voices->reverb_depth = depth;
+        voices->reverb_commands |= REVERB_AUTO;
     }
-    if (state->axis_69 != axis69 || state->mode_6a != mode6A) {
-        state->mode_6a = mode6A;
-        state->axis_69 = axis69;
-        state->dirty_6b |= 2;
+    if (voices->reverb_delay != delay || voices->reverb_feedback != feedback) {
+        voices->reverb_feedback = feedback;
+        voices->reverb_delay = delay;
+        voices->reverb_commands |= REVERB_NEW_DELAY;
     }
 }
 
@@ -227,7 +237,6 @@ extern unsigned int g_equipment_bits __attribute__((sda));
 extern Vec4 g_camera_l00_position;
 extern char g_hero_position[];
 
-extern unsigned int g_pad_held_flags;
 extern char g_hero_moby_default[];
 extern int g_pickup_request_pending __attribute__((sda));
 extern void UpdateEquipmentPieces(void *);
@@ -286,7 +295,7 @@ void pickup_update_interactive(Moby *object) {
     if (object->flags & 1) private->unk_0C = 0;
     if (private->unk_0C) {
         available = TryClaimNotice(2, 0x2798, 1) != 0;
-        if ((g_pad_held_flags & 0x10) && available) {
+        if ((g_pad_state.pressed & PAD_TRIANGLE) && available) {
             offset.q = 0;
             angles.q = 0;
             offset.f[0] = 1.48f;

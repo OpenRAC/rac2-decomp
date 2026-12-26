@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/grulch.h"
 #include "structs/vector.h"
@@ -26,7 +27,7 @@ void grulch_turn_and_fall(Moby *obj) {
         target=(void *)state->target_408;
         angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
-        MobySpringTurn(obj, angle, &state->turn_velocity, 0.05f, 0.3f, 0.10471977f);
+        MobySpringTurn(obj, angle, &state->turn_velocity, 0.05f, 0.3f, PER_SEC(DEG(360)));
         frames=FloatToInt(g_grulch_frame_scalar*1024.0f);
         frame=g_grulch_frame_scalar;
         state->frames=frames;
@@ -37,14 +38,14 @@ void grulch_turn_and_fall(Moby *obj) {
         target=(void *)state->target_408;
         angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
-        MobySpringTurn(obj, angle, &state->turn_velocity, 0.05f, 0.3f, 0.10471977f);
+        MobySpringTurn(obj, angle, &state->turn_velocity, 0.05f, 0.3f, PER_SEC(DEG(360)));
     }
     if(state->ground_moby) {
         *(VecQuad *)tmp=0;
         moby_transform_point_and_rotation_by_parent(obj,(void *)state->ground_moby,obj->position,obj->rot,obj->position,tmp);
         obj->rot[2]=tmp[2];
     }
-    state->fall_velocity+=0.0055555557f;
+    state->fall_velocity+=PER_SEC_SQ(20);
     obj->position[2]-=state->fall_velocity-2.0f;
     ground=coll_probe_ground_height_below(obj->position,0,0.5f);
     obj->position[2]-=2.0f;
@@ -53,7 +54,7 @@ void grulch_turn_and_fall(Moby *obj) {
         else if(state->ground_moby) state->ground_moby=0;
         obj->position[2]=ground; state->fall_velocity=0;
         if(state->ground_moby) {
-            *(VecQuad *)rot=*(VecQuad *)obj->rot; *(VecQuad *)tmp=*(VecQuad *)(g_rotation_template_quad);
+            vec_copy(rot, obj->rot); vec_copy(tmp, (g_rotation_template_quad));
             mat_build_axis_angle_rotation(tmp,rot,obj->rot[2]);
         }
     }

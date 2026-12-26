@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -73,9 +75,9 @@ void part_emit_blast_and_shake_pal(Moby *self)
         position[0] = center[0] + math_random_signed_float_range(0, g_blast_spark_spread);
         position[1] = center[1] + math_random_signed_float_range(0, g_blast_spark_spread);
         position[2] = center[2] + math_random_signed_float_range(0, g_blast_spark_spread);
-        speed = math_random_float_range(0.020000001f, 0.040000003f);
+        speed = math_random_float_range(PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(2)));
         a = math_random_signed_float_range(0, 1.3962636f);
-        b = math_random_signed_float_range(0, 1.5707964897155762f);
+        b = math_random_signed_float_range(0, 1.5707965f);
         vec_build_spherical_offset(velocity, speed, FastAddRotations(angle, b), a);
         particle = part_spawn_spinning_spark_pal(position, 0, 1, 1.01f, g_blast_spark_size * 210000, sign, velocity, g_blast_spark_param, 1);
         if (particle) {
@@ -102,17 +104,17 @@ void part_emit_blast_and_shake_pal(Moby *self)
         size = math_random_float_range(g_blast_size_min, g_blast_size_max);
         speed = math_random_float_range(g_blast_speed_min, g_blast_speed_max);
         a = FastAddRotations(angle, math_random_signed_float_range(0, 1.3962636f));
-        velocity[0] = FastCos(a) * 0.020000001f * speed;
-        velocity[1] = FastSin(a) * 0.020000001f * speed;
+        velocity[0] = FastCos(a) * PAL_SPEED(PER_SEC(1)) * speed;
+        velocity[1] = FastSin(a) * PAL_SPEED(PER_SEC(1)) * speed;
         velocity[2] = 0;
-        velocity[2] = math_random_float_range(g_blast_velocity_z_min, g_blast_velocity_z_max) * 0.020000001f;
+        velocity[2] = math_random_float_range(g_blast_velocity_z_min, g_blast_velocity_z_max) * PAL_SPEED(PER_SEC(1));
         energy = size * 210000;
-        part_spawn_gravity_fade(position, velocity, ((s32)kind * 5 + 2) / 6, 0x7F7F7F, count, 127, 127, 1, energy, 2100, g_blast_fade_life_scale * 0.00040000002f);
+        part_spawn_gravity_fade(position, velocity, PAL_FRAMES(kind), 0x7F7F7F, count, 127, 127, 1, energy, 2100, g_blast_fade_life_scale * 0.00040000002f);
         other[0] = position[0] + math_random_signed_float_range(0, 0.01f);
         other[1] = position[1] + math_random_signed_float_range(0, 0.01f);
         other[2] = position[2] + math_random_signed_float_range(0, 0.01f);
-        func_002C65A0_layer(other, velocity, ((s32)kind * 5 + 2) / 6, 0x7F7F7F, -count, 127, 127, energy, 2100, g_blast_fade_life_scale * 0.00040000002f, 1);
-        particle = part_spawn_gravity_fade(position, velocity, ((s32)kind * 5 + 2) / 6, 0x202080, -(count << 1), 48, 48, 1, size * 1260000, 4200, g_blast_fade_life_scale * 0.00040000002f);
+        func_002C65A0_layer(other, velocity, PAL_FRAMES(kind), 0x7F7F7F, -count, 127, 127, energy, 2100, g_blast_fade_life_scale * 0.00040000002f, 1);
+        particle = part_spawn_gravity_fade(position, velocity, PAL_FRAMES(kind), 0x202080, -(count << 1), 48, 48, 1, size * 1260000, 4200, g_blast_fade_life_scale * 0.00040000002f);
         if (particle) particle[2] = **(char **)(definitions + 0xD4);
     }
     FastVecSub(position, g_active_camera.pos, center);
@@ -125,8 +127,8 @@ void part_emit_blast_and_shake_pal(Moby *self)
             int kind, count;
             char *particle, *sub;
 
-            FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(g_blast_back_speed_min, g_blast_back_speed_max) * 0.020000001f));
-            kind = ((s32)math_random_int_range(g_blast_kind_alt_min, g_blast_kind_alt_max) * 5 + 2) / 6;
+            FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(g_blast_back_speed_min, g_blast_back_speed_max) * PAL_SPEED(PER_SEC(1))));
+            kind = PAL_FRAMES(math_random_int_range(g_blast_kind_alt_min, g_blast_kind_alt_max));
             count = FloatToInt(math_random_signed_float_range(1, 2));
             energy = math_random_float_range(g_blast_energy_min, g_blast_energy_max) * 210000;
             other[0] = center[0] + math_random_signed_float_range(0, g_blast_other_spread);

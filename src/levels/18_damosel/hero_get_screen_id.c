@@ -13,7 +13,7 @@ extern char g_weapon_records[];
 int hero_get_screen_id(Hero *hero)
 {
 
-    if (g_hero.vehicle_mode == 4)
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT)
         return 0xD;
     if (hero != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
         int weaponIndex = hero_slot_item_id(0);

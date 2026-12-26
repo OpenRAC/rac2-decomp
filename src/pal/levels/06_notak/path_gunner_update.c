@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -178,7 +179,7 @@ void path_gunner_update_pal(Moby *obj)
                 yaw = fast_arc_tan(state->point[0] - obj->position[0],
                                    state->point[1] - obj->position[1]);
                 if (vec_distance_xy(obj->position, state->point) > 8.0f)
-                    yaw = FastAddRotations(yaw, FastSin(math_wrap_angle_to_pi(IntToFloat(g_game_l06_frame_counter) * 0.02f)) * 0.7853982448577881f);
+                    yaw = FastAddRotations(yaw, FastSin(math_wrap_angle_to_pi(IntToFloat(g_game_l06_frame_counter) * 0.02f)) * DEG(45));
                 index = vec_find_point_nearest_wanted_distance(target, path, 0.0f);
                 if (actor_move_toward_goal_pal(obj, 12.0f, 6.0f, yaw, 0.0f, 1)) {
                     int desired = index;
@@ -250,7 +251,7 @@ void path_gunner_update_pal(Moby *obj)
                     target[1] = FastSin(*(float *)(record + 0x78)) * 8.0f;
                     target[2] = 0.0f;
                     FastVecAdd(target, obj->position, target);
-                    *(VecQuad *)state->goal = *(VecQuad *)target;
+                    vec_copy(state->goal, target);
                 }
                 if (state->holds_position) qcopy(state->goal, obj->position);
                 state->goal[2] = *(float *)(record + 0x38) + 1.0f;
@@ -267,7 +268,7 @@ void path_gunner_update_pal(Moby *obj)
                 FastVecScale(offset, offset, 0.0f);
                 FastVecAdd(offset, offset, state->aim.position);
                 state->joint1_turn.goal[1] = fast_arc_tan(vec_distance_xy(state->aim.position, target), target[2] - state->aim.position[2]);
-                joint_turn_update(obj, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
+                joint_turn_update(obj, &state->joint1_turn, 1, 0.0432f, PAL_ACCEL(0.3f));
                 if (distance < state->blast_scale * 20.0f) {
                     if (obj->next_seq != 4) {
                         obj->anim_speed = 0.5f;
@@ -277,7 +278,7 @@ void path_gunner_update_pal(Moby *obj)
                         anim_start_blended_pal(obj, 3, 0, 8);
                     }
                     moby_transform_joint_point(obj, 1, joint);
-                    vec_scale_to_length(velocity, joint, 0.40000004f);
+                    vec_scale_to_length(velocity, joint, PAL_SPEED(PER_SEC(20)));
                     FastVecAdd(velocity, velocity, state->movement);
                     FastVecScale(acceleration, velocity, 1.0f / IntToFloat(6));
                     if ((unsigned char)(s8)obj->seq == 3) {
@@ -285,7 +286,7 @@ void path_gunner_update_pal(Moby *obj)
                         if (phase >= 4.0f) {
                             if (phase < 4.4f) {
                                 FastVecSub(shot, state->aim.position, target);
-                                vec_scale_to_length(shot, shot, 0.40000004f);
+                                vec_scale_to_length(shot, shot, PAL_SPEED(PER_SEC(20)));
                                 part_spawn_spinning_effect_moby_pal(obj, shot, target, 0, 0, state->shot_speed);
                                 state->shot_count += 1.0f;
                             }
@@ -320,7 +321,7 @@ void path_gunner_update_pal(Moby *obj)
             }
             state->sound = -1;
             for (i = 0; i < 6; ++i) {
-                vec_random_direction(velocity, 0.16000001f, 0.24000001f);
+                vec_random_direction(velocity, PAL_SPEED(PER_SEC(8)), 0.24000001f);
                 velocity[2] = math_fabs(velocity[2]) * 2.5f;
                 FastVecAdd(velocity, velocity, g_effect_vector);
                 effect = cam_moby_create_pal(obj, 1, obj->oclass, i, obj->position, obj->rot, velocity, 255, 30.0f, 15.0f);

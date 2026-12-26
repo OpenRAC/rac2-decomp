@@ -13,6 +13,6 @@ typedef struct EndakoMobyCopyVars {
 void moby_copy_position_and_height(Moby *moby, char *out) {
     EndakoMobyCopyVars *vars = moby->pvars;
 
-    *(VecQuad *)out = *(VecQuad *)moby->position;
+    vec_copy(out, moby->position);
     *(float *)(out + 8) = vars->unk_F8;
 }

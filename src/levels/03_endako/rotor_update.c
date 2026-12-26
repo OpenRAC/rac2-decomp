@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ void rotor_update(char *moby)
         state->fade = 1.0f;
         break;
     case 1: {
-        f32 angle_scale = 0.000290888245f;
+        f32 angle_scale = DEG_PER_SEC(1);
         f32 *speed_table = g_rotor_speed_table;
         f32 *wobble_angle = state->wobble;
         s32 i;
@@ -38,13 +39,13 @@ void rotor_update(char *moby)
         state->spin = FastAddRotations(state->spin, g_rotor_spin_speed * angle_scale);
         state->roll = FastAddRotations(state->roll, g_rotor_roll_speed * angle_scale);
         for (i = 1; i >= 0; i--) {
-            *wobble_angle = FastAddRotations(*wobble_angle, *speed_table * 0.000290888245f);
+            *wobble_angle = FastAddRotations(*wobble_angle, *speed_table * 0.00029088825f);
             wobble_angle++;
             speed_table++;
         }
         gfx_add_draw_callback_first(rotor_draw, self);
         if (flag_is_third_pending_set(self) != 0) {
-            ApproachValue(&state->fade, 0.0f, 0.0333333351f);
+            ApproachValue(&state->fade, 0.0f, PER_SEC(2));
             if (state->fade <= 0.0f) {
                 moby_set_state(self, 2, -1);
                 self->collision = 0;

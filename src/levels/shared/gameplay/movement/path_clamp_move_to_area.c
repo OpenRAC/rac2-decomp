@@ -13,7 +13,7 @@ void path_clamp_move_to_area(Vec4 *start, Vec4 *target, Vec4 *output, int path, 
     source.q = (VecQuad)start->q;
     if (SegmentCrossPolyline(path, &source, target, hit)) {
         FastVecSub(hit, hit, &source);
-        FastVecScale(hit, hit, 0.9900000095367432f);
+        FastVecScale(hit, hit, 0.99f);
         FastVecAdd(&destination, &intersection, &source);
     } else {
         qcopy(&destination, target);

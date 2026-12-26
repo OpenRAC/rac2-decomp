@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -48,23 +49,23 @@ void UpdateDrivenMobyTransform(char *obj)
     char *input = P(obj, 0x70) + 0x50;
     Moby *moby = g_feltzin_target_mobys +
         (I(P(g_path_l05_entry_table + H(obj, 0x84) * 32, 0x1C), 0x20) << 8);
-    char *state = P(moby, 0x68);
+    char *state = moby->pvars;
     float lean_fraction, angle;
     float forward;
 
     qcopy(old_pos, moby->position);
     forward = g_ship_forward_offset;
-    F(moby, 0x2C) = F(P(moby, 0x24), 0x24) * g_ship_moby_scale_factor;
+    moby->scale = F(moby->pclass, 0x24) * g_ship_moby_scale_factor;
     FastVecScale(forward_offset, obj, forward);
     FastVecAdd(moby->position, obj + 0x30, forward_offset);
     FastVecScale(lift_offset, obj + 0x20, g_ship_lift_offset_scale);
     FastVecAdd(moby->position, moby->position, lift_offset);
-    lean_fraction = -F(input, 0x68) / (F(input, 0x78) * 0.017453294f);
+    lean_fraction = -F(input, 0x68) / (F(input, 0x78) * DEG(1));
     if (lean_fraction > 1.0f) lean_fraction = 1.0f;
     else if (lean_fraction < -1.0f) lean_fraction = -1.0f;
     FastVecScale(side_offset, obj + 0x10, F(state, 0x250) * lean_fraction);
     FastVecAdd(moby->position, moby->position, side_offset);
-    lean_fraction = F(input, 0x64) / (F(input, 0x74) * 0.017453294f);
+    lean_fraction = F(input, 0x64) / (F(input, 0x74) * DEG(1));
     if (lean_fraction < 0.0f) {
         lean_fraction *= F(state, 0x24C);
         if (lean_fraction < -1.0f) lean_fraction = -1.0f;
@@ -92,11 +93,11 @@ void UpdateDrivenMobyTransform(char *obj)
     FastVecCross(moby->rot_rows[1], moby->rot_rows, obj + 0x20);
     vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
     FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
-    I(moby, 0xCC) = 0;
-    I(moby, 0xDC) = 0;
-    I(moby, 0xEC) = 0;
-    angle = (-F(input, 0x68) / (F(input, 0x78) * 0.017453294f)) *
-            0.017453294f * F(state, 0x258);
+    moby->rot_rows[0][3] = 0;
+    moby->rot_rows[1][3] = 0;
+    moby->rot_rows[2][3] = 0;
+    angle = (-F(input, 0x68) / (F(input, 0x78) * DEG(1))) *
+            DEG(1) * F(state, 0x258);
     {
         char *turn = P(obj, 0x70) + 0xD4;
         if (H(turn, 4)) {

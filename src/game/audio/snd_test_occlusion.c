@@ -2,6 +2,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/voice.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -28,14 +31,19 @@
 
 
 extern s8 g_camera_eye_state[];
+#define EAR_PART 0.75f /* only this far towards what is hit */
+#define COLL_NO_SHAPES 0x2 /* of mobys only triangles, not the balls and other shapes that some have instead */
+#define COLL_SKIPS_OPEN 0x80 /* not the triangles marked with 0x80, which let the camera and sounds through */
+#define COLL_SOUND (COLL_NO_SHAPES | COLL_SKIPS_OPEN) /* what stops a sound */
+
 /* Tests whether something blocks the line between a sound and a listener point. */
-s32 snd_test_occlusion(s32 voice, s32 sample_point) {
-    s32 hit_result;
-    s32 probe[1];
-    FastVecSub(probe, voice + 0x20, ((s32)g_camera_eye_state));
-    FastVecScale(probe, probe, 0.75f);
-    clamp_vector_length(probe, probe, 64.0f);
-    FastVecAdd(probe, probe, ((s32)g_camera_eye_state));
-    hit_result = CollLine(sample_point, probe, 0x82, (*(s32 *)((s8 *)(voice) + (0x18))), 0);
-    return hit_result;
+/* rac1-decomp src/game/audio/sound.c: test_voice_occlusion() */
+int snd_test_occlusion(SoundVoice *voice, void *ear) {
+    float end[4];
+
+    FastVecSub(end, &voice->position, g_camera_eye_state);
+    FastVecScale(end, end, EAR_PART);
+    clamp_vector_length(end, end, 64.0f);
+    FastVecAdd(end, end, g_camera_eye_state);
+    return CollLine(ear, end, COLL_SOUND, (int)voice->moby, 0);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/text.h"
@@ -27,7 +28,7 @@ extern u16 *g_moby_l12_group_lists[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
-extern u32 g_object_state_flags_f, g_pad_held_flags;
+extern u32 g_object_state_flags_f;
 extern u8 g_requirement_queue[];
 extern s32 *g_path_zone_table[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
@@ -39,7 +40,7 @@ void guard_handle_hit_handover_pal(Moby *moby) {
     if (!moby->behavior) guard_init_state_with_partner_pal(moby);
     if (moby->hit_slot == MOBY_NO_HIT) {
         Moby *partner=vars->torso;
-        if (partner && partner->oclass==0x114B && partner->state!=254 && partner->state!=253) {
+        if (partner && partner->oclass==0x114B && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
             int index;
             if (partner->hit_slot!=255) {
                 Impact *slots=g_impact_l12_queue;
@@ -137,7 +138,7 @@ void guard_aim_partner_hands_pal(Moby *moby) {
             vars->torso_turn.goal[1]=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(vec),vec[2]),*(float *)(((u8 *)vars->torso)+0xF4));
             vars->torso_turn.goal[2]=fast_subtract_rotations(fast_arc_tan(vec[0],vec[1]),*(float *)(((u8 *)vars->torso)+0xF8));
         }
-        joint_turn_update(vars->torso,&vars->torso_turn,3,0.028800001f,0.43200004f);
+        joint_turn_update(vars->torso,&vars->torso_turn,3,PAL_ACCEL(0.02f),PAL_ACCEL(0.3f));
         if(!vars->is_blind && vars->torso->seq>=8 && vars->torso->seq<11) {
                 for(i=0;i<2;i++) {
                     u8 *hand_vars=(u8 *)vars+i*0x80;
@@ -146,17 +147,17 @@ void guard_aim_partner_hands_pal(Moby *moby) {
                         FastVecSub(vec,vars->aim.position,vec);
                         *(float *)(hand_vars+0x384)=-fast_arc_tan(vec_length_xy(vec),vec[2]);
                         *(float *)(hand_vars+0x388)=fast_subtract_rotations(fast_arc_tan(vec[0],vec[1]),*(float *)(((u8 *)vars->torso)+0xF8));
-                        if(i) { if(*(float *)(hand_vars+0x388)>0.087266475f) *(float *)(hand_vars+0x388)=0.087266475f; }
-                        else { if(vars->arm_turns[0].goal[2]<-0.087266475f) vars->arm_turns[0].goal[2]=-0.087266475f; }
+                        if(i) { if(*(float *)(hand_vars+0x388)>DEG(5)) *(float *)(hand_vars+0x388)=DEG(5); }
+                        else { if(vars->arm_turns[0].goal[2]<-DEG(5)) vars->arm_turns[0].goal[2]=-DEG(5); }
                     }
                 }
         } else if(vars->is_blind) {
             u8 *hand_vars=vars;
             for(i=1;i>=0;i--,hand_vars+=0x80) {
-                *(float *)(hand_vars+0x384)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
-                *(float *)(hand_vars+0x388)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
+                *(float *)(hand_vars+0x384)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
+                *(float *)(hand_vars+0x388)=math_random_float_range(-1.5707964f,1.5707964f)*0.5f;
             }
         }
-        for(i=0;i<2;i++) joint_turn_update(vars->torso,((u8 *)vars->arm_turns)+i*0x80,i+7,0.028800001f,0.43200004f);
+        for(i=0;i<2;i++) joint_turn_update(vars->torso,((u8 *)vars->arm_turns)+i*0x80,i+7,PAL_ACCEL(0.02f),PAL_ACCEL(0.3f));
     }
 }

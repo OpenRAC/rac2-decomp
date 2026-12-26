@@ -23,12 +23,12 @@ void hero_update_button_hold_timers(void)
     if (g_input_block_flag != 0)
         return;
     pad = (char *)&g_pad_state;
-    if (pad->pressed & 0x10)
+    if (pad->pressed & PAD_TRIANGLE)
         hero->quick_swap_tap_timer = 20;
     timer = *(u32 *)((char *)hero + 0x24F8);
     if (timer == 0)
         return;
-    if (pad->raw_released & 0x10) {
+    if (pad->raw_released & PAD_TRIANGLE) {
         if (hero->quick_swap_tap_window == 0) {
             hero->quick_swap_tap_window = 20;
             return;

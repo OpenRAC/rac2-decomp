@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -15,9 +16,9 @@ void projectile_l00_move_check_hit_pal(Moby *owner)
     char *source = owner->pvars;
     char local[16];
 
-    *(VecQuad *)local = *(VecQuad *)target;
+    vec_copy(local, target);
     FastVecAdd(target, target, source);
-    vec_add_object_direction_scaled(target, source, g_projectile_hit_push_scale * 4.0000003e-05f);
+    vec_add_object_direction_scaled(target, source, g_projectile_hit_push_scale * PAL_ACCEL(PER_SEC_SQ(0.1f)));
     if (CollLine(local, target, 0x10, owner, 0) != 0)
         *&owner->state = 8;
 }

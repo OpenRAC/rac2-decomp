@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -35,7 +36,7 @@ void UpdateHealthDrainSlots(Moby *object)
             int remove;
             float *health;
 
-            record->phase = FastAddRotations(record->phase, 0.20943955f);
+            record->phase = FastAddRotations(record->phase, PER_SEC(DEG(720)));
             remove = 0;
             if (*(signed char *)(record->object + 0x20) < 0)
                 remove = 1;

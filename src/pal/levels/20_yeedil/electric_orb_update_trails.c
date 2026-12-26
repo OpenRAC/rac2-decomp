@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -55,7 +56,7 @@ void electric_orb_update_trails_pal(Moby *object) {
             for (history_index = last; history_index > 0; --history_index)
                 qcopy_nc(&g_orb_arm_vectors[i][history_index], &g_orb_arm_vectors[i][history_index - 1]);
             head = g_orb_arm_vectors[i];
-            math_build_axis_angle_quat(&rotation, (int)&g_electric_orb_basis_vectors[i], g_electric_trail_angle * 0.017453294f);
+            math_build_axis_angle_quat(&rotation, (int)&g_electric_orb_basis_vectors[i], g_electric_trail_angle * DEG(1));
             vec_rotate_by_quaternion(head, head, &rotation);
             vec_add_random_offset(head->f, 0.125f);
             length = FastVecLength(head);
@@ -90,7 +91,7 @@ void electric_orb_update_trails_pal(Moby *object) {
             }
             particle = part_spawn_bluish_fade(tip, 8, 0, 1);
             if (particle) {
-                particle->size = g_electric_trail_size * 63000.00390625f;
+                particle->size = g_electric_trail_size * 63000.004f;
                 particle->color = 0x407F7F7F;
             }
         }

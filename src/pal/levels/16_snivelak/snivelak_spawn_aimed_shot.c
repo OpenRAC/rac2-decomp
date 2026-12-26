@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -13,7 +14,7 @@ extern u8 g_particle_template[] __attribute__((sda));
 
 /* Spawns the 0xEBD object at the position with the velocity, aims it along the velocity,
    hands it to its owner and starts two particle bursts on it. */
-u8 *snivelak_spawn_aimed_shot_pal(float speed, u8 *owner, float *velocity, VecQuad *position)
+u8 *snivelak_spawn_aimed_shot_pal(float speed, Moby *owner, float *velocity, VecQuad *position)
 {
     Moby *obj;
     Projectile5Vars *state;
@@ -28,7 +29,7 @@ u8 *snivelak_spawn_aimed_shot_pal(float speed, u8 *owner, float *velocity, VecQu
         obj->draw_dist = 255;
         obj->in_view = 1;
         obj->state = 0;
-        obj->light = *(s64 *)(owner + 0x38);
+        obj->light = owner->light;
         pos = obj->position;
         qcopy(pos, position);
         state = obj->pvars;
@@ -39,7 +40,7 @@ u8 *snivelak_spawn_aimed_shot_pal(float speed, u8 *owner, float *velocity, VecQu
         obj->flags |= 0x208;
         rotation = obj->rot_rows;
         axis = obj->rot_rows[1];
-        obj->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707965f);
+        obj->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));
         obj->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         angle = math_random_angle();
         math_apply_axis_rotation_to_quat(obj->rot_rows[2], obj->rot_rows[2], axis, angle);

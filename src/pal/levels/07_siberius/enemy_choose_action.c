@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 /* enemy_choose_action_pal, the PAL copy of enemy_choose_action: the same C, where the two delays
  * each arm stores take PAL's 50 Hz scale. Those stores use struct members: as a fixed scalar
  * cannot alias a member, the scheduler moves each arm's second load above its first store. */
@@ -93,13 +94,13 @@ state_default:
 dispatch:
     switch (action) {
     case 7:
-        vars->handler_a = (g_boss_l07_beam_attack_delay_frames * 5 + 2) / 6;
-        vars->length = (g_boss_l07_beam_attack_timer_frames * 5 + 2) / 6;
+        vars->handler_a = PAL_FRAMES(g_boss_l07_beam_attack_delay_frames);
+        vars->length = PAL_FRAMES(g_boss_l07_beam_attack_timer_frames);
         vars->wait_frames = ref_L07_003F8908_01(3, 5);
         break;
     case 6:
-        vars->handler_a = (g_boss_l07_joint_attack_delay_frames * 5 + 2) / 6;
-        vars->length = (g_boss_l07_joint_attack_timer_frames * 5 + 2) / 6;
+        vars->handler_a = PAL_FRAMES(g_boss_l07_joint_attack_delay_frames);
+        vars->length = PAL_FRAMES(g_boss_l07_joint_attack_timer_frames);
         vars->wait_frames = ref_L07_003F8908_01(2, 3);
         break;
     case 8:
@@ -107,8 +108,8 @@ dispatch:
         vars->group_size = ref_L07_003F8908_03(vars->group_180);
         break;
     case 9:
-        vars->handler_a = (g_boss_l07_bomb_attack_delay_frames * 5 + 2) / 6;
-        vars->length = (g_boss_l07_bomb_attack_timer_frames * 5 + 2) / 6;
+        vars->handler_a = PAL_FRAMES(g_boss_l07_bomb_attack_delay_frames);
+        vars->length = PAL_FRAMES(g_boss_l07_bomb_attack_timer_frames);
         vars->wait_frames = ref_L07_003F8908_01(1, 3);
         break;
     }

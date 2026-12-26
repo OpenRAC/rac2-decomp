@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
@@ -29,7 +30,7 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
 
     angle = fast_arc_tan(g_hero.motion.pos[0] - obj->position[0],
                           g_hero.motion.pos[1] - obj->position[1]);
-    if (FastDiffRots(obj->rot[2], angle) < 1.57079637f) {
+    if (FastDiffRots(obj->rot[2], angle) < (PI / 2)) {
         angle = fast_arc_tan(g_hero.motion.pos[0] - obj->position[0],
                               g_hero.motion.pos[1] - obj->position[1]);
         moby_start_effect_from_entry(obj, angle);
@@ -47,7 +48,7 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
         rate = 0.5f;
     }
     state->grab_turn =
-        FastAddRotations(state->grab_turn, g_yeedil_grab_turn_scale * (rate * 0.0003490659f));
+        FastAddRotations(state->grab_turn, g_yeedil_grab_turn_scale * (rate * PAL_SPEED(DEG_PER_SEC(1))));
     FastVecAdd(&pos, obj->rot_rows, obj->position);
     coll_sweep_from_object(obj, &pos, 0x10008, 3.0f, (float)state->info.damage, 2.0f, 0, 1, 0);
     qcopy(&pos, obj->position);

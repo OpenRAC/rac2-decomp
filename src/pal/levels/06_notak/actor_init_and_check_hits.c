@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -59,8 +60,8 @@ void actor_init_and_check_hits_pal(Moby *moby)
         B(0x76) = 14;
         B(0x77) = 15;
         F(0x7C) = 0.24000001f;
-        F(0x80) = 0.15f;
-        F(0x84) = 0.008f;
+        F(0x80) = PAL_SPEED(0.125f);
+        F(0x84) = PAL_ACCEL(PER_SEC_SQ(20));
         F(0x88) = 0.014f;
         F(0x8C) = 0.006f;
         F(0x94) = 0.5f;
@@ -74,7 +75,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
         F(0x5AC) = (float)B(0x34);
         B(0x29) = 1;
         F(0x30) = 0.75f;
-        F(0x47C) = math_random_signed_float_range(10.0f, 25.0f) * 0.0174532942f;
+        F(0x47C) = math_random_signed_float_range(10.0f, 25.0f) * DEG(1);
         I(0x478) = 0;
         H(0x24C) = math_random_int_range(0, 0x5F);
         I(0x498) = -1;
@@ -102,7 +103,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
             B(0xD7) = 1;
         if (hit == 5) {
             I(0xF0) = 0;
-            F(0xF4) = 1.0053098f;
+            F(0xF4) = PAL_SPEED(PER_SEC(DEG(2880)));
         }
         actor_alert_group(moby);
         moby->hit_slot = MOBY_NO_HIT;

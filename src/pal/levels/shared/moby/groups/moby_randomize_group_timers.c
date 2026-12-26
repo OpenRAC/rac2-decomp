@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 extern char *g_moby_l02_pool __attribute__((sda));
@@ -43,7 +44,7 @@ void moby_randomize_group_timers_pal(struct L02GroupObject *owner)
                 break;
             o = e->obj;
             p++;
-            o->f378 = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
+            o->f378 = PAL_FRAMES(math_random_int_range(0x1E, 0x5A));
         }
     }
 }

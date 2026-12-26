@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/homing_helper.h"
 #include "structs/vector.h"
@@ -102,7 +103,7 @@ void homing_helper_update(Moby *object)
         moby_transform_joint_to_world(object, 0, point);
         FastVecAdd(object->position, delta, object->position);
         FastVecScale(drift, drift, .99f);
-        sub->speed += 0.09722222388f;
+        sub->speed += PER_SEC_SQ(350);
         feltzin_helper_check_hit_attach(object, point);
         break;
     }

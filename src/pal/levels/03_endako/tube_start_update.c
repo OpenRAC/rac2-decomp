@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -11,6 +13,7 @@
 /* tube_start_update_pal, the PAL copy of tube_start_update: the same C, where the 60 Hz timers
    and rates become their 50 Hz values (0x27A9 becomes 0x12FB), and the particle life is scaled
    by 5/6. -g gives the division its line label, which is what keeps retail's two nops. */
+#include "structs/pad.h"
 #include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,7 +22,6 @@ extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, flo
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern void tube_start_draw_effect(void *);
 extern unsigned char g_tube_start_flags[];
-extern int g_pad_held_flags[];
 extern char *g_linked_effect_records MACRO_ADDR;
 extern float g_tube_start_spin_rate __attribute__((sda));
 extern float g_tube_start_alpha_min __attribute__((sda));
@@ -63,11 +65,11 @@ void tube_start_update_pal(Moby *actor)
         break;
     case 1:
         if (g_hero.ground_moby==actor && g_hero.grounded_frames
-            && vec_distance_xy(actor->position,(g_hero.motion.pos))<2.0f) {
+            && vec_distance_xy(actor->position,g_hero.motion.pos)<2.0f) {
             TryClaimNotice(8,0x12FB,1);
-            if (hero_is_allowed_for_mode(8) && (g_pad_held_flags[0]&0x10)) {
+            if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed&PAD_TRIANGLE)) {
                 PlayMobySound(0,0,actor);
-                angle=FastAddRotations(actor->rot[2],1.57079637f);
+                angle=FastAddRotations(actor->rot[2],(PI / 2));
                 hero_start_target_state(actor->position,0,angle);
                 coll_sweep_from_object(actor,actor->position,0x10000,0,1,0,2.5f,100.0f,1.0f);
                 moby_set_state(actor,2,-1);
@@ -88,8 +90,8 @@ void tube_start_update_pal(Moby *actor)
             old_timer = timer++;
             actor->state_time = timer;
             if (old_timer < 0x97) break;
-            FastVecSub(pos,(g_hero.motion.pos),actor->position);
-            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero(g_hero.motion.velocity);
+            FastVecSub(pos,g_hero.motion.pos,actor->position);
+            if (FastVecDot(pos,g_hero.motion.velocity)<0.0f) qzero(g_hero.motion.velocity);
             if (actor->state_time>=0x12D) {
                 moby_set_state(actor,1,-1);
                 hero_start_loader_state(0);
@@ -98,9 +100,9 @@ void tube_start_update_pal(Moby *actor)
         break;
     case 3:
         if (flag_set_first_pending(actor)) { state->hero_blend=0; actor->update_dist=255; }
-        (actor->state_time)++;
+        actor->state_time++;
         g_hero.item_select_blocked=1;
-        ApproachValue(&state->hero_blend,1.57079649f,0.12566373f);
+        ApproachValue(&state->hero_blend,DEG(90),PAL_SPEED(PER_SEC(DEG(360))));
         g_hero.scale_sequence_step=1;
         g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(state->hero_blend);
         g_hero.body_scale[2]=2.0f-FastCos(state->hero_blend);
@@ -115,7 +117,7 @@ void tube_start_update_pal(Moby *actor)
         break;
     case 4:
         if (flag_set_first_pending(actor) && state->sets_group_flag) g_tube_start_flags[0]=1;
-        ApproachValue(&state->hero_blend,0.0f,0.12566373f);
+        ApproachValue(&state->hero_blend,0.0f,PAL_SPEED(PER_SEC(DEG(360))));
         g_hero.scale_sequence_step=1;
         g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(state->hero_blend);
         g_hero.body_scale[2]=2.0f-FastCos(state->hero_blend);
@@ -141,8 +143,8 @@ void tube_start_update_pal(Moby *actor)
         }
         break;
     case 6:
-        step=g_tube_start_step*0.00040000002f;
-        rate=g_tube_start_rate*0.020000001f;
+        step=g_tube_start_step*PAL_ACCEL(PER_SEC_SQ(1));
+        rate=g_tube_start_rate*PAL_SPEED(PER_SEC(1));
         if (flag_set_first_pending(actor)) PlayMobySound(1,0,actor);
         q=((char *)&state->first_amount);
         one=1.0f;
@@ -162,8 +164,8 @@ void tube_start_update_pal(Moby *actor)
         break;
     }
     if (actor->state<5) {
-        state->spin=FastAddRotations(state->spin,g_tube_start_spin_rate*0.0003490659f);
-        if (*(float *)&state->blend<1.0f) ApproachValue(&state->blend,1.0f,0.040000003f);
+        state->spin=FastAddRotations(state->spin,g_tube_start_spin_rate*PAL_SPEED(DEG_PER_SEC(1)));
+        if (*(float *)&state->blend<1.0f) ApproachValue(&state->blend,1.0f,PAL_SPEED(PER_SEC(2)));
         if (math_random_int_below(2)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*0.85f;
@@ -176,7 +178,7 @@ void tube_start_update_pal(Moby *actor)
             color=FastTweenColor(D_L03_001B03F0_0,g_tube_start_color_pair[1],scale);
             speed=math_random_float_range(2,3);
             life=math_random_int_range(60,180);
-            life = (life * 5 + 2) / 6;
+            life = PAL_FRAMES(life);
             vec_clear_128(rot);
             life_float=IntToFloat(life);
             life_byte = life;

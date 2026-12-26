@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spark_burst2.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -45,7 +46,7 @@ void spark_l04_burst_update(Moby *moby)
             return;
         }
         moby_apply_fade_color_to_linked(moby);
-        ApproachValue(&vars->fade, 1.0f, g_spark_burst_fade_rate * 0.016666668f);
+        ApproachValue(&vars->fade, 1.0f, g_spark_burst_fade_rate * PER_SEC(1));
         break;
     }
     if (vars->parent_moby)

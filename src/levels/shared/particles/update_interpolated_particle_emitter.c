@@ -122,7 +122,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
 
             if (sound != -1) {
                 int offset = sound * SOUND_SLOT_SIZE;
-                SoundSlotView *slot = (SoundSlotView *)((u8 *)&g_sound_state + (offset) * 1);
+                SoundSlotView *slot = (SoundSlotView *)((u8 *)&g_sound_state + offset * 1);
 
                 if ((slot->owner == moby) && slot->in_use) {
                     snd_stop_voice(sound);

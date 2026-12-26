@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
@@ -39,8 +40,8 @@ unsigned char *thrown_item_spawn_pal(int owner, void *pos) {
         data->x78 = 0;
         qcopy(obj->position, pos);
         vec_clear_128(data);
-        data->x38 = math_random_float_range(0.020943955f, 0.062831864f);
-        data->x3C = math_random_float_range(0.020943955f, 0.062831864f);
+        data->x38 = math_random_float_range(0.020943955f, PAL_SPEED(PER_SEC(DEG(180))));
+        data->x3C = math_random_float_range(0.020943955f, PAL_SPEED(PER_SEC(DEG(180))));
         data->x6C = data->x70 = data->x60 = data->x64 = 0.0f;
         data->x74 = 0;
         data->x5C = g_game_time;

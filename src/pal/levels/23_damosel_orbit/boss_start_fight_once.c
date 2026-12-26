@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -34,5 +35,5 @@ void boss_start_fight_once_pal(void) {
             PlayMobySound(0x10, 0, boss);
         }
     }
-    g_boss_fight_timer = ((s32)(g_boss_fight_start_value) * 5 + 2) / 6;
+    g_boss_fight_timer = PAL_FRAMES(g_boss_fight_start_value);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "vector_math.h"
@@ -59,7 +60,7 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
             if (pvars->visible) {
                 FastVecSub(from_hero, moby->position, g_camera_l05_state.pos);
                 vec_scale_to_length(from_hero, from_hero, 1.0f);
-                if (1.57079637f - FastArcSin(FastVecDot(from_hero, g_camera_l05_state.matrix[0])) < 0.45378566f)
+                if ((PI / 2) - FastArcSin(FastVecDot(from_hero, g_camera_l05_state.matrix[0])) < DEG(26))
                     pvars->visible = 1;
                 else
                     pvars->visible = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -37,7 +38,7 @@ void tether_pull_entity(Moby *actor) {
     float distance;
     float speed;
 
-    *(VecQuad *)pos = *(VecQuad *)actor->position;
+    vec_copy(pos, actor->position);
     pos[2] += g_tether_pull_height;
     if (g_hero.lock_moby == target) {
         FastVecSub(vec, g_hero.motion.body_center, pos);
@@ -46,13 +47,13 @@ void tether_pull_entity(Moby *actor) {
         vec_scale_to_length(vec, vec, step);
         FastVecAdd(vec, vec, pos);
     } else {
-        *(VecQuad *)vec = *(VecQuad *)pos;
+        vec_copy(vec, pos);
     }
     goal = vec;
     FastVecSub(diff, target->position, goal);
     distance = FastVecLength(diff);
     speed = FastVecLength(state->velocity);
-    distance = distance * 0.00027777778f;
+    distance = distance * PER_SEC_SQ(1);
     speed = speed / g_tether_pull_damping;
     vec_scale_to_length(spring, diff, -(g_tether_spring_stiffness * distance));
     vec_scale_to_length(damp, state->velocity, -speed);

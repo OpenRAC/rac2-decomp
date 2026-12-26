@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -34,12 +35,12 @@ void emit_particle_pair_burst_pal(float *position, int count, int color, int dur
         position[0] += math_random_signed_float_range(0, 0.15f);
         position[1] += math_random_signed_float_range(0, 0.15f);
         position[2] += math_random_signed_float_range(0, 0.15f);
-        particle = part_spawn_ground_effect(position, ((s32)duration * 5 + 2) / 6, size * 0.1f, size, color, 0, sign, velocity, 0, 0.0028800003f);
+        particle = part_spawn_ground_effect(position, PAL_FRAMES(duration), size * 0.1f, size, color, 0, sign, velocity, 0, 0.0028800003f);
         if (particle) {
             particle->texture = g_part_tex_l05_by_type[0x61][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
-        particle = part_spawn_ground_effect(position, ((s32)duration * 5 + 2) / 6, size * 0.07f, size * 0.7f, 0x7f7f7f7f, 1, -sign, velocity, 0, 0.0028800003f);
+        particle = part_spawn_ground_effect(position, PAL_FRAMES(duration), size * 0.07f, size * 0.7f, 0x7f7f7f7f, 1, -sign, velocity, 0, 0.0028800003f);
         if (particle) {
             particle->texture = g_part_tex_l05_by_type[0x61][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -27,9 +28,9 @@ void siberius_debris_update_pal(Moby *object)
         if (state->has_landed == 0) {
             state->velocity = 0;
             state->unk_14 = 0;
-            state->fall_speed = -(math_random_float_range(3.0f, 6.0f) * 0.020000001f);
-        } else FastVecScale(&state->velocity, &state->velocity, 0.020000001f);
-        state->gravity = math_random_float_range(13.0f, 20.0f) * 0.00040000002f;
+            state->fall_speed = -(math_random_float_range(3.0f, 6.0f) * PAL_SPEED(PER_SEC(1)));
+        } else FastVecScale(&state->velocity, &state->velocity, PAL_SPEED(PER_SEC(1)));
+        state->gravity = math_random_float_range(13.0f, 20.0f) * PAL_ACCEL(PER_SEC_SQ(1));
         length = FastVecLength(object->rot_rows[2]);
         ratio = object->scale / object->pclass->scale;
         ratio *= length * -10.0f;

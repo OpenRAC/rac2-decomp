@@ -6,6 +6,7 @@
  * numerator stays a separate 1.0 that cse2 turns into retail's `mov.s $f13,$f21`.
  */
 #include "common.h"
+#include "enums/level.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -13,16 +14,16 @@
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
-#include "globals/hero_idle_choice_entry.h"
+#include "structs/hero_idle_fidget.h"
 extern int g_current_map_index __attribute__((sda));
 extern int g_menu_choice_table __attribute__((sda));
-extern HeroIdleChoiceEntry g_hero_idle_choice_table[4];
+extern HeroIdleFidget g_hero_idle_choice_table[4];
 extern int g_hero_idle_block_flag;
 
 int hero_choose_idle_anim_pal(int *selected)
 {
     int choices[20], count = 0, index;
-    HeroIdleChoiceEntry *entry;
+    HeroIdleFidget *entry;
     Vec4 raised, origin;
     float sum, draw, value;
     if (g_hero.fidget_cooldown != 0) return 0;
@@ -36,11 +37,11 @@ int hero_choose_idle_anim_pal(int *selected)
     for (index = 0; index < 4; index++, entry++) {
         float zero = 0.0f;
         int area;
-        if (entry->inactive != 0 || entry->weight == zero) continue;
+        if (entry->wait_timer != 0 || entry->interval == zero) continue;
         area = hero_slot_item_id(0);
-        if (entry->selector != -1 && entry->selector != area) continue;
+        if (entry->item_id != -1 && entry->item_id != area) continue;
         if (index == 2) {
-            if (g_current_map_index != 7 && g_current_map_index != 0x13) continue;
+            if (g_current_map_index != LEVEL_SIBERIUS && g_current_map_index != LEVEL_GRELBIN) continue;
             if (g_hero.item_hands == 2) continue;
             qcopy(&origin, g_hero.motion.body_center);
             qcopy(&raised, &origin);
@@ -53,12 +54,12 @@ int hero_choose_idle_anim_pal(int *selected)
     if (!count) return 0;
     sum = 0.0f;
     if (count > 0) {
-        int size = sizeof(HeroIdleChoiceEntry);
+        int size = sizeof(HeroIdleFidget);
         int *p = choices;
         index = count;
         do {
-            HeroIdleChoiceEntry *r = (HeroIdleChoiceEntry *)((char *)g_hero_idle_choice_table + *p * size);
-            sum += 1.0f / (float)(int)(r->weight * 5e+01f);
+            HeroIdleFidget *r = (HeroIdleFidget *)((char *)g_hero_idle_choice_table + *p * size);
+            sum += 1.0f / (float)(int)(r->interval * 50.0f);
             p++;
         } while (--index != 0);
     }
@@ -66,13 +67,13 @@ int hero_choose_idle_anim_pal(int *selected)
     do { draw = value; } while (0);
     if (draw < sum) {
         float one, rate;
-        HeroIdleChoiceEntry *table;
+        HeroIdleFidget *table;
         int size;
         int *cursor;
         one = 1.0f;
         table = g_hero_idle_choice_table;
-        size = sizeof(HeroIdleChoiceEntry);
-        rate = 5e+01f;
+        size = sizeof(HeroIdleFidget);
+        rate = 50.0f;
         cursor = choices;
         for (index = 0; index < count; index++, cursor++) {
             int choice = *cursor;

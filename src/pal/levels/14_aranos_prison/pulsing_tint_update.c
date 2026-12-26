@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/aranos_prison_pulsing_tint.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ void pulsing_tint_update_pal(Moby *moby)
         dark_color = 0x801E78AA;
         break;
     }
-    phase = FastAddRotations(vars->phase, 0.12915438f);
+    phase = FastAddRotations(vars->phase, PAL_SPEED(DEG_PER_SEC(370)));
     vars->phase = phase;
     blended = FastTweenColor(bright_color, dark_color, FastSin(phase) * 0.5f + 0.5f);
     moby->glow_color = FastTweenColor(moby->glow_color, blended, 0.18f);

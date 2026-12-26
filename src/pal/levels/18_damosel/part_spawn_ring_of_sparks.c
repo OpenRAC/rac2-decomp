@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "structs/vector.h"
 extern f32 ref_L18_00437BA8_00(f32);
@@ -25,16 +26,16 @@ void part_l18_spawn_ring_of_sparks_pal(void *pos, s32 count) {
     s32 spin;
     Vec3f velocity;
 
-    angle_step = 6.2831855f / ref_L18_00437BA8_03(count);
-    angle = ref_L18_00437BA8_06(-3.1415927f, 3.1415927f);
+    angle_step = (2 * PI) / ref_L18_00437BA8_03(count);
+    angle = ref_L18_00437BA8_06(-PI, PI);
     if (count > 0) {
         remaining = count;
         do {
             remaining -= 1;
-            speed = ref_L18_00437BA8_06(g_ring_spark_outward_speed_min, g_ring_spark_outward_speed_max) * 0.020000001f;
+            speed = ref_L18_00437BA8_06(g_ring_spark_outward_speed_min, g_ring_spark_outward_speed_max) * PAL_SPEED(PER_SEC(1));
             velocity.x = speed * ref_L18_00437BA8_00(angle);
             velocity.y = speed * ref_L18_00437BA8_01(angle);
-            velocity.z = ref_L18_00437BA8_06(g_ring_spark_up_speed_min, g_ring_spark_up_speed_max) * 0.020000001f;
+            velocity.z = ref_L18_00437BA8_06(g_ring_spark_up_speed_min, g_ring_spark_up_speed_max) * PAL_SPEED(PER_SEC(1));
             sign = ref_L18_00437BA8_04(2);
             spin = ref_L18_00437BA8_05(-2, 2);
             ref_L18_00437BA8_07(pos, &velocity, &ref_L18_00437BA8_12, sign, spin);

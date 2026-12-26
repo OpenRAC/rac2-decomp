@@ -10,6 +10,7 @@
 #include "game/animation.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "structs/pad.h"
 #include "pvars/endako_camera_console.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -25,7 +26,6 @@ extern int level_set_table_entry_pal(void *, void *, int);
 extern int menu_draw_two_line_panel(void);
 extern char *g_moby_record_base MACRO_ADDR;
 extern char *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
-extern int g_pad_held_flags NOT_SDA;
 extern CameraSystem g_camera_l03_state;
 extern char g_str_camera_console_entry[];
 /* Updates a camera console: when the hero stands in front and presses the button, switches to the remote camera view, and back again. (PAL) */
@@ -64,7 +64,7 @@ void camera_console_update_pal(Moby *moby)
                     break;
                 }
                 TryClaimNotice(8, 0x12FA, 1);
-                if (hero_is_allowed_for_mode(8) && (g_pad_held_flags & 0x10)) {
+                if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed & PAD_TRIANGLE)) {
                     moby_set_state(moby, 3, -1);
                     *(VecQuad *)pos = 0;
                     pos[0] = 2.0f;
@@ -83,7 +83,7 @@ void camera_console_update_pal(Moby *moby)
         break;
     case 3:
         g_hero.invulnerable_frames = 5;
-        if (g_pad_held_flags & 0x10) {
+        if (g_pad_state.pressed & PAD_TRIANGLE) {
             cam_set_mode_state(0);
             hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0, 1);
             g_hero.ship_moby = 0;

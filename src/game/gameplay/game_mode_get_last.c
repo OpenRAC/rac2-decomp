@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
@@ -130,7 +131,7 @@ void game_mode_apply_request(void)
             case 2:
                     if ((unsigned)(g_current_game_mode - 1) >= 2) {
                         float f;
-                        ApproachValue(&g_mode_fade_scale, 1.2f, 0.10000001f);
+                        ApproachValue(&g_mode_fade_scale, 1.2f, PER_SEC(6));
                         f = g_mode_fade_scale;
                         g_screen_fade = f;
                         if (1.0f < f)

@@ -27,6 +27,6 @@ void ship_save_transform_state_pal(void)
         char *sub = g_path_l05_entry_table[*(short *)(state + 0x84)].entry;
         char *dst = g_feltzin_target_mobys + (*(int *)(sub + 0x20) << 8) + 0x10;
 
-        *(VecQuad *)dst = *(VecQuad *)(state + 0x30);
+        vec_copy(dst, state + 0x30);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/world_quad.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -8,7 +9,7 @@
 
 /* KEPT: built with -G8, as retail reads the spin counter and the default colours through $gp. */
 
-#define QUARTER_TURN 1.57079637f
+#define QUARTER_TURN (PI / 2)
 
 extern int ref_L00_002FDBD8_00; /* linker name; what it holds is not known */
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
@@ -39,7 +40,7 @@ void part_draw_spinning_billboard_pair(float *origin, float *direction, float sc
         angles[3] = 0;
         spin[0] = 0;
         {
-            float turn = FastNormalizeAngle(IntToFloat(g_billboard_pair_spin_ticks[0] % 180) * 0.0349065885f /* 2 degrees */);
+            float turn = FastNormalizeAngle(IntToFloat(g_billboard_pair_spin_ticks[0] % 180) * DEG(2) /* 2 degrees */);
 
             if (odd) {
                 turn = -turn;

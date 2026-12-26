@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -22,10 +23,10 @@ unsigned char *part_spawn_spinning_debris_pal(char *position, char *vector, int 
         moby->alpha = 0x80;
         state = moby->pvars;
         set_moby_color(moby, 0x7F, 0x7F, 0x7F);
-        *(VecQuad *)moby->position = *(VecQuad *)position;
-        *(VecQuad *)state->velocity = *(VecQuad *)vector;
-        lo = 0.12566373f;
-        hi = 0.25132746f;
+        vec_copy(moby->position, position);
+        vec_copy(state->velocity, vector);
+        lo = PAL_SPEED(PER_SEC(DEG(360)));
+        hi = PAL_SPEED(PER_SEC(DEG(720)));
         state->spin[0] = math_random_float_range(lo, hi);
         state->spin[1] = math_random_float_range(lo, hi);
         state->timer = (short)count;

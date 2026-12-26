@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
 #include "vector_math.h"
@@ -31,14 +32,14 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     unsigned int mode;
     float speed;
     part->move.body_turns[0] = 0;
-    moby_set_controller_speed_limits(self, 0.0024f, 0.062000003f, 0.005026549f, 0.12566373f);
+    moby_set_controller_speed_limits(self, 0.0024f, 0.062000003f, PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(360))));
     mode = self->seq;
     switch (mode) {
     case 0:
     if (self->state != 4)
         moby_step_at_own_position_factor_pal(self, self->rot[2]);
     else
-        vec_step_toward_target_limited(self->position, &g_brawler_target_position, 0.20000002f);
+        vec_step_toward_target_limited(self->position, &g_brawler_target_position, PAL_SPEED(PER_SEC(10)));
     break;
     case 1:
     if (coll_point_inside_record_volume(self->position, arena_get_state_word(self->parent)))
@@ -98,18 +99,18 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     break;
     case 7:
     if ((unsigned int)(self->state - 10) >= 2) {
-        self->rot[2] += ((state->info.health / (float)state->info.max_health) * -90.0f + 160.0f) * 0.0003490659f;
+        self->rot[2] += ((state->info.health / (float)state->info.max_health) * -90.0f + 160.0f) * PAL_SPEED(DEG_PER_SEC(1));
         self->rot[2] = FastNormalizeAngle(self->rot[2]);
         euler_rotation_basis(self->rot_rows, self->rot);
         turret_spawn_beam_hits(self);
         if (distance > 12.0f && self->state != 10) {
             if (coll_point_inside_record_volume(self->position, arena_get_state_word(self->parent))) {
-                speed = ((state->info.health / (float)state->info.max_health) * -2.2f + 3.0f) * 0.020000001f;
+                speed = ((state->info.health / (float)state->info.max_health) * -2.2f + 3.0f) * PAL_SPEED(PER_SEC(1));
                 ApproachValue(self->position, target[0], speed);
                 ApproachValue(&self->position[1], target[1], speed);
             } else {
-                ApproachValue(self->position, arena_get_camera_point(((void *)self->parent))[0], 0.40000004f);
-                ApproachValue(&self->position[1], arena_get_camera_point(((void *)self->parent))[1], 0.40000004f);
+                ApproachValue(self->position, arena_get_camera_point(((void *)self->parent))[0], PAL_SPEED(PER_SEC(20)));
+                ApproachValue(&self->position[1], arena_get_camera_point(((void *)self->parent))[1], PAL_SPEED(PER_SEC(20)));
             }
         }
     }

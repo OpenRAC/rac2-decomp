@@ -4,7 +4,7 @@
 
 /* One entry of g_menu_active_entries: entry array pointer. */
 typedef struct MenuActiveEntry {
-    /* 0x000 */ s16 unk_000;
+    /* 0x000 */ s16 id;
     /* 0x002 */ u8 pad_002[0xE];
     /* 0x010 */ u16 flags;
     /* 0x012 */ s16 base;

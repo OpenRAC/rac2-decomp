@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
@@ -59,13 +60,13 @@ int chainblade_update_chain_throw(Moby *self, int joint) {
             moby_copy_joint_transform_to_object(self, *slots, joint, joint != 1 ? 0 : 6);
             time = (float)state->elapsed;
             if (time < outbound) {
-                phase = (time - outbound * (4.0f - (float)i) * 0.25f) * 1.1666667f;
+                phase = (time - outbound * (4.0f - (float)i) * 0.25f) * PER_SEC(70);
                 if (phase < 0.0f) phase = 0.0f;
             } else if (time < outbound + 5.0f) {
-                phase = outbound * ((float)i * 0.2916667f);
+                phase = outbound * ((float)i * PER_SEC(17.5f));
                 if (phase < 0.0f) phase = 0.0f;
             } else {
-                phase = outbound * ((float)i * 0.2916667f) - (time - (outbound + 5.0f)) * 1.5000001f;
+                phase = outbound * ((float)i * PER_SEC(17.5f)) - (time - (outbound + 5.0f)) * PER_SEC(90);
                 if (phase < 0.0f) phase = 0.0f;
             }
             vec_scale_to_length(delta, direction, phase + *(float *)((char *)g_chainblade_throw_trajectory + trajectoryOffset));

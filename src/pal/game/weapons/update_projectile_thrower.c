@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -8,6 +9,7 @@
 #include "game/moby.h"
 
 
+#include "enums/hero_state.h"
 #include "pvars/projectile_thrower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -75,24 +77,24 @@ void UpdateProjectileThrower_pal(unsigned char *self)
     transform_vector(&offset,&grip,basis);
     FastVecAdd(data->child_position,&position,&offset);
     if ((unsigned char *)data->child) {
-        (data->child)->ray_collision=1;
+        data->child->ray_collision=1;
     }
     if (!(unsigned char *)data->child || ((unsigned char *)data->child)[0x20]==0xFE || ((unsigned char *)data->child)[0x20]==0xFD)
         data->child=0;
-    if (g_hero.state.current==1) stub_empty_8(0x1D,1);
+    if (g_hero.state.current==HERO_STATE_LOOK) stub_empty_8(0x1D,1);
     if ((unsigned char *)data->child && !g_hero.item_use_locked) {
-        held_data=(data->child)->pvars;
+        held_data=data->child->pvars;
         velocity.q=0;
-        velocity.f[0]=(g_pad_state.held&PAD_L1)?0.120000005f:0.080000006f;
+        velocity.f[0]=(g_pad_state.held&PAD_L1)?0.120000005f:PAL_SPEED(PER_SEC(4));
         aim.q=velocity.q;
         matrix_mul_vec3(&aim,&aim,((ThrowHero *)&g_hero)->aimMatrix);
-        launch.f[0]=FastCos(FastAddRotations(-0.3619680106639862f,fast_arc_tan(g_hero.facing[0],g_hero.facing[1])))*0.8590390086f;
-        launch.f[1]=FastSin(FastAddRotations(-0.3619680106639862f,fast_arc_tan(g_hero.facing[0],g_hero.facing[1])))*0.8590390086f;
+        launch.f[0]=FastCos(FastAddRotations(-0.361968f,fast_arc_tan(g_hero.facing[0],g_hero.facing[1])))*0.859039f;
+        launch.f[1]=FastSin(FastAddRotations(-0.361968f,fast_arc_tan(g_hero.facing[0],g_hero.facing[1])))*0.859039f;
         launch.f[2]=0;
         FastVecAdd(&launch,&launch,g_hero.motion.pos);
-        launch.f[2]+=0.4908199906f;
+        launch.f[2]+=0.49082f;
         fast_arc_tan(aim.f[0],aim.f[1]);
-        FastVecScale(&end,&aim,5e+01f);
+        FastVecScale(&end,&aim,50.0f);
         FastVecAdd(&end,&end,&launch);
         if (g_pad_state.held&PAD_L1) {
             temp.q=0;
@@ -104,8 +106,8 @@ void UpdateProjectileThrower_pal(unsigned char *self)
             fast_subtract_rotations(player->rot[2],fast_arc_tan(velocity.f[0],velocity.f[1]));
             angle=fast_arc_tan(velocity.f[0],velocity.f[1]);
             pitch=fast_arc_tan(vec_length_xy(&velocity),velocity.f[2]);
-            if(pitch>0.5934119821f) pitch=0.5934119821f;
-            if(pitch< -1.396263599f) pitch=-1.396263599f;
+            if(pitch>DEG(34)) pitch=DEG(34);
+            if(pitch< -DEG(80)) pitch=-DEG(80);
             vec_build_spherical_offset(&velocity,(g_pad_state.held&PAD_L1)?6.0f:4.0f,angle,pitch);
             {
                 float planar_length=vec_length_xy(&velocity);
@@ -150,7 +152,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
         if(self[0x60]&2) self[0x20]=2;
         /* Fall through. */
     case 2:
-        if(g_hero.state.current==1) stub_empty_8(0x1D,1);
+        if(g_hero.state.current==HERO_STATE_LOOK) stub_empty_8(0x1D,1);
         if(self[0x42]==self[0x43] && self[0x42]==3 && (self[0x60]&2)) anim_start_blended(self,1,0,2);
         if(data->charge==0 && !g_hero.item_use_locked && (g_pad_state.held&g_hero.items[0].button_mask)) {
             if(stub_empty_5(-1,1)) {
@@ -170,7 +172,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
     case 3:
         if(self[0x42]==self[0x43] && self[0x42]==3 && moby_get_anim_value(self)>=2.0f) {
             if((unsigned char *)data->child) {
-                thrown_item_launch(&launch,(unsigned char *)data->child,(data->child)->pvars);
+                thrown_item_launch(&launch,(unsigned char *)data->child,data->child->pvars);
                 AddMobyToIndexList((unsigned char *)data->child,g_throw_moby_list,0x3F);
                 data->child=0;
                 data->throw_delay=8;

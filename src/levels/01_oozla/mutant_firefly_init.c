@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -59,12 +60,12 @@ void mutant_firefly_init(Moby *moby)
     qcopy(vars->goal, moby->position);
     vars->radius = 0.0f;
     vars->bob_height = math_random_float_range(0.0f, 1.0f);
-    vars->sway_phase_x = math_random_float_range(-3.1415927f, 3.1415927f);
-    vars->sway_phase_y = math_random_float_range(-3.1415927f, 3.1415927f);
-    vars->bob_phase = math_random_float_range(-3.1415927f, 3.1415927f);
-    vars->sway_speed_x = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0002908882452175021f;
-    vars->sway_speed_y = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0002908882452175021f;
-    vars->sway_size = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0002908882452175021f;
+    vars->sway_phase_x = math_random_float_range(-PI, PI);
+    vars->sway_phase_y = math_random_float_range(-PI, PI);
+    vars->bob_phase = math_random_float_range(-PI, PI);
+    vars->sway_speed_x = math_random_float_range(-PI, PI) * DEG_PER_SEC(1);
+    vars->sway_speed_y = math_random_float_range(-PI, PI) * DEG_PER_SEC(1);
+    vars->sway_size = math_random_float_range(-PI, PI) * DEG_PER_SEC(1);
     vars->unk_190 = g_str_firefly_default;
     vars->scale = moby->pclass->scale;
     vars->aim_height = vars->info.aim_height;

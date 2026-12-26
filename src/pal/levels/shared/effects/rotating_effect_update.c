@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -32,15 +33,15 @@ void rotating_effect_update_pal(Moby *moby) {
     if(!vars->second_child)vars->second_child=moby_create_at_parent_pose(moby,(void *)0xB1D,1.0f);
     if(!vars->third_child)vars->third_child=moby_create_at_parent_pose(moby,(void *)0xB1E,1.0f);
     if(!vars->first_child||!vars->second_child||!vars->third_child)return;
-    moby->rot[2]=FastAddRotations(moby->rot[2],0.062831864f);
-    moby_bob(moby,&vars->phase,&delta,0.01f,0.12566373f,vars->base_height);
+    moby->rot[2]=FastAddRotations(moby->rot[2],PAL_SPEED(PER_SEC(DEG(180))));
+    moby_bob(moby,&vars->phase,&delta,0.01f,PAL_SPEED(PER_SEC(DEG(360))),vars->base_height);
     tick=g_game_tick_counter;
-    *(VecQuad *)(vars->first_child + 0x10)=*(VecQuad *)moby->position;
-    *(VecQuad *)(vars->second_child + 0x10)=*(VecQuad *)moby->position;
-    *(VecQuad *)(vars->third_child + 0x10)=*(VecQuad *)moby->position;
-    *(VecQuad *)(vars->first_child + 0xF0)=*(VecQuad *)moby->rot;
-    *(VecQuad *)(vars->second_child + 0xF0)=*(VecQuad *)moby->rot;
-    *(VecQuad *)(vars->third_child + 0xF0)=*(VecQuad *)moby->rot;
+    vec_copy(vars->first_child + 0x10, moby->position);
+    vec_copy(vars->second_child + 0x10, moby->position);
+    vec_copy(vars->third_child + 0x10, moby->position);
+    vec_copy(vars->first_child + 0xF0, moby->rot);
+    vec_copy(vars->second_child + 0xF0, moby->rot);
+    vec_copy(vars->third_child + 0xF0, moby->rot);
     switch((tick%50)/12) {
     case 0: *(int *)(vars->first_child + 0x78)=0x804040FF;*(int *)(vars->second_child + 0x78)=0x80000040;*(int *)(vars->third_child + 0x78)=0x80000040;break;
     case 1: *(int *)(vars->first_child + 0x78)=0x80000040;*(int *)(vars->second_child + 0x78)=0x804040FF;*(int *)(vars->third_child + 0x78)=0x80000040;break;

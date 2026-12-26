@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -30,24 +31,24 @@ void actor_aim_body_at_target_pal(Moby *obj)
     height = coll_probe_ground_height_below(obj->position, 0, 0.5f);
     if (math_fabs(obj->position[2] - height) < 10.0f) {
         math_spring_float_to_goal(&obj->position[2], height, 0.001f,
-                      0.012000001f, 0.21600002f, &state->turn_velocity);
+                      PAL_SPEED(PER_SEC(0.6f)), PAL_SPEED(0.18f), &state->turn_velocity);
         if (obj->position[2] < height)
             obj->position[2] = height;
     }
     if (FastDiffRots(obj->rot[2],
                       fast_arc_tan(state->aim.position[0] - obj->position[0],
                                     state->aim.position[1] - obj->position[1]))
-            <= 2.6179940700531006f && (unsigned char)(s8)obj->behavior == 2) {
+            <= DEG(150) && (unsigned char)(s8)obj->behavior == 2) {
         angle = fast_subtract_rotations(
             fast_arc_tan(state->aim.position[0] - obj->position[0],
                           state->aim.position[1] - obj->position[1]),
             obj->rot[2]);
         speed = 0.02f;
         limit = 0.3f;
-        if (angle > 1.396263599395752f)
-            angle = 1.396263599395752f;
-        else if (angle < -1.396263599395752f)
-            angle = -1.396263599395752f;
+        if (angle > DEG(80))
+            angle = DEG(80);
+        else if (angle < -DEG(80))
+            angle = -DEG(80);
         state->joint2_turn.goal[2] = angle * 0.75f;
         state->joint1_turn.goal[2] = angle * 0.4f;
         joint_turn_update(obj, &state->joint1_turn, 1, speed * 1.44f, limit * 1.44f);

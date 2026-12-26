@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -97,7 +98,7 @@ void homing_l00_shot_update_3(Moby *object)
             distance = FastVecLength(direction);
             if (distance != 0.0f) {
                 angle = FastVecDot(direction, delta) / distance;
-                angle = 1.5707963705f - FastArcSin(angle);
+                angle = (PI / 2) - FastArcSin(angle);
                 FastVecCross(scratch.v[0], delta, direction);
                 FastVecCross(scratch.v[1], delta, scratch.v[0]);
                 if (FastVecDot(direction, scratch.v[1]) < 0.0f)
@@ -133,7 +134,7 @@ void homing_l00_shot_update_3(Moby *object)
         }
         if (math_fabs(state->yaw) > 0.0021f) {
             qcopy(step, object->rot_rows[0]);
-            math_build_axis_angle_quat(delta, object->rot_rows[1], state->yaw * 0.017453294f);
+            math_build_axis_angle_quat(delta, object->rot_rows[1], state->yaw * DEG(1));
             vec_rotate_by_quaternion(object->rot_rows[0], object->rot_rows[0], delta);
             vec_rotate_by_quaternion(object->rot_rows[2], object->rot_rows[2], delta);
             math_build_axis_angle_quat(delta, step, state->spin);
@@ -143,7 +144,7 @@ void homing_l00_shot_update_3(Moby *object)
             math_build_axis_angle_quat(delta, object->rot_rows[0], state->spin);
             vec_rotate_by_quaternion(object->rot_rows[1], object->rot_rows[1], delta);
             vec_rotate_by_quaternion(object->rot_rows[2], object->rot_rows[2], delta);
-            state->spin = FastAddRotations(state->spin, state->spin_speed * 0.017453294f);
+            state->spin = FastAddRotations(state->spin, state->spin_speed * DEG(1));
         }
         object->rot_rows[0][3] = object->rot_rows[1][3] = object->rot_rows[2][3] = 0.0f;
         FastVecScale(step, object->rot_rows[0], state->speed);

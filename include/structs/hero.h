@@ -21,7 +21,9 @@ struct MobyAnimSlot;
 enum HeroForm {
     HERO_AS_RATCHET = 0,
     HERO_AS_CLANK = 1,
-    HERO_AS_GIANT_CLANK = 2
+    HERO_AS_GIANT_CLANK = 2,
+    HERO_AS_HOLOGUISE = 3, /* RAC1's robot disguise; the checks for it are still here (assumed) */
+    HERO_AS_RECEIVER_BOT = 4 /* the robot that the Hypnomatic steers, in Damosel, Grelbin and Yeedil */
 };
 
 enum HeroItemState {
@@ -655,7 +657,7 @@ typedef struct Hero {
     /* 0x187C */ s32 giant_clank_high_jump; /* only zeroed */
     /* 0x1880 */ s32 unk_1880;
     /* 0x1884 */ s32 unk_1884;
-    /* 0x1888 */ void *giant_clank_weapon; /* its shots left are at 0xC */
+    /* 0x1888 */ s32 *giant_clank_weapon; /* g_pickup_entry_table: [2] and [3] are the shots left of its two weapons */
     /* 0x188C */ void *giant_clank_aim; /* where the last homing shot goes */
     /* 0x1890 */ u8 pad_1890[0x10];
     /* 0x18A0 */ f32 target_pose[4]; /* where APPROACH_TARGET_POSE walks to; [3] is the yaw to stand with */

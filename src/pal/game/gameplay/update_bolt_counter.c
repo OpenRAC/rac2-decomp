@@ -95,7 +95,7 @@ void UpdateBoltCounter_pal(void)
             break;
         case 3:
             row->timer++;
-            delta = (int)((float)g_bolt_counter_state.pending * 0.0714285746f);
+            delta = (int)((float)g_bolt_counter_state.pending * 0.071428575f);
             g_bolt_counter_state.shown += delta;
             row->value -= delta;
             if (g_bolt_counter_state.falling ? row->value > 0 : row->value < 0)

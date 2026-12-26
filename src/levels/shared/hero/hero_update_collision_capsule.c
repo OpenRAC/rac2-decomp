@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -11,11 +12,11 @@ void hero_update_collision_capsule(void)
     case HERO_AS_RATCHET:
         g_hero.capsule_top_target = 0.8f;
         g_hero.capsule_bottom_target = 0.7f;
-        g_hero.capsule_radius_target = 0.44999998807907104f;
+        g_hero.capsule_radius_target = 0.45f;
         break;
     case HERO_AS_CLANK:
-        g_hero.capsule_top_target = 0.5999999642372131f;
-        g_hero.capsule_bottom_target = 0.45000001788139343f;
+        g_hero.capsule_top_target = 0.59999996f;
+        g_hero.capsule_bottom_target = PER_SEC(27);
         g_hero.capsule_radius_target = 0.3f;
         break;
     }
@@ -25,7 +26,7 @@ void hero_update_collision_capsule(void)
     } else if (g_hero.state.current == HERO_STATE_FALL) {
         g_hero.capsule_bottom_target = 0.5f;
     } else if (g_hero.state.current == HERO_STATE_CROUCH) {
-        g_hero.capsule_top_target = 0.3500000238418579f;
+        g_hero.capsule_top_target = PER_SEC(21);
     } else if ((unsigned)(g_hero.state.control_mode - 17) < 2) {
         g_hero.capsule_top_target = 0.0f;
         g_hero.capsule_bottom_target = 0.0f;
@@ -44,6 +45,6 @@ void hero_update_collision_capsule(void)
         ApproachValue(&g_hero.capsule_top, g_hero.capsule_top_target, 0.02f);
         ApproachValue(&g_hero.capsule_bottom, g_hero.capsule_bottom_target, 0.02f);
         math_spring_float_to_goal(&g_hero.capsule_radius, &g_hero.capsule_radius_velocity,
-                     g_hero.capsule_radius_target, 0.02f, 0.3f, 0.0666666701f);
+                     g_hero.capsule_radius_target, 0.02f, 0.3f, PER_SEC(4));
     }
 }

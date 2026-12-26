@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -89,14 +90,14 @@ void flying_boss_update_pal(Moby *self) {
             PlayMobySound(0,0,self);
         }
         self->rot[0]+=vars->roll_speed;
-        vars->roll_speed+=0.00031415932f;
-        if (self->rot[0]>0.7853982448577881f) {
+        vars->roll_speed+=PAL_ACCEL(DEG_PER_SEC_SQ(45));
+        if (self->rot[0]>DEG(45)) {
             for (i=0;i<8;i++) {
-                moby_compute_local_point(self,pos,0.0f,0.0f,(f32)i*2.033750057220459f);
+                moby_compute_local_point(self,pos,0.0f,0.0f,(f32)i*2.03375f);
                 coll_sweep_from_object(self,1.2f,pos,0x30008,12.0f,1.0f,0,1,0);
             }
         }
-        if (self->rot[0]>1.431170105934143f) {
+        if (self->rot[0]>DEG(82)) {
             g_camera_l12_state.shake[2].amplitude=0.2f; g_camera_l12_state.shake[2].frames=75;
             g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=50; g_camera_l12_state.shake[0].frames_max=0;
             moby_set_state(self,8,-1);
@@ -116,7 +117,7 @@ void flying_boss_update_pal(Moby *self) {
             if (slot->owner!=self || !slot->active) vars->sound=PlayMobySound(3,4,self);
         }
         if (!fast_dec_word_timer(&vars->timer) && vars->timer<183) part_spawn_three_sparks_pal(self);
-        self->position[2]+=vars->rise_speed; vars->rise_speed+=0.00032000002f;
+        self->position[2]+=vars->rise_speed; vars->rise_speed+=PAL_ACCEL(PER_SEC_SQ(0.8f));
         if (self->position[2]>vars->exit_z && !self->in_view) {
             if (vars->sound!=-1) {
                 {
@@ -141,7 +142,7 @@ void flying_boss_update_pal(Moby *self) {
             }
             part_l12_spawn_spark_spray_pal(self,0);
             if (!fast_dec_word_timer(&vars->timer) && vars->timer<117) part_spawn_three_sparks_pal(self);
-            self->position[2]+=vars->rise_speed; vars->rise_speed+=0.00032000002f;
+            self->position[2]+=vars->rise_speed; vars->rise_speed+=PAL_ACCEL(PER_SEC_SQ(0.8f));
         } else {
             if (vars->sound!=-1) {
                 {
@@ -163,7 +164,7 @@ void flying_boss_update_pal(Moby *self) {
                 self->collision=self->pclass->collision;
                 vars->ground_height=*(f32 *)((u8 *)other + 0x18);
                 qcopy(self->position,other+0x10);
-                self->position[2]+=60.0f; self->rot[0]=3.1415927410125732f;
+                self->position[2]+=60.0f; self->rot[0]=PI;
                 vars->rise_speed=-0.3f;
                 moby_set_flag_bit(other,1);
                 moby_set_state(self,6,-1);
@@ -230,7 +231,7 @@ void flying_boss_update_pal(Moby *self) {
                 qcopy_nc(other->rot,self->rot);
                 euler_rotation_basis(other->rot_rows,self->rot);
                 other->scale=other->pclass->scale*(self->scale/ self->pclass->scale);
-                posv.q=0; pos[2]=0.16000001f;
+                posv.q=0; pos[2]=PAL_SPEED(PER_SEC(8));
                 part_spawn_masked_debris_pal(other,g_flying_boss_debris_ids[i],pos,6.0f,12.0f,6.0f,12.0f,255);
                 SpawnExplosion_pal(other->position,0,25,20,20,20,45,1,1.0f,20.0f,1,1,0,0);
                 DeleteMoby(other);

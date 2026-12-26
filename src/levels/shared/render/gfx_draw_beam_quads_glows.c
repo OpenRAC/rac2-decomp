@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -164,7 +165,7 @@ void gfx_draw_beam_quads_glows(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2
         quad.uv[j][0] += 0.5f;
         quad.uv[j][1] += 0.5f;
     }
-    vars->spin = FastAddRotations(vars->spin, g_beam_l16_spin_degrees * 0.017453294f);
+    vars->spin = FastAddRotations(vars->spin, g_beam_l16_spin_degrees * DEG(1));
     gfx_init_quad_packet_state(&quad, g_beam_l16_quad_texture_b, 1, 0x80);
     quad.clamp = GS_CLAMP_EDGE;
 

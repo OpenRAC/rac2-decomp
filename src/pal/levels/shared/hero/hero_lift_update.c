@@ -1,5 +1,7 @@
 /* hero_l09_lift_update_pal, the PAL copy of hero_lift_update: the same C as hero_l06_lift_update_pal. */
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -87,8 +89,8 @@ void hero_l09_lift_update_pal(Moby *moby)
         fast_dec_word_timer(&data->wait);
         if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
             if (data->wait == 0) {
-                *(float *)((u8 *)moby + 0xF4) = -1.5533431768417358f;
-                moby->rot[2] = FastAddRotations(g_hero_lift_angle,1.5707964897155762f);
+                *(float *)((u8 *)moby + 0xF4) = -1.5533432f;
+                moby->rot[2] = FastAddRotations(g_hero_lift_angle,1.5707965f);
                 euler_rotation_basis(moby->rot_rows,moby->rot);
                 qcopy(moby->position,g_hero.motion.pos);
                 vec_scale_to_length(pos,moby->rot_rows[2],g_lift_path_offset);
@@ -105,8 +107,8 @@ void hero_l09_lift_update_pal(Moby *moby)
                 g_hero.hide_hero = 1;
             }
         } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
-            if (point_in_path_xy(g_hero.motion.pos,g_path_list[data->path]+0x10,*(s32 *)((u8 *)(g_path_list[data->path])))) data->wait=((s32)(data->insideWait) * 5 + 2) / 6;
-            else data->wait=((s32)(data->outsideWait) * 5 + 2) / 6;
+            if (point_in_path_xy(g_hero.motion.pos,g_path_list[data->path]+0x10,*(s32 *)((u8 *)(g_path_list[data->path])))) data->wait=PAL_FRAMES(data->insideWait);
+            else data->wait=PAL_FRAMES(data->outsideWait);
         }
         break;
     case 3:
@@ -120,14 +122,14 @@ void hero_l09_lift_update_pal(Moby *moby)
         {
             s32 level = g_current_map_index;
             moby->position[2] += data->speed;
-            if (level != 9)
+            if (level != LEVEL_DOBBO)
                 data->speed -= 0.004f;
             else
                 data->speed -= 0.008f;
         }
         if (data->speed<0.040000003f) {
             vec_scale_to_length(pos,moby->rot_rows[2],g_lift_path_offset);
-            math_approach_target_with_direction_mode(&moby->rot[1],1.5533431768417358f,0.005026549f,0.005026549f,0.5026549f,&data->turn,0);
+            math_approach_target_with_direction_mode(&moby->rot[1],1.5533432f,0.005026549f,0.005026549f,0.5026549f,&data->turn,0);
             euler_rotation_basis(moby->rot_rows,moby->rot);
             vec_scale_to_length(step,moby->rot_rows[2],g_lift_path_offset);
             FastVecSub(delta,step,pos);

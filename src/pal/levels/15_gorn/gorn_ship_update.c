@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -83,7 +84,7 @@ void gorn_ship_update_pal(Moby *object) {
         if (math_random_int_below(12) == 0 && object->position[2] > 350.0f)
             moby_spawn_large_explosion_pal(point, 0, 4, 4, 4, 4, 4, 0, 1.5f, 0, 0, 0);
         object->position[2] -= state->fall_speed;
-        state->fall_speed += 0.00080000004f;
+        state->fall_speed += PAL_ACCEL(PER_SEC_SQ(2));
         state->angles[1] = FastAddRotations(state->angles[1], 0.0017453296f);
         euler_rotation_basis(object->rot_rows, state->angles);
         gorn_ship_spawn_damage_effects(object);
@@ -95,7 +96,7 @@ void gorn_ship_update_pal(Moby *object) {
     case 7:
         FastVecAdd(object->position, state->velocity, object->position);
         state->velocity[2] -= 0.0044f;
-        state->angles[1] = FastAddRotations(state->angles[1], 0.031415932f);
+        state->angles[1] = FastAddRotations(state->angles[1], PAL_SPEED(PER_SEC(DEG(90))));
         euler_rotation_basis(object->rot_rows, state->angles);
         if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
             object->position[1] < 2.0f || object->position[1] > 1021.0f ||

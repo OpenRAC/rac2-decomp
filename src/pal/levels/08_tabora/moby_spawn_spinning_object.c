@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/thrown_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -27,10 +28,10 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
         moby->behavior = 0;
         moby->state = 0;
         state->owner = owner;
-        *(VecQuad *)position = *(VecQuad *)start_pos;
-        *(VecQuad *)state->velocity = *(VecQuad *)start_vel;
-        state->spin = turn_speed * 0.0003490659f;
-        state->gravity = move_speed * 0.00040000002f;
+        vec_copy(position, start_pos);
+        vec_copy(state->velocity, start_vel);
+        state->spin = turn_speed * PAL_SPEED(0.00029088825f);
+        state->gravity = move_speed * PAL_ACCEL(0.00027777778f);
         angle = math_random_angle();
         moby->rot[0] = angle;
         angle = math_random_angle();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -90,7 +91,7 @@ void group_switch_update_pal(char *moby)
             ((Moby *)s1)->collision = 0;
         }
         ((Moby *)s1)->hit_slot = 0xFF;
-        ((Moby *)s1)->rot[2] = FastAddRotations(((Moby *)s1)->rot[2], 3.141593f);
+        ((Moby *)s1)->rot[2] = FastAddRotations(((Moby *)s1)->rot[2], DEG(180));
         euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
         break;
     case 4:
@@ -106,14 +107,14 @@ void group_switch_update_pal(char *moby)
         }
         break;
     case 2:
-        ((Moby *)s1)->rot[1] = (((Moby *)s1)->rot[1] - 0.7853982f) * 0.94f + 0.7853982f;
+        ((Moby *)s1)->rot[1] = (((Moby *)s1)->rot[1] - (PI / 4)) * 0.94f + (PI / 4);
         euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
-        ((Moby *)s1)->position[2] = ((Moby *)s1)->position[2] - 0.024000002f;
+        ((Moby *)s1)->position[2] = ((Moby *)s1)->position[2] - PAL_SPEED(PER_SEC(1.2f));
         if (math_random_int_below(4) == 0 && ((Moby *)s1)->oclass == 0x86B) {
             *(VecQuad *)velocity = 0;
-            velocity[2] = 0.10000001f;
+            velocity[2] = PAL_SPEED(PER_SEC(5));
             moby_compute_local_point(s1, point, -1.5f, 0.0f, 1.0f);
-            part_l01_spawn_spark_burst_pal(point, velocity, 1, 0x40F0E0D0, 0, 0.050000004f, 2.0f, 1.02f);
+            part_l01_spawn_spark_burst_pal(point, velocity, 1, 0x40F0E0D0, 0, PAL_SPEED(PER_SEC(2.5f)), 2.0f, 1.02f);
         }
         if (fast_dec_word_timer(&state->restart_delay)) {
             ((Moby *)s1)->in_view = 0;

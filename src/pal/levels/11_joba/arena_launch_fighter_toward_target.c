@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -39,12 +40,12 @@ int arena_launch_fighter_toward_target_pal(Moby *object, float *target)
     cursor = list;
     do {
         member = (Moby *)(g_moby_group_entries + (*cursor & 0x7FFF) * 0x100);
-        if (member != 0 && member->state != 0xFE && member->state != 0xFD &&
+        if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED &&
             member->oclass == 0xD37 && member->state == 1) {
             member->parent = object;
             qcopy(member->position, target);
             member->rot[0] = 0.0f;
-            member->rot[1] = -1.5707965f;
+            member->rot[1] = -DEG(90);
             dx = target[0] - ((float *)arena_get_center_point(object))[0];
             member->rot[2] = fast_arc_tan(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
             euler_rotation_basis(((float *)member->rot_rows[0]), member->rot);

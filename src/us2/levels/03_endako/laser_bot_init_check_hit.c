@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -130,8 +131,8 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
         vars->f94=0.5f;
         vars->f9C=0.4f;
         vars->fA0=moby->position[2]-1;
-        move_speed=g_robot_speed_scale*0.00027777778f;
-        turn_speed=g_robot_turn_scale*0.016666668f;
+        move_speed=g_robot_speed_scale*PER_SEC_SQ(1);
+        turn_speed=g_robot_turn_scale*PER_SEC(1);
         vars->f30=0.75f;
         vars->f144=0.05f;
         vars->f114=0.25f;
@@ -139,8 +140,8 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
         vars->f134=move_speed;
         vars->f110=0.5f;
         vars->f11C=0.4f;
-        vars->f120=0.78539824f;
-        vars->f140=0.52359885f;
+        vars->f120=DEG(45);
+        vars->f140=DEG(30);
         vars->f330=1;
         vars->f130=move_speed;
         vars->f138=turn_speed;
@@ -156,7 +157,7 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
         matrix_mul_vec3(point,g_laser_bot_beam_point,moby->rot_rows);
         FastVecAdd(point,point,moby->position);
         SpawnExplosion(point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
-        vec_scale_to_length(velocity,vars->fE0,0.06666667f);
+        vec_scale_to_length(velocity,vars->fE0,PER_SEC(4));
         part_spawn_masked_debris(moby,31,velocity,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count_gp=g_bot_hit_count[0]+1;

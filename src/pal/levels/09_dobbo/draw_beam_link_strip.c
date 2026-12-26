@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -147,7 +148,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
                     particle->texture = *g_spark_bank.bank;
-                    output = (SparkOutput *)(particle->data);
+                    output = (SparkOutput *)particle->data;
                     output->inverse = 1.0f / IntToFloat(particle->timer);
                     output->color = 0x7F3F20;
                     particle->size = 150000.0f;
@@ -155,7 +156,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
                                                  g_sound_slot_ptrs[slot][0]);
                     if (particle) {
                         particle->texture = *g_spark_bank.bank;
-                        output = (SparkOutput *)(particle->data);
+                        output = (SparkOutput *)particle->data;
                         output->inverse = 1.0f / IntToFloat(particle->timer);
                         output->color = 0xFFFFFF;
                         particle->size = 30000.0f;
@@ -165,7 +166,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
             fraction = IntToFloat(i);
             i++;
             fraction /= IntToFloat(6);
-            size = initialSize + (g_glow_size_peak - initialSize) * FastSin(fraction * 3.1415927f);
+            size = initialSize + (g_glow_size_peak - initialSize) * FastSin(fraction * PI);
             packets[0].uv[1][0] = packets[0].uv[0][0] = g_beam_slot_uv_scroll[slot];
             packets[0].uv[3][0] = packets[0].uv[2][0] = g_beam_slot_uv_scroll[slot] + 1;
             packets[0].uv[0][1] = 0;

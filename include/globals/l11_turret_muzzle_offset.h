@@ -4,7 +4,7 @@
 
 /* The record of g_l11_turret_muzzle_offset: vec transformed by matrix. */
 typedef struct L11TurretMuzzleOffset {
-    /* 0x000 */ f32 unk_000[4];
+    /* 0x000 */ f32 v[4];
 } L11TurretMuzzleOffset;
 
 #endif

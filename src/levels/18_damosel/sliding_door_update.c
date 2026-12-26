@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/sliding_door4526.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,7 +18,7 @@ void sliding_l18_door_update(Moby *moby) {
  switch(moby->state) {
  case 0:
   qcopy(vars->home,moby->position);
-  vars->total_frames=(int)(vars->distance/(vars->speed*0.0166666675f));
+  vars->total_frames=(int)(vars->distance/(vars->speed*PER_SEC(1)));
   vec_scale_to_length(vars->step,vars->direction,vars->distance/(float)vars->total_frames);
   moby_set_state(moby,1,-1);
   vars->frames_open=0; vars->is_open=0;

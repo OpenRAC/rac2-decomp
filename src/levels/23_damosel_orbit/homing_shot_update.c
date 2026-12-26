@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -79,7 +80,7 @@ void homing_l23_shot_update(Moby *obj) {
     obj->flags &= 0xFFBE;
     vars = obj->pvars;
     gravity_get_up_direction(obj->position, up, 0);
-    ApproachValue(&vars->speed, 2.3333335f, 0.055555556f);
+    ApproachValue(&vars->speed, PER_SEC(140), PER_SEC_SQ(200));
     vec_scale_to_length(vel, obj->rot_rows, vars->speed);
     vec_scale_to_length(axis, up, 1.0f);
     FastVecCross(quat, obj->rot_rows[2], axis);

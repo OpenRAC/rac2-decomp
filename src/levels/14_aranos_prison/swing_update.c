@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/aranos_prison_swing.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -57,10 +58,10 @@ void swing_update(Moby *self) {
   }
   break;
  case 2:
-  if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*0.0002908882452175021f;
-  acceleration=g_swing_angle_speed*4.848137450608192e-06f;
+  if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*DEG_PER_SEC(1);
+  acceleration=g_swing_angle_speed*DEG_PER_SEC_SQ(1);
   velocity=vars->swing_angle-acceleration;
-  max_angle=g_swing_max_angle*0.01745329424738884f;
+  max_angle=g_swing_max_angle*DEG(1);
   angle=vars->angle;
   angle+=velocity;
   vars->swing_angle=velocity;
@@ -75,7 +76,7 @@ void swing_update(Moby *self) {
    vars->angle=0.0f;
    vars->swing_angle*=restitution;
    PlayMobySound(0,0,self);
-   if(vars->swing_angle<=g_swing_stop_angle*0.0002908882452175021f)moby_set_state(self,1,-1);
+   if(vars->swing_angle<=g_swing_stop_angle*DEG_PER_SEC(1))moby_set_state(self,1,-1);
   }
   g_swing_id=-1;
   swing_apply_to_object(self);

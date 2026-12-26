@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
@@ -60,7 +61,7 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
         SpawnExplosionEffects(moby, g_shooter_explosion_table, muzzle_pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
         coll_process_hit(muzzle_pos, 1.0f, 16, moby, &hit);
     } else {
-        speed *= 0.016666668f;
+        speed *= PER_SEC(1);
         vec_scale_to_length(hit.push.f, moby->rot_rows, speed);
         if (!moby->command) {
             float flight_frames = vec_distance_xy(muzzle_pos, pvars->aim.position) / speed;

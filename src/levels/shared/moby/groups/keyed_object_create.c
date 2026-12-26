@@ -67,9 +67,9 @@ u8 *keyed_object_create(Moby *hero, VecQuad *position) {
     }
     if (g_hero_flag_a != 0) {
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
-        *(VecQuad *)obj->rot_rows = *(VecQuad *)hero->rot_rows;
-        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)hero->rot_rows[1];
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)hero->rot_rows[2];
+        vec_copy(obj->rot_rows, hero->rot_rows);
+        vec_copy(obj->rot_rows[1], hero->rot_rows[1]);
+        vec_copy(obj->rot_rows[2], hero->rot_rows[2]);
     }
     return obj;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -34,7 +35,7 @@ void pulsing_group_update_pal(Moby *group) {
     Moby *entity;
     L12Kind348 *entity_vars;
 
-    phase = FastAddRotations(vars->f348, 0.25132746f);
+    phase = FastAddRotations(vars->f348, PAL_SPEED(PER_SEC(DEG(720))));
     vars->f348 = phase;
     phase = FastSin(phase);
     vars->f34C = phase * 0.5f + 0.5f;
@@ -47,7 +48,7 @@ void pulsing_group_update_pal(Moby *group) {
             entity = (Moby *)(g_moby_list_start[0] + ((*list & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->in_view != 0 && entity->oclass == 0x11EB && entity->state != 0xFE && entity->state != 0xFD) {
+            if (entity->in_view != 0 && entity->oclass == 0x11EB && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
                 entity_vars = entity->pvars;
                 moby_transform_joint_point((char *)entity, 0, (char *)entity_vars + 0x240);
                 entity_vars->f350 = g_frame_l12_counter[0];

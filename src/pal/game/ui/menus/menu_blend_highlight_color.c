@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 /* menu_blend_highlight_color_pal, the PAL copy of menu_blend_highlight_color: the same C, with the frame count at 50 Hz. */
@@ -11,8 +12,8 @@ int menu_blend_highlight_color_pal(int timer, int from_color, int to_color)
     if (timer < 0) timer = 0;
     if (from_color == -1) from_color = (int)0x80FFA888u;
     if (to_color == -1) to_color = (int)0x8020FFFFu;
-    if (((s32)(g_menu_highlight_fade_frames) * 5 + 2) / 6 >= timer)
-        fraction = 1.0f - (float)(((s32)(g_menu_highlight_fade_frames) * 5 + 2) / 6 - timer) / (float)(((s32)(g_menu_highlight_fade_frames) * 5 + 2) / 6);
+    if (PAL_FRAMES(g_menu_highlight_fade_frames) >= timer)
+        fraction = 1.0f - (float)(PAL_FRAMES(g_menu_highlight_fade_frames) - timer) / (float)(PAL_FRAMES(g_menu_highlight_fade_frames));
     else
         fraction = 1.0f;
     return FastTweenColor(from_color, to_color, fraction);

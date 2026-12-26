@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/hero.h"
@@ -67,7 +68,7 @@ void chainblade_update_us2(Moby *self)
     DispatchFlags events, animFlags;
     unsigned char flags;
 
-    g_chainblade_angle_step=0.7853981633974483f;
+    g_chainblade_angle_step=(PI / 4);
     chainblade_handle_hits(self);
     qcopy(target, (((ChainbladeVars *)state)->target)+0x10);
     distance=vec_distance_xy(self->position,target);
@@ -78,7 +79,7 @@ void chainblade_update_us2(Moby *self)
     case 1:
         if (flag_set_second_pending((u8 *)self)) {
             (((ChainbladeVars *)state)->reaction.no_motion)=0; (((ChainbladeVars *)state)->reaction.state)=8; (((ChainbladeVars *)state)->reaction.behavior)=3; (((ChainbladeVars *)state)->move.flags)&=~4; (((ChainbladeVars *)state)->info.aim_height)=3.0f;
-            moby_set_controller_speed_limits((u8 *)self,0.0044444446f,0.13333334f,0.008435759f,0.20943955f);
+            moby_set_controller_speed_limits((u8 *)self,PER_SEC_SQ(16),PER_SEC(8),DEG_PER_SEC(29),PER_SEC(DEG(720)));
             chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->move.area_path)=cam_hook_return_minus_one((char *)self->parent);
         }
     break;
@@ -119,7 +120,7 @@ void chainblade_update_us2(Moby *self)
             if (self->next_seq!=9) anim_start_blended(self,9,0,10);
             qcopy(((ChainbladeVars *)state)->anchor, self->position);
             value=math_random_float_range(20.0f,40.0f);
-            scale=0.017453294f;
+            scale=DEG(1);
             value*=scale;
             if (math_random_int_below(2)) value=-value;
             (((ChainbladeVars *)state)->orbit_angle)=value; qcopy(((ChainbladeVars *)state)->waypoint, g_chainblade_start_waypoint);
@@ -145,7 +146,7 @@ void chainblade_update_us2(Moby *self)
         if ((self->seq==1 && frame>1.0f && frame<3.0f) || (frame>16.0f && frame<18.0f)) {
             EFFECT->shake[0].amplitude=0.05f; EFFECT->shake[0].frames=25; EFFECT->shake[0].frames_max=0;
         }
-        if (distance<9.0f && FastDiffRots(yaw,self->rot[2])<0.087266475f
+        if (distance<9.0f && FastDiffRots(yaw,self->rot[2])<DEG(5)
                 && frame>3.0f && frame<15.0f) SET_MODE(7,1);
         break;
     case 7:
@@ -201,14 +202,14 @@ void chainblade_update_us2(Moby *self)
             *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->waypoint;
             chainblade_steer_toward(self,(Quadword *)position,yaw,0.0f);
         } else moby_step_at_own_position_factor((u8 *)self,self->rot[2]);
-        if (self->anim_flags&2) { SET_MODE((state->previous_state),(state->previous_behavior)); self->anim_speed=0; }
+        if (self->anim_flags&2) { SET_MODE(state->previous_state,state->previous_behavior); self->anim_speed=0; }
         break;
     case 11:
         if (flag_set_first_pending((u8 *)self)) {
             if (self->next_seq!=9) anim_start_blended(self,9,0,10);
             (((ChainbladeVars *)state)->throw_delay)=0; qcopy(((ChainbladeVars *)state)->anchor, self->position);
             value=math_random_float_range(20.0f,40.0f);
-            scale=0.017453294f;
+            scale=DEG(1);
             value*=scale;
             if (math_random_int_below(2)) value=-value;
             (((ChainbladeVars *)state)->orbit_angle)=value;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/snd_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -36,7 +37,7 @@ void platform_init_pal(char *moby) {
     euler_rotation_basis((char *)vars->local_rotation, (char *)euler_vec);
     spin_time = 180.0f / g_platform_rotation_speed_degrees;
     moby_ref->flags |= MOBY_OWN_MATRIX;
-    g_snd_emitter_cooldown = ((int)(spin_time * 60.0f) * 5 + 2) / 6;
+    g_snd_emitter_cooldown = PAL_FRAMES(spin_time * 60.0f);
     moby_find_nearby_record(moby_ref);
     moby_update_attached_transforms(moby_ref, (char *)vars + 0x30);
     vars->is_silent = 0;

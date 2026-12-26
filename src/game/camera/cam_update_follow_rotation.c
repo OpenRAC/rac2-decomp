@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -42,9 +43,9 @@ void cam_update_follow_rotation(char *easeState, int useFixedAngle)
     if (useFixedAngle != 0) {
         vec_set_direction_with_complement((char *)&axis, (char *)&axis, -halfAngle);
     } else {
-        math_approach_target_with_braking(easeState, halfAngle, 5.8177649043500423431396e-04f,
-                5.8177649043500423431396e-04f,
-                5.2359886467456817626953e-02f);
+        math_approach_target_with_braking(easeState, halfAngle, DEG_PER_SEC(2),
+                DEG_PER_SEC(2),
+                PER_SEC(DEG(180)));
         vec_set_direction_with_complement((char *)&axis, (char *)&axis, -*(float *)easeState);
     }
     quaternion_to_rotation_basis((char *)&axis, (char *)&finalRotation);
@@ -53,7 +54,7 @@ void cam_update_follow_rotation(char *easeState, int useFixedAngle)
 
 extern float g_camera_roll_scale __attribute__((sda));
 /* Rolls the camera by an amount taken from the stick roll value. */
-void cam_apply_roll(float *roll) { char rotation[0x40]; float angle = *roll * 0.0002908882452175021f * g_camera_roll_scale; vec_set_direction_with_complement(rotation, g_cam_follow_matrix, angle); quaternion_to_rotation_basis(rotation, rotation + 0x10); multiply_matrix3x3(g_cam_follow_matrix, rotation + 0x10, g_cam_follow_matrix); }
+void cam_apply_roll(float *roll) { char rotation[0x40]; float angle = *roll * DEG_PER_SEC(1) * g_camera_roll_scale; vec_set_direction_with_complement(rotation, g_cam_follow_matrix, angle); quaternion_to_rotation_basis(rotation, rotation + 0x10); multiply_matrix3x3(g_cam_follow_matrix, rotation + 0x10, g_cam_follow_matrix); }
 
 
 extern int g_camera_offset_length __attribute__((sda));

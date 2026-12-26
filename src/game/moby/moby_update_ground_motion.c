@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
@@ -37,7 +38,7 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
     else state->velocity[2]=state->velocity[2]-state->fall_gravity_now;
 
     speed=vec_length_xy(state->velocity);
-    { float target=0.01666666753590107f;
+    { float target=PER_SEC(1);
       if (state->phase>=2) target=0.0f;
       ApproachValue(&speed,target,state->drag);
     }
@@ -76,7 +77,7 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
             if (state->land_anim_time<=moby_get_anim_value(object)) { object->anim_speed=0; break; }
             else if (state->air_anim!=255 && (ground_height==0.0f || ground_height<state->min_height || 10.0f<object->position[2]-ground_height)) {
                 if (object->next_seq!=state->air_anim) anim_start_blended(object,state->air_anim,0,5);
-                if (0.004166666883975267f<state->fall_gravity_now) state->fall_gravity_now=0.004166666883975267f;
+                if (PER_SEC_SQ(15)<state->fall_gravity_now) state->fall_gravity_now=PER_SEC_SQ(15);
                 break;
             }
             {
@@ -102,7 +103,7 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
             break;
         }
     }
-    math_approach_target_with_direction_mode(&object->rot[2], state->yaw, &state->turn_velocity, 0.013962635770440102f, 0.0034906589426100254f, 3.140000104904175f, 0);
+    math_approach_target_with_direction_mode(&object->rot[2], state->yaw, &state->turn_velocity, DEG(0.8f), DEG(0.2f), 3.14f, 0);
     FastVecAdd(object->position,object->position,state->velocity);
     FastVecAdd(destination,original,state->velocity);
     FastVecScale(start,state->velocity,3.0f);
@@ -122,7 +123,7 @@ int moby_update_ground_motion(Moby *object,HitReaction *state)
     else FastVecSub(object->position,&g_collision_hit.pushed.q,offset);
     bounce_scale=1.0f;
     vec_scale_to_length(scratch.collision.normal,&g_collision_hit.normal.q,bounce_scale);
-    if (0.7070000171661377f<=scratch.collision.normal[2]) {
+    if (0.707f<=scratch.collision.normal[2]) {
         float projection=FastVecDot(state->velocity,scratch.collision.normal);
         if (projection<0.0f) {
             if (!g_collision_hit.moby || g_collision_hit.surface>0) {

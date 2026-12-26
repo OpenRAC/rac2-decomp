@@ -152,7 +152,7 @@ void gfx_draw_two_layer_glow_sprite(int unused, char *pos, int color, int first,
     euler_to_matrix(m, quat);
     FastVecSub(off, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(off, off, 0.5f);
-    m[12] = *(float *)(pos) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
@@ -230,10 +230,10 @@ void EmitRingAndDirectionalParticles(Moby *moby, int unused, char *pos, char *di
         ref_L00_003DC3E0_06(rotated_spoke, spoke, direction, angle);
         --i;
         ref_L00_003DC3E0_08(burst_origin, rotated_spoke, colors.x[ref_L00_003DC3E0_07() % 2], 20, 1.0f / 24.0f);
-        angle = ref_L00_003DC3E0_09(angle, 0.2731819748878479f);
+        angle = ref_L00_003DC3E0_09(angle, 0.27318197f);
     } while (i >= 0);
     for (i = 0; i < 24; i++) {
-        scale = ref_L00_003DC3E0_10(i) * 0.06521739065647125f;
+        scale = ref_L00_003DC3E0_10(i) * 0.06521739f;
         {
             int *color = &colors.x[ref_L00_003DC3E0_07() % 2];
             int n = ref_L00_003DC3E0_11(30, 50);
@@ -440,7 +440,7 @@ void UpdateRotatingBouncingEffect(Moby *object)
             ref_L00_003DD2B8_04(object, 0.3f, 10.0f, point, -1);
         } else {
             ref_L00_003DD2B8_05(object, ref_L00_003DD2B8_06, point, 0.0f, 0.0f,
-                5, 3, 5, 1.0f, 0.5f, 9.0f, 0.3330000042915344f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
+                5, 3, 5, 1.0f, 0.5f, 9.0f, 0.333f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         }
         ref_L00_003DD2B8_07(object);
         return;

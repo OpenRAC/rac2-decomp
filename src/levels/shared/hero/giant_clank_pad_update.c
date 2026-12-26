@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "pvars/giant_clank_pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -31,7 +33,6 @@ extern int g_input_block_flag __attribute__((sda));
 extern int g_current_map_index __attribute__((section(".sdata")));
 /* Volatile: retail keeps its store out of the branch delay slot. */
 extern volatile int g_giant_clank_pad_busy __attribute__((section(".sdata")));
-extern int g_pad_held_flags __attribute__((nosda));
 
 extern u8 g_game_flag_table[];
 extern char g_request_l09_queue[];
@@ -40,7 +41,7 @@ extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, 
 
 /* Throws one dust puff at a random point around the object, then runs its state: 0 arms it,
    1 keeps its sound slot and, while the player stands on it, shows a message on levels 9 and
-   18 and moves on when bit 0x10 of g_pad_held_flags is set and g_input_block_flag is 4; 2 waits for
+   18 and moves on when bit 0x10 of g_pad_state.pressed is set and g_input_block_flag is 4; 2 waits for
    req_push_queue on g_request_l09_queue; 3 and 4 finish it. The frame counter at +0x96 saturates.
    The vector clear is qzero_nc: retail clears through a register address. */
 /* Update for the Giant Clank Pad (moby class 3712). It throws dust puffs while it waits and works as a pad you step on. */
@@ -87,27 +88,27 @@ void giant_clank_pad_update(Moby *obj)
         if (g_hero.ground_moby != obj || g_hero.air_frames != 0)
             break;
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
-            if (g_current_map_index == 9)
+            if (g_current_map_index == LEVEL_DOBBO)
                 TryClaimNotice(4, 0x27C6, 1);
-            else if (g_current_map_index == 18)
+            else if (g_current_map_index == LEVEL_DAMOSEL)
                 TryClaimNotice(4, 0x27ED, 1);
         } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
             TryClaimNotice(4, 0x27B4, 1);
         }
-        if (!(g_pad_held_flags & 0x10) || g_input_block_flag != 4)
+        if (!(g_pad_state.pressed & PAD_TRIANGLE) || g_input_block_flag != 4)
             break;
-        if (g_current_map_index == 9 || g_current_map_index == 18)
+        if (g_current_map_index == LEVEL_DOBBO || g_current_map_index == LEVEL_DAMOSEL)
             moby_set_state(obj, 2, -1);
         else
             moby_set_state(obj, 4, -1);
         break;
     case 2:
-        if (g_current_map_index == 9) {
+        if (g_current_map_index == LEVEL_DOBBO) {
             if (req_push_queue(g_request_l09_queue, 100)) {
                 req_launch_queued(g_request_l09_queue);
                 moby_set_state(obj, 3, -1);
             }
-        } else if (g_current_map_index == 18) {
+        } else if (g_current_map_index == LEVEL_DAMOSEL) {
             if (req_push_queue(g_request_l09_queue, 0x92)) {
                 req_launch_queued(g_request_l09_queue);
                 moby_set_state(obj, 3, -1);
@@ -126,10 +127,10 @@ void giant_clank_pad_update(Moby *obj)
         obj->in_view = 1;
         lvl = g_current_map_index;
         *(u16 *)((u8 *)obj + 0x34) &= ~1;
-        if (lvl == 9) {
+        if (lvl == LEVEL_DOBBO) {
             g_game_flag_table[0x1D] = 1;
             g_game_flag_table[0x2D] = 1;
-        } else if (lvl == 18) {
+        } else if (lvl == LEVEL_DAMOSEL) {
             g_game_flag_table[0x87] = 1;
             g_game_flag_table[0x9F] = 1;
         }

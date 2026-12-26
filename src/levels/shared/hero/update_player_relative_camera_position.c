@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -68,8 +69,8 @@ void UpdatePlayerRelativeCameraPosition(Camera *obj) {
     lerp_vector(motion, motion, &delta, smoothing);
     velocity.q = (VecQuad)motion->q;
     if (g_cam_boost_timer > 0) {
-        if (g_cam_boost_timer >= 76) ApproachValue(&g_cam_boost_zoom, 1.0f, 0.0416666679f);
-        else ApproachValue(&g_cam_boost_zoom, 0.0f, 0.0125000011f);
+        if (g_cam_boost_timer >= 76) ApproachValue(&g_cam_boost_zoom, 1.0f, PER_SEC(2.5f));
+        else ApproachValue(&g_cam_boost_zoom, 0.0f, PER_SEC(0.75f));
         if (g_cam_boost_zoom > 0) {
             scale = vec_length_xy(&velocity);
             scale = (scale + g_cam_boost_zoom) / scale;

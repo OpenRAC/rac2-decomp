@@ -3,6 +3,7 @@
  */
 
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -103,7 +104,7 @@ void UpdateLightningArcs(Moby *object)
                     for (j = 1; j < 5; j++) {
                         FastVecSub(&difference, &g_arc_bases[i].p[j - 1], &g_camera_l00_position);
                         math_apply_axis_rotation_to_quat(&random, &random, &difference,
-                                     math_random_float_range(0.174532949924469f, 0.7853982448577881f) * sign);
+                                     math_random_float_range(DEG(10), DEG(45)) * sign);
                         sign = -sign;
                         FastVecAdd(&g_arc_points[i][j], &g_arc_bases[i].p[j - 1], &random);
                     }

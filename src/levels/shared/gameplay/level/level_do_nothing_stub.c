@@ -1472,7 +1472,7 @@ void level_count_active_records(void)
 /* Shifts every point in a set of coordinate lists by the given x and y amounts. */
 void offset_moby_class_point_pairs(MobyClass *object, int dx, int dy) {
     int i;
-    int list_count = (object->near_count) + (object->far_count);
+    int list_count = object->near_count + object->far_count;
     int *entries = *(int **)object;
     for (i = 0; i < list_count; i++, entries += 4) {
         unsigned short *coords = *(unsigned short **)entries;
@@ -1614,7 +1614,7 @@ void level_build_data_block(L110E8Src *source, int list_index, int entry_index, 
     {
         unsigned char *table = (unsigned char *)(*(int *)(source->f18 + 0x1C)) + 4;
         int i;
-        unsigned long long *src = (unsigned long long *)(rec->slots);
+        unsigned long long *src = (unsigned long long *)rec->slots;
 
         if (count_b != 0) {
             i = count_b;

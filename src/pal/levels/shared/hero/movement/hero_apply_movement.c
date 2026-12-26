@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/math.h"
@@ -77,7 +78,7 @@ void hero_apply_movement_pal(void)
     }
     g_hero.motion.full_speed=FastVecLength(g_hero.motion.resolved_velocity);
     g_hero.motion.flat_speed=cam_get_view_space_vector_length(g_hero.motion.resolved_velocity);
-    *(VecQuad *)horizontal=*(VecQuad *)g_hero.motion.resolved_velocity;
+    vec_copy(horizontal, g_hero.motion.resolved_velocity);
     g_hero.motion.forward_speed=hero_get_speed_along_forward(horizontal);
     g_hero.motion.vertical_speed=cam_get_view_space_height(g_hero.motion.resolved_velocity);
     if (g_hero.motion.forward_speed<0.0f) g_hero.motion.forward_speed=0.0f;
@@ -103,8 +104,8 @@ void hero_apply_movement_pal(void)
         if (g_hero.motion.move_slope>0.5f) g_hero.motion.move_slope=0.5f;
         else if (g_hero.motion.move_slope<-0.5f) g_hero.motion.move_slope=-0.5f;
     }
-    if (g_hero.motion.full_speed>1.0400001f) {
-        FastVecScale(g_hero.motion.displacement,g_hero.motion.displacement,1.0400001f/ g_hero.motion.full_speed);
-        g_hero.motion.full_speed=1.0400001f;
+    if (g_hero.motion.full_speed>PAL_SPEED(PER_SEC(52))) {
+        FastVecScale(g_hero.motion.displacement,g_hero.motion.displacement,PAL_SPEED(PER_SEC(52))/ g_hero.motion.full_speed);
+        g_hero.motion.full_speed=PAL_SPEED(PER_SEC(52));
     }
 }

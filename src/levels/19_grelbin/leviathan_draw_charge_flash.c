@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/leviathan.h"
 #include "vector_math.h"
@@ -44,8 +45,8 @@ void leviathan_draw_charge_flash(Moby *moby)
             part_spawn_random_direction_effect(particlePos, 2.5f, 3.0f);
             FastVecAdd(particlePos, particlePos, muzzle_pos);
             FastVecSub(particleVel, muzzle_pos, particlePos);
-            vec_scale_to_length(particleVel, particleVel, 0.050000004f);
-            part_spawn_fading_drift(particlePos, particleVel, 30, 0x804020, particleType, 0, 127, math_random_float_range(0.2f, 0.5f) * 210000.0f, 126000.0078125f, 0.0f, 5);
+            vec_scale_to_length(particleVel, particleVel, PER_SEC(3));
+            part_spawn_fading_drift(particlePos, particleVel, 30, 0x804020, particleType, 0, 127, math_random_float_range(0.2f, 0.5f) * 210000.0f, 126000.01f, 0.0f, 5);
         }
     }
 }

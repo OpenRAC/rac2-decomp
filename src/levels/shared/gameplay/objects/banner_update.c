@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/banner.h"
 #include "structs/vector.h"
@@ -41,7 +42,7 @@ void banner_update(Moby *obj) {
 
     if (obj->state == 0) {
         state->phase = math_random_angle();
-        *(VecQuad *)state->position = *(VecQuad *)obj->position;
+        vec_copy(state->position, obj->position);
         ribbon_init_emitters(obj);
         moby_set_state(obj, 1, -1);
     }
@@ -49,9 +50,9 @@ void banner_update(Moby *obj) {
         period = 60;
         phase = IntToFloat(g_frame_l18_counter % period);
         rise = IntToFloat(60);
-        phase = phase * 6.2831855f;
+        phase = phase * (2 * PI);
         phase = phase / rise;
-        phase = phase - 3.1415927f;
+        phase = phase - PI;
         rise = FastCos(phase);
         x = g_banner_x;
         y = g_banner_y;
@@ -69,5 +70,5 @@ void banner_update(Moby *obj) {
         gfx_add_draw_callback_first(probe_place_at_height, obj);
         gfx_add_draw_callback_first(part_emit_fade_burst, obj);
     }
-    moby_bob(obj, &state->phase, (f32 *)(&state->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.00029088824f, state->position[2]);
+    moby_bob(obj, &state->phase, (f32 *)(&state->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * DEG_PER_SEC(1), state->position[2]);
 }

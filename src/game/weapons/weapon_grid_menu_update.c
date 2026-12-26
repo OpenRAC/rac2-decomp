@@ -27,7 +27,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
 
     if (g_menu_system.current->focus != menu)
         return 0;
-    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) && g_menu_system.close_locked == 0)
         return 1;
     flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
@@ -79,7 +79,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
         } else if (!(menu->flags & 0x8000))
             menu->selected_cell = cols * (rows - 1) + old;
     }
-    if (g_pad_state.pressed_unmasked & 0x4000) {
+    if (g_pad_state.pressed_unmasked & PAD_DOWN) {
         if (row + 1 < rows)
             menu->selected_cell = menu->selected_cell + cols;
         else if (menu->down != 0) {
@@ -113,7 +113,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
         } else if (!(menu->flags & 0x8000))
             menu->selected_cell = menu->selected_cell - menu->cols * (menu->rows - 1);
     }
-    if (g_pad_state.pressed_unmasked & 0x8000) {
+    if (g_pad_state.pressed_unmasked & PAD_LEFT) {
         if (x != 0)
             menu->selected_cell = menu->selected_cell - 1;
         else if (menu->left != 0)
@@ -124,7 +124,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
             menu->selected_cell = index + menu->cols;
         }
     }
-    if (g_pad_state.pressed_unmasked & 0x2000) {
+    if (g_pad_state.pressed_unmasked & PAD_RIGHT) {
         if (x + 1 < cols)
             menu->selected_cell = menu->selected_cell + 1;
         else if (menu->right != 0)
@@ -137,7 +137,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
     }
     if (menu->selected_cell != old || g_menu_system.current->pending_focus != 0)
         snd_play_menu_sound_if_enabled(1, 0x11);
-    if (g_pad_state.pressed_unmasked & 0x40) {
+    if (g_pad_state.pressed_unmasked & PAD_CROSS) {
         GridEntry *entry;
         int slot;
         if (!((menu->flags ^ 1) & 1))

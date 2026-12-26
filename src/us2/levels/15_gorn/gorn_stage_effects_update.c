@@ -1,6 +1,8 @@
 /* gorn_stage_effects_update_us2, the USA v2.00 copy of UpdateGornStageEffects: the same C, plus a level test (0x33) before the
  * 0xFA0 effect. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -28,7 +30,7 @@ void gorn_stage_effects_update_us2(void)
         Vec4 joint[4];
     } scratch;
     Vec4 matrix[3], offset, velocity, first, second, third, fourth;
-    char *moby;
+    Moby *moby;
     int i;
     float sign;
     float *row;
@@ -38,27 +40,27 @@ void gorn_stage_effects_update_us2(void)
         /* Stage.objects[i], word 99 of the stage. */
         char **slot = (char **)&g_gorn_stage_state + i;
         Moby *moby = slot[99];
-        if (moby && (moby->oclass) == 0xE29) {
-            (moby->flags) |= 0x800;
+        if (moby && moby->oclass == 0xE29) {
+            moby->flags |= 0x800;
         }
-        if ((moby->oclass) == 0xD54) {
+        if (moby->oclass == 0xD54) {
             UpdateEquipmentPieces_us2(moby);
         }
-        if (moby && (moby->oclass) == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
-            if ((moby->pvars)) {
-                math_store_angle_update_result(moby, (moby->pvars) + 0xC,
-                                 0x80AAAAD2, 0x80396464, 0.061086535f);
+        if (moby && moby->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
+            if (moby->pvars) {
+                math_store_angle_update_result(moby, moby->pvars + 0xC,
+                                 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }
-    if (g_current_map_index != 15 || g_gorn_stage_state.busy) {
+    if (g_current_map_index != LEVEL_GORN || g_gorn_stage_state.busy) {
         return;
     }
 
     moby = g_gorn_stage_state.objects[2];
     if (g_gorn_stage_state.frame == 13) {
-        vec_fast_to_int_helper((*(char * *)((char *)(moby) + 0x58)) + 0x10, &scratch.effect.b);
-        quaternion_to_rotation_basis(&scratch.effect.b, moby + 0xC0);
+        vec_fast_to_int_helper((*(char * *)((char *)moby + 0x58)) + 0x10, &scratch.effect.b);
+        quaternion_to_rotation_basis(&scratch.effect.b, moby->rot_rows[0]);
         moby_compute_local_point(moby, &scratch.effect.a, 4, 3, 5);
         part_spawn_shockwave_burst(&scratch.effect.a, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
     }
@@ -74,11 +76,11 @@ void gorn_stage_effects_update_us2(void)
         scratch.effect.b.f[1] += math_random_signed_float_range(.5f, 1.5f);
         scratch.effect.b.f[2] += math_random_signed_float_range(.5f, 1.5f);
         FastVecSub(&scratch.effect.c, &scratch.effect.b, &scratch.effect.a);
-        vec_scale_to_length(&scratch.effect.c, &scratch.effect.c, 1.1666667f);
+        vec_scale_to_length(&scratch.effect.c, &scratch.effect.c, PER_SEC(70));
         moby_spawn_shot_effect(moby, &scratch.effect.a, &scratch.effect.c, 0xbe4620, 0x783214, 1, 0, 1, sign);
     }
     if (g_gorn_stage_state.frame < 140) {
-        char *moby = g_gorn_stage_state.objects[3];
+        Moby *moby = g_gorn_stage_state.objects[3];
         float strength = .4f;
         moby_transform_joint_point(moby, 0, scratch.joint);
         /* Only the three rotation rows are needed by the following transforms. */
@@ -88,7 +90,7 @@ void gorn_stage_effects_update_us2(void)
         offset.f[3] = 1;
         velocity.q = 0;
         matrix_mul_vec3(&first, &offset, matrix);
-        FastVecAdd(&first, &first, moby + 0x10);
+        FastVecAdd(&first, &first, moby->position);
         first.f[3] = 0;
         second.q = (VecQuad)first.q;
         third.q = (VecQuad)first.q;
@@ -97,16 +99,16 @@ void gorn_stage_effects_update_us2(void)
         vec_add_random_offset(&second, .3f);
         vec_add_random_offset(&third, .3f);
         vec_add_random_offset(&fourth, .3f);
-        velocity.f[0] = -(math_random_float_range(30, 40) * 0.016666668f) * strength;
+        velocity.f[0] = -(math_random_float_range(30, 40) * PER_SEC(1)) * strength;
         matrix_mul_vec3(&velocity, &velocity, matrix);
         part_spawn_object_relative_particle(moby, &first, &velocity, g_cutscene_particle_vel_a, 1);
-        velocity.f[0] = -(math_random_float_range(30, 40) * 0.016666668f) * strength;
+        velocity.f[0] = -(math_random_float_range(30, 40) * PER_SEC(1)) * strength;
         matrix_mul_vec3(&velocity, &velocity, matrix);
         part_spawn_object_relative_particle(moby, &second, &velocity, g_cutscene_particle_vel_a, 1);
-        velocity.f[0] = -(math_random_float_range(30, 40) * 0.016666668f) * strength;
+        velocity.f[0] = -(math_random_float_range(30, 40) * PER_SEC(1)) * strength;
         matrix_mul_vec3(&velocity, &velocity, matrix);
         part_spawn_object_relative_particle(moby, &third, &velocity, g_cutscene_particle_vel_b, 1);
-        velocity.f[0] = -(math_random_float_range(30, 40) * 0.016666668f) * strength;
+        velocity.f[0] = -(math_random_float_range(30, 40) * PER_SEC(1)) * strength;
         matrix_mul_vec3(&velocity, &velocity, matrix);
         part_spawn_object_relative_particle(moby, &fourth, &velocity, g_cutscene_particle_vel_c, 1);
     }

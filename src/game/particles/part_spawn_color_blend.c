@@ -32,7 +32,7 @@ void part_spawn_color_blend(void *position, void *velocity, int color, int end_c
     if (particle == 0) {
         return;
     }
-    *(VecQuad *)particle->position = *(VecQuad *)position;
+    vec_copy(particle->position, position);
     particle->color = color;
     near = FloatToInt(4.0f);
     blend = (ColorBlend *)particle->data;
@@ -42,7 +42,7 @@ void part_spawn_color_blend(void *position, void *velocity, int color, int end_c
     *(s32 *)&particle->size = 0; /* KEPT: 0.0f is stored after the spin */
     particle->spin = 0;
     particle->texture = g_color_blend_textures[0];
-    *(VecQuad *)blend->velocity = *(VecQuad *)velocity;
+    vec_copy(blend->velocity, velocity);
     particle->timer = life;
     blend->life = life;
     size_rate = size / IntToFloat(life);

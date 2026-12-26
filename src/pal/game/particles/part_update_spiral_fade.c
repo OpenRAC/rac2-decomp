@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -53,12 +54,12 @@ void part_update_spiral_fade_pal(Obj *o)
         fr.a[3] = 0.0f;
         transform_vector(fr.b, fr.a, (s8 *)&fr.m0);
         FastVecSub(vec, vec, fr.b);
-        s->f1C = s->f1C + 0.07201201f;
+        s->f1C = s->f1C + PAL_SPEED(0.06001f);
         moby_transform_joint_to_world(s->p18, 0, fr.c);
         FastVecSub(fr.a, fr.c, vec);
         vec_scale_to_length(fr.a, fr.a, s->f1C);
         FastVecAdd(vec, vec, fr.a);
-        s->f14 = FastAddRotations(s->f14, 0.62831855f);
+        s->f14 = FastAddRotations(s->f14, PAL_SPEED(0.5235988f));
         s->f10 = s->f10 * 0.88f;
         fr.a[1] = FastSin(s->f14) * s->f10;
         fr.a[2] = FastCos(s->f14) * s->f10;
@@ -85,9 +86,9 @@ void part_update_spiral_fade_pal(Obj *o)
         s->f0C = -s->f0C;
         s->f04 = s->f04 + s->f0C * 0.013200001f;
     }
-    o->f0C = o->f0C + (-3528.0002f);
+    o->f0C = o->f0C + (-PAL_SPEED(2940.0f));
     o->w04 = (o->w04 & 0x00FFFFFF) | (FloatToInt(s->f04 * 255.0f) << 24);
-    s->f08 = s->f08 + 0.0072000003f;
+    s->f08 = s->f08 + PAL_SPEED(0.006f);
     if (1.0f < s->f08) s->f08 = s->f08 - 1.0f;
     o->b08 = (s32)(s->f08 * 255.0f);
 }

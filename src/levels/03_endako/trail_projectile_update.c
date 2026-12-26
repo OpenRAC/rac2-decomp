@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_trail_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -28,7 +29,7 @@ void trail_l03_projectile_update(Moby *moby)
         vec_scale_to_length(traceEnd, moby->rot_rows, g_trail_projectile_trace_length);
         FastVecAdd(traceEnd, traceEnd, nextPosition);
         make_hit_descriptor(matrix, moby, 1, g_effect_descriptor_default, (float)vars->damage);
-        *(VecQuad *)(trailPosition) = *(VecQuad *)moby->position;
+        vec_copy((trailPosition), moby->position);
         FastVecScale(trailStep, vars, -0.2f);
         i = 4;
         do {
@@ -41,13 +42,13 @@ void trail_l03_projectile_update(Moby *moby)
             FastVecAdd(trailPosition, trailPosition, trailStep);
         } while (i >= 0);
         if (CollLine(nextPosition, traceEnd, 0, moby, matrix) && g_hero_ground_collision.surface > 0) {
-            *(VecQuad *)vars->hit_point = *(VecQuad *)(g_hero_ground_collision.point.f);
-            *(VecQuad *)vars->velocity = *(VecQuad *)(g_hero_ground_collision.normal.f);
+            vec_copy(vars->hit_point, g_hero_ground_collision.point.f);
+            vec_copy(vars->velocity, g_hero_ground_collision.normal.f);
             vars->speed = g_trail_projectile_trace_length;
             part_l00_spawn_spark_burst_3(g_hero_ground_collision.point.f, 10, 1);
             moby_set_state(moby, 1, -1);
         }
-        *(VecQuad *)moby->position = *(VecQuad *)(nextPosition);
+        vec_copy(moby->position, (nextPosition));
         if (fast_dec_word_timer(&vars->timer)) DeleteMoby(moby);
         break;
     }
@@ -55,13 +56,13 @@ void trail_l03_projectile_update(Moby *moby)
         void *rotation = &moby->rot[1];
         float value;
         value = fast_arc_tan(vec_length_xy(vars->velocity), vars->velocity[2]);
-        StepAngleTowardTarget(rotation, 0, value, 0.104719773f);
-        *(VecQuad *)moby->position = *(VecQuad *)vars->hit_point;
+        StepAngleTowardTarget(rotation, 0, value, PER_SEC(DEG(360)));
+        vec_copy(moby->position, vars->hit_point);
         vec_scale_to_length(nextPosition, moby->rot_rows, -vars->speed);
         FastVecAdd(moby->position, moby->position, nextPosition);
-        ApproachValue(&vars->speed, 0.0f, 0.00500000035f);
+        ApproachValue(&vars->speed, 0.0f, PER_SEC(0.3f));
         { float amount = vars->speed;
-          value = amount*1.0471977f;
+          value = amount*DEG(60);
           moby->rot[0] = FastAddRotations(moby->rot[0], value); }
         if (vars->speed <= 0.0f) {
             moby_set_state(moby, 2, -1);

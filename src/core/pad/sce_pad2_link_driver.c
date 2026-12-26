@@ -2,6 +2,7 @@
 #include "structs.h"
 #include "game/gameplay.h"
 #include "globals/r1_d0015b640.h"
+#include "core/mc/pad2.h"
 
 extern R1D0015b640 r1_D_0015B640[];
 
@@ -87,7 +88,7 @@ int scePad2CheckDma(int port) {
     return 1;
 }
 
-/* rac1-decomp src/core/001236F0.c: func_00125160 */
+
 /* Expand a 40-bit mask into 40 four-word slots. For each set bit, record
    slot type 1 plus the running (a, b) pair; entries 0x10..0x1F and
    0x23..0x26 are "wide" (size 8) and only advance a, everything else is
@@ -96,6 +97,7 @@ int scePad2CheckDma(int port) {
    sets i gives i the shorter live range, so this file's compiler
    (2.9-ee) allocates it first, as retail. */
 /* Turns a bit mask of buttons into a list of button slots. */
+/* rac1-decomp src/core/mc/memory_card.c: sce_pad2_set_button_order() */
 int pad_expand_button_mask(unsigned char *src, int *out) {
     int bit;
     int a;
@@ -105,7 +107,7 @@ int pad_expand_button_mask(unsigned char *src, int *out) {
     bit = 0;
     a = 0;
     b = 0;
-    for (i = 0; i < 0x28; i++) {
+    for (i = 0; i < PAD2_BUTTONS; i++) {
         if (((*src >> bit) & 1) != 0) {
             out[0] = 1;
             out[2] = a;

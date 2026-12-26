@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -60,8 +61,8 @@ void thrown_item_launch(float *position, Moby *self, float *velocity)
     oldestFrame = 0;
     for (moby = g_moby_list_head; moby != 0; moby = moby->next) {
         /* Grouped to the right: left to right, the two state tests fold into a range check. */
-        if (moby->state == 0xFE ||
-            (moby->state == 0xFD || (moby->oclass != self->oclass || moby == self)))
+        if (moby->state == MOBY_FREE ||
+            (moby->state == MOBY_DELETED || (moby->oclass != self->oclass || moby == self)))
             continue;
         if (oldest == 0 || ((ThrownVars *)moby->pvars)->spawnFrame < oldestFrame) {
             oldestFrame = ((ThrownVars *)moby->pvars)->spawnFrame;
@@ -78,7 +79,7 @@ void thrown_item_launch(float *position, Moby *self, float *velocity)
     random.f[2] = position[2];
     if (CollLine(&random, position, 0, g_hero.moby, 0) != 0) {
         qcopy(self->position, g_collision_hit.point.f);
-        vec_scale_to_length(offset, g_collision_hit.normal.f, 0.0026944445f);
+        vec_scale_to_length(offset, g_collision_hit.normal.f, PER_SEC_SQ(9.7f));
         FastVecAdd(self->position, self->position, offset);
         reflect_vector(vars->velocity, vars->velocity, g_collision_hit.normal.f);
         FastVecScale(vars->velocity, vars->velocity, 0.6f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -133,7 +134,7 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
             snd_start_in_slot(0x17, 0, 0);
             g_aranos_launch_state = 0;
         }
-        angle = FastAddRotations(launch_ctx->child->rotation.f[2], 3.1415927f);
+        angle = FastAddRotations(launch_ctx->child->rotation.f[2], PI);
         g_scene_vector[0] = FastCos(angle) * 0.6f;
         g_scene_vector[1] = FastSin(angle) * 0.6f;
         g_scene_vector[2] = 0.0f;
@@ -165,7 +166,7 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
         if (path->count - 1 < launch_ctx->point_index)
             launch_ctx->point_index = path->count - 1;
         FastVecSub(&offset, &path->points[launch_ctx->point_index], &launch_ctx->child->position);
-        vec_scale_to_length(&offset, &offset, launch_ctx->speed * 0.020000001f);
+        vec_scale_to_length(&offset, &offset, launch_ctx->speed * PAL_SPEED(PER_SEC(1)));
         FastVecAdd(&launch_ctx->child->position, &launch_ctx->child->position, &offset);
         break;
     case 4:

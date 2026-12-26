@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -41,7 +42,7 @@ void swamp_beast_update_awareness_pal(Moby *moby)
     saved[1] = *(VecQuad *)&state->aim.moby;
     if (weapon_select_aim_target(moby,state->aim_target,0,0,state->range,0.5f) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
-        if (target && (target->state) != 254 && (target->state) != 253 && vec_distance_xy(moby->position,target->position) < state->attack_distance) {
+        if (target && target->state != MOBY_FREE && target->state != MOBY_DELETED && vec_distance_xy(moby->position,target->position) < state->attack_distance) {
             *(VecQuad *)state->aim.position = saved[0];
             *(VecQuad *)&state->aim.moby = saved[1];
             target = (u8 *)state->aim.moby;
@@ -71,7 +72,7 @@ void swamp_beast_update_awareness_pal(Moby *moby)
         Moby *goal = (u8 *)state->aim.moby;
         angle = fast_arc_tan(goal->position[0]-moby->position[0],goal->position[1]-moby->position[1]);
         state->joint6_turn.goal[2] = fast_subtract_rotations(angle,moby->rot[2]);
-        joint_turn_update(moby,&state->joint6_turn,4,0.0432f,0.43200004f);
+        joint_turn_update(moby,&state->joint6_turn,4,0.0432f,PAL_ACCEL(0.3f));
         if (moby->position[2] <= level_get_water_height_pal()+0.3f && (moby->behavior >= 2 || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles_pal(moby);
     }
@@ -83,7 +84,7 @@ void swamp_beast_update_awareness_pal(Moby *moby)
             GetFirstMobyInGroup(&iterator,moby->group,0,0);
             while (iterator) {
                 if (iterator->oclass == moby->oclass) {
-                    distance = vec_distance_xy(iterator->position,(g_hero.motion.pos));
+                    distance = vec_distance_xy(iterator->position,g_hero.motion.pos);
                     if (distance < best && iterator->behavior == 3 && iterator->state < 3) {
                         best = distance;
                         *(int *)state->group_leader = *(int *)state->next_stage;

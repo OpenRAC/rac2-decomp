@@ -1,5 +1,6 @@
 /* Updates the active interpolation records owned by this object. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
@@ -100,7 +101,7 @@ void beam_fire_burst(Moby *object)
     position = object->position;
     FastVecSub(delta, *(char **)(&target_info->target) + 0x10, position);
     {
-        float speed = 0.5833333730697632f;
+        float speed = PER_SEC(35);
         qcopy_nc(pos, position);
         vec_scale_to_length(velocity, delta, speed);
     }

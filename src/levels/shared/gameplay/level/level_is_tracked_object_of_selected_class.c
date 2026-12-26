@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "moby_classes.h"
 #include "globals/wave_channels.h"
@@ -62,7 +63,7 @@ s32 level_is_tracked_object_of_selected_class(s32 selection) {
 /* Tells whether a global value is one of three known numbers (0x16, 0x17 or 0x2CE). */
 BatchA_A07_s32 level_is_special_global_value(void) {
     BatchA_A07_s32 value = g_current_map_index[0];
-    return (value == 0x16) | (value == 0x2CE) | (value == 0x17);
+    return (value == LEVEL_DOBBO_ORBIT) | (value == 0x2CE) | (value == LEVEL_DAMOSEL_ORBIT);
 }
 
 /* Always answers 0 (a placeholder check that never passes). */

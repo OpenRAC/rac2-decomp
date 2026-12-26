@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -29,7 +30,7 @@ void moby_destroy_effects_with_burst(Moby *moby,int sparks) {
             random_dir.f[1]=func_002A7878_range(-1,1);
             random_dir.f[2]=func_002A7878_range(-1,1);
             scratch.q=random_dir.q;
-            vec_scale_to_length((char *)velocity,(char *)&scratch,func_002A7878_range(0.05000000447034836f,0.10000000894069672f));
+            vec_scale_to_length((char *)velocity,(char *)&scratch,func_002A7878_range(PER_SEC(3),PER_SEC(6)));
             part_spawn_velocity_particle(moby->position,velocity,0x7F2F4F6F,math_random_int_range(10,15),35000.0f);
         }
     }

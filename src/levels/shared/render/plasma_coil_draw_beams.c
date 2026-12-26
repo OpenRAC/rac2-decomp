@@ -41,8 +41,8 @@ void plasma_coil_draw_beams(void *object)
     g_plasma_coil_beam_points[1][0] = -FastCos(g_plasma_coil_angle_b) * 0.0151f;
     g_plasma_coil_beam_points[1][2] = FastCos(g_plasma_coil_angle_a) * 0.0149f;
     g_plasma_coil_beam_points[1][1] = -(FastSin(g_plasma_coil_angle_a) * 0.015f + 0.4f);
-    g_plasma_coil_angle_a = FastAddRotations(g_plasma_coil_angle_a, 0.4188790917f);
-    g_plasma_coil_angle_b = FastAddRotations(g_plasma_coil_angle_b, 0.4130613208f);
+    g_plasma_coil_angle_a = FastAddRotations(g_plasma_coil_angle_a, 0.4188791f);
+    g_plasma_coil_angle_b = FastAddRotations(g_plasma_coil_angle_b, 0.41306132f);
     {
         float *src = g_plasma_coil_beam_points[0], *dst;
         first = attachments[0];
@@ -62,7 +62,7 @@ void plasma_coil_draw_beams(void *object)
         g_plasma_coil_anchor[3] = 0.0f;
     } else {
         int changed = 0;
-        vec_spring_to_target(g_plasma_coil_anchor, points[1], &changed, 0.25f, 0.2000000179f, 0.5f);
+        vec_spring_to_target(g_plasma_coil_anchor, points[1], &changed, 0.25f, 0.20000002f, 0.5f);
     }
     part_spawn_random_effect((int)moby, (int)g_plasma_coil_anchor, 0x7F00397F, 0x40, 2.0f * *(float *)(state + 0x10) * 0.082499996f);
     part_spawn_random_effect((int)moby, (int)g_plasma_coil_anchor, 0x7F0072FF, 0x78, 2.0f * *(float *)(state + 0x10) * 0.0375f);

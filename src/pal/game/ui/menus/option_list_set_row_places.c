@@ -15,8 +15,8 @@ void menu_set_field_c8_pal(UiOptionList *menu, unsigned int value)
 
 /* Sets the menu position (x, y) and clears the next two words. (PAL) */
 void option_list_set_position_pal(UiOptionList *menu,f32 x,f32 y) {
- (menu->position)[0]=x;
- (menu->position)[1]=y;
+ menu->position[0]=x;
+ menu->position[1]=y;
  ((s32 *)menu->position)[2]=0;
  ((s32 *)menu->position)[3]=0;
 }

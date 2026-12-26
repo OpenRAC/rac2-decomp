@@ -81,29 +81,32 @@ s32 measure_text_width(u8 *text,s32 length,u8 *glyphs) {
 extern u8 g_font_glyphs_small[];
 
 /* Measures how wide text will be in the small font. */
-s32 text_measure_width_small(u8 *text, s32 length) {
-    return measure_text_width(text, length, g_font_glyphs_small);
+/* rac1-decomp src/game/render/draw.c: measure_text_width_regular() */
+int text_measure_width_small(unsigned char *text, int count) {
+    return measure_text_width(text, count, g_font_glyphs_small);
 }
 
 extern u8 g_font_glyphs_medium[];
 
 /* Measures how wide text will be in the medium font. */
-s32 text_measure_width_medium(u8 *text, s32 length) {
-    return measure_text_width(text, length, g_font_glyphs_medium);
+/* rac1-decomp src/game/render/draw.c: measure_text_width_regular() */
+int text_measure_width_medium(unsigned char *text, int count) {
+    return measure_text_width(text, count, g_font_glyphs_medium);
 }
 
 extern u8 g_font_glyphs_large[];
 
 /* Measures how wide text will be in the large font. */
-s32 text_measure_width_large(u8 *text, s32 length) {
-    return measure_text_width(text, length, g_font_glyphs_large);
+/* rac1-decomp src/game/render/draw.c: measure_text_width_regular() */
+int text_measure_width_large(unsigned char *text, int count) {
+    return measure_text_width(text, count, g_font_glyphs_large);
 }
 
-extern int text_measure_width_scaled(u8 *, int, u8 *, float);
 
 /* Measures how wide text will be in the small font at a given size. */
-int text_measure_width_small_scaled(u8 *text, int length, float scale) {
-    return text_measure_width_scaled(text, length, g_font_glyphs_small, scale);
+/* rac1-decomp src/game/render/draw.c: measure_text_width_regular() */
+int text_measure_width_small_scaled(unsigned char *text, int count) {
+    return text_measure_width_scaled(text, count, g_font_glyphs_small);
 }
 
 extern u64 GetEffectTextureDescriptor(int);
@@ -540,10 +543,9 @@ void SetBackgroundColor(s32 red, s32 green, s32 blue) {
 }
 
 /* Asks the display system for a result using the current display buffer. */
-void gfx_query_display_buffer(void)
-{
-    extern void sceGsPutDispEnv(void *);
-    sceGsPutDispEnv((void *)g_fs_aa_buffer_table);
+/* rac1-decomp src/core/kernel/kprintf.c: fs_call_sema_signal() */
+void gfx_query_display_buffer(void) {
+    sceGsPutDispEnv(g_fs_aa_buffer_table);
 }
 
 

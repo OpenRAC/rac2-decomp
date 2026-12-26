@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "pvars/flying_creature.h"
 #include "structs/moby.h"
@@ -20,7 +21,7 @@ void creature_tick_timers_pal(Moby *moby) {
     ref_L26_003DC048_01(&vars->timer_222);
     ref_L26_003DC048_02(moby, &vars->timer_278);
     if (moby->behavior == 2) {
-        angle = ref_L26_003DC048_03(vars->angle, 0.25132746f);
+        angle = ref_L26_003DC048_03(vars->angle, PAL_SPEED(PER_SEC(DEG(720))));
         vars->angle = angle;
         ref_L26_003DC048_04(moby, vars->wobble_270, 1, ref_L26_003DC048_00, angle);
     } else {

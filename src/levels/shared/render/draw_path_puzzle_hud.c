@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -161,7 +162,7 @@ void DrawPathPuzzleHud(Moby *moby)
                         break;
                     }
                 FastVecCross(&axis, &g_puzzle_node_directions[vars->node], &g_puzzle_node_directions[k]);
-                vec_set_direction_with_complement(&axis, &axis, 0.17453294992446899f);
+                vec_set_direction_with_complement(&axis, &axis, DEG(10));
                 quaternion_to_rotation_basis(&axis, &rotation);
                 matrix_mul_vec3(&tip, &g_puzzle_node_directions[vars->node], &rotation);
                 vec_scale_to_length(&tip, &tip, 1.0f);
@@ -191,8 +192,8 @@ void DrawPathPuzzleHud(Moby *moby)
         int pulse;
 
         pulse = FastTweenColor(0x80F0C070, 0x40F0C070,
-                          FastSin(IntToFloat(g_frame_l03_counter % 60) * 0.10471976548433304f
-                                        - 3.14159274f) * half + half);
+                          FastSin(IntToFloat(g_frame_l03_counter % 60) * DEG(6)
+                                        - PI) * half + half);
         value = IntToFloat(vars->amount);
         limit = IntToFloat(g_path_puzzle_timer_max);
         left = g_path_puzzle_label_left + 2;

@@ -1,5 +1,6 @@
-/* DamageNearbyMobys_pal, the PAL copy of DamageNearbyMobys: the same C, where rename StartAttachedEffect becomes StartAttachedEffect_pal; wrap ref_L00_00327B40_00 - 20 (((int)({e}) * 5 + 2) / 6). */
+/* DamageNearbyMobys_pal, the PAL copy of DamageNearbyMobys: the same C, where rename StartAttachedEffect becomes StartAttachedEffect_pal; wrap ref_L00_00327B40_00 - 20 PAL_FRAMES({e}). */
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/spider_bot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -40,7 +41,7 @@ void DamageNearbyMobys_pal(Moby *self)
     Moby *obj;
     float radius;
 
-    if (state->spider_bot_state < (((int)(ref_L00_00327B40_00 - 20) * 5 + 2) / 6))
+    if (state->spider_bot_state < PAL_FRAMES(ref_L00_00327B40_00 - 20))
         return;
     radius = state->body_radius < ref_L00_00327B40_01 ? state->body_radius : ref_L00_00327B40_01;
     count = coll_process_hit(self->position, 0, self, 0, radius);
@@ -56,7 +57,7 @@ void DamageNearbyMobys_pal(Moby *self)
                 vec_scale_to_length(&hit, &hit, 1.0f);
                 make_hit_descriptor(&hit, self, 0x830000, direction,
                               (&g_weapon_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage);
-                *(VecQuad *)hit.direction = *(VecQuad *)direction;
+                vec_copy(hit.direction, direction);
                 hit.enabled = 1;
                 hit.direction[3] = HIT_PUSH_MARK;
                 hit.kind = 5;

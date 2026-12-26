@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -49,7 +50,7 @@ void flash_draw_and_sprite(Moby *object)
             ref_L00_003F7268_00(object->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         }
     }
-    if (context->active != 0 && g_current_map_index != 13 && g_current_map_index != 16 && context->visible != 0) {
+    if (context->active != 0 && g_current_map_index != LEVEL_BOLDAN && g_current_map_index != LEVEL_SNIVELAK && context->visible != 0) {
         width = 0.075f;
         gravity_get_up_direction(object->position, (char *)&up, 1);
         opacity = IntToFloat(context->active);

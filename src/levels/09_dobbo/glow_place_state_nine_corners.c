@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -18,7 +19,7 @@ void glow_place_state_nine_corners(void) {
     int minimum, index, i;
     int maximum = 9999;
     char *object;
-    if (g_current_map_index[0] != 9)
+    if (g_current_map_index[0] != LEVEL_DOBBO)
         return;
     minimum = -1;
     index = 0;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "pvars/joba_purchase.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -18,7 +20,6 @@
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
-extern u32 g_pad_held_flags NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_request_l11_queue[];
 extern ArenaCameraEntry *g_arena_camera_table[] MACRO_ADDR;
@@ -86,7 +87,7 @@ void UpdateJobaPurchaseController(Moby *object) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x27BB, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)object);
-            if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l11_queue, 0x6C)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l11_queue, 0x6C)) {
                 req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
                 moby_set_state(object, 5, -1);
             }
@@ -133,7 +134,7 @@ void UpdateJobaPurchaseController(Moby *object) {
     if (object->next_seq == 0) {
         tracking = 1;
         distance = vec_distance_xy(object->position, g_hero.motion.pos);
-        if (distance < 8.0f && FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - object->position[0], g_hero.motion.body_center[1] - object->position[1])) < 1.5707965f) {
+        if (distance < 8.0f && FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - object->position[0], g_hero.motion.body_center[1] - object->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 120;
             else fast_dec_word_timer(&vars->timer_114);
         } else if (vars->timer_114) {
@@ -143,9 +144,9 @@ void UpdateJobaPurchaseController(Moby *object) {
         if (fast_dec_word_timer(&vars->timer_118)) {
             vars->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             yaw_offset = math_random_float_range(-90.0f, 90.0f);
-            heading = FastAddRotations(object->rot[2], yaw_offset * 0.017453294f);
+            heading = FastAddRotations(object->rot[2], yaw_offset * DEG(1));
             pitch_offset = math_random_float_range(0, 30.0f);
-            vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch_offset * 0.017453294f);
+            vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch_offset * DEG(1));
             FastVecAdd(vars->look_target, vars->look_target, object->position);
         }
         if (vars->timer_114) {
@@ -159,10 +160,10 @@ void UpdateJobaPurchaseController(Moby *object) {
         FastVecSub(difference, destination, origin);
         yaw = fast_subtract_rotations(fast_arc_tan(difference[0], difference[1]), object->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(difference), difference[2]);
-        if (yaw > 1.5707965f) yaw = 1.5707965f;
-        else if (yaw < -1.5707965f) yaw = -1.5707965f;
-        if (pitch > 0.52359885f) pitch = 0.52359885f;
-        else if (pitch < -0.52359885f) pitch = -0.52359885f;
+        if (yaw > DEG(90)) yaw = DEG(90);
+        else if (yaw < -DEG(90)) yaw = -DEG(90);
+        if (pitch > DEG(30)) pitch = DEG(30);
+        else if (pitch < -DEG(30)) pitch = -DEG(30);
         vars->pitch = pitch;
         vars->head_yaw = yaw * 0.6f;
         vars->neck_yaw = yaw * 0.4f;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/bot.h"
 #include "vector_math.h"
@@ -25,19 +27,19 @@ void moby_turn_toward_move_direction_pal(Moby *object) {
     if (value <= 0.0f)
         return;
     length = FastVecLength((float *)state->move.velocity);
-    if (length > 0.020000001f) {
+    if (length > PAL_SPEED(PER_SEC(1))) {
         value = fast_arc_tan(state->move.velocity[0], state->move.velocity[1]);
-        value = FastAddRotations(value, 3.14159274f);
+        value = FastAddRotations(value, PI);
         ref_L03_003C4240_00(object, value);
     }
     ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
-                        g_turn_move_speed * 0.020000001f,
-                        g_turn_move_accel * 0.00040000002f);
+                        g_turn_move_speed * PAL_SPEED(PER_SEC(1)),
+                        g_turn_move_accel * PAL_ACCEL(PER_SEC_SQ(1)));
     ref_L03_003C4240_02((void *)state->route, object->position, &state->route_start);
     target = (unsigned char *)state->move.wall_moby;
     if (target != 0) {
-        if (target->oclass == 0x940 /* moby class 2368 */ || target->oclass == 0x93C /* moby class 2364 */ ||
-            target->oclass == 0x964 /* moby class 2404 */)
+        if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == 0x93C /* moby class 2364 */ ||
+            target->oclass == MOBY_CLASS_GADGEBOT)
             ref_L03_003C4240_03((unsigned char *)state->move.wall_moby, object->position);
     }
 }
@@ -61,9 +63,9 @@ void moby_push_toward_target_pal(Moby *object, void *target)
     }
     FastVecSub(delta, object->position, target);
     delta[2] = 0.0f;
-    vec_scale_to_length(delta, delta, (g_moby_l03_push_scale + g_moby_l03_push_scale) * 0.00040000002f);
+    vec_scale_to_length(delta, delta, (g_moby_l03_push_scale + g_moby_l03_push_scale) * PAL_ACCEL(PER_SEC_SQ(1)));
     FastVecAdd(state->move.velocity, state->move.velocity, delta);
-    vec_clamp_length(state->move.velocity, g_moby_push_clamp * 0.020000001f);
+    vec_clamp_length(state->move.velocity, g_moby_push_clamp * PAL_SPEED(PER_SEC(1)));
 }
 
 extern void part_spawn_at_attachment_points(unsigned char *);
@@ -112,43 +114,43 @@ void moby_pulse_tint_pal(Moby *object) {
         case 7:
                     pair[0] = g_pulse_tint_kind_1_7_color_a;
                     pair[1] = g_pulse_tint_kind_1_7_color_b[0];
-                    scale = g_pulse_tint_kind_1_7_speed * 0.0003490659f;
+                    scale = g_pulse_tint_kind_1_7_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 8:
                     pair[0] = g_pulse_tint_kind_2_8_color_a;
                     pair[1] = g_pulse_tint_kind_2_8_color_b[0];
-                    scale = g_pulse_tint_kind_8_speed * 0.0003490659f;
+                    scale = g_pulse_tint_kind_8_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 2:
                     pair[0] = g_pulse_tint_kind_2_8_color_a;
                     pair[1] = g_pulse_tint_kind_2_8_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 3:
                     pair[0] = g_pulse_tint_kind_3_color_a;
                     pair[1] = g_pulse_tint_kind_3_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 4:
                     pair[0] = g_pulse_tint_kind_4_color_a;
                     pair[1] = g_pulse_tint_kind_4_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 5:
                     pair[0] = g_pulse_tint_kind_5_color_a;
                     pair[1] = g_pulse_tint_kind_5_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 6:
                     pair[0] = g_pulse_tint_kind_6_color_a;
                     pair[1] = g_pulse_tint_kind_6_color_b[0];
-                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    scale = g_pulse_tint_kind_2_6_speed * PAL_SPEED(DEG_PER_SEC(1));
                     goto join;
         case 0:
         default:
                     pair[0] = g_pulse_tint_default_color_a;
                     pair[1] = g_pulse_tint_default_color_b[0];
-                    scale = g_pulse_tint_default_speed * 0.0003490659f;
+                    scale = g_pulse_tint_default_speed * PAL_SPEED(DEG_PER_SEC(1));
             join:
                     angle = FastAddRotations(state->phase, scale);
                     state->phase = angle;

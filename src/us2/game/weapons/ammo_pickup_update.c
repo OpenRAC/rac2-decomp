@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/ammo_pickup.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -9,6 +10,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "game/render.h"
 /* Ammo pickup physics and collection. The corresponding RAC1 body is
  * devestator_ammo_update in trespasser_and_throwing_gloves.c.
  * -G8 supplies the timestamp store; -g retains the division's label padding.
@@ -26,7 +28,6 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
  * Both declarations bind to the same word in each program.
  */
 extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
-extern u32 ref_US2_0030FAC0_00(s32, s32);
 extern void value_forward_three_args_us2(s32, s32, s32);
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo. */
 void ammo_pickup_update_us2(Moby *object)
@@ -44,9 +45,9 @@ void ammo_pickup_update_us2(Moby *object)
                 object->position[2] -= 0.5f;
             }
         }
-        vars->velocity[2] -= 0.0013611112f;
+        vars->velocity[2] -= PER_SEC_SQ(4.9f);
         FastVecAdd(next,object->position,vars->velocity);
-        vars->velocity[2] -= 0.0013611112f;
+        vars->velocity[2] -= PER_SEC_SQ(4.9f);
         qcopy(start,object->position);
         start[2] += 0.1f;
         if (CollLine(start,next,2,0,0)) {
@@ -95,7 +96,7 @@ void ammo_pickup_update_us2(Moby *object)
             object->scale*=1.2f;
             vec_clear_128(vars->velocity);
             elapsed=g_game_time[0]-g_ammo_pickup_time[0];
-            vars->fall_speed=0.13333334f;
+            vars->fall_speed=PER_SEC(8);
             if (subtract_integer_with_clamp(elapsed)>=11) {
                 snd_play_from_class_bank(0,0,object,0xD5);
                 /* Last pickup-sound frame. */
@@ -115,7 +116,7 @@ void ammo_pickup_update_us2(Moby *object)
         ApproachValue(&vars->fall_speed,0.0f,0.006666667f);
         object->position[2]+=vars->fall_speed;
         speed=FastVecLength(vars->velocity);
-        ApproachValue(&speed,1.0666667f,0.006666667f);
+        ApproachValue(&speed,PER_SEC(64),0.006666667f);
         FastVecSub(vars->velocity,g_hero.motion.body_center,object->position);
         if (object->scale==0.0f || FastVecLength(vars->velocity)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(vars->velocity,vars->velocity,speed);
@@ -134,7 +135,7 @@ void ammo_pickup_update_us2(Moby *object)
         s32 *counts;
         phase = g_game_time[0]%60;
         alpha=(f32)object->alpha;
-        factor=FastCos((f32)phase*0.104719676f-3.1415901f);
+        factor=FastCos((f32)phase*0.104719676f-3.14159f);
         pulse=FloatToInt(factor*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,4.0f);
         object->alpha=FloatToInt(alpha);

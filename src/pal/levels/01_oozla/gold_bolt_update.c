@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -9,6 +10,7 @@
 #include "game/animation.h"
 #include "game/save.h"
 #include "structs/vector.h"
+#include "enums/hero_anim.h"
 /* GoldBoltUpdate_pal, the PAL copy of GoldBoltUpdate: the same C, where rename gold_bolt_glow_init becomes gold_bolt_glow_init_pal; rename gfx_draw_glow_rings becomes gfx_draw_glow_rings_pal; rename part_spawn_sparkle_drift becomes part_spawn_sparkle_drift_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename anim_start_blended becomes anim_start_blended_pal; rename set_hero_animation becomes set_hero_animation_pal; rename bobbing_l01_moby_update_2 becomes bobbing_l01_moby_update_2_pal. */
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -90,7 +92,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
         if (g_hero.health.hp == 0) {
             break;
         }
-        if (g_hero.vehicle_mode != 3 && g_hero.vehicle_mode != HERO_AS_RATCHET) {
+        if (g_hero.vehicle_mode != HERO_AS_HOLOGUISE && g_hero.vehicle_mode != HERO_AS_RATCHET) {
             break;
         }
         if (vars->unk_0C != 0) {
@@ -107,9 +109,9 @@ void GoldBoltUpdate_pal(Moby *moby) {
         at.z = 0.0f;
         FastVecAdd(&at, &at, &vars->home);
         vec_clear_128(&look);
-        look.z = FastAddRotations(vars->home[3], 3.141593f);
+        look.z = FastAddRotations(vars->home[3], DEG(180));
         FadeToBlack(8);
-        if (g_hero.vehicle_mode == 3) {
+        if (g_hero.vehicle_mode == HERO_AS_HOLOGUISE) {
             hero_reset_for_area_start(0);
         }
         hero_reset_position_and_direction_pal(&at, &look, 0x6F, 0);
@@ -117,12 +119,12 @@ void GoldBoltUpdate_pal(Moby *moby) {
         at2.x = FastCos(vars->home[3]) * 1.25f;
         at2.y = FastSin(vars->home[3]) * 1.25f;
         at2.z = 0.0f;
-        at2.x += FastCos(FastAddRotations(vars->home[3], 1.5707965f)) * 4.0f;
-        at2.y += FastSin(FastAddRotations(vars->home[3], 1.5707965f)) * 4.0f;
+        at2.x += FastCos(FastAddRotations(vars->home[3], DEG(90))) * 4.0f;
+        at2.y += FastSin(FastAddRotations(vars->home[3], DEG(90))) * 4.0f;
         FastVecAdd(&at2, &at2, &vars->home);
         at2.z += 1.0f;
         vec_clear_128(&look2);
-        look2.z = fast_subtract_rotations(vars->home[3], 1.5707965f);
+        look2.z = fast_subtract_rotations(vars->home[3], DEG(90));
         SetCamera5Pose(&at2, &look2, 1, 0, 0);
         object_copy_vector_to_selected(&at2);
         cam_set_state_rotation(&look2);
@@ -162,7 +164,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
             }
         }
         if (g_hero.anim_flags & 2) {
-            set_hero_animation_pal(0, 0, 25.0f);
+            set_hero_animation_pal(HERO_ANIM_IDLE, 0, 25.0f);
         }
         if (moby->seq != 0 || !fast_dec_word_timer(&(*(s32 *)((u8 *)vars + 0x6C)))) {
             break;

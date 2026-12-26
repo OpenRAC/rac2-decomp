@@ -6,7 +6,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 static __inline__ void GornCopyQuad(void *dst, void *src) {
-    *(VecQuad *)dst = *(VecQuad *)src;
+    vec_copy(dst, src);
 }
 
 /* Spawns a class 0x1211 part at the record that the object's table links to from slot idx, unless
@@ -37,7 +37,7 @@ void gorn_spawn_linked_part_pal(Moby *self, int idx) {
             st = obj->pvars;
             a = st + 0x420;
             b = st + 0x410;
-            scale_vector(a, row, self->scale * 0.0009765599970705807f);
+            scale_vector(a, row, self->scale * 0.00097656f);
             matrix_mul_vec3(a, a, basis);
             FastVecAdd(a, a, pos);
             obj->update_dist = none;

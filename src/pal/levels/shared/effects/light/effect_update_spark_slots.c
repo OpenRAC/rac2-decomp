@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/moving_effect.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -82,7 +83,7 @@ void effect_update_spark_slots_pal(Moby *owner)
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub((char *)v, (char *)&slot->pos, (char *)&slot->start);
-            vec_scale_to_length(v, v, 0.040000003f);
+            vec_scale_to_length(v, v, PAL_SPEED(PER_SEC(2)));
             make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0]);
             packet.kind = 1;
             packet.mode = 3;

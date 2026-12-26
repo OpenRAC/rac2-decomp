@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/ship_item.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -172,7 +173,7 @@ void UpdateHrugisController(Moby *moby)
         if (g_state_frame_count++ < 5 || g_mission_reward_state == 2)
             break;
 
-        hero_l00_set_move_state(0x31, 0);
+        hero_l00_set_move_state(HERO_STATE_RIDE, 0);
         if (g_kind_choosing_flag) {
             hero_set_state_value_c(on);
             g_selected_mission_kind = LockedEntryMenuInput();

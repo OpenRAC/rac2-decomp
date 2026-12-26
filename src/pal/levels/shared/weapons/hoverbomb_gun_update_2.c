@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -78,8 +80,8 @@ void hoverbomb_l04_gun_update_pal(Moby *object) {
             PlayMobySound(0, 0, object);
             start_equipped_item_animation();
             object->state = 2;
-            state->delay = ((s32)(g_hoverbomb_fire_delay) * 5 + 2) / 6;
-            state->repeat = ((s32)(g_hoverbomb_fire_repeat) * 5 + 2) / 6;
+            state->delay = PAL_FRAMES(g_hoverbomb_fire_delay);
+            state->repeat = PAL_FRAMES(g_hoverbomb_fire_repeat);
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_hoverbomb_fire_held == 1) {
             PlayMobySound(1, 0, object);
             g_hoverbomb_fire_held = 0;
@@ -92,8 +94,8 @@ void hoverbomb_l04_gun_update_pal(Moby *object) {
         object->state = 3;
     } else {
         member = state->target;
-        if ((member == 0 || member->oclass != 0x5D8 || (u8)(member->state) == 0xFE ||
-             (u8)(member->state) == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
+        if ((member == 0 || member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member->state == MOBY_FREE ||
+             (u8)member->state == MOBY_DELETED) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
             state->target = 0;
             object->state = 1;
         }

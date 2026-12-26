@@ -73,8 +73,8 @@ char *part_spawn_explosion_pal(Vec4A *position, int flash, int n0, int n1,
             if (state->orient) {
                 FastVecSub(&direction,object->position,(Vec4A *)g_active_camera.pos);
                 vec_scale_to_length(&direction,&direction,1.0f);
-                angle=1.5707963705062866f-FastArcSin(FastVecDot(&direction,(Vec4A *)g_active_camera.matrix[0]));
-                if (angle<0.45378565788269043f) state->orient=1;
+                angle=1.5707964f-FastArcSin(FastVecDot(&direction,(Vec4A *)g_active_camera.matrix[0]));
+                if (angle<0.45378566f) state->orient=1;
                 else state->orient=0;
             }
         } else {

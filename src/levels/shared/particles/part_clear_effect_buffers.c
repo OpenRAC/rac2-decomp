@@ -2,13 +2,13 @@
 
 typedef struct {
     u8 unk_00[0x30];
-    s32 used; /* (assumed) */
+    s32 used; /* assumed */
     u8 unk_34[0xC];
 } EffectA;
 
 typedef struct {
     u8 unk_00[0x7C];
-    s32 used; /* (assumed) */
+    s32 used; /* assumed */
 } EffectB;
 
 typedef struct {

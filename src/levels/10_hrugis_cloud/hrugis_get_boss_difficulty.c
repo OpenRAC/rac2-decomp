@@ -1,4 +1,9 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "pvars/hrugis_beam.h"
+#include "pvars/hrugis_cloud_boss.h"
+#include "pvars/mission_target.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "pvars/hanging_object.h"
@@ -83,12 +88,12 @@ int hrugis_get_boss_difficulty(void) {
 
 /* Sets up the beam moby: starts it in state 1, always drawn, and scaled up from its class. */
 void hrugis_beam_init(Moby *moby) {
-    u8 *vars = moby->pvars;
+    HrugisBeamVars *vars = moby->pvars;
     u8 *hero_info = (u8 *)moby_get_motion_data(moby);
 
     *(s32 *)(hero_info + 0x148) = 2;
     moby_init_spawned_sub_object(moby, 1);
-    *(f32 *)(vars + 0x180) = 2.0f;
+    vars->info.health = 2.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
@@ -123,24 +128,24 @@ void hrugis_boss_init(Moby *moby) {
 
 /* Changes how fast the boss sways: faster while in state 1, slower while in state 2. */
 void hrugis_update_sway_speed(Moby *moby) {
-    u8 *vars = moby->pvars;
+    HrugisCloudBossVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 1:
-        *(f32 *)(vars + 0x2CC) = *(f32 *)(vars + 0x2CC) + 3.87851e-05f;
-        *(f32 *)(vars + 0x2D0) = *(f32 *)(vars + 0x2D0) + 3.87851e-05f;
-        if (*(f32 *)(vars + 0x2CC) > 0.023271061f)
-            *(f32 *)(vars + 0x2CC) = 0.023271061f;
-        if (*(f32 *)(vars + 0x2D0) > 0.011635531f)
-            *(f32 *)(vars + 0x2D0) = 0.011635531f;
+        vars->unk_2CC = vars->unk_2CC + DEG_PER_SEC_SQ(8);
+        vars->unk_2D0 = vars->unk_2D0 + DEG_PER_SEC_SQ(8);
+        if (vars->unk_2CC > PER_SEC(DEG(80)))
+            vars->unk_2CC = PER_SEC(DEG(80));
+        if (vars->unk_2D0 > PER_SEC(DEG(40)))
+            vars->unk_2D0 = PER_SEC(DEG(40));
         break;
     case 2:
-        *(f32 *)(vars + 0x2CC) = *(f32 *)(vars + 0x2CC) - 5.8177648e-05f;
-        *(f32 *)(vars + 0x2D0) = *(f32 *)(vars + 0x2D0) - 5.8177648e-05f;
-        if (*(f32 *)(vars + 0x2CC) < 0.0f)
-            *(f32 *)(vars + 0x2CC) = 0.0f;
-        if (*(f32 *)(vars + 0x2D0) < 0.0f)
-            *(f32 *)(vars + 0x2D0) = 0.0f;
+        vars->unk_2CC = vars->unk_2CC - 5.8177648e-05f;
+        vars->unk_2D0 = vars->unk_2D0 - 5.8177648e-05f;
+        if (vars->unk_2CC < 0.0f)
+            vars->unk_2CC = 0.0f;
+        if (vars->unk_2D0 < 0.0f)
+            vars->unk_2D0 = 0.0f;
         break;
     }
 }
@@ -261,8 +266,8 @@ void UpdateAttachedObjectTransform(u8 *moby)
         }
     } else {
         u8 *parent = (u8 *)vars->parent;
-        FastVecScale(axis, parent + 0xC0, FastSin(1.5707963705062866f));
-        axis[3] = FastCos(1.5707963705062866f);
+        FastVecScale(axis, parent + 0xC0, FastSin(PI / 2));
+        axis[3] = FastCos(PI / 2);
         quaternion_to_rotation_basis(axis, matrix);
         multiply_matrix3x3(moby + 0xC0, matrix, (u8 *)vars->parent + 0xC0);
         qcopy(moby + 0x10, (u8 *)vars->parent + 0x10);
@@ -319,7 +324,7 @@ void hanging_object_aim_joints(u8 *moby) {
     FastVecScale((u8 *)temp,(u8 *)y_axis,dot_value);
     FastVecSub((u8 *)aim_dir,(u8 *)aim_dir,(u8 *)temp);
     vec_scale_to_length(aim_dir,aim_dir,1.0f);
-    angle = (1.57079637f-FastArcSin(FastVecDot(x_axis,aim_dir)))*0.5f;
+    angle = ((PI / 2)-FastArcSin(FastVecDot(x_axis,aim_dir)))*0.5f;
     if (FastVecDot(aim_dir,z_axis)>0.0f) angle=-angle;
     FastVecScale(manip_a+0x10,(u8 *)quat_a,FastSin(angle));
     *(f32 *)(manip_a+0x1C)=FastCos(angle);
@@ -333,7 +338,7 @@ void hanging_object_aim_joints(u8 *moby) {
     dot_value=FastVecDot(aim_dir,y_axis);
     if(dot_value<=-0.3f) dot_value=-0.3f;
     else if(dot_value>0.3f) dot_value=0.3f;
-    angle=(1.57079637f-FastArcSin(dot_value))*0.5f;
+    angle=((PI / 2)-FastArcSin(dot_value))*0.5f;
     FastVecScale(manip_b+0x10,(u8 *)quat_b,-FastSin(angle));
     *(f32 *)(manip_b+0x1C)=FastCos(angle);
 }
@@ -388,8 +393,8 @@ void cloud_puff_init(u8 *moby) {
 
 /* Stops the object's sound effect if it is still playing, and forgets it. */
 void snd_stop_moby_effect(Moby *moby) {
-    u8 *vars = moby->pvars;
-    s32 effect_id = *(s32 *)(vars + 0x26C);
+    MissionTargetVars *vars = moby->pvars;
+    s32 effect_id = vars->effect_id;
 
     if (effect_id != -1) {
         u8 *record = g_effect_l10_record_table + effect_id * 0x70;
@@ -397,14 +402,14 @@ void snd_stop_moby_effect(Moby *moby) {
         if (*(u8 **)(record + 0x88) == moby && *(u8 *)(record + 0x74) != 0)
             snd_stop_voice(effect_id);
     }
-    *(s32 *)(vars + 0x26C) = -1;
+    vars->effect_id = -1;
 }
 
 extern u8 *g_spot_record_table __attribute__((sda));
 
 /* Sets up a small flying piece: puts it at a random spot around the chosen marker. */
 void hrugis_init_flying_piece(u8 *moby) {
-    u8 *vars = ((Moby *)moby)->pvars;
+    MissionTargetVars *vars = ((Moby *)moby)->pvars;
     u8 *spot;
     f32 distance, angle_a, angle_b;
 
@@ -413,9 +418,9 @@ void hrugis_init_flying_piece(u8 *moby) {
     *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 10;
     moby_init_spawned_sub_object(moby, 1);
     spot = g_spot_record_table + g_mission_state.idx * 128;
-    *(s32 *)(vars + 0x26C) = -1;
-    *(f32 *)(vars + 0x180) = 10.0f;
-    *(s32 *)(vars + 0x268) = 0;
+    vars->effect_id = -1;
+    vars->info.health = 10.0f;
+    vars->sound = 0;
     ((Moby *)moby)->scale = 0.04f;
     distance = math_random_float_range(0.0f, *(f32 *)spot);
     angle_a = math_random_angle();
@@ -427,16 +432,16 @@ void hrugis_init_flying_piece(u8 *moby) {
 /* arms one timed effect slot and records it in the state word, skipping out while the
    object is inactive */
 void hrugis_start_timed_effect(u8 *moby) {
-    u8 *vars = ((Moby *)moby)->pvars;
+    MissionTargetVars *vars = ((Moby *)moby)->pvars;
     u8 *hero_info = (u8 *)moby_get_motion_data(moby);
     if (hero_info == 0) return;
     if (*(s32 *)(hero_info + 0x120) == 0) return;
-    if (*(s32 *)(vars + 0x268) != 0) return;
+    if (vars->sound != 0) return;
     SpawnSpaceProjectile(moby, 0x60000080, 1, 0.8f, 0, 2.0f, 1.0f, 1.3f, 0, -1, 0);
     if (math_random_int_below(3) != 0) {
         snd_play_from_class_bank(1, 0, moby, 0xF8E);
     }
-    *(s32 *)(vars + 0x268) = 0x1E;
+    vars->sound = 0x1E;
 }
 
 
@@ -502,13 +507,13 @@ void pulsing_l10_light_update(Moby *moby) {
         moby_data = moby_get_motion_data(moby);
         level = g_current_map_index[0];
         *(s32 *)((u8 *)moby_data + 0x14C) = 0;
-        if (level == 10 && level_get_pending_value() == 2) {
+        if (level == LEVEL_HRUGIS_CLOUD && level_get_pending_value() == 2) {
             moby->flags |= 0x1000;
         } else {
             moby->flags &= 0xEFFF;
         }
         moby_process_collision_hit(moby, 0, 0, 0);
-        phase = FastAddRotations(*(f32 *)(pvars + 0x268), 0.10471977f);
+        phase = FastAddRotations(*(f32 *)(pvars + 0x268), PER_SEC(DEG(360)));
         *(f32 *)(pvars + 0x268) = phase;
         moby->glow_color = FastTweenColor(0x20202020, -1, (FastCos(phase) + 1.0f) * 0.5f);
         break;

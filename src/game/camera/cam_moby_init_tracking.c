@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* Initialize the camera tracking parameters and resolve its initial target. */
@@ -32,11 +33,11 @@ void cam_moby_init_tracking(Moby *obj, int mode, int index, void *target, void *
     qcopy(vars, target);
     qcopy(vars->unk_10, aim);
     vars->unk_38 = 0.45f;
-    vars->unk_3C = 0.033333335f;
+    vars->unk_3C = PER_SEC(2);
     vars->unk_40 = 0.5f;
-    vars->unk_44 = 0.013089971616864204f;
-    vars->unk_48 = angle*0.00027777778f;
-    vars->unk_4C = 0.0017453294713050127f;
+    vars->unk_44 = PER_SEC(DEG(45));
+    vars->unk_48 = angle*PER_SEC_SQ(1);
+    vars->unk_4C = DEG_PER_SEC(6);
     vars->unk_34 = 180;
     ((char *)vars)[0x5e] = tag;
     ((char *)vars)[0x5d] = mode;

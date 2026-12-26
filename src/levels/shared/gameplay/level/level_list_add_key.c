@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/guard.h"
 #include "pvars/levitator_pad.h"
 #include "structs/moby.h"
@@ -77,8 +78,8 @@ void trigger_list_check_hero(Moby *moby)
                 g_hero.glide_boost = 0.25f;
                 continue;
             }
-            hero_state = (unsigned char *)(g_hero.motion.pos) - 0x80;
-            if ((hero_state->vehicle_mode) != 0) {
+            hero_state = (unsigned char *)g_hero.motion.pos - 0x80;
+            if (hero_state->vehicle_mode != 0) {
                 FadeToBlack(10);
                 hero_record_play_counters();
             } else if (hero_state->state.current != HERO_STATE_FATAL_FALL) {
@@ -144,7 +145,7 @@ void levitator_l13_pad_update(Moby *moby)
         break;
     }
     if (moby->in_view != 0) {
-        pulse = FastAddRotations(pvars->pulse, 0.10471977f);
+        pulse = FastAddRotations(pvars->pulse, PER_SEC(DEG(360)));
         pvars->pulse = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)

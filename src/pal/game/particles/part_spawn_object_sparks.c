@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/particles.h"
 #include "vector_math.h"
 
@@ -14,9 +15,9 @@ void part_spawn_object_sparks_pal(char *object, float height)
     int i;
 
     for (i = 0; i < 6; i++) {
-        from[0] = math_random_float_range(-0.020000001f, 0.020000001f);
-        from[1] = math_random_float_range(-0.020000001f, 0.020000001f);
-        from[2] = height + math_random_float_range(-0.0050000004f, 0.0050000004f);
+        from[0] = math_random_float_range(-PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(1)));
+        from[1] = math_random_float_range(-PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(1)));
+        from[2] = height + math_random_float_range(-PAL_SPEED(PER_SEC_SQ(15)), PAL_SPEED(PER_SEC_SQ(15)));
         from[3] = 0.4f;
         qcopy(to, from);
         to[3] = 0.6f;

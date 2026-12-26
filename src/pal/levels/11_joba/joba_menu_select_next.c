@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 
+#include "structs/pad.h"
 #include "pvars/joba_arena.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -26,7 +27,7 @@ void joba_menu_select_next_pal(Moby *object) {
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL)
         hero_l11_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
-    if (PadPressedWithin(0x40, 0x32, 0) != 0) {
+    if (PadPressedWithin(PAD_CROSS, 0x32, 0) != 0) {
         moby_set_state(object, 7, -1);
         state->selected_challenge = state->challenge;
         g_game_flag_table[0x49] = state->selected_challenge;
@@ -44,7 +45,7 @@ void joba_menu_select_next_pal(Moby *object) {
             g_game_flag_table[0x49] = state->selected_challenge;
             return;
         }
-    } else if (PadPressedWithin(0x10, 0x32, 0) != 0) {
+    } else if (PadPressedWithin(PAD_TRIANGLE, 0x32, 0) != 0) {
         arena_reset_encounter_pal(object);
     } else {
         gfx_add_draw_callback_first(joba_menu_draw_header_count_box_pal, object);

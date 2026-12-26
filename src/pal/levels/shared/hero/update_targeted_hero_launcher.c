@@ -1,8 +1,11 @@
 /* UpdateTargetedHeroLauncher_pal, the PAL copy of UpdateTargetedHeroLauncher: the same C, where 0.00027777778f becomes
    0.00040000002f, the timer 10 becomes 8, the limit 1080 becomes 900, the callees take their PAL names, and
-   g_frame_counter is read through the 50 Hz scale ((s32)(x) * 5 + 2) / 6 and without $gp. */
+   g_frame_counter is read through the 50 Hz scale PAL_FRAMES(x) and without $gp. */
 /* Update the launch target, hero motion, fade state, tutorial and looping sound. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/usage_stat.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -70,9 +73,9 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
             if (g_hero.ground_moby==object && g_hero.motion.velocity[2]>0.0f) {
                 multiplier=0.5f;
                 PlayMobySound(1,0,(char *)object);
-                if (g_current_map_index[0]==16) multiplier=0.3f;
+                if (g_current_map_index[0]==LEVEL_SNIVELAK) multiplier=0.3f;
                 distance=vec_distance_xy(g_hero.motion.pos,state->position);
-                rate=g_hero_speed_param_b[0]*(distance*0.00040000002f)*multiplier/g_hero_speed_param_a[0];
+                rate=g_hero_speed_param_b[0]*(distance*PAL_ACCEL(PER_SEC_SQ(1)))*multiplier/g_hero_speed_param_a[0];
                 value=square_root((rate+rate)*distance);
                 FastVecSub(difference,state->position,g_hero.motion.pos);
                 difference[2]=0.0f;
@@ -102,7 +105,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
             g_hero.motion.platform_delta[3]=0.0f;
             if (value!=0.0f) g_hero.motion.move_yaw=fast_arc_tan(state->velocity[0],state->velocity[1]);
             g_hero.invulnerable_frames=8;
-            if (g_current_map_index[0]==17 && !state->active) {
+            if (g_current_map_index[0]==LEVEL_SMOLG && !state->active) {
                 effect=cam_alloc_override_slot_pal(5);
                 state->effect=effect;
                 if (effect) {
@@ -110,7 +113,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
                     qcopy(effect->pad32,&g_effect_quad_pad);
                     effect->f0=g_effect_field_a;
                     state->effect->f4=g_effect_field_b;
-                    state->effect->f12=g_effect_angle_degrees*0.017453294f;
+                    state->effect->f12=g_effect_angle_degrees*DEG(1);
                     state->effect->f30=1;
                     state->effect->f26=1;
                 }
@@ -146,13 +149,13 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
     }
     }
     if (object->in_view && object->state!=3) part_spawn_sparkle_in_triangle_pal(object);
-    if (g_current_map_index[0]==16 && vec_distance_squared_xy(g_hero.motion.pos,object->position)<9.0f) {
+    if (g_current_map_index[0]==LEVEL_SNIVELAK && vec_distance_squared_xy(g_hero.motion.pos,object->position)<9.0f) {
         if (g_subtitle_history[99].count!=0) {
-            if (((s32)(g_frame_counter[0])*5+2)/6-g_subtitle_history[99].last_time>900 || g_subtitle_history[99].last_time==0) subtitle_request_voice_line_pal(0xA0C,99);
-            else if (((s32)(g_frame_counter[0])*5+2)/6>g_subtitle_history[99].last_time) g_subtitle_history[99].last_time=((s32)(g_frame_counter[0])*5+2)/6;
+            if (PAL_FRAMES(g_frame_counter[0])-g_subtitle_history[99].last_time>900 || g_subtitle_history[99].last_time==0) subtitle_request_voice_line_pal(0xA0C,99);
+            else if (PAL_FRAMES(g_frame_counter[0])>g_subtitle_history[99].last_time) g_subtitle_history[99].last_time=PAL_FRAMES(g_frame_counter[0]);
         } else {
             g_subtitle_history[99].count++;
-            if (g_subtitle_history[99].last_time<((s32)(g_frame_counter[0])*5+2)/6) g_subtitle_history[99].last_time=((s32)(g_frame_counter[0])*5+2)/6;
+            if (g_subtitle_history[99].last_time<PAL_FRAMES(g_frame_counter[0])) g_subtitle_history[99].last_time=PAL_FRAMES(g_frame_counter[0]);
             g_subtitle_history[99].level_mask=(g_subtitle_history[99].level_mask|(1U<<g_current_map_index[0]))|0x80000000U;
         }
     }

@@ -60,7 +60,7 @@ void rotating_bouncing_effect_update_pal(Moby *object)
             ref_L00_003DD2B8_04(object, 0.3f, 10.0f, point, -1);
         } else {
             ref_L00_003DD2B8_05(object, ref_L00_003DD2B8_06, point, 0.0f, 0.0f,
-                5, 3, 5, 1.0f, 0.5f, 9.0f, 0.3330000042915344f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
+                5, 3, 5, 1.0f, 0.5f, 9.0f, 0.333f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         }
         ref_L00_003DD2B8_07(object);
         return;

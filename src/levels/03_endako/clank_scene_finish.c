@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/clank_scene.h"
@@ -32,7 +33,7 @@ void clank_scene_finish(Moby *moby)
     *z_value = FastAddRotations(*z_value, -1.0471977f);
     hero_reset_position_and_direction(entry->position, (char *)&copy, 0, 1);
     SetHeroMode(1, 0x3F, entry);
-    g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], 1.0471977f);
+    g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], DEG(60));
     cam_reset_entry(vars->camera);
     script_queue_keyed_request(vars->request_key_20, -1);
     g_clank_scene_done_flag = 1;

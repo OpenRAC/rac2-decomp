@@ -45,7 +45,7 @@ void leviathan_draw_charge_flash_pal(Moby *obj)
             FastVecSub(particle_vel, pos, particle_pos);
             vec_scale_to_length(particle_vel, particle_vel, 0.060000002f);
             part_spawn_fading_drift(particle_pos, particle_vel, 25, 0x804020, particle_type, 0, 127, 5,
-                          math_random_float_range(0.2f, 0.5f) * 210000.0f, 126000.0078125f, 0.0f);
+                          math_random_float_range(0.2f, 0.5f) * 210000.0f, 126000.01f, 0.0f);
         }
     }
 }

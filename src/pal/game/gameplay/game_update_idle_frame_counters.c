@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/menu.h"
@@ -112,7 +114,7 @@ void cutscene_start_pal(int cutscene_id)
     g_cutscene_camera_blend = 0;
     g_scene_playback_state.frame = 0;
     g_scene_playback_state.chunk = 0;
-    if (g_current_map_index == 20)
+    if (g_current_map_index == LEVEL_YEEDIL)
         buffer_size = g_packet_buffer_size[0] - 0x60000;
     else
         buffer_size = g_packet_buffer_size[0] - 0x40000;
@@ -191,7 +193,7 @@ void cutscene_end_pal(void)
     g_cutscene_letterbox_progress = 0;
     g_screen_flash_alpha = 0;
     g_mode_fade_scale = 0;
-    cam_set_transition_frames(5.0f);
+    cam_set_transition_frames(PAL_TO_USA_SPEED(6.0f));
     game_reset_frame_counters();
     g_view_params.fov = 0.62f;
     UpdateViewContext();

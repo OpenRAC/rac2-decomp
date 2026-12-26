@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *posit
         particle->shape = 0;
         particle->spin = math_random_int_below(255);
         particle->texture = *g_forward_particle_byte;
-        particle->timer = (((int)(math_random_int_range(minimum, maximum)) * 5 + 2) / 6);
+        particle->timer = PAL_FRAMES(math_random_int_range(minimum, maximum));
         *(int *)(motion + 0x18) = particle->timer;
         particle->size = scale * 630000.0f;
         if (((float *)position)[3] == -1.0f) {

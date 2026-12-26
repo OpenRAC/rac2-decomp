@@ -22,5 +22,5 @@ void cam_rebuild_look_at_from_hero(void)
     *(VecQuad *)camera->orbit.up = (VecQuad)third.q;
     cam_compute_aim_angles(&camera->orbit, camera->orbit.pos,
                  &g_hero.motion, first.f, second.f, third.f);
-    *(VecQuad *)camera->orbit.rot = *(VecQuad *)camera->orbit.saved_rot;
+    vec_copy(camera->orbit.rot, camera->orbit.saved_rot);
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "globals/camera_control_ptr.h"
 /* follow_camera_setup_pal, the PAL copy of follow_camera_setup (follow_camera_setup): the same C, with
@@ -84,7 +86,7 @@ void follow_camera_setup_pal(CameraOwner *owner)
     camera->bD6 = 0;
     camera->hC6 = 0;
     camera->hD8 = 0;
-    camera->hEC = (g_camera_default_angle_short * 5 + 2) / 6;
+    camera->hEC = PAL_FRAMES(g_camera_default_angle_short);
     camera->fDC = g_camera_default_view_x;
     camera->fE4 = g_camera_default_view_y;
     camera->fE0 = 0.2f;
@@ -123,8 +125,8 @@ void follow_camera_setup_pal(CameraOwner *owner)
     orientation->h0 = 0;
     orientation->f1C = 0.005f;
     orientation->f20 = 0.2f;
-    orientation->f34 = 0.0004188791f;
-    orientation->f38 = 0.0004188791f;
+    orientation->f34 = PAL_ACCEL(DEG_PER_SEC(1));
+    orientation->f38 = PAL_ACCEL(DEG_PER_SEC(1));
     orientation->i10 = 0;
     orientation->iC = 0;
     orientation->h2 = 0;
@@ -140,7 +142,7 @@ void follow_camera_setup_pal(CameraOwner *owner)
     rotation->i4 = 0;
     rotation->iC = 0;
     rotation->i10 = 0;
-    rotation->f18 = 0.523598849773407f;
+    rotation->f18 = DEG(30);
     rotation->i1C = 0;
     rotation->i20 = 0;
     rotation->i24 = 0;
@@ -166,11 +168,11 @@ void follow_camera_setup_pal(CameraOwner *owner)
     vec_clear_128(tracker->direction);
     if (owner->handoff == 2) {
         cam_follow_init_from_hero((unsigned char *)owner);
-        *(VecQuad *)(owner->previous) = *(VecQuad *)owner;
+        vec_copy(owner->previous, owner);
         if (g_camera_control_ptr[0]->mode == 7 && hero->frames_off_ground == 0)
             orientation->h0 = 0;
         else {
-            int t = (g_camera_default_frame_count * 5 + 2) / 6;
+            int t = PAL_FRAMES(g_camera_default_frame_count);
             orientation->h0 = t;
             orientation->f24 = 1.0f / IntToFloat((short)t);
         }
@@ -179,9 +181,9 @@ void follow_camera_setup_pal(CameraOwner *owner)
         cam_follow_update_orientation(1);
     }
     FastVecSub(movement, owner->pos, camera->direction);
-    *(VecQuad *)(movement->previous) = *(VecQuad *)movement;
-    *(VecQuad *)root = *(VecQuad *)(owner->pos);
-    *(VecQuad *)(tracker->previous) = *(VecQuad *)(owner->pos);
+    vec_copy(movement->previous, movement);
+    vec_copy(root, owner->pos);
+    vec_copy(tracker->previous, owner->pos);
     distance = FastVecDot(movement, ((VecQuad *)g_hero.gravity_dir));
     FastVecScale(&projected, ((VecQuad *)g_hero.gravity_dir), distance);
     FastVecSub(&difference, movement, &projected);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -82,7 +83,7 @@ void target_pad_update_pal(Moby *obj)
     u16 id;
     u8 *counter;
 
-    vars->phase = FastAddRotations(vars->phase, 0.12566373f);
+    vars->phase = FastAddRotations(vars->phase, PAL_SPEED(PER_SEC(DEG(360))));
     shade = FloatToInt(FastSin(vars->phase) * 128.0f);
     if (shade > 128)
         shade = 128;

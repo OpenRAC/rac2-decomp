@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -47,7 +49,7 @@ void spark_trail_shot_update_pal(Moby *moby)
         if (trail->attachment) matrix_mul_vec3(&direction, trail->direction, trail->attachment + 0xC0);
         else qcopy(&direction, trail->direction);
         FastVecCross(&axis, &up, &direction);
-        vec_set_direction_with_complement(&axis, &axis, g_trail_axis_turn_rate * 0.0003490659f);
+        vec_set_direction_with_complement(&axis, &axis, g_trail_axis_turn_rate * PAL_SPEED(DEG_PER_SEC(1)));
         quaternion_to_rotation_basis(&axis, rotation);
         multiply_matrix3x3(moby->rot_rows, rotation, moby->rot_rows);
         qcopy(&previous_position, moby->position);
@@ -65,7 +67,7 @@ void spark_trail_shot_update_pal(Moby *moby)
         }
         magnitude = FastVecLength(&displacement);
         for (i = 0; i < g_trail_particle_count; i++) {
-            size = (math_random_int_range(g_trail_size_range_gp, g_trail_size_range[1]) * 5 + 2) / 6;
+            size = PAL_FRAMES(math_random_int_range(g_trail_size_range_gp, g_trail_size_range[1]));
             count = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
             life = math_random_float_range(g_trail_life_range_gp, g_trail_life_range[1]) * 210000.0f;
             speed.f[0] = magnitude;

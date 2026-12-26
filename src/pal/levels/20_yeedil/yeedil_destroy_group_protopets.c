@@ -27,7 +27,7 @@ void yeedil_destroy_group_protopets_pal(Moby *self) {
         member = g_group_l20_member_table[0] + ((*entry & 0x7FFF) << 8);
         if (member == 0)
             break;
-        if (member->oclass == MOBY_CLASS_PROTOPET && (member->state) != 0xFE && (member->state) != 0xFD) {
+        if (member->oclass == MOBY_CLASS_PROTOPET && member->state != MOBY_FREE && member->state != MOBY_DELETED) {
             SetDeathBits_pal(member, 0, 1);
             protopet_end_action(member, 0);
         }

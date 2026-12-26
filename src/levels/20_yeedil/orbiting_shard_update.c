@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -45,19 +46,19 @@ void orbiting_shard_update(unsigned char *moby)
     qcopy(old, moby + 0x10);
     switch (moby[0x20]) {
     case 0:
-        math_step_value_toward_target(&shard->radius, &shard->radiusSpeed, shard->targetRadius, g_shard_radius_speed * 0.00027777778f, g_shard_radius_speed * 0.00027777778f, g_shard_radius_param * 0.016666668f);
+        math_step_value_toward_target(&shard->radius, &shard->radiusSpeed, shard->targetRadius, g_shard_radius_speed * PER_SEC_SQ(1), g_shard_radius_speed * PER_SEC_SQ(1), g_shard_radius_param * PER_SEC(1));
         ((float *)(moby + 0x10))[0] = FastCos(shard->angle) * shard->radius;
         ((float *)(moby + 0x10))[1] = FastSin(shard->angle) * shard->radius;
         ((float *)(moby + 0x10))[2] = 0.0f;
         FastVecAdd(moby + 0x10, moby + 0x10, *(char **)(moby + 0xB8) + 0x10);
         ((float *)(moby + 0x10))[2] = old[2];
         if (math_fabs(shard->radius - shard->targetRadius) < 0.5f) {
-            speed = g_shard_spin_target * 0.00029088825f;
+            speed = g_shard_spin_target * DEG_PER_SEC(1);
             if (shard->reverse == 0)
                 speed = -speed;
-            ApproachValue(&shard->spin, speed, g_shard_spin_rate * 4.8481376e-06f);
+            ApproachValue(&shard->spin, speed, g_shard_spin_rate * DEG_PER_SEC_SQ(1));
             shard->angle = FastAddRotations(shard->angle, shard->spin);
-            math_step_value_toward_target((float *)(moby + 0x18), &shard->zSpeed, shard->targetZ, g_shard_z_speed * 0.00027777778f, g_shard_z_speed * 0.00027777778f, g_shard_z_rate * 0.016666668f);
+            math_step_value_toward_target((float *)(moby + 0x18), &shard->zSpeed, shard->targetZ, g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_rate * PER_SEC(1));
             if (math_fabs(((float *)(moby + 0x10))[2] - shard->targetZ) < 0.1f)
                 shard->targetZ = shard->baseZ + math_random_float_range(3.0f, 8.0f);
         }
@@ -76,17 +77,17 @@ void orbiting_shard_update(unsigned char *moby)
         {
             float rate;
 
-            { float z_rate = g_shard_z_rate * 0.016666668f; math_step_value_toward_target((float *)(moby + 0x18), &shard->zSpeed, shard->baseZ + 1.0f, g_shard_z_speed * 0.00027777778f, g_shard_z_speed * 0.00027777778f, z_rate); }
-            rate = g_shard_length_rate * 0.016666668f;
+            { float z_rate = g_shard_z_rate * PER_SEC(1); math_step_value_toward_target((float *)(moby + 0x18), &shard->zSpeed, shard->baseZ + 1.0f, g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_speed * PER_SEC_SQ(1), z_rate); }
+            rate = g_shard_length_rate * PER_SEC(1);
             FastVecSub(target, g_hero.motion.near_ground_point, moby + 0x10);
             target[2] = 0.0f;
             vec_scale_to_length(target, target, rate);
             FastVecSub(delta, target, shard->velocity);
-            vec_scale_to_length(delta, delta, g_shard_delta_length * 0.00027777778f);
+            vec_scale_to_length(delta, delta, g_shard_delta_length * PER_SEC_SQ(1));
             FastVecAdd(shard->velocity, shard->velocity, delta);
             vec_scale_to_length(shard->velocity, shard->velocity, rate);
             FastVecAdd(moby + 0x10, moby + 0x10, shard->velocity);
-            if (FastDiffRots(((Moby *)moby)->rot[2], fast_arc_tan(g_hero.motion.pos[0] - ((float *)(moby + 0x10))[0], g_hero.motion.pos[1] - ((float *)(moby + 0x10))[1])) > 1.5707964f)
+            if (FastDiffRots(((Moby *)moby)->rot[2], fast_arc_tan(g_hero.motion.pos[0] - ((float *)(moby + 0x10))[0], g_hero.motion.pos[1] - ((float *)(moby + 0x10))[1])) > (PI / 2))
                 moby_set_state(moby, 2, -1);
         }
         break;
@@ -94,7 +95,7 @@ void orbiting_shard_update(unsigned char *moby)
         {
             float length = FastVecLength(shard->velocity);
 
-            ApproachValue(&length, g_shard_length_rate * 0.016666668f, 0.0027777778f);
+            ApproachValue(&length, g_shard_length_rate * PER_SEC(1), PER_SEC_SQ(10));
             vec_scale_to_length(shard->velocity, shard->velocity, length);
             FastVecAdd(moby + 0x10, moby + 0x10, shard->velocity);
             if (moby[0x31] == 0) {
@@ -107,7 +108,7 @@ void orbiting_shard_update(unsigned char *moby)
     FastVecSub(delta, moby + 0x10, old);
     ((Moby *)moby)->rot[2] = fast_arc_tan(delta[0], delta[1]);
     ((Moby *)moby)->rot[1] = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-    ((Moby *)moby)->rot[0] = FastAddRotations(((Moby *)moby)->rot[0], 0.052359887f);
+    ((Moby *)moby)->rot[0] = FastAddRotations(((Moby *)moby)->rot[0], PER_SEC(DEG(180)));
     if ((g_frame_l20_counter & 3) == (((int)moby >> 8) & 3)) {
         int i;
 

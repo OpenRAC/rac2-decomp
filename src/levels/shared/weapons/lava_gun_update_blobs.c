@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
@@ -68,9 +69,9 @@ void lava_gun_update_blobs(Moby *object)
                 entry->handle = -1;
                 qcopy_nc(&entry->accel, &temp);
                 vec_scale_to_length(&small, &temp, 0.01f);
-                angles.f[0] = math_random_float_range(-0.7853981853f, 0.7853981853f);
-                angles.f[1] = math_random_float_range(-0.7853981853f, 0.7853981853f);
-                angles.f[2] = math_random_float_range(-0.7853981853f, 0.7853981853f);
+                angles.f[0] = math_random_float_range(-(PI / 4), PI / 4);
+                angles.f[1] = math_random_float_range(-(PI / 4), PI / 4);
+                angles.f[2] = math_random_float_range(-(PI / 4), PI / 4);
                 euler_to_matrix(rot, &angles);
                 rot[3].f[0] = 0;
                 rot[3].f[1] = 0;

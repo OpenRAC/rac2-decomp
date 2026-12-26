@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -44,15 +45,15 @@ void entity_finish_update(Moby *moby)
     src = moby->position;
     dst = vars->vec_2E0;
     FastVecSub(&oldPos, src, dst);
-    *(VecQuad *)dst = *(VecQuad *)src;
+    vec_copy(dst, src);
     if (g_cutscene_l07_active_flag != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {
-        smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.20943954586982727f);
+        smoothedAngle = FastAddRotations(vars->smoothed_angle, PER_SEC(DEG(720)));
         vars->smoothed_angle = smoothedAngle;
         enemy_attach_turn_child_parts(smoothedAngle, moby, &vars->first_blade, 1, &oldPos);
     } else {
-        smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.011635531f);
+        smoothedAngle = FastAddRotations(vars->smoothed_angle, PER_SEC(DEG(40)));
         vars->smoothed_angle = smoothedAngle;
         enemy_attach_turn_child_parts(smoothedAngle, moby, &vars->first_blade, 0, &oldPos);
     }

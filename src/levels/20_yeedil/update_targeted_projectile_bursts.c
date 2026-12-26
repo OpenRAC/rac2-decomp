@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeedil_turret.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -59,7 +60,7 @@ void UpdateTargetedProjectileBursts(Moby *moby)
                 state->aim.moby = selected;
                 qcopy(aim, selected + 0x10);
             }
-            angle = FastAddRotations(g_camera_l20_state.yaw, math_random_signed_float_range(20.0f, 70.0f) * 0.017453294f);
+            angle = FastAddRotations(g_camera_l20_state.yaw, math_random_signed_float_range(20.0f, 70.0f) * DEG(1));
             radius = math_random_float_range(5.0f, 15.0f);
             savedHeight = state->goal[2];
             state->goal[0] = FastCos(angle) * radius;
@@ -92,7 +93,7 @@ void UpdateTargetedProjectileBursts(Moby *moby)
             matrix_mul_vec3(origin, g_turret_l20_muzzle_offset, moby->rot_rows);
             FastVecAdd(origin, origin, moby->position);
             FastVecSub(velocity, target, origin);
-            vec_scale_to_length(velocity, velocity, g_turret_l20_shot_speed * 0.016666668f);
+            vec_scale_to_length(velocity, velocity, g_turret_l20_shot_speed * PER_SEC(1));
             projectile_l20_spawn(moby, origin, velocity, (float)state->info.damage);
             ApproachValue(&state->extra_distance, 4.0f, 1.0f);
         }

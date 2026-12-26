@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 
@@ -28,9 +29,9 @@ void tv_l01_screens_update_us2(Moby *moby) {
         }
         if (vars != 0) {
             if (g_hero_l01_control_mode == 2) {
-                math_store_angle_update_result(moby, vars + 0xC, 0.055268768f, (s32)0x80AABED2u, (s32)0x80466464u);
+                math_store_angle_update_result(moby, vars + 0xC, DEG_PER_SEC(190), (s32)0x80AABED2u, (s32)0x80466464u);
             } else {
-                math_store_angle_update_result(moby, vars + 0xC, 0.037815473f, (s32)0x8096AAAAu, (s32)0x80466464u);
+                math_store_angle_update_result(moby, vars + 0xC, PER_SEC(DEG(130)), (s32)0x8096AAAAu, (s32)0x80466464u);
             }
         }
         break;

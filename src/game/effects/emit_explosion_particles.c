@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/emit_explosion_particles.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -78,15 +79,15 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
             size = math_random_float_range(0.6f, 1.0f) * state->spread;
             speed = math_random_float_range(9.0f, 12.0f) * state->spread;
-            angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.x = FastCos(angle) * 0.01666666753590107f * speed;
-            velocity.y = FastSin(angle) * 0.01666666753590107f * speed;
+            angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, DEG(80)));
+            velocity.x = FastCos(angle) * PER_SEC(1) * speed;
+            velocity.y = FastSin(angle) * PER_SEC(1) * speed;
             velocity.z = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * state->spread;
-            velocity.z = speed * 0.01666666753590107f;
+            velocity.z = speed * PER_SEC(1);
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x407FFF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.004055555909872055f, 1);
-            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x20FF, -(spin * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.004055555909872055f, 0);
+            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x407FFF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.004055556f, 1);
+            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x20FF, -(spin * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.004055556f, 0);
             if (particle) particle[2] = ((EffectTextures *)g_particle_texture_table)->a[0];
         }
     }
@@ -104,14 +105,14 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
             size = math_random_float_range(0.75f, 1.5f) * state->spread;
             speed = math_random_float_range(9.0f, 12.0f) * state->spread;
-            angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.x = FastCos(angle) * 0.01666666753590107f * speed;
-            velocity.y = FastSin(angle) * 0.01666666753590107f * speed;
+            angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, DEG(80)));
+            velocity.x = FastCos(angle) * PER_SEC(1) * speed;
+            velocity.y = FastSin(angle) * PER_SEC(1) * speed;
             velocity.z = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * state->spread;
-            velocity.z = speed * 0.01666666753590107f;
+            velocity.z = speed * PER_SEC(1);
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x8FFF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.004055555909872055f, 5);
+            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x8FFF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.004055556f, 5);
         }
     }
     {
@@ -128,14 +129,14 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
             size = math_random_float_range(0.6f, 1.0f) * state->spread;
             speed = math_random_float_range(9.0f, 12.0f) * state->spread;
-            angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.x = FastCos(angle) * 0.01666666753590107f * speed;
-            velocity.y = FastSin(angle) * 0.01666666753590107f * speed;
+            angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, DEG(80)));
+            velocity.x = FastCos(angle) * PER_SEC(1) * speed;
+            velocity.y = FastSin(angle) * PER_SEC(1) * speed;
             velocity.z = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * state->spread;
-            velocity.z = speed * 0.01666666753590107f;
+            velocity.z = speed * PER_SEC(1);
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x3064FF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.004055555909872055f, 3);
+            particle = part_spawn_fading_drift(&pos, &velocity, life, 0x3064FF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.004055556f, 3);
         }
     }
     {
@@ -144,22 +145,22 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             float speed, angle, turn;
             int life;
             speed = math_random_float_range(15.0f, 20.0f) * state->spread;
-            FastVecScale(&pos, object->rot_rows, speed * 0.01666666753590107f);
-            angle = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
-            turn = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
+            FastVecScale(&pos, object->rot_rows, speed * PER_SEC(1));
+            angle = math_random_signed_float_range(DEG_PER_SEC(900), DEG(80));
+            turn = math_random_signed_float_range(DEG_PER_SEC(900), DEG(80));
             math_build_axis_angle_quat(&rotated, object->rot_rows[1], angle);
             vec_rotate_by_quaternion(&velocity, &pos, &rotated);
             math_build_axis_angle_quat(&rotated, object->rot_rows, turn);
             vec_rotate_by_quaternion(&velocity, &velocity, &rotated);
             FastVecAdd(&velocity, &velocity, attachment);
             life = math_random_int_range(20, 35);
-            part_spawn_trail_2(object->position, &velocity, life, 0.004055555909872055f);
+            part_spawn_trail_2(object->position, &velocity, life, 0.004055556f);
         }
     }
     if (state->has_sound) {
         *(VecQuad *)&velocity = 0;
-        velocity.z = state->spread * 0.13333334028720856f;
-        *(VecQuad *)&pos = *(VecQuad *)&velocity;
+        velocity.z = state->spread * PER_SEC(8);
+        vec_copy(&pos, &velocity);
         FastVecAdd(&pos, &pos, attachment);
         part_spawn_shockwave_ring(object, object->position, &pos, 16, 255, 0, 0, 40, state->spread * 3.5f);
     }
@@ -175,12 +176,12 @@ void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float 
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
             pos.y = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
             pos.z = object->position[2] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
-            size = math_random_float_range(0.01666666753590107f, 0.03333333507180214f) * state->spread;
-            turn = math_random_signed_float_range(0.0f, 1.396263599395752f);
-            height = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707964897155762f));
+            size = math_random_float_range(PER_SEC(1), PER_SEC(2)) * state->spread;
+            turn = math_random_signed_float_range(0.0f, DEG(80));
+            height = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(90)));
             vec_build_spherical_offset(&velocity, size, height, turn);
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = SpawnSpinningSparkParticle(&pos, 0.0f, 1.0f, 1.0099999904632568f, sign, &velocity, state->spread * 315000.0f, 0x7F60A0FF, 0);
+            particle = SpawnSpinningSparkParticle(&pos, 0.0f, 1.0f, 1.01f, sign, &velocity, state->spread * 315000.0f, 0x7F60A0FF, 0);
             if (particle) {
                 EffectParticleData *data = (EffectParticleData *)(particle + 0x20);
                 *(short *)(particle + 0xA) = math_random_int_range(40, 70);

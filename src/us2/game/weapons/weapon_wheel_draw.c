@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 #include "vector_math.h"
@@ -35,11 +36,11 @@ int weapon_wheel_draw_us2(char *menu)
     if(selection_fade>1.0f) selection_fade=1.0f; else if(selection_fade<0.0f) selection_fade=0.0f;
     alpha=FloatToInt(menu_fade*128.0f);
     i=0;
-    x=(*(int *)((char *)(menu)+0x50)); y=(*(int *)((char *)(menu)+0x54));
+    x=(*(int *)((char *)menu+0x50)); y=(*(int *)((char *)menu+0x54));
     hud_screen_position(menu,&x,&y);
     for(;i<g_radial_slot_count;i++) {
-        FastAddRotations(((float)i*2.0f*3.1415927f)/(float)g_radial_slot_count-3.1415927f,1.5707964f);
-        if((*(int *)((char *)(menu)+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
+        FastAddRotations(((float)i*2.0f*PI)/(float)g_radial_slot_count-PI,(PI / 2));
+        if((*(int *)((char *)menu+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
             float label_slot=(float)(i+7);
             if(label_slot>7.0f) label_slot-=8.0f;
             hud_select_ring_slot(&g_ui->hud.hud,1,label_slot);
@@ -48,7 +49,7 @@ int weapon_wheel_draw_us2(char *menu)
             g_ui->wheel_alpha=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
         }
     }
-    selected=(*(int *)((char *)(menu)+0x74));
+    selected=(*(int *)((char *)menu+0x74));
     if(selected>=0 && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0)) && !g_notice_owner) {
         int item_id=g_weapon_menu_slots[selected], value;
         float opacity;
@@ -93,5 +94,5 @@ int weapon_wheel_draw_us2(char *menu)
             } else text_draw_centered_small(x+105,text_y,color,text,-1);
         }
     }
-    return (*(int *)((char *)(menu)+0x58));
+    return (*(int *)((char *)menu+0x58));
 }

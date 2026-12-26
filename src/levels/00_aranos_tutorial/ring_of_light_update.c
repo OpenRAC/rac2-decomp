@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/ring_of.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -45,7 +46,7 @@ void ring_of_light_update(Moby *obj) {
         angle = 0.0f;
         frame.direction.f[3] = 1.0f;
         frame.direction.f[2] = angle;
-        step = 6.283186f / (IntToFloat(9) - 1.0f);
+        step = DEG(360) / (IntToFloat(9) - 1.0f);
         p = ctx;
         i = 8;
         do {
@@ -63,8 +64,8 @@ void ring_of_light_update(Moby *obj) {
         obj->state = 2;
     }
     if ((unsigned char)obj->state == 2) {
-        frame.offset.f[0] = FastCos(obj->rot[2]) * 0.083333336f;
-        frame.offset.f[1] = FastSin(obj->rot[2]) * 0.083333336f;
+        frame.offset.f[0] = FastCos(obj->rot[2]) * PER_SEC(5);
+        frame.offset.f[1] = FastSin(obj->rot[2]) * PER_SEC(5);
         frame.offset.f[2] = 0.0f;
         FastVecAdd(obj->position, &frame.offset, obj->position);
         if (++ctx->frames > 0x207) {
@@ -93,7 +94,7 @@ void ring_of_light_update(Moby *obj) {
                     sign = sign - 1;
                 }
                 yaw = math_random_angle();
-                pitch = math_random_float_range(0.3490659f, 1.5358898639678955f);
+                pitch = math_random_float_range(DEG(20), DEG(88));
                 speed = math_random_float_range(0.05f, 0.1f);
                 vec_build_spherical_offset(&frame.direction, speed, yaw, pitch);
                 qcopy(&frame.rotated, &frame.position);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -57,34 +58,34 @@ int UpdateAimTurn(Moby *object, char *target) {
     g_mothership_aim_dot = FastVecDot((char *)&local.direction, (char *)&g_mothership_aim_direction);
     g_mothership_line_clear = CollLine(g_boss_joint_world_pos, g_player_target_point, 16, g_hero.moby, 0) == 0;
     direction = (char *)&local.direction;
-    speed = g_boss_turn_speed_default * 0.00029088825f;
+    speed = g_boss_turn_speed_default * DEG_PER_SEC(1);
     if (state->path_is_clear && state->target_is_visible) {
         mode = ((unsigned char *)object)[0x20];
         if ((unsigned char)mode != 7 || g_boss_half_time_frames / 2 < g_enemy_relocate_count) {
-            if ((unsigned char)mode == 16) speed = g_boss_turn_speed_mode_sixteen * 0.00029088825f;
-            else if ((unsigned)(mode - 13) < 3) speed = g_boss_turn_speed_mode_thirteen * 0.00029088825f;
+            if ((unsigned char)mode == 16) speed = g_boss_turn_speed_mode_sixteen * DEG_PER_SEC(1);
+            else if ((unsigned)(mode - 13) < 3) speed = g_boss_turn_speed_mode_thirteen * DEG_PER_SEC(1);
         }
         FastVecCross((char *)&local.cross, direction, (char *)&g_mothership_aim_direction);
         dot = FastVecDot((char *)&local.cross, object->rot_rows[1]);
         angle = FastArcSin(dot);
-        FastNormalizeAngle(angle + 1.5707964f);
+        FastNormalizeAngle(angle + (PI / 2));
         if (dot < 0.0f) state->speed = -speed;
         else state->speed = speed;
         state->body_turn = FastAddRotations(state->body_turn, state->speed);
         if (state->joint27_part.attached == 0) AttachManipulator((unsigned char *)object, 39, &state->joint27_part);
         build_axis_rotation_quaternion(state->joint27_part.quat.f, 1, state->body_turn);
-        state->body_turn = fast_subtract_rotations(state->body_turn, state->speed * 0.00029088825f);
+        state->body_turn = fast_subtract_rotations(state->body_turn, state->speed * DEG_PER_SEC(1));
         mothership_turn_joints(object, 1.0f, 1.0f);
         return 1;
     }
     if ((unsigned)((unsigned char)(s8)object->state - 13) < 2) g_boss_part_mode_flag = 1;
     if (!state->path_is_clear) {
-        state->speed = -(g_boss_turn_speed_negative * 0.00029088825f);
+        state->speed = -(g_boss_turn_speed_negative * DEG_PER_SEC(1));
         if (state->body_turn > 0.0f) {
             state->body_turn += state->speed;
             if (state->joint27_part.attached == 0) AttachManipulator((unsigned char *)object, 39, &state->joint27_part);
             build_axis_rotation_quaternion(state->joint27_part.quat.f, 1, state->body_turn);
-            state->body_turn = fast_subtract_rotations(state->body_turn, state->speed * 0.00029088825f);
+            state->body_turn = fast_subtract_rotations(state->body_turn, state->speed * DEG_PER_SEC(1));
             mothership_turn_joints(object, -1.0f, -1.0f);
         }
     }

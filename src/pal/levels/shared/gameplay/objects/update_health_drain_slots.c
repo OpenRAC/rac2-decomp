@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -35,7 +36,7 @@ void UpdateHealthDrainSlots_pal(Moby *object)
             int remove;
             float *health;
 
-            record->phase = FastAddRotations(record->phase, 0.25132746f);
+            record->phase = FastAddRotations(record->phase, PAL_SPEED(PER_SEC(DEG(720))));
             remove = 0;
             if (*(signed char *)(record->object + 0x20) < 0)
                 remove = 1;

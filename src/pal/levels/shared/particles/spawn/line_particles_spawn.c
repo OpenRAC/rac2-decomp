@@ -1,5 +1,6 @@
-/* line_particles_spawn_pal, the PAL copy of SpawnLineParticles: the same C, where rename part_spawn_cloud becomes part_spawn_cloud_pal; wrap life (((int)({e}) * 5 + 2) / 6). */
+/* line_particles_spawn_pal, the PAL copy of SpawnLineParticles: the same C, where rename part_spawn_cloud becomes part_spawn_cloud_pal; wrap life PAL_FRAMES({e}). */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "pvars/homing_shot3799.h"
 #include "structs/moby.h"
@@ -54,7 +55,7 @@ void line_particles_spawn_pal(Moby *self, Vec4 *origin)
             color = 0x7F7F7F;
             alpha = 0x50;
         }
-        part = part_spawn_cloud_pal(position.f, velocity.f, (((int)(life) * 5 + 2) / 6), alpha, color, spin, 21000.0f, size, 1.0f, 0.0f, 1.0f);
+        part = part_spawn_cloud_pal(position.f, velocity.f, PAL_FRAMES(life), alpha, color, spin, 21000.0f, size, 1.0f, 0.0f, 1.0f);
         FastVecAdd(position.f, position.f, step.f);
         if (part != 0) {
             part->texture = *g_part_tex_l00_by_type.texture;

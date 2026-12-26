@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -120,7 +121,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
             moby_set_state(self, 9, 3);
             vars->unk_276 = 0;
             if (vars->unk_270 < 250)
-                vars->unk_270 = (((int)(math_random_int_range(480, 600)) * 5 + 2) / 6);
+                vars->unk_270 = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 2: {
@@ -177,7 +178,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
                 moby_set_state(self, 9, 3);
                 if (self->next_seq != 6)
                     anim_start_blended_pal(self, 6, 0, 0x8);
-                vars->unk_270 = (((int)(math_random_int_range(580, 600)) * 5 + 2) / 6);
+                vars->unk_270 = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;
@@ -191,10 +192,10 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
         }
         vars->sound = -1;
         if ((flags & 1) || vars->unk_20 <= 0.0f) {
-            char *child;
+            Moby *child;
             PlayMobySound(0xC, 0, self);
             child = vars->child;
-            if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7)
+            if (child != 0 && child->oclass == 0xAB7)
                 DeleteMoby(child);
             *(VecQuad *)point = 0;
             point[2] = 0.75f;
@@ -218,7 +219,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
                 moby_set_state(self, 9, 3);
                 if (self->next_seq != 6)
                     anim_start_blended_pal(self, 6, 0, 0x8);
-                vars->unk_270 = (((int)(math_random_int_range(580, 600)) * 5 + 2) / 6);
+                vars->unk_270 = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;
@@ -280,7 +281,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
             math_step_value_toward_target(&self->position[2], (char *)vars + 0x280, height, 0.020000001f, 0.19600002f, 0.20000002f);
         } else {
             int index;
-            char *child;
+            Moby *child;
             STUB_printf(g_str_flying_enemy_debug, vars->unk_2A0);
             index = vars->sound;
             if (index != -1) {
@@ -294,7 +295,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
                 anim_start_blended_pal(self, 0xE, 0, 2);
             self->collision = self->pclass->collision;
             child = vars->child;
-            if (*(s16 *)(child + 0xAA) == 0xAB7)
+            if (child->oclass == 0xAB7)
                 DeleteMoby(child);
             vars->unk_30 = 0.5f;
             self->flags |= MOBY_IS_TARGET;

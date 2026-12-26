@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/hero_state.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -32,14 +35,14 @@ void hero_update_landing_slide(void)
 
     if (g_hero.wall_hit != 0) {
         if (0.0f < g_hero.ground_distance) {
-            if (g_hero.motion.full_speed < 0.050000004f) {
+            if (g_hero.motion.full_speed < PER_SEC(3)) {
                 dist = FastVecLength(g_hero.motion.velocity);
-                if (dist < 0.050000004f) {
+                if (dist < PER_SEC(3)) {
                     if (g_hero.stick_magnitude < 0.2f) {
                         int state = g_hero.state.control_mode;
 
-                        if (state == 0 || state == 2 || state == 4 || state == 10
-                            || state == 1) {
+                        if (state == HERO_MODE_IDLE || state == HERO_MODE_FALL || state == HERO_MODE_JUMP || state == HERO_MODE_PUSHBACK
+                            || state == HERO_MODE_RUN) {
 
                             g_hero.wall_push_timer = 5;
                         }
@@ -59,7 +62,7 @@ void hero_update_landing_slide(void)
             if (dist < g_hero.capsule_radius * 0.05f)
                 ang = g_hero.motion.rot[2];
             overshoot = dist - range;
-            math_spring_float_to_goal(&overshoot, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.03f, 0.3f, 0.046666667f);
+            math_spring_float_to_goal(&overshoot, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.03f, 0.3f, PER_SEC_SQ(168));
             g_hero.motion.platform_delta[0] = FastCos(ang) * g_hero.wall_push_speed;
             g_hero.motion.platform_delta[1] = FastSin(ang) * g_hero.wall_push_speed;
             g_hero.motion.platform_delta[2] = 0.0f;
@@ -95,11 +98,11 @@ int hero_classify_input_direction(void)
             value = hero_get_direction_angle_delta(g_hero.motion.move_dir, 0);
         else
             value = fast_subtract_rotations(g_hero.motion.move_yaw, g_hero.motion.rot[2]);
-        if (FastDiffRots(value, 3.1415929794311523437500e+00f) < 7.8539824485778808593750e-01f)
+        if (FastDiffRots(value, DEG(180)) < DEG(45))
             result = 3;
-        else if (FastDiffRots(value, -1.5707964897155761718750e+00f) < 7.8539824485778808593750e-01f)
+        else if (FastDiffRots(value, -DEG(90)) < DEG(45))
             result = 1;
-        else if (FastDiffRots(value, 1.5707964897155761718750e+00f) < 7.8539824485778808593750e-01f)
+        else if (FastDiffRots(value, DEG(90)) < DEG(45))
             result = 0;
     }
     return result;
@@ -133,7 +136,7 @@ int hero_try_start_transition(void)
     Hero *hero = &g_hero;
     int state = hero->state.current;
 
-    if (state != 2 && state != 3 && state != 0)
+    if (state != HERO_STATE_RUN && state != HERO_STATE_STOP && state != HERO_STATE_IDLE)
         return 0;
     if (hero->item_anim_active == 0)
         return 0;
@@ -166,7 +169,7 @@ void hero_update_height_offset(void)
         if (g_hero.state.current == HERO_STATE_WATER_SURFACE_MOVE) {
             math_spring_float_to_goal(&g_hero.surface_bob,
                     &g_hero.water_spring_vel,
-                    0.0f, 0.03f, 0.3f, 0.025000002f);
+                    0.0f, 0.03f, 0.3f, PER_SEC(1.5f));
             g_hero.surface_bob_vel = 0.0f;
         } else {
             oldHeight = g_hero.surface_bob;
@@ -188,7 +191,7 @@ void hero_update_height_offset(void)
             if (g_hero.surface_bob_vel > 0.0f)
                 g_hero.surface_bob_vel = 0.0f;
             ApproachValue(&g_hero.surface_bob,
-                    0.0f, 0.011666667f);
+                    0.0f, PER_SEC_SQ(42));
         }
     }
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER) {
@@ -209,7 +212,6 @@ extern int hero_get_step_offset_from_direction(void);
 
 extern int pad_presses_within_frames(int, int, int, int);
 
-extern int g_pad_pressed_flags[];
 
 /* Looks the object up in the shared table and stops when the lookup fails; otherwise the state
  * machine's offset advances the object and a second lookup asks for a transition when it
@@ -220,10 +222,10 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
     int lookupIndex;
     int offset;
 
-    if (PadPressedWithin(0x40, slot, &lookupIndex) == 0)
+    if (PadPressedWithin(PAD_CROSS, slot, &lookupIndex) == 0)
         return 0;
     offset = hero_get_step_offset_from_direction();
-    if ((g_pad_pressed_flags[0] & 8) && offset > 0) {
+    if ((g_pad_state.held & PAD_R1) && offset > 0) {
         if (pad_presses_within_frames(0x40, 0x1F000, slot + offset, offset) != 0) {
             hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
             return 1;

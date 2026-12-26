@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 
@@ -26,7 +27,7 @@ void moby_start_drop_pal(Moby *moby, s32 quiet) {
         if (quiet == 0) {
             moby->position[2] = moby->position[2] + 10.0f;
             math_step_value_toward_target(&moby->position[2], &vars->drop, vars->height, 1.0f,
-                          g_slim_ship_turn_rate * 0.00040000002f, g_slim_ship_accel * 0.020000001f);
+                          g_slim_ship_turn_rate * PAL_ACCEL(PER_SEC_SQ(1)), g_slim_ship_accel * PAL_SPEED(PER_SEC(1)));
         }
     }
     moby->flags |= 0x400;

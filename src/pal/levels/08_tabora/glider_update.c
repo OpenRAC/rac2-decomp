@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -40,7 +41,7 @@ void glider_update_pal(Moby *self) {
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        self->rot[2] = FastAddRotations(self->rot[2], 0.094247796f);
+        self->rot[2] = FastAddRotations(self->rot[2], PAL_SPEED(DEG_PER_SEC(270)));
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);

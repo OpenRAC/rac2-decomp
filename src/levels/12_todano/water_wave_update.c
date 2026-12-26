@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "pvars/water_wave.h"
 #include "structs/weapon_row.h"
@@ -99,13 +101,13 @@ void water_wave_update(Moby *object)
         qcopy(g_water_wave_position, g_hero.motion.pos);
         g_hero.dive_lockout = 5;
         g_water_wave_position[3] = 48.0f;
-        g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.01744444482028484344482421875f - 3.14f) * 0.25f + 59.5f;
+        g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.017444445f - 3.14f) * 0.25f + 59.5f;
         state->offset += state->step;
         if (state->offset >= 8.0f) state->offset -= 8.0f;
-        wave_a = FastSin(state->phase_a * 3.141590118408203125f) * 0.01f;
-        wave_b = FastSin(state->phase_b * 3.141590118408203125f) * 0.025f;
-        wave_c = FastSin(state->phase_c * 3.141590118408203125f) * 0.01f;
-        wave_d = FastSin(state->phase_d * 3.141590118408203125f) * 0.025f;
+        wave_a = FastSin(state->phase_a * 3.14159f) * 0.01f;
+        wave_b = FastSin(state->phase_b * 3.14159f) * 0.025f;
+        wave_c = FastSin(state->phase_c * 3.14159f) * 0.01f;
+        wave_d = FastSin(state->phase_d * 3.14159f) * 0.025f;
         g_water_wave_matrix.rows[0][2] += wave_a;
         g_water_wave_matrix.rows[1][2] += wave_b;
         g_water_wave_matrix.rows[2][2] += wave_c;
@@ -140,7 +142,7 @@ void falling_spark_update(Moby *obj) {
     float dir_angle, dir_speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -148,7 +150,7 @@ void falling_spark_update(Moby *obj) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     part_emit_sparkle(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
@@ -172,7 +174,7 @@ void falling_spark_update(Moby *obj) {
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l12_result.point.f[2];
@@ -184,10 +186,10 @@ void falling_spark_update(Moby *obj) {
             do {
                 --i;
                 dir_angle = math_random_angle();
-                dir_speed = math_random_float_range(0.0f, 0.050000004f);
+                dir_speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(dir_angle) * dir_speed;
                 frame.spread.f[1] = FastSin(dir_angle) * dir_speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 life = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), life);
             } while (i >= 0);
@@ -205,7 +207,7 @@ void falling_spark_update(Moby *obj) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_l12_result.point);
                         reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
                     }
                 }
@@ -214,7 +216,7 @@ void falling_spark_update(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &g_collision_l12_result.point);
                     reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
                 }
             }
@@ -240,7 +242,7 @@ void thrown_shard_update(Moby *obj) {
     Moby *hit_moby;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -261,12 +263,12 @@ void thrown_shard_update(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit_moby = g_collision_l12_result.moby;
         if (hit_moby) {
             Moby *model;
-            if ((hit_moby != g_hero.moby && hit_moby->oclass != 0xC0) || vars->timer < 0x122) {
+            if ((hit_moby != g_hero.moby && hit_moby->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 model = g_collision_l12_result.moby;
                 if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                     obj->command = 1;
@@ -276,7 +278,7 @@ void thrown_shard_update(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
                 }
             }
@@ -285,7 +287,7 @@ void thrown_shard_update(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_collision_l12_result.point);
                 reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
             }
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -161,8 +162,8 @@ void UpdateHeroAttachment_pal(void)
 
             if (flags & 16)
                 rate = 20.0f;
-            rate *= 0.00040000002f;
-            ApproachValue(&height, 0.0f, blend * 0.010000001f);
+            rate *= PAL_ACCEL(PER_SEC_SQ(1));
+            ApproachValue(&height, 0.0f, blend * PAL_ACCEL(PER_SEC_SQ(25)));
             ApproachValue(&length, 0.0f, rate * blend);
             vec_set_length_xy((char *)delta, (int)g_hero.attached_moby_move, length);
             delta[2] = height;
@@ -170,7 +171,7 @@ void UpdateHeroAttachment_pal(void)
             moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, g_hero.motion.pos,
                     g_hero.motion.rot, local_pos, local_rot);
             if (g_hero.grapple_pull_timer == 0)
-                *(VecQuad *)g_hero.motion.rot = *(VecQuad *)local_rot;
+                vec_copy(g_hero.motion.rot, local_rot);
             FastVecSub(delta, local_pos, g_hero.motion.pos);
             qcopy(g_hero.attached_moby_move, delta);
         } else
@@ -180,7 +181,7 @@ void UpdateHeroAttachment_pal(void)
         moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, g_hero.motion.pos,
                 g_hero.motion.rot, local_pos, local_rot);
         if (g_hero.grapple_pull_timer == 0)
-            *(VecQuad *)g_hero.motion.rot = *(VecQuad *)local_rot;
+            vec_copy(g_hero.motion.rot, local_rot);
         FastVecSub(delta, local_pos, g_hero.motion.pos);
         qcopy(g_hero.attached_moby_move, delta);
     } else if (mode == 2) {

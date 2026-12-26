@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -23,7 +24,7 @@ void swamp_monster_start_attack_b_pal(Moby *moby)
 
     moby_set_animation_and_speed(self, 8, 0, blend_frames);
     moby_set_state(self, 3, 3);
-    vars->f2DC = (g_swamp_monster_attack_b_value * 5 + 2) / 6;
+    vars->f2DC = PAL_FRAMES(g_swamp_monster_attack_b_value);
 }
 
 typedef struct L01_003C07C8_OWNED {
@@ -46,7 +47,7 @@ void swamp_monster_start_attack_c_pal(L01_003C07C8_OBJ *moby)
 
     moby_set_animation_and_speed(self, 13, 0, blend_frames);
     moby_set_state(self, 2, 3);
-    vars->f2DA = (g_swamp_monster_attack_c_value * 5 + 2) / 6;
+    vars->f2DA = PAL_FRAMES(g_swamp_monster_attack_c_value);
 }
 
 typedef struct L01_003C0830_OWNED {
@@ -65,5 +66,5 @@ void swamp_monster_start_grab_attack_pal(Moby *moby)
     moby_set_animation_and_speed(self, 14, 0, blend_frames);
     moby_set_state(self, 4, 3);
     self->ray_collision = self->ray_collision | 0x30;
-    vars->f2DE = (g_swamp_monster_grab_value * 5 + 2) / 6;
+    vars->f2DE = PAL_FRAMES(g_swamp_monster_grab_value);
 }

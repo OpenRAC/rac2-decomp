@@ -11,7 +11,14 @@ typedef struct ParticleEmitterVars {
     /* 0x00 */ s16 first;
     /* 0x02 */ s16 count;
     /* 0x04 */ s32 box;
-    /* 0x08 */ u8 pad_08[0x18];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14;
+    /* 0x15 */ u8 unk_15;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ s32 unk_1C;
     /* 0x20 */ f32 spark_speed;
     /* 0x24 */ f32 spark_size_min;
     /* 0x28 */ f32 spark_size_max;

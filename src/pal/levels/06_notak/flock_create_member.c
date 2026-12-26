@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
@@ -22,9 +23,9 @@ char *flock_create_member_pal(char *owner, VecQuad *position, VecQuad *motion, i
         qcopy(created->position, position);
         qcopy(record, motion);
         {
-            angle = math_random_float_range(-3.1415927f, 3.1415927f);
+            angle = math_random_float_range(-PI, PI);
             created->rot[0] = angle;
-            angle = math_random_float_range(-3.1415927f, 3.1415927f);
+            angle = math_random_float_range(-PI, PI);
             created->rot[1] = angle;
         }
         record->timeout = 0x1A1;

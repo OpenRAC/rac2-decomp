@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/sheepinator_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -12,7 +13,7 @@ void sheepinator_trail_update(Moby *actor) {
     SheepinatorTrailVars *state = actor->pvars;
     Moby *owner;
     char *ownerState;
-    state->distance += (g_aim_target_range + g_aim_target_range) * 0.016666668f;
+    state->distance += (g_aim_target_range + g_aim_target_range) * PER_SEC(1);
     if (fast_dec_word_timer((int *)(&state->timer)) || g_aim_target_range * 1.1f <= state->distance) {
         DeleteMoby(actor);
         return;
@@ -27,7 +28,7 @@ void sheepinator_trail_update(Moby *actor) {
     actor->position[1] = -state->distance;
     matrix_mul_vec3(actor->position, actor->position, state->owner->rot_rows);
     FastVecAdd(actor->position, actor->position, ownerState);
-    *(VecQuad *)actor->rot = *(VecQuad *)state->owner->rot;
+    vec_copy(actor->rot, state->owner->rot);
     if (state->distance > g_aim_target_range)
         actor->alpha = FloatToInt((1.0f - (state->distance - g_aim_target_range) * 10.0f) * 127.0f);
     actor->scale = state->start_scale * 0.1f + (state->start_scale * state->distance) / g_aim_target_range;

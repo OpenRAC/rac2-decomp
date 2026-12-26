@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -30,7 +31,7 @@ void ramping_flyer_update_pal(u8 *moby) {
     obj->scale = *(f32 *)(class_data + 0x24)
         * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * vars->ramp);
     slot = (u8 *)vars->target;
-    if (slot == 0 || slot->state == 0xFE || slot->state == 0xFD) {
+    if (slot == 0 || slot->state == MOBY_FREE || slot->state == MOBY_DELETED) {
         DeleteMoby(obj);
         return;
     }
@@ -53,5 +54,5 @@ void ramping_flyer_update_pal(u8 *moby) {
     angle = -fast_arc_tan(dist, vars->goal_z - obj->position[2]);
     scale = g_flyer_scale;
     obj->rot[1] = angle;
-    obj->rot[0] = FastAddRotations(obj->rot[0], scale * 0.0003490659f);
+    obj->rot[0] = FastAddRotations(obj->rot[0], scale * PAL_SPEED(DEG_PER_SEC(1)));
 }

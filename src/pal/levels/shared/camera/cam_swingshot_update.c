@@ -1,5 +1,8 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "globals/d_l00001b8c801.h"
 
 #include "structs/moby.h"
@@ -38,11 +41,11 @@ void cam_swingshot_update_pal(char *moby)
   v/=g_hero.swing_rest_length;
   height=v+3.65f; dist=v+v;
  } else {height=4.64f;dist=2.0f;}
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xA0,height,0.16000001f);
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xB0,dist,0.080000006f);
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0x8C,dist-0.5f,0.16000001f);
+ ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xA0,height,PAL_SPEED(PER_SEC(8)));
+ ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xB0,dist,PAL_SPEED(PER_SEC(4)));
+ ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0x8C,dist-0.5f,PAL_SPEED(PER_SEC(8)));
  if(g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
-  if((g_current_map_index!=14 && g_current_map_index!=7 && g_current_map_index!=9) || (g_hero.swing_target_moby && g_hero.swing_target_moby->group==255)) {
+  if((g_current_map_index!=LEVEL_ARANOS_PRISON && g_current_map_index!=LEVEL_SIBERIUS && g_current_map_index!=LEVEL_DOBBO) || (g_hero.swing_target_moby && g_hero.swing_target_moby->group==255)) {
    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],angle+4,0.00125f,0.175f,0.0f);
   } else {
    turn=angle+4; best=0; closest=1000.0f;
@@ -50,7 +53,7 @@ void cam_swingshot_update_pal(char *moby)
    list=g_turn_state_table[swing_moby->group];
    if(list) do {
     candidate=g_moby_array_base+(*list&0x7FFF)*0x100;
-    if(candidate!=swing_moby && (candidate->oclass==0x323 || candidate->oclass==0x2F6)) {
+    if(candidate!=swing_moby && (candidate->oclass==MOBY_CLASS_SWINGSHOT_NODE_2 || candidate->oclass==MOBY_CLASS_SWINGSHOT_NODE)) {
      FastVecSub(diff,candidate->position,swing_moby->position);
      vec_scale_to_length(unit,diff,1.0f);
      axis[0]=FastCos(g_hero.motion.rot[2]);

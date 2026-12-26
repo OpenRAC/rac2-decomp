@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -89,10 +90,10 @@ void UpdateBeamDamageAndParticles(Moby *self)
     vec_scale_to_length(beam_dir, beam_dir, 1.0f);
     angle = fast_arc_tan(*(float *)(((char *)g_hero.beam_target) + 0x10) - g_hero.motion.pos[0],
                         *(float *)(((char *)g_hero.beam_target) + 0x14) - g_hero.motion.pos[1]);
-    if (angle < 1.5707964897155762f)
-        tilt = math_random_float_range(0.0f, -0.7853982448577881f);
+    if (angle < DEG(90))
+        tilt = math_random_float_range(0.0f, -DEG(45));
     else
-        tilt = math_random_float_range(0.0f, 0.7853982448577881f);
+        tilt = math_random_float_range(0.0f, DEG(45));
     qcopy(vars->aim, ((Blk *)g_hero.glow_pos[3]));
     vars->aim[2] -= g_clank_zapper_aim_drop;
     FastVecSub(vars->aim, vars->aim, ((Blk *)g_hero.glow_pos[3]));
@@ -100,16 +101,16 @@ void UpdateBeamDamageAndParticles(Moby *self)
     FastVecAdd(vars->aim, ((Blk *)g_hero.glow_pos[3]), vars->aim);
     locked_target = vars->target;
     if (locked_target != 0) {
-        if (locked_target->state == 0xFE) {
+        if (locked_target->state == MOBY_FREE) {
             vars->target = 0;
-        } else if (locked_target->state == 0xFD) {
+        } else if (locked_target->state == MOBY_DELETED) {
             vars->target = 0;
         } else {
             FastVecSub(point_a, locked_target->position, self->position);
             if (FastVecLength(point_a) != 0.0f) {
-                char *target = moby_get_target_info(vars->target);
+                Moby *target = moby_get_target_info(vars->target);
                 if (target != 0) {
-                    FastVecScale(point_b, up_vec, *(float *)(target + 0x10));
+                    FastVecScale(point_b, up_vec, target->position[0]);
                     FastVecAdd(point_a, point_a, point_b);
                     FastVecLength(point_a);
                 }
@@ -134,7 +135,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
             vec_scale_to_length(&hit, &hit, 0.2f);
             hit.b18 = 1;
             hit.b19 = 1;
-            hit.v[3] = 5627.9248046875f;
+            hit.v[3] = 5627.925f;
             hit.h1A = self->oclass;
         } else {
             hit.flags = 0x10000;
@@ -145,10 +146,10 @@ void UpdateBeamDamageAndParticles(Moby *self)
             vec_scale_to_length(&hit, &hit, 0.2f);
             hit.b18 = 1;
             hit.b19 = 1;
-            hit.v[3] = 5627.9248046875f;
+            hit.v[3] = 5627.925f;
             hit.h1A = self->oclass;
         }
-        if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
+        if (g_clank_zapper_cone_angle * DEG(1) < angle) {
             if (vars->enabled == 0)
                 { DeleteMoby(self); return; }
             if (CollLine(((Blk *)g_hero.glow_pos[3]), vars->end, 0, (int)g_hero.moby, &hit) == 0)
@@ -180,7 +181,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
         FastVecSub(point_a, vars->end, ((Blk *)g_hero.glow_pos[3]));
         vec_scale_to_length(point_a, point_a, FastVecLength(point_a) * 0.5f);
         FastVecAdd(point_a, ((Blk *)g_hero.glow_pos[3]), point_a);
-        if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
+        if (g_clank_zapper_cone_angle * DEG(1) < angle) {
             if (vars->enabled == 0)
                 break;
             vars->effect = part_l00_alloc_effect_slot_2(point_a, 10.0f, 0.0f, 1.0f, 0.1f, 0.1f);
@@ -196,7 +197,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
             DeleteMoby(self);
             return;
         }
-        if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
+        if (g_clank_zapper_cone_angle * DEG(1) < angle) {
             if (vars->enabled != 0) {
                 for (i = 0; i < 10; i++) {
                     char *part;
@@ -267,11 +268,11 @@ void UpdateBeamDamageAndParticles(Moby *self)
                     vec_scale_to_length(point_b, point_b, right_frac3 * FastVecLength(point_b));
                     FastVecAdd(point_b, vars->right, point_b);
                     part = part_spawn_gravity_fade(point_a, g_default_vector, 0x1E, 0x202080, 0, 0x40, 0,
-                                      2100.0f, 126000.0078125f, 0.0f, 0);
+                                      2100.0f, 126000.01f, 0.0f, 0);
                     if (part != 0)
                         part[2] = *g_effect_param_pointer_a[0];
                     part = part_spawn_gravity_fade(point_b, g_default_vector, 0x1E, 0x202080, 0, 0x40, 0,
-                                      2100.0f, 126000.0078125f, 0.0f, 0);
+                                      2100.0f, 126000.01f, 0.0f, 0);
                     if (part != 0)
                         part[2] = *g_effect_param_pointer_a[0];
                 }

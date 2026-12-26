@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -73,10 +74,10 @@ void swamp_monster_eye_update(Moby *moby)
         {
             if (!state->has_goal) qcopy(state->goal,state->start_position);
             FastVecSub(offset,state->goal,moby->position);
-            clamp_vector_length(offset,offset,0.050000004f);
+            clamp_vector_length(offset,offset,PER_SEC(3));
             FastVecAdd(moby->position,moby->position,offset);
             value=fast_arc_tan(state->target_position[0]-moby->position[0],state->target_position[1]-moby->position[1]);
-            MobySpringTurn(moby, value, &state->turn_velocity, 0.001163553f, 0.1f, 0.10471977f);
+            MobySpringTurn(moby, value, &state->turn_velocity, DEG_PER_SEC(4), 0.1f, PER_SEC(DEG(360)));
             if (!state->has_goal) {
                 script_queue_keyed_request(state->request_key_D4,state->request_DC);
                 moby->flags &= ~MOBY_IS_TARGET;
@@ -92,10 +93,10 @@ void swamp_monster_eye_update(Moby *moby)
         else {
             math_closest_point_on_polygon_edge(moby->position,offset,g_path_l01_table[state->area_path]+0x10,*(int *)g_path_l01_table[state->area_path]);
             FastVecSub(step,state->start_position,moby->position);
-            vec_scale_to_length(step,step,0.033333335f);
+            vec_scale_to_length(step,step,PER_SEC(2));
             FastVecAdd(moby->position,moby->position,step);
         }
-        value=FastVecLength(state->push)-0.0030555557f;
+        value=FastVecLength(state->push)-PER_SEC_SQ(11);
         if (value<0.0f) value=0.0f;
         vec_scale_to_length(state->push,state->push,value);
         if (state->info.health<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash(moby,3,10,1);

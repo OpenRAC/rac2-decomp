@@ -37,7 +37,7 @@ void gfx_draw_beam_between_points(Moby *moby)
     work.packet.colors[3] = 0x1F7F7F7F;
     ((float *)&work.width_offset)[3] = 1.0f;
     work.packet.colors[2] = 0x1F7F7F7F;
-    ((float *)&work.width_offset)[2] = 0.05000000074505806f;
+    ((float *)&work.width_offset)[2] = 0.05f;
     ref_0031A158_00(&work.packet);
     FastVecSub(work.beam_dir, end_point, start_point);
     vec_scale_to_length(work.beam_dir, work.beam_dir, 1.0f);

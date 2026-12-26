@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -27,7 +28,7 @@ void part_l07_spawn_spark_burst_pal(u8 *moby)
     g_spark_burst_saved_value = g_spark_burst_scale;
     g_spark_burst_scale = 0.99f;
     for (i = 0xC7; i >= 0; i--) {
-        vec_random_direction(velocity, 0.020000001f, 0.28000003f);
+        vec_random_direction(velocity, 0.020000001f, PAL_SPEED(PER_SEC(14)));
         velocity[2] = math_fabs(velocity[2]) + 0.10000001f;
         offset_x = math_random_float_range(-5.0f, 5.0f);
         offset_y = math_random_float_range(-5.0f, 5.0f);

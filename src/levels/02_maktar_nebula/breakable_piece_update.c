@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/breakable_piece.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -56,9 +57,9 @@ void breakable_piece_update(Moby *moby) {
             if ((partMask >> i) & 1) {
                 sizeA = math_random_float_range(g_breakable_piece_size_min, D_L02_001B2040_1[1]);
                 sizeB = math_random_float_range(D_L02_001B2040_1[2], D_L02_001B2040_1[3]);
-                velocity[0] = math_random_float_range(g_breakable_piece_speed_min, D_L02_001B2020_1[4]) * 0.016666668f;
-                velocity[1] = math_random_signed_float_range(D_L02_001B2020_1[1], D_L02_001B2020_1[5]) * 0.016666668f;
-                velocity[2] = math_random_float_range(D_L02_001B2020_1[2], D_L02_001B2020_1[6]) * 0.016666668f;
+                velocity[0] = math_random_float_range(g_breakable_piece_speed_min, D_L02_001B2020_1[4]) * PER_SEC(1);
+                velocity[1] = math_random_signed_float_range(D_L02_001B2020_1[1], D_L02_001B2020_1[5]) * PER_SEC(1);
+                velocity[2] = math_random_float_range(D_L02_001B2020_1[2], D_L02_001B2020_1[6]) * PER_SEC(1);
                 matrix_mul_vec3(velocity, velocity, moby->rot_rows);
                 cam_moby_create((char *)moby, 2, 0xD0D /* moby class 3341 */, i, (char *)moby->position, (char *)moby->rot, velocity, 0xFF, sizeB, sizeA);
             }
@@ -68,9 +69,9 @@ void breakable_piece_update(Moby *moby) {
         velocity[2] = 1.5f;
         matrix_mul_vec3(velocity, velocity, moby->rot_rows);
         FastVecAdd(velocity, velocity, moby->position);
-        vec_scale_to_length(backDir, moby->rot_rows, -0.083333336f);
+        vec_scale_to_length(backDir, moby->rot_rows, -PER_SEC(5));
         SpawnTintedEffects((char *)moby, (char *)velocity, 0.25f, 4, 1, (char *)backDir, 5.0f, 0.5f, 0x50404040, 1.0f, 0);
-        part_throw_spark_burst(moby, -0.083333336f, -0.25f);
+        part_throw_spark_burst(moby, -PER_SEC(5), -0.25f);
         moby_set_state(moby, 3, -1);
         break;
     }

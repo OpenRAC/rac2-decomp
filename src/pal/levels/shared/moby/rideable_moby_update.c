@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -259,7 +261,7 @@ void rideable_moby_update_pal(RideMoby *moby)
                         moby->x20 = 5;
                     }
                     vars->xA0 = hit->source;
-                    vars->x8B = (g_hover_byte_param * 5 + 2) / 6;
+                    vars->x8B = PAL_FRAMES(g_hover_byte_param);
                 }
             }
         }
@@ -376,7 +378,7 @@ void rideable_moby_update_pal(RideMoby *moby)
                 *(*list + 0xBC) = 1;
                 wait = g_hover_wait_frames;
                 vars->x7E ^= 1;
-                vars->x7C = (wait * 5 + 2) / 6;
+                vars->x7C = PAL_FRAMES(wait);
             }
             if (g_pad_state.held & PAD_L1) {
                 vars->x78 -= ((g_hover_blend_step_down) * 1.2f);
@@ -469,12 +471,12 @@ void rideable_moby_update_pal(RideMoby *moby)
             if (ground + blend < probe_pos[2]) {
                 vars->x24 = FastAddRotations(vars->x24,
                     fast_subtract_rotations(pitch, vars->x24) * g_hover_pitch_follow_b);
-                if (g_current_map_index == 8) {
+                if (g_current_map_index == LEVEL_TABORA) {
                     steer = 0;
                 }
             } else {
                 if (vars->xAC == 0 && thrust > 0.2f) {
-                    vars->xAC = (g_hover_timer_limit * 5 + 2) / 6;
+                    vars->xAC = PAL_FRAMES(g_hover_timer_limit);
                 }
                 if (probe_pos[2] + 0.1f < ground || landed) {
                     probe_pos[2] = ground;
@@ -642,7 +644,7 @@ void rideable_moby_update_pal(RideMoby *moby)
     moby->rot.f[0] = FastAddRotations(moby->rot.f[0], vars->x20);
     moby->rot.f[1] = FastAddRotations(moby->rot.f[1], vars->x24);
     if (moby->x20 == 3) {
-        if (g_current_map_index == 8) {
+        if (g_current_map_index == LEVEL_TABORA) {
             switch (vars->x8A) {
             case 0:
                 if (vars->x68 < g_hud_l08_bar_threshold) {
@@ -653,12 +655,12 @@ void rideable_moby_update_pal(RideMoby *moby)
             case 1: {
                 s32 limit = g_hover_frame_limit;
                 vars->x88 += 1;
-                if ((limit * 5 + 2) / 6 < vars->x88) {
-                    vars->x88 = (g_hover_frame_limit * 5 + 2) / 6;
+                if (PAL_FRAMES(limit) < vars->x88) {
+                    vars->x88 = PAL_FRAMES(g_hover_frame_limit);
                 }
                 if (vars->x68 > g_hud_l08_bar_threshold) {
                     vars->x8A = 3;
-                } else if (vars->x88 >= (g_hover_frame_limit * 5 + 2) / 6) {
+                } else if (vars->x88 >= PAL_FRAMES(g_hover_frame_limit)) {
                     vars->x8A = 2;
                 }
                 break;

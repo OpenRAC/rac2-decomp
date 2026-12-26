@@ -1,9 +1,11 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 extern int g_trooper_anim_period __attribute__((sda));
@@ -49,7 +51,7 @@ void enemy_choose_next_action_pal(Moby *moby)
             if (!vars->keeps_moving || result) {
                 enemy_set_animation_state_pal(moby, 12, 0, math_random_int_range(7, 12));
                 moby_set_state(moby, TROOPER_TURNS_TO_HERO, TROOPER_FIGHTS);
-                vars->shot_timer = ((s32)(g_trooper_anim_period) * 5 + 2) / 6;
+                vars->shot_timer = PAL_FRAMES(g_trooper_anim_period);
             }
             return;
         }
@@ -67,7 +69,7 @@ void enemy_choose_next_action_pal(Moby *moby)
         }
     } else if ((vars->keeps_moving && moby->behavior == TROOPER_FIGHTS) || (vars->shoots_on_entry && moby->behavior == TROOPER_COMES)) {
         parent = vars->torso;
-        if (parent && parent->oclass == 0xD0E && parent->state != MOBY_FREE && parent->state != MOBY_DELETED) {
+        if (parent && parent->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && parent->state != MOBY_FREE && parent->state != MOBY_DELETED) {
             vars->checks_other_arm = 0;
             vars->shoots_up = 1;
             if (parent->seq == 10) trooper_fire_arm_shot_pal(moby);

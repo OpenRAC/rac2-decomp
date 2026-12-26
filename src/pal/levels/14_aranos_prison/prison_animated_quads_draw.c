@@ -1,7 +1,8 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
-/* prison_animated_quads_draw_pal, the PAL copy of DrawAnimatedPrisonQuads: the same C, where rename gfx_draw_rotated_billboard becomes part_draw_spark_quads_pal; wrap fast_dec_word_timer(s+0x50+i*4) (((int)({e}) * 5 + 2) / 6); wrap (((int)(fast_dec_word_timer(s+0x50+i*4)) * 5 + 2) / 6) (((int; wrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *)s; wrap ((int)((((int)(fast_dec_word_timer(s+0x50+i*4)) * 5 + 2) / 6); lit 5 becomes 6; lit 6 becomes 5; rewrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *; rename part_draw_spark_quads_pal becomes gfx_draw_rotated_billboard; rename part_draw_spark_quads becomes part_draw_spark_quads_pal. */
+/* prison_animated_quads_draw_pal, the PAL copy of DrawAnimatedPrisonQuads: the same C, where rename gfx_draw_rotated_billboard becomes part_draw_spark_quads_pal; wrap fast_dec_word_timer(s+0x50+i*4) PAL_FRAMES({e}); wrap PAL_FRAMES(fast_dec_word_timer(s+0x50+i*4)) (((int; wrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *)s; wrap ((int)(PAL_FRAMES(fast_dec_word_timer(s+0x50+i*4)); lit 5 becomes 6; lit 6 becomes 5; rewrap (int)((float)*(int *)(s+0x10) / ((PrisonVisualState *; rename part_draw_spark_quads_pal becomes gfx_draw_rotated_billboard; rename part_draw_spark_quads becomes part_draw_spark_quads_pal. */
 #include "structs/moby.h"
 typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned int end[4]; int timer[4]; float angle[4]; } PrisonVisualState;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
@@ -17,10 +18,10 @@ void prison_animated_quads_draw_pal(Moby *moby)
     gfx_draw_rotated_billboard(moby->position, *(int *)(vars+0xb8), *(int *)(vars+0xc0), 1,
         *(float *)(vars+0xbc) * *(float *)(vars+0x80), *(float *)(vars+0x80)*0.5f, 0.0f);
     for (i=0; i<2; i++) {
-        if (((((int)(((int)(fast_dec_word_timer(vars+0x50+i*4)) * 6 + 2)) * 5 + 2) / 6) / 5))
-            ((PrisonVisualState *)vars)->timer[i] = (((int)((int)((float)*(int *)(vars+0x10) / ((PrisonVisualState *)vars)->rate[i])) * 5 + 2) / 6);
+        if ((PAL_FRAMES((int)(fast_dec_word_timer(vars+0x50+i*4)) * 6 + 2) / 5))
+            ((PrisonVisualState *)vars)->timer[i] = PAL_FRAMES((float)*(int *)(vars+0x10) / ((PrisonVisualState *)vars)->rate[i]);
         progress = 1.0f - (float)((PrisonVisualState *)vars)->timer[i] /
-            (float)(((int)((int)((float)*(int *)(vars+0x10) / ((PrisonVisualState *)vars)->rate[i])) * 5 + 2) / 6);
+            (float)(PAL_FRAMES((float)*(int *)(vars+0x10) / ((PrisonVisualState *)vars)->rate[i]));
         if (*(float *)(vars+0x14) < progress) {
             color = ((PrisonVisualState *)vars)->end[i];
             color = (color & 0xffffff) + (((int)((1.0f-progress)/(1.0f-*(float *)(vars+0x14))*80.0f)+48)<<24);

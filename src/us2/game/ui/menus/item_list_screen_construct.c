@@ -51,7 +51,7 @@ void item_list_screen_init_us2(UiItemListScreen *self, UiPool *argument)
     }
     self->enabled = 1;
     *self->position = 251.0f;
-    (self->position)[1] = 210.0f;
+    self->position[1] = 210.0f;
     sprite_init(&self->back, g_menu_widget_desc_first, argument);
     sprite_init(&self->inner, g_menu_widget_desc_second, argument);
     sprite_init(&self->frame, g_menu_widget_desc_third, argument);

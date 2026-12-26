@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 
@@ -42,9 +43,9 @@ void beam_draw_ribbons_level(Moby *moby)
     int halo_color;
     int bottom_color;
 
-    if (g_current_map_index == 1 && g_current_game_mode == GAME_MODE_CUTSCENE)
+    if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode == GAME_MODE_CUTSCENE)
         vars = &g_beam_level_params_first;
-    if (g_current_map_index == 20 && g_current_game_mode == GAME_MODE_CUTSCENE)
+    if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode == GAME_MODE_CUTSCENE)
         vars = &g_beam_level_params_second;
     offset = g_ribbon_uv_scroll - g_ribbon_scroll_step;
     g_ribbon_uv_scroll = offset;
@@ -54,7 +55,7 @@ void beam_draw_ribbons_level(Moby *moby)
     bottom_alpha = g_ribbon_bottom_alpha << 24;
     halo_color = top_alpha | g_ribbon_halo_color;
     bottom_color = bottom_alpha | g_ribbon_bottom_color;
-    if (g_current_map_index == 20 && g_current_game_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode == GAME_MODE_CUTSCENE) {
         halo_color = top_alpha | 0xEFCD12;
         bottom_color = bottom_alpha | 0xEF3212;
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -22,7 +24,6 @@ extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
 extern char g_camera_eye_state[];
 extern int g_dynamo_launch_mode __attribute__((sda));
-extern int g_pad_held_flags __attribute__((nosda));
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern u8 g_dynamo_weapon_index __attribute__((nosda));
@@ -73,7 +74,7 @@ void dynamo_update_pal(Moby *moby)
                           -1, 4);
             FastVecSub(dir, state->target + 0x10, aim);
         }
-        if (!(g_pad_held_flags & g_hero.items[0].button_mask))
+        if (!(g_pad_state.pressed & g_hero.items[0].button_mask))
             break;
         if (state->target == 0)
             break;
@@ -92,8 +93,8 @@ void dynamo_update_pal(Moby *moby)
         g_hero.anim_speed = 0;
         if (g_statistics_table[36].count < 0xFFFF)
             g_statistics_table[36].count++;
-        if ((((s32)(g_frame_counter) * 5 + 2) / 6) > g_statistics_table[36].last_time)
-            g_statistics_table[36].last_time = (((s32)(g_frame_counter) * 5 + 2) / 6);
+        if (PAL_FRAMES(g_frame_counter) > g_statistics_table[36].last_time)
+            g_statistics_table[36].last_time = PAL_FRAMES(g_frame_counter);
         level = (WeaponRow *)&g_weapon_table[g_dynamo_weapon_index].is_weapon;
         launch.flags = 0x10000;
         g_statistics_table[36].level_mask = g_statistics_table[36].level_mask | (1 << g_current_map_index) | 0x80000000;

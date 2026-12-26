@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/usage_stat.h"
 #include "pvars/trooper.h"
 #include "pvars/mutant_squirrel.h"
@@ -69,9 +70,9 @@ void sub_object_start_move(Moby *object, u8 *source_obj, u8 *dims, s32 first_ent
     if (object->command != 8)
         moby_set_state(object, 8, 1);
     FastVecSub(move_vec, source_obj, object->position);
-    vec_clamp_length(move_vec, 0.16666667f);
+    vec_clamp_length(move_vec, PER_SEC(10));
     FastVecAdd(object->position, object->position, move_vec);
-    StepAngleTowardTarget(&object->rot[2], 0, *(f32 *)(dims + 8), 0.20943954f);
+    StepAngleTowardTarget(&object->rot[2], 0, *(f32 *)(dims + 8), PER_SEC(DEG(720)));
     if (first_entry != 0) {
         old_flags = object->flags;
         g_tourist_wait_counter = g_tourist_wait_counter + 1;
@@ -159,7 +160,7 @@ void guard_creature_update(Moby *creature) {
         vars->reaction.state=8; vars->reaction.behavior=3; vars->reaction.small_anim=11; vars->reaction.big_anim=11;
         vars->reaction.death_anim=13; vars->reaction.tumble_anim=14;
         vars->reaction.speed=1.0f/6.0f; vars->reaction.rise_speed=1.0f/12.0f;
-        vars->reaction.gravity=0.0055555557f;
+        vars->reaction.gravity=PER_SEC_SQ(20);
         vars->reaction.fall_gravity=1.0f/120.0f; vars->reaction.drag=1.0f/240.0f;
         vars->reaction.radius=0.5f; vars->reaction.height=0.5f; vars->reaction.bounce=0.4f;
         vars->reaction.small_top_time=7; vars->reaction.small_land_time=10; vars->reaction.big_top_time=7; vars->reaction.big_land_time=10; vars->reaction.death_top_time=8; vars->reaction.death_land_time=12;
@@ -171,8 +172,8 @@ void guard_creature_update(Moby *creature) {
         vars->move.body_turns[0]=&vars->joint1_turn;vars->move.body_turns[1]=&vars->joint0_turn;
         vars->move.arrive_distance=1;vars->move.clearance=0.25f;vars->move.radius=0.5f;
         vars->move.max_step_up=0.4f;vars->move.max_step_down=0.4f;
-        vars->move.max_slope=0.78539824f;vars->move.walk_angle=0.52359885f;
-        vars->move.gravity=0.0055555557f;
+        vars->move.max_slope=DEG(45);vars->move.walk_angle=DEG(30);
+        vars->move.gravity=PER_SEC_SQ(20);
         if(vars->jump_path!=-1) moby_set_state(creature,14,5);
         else if(vars->start_path==-1) {
             moby_set_state(creature,1,0);

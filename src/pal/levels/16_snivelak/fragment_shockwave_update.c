@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -47,20 +48,20 @@ void fragment_shockwave_update_pal(Moby *self) {
     }
     case 2:
         if (flag_set_first_pending(self)) {
-            SpawnExplosion_pal(self->position, 0.6660000085830688f, 20.0f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0);
+            SpawnExplosion_pal(self->position, 0.666f, 20.0f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0);
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             self->position[2] += 0.5f;
             vars->alpha = 1.0f;
         }
-        vars->scroll += 0.080000006f;
+        vars->scroll += PAL_SPEED(PER_SEC(4));
         if (vars->scroll > 1.0f) vars->scroll -= 1.0f;
         { f32 radius = vars->radius;
-          f32 growth = g_shockwave_growth_rate * 0.020000001f;
+          f32 growth = g_shockwave_growth_rate * PAL_SPEED(PER_SEC(1));
           f32 limit = g_shockwave_radius_limit;
           radius += growth;
           vars->radius = radius;
-        if (radius >= limit) ApproachValue(&vars->alpha, 0.0f, 0.080000006f);
+        if (radius >= limit) ApproachValue(&vars->alpha, 0.0f, PAL_SPEED(PER_SEC(4)));
         }
         if (vars->alpha <= 0.0f) DeleteMoby(self);
         else gfx_add_draw_callback_first(SweepAndDrawRibbonRing, self);

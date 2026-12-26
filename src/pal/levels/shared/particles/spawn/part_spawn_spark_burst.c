@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -7,7 +9,7 @@
 
 /* part_l00_spawn_spark_burst_pal, the PAL copy of part_l00_spawn_spark_burst: the same C, where the gravity
    scale 0.00027777778f becomes 0.00040000002f and the two lifetimes are rescaled to 50 Hz
-   in float, (scale * 10 * 5 + 2) / 6, written as (scale * 50 + 2) * (1 / 6). */
+   in float, PAL_FRAMES(scale * 10), written as (scale * 50 + 2) * (1 / 6). */
 
 
 /* Spawns a burst of sparks around an object, with colours picked by the palette number (PAL: 50 Hz timings). */
@@ -20,7 +22,7 @@ void part_l00_spawn_spark_burst_pal(Moby *object, void *position_offset, void *v
     int first, middle, last;
     int texture = 0x1003C;
     float scale, small;
-    gravity *= 0.00040000002f;
+    gravity *= PAL_ACCEL(PER_SEC_SQ(1));
     palette &= 0xFF;
     for (i = 0; i < count; i++) {
         vec_random_direction(&position, 0.0f, position_spread);

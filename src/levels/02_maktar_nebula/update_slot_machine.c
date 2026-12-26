@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hit_info.h"
 #include "structs/impact.h"
 #include "pvars/slot.h"
@@ -65,8 +66,8 @@ void UpdateSlotMachine(Moby *actor) {
     setup->reel[2] = zero;
     setup->reel[1] = zero;
     setup->reel[0] = zero;
-    rate = (float *)(state->rates);
-    for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * 0.016666668f;
+    rate = (float *)state->rates;
+    for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * PER_SEC(1);
     if (math_random_int_below(2)) actor->flags |= MOBY_MIRRORED;
     else actor->flags &= ~MOBY_MIRRORED;
     actor->flags |= MOBY_TAKES_HITS;

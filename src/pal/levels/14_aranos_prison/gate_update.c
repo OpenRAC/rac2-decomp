@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -59,8 +60,8 @@ void gate_l00_update_pal(Moby *moby)
     moby->state=12;
     qcopy(offset,moby->position);offset[2]+=1.0f;
     PlayMobySound(2,0,moby);
-    probe_a[0]=FastCos(moby->rot[2]-1.5707964897155762f)*0.36f;
-    probe_a[1]=FastSin(moby->rot[2]-1.5707964897155762f)*0.36f;probe_a[2]=0;
+    probe_a[0]=FastCos(moby->rot[2]-DEG(90))*0.36f;
+    probe_a[1]=FastSin(moby->rot[2]-DEG(90))*0.36f;probe_a[2]=0;
     SpawnExplosionEffects(moby,g_default_vector,offset,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(moby,255,probe_a,3,6,3,6,255);
 
@@ -79,15 +80,15 @@ void gate_l00_update_pal(Moby *moby)
         if(moby->next_seq!=2)anim_start_blended(moby,2,0,0);
     }
     if(moby->state==2) {
-        offset[0]=FastCos(moby->rot[2]-1.5707964897155762f)*0.36f;
-        offset[1]=FastSin(moby->rot[2]-1.5707964897155762f)*0.36f;offset[2]=0;
+        offset[0]=FastCos(moby->rot[2]-1.5707965f)*0.36f;
+        offset[1]=FastSin(moby->rot[2]-1.5707965f)*0.36f;offset[2]=0;
         FastVecAdd(moby->position,moby->position,offset);
         qcopy(probe_a,moby->position);qcopy(probe_b,moby->position);qcopy(probe_c,moby->position);
         probe_a[2]+=0.75f;probe_b[2]+=0.75f;probe_c[2]+=0.75f;
         offset[0]=FastCos(moby->rot[2])*0.8f;
         offset[1]=FastSin(moby->rot[2])*0.8f;offset[2]=0;
-        offset[0]=FastCos(moby->rot[2]+3.1415929794311523f)*0.8f;
-        offset[1]=FastSin(moby->rot[2]+3.1415929794311523f)*0.8f;offset[2]=0;
+        offset[0]=FastCos(moby->rot[2]+3.141593f)*0.8f;
+        offset[1]=FastSin(moby->rot[2]+3.141593f)*0.8f;offset[2]=0;
         FastVecAdd(probe_b,probe_b,step_b);FastVecAdd(probe_c,probe_c,step_c);
         if(coll_test_point(probe_a,0.6f,0,moby) || coll_test_point(probe_b,0.68f,0,moby) || coll_test_point(probe_c,0.68f,0,moby)) {
             PlayMobySound(2,0,moby);
@@ -101,8 +102,8 @@ void gate_l00_update_pal(Moby *moby)
     moby->state=12;
     qcopy(offset,moby->position);offset[2]+=1.0f;
     PlayMobySound(2,0,moby);
-    probe_a[0]=FastCos(moby->rot[2]-1.5707964897155762f)*0.36f;
-    probe_a[1]=FastSin(moby->rot[2]-1.5707964897155762f)*0.36f;probe_a[2]=0;
+    probe_a[0]=FastCos(moby->rot[2]-1.5707965f)*0.36f;
+    probe_a[1]=FastSin(moby->rot[2]-1.5707965f)*0.36f;probe_a[2]=0;
     SpawnExplosionEffects(moby,g_default_vector,offset,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(moby,255,probe_a,3,6,3,6,255);
     DeleteMoby(moby);return;

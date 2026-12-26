@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/particles.h"
 
 
@@ -25,27 +27,27 @@ void guard_spray_flame_sprites_pal(Moby *moby)
 
     if (flame != 0 && flame->oclass == 0x114B) {
         flame_state = flame->state;
-        if (flame_state != 0xFE) {
-            if (flame_state != 0xFD) {
+        if (flame_state != MOBY_FREE) {
+            if (flame_state != MOBY_DELETED) {
                 velocity_tmp.q = 0;
-                velocity_tmp.f[2] = -(math_random_float_range(flame, 1.7f, 3.0f) * 0.020000001f);
+                velocity_tmp.f[2] = -(math_random_float_range(flame, 1.7f, 3.0f) * PAL_SPEED(PER_SEC(1)));
                 origin.q = (VecQuad)velocity_tmp.q;
                 FastVecAdd(&origin, &origin, &vars->move.velocity[0]);
                 moby_transform_joint_to_world(vars->torso, 5, &hand_a);
                 moby_transform_joint_to_world(vars->torso, 6, &hand_b);
                 if (g_frame_l12_counter[0] & 1) {
-                    part_spawn_scaling(&hand_a, &origin, 0xCF0000FF, 0xCF, ((s32)math_random_int_range(0x12, 0x16) * 5 + 2) / 6, 0x28, -10, 1);
-                    part_spawn_scaling(&hand_b, &origin, 0xCF0000FF, 0xCF, ((s32)math_random_int_range(0x12, 0x16) * 5 + 2) / 6, 0x28, -10, 1);
+                    part_spawn_scaling(&hand_a, &origin, 0xCF0000FF, 0xCF, PAL_FRAMES(math_random_int_range(0x12, 0x16)), 0x28, -10, 1);
+                    part_spawn_scaling(&hand_b, &origin, 0xCF0000FF, 0xCF, PAL_FRAMES(math_random_int_range(0x12, 0x16)), 0x28, -10, 1);
                 } else {
-                    part_spawn_scaling(&hand_a, &origin, 0x6000FFFF, 0x80, ((s32)math_random_int_range(0x14, 0x18) * 5 + 2) / 6, 0x50, -10, 1);
-                    part_spawn_scaling(&hand_b, &origin, 0x6000FFFF, 0x80, ((s32)math_random_int_range(0x14, 0x18) * 5 + 2) / 6, 0x50, -10, 1);
+                    part_spawn_scaling(&hand_a, &origin, 0x6000FFFF, 0x80, PAL_FRAMES(math_random_int_range(0x14, 0x18)), 0x50, -10, 1);
+                    part_spawn_scaling(&hand_b, &origin, 0x6000FFFF, 0x80, PAL_FRAMES(math_random_int_range(0x14, 0x18)), 0x50, -10, 1);
                 }
                 big = math_random_int_range(10, 0x19);
                 small = math_random_int_range(10, 15);
-                part_spawn_scaling(&hand_a, &origin, 0xEFFF7F4F, 0xFF0000, ((s32)small * 5 + 2) / 6, big, -big, 1);
+                part_spawn_scaling(&hand_a, &origin, 0xEFFF7F4F, 0xFF0000, PAL_FRAMES(small), big, -big, 1);
                 big = math_random_int_range(10, 0x19);
                 small = math_random_int_range(10, 15);
-                part_spawn_scaling(&hand_b, &origin, 0xEFFF7F4F, 0xFF0000, ((s32)small * 5 + 2) / 6, big, -big, 1);
+                part_spawn_scaling(&hand_b, &origin, 0xEFFF7F4F, 0xFF0000, PAL_FRAMES(small), big, -big, 1);
             }
         }
     }

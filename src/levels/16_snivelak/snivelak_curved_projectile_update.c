@@ -1,5 +1,6 @@
 /* snivelak_curved_projectile_update: own -G8 unit (default game profile by name). */
 #include "common.h"
+#include "units.h"
 #include "pvars/curved_projectile.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -40,9 +41,9 @@ void snivelak_curved_projectile_update(Moby *self) {
         for (; i < 3; current += 16, weight++, next += 16, rate++, w++, i++) {
             if (i == 0 || weight[-1] > g_curved_projectile_weight_limit)
                 math_step_value_toward_target((char *)w, (char *)rate, 1.0f,
-                              g_level_float_table_a_gp[i] * 0.00027777778450399637f,
-                              g_level_float_table_a_gp[i] * 0.00027777778450399637f,
-                              g_level_float_table_b_gp[i] * 0.01666666753590107f);
+                              g_level_float_table_a_gp[i] * PER_SEC_SQ(1),
+                              g_level_float_table_a_gp[i] * PER_SEC_SQ(1),
+                              g_level_float_table_b_gp[i] * PER_SEC(1));
             FastVecSub(delta, next, current);
             FastVecScale(delta, delta, *weight);
             FastVecAdd(self->position, self->position, delta);

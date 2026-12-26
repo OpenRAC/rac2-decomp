@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -6,6 +8,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 
+#include "enums/level.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -53,7 +56,7 @@ void ribbon_effect_update_variant_pal(Moby *obj) {
     case 0: {
         int i, j, k;
         float r;
-        if (g_current_map_index == 10 && g_hero.vehicle_mode == HERO_AS_CLANK) {
+        if (g_current_map_index == LEVEL_HRUGIS_CLOUD && g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(obj);
             break;
         }
@@ -67,12 +70,12 @@ void ribbon_effect_update_variant_pal(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        r = FastAddRotations(moby->rot[2], 1.5707964897155762f);
+        r = FastAddRotations(moby->rot[2], DEG(90));
         moby->update_dist = 0xFF;
         moby->state = 1;
         moby->rot[2] = r;
         data->effect = -1;
-        data->timer = ((s32)(FloatToInt(g_ribbon_duration * 60.0f)) * 5 + 2) / 6;
+        data->timer = PAL_FRAMES(FloatToInt(g_ribbon_duration * 60.0f));
         moby->flags |= 0x41;
         break;
     }
@@ -81,7 +84,7 @@ void ribbon_effect_update_variant_pal(Moby *obj) {
         float sphere[4];
         r = data->radius * 0.5f;
         h = (float)data->count * data->step * 0.5f;
-        *(VecQuad *)sphere = *(VecQuad *)obj->position;
+        vec_copy(sphere, obj->position);
         sphere[2] += h;
         sphere[3] = square_root(h * h + r * r);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {

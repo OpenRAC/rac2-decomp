@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "core/sif/rpc.h"
 
 
 typedef struct {
@@ -130,10 +131,11 @@ s32 sceSifResetIop(const char *arg, s32 mode) {
     return 0;
 }
 
-/* rac1-decomp src/core/0011D0D0.c: func_0011D210 */
+
 /* Checks whether the IOP has finished resetting and returns 1 if so. */
+/* rac1-decomp src/core/sif/reset_iop.c: sce_sif_sync_iop() */
 int iop_is_reset_done(void) {
-    if (r1_func_00118E70(0x4) & 0x40000) {
+    if ((int)r1_func_00118E70(SIF_REG_SMFLAG) & SIF_STAT_BOOTEND) {
         r1_func_00118EC0();
         return 1;
     }

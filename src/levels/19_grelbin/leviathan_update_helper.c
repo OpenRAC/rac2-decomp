@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -119,8 +120,8 @@ int leviathan_update_helper(Moby *moby)
         if (!vars->healthSet) {vars->health=1.f;vars->healthSet=1;}
         }
         vars->w50=0;vars->f84=0.5f;vars->f54=0.2f;vars->f5C=vars->f58=0.75f;
-        vars->f60=1.5707965f;vars->f80=0.52359885f;
-        moby_set_controller_speed_limits(moby,0.0033333334f,0.10000001f,0.006981318f,0.8377582f);
+        vars->f60=DEG(90);vars->f80=DEG(30);
+        moby_set_controller_speed_limits(moby,0.0033333334f,PER_SEC(6),DEG(0.4f),PER_SEC(DEG(2880)));
         vars->flags|=2;
         moby_set_state(moby,1,0);
         if(moby->next_seq!=7) anim_start_blended(moby,7,0,0);

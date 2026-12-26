@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -65,38 +66,38 @@ void mothership_update_charged_blast_pal(Moby *boss) {
 
         if (g_hero.grounded_frames >= 11 && g_charged_l23_blast_timer == 0) {
             g_charged_blast_fired_flag = 1;
-            g_charged_l23_blast_timer = (g_charged_blast_timer_start * 5 + 2) / 6;
+            g_charged_l23_blast_timer = PAL_FRAMES(g_charged_blast_timer_start);
             if (g_charged_blast_armed_flag != 0) {
-                g_charged_l23_blast_timer = (g_charged_blast_timer_max * 5 + 2) / 6;
+                g_charged_l23_blast_timer = PAL_FRAMES(g_charged_blast_timer_max);
                 g_charged_blast_armed_flag = 0;
             }
         }
     }
     if (g_charged_l23_blast_timer > 0) {
-        if (g_charged_l23_blast_timer == (g_charged_blast_timer_max * 5 + 2) / 6) {
+        if (g_charged_l23_blast_timer == PAL_FRAMES(g_charged_blast_timer_max)) {
             if (g_charged_blast_fired_flag != 0)
                 g_charged_l23_blast_timer_2 = 0;
             else
-                g_charged_l23_blast_timer = ((g_charged_blast_timer_max + 2) * 5 + 2) / 6;
+                g_charged_l23_blast_timer = PAL_FRAMES(g_charged_blast_timer_max + 2);
         } else {
 
             if (g_hero.air_frames >= 11)
                 g_charged_blast_armed_flag = 1;
         }
     }
-    if (g_charged_blast_armed_flag != 0 && g_charged_l23_blast_timer > (g_charged_blast_timer_max * 5 + 2) / 6) {
+    if (g_charged_blast_armed_flag != 0 && g_charged_l23_blast_timer > PAL_FRAMES(g_charged_blast_timer_max)) {
 
         if (g_hero.grounded_frames >= 11)
-            g_charged_l23_blast_timer = (g_charged_blast_timer_max * 5 + 2) / 6;
+            g_charged_l23_blast_timer = PAL_FRAMES(g_charged_blast_timer_max);
     }
 
     if (g_hero.grounded_frames != 0 && (int)g_hero.ground_moby == 0)
         g_charged_blast_armed_flag = 0;
 
     if (g_hero.grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_l23_blast_timer > 0 &&
-        g_charged_l23_blast_timer <= (g_charged_blast_timer_max * 5 + 2) / 6)
-        g_charged_l23_blast_timer = ((g_charged_blast_timer_max + 5) * 5 + 2) / 6;
-    if (g_charged_l23_blast_timer == (g_charged_blast_timer_max * 5 + 2) / 6) {
+        g_charged_l23_blast_timer <= PAL_FRAMES(g_charged_blast_timer_max))
+        g_charged_l23_blast_timer = PAL_FRAMES(g_charged_blast_timer_max + 5);
+    if (g_charged_l23_blast_timer == PAL_FRAMES(g_charged_blast_timer_max)) {
         PlayMobySound(10, 0, (char *)boss);
         PlayMobySound(0x11, 0, (char *)boss);
     }
@@ -110,7 +111,7 @@ void mothership_update_charged_blast_pal(Moby *boss) {
                 origin = *(VecQuad *)boss->position;
                 push_vec[3] = HIT_PUSH_MARK;
                 cam_play_effect_on_target_pal((void *)state->handle, 0x10007, 0x46, &origin, push_vec, 0);
-                g_charged_l23_blast_timer_2 = (g_charged_blast_saved_value * 5 + 2) / 6;
+                g_charged_l23_blast_timer_2 = PAL_FRAMES(g_charged_blast_saved_value);
                 SpawnExplosion_pal((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
             }
         }
@@ -118,7 +119,7 @@ void mothership_update_charged_blast_pal(Moby *boss) {
         fast_dec_word_timer(&g_charged_l23_blast_timer);
         if (g_charged_l23_blast_timer == 0) {
             state->handle = slot_effect_create_pal(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
-            g_charged_l23_blast_timer = -((g_charged_blast_cooldown_frames * 5 + 2) / 6);
+            g_charged_l23_blast_timer = -PAL_FRAMES(g_charged_blast_cooldown_frames);
             PlayMobySound(7, 0, (char *)boss);
             PlayMobySound(12, 0, (char *)boss);
             if (state->range < 15.0f && state->level > state->limit) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -162,7 +163,7 @@ initialized:
         state->progress = progress;
         if (progress > 1.0f)
             state->progress = 1.0f;
-        blend = (1.0f - FastCos(state->progress * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(state->progress * PI)) * 0.5f;
         FastVecSub(&temp, g_linked_object_table + state->destination * 0x80 + 0x30, &state->startPosition);
         FastVecScale(&temp, &temp, blend);
         old_z = actor->position.f[2];
@@ -203,7 +204,7 @@ finish_transition:
     height = state->height;
     if (actor->state != 2) {
         height += FastSin(state->phase) * 0.1f;
-        state->phase = FastAddRotations(state->phase, 0.01745329611003399f);
+        state->phase = FastAddRotations(state->phase, PER_SEC(DEG(60)));
     }
     if (state->carryingPlayer)
         height -= 0.2f;
@@ -234,7 +235,7 @@ finish_transition:
             math_approach_with_velocity((float *)(&state->tilt.f[1]), 0.0f, (float *)(&state->tiltVelocity.f[1]), g_platform_vec_b_x, g_platform_vec_b_y, g_platform_vec_b_z, 0);
         }
         moby_wobble((float *)actor, (float *)(&state->yaw), (float *)(&state->yawVelocity),
-            0.02007128857076168f, 0.007272206246852875f, 0.009017535485327244f);
+            DEG_PER_SEC(69), DEG_PER_SEC(25), DEG_PER_SEC(31));
         actor->rotation.f[0] = FastAddRotations(state->tilt.f[0], actor->rotation.f[0]);
         actor->rotation.f[1] = FastAddRotations(state->tilt.f[1], actor->rotation.f[1]);
     }

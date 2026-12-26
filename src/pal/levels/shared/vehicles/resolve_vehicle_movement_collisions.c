@@ -74,17 +74,17 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                 }
                 type = 0xA1F;
                 result = 1;
-                if (*(short *)((u8 *)(g_probe_hit.moby) + 0xAA) == type) {
+                if (*(short *)((u8 *)g_probe_hit.moby + 0xAA) == type) {
                     result = 2;
-                } else if (!mode && *(short *)((u8 *)(g_probe_hit.moby) + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                    a = *(u8 **)((u8 *)(g_probe_hit.moby) + 0x68);
+                } else if (!mode && *(short *)((u8 *)g_probe_hit.moby + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
+                    a = *(u8 **)((u8 *)g_probe_hit.moby + 0x68);
                     a->knock_frames = 33;
                     FastVecScale(a->knock_direction, &horizontal, -0.05f);
                     a = object->pvars;
                     a->knock_frames = 33;
                     FastVecScale(a->knock_direction, &horizontal, 0.05f);
-                } else if ((mode && *(short *)((u8 *)(g_probe_hit.moby) + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE)
-                           || (!mode && *(short *)((u8 *)(g_probe_hit.moby) + 0xAA) == 0xBBC)) {
+                } else if ((mode && *(short *)((u8 *)g_probe_hit.moby + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE)
+                           || (!mode && *(short *)((u8 *)g_probe_hit.moby + 0xAA) == 0xBBC)) {
                     part_l04_spawn_burst_pal(&g_probe_hit.point, vel, 2, 0);
                     if (mode) {
                         b = object->pvars;
@@ -104,11 +104,11 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                             angle = fast_arc_tan(g_probe_hit.point.f[0] - object->position[0],
                                                   g_probe_hit.point.f[1] - object->position[1]);
                             angle = fast_subtract_rotations(*(float *)((u8 *)*(u8 **)(&a->target) + 0xF8), angle);
-                            if (angle > 0.52359885f && angle < 2.61799407f) {
+                            if (angle > 0.52359885f && angle < 2.617994f) {
                                 animation = 3;
                             } else {
                                 animation = 5;
-                                if (angle < -0.52359885f && angle > -2.61799407f) animation = 4;
+                                if (angle < -0.52359885f && angle > -2.617994f) animation = 4;
                             }
                             if (*(int *)((u8 *)b + 0x36C) && *(short *)((u8 *)b + 0x34A) == animation) {
                                 *(int *)((u8 *)b + 0x36C) = 25;
@@ -122,15 +122,15 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                     dot = FastVecDot(other->rot_rows[1], a->knock_direction);
                     if (dot < 0) {
                         a->target_roll = 0.17453295f;
-                        *(float *)((u8 *)b + 0x4C8) = -0.261799425f;
+                        *(float *)((u8 *)b + 0x4C8) = -0.26179942f;
                         a->rate_scale = 5;
                     } else {
                         a->target_roll = -0.17453295f;
-                        *(float *)((u8 *)b + 0x4C8) = 0.261799425f;
+                        *(float *)((u8 *)b + 0x4C8) = 0.26179942f;
                         a->rate_scale = 5;
                     }
                     if (a->route_frames > 0) {
-                        (a->spin_frames)++;
+                        a->spin_frames++;
                         if (a->spin_frames >= 4) FastVecScale(&step, other->rot_rows, 0.02f);
                         else FastVecScale(&step, other->rot_rows, 0.005f);
                         if (dot < 0) FastVecScale(a->knock_direction, other->rot_rows[1], -0.035f);
@@ -143,7 +143,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                         if (*(int *)((u8 *)b + 0x4D8)) dot = 1.5f;
                         FastVecScale(a->knock_direction, a->knock_direction, dot);
                     }
-                    if ((*(short *)((u8 *)b + 0x274) || (*((u8 *)(a) + 0xA5))) && FastVecDot(&up, &normal) > 0.707f) {
+                    if ((*(short *)((u8 *)b + 0x274) || (*((u8 *)a + 0xA5))) && FastVecDot(&up, &normal) > 0.707f) {
                         a->speed_138 *= 0.65f;
                         a->effect_speed *= 0.65f;
                     }
@@ -155,14 +155,14 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                         a->boost_target = 1;
                     }
                     *flag = 2;
-                } else if (*(short *)((u8 *)(g_probe_hit.moby) + 0xAA) == 0x8BA || *(short *)((u8 *)(g_probe_hit.moby) + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
+                } else if (*(short *)((u8 *)g_probe_hit.moby + 0xAA) == 0x8BA || *(short *)((u8 *)g_probe_hit.moby + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
                     *flag = 3;
                     make_hit_descriptor(damage, object, 0x30000, &step, 1.0f);
-                    (*((u8 *)(damage) + 0x18)) = 0;
-                    (*((u8 *)(damage) + 0x19)) = 1;
+                    (*((u8 *)damage + 0x18)) = 0;
+                    (*((u8 *)damage + 0x19)) = 1;
                     *(short *)((u8 *)damage + 0x1A) = object->oclass;
                     QueueMobyImpact(g_probe_hit.moby, damage);
-                    if (friction > 0.3f || *(short *)((u8 *)(g_probe_hit.moby) + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
+                    if (friction > 0.3f || *(short *)((u8 *)g_probe_hit.moby + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
                 }
             } else {
                 cur.q = (VecQuad)((Vec4 *)(&g_probe_hit.pushed))->q;
@@ -225,7 +225,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
             if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) result = 2;
             pos->q = (VecQuad)((Vec4 *)(&g_probe_hit.pushed))->q;
             angle = fast_arc_tan(g_probe_hit.normal.f[2], vec_length_xy(&g_probe_hit.normal));
-            if (angle < 0.785398245f) {
+            if (angle < 0.78539824f) {
                 old_vertical = vel->f[2];
                 vec_scale_to_length(normal_out, &g_probe_hit.normal, 1.0f);
                 dot = FastVecDot(vel, normal_out);
@@ -246,6 +246,6 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
         result = 2;
         pos->q = (VecQuad)oldpos.q;
     }
-    if ((*((u8 *)(g_race_controller) + 0xBC)) == 1 || (*((u8 *)(g_race_controller) + 0xBC)) == 3 || (*((u8 *)(g_race_controller) + 0xBC)) == 4) result = 0;
+    if ((*((u8 *)g_race_controller + 0xBC)) == 1 || (*((u8 *)g_race_controller + 0xBC)) == 3 || (*((u8 *)g_race_controller + 0xBC)) == 4) result = 0;
     return result;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 
 #include "pvars/pulsing_glow.h"
@@ -27,7 +28,7 @@ void pulsing_glow_update_pal(Moby *obj) {
     switch (obj->state) {
     case 0:
         obj->update_dist = 0xFF;
-        p->phase_step = 0.04188791f;
+        p->phase_step = PAL_SPEED(DEG(2));
         p->sum = 0;
         obj->state = 1;
         return;
@@ -38,11 +39,11 @@ void pulsing_glow_update_pal(Moby *obj) {
     }
     sum = p->sum + p->phase_step;
     p->sum = sum;
-    if (sum >= 6.2831855f) {
-        p->sum = sum - 6.2831855f;
+    if (sum >= (2 * PI)) {
+        p->sum = sum - (2 * PI);
     }
     one = 1.0f;
-    obj->glow_color = ref_L04_00432258_01(0x7F, ref_L04_00432258_00(p->sum) * 0.5235987901687622f + 0.5235987901687622f);
+    obj->glow_color = ref_L04_00432258_01(0x7F, ref_L04_00432258_00(p->sum) * 0.5235988f + 0.5235988f);
     ref_L04_00432258_02(v, g_pulsing_glow_view_origin, (u8 *)obj + 0x10);
     ref_L04_00432258_04(v, v, one);
     f = ref_L04_00432258_05((u8 *)obj + 0xC0, v);

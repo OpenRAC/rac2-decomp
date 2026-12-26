@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -46,7 +47,7 @@ void mini_l00_nuke_update_pal(Moby *object) {
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     target = 0;
-    if (g_hero.lock_target && g_hero.lock_target->state != 0xFE && g_hero.lock_target->state != 0xFD) {
+    if (g_hero.lock_target && g_hero.lock_target->state != MOBY_FREE && g_hero.lock_target->state != MOBY_DELETED) {
         info = (char *)moby_get_target_info(g_hero.lock_target);
         if (info && *(float *)info > 0.0f)
             target = g_hero.lock_target;
@@ -59,14 +60,14 @@ void mini_l00_nuke_update_pal(Moby *object) {
         g_hero.weapon_cooldown = 0x21;
         if (!target) {
             config = g_nuke_l00_aim_query_config;
-            target = SelectBestTargetInCone(&position, g_hero.facing, &scratch, 0.392699093f, 0.785398185f,
+            target = SelectBestTargetInCone(&position, g_hero.facing, &scratch, 0.3926991f, (PI / 4),
                                   0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
         }
     }
     CalculateAimedLaunchVelocity(&config, &position, target, 0, g_nuke_launch_angle, g_nuke_l00_launch_speed,
-                   g_nuke_fall_speed * 0.020000001f, g_nuke_move_speed * 0.00040000002f);
+                   g_nuke_fall_speed * PAL_SPEED(PER_SEC(1)), g_nuke_move_speed * PAL_ACCEL(PER_SEC_SQ(1)));
     state->has_hit = coll_trace_projectile_to_impact_pal(&position, &config, state, state->normal, object, 0, 0,
-                                          g_nuke_move_speed * 0.00040000002f);
+                                          g_nuke_move_speed * PAL_ACCEL(PER_SEC_SQ(1)));
     switch (object->state) {
     case 0:
         object->state = 1;

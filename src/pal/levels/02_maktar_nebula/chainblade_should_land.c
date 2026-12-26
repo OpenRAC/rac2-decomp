@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* chainblade_should_land_pal, the PAL copy of chainblade_should_land: the same C, where scale 0x384 - *(short *)(state + 0x32A). */
 #include "pvars/chainblade.h"
@@ -25,7 +26,7 @@ int chainblade_should_land_pal(Moby *self) {
         return 0;
     }
     if (timer < 0x385) {
-        delta = (((int)(0x384 - state->throw_frames) * 5 + 2) / 6);
+        delta = PAL_FRAMES(0x384 - state->throw_frames);
         if (delta > 0) {
             if (math_random_int_below(delta) != 0) {
                 return 0;

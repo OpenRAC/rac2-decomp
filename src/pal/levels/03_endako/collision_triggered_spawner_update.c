@@ -106,7 +106,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
             temporary[0] = math_random_signed_float_range(0, 2);
             temporary[1] = math_random_signed_float_range(0, 2);
             temporary[2] = math_random_float_range(4, 8);
-            *(VecQuad *)velocity = *(VecQuad *)temporary;
+            vec_copy(velocity, temporary);
             value = FastVecLength(velocity);
             vec_scale_to_length(velocity, velocity, value * 0.020000001f);
             matrix_mul_vec3(velocity, velocity, obj->rot_rows);
@@ -114,7 +114,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
             angles[0] = math_random_angle();
             angles[1] = math_random_angle();
             angles[2] = math_random_angle();
-            *(VecQuad *)temporary = *(VecQuad *)angles;
+            vec_copy(temporary, angles);
             child = cam_moby_create_pal(obj, 0, kind, -1, position, temporary, velocity, 255,
                 math_random_signed_float_range(45, 180) * 0.0003490659f, 20.0f);
             if (child) {
@@ -150,7 +150,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
             temporary[0] = math_random_signed_float_range(0, 2);
             temporary[1] = math_random_signed_float_range(0, 2);
             temporary[2] = math_random_float_range(5, 12);
-            *(VecQuad *)velocity = *(VecQuad *)temporary;
+            vec_copy(velocity, temporary);
             value = FastVecLength(velocity);
             vec_scale_to_length(velocity, velocity, value * 0.020000001f);
             kind = 0x9D7;
@@ -160,7 +160,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
             angles[0] = math_random_angle();
             angles[1] = math_random_angle();
             angles[2] = math_random_angle();
-            *(VecQuad *)temporary = *(VecQuad *)angles;
+            vec_copy(temporary, angles);
             child = cam_moby_create_pal(obj, 0, kind, -1, position, temporary, velocity, 255,
                 math_random_signed_float_range(45, 180) * 0.0003490659f, 20.0f);
             if (child)

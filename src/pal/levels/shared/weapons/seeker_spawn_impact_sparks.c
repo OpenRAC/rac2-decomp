@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -57,7 +58,7 @@ char *hero_fire_effect_from_facing_pal(char *position, char *moby) {
     void *target;
 
     entry = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-    angle = entry->shot_speed * 0.020000001f;
+    angle = entry->shot_speed * PAL_SPEED(PER_SEC(1));
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         vec_scale_to_length(velocity, g_cam_follow_matrix, angle);
     } else if (g_hero.item_near_wall == 1) {

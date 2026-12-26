@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/sliding_platform.h"
 #include "pvars/brawler_legs.h"
 #include "structs/moby.h"
@@ -58,7 +59,7 @@ void chainblade_update_effects_timers(Moby *self) {
     }
     gfx_add_draw_callback_third(chainblade_draw_glows, self);
     if (self->state_time < 0xFFFF) {
-        (self->state_time)++;
+        self->state_time++;
     }
     if (g_hero.damage_source_moby != 0 &&
         (g_hero.damage_source_moby == self || g_hero.damage_source_moby->oclass == MOBY_CLASS_CHAINBLADE)) {
@@ -98,10 +99,10 @@ void chainblade_advance_health_phase(Moby *self) {
 
     if (state->was_hit != 0)
         return;
-    (state->phase)++;
+    state->phase++;
     while (state->info.health <
-           (float)state->info.max_health * (3.0f - (float)state->phase) * 0.33333334f)
-        (state->phase)++;
+           (float)state->info.max_health * (3.0f - (float)state->phase) * PER_SEC(20))
+        state->phase++;
     state->was_hit = 1;
 }
 
@@ -123,12 +124,12 @@ int chainblade_is_helper_ready(Moby *self) {
 
     if (helper != 0) {
         helperState = helper->state;
-        if (helperState != 0xFE) {
-            if (helperState != 0xFD) {
+        if (helperState != MOBY_FREE) {
+            if (helperState != MOBY_DELETED) {
                 if (helperState >= 3) {
                     if (state->info.health <
                         (float)state->info.max_health *
-                            (3.0f - (float)state->phase) * 0.33333334f) {
+                            (3.0f - (float)state->phase) * PER_SEC(20)) {
                         hit = 1;
                     }
                 }
@@ -170,12 +171,12 @@ void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float til
     VecQuad vec = *goal;
     float *v = (float *)&vec;
 
-    math_step_value_toward_target(self->position, state->move.velocity, v[0], 0.025f, 0.025f, 1.5000001f);
-    math_step_value_toward_target(&self->position[1], &state->move.velocity[1], v[1], 0.025f, 0.025f, 1.5000001f);
-    math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.025f, 0.025f, 1.5000001f);
-    math_approach_target_with_direction_mode(&self->rot[2], heading, &state->move.turn_velocity, 0.003490659f, 0.003490659f, 0.22107507f, 0);
+    math_step_value_toward_target(self->position, state->move.velocity, v[0], 0.025f, 0.025f, PER_SEC(90));
+    math_step_value_toward_target(&self->position[1], &state->move.velocity[1], v[1], 0.025f, 0.025f, PER_SEC(90));
+    math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.025f, 0.025f, PER_SEC(90));
+    math_approach_target_with_direction_mode(&self->rot[2], heading, &state->move.turn_velocity, DEG(0.2f), DEG(0.2f), DEG_PER_SEC(760), 0);
     math_approach_target_with_direction_mode(&self->rot[1], tilt, &state->pitch_velocity, state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, 0);
-    moby_bob(self, &state->random_angle, &state->orbit_speed, 0.5f, 0.087266475f, -1.0f);
+    moby_bob(self, &state->random_angle, &state->orbit_speed, 0.5f, DEG(5), -1.0f);
 }
 
 /* Creates the five chain link objects and prepares the two joint blocks they hang from. */
@@ -421,7 +422,7 @@ void chainblade_release_held_actors(Moby *self) {
             break;
         case 0xC3E: /* PX6 BladeBall */
             *(float *)(actor + 0x18) = *(float *)(actor + 0x18) + 0.5f;
-            blade_ball_wake(actor, FloatToInt((float)count * 0.16666667f));
+            blade_ball_wake(actor, FloatToInt((float)count * PER_SEC(10)));
             break;
         }
     }
@@ -504,7 +505,7 @@ void turret_spawn_beam_hits(Moby *self) {
         obj = (char *)((state->body << 8) + g_moby_l02_pool);
         one = 1.0f;
         saved = (int)obj->collision;
-        *(int *)((char *)obj + 0x98) = 0;
+        obj->collision = 0;
         offset = diff;
         selfPos = self->position;
         for (i = 0; i < 4; i++) {

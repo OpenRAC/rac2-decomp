@@ -3,6 +3,7 @@
  * info.aim_height, which local-alloc ties into one quantity that keeps $f2 busy as in retail. It
  * builds with tools/compiler/transformers/l17_rules.py and -frac2-keep-user-copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/snapper.h"
@@ -28,7 +29,7 @@ void snapper_init_state_check_hits(Moby *moby)
         moby->scale=moby->pclass->scale*0.85f;
         platform_index=vars->platform_index;
         if((unsigned)(platform_index+1)>=2) moby->position[2]=((Moby *)(g_moby_l17_pool+platform_index*256))->position[2]+1.4f;
-        *(VecQuad *)vars->last_position=*(VecQuad *)moby->position;
+        vec_copy(vars->last_position, moby->position);
         vars->move.radius=g_snapper_init_value;
         vars->last_position[3]=moby->rot[2];
         vars->unk_6E8=0;
@@ -48,11 +49,11 @@ void snapper_init_state_check_hits(Moby *moby)
         vars->reaction.air_anim=c7;
         vars->reaction.tumble_anim=9;
         o2=o1; /* FAKEMATCH: chain copy */
-        rise_speed=g_snapper_float_param_c*0.016666668f;
+        rise_speed=g_snapper_float_param_c*PER_SEC(1);
         radius=g_snapper_init_value;
         vars->reaction.death_land_time=12;
         vars->reaction.rise_speed=rise_speed;
-        vars->reaction.gravity=0.00416666688f;
+        vars->reaction.gravity=PER_SEC_SQ(15);
         vars->reaction.height=radius+0.1f;
         vars->reaction.small_top_time=c7;
         vars->reaction.big_land_time=9; /* FAKEMATCH: set before small_land_time and big_top_time; -frac2-sched2-qi-store-offset gives the original order */
@@ -63,9 +64,9 @@ void snapper_init_state_check_hits(Moby *moby)
         o3=o2; /* FAKEMATCH: chain copy */
         vars->reaction.behavior=3;
         o4=o3; /* FAKEMATCH: chain copy */
-        vars->reaction.speed=0.333333343f;
-        vars->reaction.fall_gravity=0.00833333377f;
-        vars->reaction.drag=0.00138888892f;
+        vars->reaction.speed=PER_SEC(20);
+        vars->reaction.fall_gravity=PER_SEC_SQ(30);
+        vars->reaction.drag=PER_SEC_SQ(5);
         vars->reaction.bounce=0.4f;
         vars->hit_damage=(float)vars->info.damage;
         vars->info.hit_timer=60;
@@ -77,8 +78,8 @@ void snapper_init_state_check_hits(Moby *moby)
         max_step=g_snapper_init_value_b;
         vars->move.max_step_down=max_step;
         o6=o5; /* FAKEMATCH: chain copy */
-        vars->move.max_slope=1.308997035f;
-        vars->move.gravity=0.01111111138f;
+        vars->move.max_slope=DEG(75);
+        vars->move.gravity=PER_SEC_SQ(40);
         vars->move.flags|=16;
         vars->info.weight=3;
         vars->info.aim_height=o6; /* FAKEMATCH: end of the 1.0 chain */

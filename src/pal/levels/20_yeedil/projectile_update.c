@@ -21,7 +21,7 @@ void projectile_l20_update_pal(Moby *moby) {
     char *velocity;
     char buf[0x30];
 
-    *(VecQuad *)vars->last_position = *(VecQuad *)position;
+    vec_copy(vars->last_position, position);
     velocity = ((char *)vars->velocity);
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(buf, (int)moby, 0x10001, velocity, vars->radius);
@@ -45,10 +45,10 @@ char *projectile_l20_spawn_pal(char *moby, char *position, char *direction, floa
 
     if (shot != 0) {
         *(int *)&shot->parent = (int)moby;
-        *(VecQuad *)shot->position = *(VecQuad *)position;
+        vec_copy(shot->position, position);
         vars = shot->pvars;
         shot->update_dist = 0xFF;
-        *(VecQuad *)vars->velocity = *(VecQuad *)direction;
+        vec_copy(vars->velocity, direction);
         vars->radius = radius;
         vars->life = 0xFA;
     }

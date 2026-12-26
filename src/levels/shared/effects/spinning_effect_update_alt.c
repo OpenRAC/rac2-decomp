@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,7 +45,7 @@ void spinning_effect_update_alt(Moby *moby) {
     else pvars->player_distance = 2000.0f;
     if (moby->state == 0) {
         qzero(scratch_vector);
-        scratch_vector[2] = 0.018907736986875534f;
+        scratch_vector[2] = PER_SEC(DEG(65));
         euler_rotation_basis(scratch.early.matrix, scratch_vector);
         multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch.early.matrix);
         gravity_get_up_direction(moby->position, pvars->direction, 0);
@@ -53,7 +54,7 @@ void spinning_effect_update_alt(Moby *moby) {
     else {
         qzero(scratch_vector);
         scratch_vector[2] = ((45.0f - (float)moby->state_time) * 22.0f + 155.0f)
-                 * 0.0002908882452175021f;
+                 * 0.00029088825f;
         euler_rotation_basis(scratch.early.matrix, scratch_vector);
         if (flag_set_first_pending(moby)) moby->alpha = 127;
         if (moby->alpha >= 3) --moby->alpha;
@@ -82,7 +83,7 @@ void spinning_effect_update_alt(Moby *moby) {
             }
             part_emit_spark_burst_alt(scratch.early.a, scratch.early.b, g_spin_effect_spark_count, 0);
         }
-        step = 0.02222222276031971f;
+        step = PER_SEC_SQ(80);
         set_identity_rotation_rows(scratch.early.scale);
         scratch.early.scale[0] = scratch.early.scale[5] = scratch.early.scale[10] =
             (45.0f - (float)moby->state_time * step) * (g_spin_effect_rate * step);

@@ -12,7 +12,7 @@ extern void part_spawn_masked_debris_pal(char *, int, void *, unsigned char, flo
 /* Waits for either of two linked mobys to be removed, then plays a sound and effect and marks itself spawned (PAL). */
 void linked_pair_watcher_update_pal(Moby *moby) {
     AranosLinkedPairVars *pair;
-    char *linked_moby;
+    Moby *linked_moby;
     unsigned int link_state;
     union { VecQuad q; float f[4]; } effect_params;
 
@@ -24,11 +24,11 @@ void linked_pair_watcher_update_pal(Moby *moby) {
     case 1:
         if (pair->first_moby > 0 && pair->second_moby > 0) {
             linked_moby = g_moby_array_base + (pair->first_moby << 8);
-            if (linked_moby == 0 || (link_state = *(unsigned char *)(linked_moby + 0x20)) == 0xFE || link_state == 0xFD) {
+            if (linked_moby == 0 || (link_state = linked_moby->state) == MOBY_FREE || link_state == 0xFD) {
                 moby_set_state(moby, 2, -1);
             } else {
                 linked_moby = g_moby_array_base + (pair->second_moby << 8);
-                if (linked_moby == 0 || (link_state = *(unsigned char *)(linked_moby + 0x20)) == 0xFE || link_state == 0xFD) moby_set_state(moby, 2, -1);
+                if (linked_moby == 0 || (link_state = linked_moby->state) == MOBY_FREE || link_state == 0xFD) moby_set_state(moby, 2, -1);
             }
         }
         return;

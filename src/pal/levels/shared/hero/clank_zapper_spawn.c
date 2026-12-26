@@ -1,5 +1,7 @@
 /* clank_zapper_spawn_pal, the PAL copy of clank_zapper_spawn: the same C, where g_clank_zapper_timer is scaled for 50 Hz. */
 #include "common.h"
+#include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -36,7 +38,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
     Link *link;
     int i;
 
-    zapper = CreateMoby(0xED8);
+    zapper = CreateMoby(MOBY_CLASS_CLANK_ZAPPER);
     if (zapper != 0) {
         vars = zapper->pvars;
         zapper->update_dist = 0xFF;
@@ -58,7 +60,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
         }
         qcopy(zapper->position, pos);
         {
-            int scaled = ((s32)(g_clank_zapper_timer) * 5 + 2) / 6;
+            int scaled = PAL_FRAMES(g_clank_zapper_timer);
             vars->f10 = scaled;
             vars->f14 = 1.0f / IntToFloat(scaled);
         }

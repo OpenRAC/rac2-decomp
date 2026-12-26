@@ -1,6 +1,7 @@
 /* KEPT: built with -G8, because the tuning floats are small data, and with -g, which keeps two nops in front of each
    division. The two sizes stay two whole LERP statements; the compiler merges their common end. */
 #include "structs/particle.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -41,10 +42,10 @@ void part_update_drifting(Particle *particle)
     particle->spin += motion->spin_speed;
     FastVecAdd(particle->position, particle->position, motion->velocity);
     speed = -FastVecLength(motion->velocity);
-    math_step_value_toward_target(&motion->distance_left, &speed, 0.0f, 0.0f, g_drift_decel_param * 0.00027777778f,
+    math_step_value_toward_target(&motion->distance_left, &speed, 0.0f, 0.0f, g_drift_decel_param * PER_SEC_SQ(1),
                                   speed);
     vec_scale_to_length(motion->velocity, motion->velocity, -speed);
-    particle->position[2] += g_drift_rise_param * 0.016666667f;
+    particle->position[2] += g_drift_rise_param * PER_SEC(1);
     time_left = IntToFloat(particle->timer);
     life = IntToFloat(motion->life);
     life_ratio = time_left / life;

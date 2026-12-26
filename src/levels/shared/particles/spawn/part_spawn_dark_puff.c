@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/drift.h"
@@ -36,7 +37,7 @@ Particle *part_spawn_dark_puff(VecQuad *position, float *direction, int blend, i
         motion->size_start = math_random_float_range(0.125f, 0.15f) * (PARTICLE_SIZE_ONE * 0.5f);
         motion->size_end = math_random_float_range(0.25f, 0.5f) * PARTICLE_SIZE_ONE;
         motion->max_distance = FloatToInt(max_distance * 128.0f);
-        motion->speed_start = FloatToInt(math_random_float_range(0.9f, 1.1f) * 10.666667f);
+        motion->speed_start = FloatToInt(math_random_float_range(0.9f, 1.1f) * PER_SEC(640));
         motion->speed_end = FloatToInt(math_random_float_range(0.0f, 0.0125f) * 128.0f);
         motion->distance = 0;
         particle->color = ((unsigned)motion->alpha << 24) | 0x103080;

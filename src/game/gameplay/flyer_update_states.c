@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/path_walker.h"
 #include "pvars/hover_enemy.h"
 #include "pvars/three_part_turret.h"
@@ -194,7 +195,7 @@ void flyer_update_states(Moby *self)
     switch (self->behavior) {
     case 0:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
+            moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if (vars->sees_target==1 && fast_dec_word_timer(&vars->timer_2A4) && vars->can_attack) {
             if (vars->launch_path==-1) {
                 moby_set_state(self,6,2);
@@ -206,11 +207,11 @@ void flyer_update_states(Moby *self)
             vars->was_hit=0;
             if (vars->call_delay<300) vars->call_delay=math_random_int_range(480,600);
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 1:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
+            moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if ((vars->sees_target==1 || vars->sees_target_2==1) && vars->can_attack) {
             if (vars->launch_path!=-1) moby_set_state(self,4,2);
             else {
@@ -219,11 +220,11 @@ void flyer_update_states(Moby *self)
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             }
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 2:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
+            moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if (vars->sees_target!=1 && vars->sees_target_2!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended(self,0,0,20);
@@ -280,22 +281,22 @@ void flyer_update_states(Moby *self)
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
-            if (vec_distance_xy(self->position,target)<0.5f) (vars->path_point)++;
-            if (vars->path_point>=*(int *)path-6 && vars->move.speed>=0.10000001f)
-                vars->move.speed-=0.0022222223f;
+            if (vec_distance_xy(self->position,target)<0.5f) vars->path_point++;
+            if (vars->path_point>=*(int *)path-6 && vars->move.speed>=PER_SEC(6))
+                vars->move.speed-=PER_SEC_SQ(8);
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
             vars->unk_28C=self->position[2];
             light_moby_from_zones(self);
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 5:
         savedHeight=self->position[2];
         moby_turn_toward_target_and_step(self,&vars->aim.position,vars->turn_speed);
         self->position[2]=savedHeight;
         if (vec_distance_xy(self->position,*(char **)(((u8 *)vars) + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 6:
         if (self->anim_flags&2) {
@@ -354,11 +355,11 @@ void flyer_tick_timers(Moby *object)
     gfx_update_color_fade(object, (char *)data + 0x50);
     FastDecTimer(&data->call_delay);
     if (FastDecTimer(&data->idle_frames)) {
-        moby_bob(object, &data->bob_phase, &data->bob_offset, 0.1f, 0.08726647496223449707f, -1.0f);
-        moby_wobble(object, &data->wobble_phase, &data->wobble_turn, 0.13962635397911071777f, 0.026179943233728408813f, 0.026179943233728408813f);
+        moby_bob(object, &data->bob_phase, &data->bob_offset, 0.1f, DEG(5), -1.0f);
+        moby_wobble(object, &data->wobble_phase, &data->wobble_turn, DEG(8), PER_SEC(DEG(90)), PER_SEC(DEG(90)));
     }
     if (object->state_time <= 65534)
-        (object->state_time)++;
+        object->state_time++;
 }
 
 /* Sets up the hovering enemy the first time it runs: speeds, sizes, start position and first animation. */
@@ -375,31 +376,31 @@ void hover_enemy_init(Moby *self)
     d->reaction.behavior=4;
     d->reaction.area_path=*(s32 *)&d->unk_220[80];
     d->reaction.air_anim=13;
-    d->reaction.big_hit=0.30000001192092896f;
-    d->reaction.small_hit=0.05000000074505806f;
-    d->reaction.rise_speed=0.06666667014360428f;
-    d->reaction.gravity=0.004166666883975267f;
-    d->reaction.fall_gravity=0.008333333767950535f;
+    d->reaction.big_hit=0.3f;
+    d->reaction.small_hit=0.05f;
+    d->reaction.rise_speed=PER_SEC(4);
+    d->reaction.gravity=PER_SEC_SQ(15);
+    d->reaction.fall_gravity=PER_SEC_SQ(30);
     d->reaction.radius=0.5f;
     d->reaction.height=0.5f;
-    d->reaction.bounce=0.4000000059604645f;
-    d->reaction.speed=0.10000000894069672f;
+    d->reaction.bounce=0.4f;
+    d->reaction.speed=PER_SEC(6);
     if ((float)*(s32 *)&d->unk_2E4[4]>0.0f) d->reaction.min_height=(float)*(s32 *)&d->unk_2E4[4];
     d->move.gravity=0.0f;
-    d->move.max_slope=12.56637191772461f;
-    d->move.radius=0.800000011920929f;
+    d->move.max_slope=DEG(720);
+    d->move.radius=0.8f;
     d->move.clearance=0.5f;
     d->move.max_step_up=0.4f;
-    d->move.max_step_down=0.4000000059604645f;
-    d->move.walk_angle=0.523598849773407f;
+    d->move.max_step_down=0.4f;
+    d->move.walk_angle=DEG(30);
     d->move.flags|=5;
-    moby_set_controller_speed_limits(self,0.0033333334140479565f,0.10000000894069672f,0.0011635529808700085f,0.10471977293491364f);
+    moby_set_controller_speed_limits(self,0.0033333334f,PER_SEC(6),DEG_PER_SEC(4),PER_SEC(DEG(360)));
     qcopy(d->unk_220,self->position);
     *(f32 *)&d->unk_220[16]=1.0f;
     *(f32 *)&d->unk_220[28]=3.0f;
     *(f32 *)&d->unk_220[32]=10.0f;
     *(s32 *)&d->unk_2D4[4]=math_random_int_range(120,700);
-    *(f32 *)d->unk_294*=0.01745329424738884f;
+    *(f32 *)d->unk_294*=0.017453294f;
     d->unk_220[48]=176;
     d->unk_220[49]=128;
     d->unk_220[50]=64;
@@ -418,7 +419,7 @@ void hover_enemy_init(Moby *self)
         *(f32 *)&d->unk_2E4[20]=g_coll_ground_height;
     d->move.flags|=4;
     self->flags|=0x100;
-    d->move.max_slope=12.56637191772461f;
+    d->move.max_slope=DEG(720);
     d->move.flags|=1;
     if (d->keeps_aiming==0) {
         if (d->launch_path!=-1) {
@@ -442,7 +443,7 @@ void hover_enemy_tick_timers(Moby *object)
     FastDecTimer(&data->walk_timer);
     FastDecTimer(data->attack_delay);
     if (object->state_time < 65535)
-        (object->state_time)++;
+        object->state_time++;
     joint_turn_set_cheat_scale(object, data->unk_380, 5, 1, 2.0f);
 }
 
@@ -636,7 +637,7 @@ void gfx_record_trail_point(Moby *moby) {
     state->unk_288 = 0;
     state->trail_index = (state->trail_index + 1) % 4;
     if (state->trail_count < 4)
-        (state->trail_count)++;
+        state->trail_count++;
     mat_build_rotation_from_angles((char *)state + (state->trail_index * 16 + 0x4A0), moby->rot);
     qcopy((char *)state + state->trail_index * 16 + 0x3A0,
           (char *)((s32)state->target_278 + 0x10));
@@ -657,14 +658,14 @@ void spark_spawn_targeted(Moby *self, char *target, int count)
         p = (char *)(pool + i * 0xA0);
         if (*(int *)(p + 0x8C) == 0) {
             *(char **)(p + 0x8C) = self;
-            (data->frames)++;
+            data->frames++;
             qcopy(p + 0x20, position);
-            *(float *)(p + 0x40) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 0x44) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 0x48) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 0x64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 0x68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 0x6C) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(p + 0x40) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(p + 0x44) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(p + 0x48) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(p + 0x64) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(p + 0x68) = math_random_float_range(-3.1415927f, 3.1415927f);
+            *(float *)(p + 0x6C) = math_random_float_range(-3.1415927f, 3.1415927f);
             *(float *)(p + 0x4C) = math_random_signed_float_range(0.001f, 0.05f);
             *(float *)(p + 0x50) = math_random_signed_float_range(0.001f, 0.05f);
             *(float *)(p + 0x54) = math_random_signed_float_range(0.001f, 0.05f);
@@ -769,7 +770,7 @@ void spark_update_targeted(Moby *owner)
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub(v, slot->pos, slot->start);
-            vec_scale_to_length(v, v, 0.033333335f);
+            vec_scale_to_length(v, v, PER_SEC(2));
             damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0];
             make_hit_descriptor(&packet, owner, 0x210000, v, damage);
             packet.kind = 1;
@@ -867,19 +868,19 @@ void part_spawn_spark_burst(Moby *moby)
     F5a19df7a_FUN_0031EB00(position, 0x103080, size, alpha, roll, 49, 2);
 
     size = pvars->size;
-    size = size * 3.00000011920928955078125e-01f;
+    size = size * 0.3f;
     alpha = F5a19df7a_FUN_002A7820(80, 96);
     roll = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0xFFFFFF, size, alpha, roll, 49, 2);
 
     size = pvars->size;
-    size = size * 6.99999988079071044921875e-01f;
+    size = size * 0.7f;
     alpha = F5a19df7a_FUN_002A7820(8, 22);
     roll = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0x803010, size, alpha, roll, 11, 2);
 
     size = pvars->size;
-    size = size * 4.49999988079071044921875e-01f;
+    size = size * 0.45f;
     alpha = F5a19df7a_FUN_002A7820(32, 64);
     roll = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0x803010, size, alpha, roll, 11, 2);

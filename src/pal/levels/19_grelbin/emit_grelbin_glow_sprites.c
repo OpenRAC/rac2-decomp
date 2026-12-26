@@ -1,8 +1,10 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 /* EmitGrelbinGlowSprites_pal, the PAL copy of EmitGrelbinGlowSprites: the same C, where 0.016666668f becomes
-   0.020000001f and the fade 255 - x over 255 becomes 212 - (x * 5 + 2) / 6 over 212. The scale makes
+   0.020000001f and the fade 255 - x over 255 becomes 212 - PAL_FRAMES(x) over 212. The scale makes
    the loop too long for loop.c to hoist its constants, so the floats stay literals in the loop and
    the 20 is a local set before it, which lets i * spacing still reduce to a counter. */
 #include "structs/moby.h"
@@ -42,14 +44,14 @@ void EmitGrelbinGlowSprites_pal(Moby *moby)
         moby_transform_joint_to_world(moby, 0, origin);
     }
     if (!math_random_int_below(4)) {
-        vec_random_direction(velocity, g_group_release_speed_min_a[0] * 0.020000001f, g_group_release_speed_max_a[0] * 0.020000001f);
+        vec_random_direction(velocity, g_group_release_speed_min_a[0] * PAL_SPEED(PER_SEC(1)), g_group_release_speed_max_a[0] * PAL_SPEED(PER_SEC(1)));
         {
             int glow_alpha = g_group_release_glow_alpha[0];
             part_spawn_hero_relative(origin, velocity, g_group_release_particle_type_a[0], glow_alpha, math_random_int_below(255), 0,
                           g_group_release_particle_scale_a[0]);
         }
         for (i = 2; i >= 0; i--) {
-            vec_random_direction(jitter, g_group_release_speed_min_b[0] * 0.020000001f, g_group_release_speed_max_b[0] * 0.020000001f);
+            vec_random_direction(jitter, g_group_release_speed_min_b[0] * PAL_SPEED(PER_SEC(1)), g_group_release_speed_max_b[0] * PAL_SPEED(PER_SEC(1)));
             FastVecAdd(velocity, velocity, jitter);
             {
                 int glow_alpha = g_group_release_glow_alpha[0];
@@ -65,7 +67,7 @@ void EmitGrelbinGlowSprites_pal(Moby *moby)
     spacing = 20;
     for (i = 0; i < 4; i++) {
         color = FastTweenColor(g_group_release_color_start[0], g_group_release_color_end[0],
-                              math_fabs(0.5f - IntToFloat(212 - (((g_frame_l19_counter[0] + i * spacing) & 255) * 5 + 2) / 6) * (1.0f / 212.0f)));
+                              math_fabs(0.5f - IntToFloat(212 - PAL_FRAMES((g_frame_l19_counter[0] + i * spacing) & 255)) * (1.0f / 212.0f)));
         alpha = *(u8 *)g_frame_l19_counter;
         if (i & 2)
             alpha *= 2;

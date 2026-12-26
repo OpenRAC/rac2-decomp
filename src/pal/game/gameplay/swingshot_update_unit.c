@@ -7,7 +7,6 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern u32 g_pad_pressed_flags;
 extern unsigned int stub_empty(int);
 extern void stub_empty_12(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);

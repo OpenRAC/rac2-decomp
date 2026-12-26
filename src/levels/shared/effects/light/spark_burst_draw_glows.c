@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -33,7 +34,7 @@ void spark_burst_draw_glows(Moby *object)
 {
     float a[4], b[4], position[4];
     SparkBurstVars *state = object->pvars;
-    float factor = FastSin(state->unk_4C * 3.1415927f);
+    float factor = FastSin(state->unk_4C * PI);
     unsigned int color;
     float angle, fraction;
     FastVecAdd(a, state, state->unk_10);

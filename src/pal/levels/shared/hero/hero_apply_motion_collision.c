@@ -1,8 +1,10 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/camera.h"
 #include "game/hero.h"
 #include "vector_math.h"
 
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern void UpdateHeroAttachment_pal(u32, void *, void *);
@@ -20,7 +22,7 @@ void HeroApplyMotionCollision_pal(void)
     qcopy(initial.f, g_hero.motion.pos);
     UpdateHeroAttachment_pal((u32)g_hero.ledge_moby, g_hero.motion.platform_delta, g_hero.motion.rot);
     state = g_hero.state.current;
-    if (state == 0x14 || state == 0x5B || state == 0x58 || state == 0x81) {
+    if (state == HERO_STATE_WRENCH_SLAM || state == HERO_STATE_GIANT_CLANK_JUMP || state == HERO_STATE_GIANT_CLANK_FALL || state == HERO_STATE_BOUNCE_JUMP) {
         if (g_hero.collision_off_frames == 0) {
             magnitude = cam_get_view_space_vector_length((char *)g_hero.motion.velocity);
             limit = g_hero.capsule_radius - 0.02f;
@@ -115,8 +117,8 @@ void HeroApplyMotionCollision_pal(void)
         else if (g_hero.motion.move_slope < -0.5f)
             g_hero.motion.move_slope = -0.5f;
     }
-    if (g_hero.motion.full_speed > 1.0400001f) {
-        FastVecScale((char *)g_hero.motion.displacement, g_hero.motion.displacement, 1.0400001f / g_hero.motion.full_speed);
-        g_hero.motion.full_speed = 1.0400001f;
+    if (g_hero.motion.full_speed > PAL_SPEED(PER_SEC(52))) {
+        FastVecScale((char *)g_hero.motion.displacement, g_hero.motion.displacement, PAL_SPEED(PER_SEC(52)) / g_hero.motion.full_speed);
+        g_hero.motion.full_speed = PAL_SPEED(PER_SEC(52));
     }
 }

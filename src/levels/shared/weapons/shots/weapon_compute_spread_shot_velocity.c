@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -28,7 +29,7 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
         int index = g_hoverbomb_weapon_index[0];
         WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
 
-        factor = entry->shot_speed * 0.016666668f;
+        factor = entry->shot_speed * PER_SEC(1);
     }
 
     if (g_hero.item_near_wall == 1) {
@@ -38,7 +39,7 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
         vec_scale_to_length(out, g_hero.facing, factor);
         qcopy(axis, g_hero.basis[2]);
         if (g_hero.item_mode != 0) {
-            math_compute_aim_direction(out, flag, factor, 32.0f, 0.6981318f);
+            math_compute_aim_direction(out, flag, factor, 32.0f, DEG(40));
             qcopy(axis, g_scratch_vec_secondary);
         }
     }
@@ -49,11 +50,11 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
     factor = IntToFloat(mode);
     denom = IntToFloat(g_spread_shot_count - 1);
     factor = factor / denom;
-    spread = ((g_spread_shot_angle * 0.017453294f) * 2.0f) * factor;
+    spread = ((g_spread_shot_angle * DEG(1)) * 2.0f) * factor;
     if (mode != 2) {
         float *rot = rotation;
 
-        angle = FastAddRotations(-(g_spread_shot_angle * 0.017453294f), spread);
+        angle = FastAddRotations(-(g_spread_shot_angle * DEG(1)), spread);
         math_build_axis_angle_quat(rot, axis, angle);
         vec_rotate_by_quaternion(out, out, rot);
     }

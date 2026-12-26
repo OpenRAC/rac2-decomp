@@ -1,7 +1,9 @@
 /* hero_grabber_update_pal, the PAL copy of hero_grabber_update: the same C with 50 Hz timings. */
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/oozla_hero_grabber.h"
 #include "structs/moby.h"
+#include "enums/hero_anim.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -108,13 +110,13 @@ void hero_grabber_update_pal(Moby *moby)
         } else if (state->is_pulling) {
             if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                 SetHeroMoveState_pal(111, 1);
-                set_hero_animation_pal(10, 0, 8.0f);
+                set_hero_animation_pal(HERO_ANIM_FALL_LOW, 0, 8.0f);
             }
             g_hero.collision_off_frames = 2;
             qcopy(scratch.vec.pos, moby->position);
             scratch.vec.pos[2] += 2.0f;
             FastVecSub(scratch.vec.delta, scratch.vec.pos, g_hero.motion.pos);
-            vec_clamp_length(scratch.vec.delta, 0.080000006f);
+            vec_clamp_length(scratch.vec.delta, PAL_SPEED(PER_SEC(4)));
             FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, scratch.vec.delta);
             vec_clear_128(g_hero.motion.velocity);
             vec_clear_128(g_hero.motion.displacement);

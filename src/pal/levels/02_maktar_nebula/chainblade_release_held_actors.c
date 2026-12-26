@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/sliding_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -73,7 +74,7 @@ void chainblade_release_held_actors_pal(Moby *self) {
             break;
         case 0xC3E:
             *(float *)(held + 0x18) = *(float *)(held + 0x18) + 0.5f;
-            blade_ball_wake(held, FloatToInt((float)count * 0.16666667f));
+            blade_ball_wake(held, FloatToInt((float)count * PER_SEC(10)));
             break;
         }
     }

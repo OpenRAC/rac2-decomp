@@ -1,5 +1,6 @@
 /* beam_draw_wavy_to_target_pal, the PAL copy of DrawWavyBeamToTarget: the same C, where scale math_random_int_range(kinds.b[2], kinds.b[3]). */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -105,7 +106,7 @@ void beam_draw_wavy_to_target_pal(Moby *moby) {
         t = math_random_float_range(0.0f, 1.0f);
         lerp_vector(&spot, &pts[seg], &pts[seg + 1], t);
         vel.z = -(math_random_float_range(range.f[2], range.f[3]) * 0.020000001f);
-        kind = (u8)(((int)(math_random_int_range(kinds.b[2], kinds.b[3])) * 5 + 2) / 6);
+        kind = (u8)(PAL_FRAMES(math_random_int_range(kinds.b[2], kinds.b[3])));
         part_spawn_hero_relative(&spot, &vel, colours.i[1], kind, (u8)math_random_int_below(255), 0, sizes.f[1]);
     }
 }

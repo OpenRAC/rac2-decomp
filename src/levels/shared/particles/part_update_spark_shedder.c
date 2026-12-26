@@ -47,7 +47,7 @@ void part_update_spark_shedder(Particle *particle)
         direction[0] = math_random_float_range(-1.0f, 1.0f);
         direction[1] = math_random_float_range(-1.0f, 1.0f);
         direction[2] = math_random_float_range(-1.0f, 1.0f);
-        *(VecQuad *)trail_velocity = *(VecQuad *)direction;
+        vec_copy(trail_velocity, direction);
         speed = FastVecLength(spark);
         vec_scale_to_length(trail_velocity, trail_velocity, speed * math_random_float_range(0.15f, 0.25f));
         FastVecAdd(trail_velocity, trail_velocity, spark);

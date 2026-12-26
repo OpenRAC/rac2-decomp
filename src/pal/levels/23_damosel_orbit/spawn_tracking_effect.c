@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -7,6 +8,7 @@
 #include "game/particles.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -33,7 +35,7 @@ u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag,
     float target_dist;
     float dot;
     s32 too_far_up;
-    u8 *hero;
+    Moby *hero;
     VecQuad row0;
     VecQuad row1;
     VecQuad row2;
@@ -45,7 +47,7 @@ u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag,
         moby_init_child_from_parent(follower, src);
         follower->scale = follower->scale * g_shot_l23_speed_scale;
         follower->flags = follower->flags | MOBY_OWN_MATRIX;
-        vars->speed = 0.40000004f;
+        vars->speed = PAL_SPEED(PER_SEC(20));
         row0 = *(VecQuad *)src->rot_rows;
         *(VecQuad *)follower->rot_rows = row0;
         row1 = *(VecQuad *)src->rot_rows[1];
@@ -65,10 +67,10 @@ u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag,
         } else {
             if (hero != 0) {
                 vars->target_18 = hero;
-                if (*(s16 *)(hero + 0xAA) == 0xF7F) {
+                if (hero->oclass == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
                     vars->target_2C = &g_boss_effect_position;
                 } else {
-                    vars->target_2C = hero + 0x10;
+                    vars->target_2C = hero->position;
                 }
                 vars->color = 0x890000;
             } else {
@@ -173,7 +175,7 @@ void homing_l23_shot_update_pal(Moby *shot) {
     shot->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     vars = shot->pvars;
     gravity_get_up_direction(shot->position, up, 0);
-    ApproachValue(&vars->speed, 2.8000002f, 0.080000006f);
+    ApproachValue(&vars->speed, PAL_SPEED(PER_SEC(140)), PAL_ACCEL(PER_SEC_SQ(200)));
     vec_scale_to_length(vel, shot->rot_rows, vars->speed);
     vec_scale_to_length(axis, up, 1.0f);
     FastVecCross(quat, shot->rot_rows[2], axis);

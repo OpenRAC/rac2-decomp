@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 
 /* gold_bolt_glow_init_pal, the PAL copy of gold_bolt_glow_init: the same data, where each timer goes through the
  * 50 Hz scale, so it counts up. */
@@ -11,7 +12,7 @@ extern s32 ref_L01_00416B30_00(s32);
 /* Sets up the glow ring phases, speeds, timers and sizes of a gold bolt (PAL copy). */
 void gold_bolt_glow_init_pal(Moby *moby) {
     GoldBolt4688Vars *vars = moby->pvars;
-    f32 *values = (f32 *)(vars->phases);
+    f32 *values = (f32 *)vars->phases;
     s32 *slot;
     s32 count;
 
@@ -19,14 +20,14 @@ void gold_bolt_glow_init_pal(Moby *moby) {
         *values = (f32)ref_L01_00416B30_00(0xFF);
     }
 
-    slot = (s32 *)(vars->timers);
+    slot = (s32 *)vars->timers;
     vars->unk_30 = -1.0f;
     vars->unk_34 = -2.25f;
     vars->unk_38 = 1.25f;
     vars->unk_3C = 2.5f;
 
     for (count = 0; count < 4; count++) {
-        slot[count] = ((count * 0x40 + 0x3F) * 5 + 2) / 6;
+        slot[count] = PAL_FRAMES(count * 0x40 + 0x3F);
     }
 
     vars->unk_50 = 2.5f;

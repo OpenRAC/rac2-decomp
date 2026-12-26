@@ -7,6 +7,7 @@ extern struct Particle *part_spawn_trail(void *position, void *start_velocity, v
 /* KEPT: built with -g, for the nops that its line labels put before the divides, and -fno-gcse, which keeps the
    address of the matrix in the loop (config/cflags.txt). */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -45,10 +46,10 @@ void part_emit_disk_particles(Moby *moby, void *position, int count, float speed
     if (count > 0) {
         particles_left = count;
         do {
-            frame.offset.f[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f))
+            frame.offset.f[0] = FastCos(math_random_float_range(-PI, PI))
                                 * math_random_float_range(inner_radius, outer_radius);
             /* A second angle and radius, so the offset may be inside inner_radius or outside outer_radius. */
-            y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f));
+            y = FastSin(math_random_float_range(-PI, PI));
             y *= math_random_float_range(inner_radius, outer_radius);
             frame.offset.f[1] = y;
             frame.offset.f[2] = 0.0f;

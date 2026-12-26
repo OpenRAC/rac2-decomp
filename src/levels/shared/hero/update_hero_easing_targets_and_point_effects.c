@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -29,23 +30,23 @@ void UpdateHeroEasingTargetsAndPointEffects(void)
         return;
     if ((math_fabs(g_hero.foot_height[0]) > 0.015f ||
          math_fabs(g_hero.foot_height[1]) > 0.015f ||
-         math_fabs(g_hero.foot_pitch[0]) > 0.01745329424738884f ||
-         math_fabs(g_hero.foot_pitch[1]) > 0.01745329424738884f ||
-         math_fabs(g_hero.foot_roll[0]) > 0.01745329424738884f ||
-         math_fabs(g_hero.foot_roll[1]) > 0.01745329424738884f) &&
+         math_fabs(g_hero.foot_pitch[0]) > DEG(1) ||
+         math_fabs(g_hero.foot_pitch[1]) > DEG(1) ||
+         math_fabs(g_hero.foot_roll[0]) > DEG(1) ||
+         math_fabs(g_hero.foot_roll[1]) > DEG(1)) &&
         g_hero.magnet_mode != 1) {
         g_hero_joint_eases[HERO_JOINT_FOOT_1].rot_target.f[1] = -g_hero.foot_pitch[0];
         g_hero_joint_eases[HERO_JOINT_FOOT_2].rot_target.f[1] = -g_hero.foot_pitch[1];
         left = fast_arc_tan(0.2f, g_hero.foot_height[0]) * 1.2f;
         right = -fast_arc_tan(0.2f, g_hero.foot_height[1]) * 1.2f;
-        if (left > 0.785398244857788f)
-            left = 0.785398244857788f;
-        if (left < -0.174532949924469f)
-            left = -0.174532949924469f;
-        if (right > 0.174532949924469f)
-            right = 0.174532949924469f;
-        if (right < -0.785398244857788f)
-            right = -0.785398244857788f;
+        if (left > DEG(45))
+            left = DEG(45);
+        if (left < -DEG(10))
+            left = -DEG(10);
+        if (right > DEG(10))
+            right = DEG(10);
+        if (right < -DEG(45))
+            right = -DEG(45);
         g_hero_joint_eases[HERO_JOINT_LEG_1].rot_target.f[0] = left;
         g_hero_joint_eases[HERO_JOINT_LEG_2].rot_target.f[0] = right;
         g_hero_joint_eases[HERO_JOINT_FOOT_1].rot_target.f[0] = -fast_subtract_rotations(g_hero.foot_roll[0], -left);

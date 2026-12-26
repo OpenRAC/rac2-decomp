@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -46,8 +47,8 @@ void color_l00_fade_update_pal(Moby *obj)
             DeleteMoby(obj);
             return;
         }
-        vars->angle_limit = vars->angle_limit * 0.017453294f;
-        vars->angle_speed = vars->angle_speed * 0.0003490659f;
+        vars->angle_limit = vars->angle_limit * DEG(1);
+        vars->angle_speed = vars->angle_speed * PAL_SPEED(DEG_PER_SEC(1));
         vars->target_14 = vars->blue_a << 16 | vars->green_a << 8 | vars->red_a;
         vars->target_18 = vars->blue_b << 16 | vars->green_b << 8 | vars->red_b;
         if (vars->stamp != 0) {
@@ -87,7 +88,7 @@ void color_l00_fade_update_pal(Moby *obj)
             target = vars->target_14;
             if (angle > vars->angle_limit)
                 target = vars->target_18;
-            vars->red = FastTweenColor(prev_color, target, 0.120000005f);
+            vars->red = FastTweenColor(prev_color, target, PAL_SPEED(0.1f));
         } else {
             vars->red = FastTweenColor(vars->target_14, vars->target_18,
                                                 FastSin(angle) * 0.5f + 0.5f);

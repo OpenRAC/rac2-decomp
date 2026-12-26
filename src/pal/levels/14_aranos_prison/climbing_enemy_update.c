@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -54,13 +56,13 @@ void climbing_enemy_update_pal(Moby *moby)
         case 1:
             if (flag_set_second_pending(moby))
                 moby_set_controller_speed_limits(moby,
-                    g_climbing_enemy_rate_a * 0.00040000002f,
-                    g_climbing_enemy_rate_b * 0.020000001f,
-                    g_climbing_enemy_rate_c * 6.981318e-06f,
-                    g_climbing_enemy_rate_d * 0.0003490659f);
+                    g_climbing_enemy_rate_a * PAL_ACCEL(PER_SEC_SQ(1)),
+                    g_climbing_enemy_rate_b * PAL_SPEED(PER_SEC(1)),
+                    g_climbing_enemy_rate_c * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+                    g_climbing_enemy_rate_d * PAL_SPEED(DEG_PER_SEC(1)));
             if (vars->sees_target != 1) {
                 moby_set_state(moby, 1, 0);
-                vars->attack_delay = (math_random_int_range(580, 600) * 5 + 2) / 6;
+                vars->attack_delay = PAL_FRAMES(math_random_int_range(580, 600));
             }
             break;
         case 2:
@@ -75,7 +77,7 @@ void climbing_enemy_update_pal(Moby *moby)
                     moby_set_state(moby, 5, 1);
                 else {
                     moby_set_state(moby, 1, 0);
-                    vars->attack_delay = (math_random_int_range(580, 600) * 5 + 2) / 6;
+                    vars->attack_delay = PAL_FRAMES(math_random_int_range(580, 600));
                 }
             }
             break;
@@ -97,17 +99,17 @@ void climbing_enemy_update_pal(Moby *moby)
             if (vars->linked_moby == -1)
                 break;
             if (vars->is_at_top && g_hero.motion.pos[2] + 2.0f < moby->position[2] &&
-                vec_distance_xy(moby->position, ((g_hero.motion.pos))) < 16.0f) {
+                vec_distance_xy(moby->position, g_hero.motion.pos) < 16.0f) {
                 moby_set_state(moby, 2, -1);
                 break;
             }
             if (!vars->is_at_top && moby->position[2] < g_hero.motion.pos[2] - 2.0f &&
-                vec_distance_xy(moby->position, ((g_hero.motion.pos))) < 8.0f)
+                vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f)
                 moby_set_state(moby, 3, -1);
         } else {
             angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                  g_hero.motion.pos[1] - moby->position[1]);
-            if (FastDiffRots(moby->rot[2], angle) > 0.7853982449f)
+            if (FastDiffRots(moby->rot[2], angle) > DEG(45))
                 moby_set_state(moby, 4, -1);
         }
         break;
@@ -117,7 +119,7 @@ void climbing_enemy_update_pal(Moby *moby)
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                              g_hero.motion.pos[1] - moby->position[1]);
         moby_start_effect_from_entry(moby, angle);
-        if (FastDiffRots(moby->rot[2], angle) < 0.05235988274f)
+        if (FastDiffRots(moby->rot[2], angle) < DEG(3))
             moby_set_state(moby, 1, -1);
         break;
     case 2:
@@ -165,7 +167,7 @@ void climbing_enemy_update_pal(Moby *moby)
         }
         break;
     case 7:
-        if (coll_point_inside_region(((g_hero.motion.pos)), vars->wake_region))
+        if (coll_point_inside_region(g_hero.motion.pos, vars->wake_region))
             moby_set_state(moby, 8, -1);
         break;
     case 8:

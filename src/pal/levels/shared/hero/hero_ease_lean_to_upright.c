@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/hero.h"
@@ -27,8 +28,8 @@ void hero_ease_lean_to_upright_pal(void)
         if (x == HERO_STATE_FATAL_FALL || x == HERO_STATE_SLIDE || x == HERO_STATE_GRAPPLE_SWING_FALL || x == HERO_STATE_GRAPPLE_SWING)
             return;
         v = *(VecQuad *)g_hero.motion.rot;
-        math_approach_with_velocity((float *)&v, 0.0f, g_hero.motion.rot_spring_vel, 0.0216f, 0.43200004f, 0.10471977f, 0);
-        math_approach_with_velocity((float *)&v + 1, 0.0f, &g_hero.motion.rot_spring_vel[1], 0.0216f, 0.43200004f, 0.10471977f, 0);
+        math_approach_with_velocity((float *)&v, 0.0f, g_hero.motion.rot_spring_vel, PAL_ACCEL(0.015f), PAL_ACCEL(0.3f), PAL_SPEED(DEG(5)), 0);
+        math_approach_with_velocity((float *)&v + 1, 0.0f, &g_hero.motion.rot_spring_vel[1], PAL_ACCEL(0.015f), PAL_ACCEL(0.3f), PAL_SPEED(DEG(5)), 0);
         hero_rotate_matrix(g_hero.motion.rot_spring_vel[0], g_hero.motion.rot_spring_vel[1], 0.0f);
         return;
     }

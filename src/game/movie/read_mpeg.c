@@ -15,7 +15,7 @@ extern int sceGsSyncV(int);
 extern void mpeg_dec_set_state_running(char *);
 extern s32 readBufBeginPut(u8 *, u8 **);
 extern int mpeg_read_disc_sectors(int *, u8 *, int, int);
-extern void readBufEndPut(char *, int);
+extern int readBufEndPut(char *, int);
 extern void proceedAudio(void);
 extern s32 readBufBeginGet(u8 *, s32 *);
 extern int sceMpegDemuxPssRing(char *, int, int, char *, int);

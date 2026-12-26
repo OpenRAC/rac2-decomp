@@ -107,8 +107,8 @@ int coll_find_surface_box_at_point(float x, float y, float z) {
             px < box->x + box->halfwidth && py < box->y + box->halfheight &&
             pz < box->z + 0x800) {
             SurfaceHeightTiles *record = g_surface_height_tiles + i;
-            int column = FloatToInt((x - (record->unk_000 + g_disturb_grid_params)) / g_surface_box_cell_x);
-            int row = FloatToInt((y - (record->unk_004 + g_surface_box_origin_y)) / g_surface_box_cell_y);
+            int column = FloatToInt((x - (record->x + g_disturb_grid_params)) / g_surface_box_cell_x);
+            int row = FloatToInt((y - (record->y + g_surface_box_origin_y)) / g_surface_box_cell_y);
             unsigned int mask = 1 << (((column >> 2) & 3) | (row & 0xC));
             if (record->flags & mask) {
                 return i;

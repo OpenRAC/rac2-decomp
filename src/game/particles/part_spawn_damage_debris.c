@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -68,11 +69,11 @@ int part_spawn_damage_debris(Moby *moby, DamageThresholds *damage, DamageHealth 
                 throw_angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f)
                                                * 0.017453294f /* to radians */,
                                                g_active_camera.rot[2]);
-                throw_speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f /* 1 / 60 */;
+                throw_speed = math_random_float_range(2.0f, 4.0f) * PER_SEC(1) /* 1 / 60 */;
                 velocity[0] = FastCos(throw_angle) * throw_speed;
                 velocity[1] = FastSin(throw_angle) * throw_speed;
                 velocity[2] = 0;
-                velocity[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
+                velocity[2] = math_random_float_range(5.0f, 8.0f) * PER_SEC(1);
                 debris = cam_moby_create(moby, 1, moby->oclass, i, moby->position, moby->rot, velocity, 255,
                                          g_debris_param, 15.0f);
                 if (debris) {

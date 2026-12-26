@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/ui.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -85,7 +86,7 @@ void meter_init(UiMeter *object,UiState *data,UiPool *context)
     keyframes_set_loop(anim1,0);
     keyframes_set_setter(anim1,&object->color_setter);
     keyframes_start(anim1,-1);
-    keyframes_set_speed(anim1,g_is_pal_video?0.14f:0.11666667461395264f);
+    keyframes_set_speed(anim1,g_is_pal_video?0.14f:PER_SEC(7));
     anim2=&object->panel_scale;
     keyframes_init(anim2,context);
     keyframes_set_count(anim2,3);
@@ -96,7 +97,7 @@ void meter_init(UiMeter *object,UiState *data,UiPool *context)
     keyframes_set_loop(anim2,0);
     keyframes_set_setter(anim2,&object->float_setter);
     keyframes_start(anim2,-1);
-    keyframes_set_speed(anim2,g_is_pal_video?0.14f:0.11666667461395264f);
+    keyframes_set_speed(anim2,g_is_pal_video?0.14f:PER_SEC(7));
     keyframes_set_running(anim2,0);
     anim3=&object->frame_fade;
     keyframes_init(anim3,context);
@@ -109,18 +110,18 @@ void meter_init(UiMeter *object,UiState *data,UiPool *context)
     keyframes_set_loop(anim3,0);
     keyframes_set_setter(anim3,&object->color_setter);
     keyframes_start(anim3,-1);
-    keyframes_set_speed(anim3,g_is_pal_video?0.14f:0.11666667461395264f);
+    keyframes_set_speed(anim3,g_is_pal_video?0.14f:PER_SEC(7));
     anim4=&object->frame_scale;
     keyframes_init(anim4,context);
     keyframes_set_count(anim4,3);
-    keyframes_set_key(anim4,0,0.0f,1.2000000476837158f,1.2000000476837158f,0.0f,0.0f);
+    keyframes_set_key(anim4,0,0.0f,1.2f,1.2f,0.0f,0.0f);
     keyframes_set_key(anim4,1,0.3f,1.0f,1.0f,0.0f,0.0f);
     keyframes_set_key(anim4,2,1.0f,1.0f,1.0f,0.0f,0.0f);
     keyframes_set_target(anim4,((void *)widget_get_scale((&object->frame))));
     keyframes_set_loop(anim4,0);
     keyframes_set_setter(anim4,&object->float_setter);
     keyframes_start(anim4,-1);
-    keyframes_set_speed(anim4,g_is_pal_video?0.14f:0.11666667461395264f);
+    keyframes_set_speed(anim4,g_is_pal_video?0.14f:PER_SEC(7));
     *(int *)(((char *)object)+0x3f4)=0;
     *(int *)(((char *)object)+0x400)=-1;
     *(int *)(((char *)object)+0x3f8)=0;

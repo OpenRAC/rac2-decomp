@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -61,7 +63,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
             if (types[j] != -1)
                 continue;
         }
-        *(VecQuad *)pos = *(VecQuad *)node->position;
+        vec_copy(pos, node->position);
         if (g_ground_check_inhibit || g_hero.magnet_mode) {
             FastVecScale(offset, node->rot_rows[2], info[4]);
             FastVecAdd(pos, pos, offset);
@@ -75,7 +77,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         fraction = cubic_hermite_scalar(-2.0f, 0.0f, 1.0f, 0.0f, dist / range);
         horizontal = 0.0f;
         elevation = horizontal;
-        if (angle < 3.141593f || vertical < 3.141593f) {
+        if (angle < DEG(180) || vertical < DEG(180)) {
             if (!g_ground_check_inhibit) {
                 temp = fast_arc_tan(delta[0], delta[1]);
                 horizontal = FastDiffRots(temp, fast_arc_tan(direction[0], direction[1]));
@@ -107,7 +109,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 lenOther = FastVecLength(other);
                 if (lenOther == 0.0f)
                     continue;
-                horizontal = 1.57079637f - FastArcSin(dot / (lenSide * lenOther));
+                horizontal = (PI / 2) - FastArcSin(dot / (lenSide * lenOther));
                 limit = angle;
                 if (0.0f < angleMin)
                     limit = angleMin + (angle - angleMin) * fraction;
@@ -117,7 +119,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 FastVecAdd(combined, combined, component);
                 lenCombined = FastVecLength(combined);
                 dot2 = FastVecDot(combined, delta);
-                elevation = 1.57079637f - FastArcSin(dot2 / (lenCombined * dist));
+                elevation = (PI / 2) - FastArcSin(dot2 / (lenCombined * dist));
                 limit = vertical;
                 if (0.0f < verticalMin)
                     limit = verticalMin + (vertical - verticalMin) * fraction;
@@ -133,7 +135,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         if (score < bestScore) {
             if (!CollLine(origin, pos, 18, node, 0))
                 goto found;
-            if (g_current_map_index == 11) {
+            if (g_current_map_index == LEVEL_JOBA) {
                 Moby *target = g_collision_hit.moby;
                 if (!target)
                     continue;

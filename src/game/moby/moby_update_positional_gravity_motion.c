@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
@@ -56,7 +57,7 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
     vec_scale_to_length(scaled,direction,-approach);
     FastVecSub(state->velocity,state->velocity,scaled);
     speed = FastVecLength(state->velocity);
-    { float target=0.033333335f;
+    { float target=PER_SEC(2);
       if (state->phase>=2) target=0.0f;
       ApproachValue(&speed,target,state->drag);
     }
@@ -112,7 +113,7 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
     vec_unpack_from_word(start,&state->yaw);
     angle=vec_get_heading_angle(object,start,0);
     damped=0.0f;
-    math_approach_target_with_direction_mode(&damped, angle, &state->turn_velocity, 0.013962636f, 0.003490659f, 3.14159274f, 0);
+    math_approach_target_with_direction_mode(&damped, angle, &state->turn_velocity, DEG(0.8f), DEG(0.2f), PI, 0);
     qzero_nc(normal);
     normal[2]=state->turn_velocity;
     euler_rotation_basis(scratch.rotation,normal);

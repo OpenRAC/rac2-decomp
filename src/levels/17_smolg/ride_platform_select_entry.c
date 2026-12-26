@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -40,7 +41,7 @@ void ride_platform_select_entry(Moby *self) {
             self->command = i;
             self->state = 2;
             self->draw_dist = 0x80;
-            data->cooldown = g_platform_move_speed * 0.0166666675f;
+            data->cooldown = g_platform_move_speed * PER_SEC(1);
             data->active = 1;
             data->current = -1;
             return;

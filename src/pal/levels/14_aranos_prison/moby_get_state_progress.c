@@ -1,5 +1,6 @@
 /* moby_get_state_progress_pal, the PAL copy of moby_get_state_progress: the same C, where scale *(int *)(v + 0x78); scale *(int *)(v + 0x70). */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/mob_list.h"
 #include "structs/collision.h"
 #include "structs/voice.h"
@@ -69,10 +70,10 @@ float moby_get_state_progress_pal(Moby *moby) {
     unsigned int state = moby->state;
 
     if (state == 4) {
-        return (float)vars->unk_7C / (float)(((int)(vars->unk_78) * 5 + 2) / 6);
+        return (float)vars->unk_7C / (float)(PAL_FRAMES(vars->unk_78));
     }
     if (state == 2) {
-        return 1.0f - (float)vars->unk_7C / (float)(((int)(vars->unk_70) * 5 + 2) / 6);
+        return 1.0f - (float)vars->unk_7C / (float)(PAL_FRAMES(vars->unk_70));
     }
     if (state == 1) {
         return 0.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
@@ -49,7 +50,7 @@ void security_robot_update(Moby *self)
         if (phase!=0 && phase!=2 && phase!=1 && phase!=7 && phase!=8) security_robot_play_idle(self);
     }
     if (state->partner) *(VecQuad *)target=*(VecQuad *)(((char *)state->partner)+0x10);
-    else *(VecQuad *)target=*(VecQuad *)&g_hero.motion;
+    else vec_copy(target, &g_hero.motion);
     if (state->active) {
         FastVecSub(temp,target,self->position);
         point=self->position;
@@ -107,7 +108,7 @@ void security_robot_update(Moby *self)
     case 4:
         if (distance>14.0f) moby_start_anim_fast(self);
         else if (!security_robot_try_start_attack(self)) {
-            if (distance<4.0f && difference<0.2617994248867035f) moby_set_state(self,11,-1);
+            if (distance<4.0f && difference<DEG_PER_SEC(900)) moby_set_state(self,11,-1);
             else if (self->state==11 && distance>5.0f) moby_set_state(self,10,-1);
         }
         break;
@@ -118,7 +119,7 @@ void security_robot_update(Moby *self)
     case 7:
         flags=moby_dispatch_action_by_kind(self,&state->reaction.fade.timer);
         if (state->info.health<=1.0f && (char *)state->child) {
-            *(VecQuad *)temp=*(VecQuad *)((char *)state->child+0x10);
+            vec_copy(temp, (char *)state->child+0x10);
             security_robot_destroy_held_item(self,temp);
         }
         if (state->info.health<=0.0f && !state->part_2B0.attached) {
@@ -128,7 +129,7 @@ void security_robot_update(Moby *self)
             state->part_2B0.scale.f[2]=0.0001f;
             state->part_2B0.scale.f[1]=0.0001f;
             state->part_2B0.scale.f[0]=0.0001f;
-            vec_random_direction(temp,0.01666666753590107f,0.05000000447034836f);
+            vec_random_direction(temp,PER_SEC(1),PER_SEC(3));
             part_spawn_masked_debris(self,0x20,temp,3.0f,6.0f,3.0f,6.0f,255);
             if (state->active && !math_random_int_below(2)) {
                 moby_set_state(self,18,8);
@@ -168,7 +169,7 @@ void security_robot_update(Moby *self)
         break;
     case 6:
         if (distance>14.0f) {
-            moby_set_controller_speed_limits(self,0.0055555556900799274f,0.10333333909511566f,0.0034906589426100254f,0.41887909173965454f);
+            moby_set_controller_speed_limits(self,PER_SEC_SQ(20),PER_SEC(6.2f),DEG(0.2f),PER_SEC(DEG(1440)));
             moby_set_state(self,7,3);
             if (self->next_seq!=3) anim_start_blended(self,3,0,10);
         } else if (distance<4.0f || state->move.blocked_frames>=31) moby_start_anim_slow(self);
@@ -188,7 +189,7 @@ void security_robot_update(Moby *self)
             else moby_step_at_own_position_factor(self,angle);
         } else if (distance<4.0f) {moby_set_state(self,11,-1);}
         else if (time<2.0f) {
-            moby_set_controller_speed_limits(self,0.0055555556900799274f,0.03333333507180214f,0.0034906589426100254f,0.41887909173965454f);
+            moby_set_controller_speed_limits(self,PER_SEC_SQ(20),PER_SEC(2),DEG(0.2f),PER_SEC(DEG(1440)));
             if (state->active) moby_aim_at_target_offset(self,target);
             else moby_l01_turn_toward_target(self,target);
         } else if (time>10.0f && moby_get_anim_value(self)<17.0f) {
@@ -208,7 +209,7 @@ void security_robot_update(Moby *self)
             if (self->next_seq!=6) anim_start_blended(self,6,0,10);
             if (state->active) moby_update_collision_controller(self);else moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self)>5.0f) {
-            old=state->move.walk_angle;state->move.walk_angle=0.01745329424738884f;
+            old=state->move.walk_angle;state->move.walk_angle=DEG(1);
             if (state->active) coll_check_move_to_point(self,target);else moby_step_at_own_position_factor(self,angle);
             state->move.walk_angle=old;
         }
@@ -219,7 +220,7 @@ void security_robot_update(Moby *self)
             if (self->next_seq!=6) anim_start_blended(self,6,0,10);
             if (state->active) moby_update_collision_controller(self);else moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self)>5.0f) {
-            old=state->move.walk_angle;state->move.walk_angle=0.01745329424738884f;
+            old=state->move.walk_angle;state->move.walk_angle=DEG(1);
             if (state->active) coll_check_move_to_point(self,target);else moby_step_at_own_position_factor(self,angle);
             state->move.walk_angle=old;
         }
@@ -244,11 +245,11 @@ void security_robot_update(Moby *self)
         if (flag_set_first_pending(self)) {
             FastVecSub(state->move.velocity,arena_get_center_point((int)self->parent),point);
             state->move.velocity[2]=0;
-            vec_scale_to_length(state->move.velocity,state->move.velocity,math_random_float_range(3.0f,5.0f)*0.01666666753590107f);
+            vec_scale_to_length(state->move.velocity,state->move.velocity,math_random_float_range(3.0f,5.0f)*PER_SEC(1));
             state->active=0;
             for(i=0;i<3;i++) {
                 float *spin=state->turn_center;
-                spin[i]=math_random_float_range(240.0f,720.0f)*0.0002908882452175021f;
+                spin[i]=math_random_float_range(240.0f,720.0f)*DEG_PER_SEC(1);
                 qcopy_nc((char *)matrix+i*16,(char *)self+0xC0+i*16);
             }
             mat_get_euler_angles(matrix,self->rot);
@@ -261,7 +262,7 @@ void security_robot_update(Moby *self)
         FastVecScale(state->turn_center,state->turn_center,0.98f);
         *(VecQuad *)matrix=0;
         matrix[2]=state->info.aim_height;
-        *(VecQuad *)temp=*(VecQuad *)matrix;
+        vec_copy(temp, matrix);
         moby_rotate_about_point(self,temp,state->turn_center[0],state->turn_center[1],state->turn_center[2]);
         euler_rotation_basis(self->rot_rows,self->rot);
         p=arena_get_center_point((int)self->parent);

@@ -23,7 +23,7 @@ void cam_init_state_vectors(Camera *self)
     temp = projected;
     FastVecScale(temp, axis, dot);
     FastVecSub(position, direction, projected);
-    *(VecQuad *)data->target.pos_up = *(VecQuad *)projected;
+    vec_copy(data->target.pos_up, projected);
     FastVecAdd(position, position, data->target.pos_up);
     base += 0x20;
     FastVecScale(offset, base, position->look_height);
@@ -34,7 +34,7 @@ void cam_init_state_vectors(Camera *self)
     position->blend_rate = 1.0f;
     position->prev_mode = 0;
     position->blend_frames = 0;
-    *(VecQuad *)data->target.eased = *(VecQuad *)position;
+    vec_copy(data->target.eased, position);
     vec_clear_128(data->target.side_vel);
     vec_clear_128(data->target.up_vel);
     FastVecScale(offset, base, end->height);

@@ -2,6 +2,7 @@
 #include "structs/mpeg.h"
 #include "structs.h"
 #include "game/gameplay.h"
+#include "structs/dma_regs.h"
 
 
 extern char r1_D_00153888[];
@@ -421,11 +422,12 @@ ASM_FUNC("asm/core", mpeg_mc_routine_k);
 
 ASM_FUNC("asm/core", mpeg_mc_routine_l);
 
-/* rac1-decomp src/core/00125630.c: func_00127378 */
+
 /* Sets or clears one flag bit in the video decoder chip control register. */
-void mpeg_set_control_flag(int bit_value) {
-    unsigned int *ctrl_reg = (unsigned int *)0x10002010;
-    *ctrl_reg = (*ctrl_reg & 0xFF7FFFFF) | (bit_value << 23);
+/* rac1-decomp src/core/mpeg/motion_comp.c: ipu_set_mpeg1() */
+void mpeg_set_control_flag(int mpeg1) {
+    unsigned int *p = (unsigned int *)IPU_CONTROL;
+    *p = (*p & 0xFF7FFFFF) | (mpeg1 << 23);
 }
 
 /* rac1-decomp src/core/00125630.c: func_001273A0 */

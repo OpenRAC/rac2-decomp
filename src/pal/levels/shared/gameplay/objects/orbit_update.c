@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 
@@ -31,21 +32,21 @@ void orbit_update_pal(Moby *moby, int new_state, int state_arg1, int state_arg2,
         if (vars->is_on_path == 0) {
             vars->last_seq = obj->next_seq;
             if (new_state == 11) {
-                p0 = g_orbit_param_c * 0.00040000002f;
-                p1 = g_orbit_param_d * 0.020000001f;
-                p2 = g_orbit_param_e * 6.981318e-06f;
-                p3 = g_orbit_param_f * 0.0003490659f;
+                p0 = g_orbit_param_c * PAL_ACCEL(PER_SEC_SQ(1));
+                p1 = g_orbit_param_d * PAL_SPEED(PER_SEC(1));
+                p2 = g_orbit_param_e * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+                p3 = g_orbit_param_f * PAL_SPEED(DEG_PER_SEC(1));
                 ref_L22_003A45F0_00(obj, p0, p1, p2, p3);
                 obj->anim_speed = 1.5f;
                 vars->move.max_speed = 0.6f;
             } else {
-                p0 = g_orbit_param_a * 0.00040000002f;
-                p1 = g_orbit_param_b * 0.020000001f;
-                p2 = g_orbit_param_e * 6.981318e-06f;
-                p3 = g_orbit_param_f * 0.0003490659f;
+                p0 = g_orbit_param_a * PAL_ACCEL(PER_SEC_SQ(1));
+                p1 = g_orbit_param_b * PAL_SPEED(PER_SEC(1));
+                p2 = g_orbit_param_e * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+                p3 = g_orbit_param_f * PAL_SPEED(DEG_PER_SEC(1));
                 ref_L22_003A45F0_00(obj, p0, p1, p2, p3);
                 obj->anim_speed = 1.3f;
-                vars->move.max_speed = 0.40000004f;
+                vars->move.max_speed = PAL_SPEED(PER_SEC(20));
             }
 
             value_a = vars->move.turn_braking;

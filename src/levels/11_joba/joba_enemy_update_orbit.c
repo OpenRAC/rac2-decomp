@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -17,16 +18,16 @@ void joba_enemy_update_orbit(u8 *moby_arg) {
     f32 limit, speed, trig;
     switch (moby->seq) {
     case 1:
-        speed = vars->speed - g_joba_orbit_accel * 0.000004848137447610265f;
-        limit = g_joba_orbit_speed_limit * 0.0002908882452175021f;
+        speed = vars->speed - g_joba_orbit_accel * DEG_PER_SEC_SQ(1);
+        limit = g_joba_orbit_speed_limit * DEG_PER_SEC(1);
         vars->speed = speed;
         if (speed > limit) vars->speed = limit;
         else if (speed < -limit) vars->speed = -limit;
         vars->orbit_angle = FastAddRotations(vars->orbit_angle, vars->speed);
         break;
     case 2:
-        speed = vars->speed + g_joba_orbit_accel * 0.000004848137447610265f;
-        limit = g_joba_orbit_speed_limit * 0.0002908882452175021f;
+        speed = vars->speed + g_joba_orbit_accel * DEG_PER_SEC_SQ(1);
+        limit = g_joba_orbit_speed_limit * DEG_PER_SEC(1);
         vars->speed = speed;
         if (speed > limit) vars->speed = limit;
         else if (speed < -limit) vars->speed = -limit;
@@ -43,15 +44,15 @@ void joba_enemy_update_orbit(u8 *moby_arg) {
     }
     if (moby->behavior == 2) {
         moby->position[2] = g_orbit_enemy_start_z;
-        moby->rot[1] = -1.5707964897155762f;
+        moby->rot[1] = -DEG(90);
         *(s32 *)moby->rot = 0;
         moby->rot[2] = vars->orbit_angle;
         euler_rotation_basis(moby->rot_rows, moby->rot);
     } else if (moby->behavior == 1) {
         moby->position[2] = g_orbit_enemy_alt_z;
-        moby->rot[1] = 1.5707964897155762f;
+        moby->rot[1] = DEG(90);
         *(s32 *)moby->rot = 0;
-        moby->rot[2] = FastAddRotations(3.1415927410125732f, vars->orbit_angle);
+        moby->rot[2] = FastAddRotations(PI, vars->orbit_angle);
         euler_rotation_basis(moby->rot_rows, moby->rot);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/point_light.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -152,12 +153,12 @@ void blast_update(Blast *blast)
     phase = IntToFloat(pvars->timer);
     phase /= IntToFloat(120);
     phase = 1.0f - phase;
-    phase *= 6.2831855f;
-    pulse = (FastCos(phase - 3.1415927f) + 1.0f) * 0.5f;
+    phase *= 2 * PI;
+    pulse = (FastCos(phase - PI) + 1.0f) * 0.5f;
     if (pvars->first) {
         i = FloatToInt(pulse * 32.0f);
         **(int **)(pvars->first + 0x68) = i;
-        *(float *)(pvars->first + 0xF8) = FastAddRotations(*(float *)(pvars->first + 0xF8), 0.05235988646745682f);
+        *(float *)(pvars->first + 0xF8) = FastAddRotations(*(float *)(pvars->first + 0xF8), 0.052359886f);
         euler_rotation_basis(pvars->first + 0xC0, pvars->first + 0xF0);
         *(float *)(pvars->first + 0xC0) *= 0.5f;
         *(float *)(pvars->first + 0xD4) *= 0.5f;
@@ -167,7 +168,7 @@ void blast_update(Blast *blast)
     if (pvars->second) {
         i = FloatToInt(pulse * 32.0f);
         **(int **)(pvars->second + 0x68) = i;
-        *(float *)(pvars->second + 0xF8) = fast_subtract_rotations(*(float *)(pvars->second + 0xF8), 0.05235988646745682f);
+        *(float *)(pvars->second + 0xF8) = fast_subtract_rotations(*(float *)(pvars->second + 0xF8), 0.052359886f);
         euler_rotation_basis(pvars->second + 0xC0, pvars->second + 0xF0);
         *(float *)(pvars->second + 0xE8) = pulse;
         qcopy(pvars->second + 0x10, g_hero.moby->position);

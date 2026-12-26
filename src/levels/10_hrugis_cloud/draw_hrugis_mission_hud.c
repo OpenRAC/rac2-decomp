@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
@@ -215,14 +216,14 @@ s32 DrawHrugisMissionHud(void) {
             }
             break;
         case 14:
-            if (ratio > 0.6666667f) {
-                ratio -= 0.6666667f;
+            if (ratio > PER_SEC(40)) {
+                ratio -= PER_SEC(40);
                 tweenColor = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_third, x, y, (s32)tweenColor, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_second, x, y, 0x8000ff00, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_first, x, y, 0x8000ff00, 1.0f, 0.0f);
-            } else if (ratio > 0.33333334f) {
-                ratio -= 0.33333334f;
+            } else if (ratio > PER_SEC(20)) {
+                ratio -= PER_SEC(20);
                 tweenColor = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_second, x, y, (s32)tweenColor, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_first, x, y, 0x8000ff00, 1.0f, 0.0f);

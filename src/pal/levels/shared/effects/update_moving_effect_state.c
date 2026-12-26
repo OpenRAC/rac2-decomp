@@ -94,7 +94,7 @@ void update_l00_moving_effect_state_pal(Moby *self)
     case 2:
         spark_move_projectile_pal(self);
         ratio = IntToFloat(state->timer) / IntToFloat(40);
-        state->intensity = ratio * 0.5900000333786011f + 0.01f;
+        state->intensity = ratio * 0.59000003f + 0.01f;
         self->position[0] += math_random_float_range(-0.1f, 0.1f);
         self->position[1] += math_random_float_range(-0.1f, 0.1f);
         self->position[2] += math_random_float_range(-0.1f, 0.1f);

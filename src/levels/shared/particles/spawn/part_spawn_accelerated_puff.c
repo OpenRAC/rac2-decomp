@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
 #include "common.h"
+#include "units.h"
 #include "pvars/colliding_trail_projectile.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -40,7 +41,7 @@ Particle *part_spawn_accelerated_puff(VecQuad *position, CollidingTrailProjectil
         data->life = life;
         data->size_start = FloatToInt(math_random_float_range(0.15f, 0.25f) * 128.0f);
         data->size_end = FloatToInt(math_random_float_range(0.5f, 1.0f) * 128.0f);
-        data->speed_start = FloatToInt(math_random_float_range(0.9f, 1.1f) * 10.666667f);
+        data->speed_start = FloatToInt(math_random_float_range(0.9f, 1.1f) * PER_SEC(640));
         data->speed_end = FloatToInt(math_random_float_range(0.0f, 0.0125f) * 128.0f);
         data->drift_scale = FloatToInt(scale * 128.0f);
         particle->color = ((unsigned)(alpha + 0x70) << 24) | 0x103080;

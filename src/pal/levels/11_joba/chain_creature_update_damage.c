@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -35,7 +36,7 @@ void chain_creature_update_damage_pal(Moby *obj)
         state->sound=-1;
         if (state->info.max_health==0) {
             state->info.max_health=30;
-            state->info.health=3e+01f;
+            state->info.health=30.0f;
         }
         chain_creature_clear_sound_flags(obj);
     }
@@ -43,11 +44,11 @@ void chain_creature_update_damage_pal(Moby *obj)
         consumed=0;
         for (i=0;i<10;i++) {
             if (!((ChildSlots *)state)->flags[i]) {
-                hit=moby_get_hit(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))),0x10000,0);
+                hit=moby_get_hit(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),0x10000,0);
                 damage=moby_update_aim_target_strength_pal(obj,hit);
                 if (damage!=0.0f) {
                     g_enemy_damage_accum[state->info.hit_kind]+=(int)(damage*32.0f);
-                    gfx_start_color_fade_pal(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))),(char *)state+0x70);
+                    gfx_start_color_fade_pal(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),(char *)state+0x70);
                     if (hit->scale>3.0f) {
                         scale=damage*0.125f;
                         if (scale>1.0f) scale=1.0f;
@@ -62,7 +63,7 @@ void chain_creature_update_damage_pal(Moby *obj)
                     if (!consumed && state->damage_taken>10.0f) {
                         char *records=(char *)g_moby_l11_table;
                         state->info.health-=state->damage_taken;
-                        (state->links_hit)--;
+                        state->links_hit--;
                         state->damage_taken=0;
                         consumed=1;
                         part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)obj->pvars)->children[i]<<8)+0x10);
@@ -105,19 +106,19 @@ void chain_creature_update_damage_pal(Moby *obj)
         state->info.health=0;
         chain_creature_clear_sound_flags(obj);
         FastVecSub(direction,(float *)g_camera_l11_position,(float *)obj->position);
-        vec_scale_to_length((char *)direction,(char *)direction,0.6f);
+        vec_scale_to_length((char *)direction,(char *)direction,PAL_SPEED(0.5f));
         qcopy(vec,state->points);
         part_spawn_blast_burst_pal(obj,(char *)vec);
-        vec_random_direction(random,0.040000003f,0.080000006f);
+        vec_random_direction(random,PAL_SPEED(PER_SEC(2)),PAL_SPEED(PER_SEC(4)));
         FastVecAdd((char *)velocity,(char *)direction,(char *)random);
         for (k=0;k<10;k++) {
             if (!((ChildSlots *)state)->flags[k]) {
                 qcopy(pos,((char *)state->points)+k*16);
-                vec_random_direction(random,0.20000002f,0.40000004f);
+                vec_random_direction(random,PAL_SPEED(PER_SEC(10)),PAL_SPEED(PER_SEC(20)));
                 FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-                part_spawn_masked_debris_pal(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[k] << 8))),3,velocity,3,6,3,6,255);
+                part_spawn_masked_debris_pal(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[k] << 8))),3,velocity,3,6,3,6,255);
                 part_spawn_blast_burst_pal(obj,(char *)pos);
-                drone_kill_with_effects_pal(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[k] << 8))));
+                drone_kill_with_effects_pal(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[k] << 8))));
             }
         }
     }
@@ -156,7 +157,7 @@ void chain_creature_update_body_pal(Moby *moby)
         chain_creature_update_linked(moby);
     }
     if (moby->state_time <= 0xFFFE) {
-        (moby->state_time)++;
+        moby->state_time++;
     }
     value_set_and_smooth_pal(moby, &state->joint1_turn, 1, 1, 2.5f);
 }

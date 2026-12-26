@@ -1,18 +1,19 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "enums/item_id.h"
 
 extern CheckpointState g_level_l08_state;
 extern CheckpointState g_level_l08_checkpoint;
 /* orb_update_pal, the PAL copy of orb_update: the same C, where 1/60 becomes 0.02, the 180-tick
    limit becomes 150, and the fall-through speed and the shrink rate gain their 6/5 scale. */
-#include "structs/moby.h"
 #include "pvars/orb.h"
-#include "structs/hero.h"
-#include "enums/item_id.h"
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
@@ -31,44 +32,44 @@ void orb_update_pal(Moby *object) {
     OrbVars *state;
     float vector[4] __attribute__((aligned(16)));
     float distance, speed, threshold;
-    (object->state_time)++;
-    state = (object->pvars);
-    switch ((object->state)) {
+    object->state_time++;
+    state = object->pvars;
+    switch (object->state) {
     case 0:
-        (object->alpha) = 0x50;
-        (object->flags) |= 0x800;
+        object->alpha = 0x50;
+        object->flags |= 0x800;
         moby_set_state(object,1,-1);
-        if ((object->next_seq)) anim_start_blended_pal(object,0,0,0);
+        if (object->next_seq) anim_start_blended_pal(object,0,0,0);
         break;
     case 1:
         if (vec_distance_xy(object->position,g_hero.motion.pos) < g_orb_pickup_distance) {
-            (state->base_speed) = g_orb_reset_value;
-            if ((object->next_seq) != 1) anim_start_blended_pal(object,1,0,0x14);
-            (object->anim_speed) = (state->base_speed) + (state->base_speed);
+            state->base_speed = g_orb_reset_value;
+            if (object->next_seq != 1) anim_start_blended_pal(object,1,0,0x14);
+            object->anim_speed = state->base_speed + state->base_speed;
             moby_set_state(object,2,-1);
         }
-        if ((object->in_view)) gfx_draw_glowing_spark_rings_pal(object);
+        if (object->in_view) gfx_draw_glowing_spark_rings_pal(object);
         break;
     case 2:
-        (state->base_speed) += (1.0f - (state->base_speed)) * g_orb_ease_rate;
-        (object->anim_speed) = (state->base_speed) + (state->base_speed);
+        state->base_speed += (1.0f - state->base_speed) * g_orb_ease_rate;
+        object->anim_speed = state->base_speed + state->base_speed;
         FastVecSub(vector,g_hero.motion.pos,object->position);
         vector[2] += 0.6f;
         distance = vec_length_xy(vector);
         threshold = 0.12f;
-        if ((object->state_time) < 150) {
-            if ((*(int *)((char *)(g_hero.motion.pos)+0x2214)) != 0x31)
-                speed = g_orb_fly_speed_near * ((state->base_speed) * 0.020000001f);
+        if (object->state_time < 150) {
+            if ((*(int *)((char *)g_hero.motion.pos+0x2214)) != 0x31)
+                speed = g_orb_fly_speed_near * (state->base_speed * PAL_SPEED(PER_SEC(1)));
             else {
-                speed = g_orb_fly_speed_far * ((state->base_speed) * 0.020000001f);
+                speed = g_orb_fly_speed_far * (state->base_speed * PAL_SPEED(PER_SEC(1)));
                 threshold = 0.8f;
             }
-        } else speed = (state->base_speed) * 2.4f;
+        } else speed = state->base_speed * 2.4f;
         clamp_vector_length(vector,vector,speed);
         FastVecAdd(object->position,object->position,vector);
         if (object->scale > 0.1f || distance < threshold || distance < speed)
-            object->scale -= g_orb_shrink_rate * ((object->pclass->scale) * 1.2f);
-        if ((distance < speed && object->scale < (object->pclass->scale)*0.01f) ||
+            object->scale -= g_orb_shrink_rate * (object->pclass->scale * 1.2f);
+        if ((distance < speed && object->scale < object->pclass->scale*0.01f) ||
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             snd_play_from_class_bank(3,0,object,0x96A);
@@ -77,7 +78,7 @@ void orb_update_pal(Moby *object) {
                 g_level_l08_state.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 if ((*(u8 *)((char *)((state->flag_owner))+0xB0)) == 0xFF ||
                     (!(g_moby_state_flags[(*(u8 *)((char *)((state->flag_owner))+0xB0))] & 0x80) &&
-                     ((*(u8 *)((char *)(g_moby_group_flags)+((*(u8 *)((char *)((state->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
+                     ((*(u8 *)((char *)g_moby_group_flags+((*(u8 *)((char *)((state->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
                     g_level_l08_checkpoint.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 {
                     u16 index = (*(u16 *)((char *)((state->flag_owner))+0xB2));

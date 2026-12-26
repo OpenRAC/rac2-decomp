@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -44,15 +45,15 @@ void breakable_l01_object_update_2_pal(Moby *moby)
         moby->hit_slot = 255;
         break;
     case 2:
-        FastVecScale(velocity, moby->rot_rows[1], -0.080000006f);
+        FastVecScale(velocity, moby->rot_rows[1], -PAL_SPEED(PER_SEC(4)));
         if (moby->in_view && g_breakable_alpha_check_a_gp[0] < 0.9f && g_breakable_alpha_check_b_gp[0] < 0.9f &&
             g_breakable_count < g_breakable_active_limit[0]) {
             part_spawn_masked_debris_pal(moby, 0x3F, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
             tilt.q = 0;
-            tilt.f[1] = -0.018000001f;
+            tilt.f[1] = -PAL_SPEED(PER_SEC(0.9f));
             vec_local_offset_to_world(moby, position, g_breakable_effect_offset_x_gp_gp[0], g_breakable_effect_offset_y_alt[0], g_breakable_offset_z[0]);
             matrix_mul_vec3(tilt.f, tilt.f, moby->rot_rows[0]);
-            part_l01_spawn_spark_burst_pal(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.008f, 1.0f, 1.0299999713897705f);
+            part_l01_spawn_spark_burst_pal(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.008f, 1.0f, 1.03f);
         } else
             part_spawn_masked_debris_pal(moby, 2, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);

@@ -2,7 +2,7 @@
 /* Turns a hue angle, saturation, brightness and alpha into a packed colour. */
 unsigned int gfx_hsv_to_packed_color(float angle, float saturation, float value, int alpha)
 {
-    float sector = angle * 0.1591549367f * 6.0f;
+    float sector = angle * 0.15915494f * 6.0f;
     int index = (int)sector;
     unsigned int high, low, falling, rising, color;
 

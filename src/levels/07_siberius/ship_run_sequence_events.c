@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/siberius_ship.h"
@@ -72,7 +73,7 @@ void ship_run_sequence_events(Moby *moby)
                 }
             } else {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->ship_part) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
+                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
@@ -142,7 +143,7 @@ void ship_run_sequence_events(Moby *moby)
         case 5:
             if(g_ship_sequence_event_states[i]!=0) {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x110, 0.0f, part_vars+0x118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
+                math_approach_target_with_direction_mode(part_vars+0x110, 0.0f, part_vars+0x118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
                 if(*(float *)((u8 *)part_vars + 0x110)>=0) g_ship_sequence_event_states[i]=2;
             }
             break;
@@ -177,7 +178,7 @@ void ship_run_sequence_events(Moby *moby)
                 }
             } else {
                 part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
-                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977f, 0);
+                math_approach_target_with_direction_mode(part_vars+0x114, 0.0f, part_vars+0x118, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
             break;

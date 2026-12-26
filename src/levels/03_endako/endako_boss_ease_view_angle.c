@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -49,13 +50,13 @@ void endako_boss_ease_view_angle(Moby *moby) {
     f13 = rot[1]; }
     angle = fast_arc_tan(f12, f13);
 
-    f13 = 3.14159274f;
+    f13 = PI;
     angle = FastAddRotations(angle, f13);
     angle = fast_subtract_rotations(hero_to_boss_angle, angle);
 
-    f13 = 0.0034906589426100254f;
+    f13 = DEG(0.2f);
     f14 = f13;
-    f15 = 0.20943954586982727f;
+    f15 = PER_SEC(DEG(720));
     angle_offset = angle;
     f12 = 0.0f;
     math_approach_target_with_direction_mode(&angle_offset, f12, &vars->lean, f13, f14, f15, 0);

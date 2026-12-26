@@ -378,7 +378,7 @@ int list_page_update_us2(UiListPage *object, int flags)
     position = object->position;
     prompt_bar_set_position(first, position[0], position[1]);
     list_menu_update_selection_us2(second, flags);
-    option_list_set_position_us2(second, (object->position)[0], (object->position)[1]);
+    option_list_set_position_us2(second, object->position[0], object->position[1]);
     return (flags >> 6) & 1;
 }
 

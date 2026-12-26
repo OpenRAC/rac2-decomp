@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "pvars/pair_game.h"
 #include "structs/moby.h"
@@ -10,7 +13,7 @@
 #include "game/save.h"
 
 /* pair_game_update_pal: the PAL copy of pair_game_update (src/levels/shared/gameplay/objects/pair_game_update.c),
-   with its rates and frame counts for 50 Hz: a 60 Hz count n becomes (n * 5 + 2) / 6 (the
+   with its rates and frame counts for 50 Hz: a 60 Hz count n becomes PAL_FRAMES(n) (the
    >= 91 test is >= 76, and the closing limit is converted), and the 1/15 and 1/3600 rates
    are 0.08 and 0.0004.
 
@@ -28,7 +31,6 @@ typedef struct {
 } CameraBasisPrefix;
 typedef struct NODE NODE;
 typedef void (*DrawCallback_r002E6CF0)(void *);
-extern unsigned int g_pad_held_flags[];
 extern int g_game_l00_mode MACRO_ADDR;
 extern int mode_gp SDATA(D_L00_001A8F00);
 extern int g_cinematic_phase_flag MACRO_ADDR;
@@ -55,7 +57,7 @@ void pair_game_update_pal(Moby *object)
     switch(object->state) { case 0: {
         if(!g_game_l00_mode) {game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,(int)object,2,0);return;}
         if(g_game_l00_mode==GAME_MODE_PUZZLE && InitializePairedObjects(object)) {
-            point.q=0;point.f[1]=1.5707964f;
+            point.q=0;point.f[1]=(PI / 2);
             euler_rotation_basis(g_camera_l00_position.basis,point.f);
             moby_set_state(object,1,-1);return;
         }
@@ -70,7 +72,7 @@ void pair_game_update_pal(Moby *object)
         pair_game_spawn_background_particles(object);
         gfx_add_draw_callback_first(pair_game_draw_scores,object);
         if(context->is_counting && context->frames++>=76) {
-            ApproachValue(&g_level_black_fade,1.0f,0.080000006f);
+            ApproachValue(&g_level_black_fade,1.0f,PAL_SPEED(PER_SEC(4)));
             mode=mode_gp;
             if(g_level_black_fade>=1.0f) {
                 pair_game_destroy_objects((NODE *)object);
@@ -79,14 +81,14 @@ void pair_game_update_pal(Moby *object)
                 mode=g_game_l00_mode;
             }
         } else {
-            ApproachValue(&g_level_black_fade,0.0f,0.080000006f);
+            ApproachValue(&g_level_black_fade,0.0f,PAL_SPEED(PER_SEC(4)));
             mode=g_game_l00_mode;
         }
         if(mode!=7) {
             pair_game_destroy_objects((NODE *)object);
             DeleteMoby(object);return;
         } else {
-            if(!(g_pad_held_flags[0]&0x10))return;
+            if(!(g_pad_state.pressed&PAD_TRIANGLE))return;
             game_mode_end(1,0);return;
         }
     break; } case 2: {
@@ -95,7 +97,7 @@ void pair_game_update_pal(Moby *object)
         matrix_mul_vec3(&point,&point,inverse);
         matrix_mul_vec3(&velocity,context,inverse);
         pair_game_wrap_coordinates(point.f+1,point.f+2);
-        pair_game_apply_centre_pull(point.f[1],point.f[2],g_pair_game_update_pull*0.00040000002f,velocity.f+1,velocity.f+2);
+        pair_game_apply_centre_pull(point.f[1],point.f[2],g_pair_game_update_pull*PAL_ACCEL(PER_SEC_SQ(1)),velocity.f+1,velocity.f+2);
         velocity.f[0]=0.0f;
         FastVecAdd(&point,&point,&velocity);
         matrix_mul_vec3(object->position,&point,g_camera_l00_position.basis);
@@ -111,7 +113,7 @@ void pair_game_update_pal(Moby *object)
             FastVecSub(&spawn,object->position,&offset);
             coll_sweep_from_object(object->parent,spawn.f,0.1f,0x10000,1.0f,1.0f,0,1,0);
             if(g_game_l00_mode==GAME_MODE_PUZZLE) {int limit=g_pair_game_timer_limit; unsigned timer=object->state_time,old;
-              object->state_time=timer+1; old=timer; if((int)old<=(limit*5+2)/6)return;}
+              object->state_time=timer+1; old=timer; if((int)old<=PAL_FRAMES(limit))return;}
         }
     }
     break; default: return; }

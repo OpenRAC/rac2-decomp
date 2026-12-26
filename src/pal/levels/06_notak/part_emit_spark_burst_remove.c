@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -18,11 +19,11 @@ void part_emit_spark_burst_remove_pal(Moby *moby) {
     if (g_spark_burst_threshold < 0.9f && g_level_float_param < 0.9f) count = 40;
     for (i = 0; i < count; i++) {
         pos[0] = math_random_float_range(-8.045f, 8.045f);
-        pos[1] = math_fabs(pos[0] * 0.1243008077f) * 1.745f;
+        pos[1] = math_fabs(pos[0] * 0.12430081f) * 1.745f;
         pos[2] = math_random_float_range(0.0f, 3.99f);
-        vel[0] = pos[0] * 0.0049720327f;
-        vel[1] = -0.16000001f;
-        vel[2] = math_random_float_range(3.0f, 7.0f) * 0.020000001f;
+        vel[0] = pos[0] * PAL_SPEED(0.0041433605f);
+        vel[1] = -PAL_SPEED(PER_SEC(8));
+        vel[2] = math_random_float_range(3.0f, 7.0f) * PAL_SPEED(PER_SEC(1));
         matrix_mul_vec3(pos, pos, moby->rot_rows);
         FastVecAdd(pos, pos, moby->position);
         matrix_mul_vec3(vel, vel, moby->rot_rows);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -66,9 +67,9 @@ void cam_aligned_update_from_input(Camera *camera) {
         FastVecCross(&side, camera, &up);
         step = speed * state->pitch_input;
         tilt = math_fabs(FastAddRotations(state->pitch, step));
-        if (1.1170108318328857f < tilt && math_fabs(state->pitch) < tilt)
-            step += -step * (fast_subtract_rotations(tilt, 1.1170108318328857f) * 2.86478853225708f);
-        if (tilt >= 1.1152654886245728f && state->pitch > 0.0f)
+        if (DEG(64) < tilt && math_fabs(state->pitch) < tilt)
+            step += -step * (fast_subtract_rotations(tilt, DEG(64)) * 2.8647885f);
+        if (tilt >= 1.1152655f && state->pitch > 0.0f)
             state->push = math_step_spring_damper_clamped(state->push, 0.5f, 0.005f, 0.2f, 0.0f, &state->push_vel);
         else
             state->push = math_step_spring_damper_clamped(state->push, 0.0f, 0.005f, 0.2f, 0.0f, &state->push_vel);
@@ -82,8 +83,8 @@ void cam_aligned_update_from_input(Camera *camera) {
         if (coll_test_point(camera->pos, 0x12, g_hero.moby, 0.3f))
             state->push = math_step_spring_damper_clamped(state->push, zero, 0.005f, 0.2f, zero, &state->push_vel);
         tilt = FastAddRotations(state->pitch, step);
-        if (math_fabs(tilt) > 1.4660767316818237f)
-            { float limit = 1.4660767316818237f; if (!(zero < tilt)) limit = -1.4660767316818237f; step = fast_subtract_rotations(limit, state->pitch); }
+        if (math_fabs(tilt) > DEG(84))
+            { float limit = DEG(84); if (!(zero < tilt)) limit = -DEG(84); step = fast_subtract_rotations(limit, state->pitch); }
         math_apply_axis_rotation_to_quat(camera, camera, &side, step);
         state->pitch = FastAddRotations(state->pitch, step);
     }

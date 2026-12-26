@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -106,7 +107,7 @@ void tossed_debris_l16_update_pal(Moby *obj) {
             Moby *hit;
             hit = g_collision_result.moby;
             if (hit) {
-                if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer <= 0xF1) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
                     model = g_collision_result.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
@@ -177,7 +178,7 @@ void bouncing_l16_debris_update_pal(Moby *obj) {
         hit = g_collision_result.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer_18 < 0xF2) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer_18 < 0xF2) {
                 model = g_collision_result.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;

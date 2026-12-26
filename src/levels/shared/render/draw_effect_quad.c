@@ -53,7 +53,7 @@ void DrawEffectQuad(Moby *moby)
     *(VecQuad *)spin = 0;
     spin[2] = g_scratch_floats[0];
     vars = moby->pvars;
-    *(VecQuad *)angles = *(VecQuad *)spin;
+    vec_copy(angles, spin);
     euler_to_matrix(matrix, angles);
     width_scale = vars->width_scale;
     depth_scale = (1.0f - width_scale) * g_effect_scale_offset + 1.0f;

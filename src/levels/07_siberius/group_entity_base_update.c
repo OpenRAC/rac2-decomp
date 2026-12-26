@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -39,8 +40,8 @@ void group_entity_base_update(Moby *moby)
         vars->reaction.ignores_small = 1;
         accel_step = g_group_entity_accel_step;
         speed_limit = g_group_entity_speed_limit;
-        accel_step *= 0.00027777778f;
-        speed_limit *= 0.016666667f;
+        accel_step *= PER_SEC_SQ(1);
+        speed_limit *= PER_SEC(1);
         vars->reaction.behavior = 3;
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0;

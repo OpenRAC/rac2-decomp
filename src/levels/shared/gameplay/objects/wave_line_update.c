@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "pvars/effect_with.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
@@ -237,7 +238,7 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
             if (state->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < 0.45378566f)
+                if ((PI / 2) - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < DEG(26))
                     state->flags = 1;
                 else
                     state->flags = 0;
@@ -436,7 +437,7 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
                 FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
-                if (1.5707963705f - angle < 0.4537856579f)
+                if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else
                     state->flags = 0;
@@ -626,10 +627,10 @@ void part_spawn_drifting_particles(char *object)
         spawn[1] = ((Moby *)object)->position[1] + math_random_signed_float_range(-0.25f, 0.25f);
         spawn[2] = ((Moby *)object)->position[2] + math_random_signed_float_range(-0.25f, 0.25f);
         spread = 0.0f;
-        angle = FastAddRotations(heading, math_random_signed_float_range(spread, -1.5707965f));
+        angle = FastAddRotations(heading, math_random_signed_float_range(spread, -DEG(90)));
         speed = 4.0f;
-        spawn[4] = FastCos(angle) * 0.016666668f * speed;
-        spawn[5] = FastSin(angle) * 0.016666668f * speed;
+        spawn[4] = FastCos(angle) * PER_SEC(1) * speed;
+        spawn[5] = FastSin(angle) * PER_SEC(1) * speed;
         spawn[6] = 0.075f;
         part_l00_spawn_spinning(spawn, g_default_vector, 300);
     }
@@ -799,7 +800,7 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
                 FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
-                if (1.5707963705f - angle < 0.4537856579f)
+                if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else
                     state->flags = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -23,9 +24,9 @@ void part_l00_spawn_impact_spark_burst_2(float *position, void *unused, int shor
     float pitch, yaw, size;
 
     do {
-        pitch = math_random_float_range(-0.9599312f, -1.3962636f); /* 55 to 80 degrees */
+        pitch = math_random_float_range(-DEG(55), -DEG(80)); /* 55 to 80 degrees */
         yaw = math_random_angle();
-        vec_build_spherical_offset(&velocity, math_random_float_range(0.0f, 0.5f) * 0.016666668f, yaw, pitch);
+        vec_build_spherical_offset(&velocity, math_random_float_range(0.0f, 0.5f) * PER_SEC(1), yaw, pitch);
         /* Closer to the camera, and again for the second spark. This moves the caller's position. */
         FastVecSub(&offset, g_camera_l00_position, position);
         vec_scale_to_length(&offset, &offset, 0.15f);

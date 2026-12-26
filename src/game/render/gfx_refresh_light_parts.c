@@ -7,6 +7,7 @@
 #include "globals/loader_archives.h"
 #include "structs/disc_table.h"
 #include "globals/hero_moby_default.h"
+#include "structs/gs_packet.h"
 
 extern void VU1_syncChain(int);
 extern int gfx_wait_paths_idle(int, int);
@@ -27,9 +28,7 @@ extern int g_particle_texture_table[];
 
 extern void build_indexed_resident_render_packet(void *, void *, int, int, int, int, int);
 
-extern void gfx_flush_light_part_indices(int);
 
-extern void CreatePointLight(int);
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
@@ -112,10 +111,10 @@ extern Table1 Fee2b87d1_D_0014B540;
 extern Table2 Fee2b87d1_D_00152CD0;
 
 /* Frees the old part data of a light and rebuilds its sections. */
-void gfx_refresh_light_parts(int param_1)
-{
-    gfx_flush_light_part_indices(param_1);
-    CreatePointLight(param_1);
+/* rac1-decomp src/core/kernel/exit.c: Exit() */
+void gfx_refresh_light_parts(int status) {
+    gfx_flush_light_part_indices();
+    CreatePointLight(status);
 }
 
 /* One slot of the moby-part table the loader walks: six 16-bit indices into a
@@ -374,7 +373,13 @@ extern long r1_D_0019E640[];
 
 extern long r1_D_0019E7D8[];
 
-/* rac1-decomp src/game/loaders.c: func_00203808 */
+#define GS_TEX1_SMOOTH_NEAR 0x20 /* TEX1: the texture is smooth when it is close */
+#define GS_TEX1_LEVELS 0x1C /* TEX1: how many smaller copies there are */
+/* TexturePacket.texture: a mirror picture of the world (assumed). */
+#define TEXTURE_NONE (-1)
+#define TEXTURE_MIRROR_2 (-3)
+#define DUMMY_TEX0 0x80000004CC007FFBL /* 8 by 8 pixels at the end of the memory */
+
 /* Fills four A+D qwords (low dwords only) at out: a TEX1-style word
    (MXL bits from the second word of row arg5 of the 3-dword table
    r1_D_0019E640, MMAG 1, MMIN arg2, K arg1), then arg3 | arg4 << 2 |
@@ -383,58 +388,70 @@ extern long r1_D_0019E7D8[];
    the second word), -1 a fixed constant and 0. The row is read before
    the sign test, as in retail. The OR operands are named locals so fold
    does not move the 0x20 to the end of the chain. */
-void tex_build_packet_words(long *out, int lodK, int minFilter, int clampMode, int flagBits, int rowIndex) {
-    long row_word0 = r1_D_0019E640[rowIndex * 3];
-    long row_word1 = r1_D_0019E640[rowIndex * 3 + 1];
-    long row_word2 = r1_D_0019E640[rowIndex * 3 + 2];
+/* rac1-decomp src/game/system/loaders.c: SetUpVisGifViewer() */
+void tex_build_packet_words(long *packet, int lod_constant, int filter, int clamp_x, int clamp_y, int texture) {
+    long tex0 = r1_D_0019E640[texture * 3];
+    long tex1 = r1_D_0019E640[texture * 3 + 1];
+    long miptbp1 = r1_D_0019E640[texture * 3 + 2];
 
-    if (rowIndex >= 0) {
-        long minAndFlag = ((long)minFilter << 6) | 0x20;
+    if (texture >= 0) {
+        long filter_bits = ((long)filter << 6) | GS_TEX1_SMOOTH_NEAR;
 
-        *out = (row_word1 & 0x1C) | minAndFlag | ((long)lodK << 32);
-        out += 2;
-        *out = clampMode | ((long)flagBits << 2) | ((long)rowIndex << 24);
-        out += 2;
-        *out = row_word0;
-        out[2] = row_word2;
-    } else if (rowIndex < -1) {
-        long *tpl = r1_D_0019E7C0;
+        *packet = (tex1 & GS_TEX1_LEVELS) | filter_bits | ((long)lod_constant << 32);
+        packet += 2;
+        *packet = clamp_x | ((long)clamp_y << 2) | ((long)texture << 24);
+        packet += 2;
+        *packet = tex0;
+        packet[2] = miptbp1;
+    } else if (texture < TEXTURE_NONE) {
+        long *special = r1_D_0019E7C0;
 
-        if (rowIndex == -3) {
-            tpl = r1_D_0019E7D8;
+        if (texture == TEXTURE_MIRROR_2) {
+            special = r1_D_0019E7D8;
         }
         {
-            long minShifted = (long)minFilter << 6;
-            long kAndFlag = ((long)lodK << 32) | 0x20;
-            *out = minShifted | kAndFlag;
+            long filter_bits = (long)filter << 6;
+            long other_bits = ((long)lod_constant << 32) | GS_TEX1_SMOOTH_NEAR;
+            *packet = filter_bits | other_bits;
         }
-        out += 2;
-        *out = 5;
-        out += 2;
-        *out = tpl[0];
-        out[2] = tpl[2];
+        packet += 2;
+        *packet = GS_CLAMP_EDGE;
+        packet += 2;
+        *packet = special[0];
+        packet[2] = special[2];
     } else {
         {
-            long minShifted = (long)minFilter << 6;
-            long kAndFlag = ((long)lodK << 32) | 0x20;
-            *out = minShifted | kAndFlag;
+            long filter_bits = (long)filter << 6;
+            long other_bits = ((long)lod_constant << 32) | GS_TEX1_SMOOTH_NEAR;
+            *packet = filter_bits | other_bits;
         }
-        out += 2;
-        *out = 5;
-        out += 2;
-        *out = 0x80000004CC007FFBL;
-        out[2] = 0;
+        packet += 2;
+        *packet = GS_CLAMP_EDGE;
+        packet += 2;
+        *packet = DUMMY_TEX0;
+        packet[2] = 0;
     }
 }
 
 /* Turns the offsets stored in one asset block into real addresses. */
-void relocate_asset_entry_pointers(int *table, int index){
-  BatchA_A02_Blk *block;
-  int i;
-  table += index;
-  block = *(BatchA_A02_Blk **)((char *)table + 0x48);
-  if (block->off) block->off = (int)block + block->off;
-  for (i = 0; i < block->n; i++) block->ent[i] = (int)block + block->ent[i];
+/* rac1-decomp src/game/system/loaders.c: relocate_moby_sequence() */
+void relocate_asset_entry_pointers(MobyClass *pclass, int number) {
+    AnimSeq *seq;
+    int *frame;
+    int i;
+    seq = pclass->seqs[number];
+    if (seq->triggers != 0) {
+        seq->triggers = (int)((char *)seq + seq->triggers);
+    }
+    if (seq->nframes != 0) {
+        i = 0;
+        frame = (int *)seq->frames;
+        do {
+            *frame = (int)((char *)seq + *frame);
+            i++;
+            frame++;
+        } while (i < seq->nframes);
+    }
 }
 
 /* Relocate render groups and remap each run's texture selectors. */
@@ -713,7 +730,7 @@ s32 load_is_class_cached(s32 value) {
 
 /* Loads one cached moby class: an optional texture part (data[2], when
    data[3] is set), decompressed into the decode buffer and, when it is a
-   16x16-CLUT 8-bit image, uploaded to VRAM; then the class itself (data[0]),
+   16x16-CLUT 8-bit image, uploaded to VRAM; then the class itself data[0],
    decompressed into the same buffer and prepared by load_register_class_cache_object with the
    slot's one-entry material map and with g_class_cache_count set to the slot for the
    call. The offsets in data are relative to slot index's disc sector. Each

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "enums/level.h"
 #include "globals/glow_context.h"
 
 extern int g_current_map_index[3] __attribute__((sda));
@@ -21,7 +23,7 @@ void gfx_draw_state_nine_pulsing_quad_pal(char *moby)
     int i, id, phase;
     unsigned int color;
 
-    if (g_current_map_index[0] != 9)
+    if (g_current_map_index[0] != LEVEL_DOBBO)
         return;
 
     id = -1;
@@ -48,7 +50,7 @@ void gfx_draw_state_nine_pulsing_quad_pal(char *moby)
     phase = g_glow_context.frame % 100;
     {
         float denom = IntToFloat(100);
-        float angle = (float)phase * 6.283186f;
+        float angle = (float)phase * DEG(360);
         angle /= denom;
         color = FloatToInt((FastSin(angle) * 0.5f + 0.5f) * 48.0f);
     }

@@ -1,6 +1,8 @@
 /* chickenbot_state_machine_update_pal, the PAL copy of chickenbot_state_machine_update: the same C at 50 Hz, with the speeds and
  * turn rates scaled by 6/5 or 36/25, the random timers by 5/6 and the frame counts rescaled. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/chickenbot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -43,12 +45,12 @@ void chickenbot_state_machine_update_pal(Moby *o)
     switch (o->behavior) {
     case 0:
         if (flag_set_second_pending(o)) {
-            moby_set_controller_speed_limits(o, 0.0072000003f, 0.080000006f, 0.010053098f,
-                         0.5026549f);
-            p->move.anim_base_speed = 0.080000006f;
+            moby_set_controller_speed_limits(o, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.4f)),
+                         PAL_SPEED(PER_SEC(DEG(1440))));
+            p->move.anim_base_speed = PAL_SPEED(PER_SEC(4));
             p->move.braking = 0.0096f;
             p->move.arrive_distance = 0.5f;
-            p->timer = ((int)(math_random_int_range(0, 30)) * 5 + 2) / 6;
+            p->timer = PAL_FRAMES(math_random_int_range(0, 30));
         }
         if (p->sees_target == 1) {
             if (FastDecTimer(&p->timer)) {
@@ -66,14 +68,14 @@ void chickenbot_state_machine_update_pal(Moby *o)
                 moby_set_state(o, 6, 1);
             p->unk_316 = 0;
             if (p->unk_310 < 250)
-                p->unk_310 = ((int)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                p->unk_310 = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 1:
         if (flag_set_second_pending(o)) {
-            moby_set_controller_speed_limits(o, 0.0072000003f, 0.080000006f, 0.025132746f,
-                         1.2566373f);
-            p->move.anim_base_speed = 0.080000006f;
+            moby_set_controller_speed_limits(o, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(1)),
+                         PAL_SPEED(DEG(60)));
+            p->move.anim_base_speed = PAL_SPEED(PER_SEC(4));
             p->move.arrive_distance = 0.05f;
         }
         if (p->sees_target == 1) {
@@ -83,16 +85,16 @@ void chickenbot_state_machine_update_pal(Moby *o)
         break;
     case 2:
         if (flag_set_second_pending(o)) {
-            moby_set_controller_speed_limits(o, 0.0072000003f, 0.080000006f, 0.025132746f,
-                         1.2566373f);
-            p->move.anim_base_speed = 0.080000006f;
+            moby_set_controller_speed_limits(o, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(1)),
+                         PAL_SPEED(DEG(60)));
+            p->move.anim_base_speed = PAL_SPEED(PER_SEC(4));
             p->move.braking = 0.0096f;
             p->move.arrive_distance = 0.05f;
-            p->timer = ((int)(math_random_int_range(0, 30)) * 5 + 2) / 6;
+            p->timer = PAL_FRAMES(math_random_int_range(0, 30));
         }
         if (p->sees_target != 1 && FastDecTimer(&p->timer)) {
             moby_set_state(o, 3, 1);
-            p->unk_310 = ((int)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            p->unk_310 = PAL_FRAMES(math_random_int_range(580, 600));
         }
         break;
     case 3: {
@@ -105,7 +107,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
                 moby_set_state(o, 9, 2);
             else {
                 moby_set_state(o, 3, 1);
-                p->unk_310 = ((int)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                p->unk_310 = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;
@@ -118,7 +120,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
                 r = !math_random_int_below(4);
                 if (o->next_seq != r)
                     anim_start_blended_pal(o, r, 0, 8);
-                p->unk_312 = ((int)(math_random_int_range(60, 120)) * 5 + 2) / 6;
+                p->unk_312 = PAL_FRAMES(math_random_int_range(60, 120));
             }
             if (o->next_seq == 1) {
                 if (o->anim_flags & 2)
@@ -226,7 +228,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
         if (flag_set_first_pending(o) && o->next_seq != 6)
             anim_start_blended_pal(o, 6, 0, 4);
         if (!(o->state_time & 3))
-            p->unk_31C = moby_count_group_side_from_object(o, (int)g_hero.moby, -1) * 0.087266475f;
+            p->unk_31C = moby_count_group_side_from_object(o, (int)g_hero.moby, -1) * DEG(5);
         moby_run_entry_hook_by_mode_pal(o, p->aim.position, 1);
         turret_clamp_aim_yaw_pitch(o);
         if (p->move.target_distance <= 1.25f)

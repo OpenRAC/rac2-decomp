@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -31,16 +32,16 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
     *(float *)(pvars + 0x20) = (float)*(short *)(pvars + 0x24);
     moby->hit_slot = MOBY_NO_HIT;
     *(unsigned char *)(pvars + 0x2E) = 1;
-    *(VecQuad *)(pvars + 0x2A0) = *(VecQuad *)velocity;
+    vec_copy(pvars + 0x2A0, velocity);
     min_rotation = 0.0f;
-    max_rotation = 3.14159274f;
+    max_rotation = PI;
     *(float *)(pvars + 0x2AC) = gravity;
     *(short *)(pvars + 0x2EC) = 0;
     moby->rot[0] = math_random_float_range(min_rotation, max_rotation);
     moby->rot[1] = math_random_float_range(min_rotation, max_rotation);
     moby->rot[2] = math_random_float_range(min_rotation, max_rotation);
     spin_rate = math_random_float_range(20.0f, 40.0f);
-    spin_rate = spin_rate * 0.017453294f;
+    spin_rate = spin_rate * DEG(1);
     if (math_random_int_below(2) != 0)
         spin_rate = -spin_rate;
     *(float *)(pvars + 0x2D4) = spin_rate;

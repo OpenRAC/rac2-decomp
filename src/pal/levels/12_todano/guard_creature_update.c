@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
@@ -35,7 +36,7 @@ void guard_creature_update_pal(Moby *moby) {
         vars->reaction.state=8; vars->reaction.behavior=3; vars->reaction.small_anim=11; vars->reaction.big_anim=11;
         vars->reaction.death_anim=13; vars->reaction.tumble_anim=14;
         vars->reaction.speed=0.20000002f; vars->reaction.rise_speed=0.10000001f;
-        vars->reaction.gravity=0.008f;
+        vars->reaction.gravity=PAL_ACCEL(PER_SEC_SQ(20));
         vars->reaction.fall_gravity=0.012f; vars->reaction.drag=0.006f;
         vars->reaction.radius=0.5f; vars->reaction.height=0.5f; vars->reaction.bounce=0.4f;
         vars->reaction.small_top_time=7; vars->reaction.small_land_time=10; vars->reaction.big_top_time=7; vars->reaction.big_land_time=10; vars->reaction.death_top_time=8; vars->reaction.death_land_time=12;
@@ -47,8 +48,8 @@ void guard_creature_update_pal(Moby *moby) {
         vars->move.body_turns[0]=&vars->joint1_turn;vars->move.body_turns[1]=&vars->joint0_turn;
         vars->move.arrive_distance=1;vars->move.clearance=0.25f;vars->move.radius=0.5f;
         vars->move.max_step_up=0.4f;vars->move.max_step_down=0.4f;
-        vars->move.max_slope=0.78539824f;vars->move.walk_angle=0.52359885f;
-        vars->move.gravity=0.008f;
+        vars->move.max_slope=DEG(45);vars->move.walk_angle=DEG(30);
+        vars->move.gravity=PAL_ACCEL(PER_SEC_SQ(20));
         if(vars->jump_path!=-1) moby_set_state(moby,14,5);
         else if(vars->start_path==-1) {
             moby_set_state(moby,1,0);

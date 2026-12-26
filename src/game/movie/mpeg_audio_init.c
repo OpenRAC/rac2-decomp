@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/math.h"
+#include "structs/movie.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -46,32 +47,29 @@ struct S0 {
     s32 spu_position;
 };
 
-/* Sets up the movie sound player and reserves sound memory. Returns 1 on success. */
-s32 mpeg_audio_init(struct S0 *decoder, s32 buffer, s32 buffer_size, s32 send_buffer) {
-    s32 spu_address;
-    s32 failed;
 
-    FastMemZero16(decoder->p08, 0x20);
-    decoder->buffer = buffer;
-    decoder->buffer_size = buffer_size;
-    decoder->stream_state = 3;
-    decoder->state = 0;
-    decoder->header_bytes = 0;
-    decoder->put_position = 0;
-    decoder->buffered_bytes = 0;
-    decoder->total_bytes = 0;
-    decoder->spu_bytes_sent = 0;
-    decoder->w58 = 0;
-    decoder->w5C = 0;
-    decoder->spu_position = 0;
-    g_movie_audio_buffer = send_buffer;
-    decoder->w4C = 0x400;
-    spu_address = snd_init_movie_sound(0x400, 0x1000, 0x400, 0, 5, 3);
-    decoder->spu_address = spu_address;
-    if (spu_address < 0) {
-        failed = 1;
-    } else {
-        failed = 0;
-    }
-    return failed ^ 1;
+/* Sets up the movie sound player and reserves sound memory. Returns 1 on success. */
+/* rac1-decomp src/game/movie/audiodec.c: audioDecCreate() */
+int mpeg_audio_init(char *audio, void *data, int size, char *staging) {
+    AudioDec *dec = (AudioDec *)audio;
+
+    FastMemZero16(&dec->header, 32);
+    dec->data = data;
+    dec->size = size;
+    dec->mode = 3;
+    dec->state = AUDIO_WAITS_FOR_HEADER;
+    dec->header_bytes = 0;
+    dec->put = 0;
+    dec->count = 0;
+    dec->total_bytes = 0;
+    dec->sent_bytes = 0;
+    dec->unk_58 = 0;
+    dec->unk_5C = 0;
+    dec->iop_put = 0;
+    g_movie_audio_buffer = staging;
+    dec->iop_size = AUDIO_BLOCK;
+    dec->iop_data = snd_init_movie_sound(AUDIO_BLOCK, AUDIO_IOP_SIZE, AUDIO_BLOCK, 0, 5, 3);
+    if (dec->iop_data < 0)
+        return 0;
+    return 1;
 }

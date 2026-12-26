@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/save.h"
 #include "game/math.h"
@@ -55,15 +57,15 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
         qcopy(location,position);
         object->state=0;
         vec_add_transformed_or_copy(state,velocity,position);
-        frames=0.020000001f * (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed;
-        state->frames=(FloatToInt(128.0f / frames) * 5 + 2) / 6;
+        frames=PAL_SPEED(PER_SEC(1)) * (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed;
+        state->frames=PAL_FRAMES(FloatToInt(128.0f / frames));
         /* Call and division in one statement: retail has no line label between them,
            so no division padding (docs/build/compiler-notes.md). */
         state->rate=1.0f/IntToFloat(state->frames);
         state->id=id;
         state->target=level_get_slot_body(0xc04,id);
         state->age=0;
-        state->fadeFrames=(g_vaporizer_bolt_fade_frames * 5 + 2) / 6;
+        state->fadeFrames=PAL_FRAMES(g_vaporizer_bolt_fade_frames);
         state->fadeRate=1.0f/IntToFloat(state->fadeFrames);
         state->mode=mode;
         gravity_get_up_direction(location,&direction,1);

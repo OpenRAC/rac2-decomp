@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/charge_boots_pickup.h"
 #include "pvars/trigger_linked_records.h"
 #include "structs/moby.h"
@@ -66,9 +67,9 @@ void part_l00_spawn_spark_spray_2(float *pos)
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         math_random_float_range(0.05f, 0.2f);
         speed = 210000.0f;
-        mag = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(dir, scale * 0.01666666753590107f, angle, mag);
+        mag = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(dir, scale * PER_SEC(1), angle, mag);
         out[0] = pos[0] + math_random_signed_float_range(0.0f, 0.1f);
         out[1] = pos[1] + math_random_signed_float_range(0.0f, 0.1f);
         out[2] = pos[2] + math_random_signed_float_range(0.0f, 0.1f);
@@ -202,8 +203,8 @@ void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *directio
         shadeMid = (shade << 8) | 0x7f000000U;
         shadeHigh = (shade << 16) | shadeMid;
         shade = shadeHigh | shade;
-        vec_random_direction(local, 1.6666668670950457453728e-05f,
-                6.6666672937572002410889e-03f);
+        vec_random_direction(local, 0.000016666669f,
+                0.0066666673f);
         particle = SpawnSpinningSparkParticle(position, 0.3f, 1.0f, 1.01f, 0, local, radius, shade, 1);
         if (particle != 0) {
             char *extra = particle->data;
@@ -244,10 +245,10 @@ void glow_effect_init_vars(Moby *self)
         writePtr++;
     }
 
-    vars->rate[0] = -1.0000000000000000000000e+00f;
-    vars->rate[1] = -2.2500000000000000000000e+00f;
-    vars->rate[2] = 1.2500000000000000000000e+00f;
-    vars->rate[3] = 2.5000000000000000000000e+00f;
+    vars->rate[0] = -1.0f;
+    vars->rate[1] = -2.25f;
+    vars->rate[2] = 1.25f;
+    vars->rate[3] = 2.5f;
 
     j = 3;
     intPtr = (int *)(&vars->fade_timer);
@@ -259,8 +260,8 @@ void glow_effect_init_vars(Moby *self)
         value -= 64;
     }
 
-    vars->size[0] = 2.5000000000000000000000e+00f;
-    vars->size[1] = 3.0000000000000000000000e+00f;
-    vars->size[3] = 2.5000000000000000000000e+00f;
-    vars->size[2] = 3.0000000000000000000000e+00f;
+    vars->size[0] = 2.5f;
+    vars->size[1] = 3.0f;
+    vars->size[3] = 2.5f;
+    vars->size[2] = 3.0f;
 }

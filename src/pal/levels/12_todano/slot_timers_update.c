@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -27,11 +28,11 @@ void slot_timers_update_pal(Moby *moby) {
 
     if (vars->was_woken != 0) {
         vars->was_woken = 0;
-        if (vars->alert_timer < (g_slot_timer_threshold * 5 + 2) / 6)
-            vars->alert_timer = ((s32)(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max)) * 5 + 2) / 6;
+        if (vars->alert_timer < PAL_FRAMES(g_slot_timer_threshold))
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max));
     }
     if (FastDecTimer(&vars->alert_timer) == 0)
-        vars->look_timer = (g_slot_timer_reset_value * 5 + 2) / 6;
+        vars->look_timer = PAL_FRAMES(g_slot_timer_reset_value);
     FastDecTimer(&vars->attack_delay);
     FastDecTimer((u8 *)vars + 0x2E6);
     FastDecTimer(&vars->look_timer);

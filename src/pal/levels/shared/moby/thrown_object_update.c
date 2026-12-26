@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/collision.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -54,7 +55,7 @@ void thrown_l06_object_update_pal(Moby *obj) {
     float angle, speed;
 
     state.velocity.q = 0;
-    state.velocity.f[2] = 0.040000003f;
+    state.velocity.f[2] = PAL_SPEED(PER_SEC(2));
     state.normal.q = 0;
     state.normal.f[2] = 1.0f;
     qcopy(&state.old, position);
@@ -101,7 +102,7 @@ void thrown_l06_object_update_pal(Moby *obj) {
                 speed = math_random_float_range(0.0f, 0.060000002f);
                 state.spread.f[0] = FastCos(angle) * speed;
                 state.spread.f[1] = FastSin(angle) * speed;
-                state.spread.f[2] = math_random_float_range(0.060000002f, 0.13000001f);
+                state.spread.f[2] = math_random_float_range(0.060000002f, PAL_SPEED(PER_SEC(6.5f)));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop_pal(&state.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -119,7 +120,7 @@ void thrown_l06_object_update_pal(Moby *obj) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_result.point);
                         reflect_vector(&state.velocity, vars, &g_collision_result.normal);
-                        vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
+                        vec_scale_to_length(&state.velocity, &state.velocity, PAL_SPEED(PER_SEC(2)));
                         vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
                     }
                 }
@@ -128,7 +129,7 @@ void thrown_l06_object_update_pal(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &g_collision_result.point);
                     reflect_vector(&state.velocity, vars, &g_collision_result.normal);
-                    vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
+                    vec_scale_to_length(&state.velocity, &state.velocity, PAL_SPEED(PER_SEC(2)));
                     vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
                 }
             }
@@ -159,7 +160,7 @@ void falling_l06_object_update_pal(Moby *obj) {
     Moby *hit;
 
     state.velocity.q = 0;
-    state.velocity.f[2] = 0.040000003f;
+    state.velocity.f[2] = PAL_SPEED(PER_SEC(2));
     state.normal.q = 0;
     state.normal.f[2] = 1.0f;
     qcopy(&state.old, position);
@@ -180,7 +181,7 @@ void falling_l06_object_update_pal(Moby *obj) {
     state.packet.source_class = (u16)obj->oclass;
     state.packet.push.f[2] = 1.0f;
     state.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&state.old, position, 0x10, obj, &state.packet)) {
         hit = g_collision_result.moby;
         if (hit) {
@@ -195,7 +196,7 @@ void falling_l06_object_update_pal(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&state.velocity, vars, &g_collision_result.normal);
-                    vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
+                    vec_scale_to_length(&state.velocity, &state.velocity, PAL_SPEED(PER_SEC(2)));
                     vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
                 }
             }
@@ -204,7 +205,7 @@ void falling_l06_object_update_pal(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_collision_result.point);
                 reflect_vector(&state.velocity, vars, &g_collision_result.normal);
-                vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
+                vec_scale_to_length(&state.velocity, &state.velocity, PAL_SPEED(PER_SEC(2)));
                 vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
             }
         }

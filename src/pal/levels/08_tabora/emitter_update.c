@@ -45,7 +45,7 @@ void emitter_update_pal(Moby *moby) {
                 return;
             }
             target_state = target->state;
-            if (target_state == 0xFE || (target_state == 0xFD || target_state == 3)) {
+            if (target_state == MOBY_FREE || (target_state == MOBY_DELETED || target_state == 3)) {
                 moby_set_state(moby, 2, -1);
             }
         }
@@ -110,7 +110,7 @@ void emitter_burst_update_pal(Moby *moby) {
                 return;
             }
             target_state = target->state;
-            if (target_state == 0xFE || (target_state == 0xFD || target_state == 3)) {
+            if (target_state == MOBY_FREE || (target_state == MOBY_DELETED || target_state == 3)) {
                 moby_set_state(moby, 2, -1);
             }
         }
@@ -176,7 +176,7 @@ void emitter_alt_update_pal(Moby *moby) {
                 return;
             }
             target_state = target->state;
-            if (target_state == 0xFE || (target_state == 0xFD || target_state == 3)) {
+            if (target_state == MOBY_FREE || (target_state == MOBY_DELETED || target_state == 3)) {
                 moby_set_state(moby, 2, -1);
             }
         }

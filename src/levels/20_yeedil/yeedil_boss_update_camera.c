@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pvars/yeedil_boss.h"
 #include "game/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -24,7 +26,7 @@ void yeedil_boss_update_camera(Moby *moby)
 {
     char *cursor = moby;
     char *base = g_camera_l20_state;
-    char *vars;
+    YeedilBossVars *vars;
     float *p;
     float angle_to_hero, hero_heading, angle_diff, heading_x;
 
@@ -49,9 +51,9 @@ void yeedil_boss_update_camera(Moby *moby)
     heading_x = p[0];
     cursor += 0x1C0;
     hero_heading = fast_arc_tan(heading_x, p[1]);
-    hero_heading = FastAddRotations(hero_heading, 3.1415927f);
+    hero_heading = FastAddRotations(hero_heading, PI);
     angle_diff = fast_subtract_rotations(angle_to_hero, hero_heading);
-    math_approach_target_with_direction_mode((char *)&angle_diff, 0.0f, vars + 0x17F0, g_yeedil_camera_small_angle * 4.84813745e-06f, g_yeedil_camera_small_angle * 4.84813745e-06f, g_yeedil_camera_angle * 0.000290888245f, 0);
+    math_approach_target_with_direction_mode((char *)&angle_diff, 0.0f, (u8 *)vars + 0x17F0, g_yeedil_camera_small_angle * DEG_PER_SEC_SQ(1), g_yeedil_camera_small_angle * DEG_PER_SEC_SQ(1), g_yeedil_camera_angle * DEG_PER_SEC(1), 0);
     *(float *)(cursor + 0x1C) = 1.0f;
-    *(float *)(cursor + 0x14) = -*(float *)(vars + 0x17F0);
+    *(float *)(cursor + 0x14) = -vars->unk_17F0;
 }

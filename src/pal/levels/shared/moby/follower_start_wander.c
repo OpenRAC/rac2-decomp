@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "structs/flight_motion.h"
@@ -36,7 +37,7 @@ void follower_start_wander_pal(char *obj)
         } else {
             follower_set_state(obj, 7);
         }
-        vars->state_timer = ((s32)(math_random_int_range(120, 500)) * 5 + 2) / 6;
+        vars->state_timer = PAL_FRAMES(math_random_int_range(120, 500));
     } else {
         int *p = g_feltzin_challenge_state;
 
@@ -46,7 +47,7 @@ void follower_start_wander_pal(char *obj)
             follower_set_state(obj, 4);
         else
             follower_set_state(obj, 7);
-        vars->state_timer = ((s32)(math_random_int_range(120, 500)) * 5 + 2) / 6;
+        vars->state_timer = PAL_FRAMES(math_random_int_range(120, 500));
         vars->has_side_offset = 0;
     }
 }

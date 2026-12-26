@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -58,7 +60,7 @@ void RenderRadialRingAndQuad_pal(Moby *object)
     fade = 1.0f;
     vec_scale_to_length(&direction, &direction, fade);
     if (context->unk_44) {
-        if (context->unk_44 < (((int)(g_effect_timer_limit_b) * 5 + 2) / 6))
+        if (context->unk_44 < PAL_FRAMES(g_effect_timer_limit_b))
             fade = IntToFloat(context->unk_44) * context->unk_48;
         effect.color = FloatToInt(fade * 64.0f);
         radius = (1.0f - fade) * 10.0f + 0.05f;
@@ -66,7 +68,7 @@ void RenderRadialRingAndQuad_pal(Moby *object)
         FastVecScale(&effect.offset, g_hero.facing, (1.0f - fade)* 32.0f);
         FastVecAdd(&effect.center, &position, &effect.offset);
         for (i = 0; i < 20; i++) {
-            math_build_axis_angle_quat(&effect.rotated, &direction, IntToFloat(i)* 0.3141593f);
+            math_build_axis_angle_quat(&effect.rotated, &direction, IntToFloat(i)* DEG(18));
             vec_rotate_by_quaternion(&effect.radial, &axis, &effect.rotated);
             FastVecScale(&effect.radial, &effect.radial, radius);
             vec_add_random_offset(&effect.radial, spread);
@@ -75,7 +77,7 @@ void RenderRadialRingAndQuad_pal(Moby *object)
         DrawScrollingRibbonWithFadedEnds(effect.points, effect.color, effect.color, 20, 0.3f, 1.2f, 0.2f);
     }
     if (context->unk_28) {
-        if (context->unk_28 < (((int)(g_effect_timer_limit_a) * 5 + 2) / 6))
+        if (context->unk_28 < PAL_FRAMES(g_effect_timer_limit_a))
             fade = IntToFloat(context->unk_28) * context->unk_2C;
         else fade = 1.0f;
         gfx_init_quad_packet_state(render, 11, 1, 128);

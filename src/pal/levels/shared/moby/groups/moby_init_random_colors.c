@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/nanotech_upgrade.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -30,7 +31,7 @@ void moby_init_random_colors_pal(Moby *moby)
     fade_table = (int *)((float *)vars + 12);
     for (j = 0; j < 4; j++)
     {
-        fade_table[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
+        fade_table[j] = PAL_FRAMES(j * 64 + 63);
     }
 
     vars->size[0] = 2.0f;
@@ -51,7 +52,7 @@ void gfx_draw_glow_ring_sprites_pal(Moby *moby)
     float src[4];
     int i;
 
-    *(VecQuad *)src = *(VecQuad *)moby->position;
+    vec_copy(src, moby->position);
     FastVecSub(point, ref_L03_00425108_00, src);
     vec_scale_to_length(point, point, -0.3f);
     vec_scale_to_length(randoms, point, 0.1f);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -21,7 +23,7 @@ void SpawnHealthDrainSparks(char *object)
     float direction[4];
     EffectPalette palette;
     Particle *particle;
-    char *owner;
+    Moby *owner;
     float magnitude;
     float angle;
     float elevation;
@@ -38,11 +40,11 @@ void SpawnHealthDrainSparks(char *object)
             FastVecScale(reference, reference, *(float *)(slot->object + 0xC) * 0.0007812f);
             owner = slot->object;
             reference[0] += *(float *)owner * 0.0009765f;
-            reference[1] += *(float *)(owner + 4) * 0.0009765f;
-            reference[2] += *(float *)(owner + 8) * 0.0009765f;
+            reference[1] += owner->bsphere[1] * 0.0009765f;
+            reference[2] += owner->bsphere[2] * 0.0009765f;
             for (j = 0; j < 2; j++) {
                 vec_clear_128((VecQuad *)direction);
-                direction[2] = math_random_float_range(0.016666668f, 0.025000002f);
+                direction[2] = math_random_float_range(PER_SEC(1), PER_SEC(1.5f));
                 magnitude = math_random_float_range(0.5f, 0.75f);
                 magnitude = *(float *)(slot->object + 0xC) * (magnitude * 0.0009765f);
                 angle = math_random_angle();
@@ -50,8 +52,8 @@ void SpawnHealthDrainSparks(char *object)
                 vec_build_spherical_offset(position, magnitude, angle, elevation);
                 owner = slot->object;
                 position[0] += *(float *)owner * 0.0009765f;
-                position[1] += *(float *)(owner + 4) * 0.0009765f;
-                position[2] += *(float *)(owner + 8) * 0.0009765f;
+                position[1] += owner->bsphere[1] * 0.0009765f;
+                position[2] += owner->bsphere[2] * 0.0009765f;
                 kind = math_random_int_range(1, 5);
                 particle = SpawnSpinningSparkParticle((char *)position, 0.0f, 1.0f, 1.01f, kind, (char *)direction, math_random_float_range(0.25f, 1.0f) * 210000.0f, 0x5A182, 1);
                 palette = g_effect_palette_table[0];

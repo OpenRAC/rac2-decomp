@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/cheat.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -121,7 +122,7 @@ void nanotech_ball_update_us2(Moby *moby) {
         FastVecAdd(&ball->pos, &ball->pos, (Vec4A *)moby->position);
         ball->bob_offset = 0;
         ball->h8 = 0;
-        ball->bob_phase = math_random_float_range(ball->bob_offset, 3.1415927f);
+        ball->bob_phase = math_random_float_range(ball->bob_offset, PI);
         ball->collected = 0;
         ball->owner = 0;
         for (i = 0; i < 4; i++) ball->pair_angles[i] = (float)math_random_int_below(0xFF);
@@ -156,10 +157,10 @@ void nanotech_ball_update_us2(Moby *moby) {
         }
         {
             float a;
-            a = math_random_float_range(0.0f, 6.2831855f);
-            vec_build_spherical_offset(&ball->v20, 1.0f, a, math_random_float_range(-1.5707964f, 1.5707964f));
+            a = math_random_float_range(0.0f, 2 * PI);
+            vec_build_spherical_offset(&ball->v20, 1.0f, a, math_random_float_range(-(PI / 2), PI / 2));
         }
-        ball->v20.w = math_random_signed_float_range(0.785398006f, 1.5707964f);
+        ball->v20.w = math_random_signed_float_range(0.785398f, PI / 2);
     }
     case 1: {
         Moby *crate = moby;
@@ -206,13 +207,13 @@ void nanotech_ball_update_us2(Moby *moby) {
                 gravity_offset_position((Vec4A *)moby->position, &v20, &v20, 0.5f);
                 FastVecCross(&v40, &v20, &v0);
                 FastVecCross(&v0, &v40, &v20);
-                math_apply_axis_rotation_to_quat(&v0, &v0, -1.5707964f, &v20);
+                math_apply_axis_rotation_to_quat(&v0, &v0, -(PI / 2), &v20);
                 vec_scale_to_length(&v0, &v0, g_nanotech_hero_push);
                 FastVecScale(&v50, &v20, 0.5f);
                 for (i = 0; i < 8; i++) {
                     if (ball->slots[i] != 0) {
                         Ext *particle_vars = (Ext *)(ball->slots[i] + 1);
-                        math_apply_axis_rotation_to_quat(&v10, &v0, (float)i * 0.44854968786239624f, &v20);
+                        math_apply_axis_rotation_to_quat(&v10, &v0, (float)i * 0.4485497f, &v20);
                         FastVecAdd(&v60, &v50, &v10);
                         {
                             Vec3f *dst = &particle_vars->u.a;
@@ -294,7 +295,7 @@ void nanotech_ball_update_us2(Moby *moby) {
         if (ball->collected != 0) {
             FastVecScale((Vec4A *)moby->position, g_hero.gravity_dir, -g_nanotech_hero_offset);
             FastVecAdd((Vec4A *)moby->position, g_hero.motion.pos, (Vec4A *)moby->position);
-            moby->rot[3] = 0.523598849773407f;
+            moby->rot[3] = DEG(30);
             if (EmitFourTimedParticlePairs(moby) != 0 && math_random_int_below(5) == 0) part_spawn_sparkles(moby);
         }
         {
@@ -384,9 +385,9 @@ void nanotech_ball_update_us2(Moby *moby) {
                     particle->pos.x = cubic_hermite_scalar(v0.x, v10.x, v20.x, v30.x, t);
                     particle->pos.y = cubic_hermite_scalar(v0.y, v10.y, v20.y, v30.y, t);
                     particle->pos.z = cubic_hermite_scalar(v0.z, v10.z, v20.z, v30.z, t);
-                    v50.x = math_random_signed_float_range(0.0f, 0.00999999978f) + particle->pos.x;
-                    v50.y = math_random_signed_float_range(0.0f, 0.00999999978f) + particle->pos.y;
-                    v50.z = math_random_signed_float_range(0.0f, 0.00999999978f) + particle->pos.z;
+                    v50.x = math_random_signed_float_range(0.0f, 0.01f) + particle->pos.x;
+                    v50.y = math_random_signed_float_range(0.0f, 0.01f) + particle->pos.y;
+                    v50.z = math_random_signed_float_range(0.0f, 0.01f) + particle->pos.z;
                     n = part_spawn_bluish_fade(&v50, 0x14, 0, 0);
                     if (n != 0) {
                         if (ball->is_purple) n->f4 = g_nanotech_special_phase;
@@ -395,9 +396,9 @@ void nanotech_ball_update_us2(Moby *moby) {
                     }
                     FastVecAdd(&v40, &particle->pos, &v40);
                     FastVecScale(&v40, &v40, 0.5f);
-                    v50.x = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.x;
-                    v50.y = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.y;
-                    v50.z = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.z;
+                    v50.x = math_random_signed_float_range(0.0f, 0.01f) + v40.x;
+                    v50.y = math_random_signed_float_range(0.0f, 0.01f) + v40.y;
+                    v50.z = math_random_signed_float_range(0.0f, 0.01f) + v40.z;
                     n = part_spawn_bluish_fade(&v50, 0x14, 0, 0);
                     if (n != 0) {
                         if (ball->is_purple) n->f4 = g_nanotech_special_phase;

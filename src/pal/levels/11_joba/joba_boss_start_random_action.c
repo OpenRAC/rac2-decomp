@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 /* joba_boss_start_random_action_pal, the PAL copy of joba_boss_start_random_action: the same C, where scale ref_L11_00445DF8_04 + math_random_int_below(ref_L11_00445DF8_04). */
@@ -80,6 +81,6 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
     }
     if (n != 0) {
         arena_queue_voice_line(object, list[math_random_int_below(n)]);
-        state->action_delay = (((int)(g_joba_boss_action_cooldown + math_random_int_below(g_joba_boss_action_cooldown)) * 5 + 2) / 6);
+        state->action_delay = PAL_FRAMES(g_joba_boss_action_cooldown + math_random_int_below(g_joba_boss_action_cooldown));
     }
 }

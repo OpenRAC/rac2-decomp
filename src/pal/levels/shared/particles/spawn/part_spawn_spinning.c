@@ -1,9 +1,10 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
-/* part_l00_spawn_spinning_pal, the PAL copy of part_l00_spawn_spinning: the same C, where scale lifetime / 2; wrap particle (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_below(255); rewrap lifetime. */
+/* part_l00_spawn_spinning_pal, the PAL copy of part_l00_spawn_spinning: the same C, where scale lifetime / 2; wrap particle PAL_FRAMES({e}); rewrap math_random_int_below(255); rewrap lifetime. */
 extern unsigned char *g_spinning_effect_byte;
 
 unsigned char *part_l00_spawn_spinning_pal(VecQuad *position, VecQuad *velocity, int lifetime) {
@@ -17,7 +18,7 @@ unsigned char *part_l00_spawn_spinning_pal(VecQuad *position, VecQuad *velocity,
         particle->texture = *g_spinning_effect_byte;
         particle->size = math_random_float_range(0.03f, 0.175f) * 210000.0f;
         particle->spin = math_random_int_below(255);
-        particle->timer = (((int)(lifetime) * 5 + 2) / 6);
+        particle->timer = PAL_FRAMES(lifetime);
         *(VecQuad *)particle->position = *position;
         *(VecQuad *)motion = *velocity;
         *(float *)(motion + 0xC) = math_random_float_range(4.6f, 8.6f) * 0.00040000002f;

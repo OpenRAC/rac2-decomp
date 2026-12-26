@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -79,7 +80,7 @@ void leader_update(Moby *moby) {
             }
             if (snd_is_voice_playing_for_owner(moby, vars->voice))
                 ReleaseVoice(moby, vars);
-            vec_random_direction(velocity, 0.10000000894069672f, 0.25f);
+            vec_random_direction(velocity, PER_SEC(6), 0.25f);
             FastVecAdd(velocity, velocity, vars->velocity);
             part_spawn_masked_debris(moby, 63, velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             DeleteMoby(moby);
@@ -197,5 +198,5 @@ void leader_update(Moby *moby) {
         break;
     }
     if (moby->state_time <= 0xFFFE)
-        (moby->state_time)++;
+        moby->state_time++;
 }

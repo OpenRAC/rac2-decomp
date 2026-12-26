@@ -9,6 +9,7 @@
  * hero address (docs/contributing/matching-blockers.md, "jump2 cross-jumps two arms that end the same").
  * The rebase of `h` before the 0x1494 store is retail's address rebuild there.
  */
+#include "enums/level.h"
 #include "structs/hero.h"
 
 extern u8 g_hero_input_enabled __attribute__((sda));
@@ -95,7 +96,7 @@ void hero_refresh_action_triggers(void)
         math_fabs(g_hero.sink_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
         g_hero.sink_surface_z - g_hero.motion.pos[2] > 0.0f &&
         (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
-        if (g_current_map_index == 13)
+        if (g_current_map_index == LEVEL_BOLDAN)
             hero_l08_set_move_state(HERO_STATE_FATAL_FALL, 1);
         else
             hero_l08_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);

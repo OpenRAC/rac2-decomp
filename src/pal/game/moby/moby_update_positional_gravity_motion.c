@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -56,7 +57,7 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
     vec_scale_to_length(scaled,direction,-approach);
     FastVecSub(state->velocity,state->velocity,scaled);
     speed = FastVecLength(state->velocity);
-    { float target=0.040000003f;
+    { float target=PAL_SPEED(PER_SEC(2));
       if (state->phase>=2) target=0.0f;
       ApproachValue(&speed,target,state->drag);
     }
@@ -73,7 +74,7 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
             if (flight_time>2.0f) {
                 float numerator=(state->top_anim_time-moby_get_anim_value(object))*2.0f;
                 float target = numerator / flight_time;
-                if (target>0.0f) ApproachValue(&object->anim_speed,target,0.120000005f);
+                if (target>0.0f) ApproachValue(&object->anim_speed,target,PAL_SPEED(0.1f));
             }
             break;
         case 1:
@@ -88,7 +89,7 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
                     float target = numerator / acceleration;
                     if (target>2.0f) target=2.0f;
                     else if (target<0.0f) target=0.0f;
-                    ApproachValue(&object->anim_speed,target,0.120000005f);
+                    ApproachValue(&object->anim_speed,target,PAL_SPEED(0.1f));
                 }
             }
             break;
@@ -112,7 +113,7 @@ int moby_update_positional_gravity_motion_pal(Moby *object, HitReaction *state)
     vec_unpack_from_word(start,&state->yaw);
     angle=vec_get_heading_angle(object,start,0);
     damped=0.0f;
-    math_approach_target_with_direction_mode(&damped,&state->turn_velocity,0,angle,0.020106196f,0.005026549f,3.14159274f);
+    math_approach_target_with_direction_mode(&damped,&state->turn_velocity,0,angle,PAL_ACCEL(DEG(0.8f)),PAL_ACCEL(DEG(0.2f)),PI);
     qzero_nc(normal);
     normal[2]=state->turn_velocity;
     euler_rotation_basis(scratch.rotation,normal);

@@ -37,7 +37,7 @@ Particle *part_spawn_falling_drop(float *position, void *velocity, int color, in
         u8 *textures;
         int draw_range;
 
-        *(VecQuad *)particle->position = *(VecQuad *)position;
+        vec_copy(particle->position, position);
         particle->color = color;
         draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->shape = 0;
@@ -55,7 +55,7 @@ Particle *part_spawn_falling_drop(float *position, void *velocity, int color, in
         drop->color_start = color;
         drop->color_end = end_color;
         drop->kind = kind;
-        *(VecQuad *)drop->velocity = *(VecQuad *)velocity;
+        vec_copy(drop->velocity, velocity);
         drop->floor_z = position[2] - 0.5f;
     }
     return particle;

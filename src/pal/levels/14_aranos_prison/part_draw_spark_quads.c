@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -21,8 +23,8 @@ void part_draw_spark_quads_pal(void *moby_ptr)
     unsigned long test_on = 0x53001, test_off = 0x5360B;
     float scale;
     for (i = 0; i < 32; i++) {
-        g_spark_quad_progress[i]+=1.0f/((*(int *)(state+0xa8) * 5 + 2) / 6);
-        if (g_spark_quad_progress[i]>1.0f) { g_spark_quad_progress[i]=0; g_spark_quad_angles[i]=math_random_float_range(-1.57079637f,1.57079637f); }
+        g_spark_quad_progress[i]+=1.0f/PAL_FRAMES(*(int *)(state+0xa8));
+        if (g_spark_quad_progress[i]>1.0f) { g_spark_quad_progress[i]=0; g_spark_quad_angles[i]=math_random_float_range(-(PI / 2),(PI / 2)); }
     }
     gfx_init_quad_packet_state(&quad,*(int *)(state+0xb0),1,alpha);
     quad.clamp=mode;

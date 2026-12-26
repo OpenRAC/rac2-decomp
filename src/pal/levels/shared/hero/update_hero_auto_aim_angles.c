@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/hero_state.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -31,7 +33,7 @@ void UpdateHeroAutoAimAngles_pal(void)
     if (g_hero.aim_target)
         special = (int)g_hero.lock_target == 0;
     mode = g_hero.state.control_mode;
-    if (mode != 1 && mode != 4 && mode != 2 && mode != 7 && mode != 0) {
+    if (mode != HERO_MODE_RUN && mode != HERO_MODE_JUMP && mode != HERO_MODE_FALL && mode != HERO_MODE_HURT && mode != HERO_MODE_IDLE) {
         g_hero.aim_target = 0;
         g_hero.look_target = 0;
         return;
@@ -54,12 +56,12 @@ void UpdateHeroAutoAimAngles_pal(void)
                 angle = fast_arc_tan(obj->position[0] - g_hero.motion.pos[0],
                                      obj->position[1] - g_hero.motion.pos[1]);
                 angle = FastDiffRots(angle, g_hero.motion.rot[2]);
-                if (angle > 1.9198623895645142f)
+                if (angle > DEG(110))
                     continue;
                 pitch = vec_distance_xy(obj->position, g_hero.motion.pos);
                 pitch = fast_arc_tan(pitch, g_hero.motion.pos[2] - obj->position[2]);
                 pitch = math_fabs(pitch);
-                if (pitch > 1.047197699546814f)
+                if (pitch > DEG(60))
                     continue;
                 score = angle * distance + distance;
                 if (obj == g_hero.look_target) {
@@ -108,31 +110,31 @@ void UpdateHeroAutoAimAngles_pal(void)
         yaw = fast_subtract_rotations(yaw, g_hero.motion.rot[2]);
         pitch = vec_distance_xy(a, b);
         pitch = fast_arc_tan(pitch, b[2] - a[2]);
-        if (yaw > 1.0297443866729736f)
-            yaw = 1.0297443866729736f;
-        else if (yaw < -1.0297443866729736f)
-            yaw = -1.0297443866729736f;
-        if (pitch > 0.6108652949333191f)
-            pitch = 0.6108652949333191f;
-        if (pitch < -0.4363323450088501f)
-            pitch = -0.4363323450088501f;
+        if (yaw > DEG(59))
+            yaw = DEG(59);
+        else if (yaw < -DEG(59))
+            yaw = -DEG(59);
+        if (pitch > DEG(35))
+            pitch = DEG(35);
+        if (pitch < -DEG(25))
+            pitch = -DEG(25);
         if (g_hero.invulnerable_frames >= 23) {
-            if (yaw > 0.2967059910297394f)
-                yaw = 0.2967059910297394f;
-            else if (yaw < -0.2967059910297394f)
-                yaw = -0.2967059910297394f;
+            if (yaw > DEG(17))
+                yaw = DEG(17);
+            else if (yaw < -DEG(17))
+                yaw = -DEG(17);
             pitch = 0;
         }
         if (special) {
-            cam_set_limits_third(0.053280003f, 0.43200004f);
+            cam_set_limits_third(PAL_ACCEL(0.037f), PAL_ACCEL(0.3f));
             g_hero_joint_eases[HERO_JOINT_HEAD_BASE].rot_target.f[2] = yaw;
-            cam_set_limits_second(0.053280003f, 0.43200004f);
+            cam_set_limits_second(PAL_ACCEL(0.037f), PAL_ACCEL(0.3f));
             g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = pitch;
         } else {
-            cam_set_limits_fourth(0.030240001f, 0.38880002f);
+            cam_set_limits_fourth(PAL_ACCEL(0.021f), PAL_ACCEL(0.27f));
             g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = pitch;
             g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = yaw * 0.7f;
-            cam_set_limits_third(0.02016f, 0.43200004f);
+            cam_set_limits_third(PAL_ACCEL(0.014f), PAL_ACCEL(0.3f));
             g_hero_joint_eases[HERO_JOINT_HEAD_BASE].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] * 0.55f;
         }
     }

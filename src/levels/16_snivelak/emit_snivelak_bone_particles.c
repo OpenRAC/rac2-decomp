@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -15,8 +16,8 @@ void EmitSnivelakBoneParticles(Moby *moby)
     int bone, lifetime, size;
     for (bone = 5; bone < 8; bone++) {
         *(VecQuad *)clear = 0;
-        clear[2] = -(math_random_float_range(4.5f, 5.5f) * 0.016666668f);
-        *(VecQuad *)velocity = *(VecQuad *)clear;
+        clear[2] = -(math_random_float_range(4.5f, 5.5f) * PER_SEC(1));
+        vec_copy(velocity, clear);
         moby_transform_joint_to_world(moby, bone, position);
         if (g_frame_l16_counter & 1) {
             size = math_random_int_range(18, 22);
@@ -30,7 +31,7 @@ void EmitSnivelakBoneParticles(Moby *moby)
         part_spawn_scaling(position, velocity, 0xefff7f4f, 0xff0000, size, lifetime, -lifetime, 1);
     }
     for (bone = 3; bone < 5; bone++) {
-        vec_scale_to_length(velocity, moby->rot_rows, -(math_random_float_range(4.5f, 5.5f) * 0.016666668f));
+        vec_scale_to_length(velocity, moby->rot_rows, -(math_random_float_range(4.5f, 5.5f) * PER_SEC(1)));
         moby_transform_joint_to_world(moby, bone, position);
         if (g_frame_l16_counter & 1) {
             size = math_random_int_range(18, 22);

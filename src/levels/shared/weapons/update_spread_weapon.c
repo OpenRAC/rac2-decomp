@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -95,7 +96,7 @@ void UpdateSpreadWeapon(Moby *self)
     AlignedFloat4 world_pos;
     TurretState *vars = self->pvars;
     int ready;
-    u8 *hit_object;
+    Moby *hit_object;
 
     if (self->state == 0) {
         self->state = 1;
@@ -190,8 +191,8 @@ void UpdateSpreadWeapon(Moby *self)
             Moby *cannon = moby;
             TurretState *shot_state = vars_copy;
             if (FastDecTimer(&shot_state->fire_delay)) {
-                if ((cannon->state) == 2) {
-                    (cannon->state) = 3;
+                if (cannon->state == 2) {
+                    cannon->state = 3;
                     qcopy(shot_state->shot_direction, g_hero.facing);
                     local_pos[0] = g_effect_local_pos_x;
                     local_pos[1] = g_local_pos_y_offset - 0.25f;
@@ -262,7 +263,7 @@ void UpdateSpreadWeapon(Moby *self)
                     int count, i, nearby_count, nearby_index, clear_index, restore_index;
                     float angle, spread;
 
-                    (cannon->state) = 6;
+                    cannon->state = 6;
                     shot_state->cooldown_frames = 0x1C;
                     hit.flags = 0x10000;
                     hit.count = 1;
@@ -299,7 +300,7 @@ void UpdateSpreadWeapon(Moby *self)
                         multiply_matrix3x3(basis, &g_hero.facing[0] - 12, inv);
                     }
                     qcopy(shot_state->shot_direction, up);
-                    spread = 1.0471977f;
+                    spread = DEG(60);
                     count = 0;
                     angle = 0.0f;
                     for (clear_index = 0; clear_index < 20; clear_index++) {
@@ -307,7 +308,7 @@ void UpdateSpreadWeapon(Moby *self)
                         saved_hit_data[clear_index] = 0;
                     }
                     for (i = 0; i < 20; i++) {
-                        math_build_axis_angle_quat(rot, side, math_random_float_range(0.01f, 0.52359885f));
+                        math_build_axis_angle_quat(rot, side, math_random_float_range(0.01f, DEG(30)));
                         vec_rotate_by_quaternion(dir, up, rot);
                         vec_rotate_by_quaternion(offset, fwd, rot);
                         angle = FastAddRotations(math_random_float_range(spread * 0.5f, spread * 1.5f), angle);
@@ -319,9 +320,9 @@ void UpdateSpreadWeapon(Moby *self)
                         FastVecAdd(to, from, dir);
                         hit_object = ((u8 *)weapon_fire_damage_ray(cannon, from, to, &hit));
                         if (hit_object) {
-                            saved_hit_data[count] = *(int *)(hit_object + 0x98);
+                            saved_hit_data[count] = hit_object->collision;
                             hit_mobys[count] = hit_object;
-                            *(int *)(hit_object + 0x98) = 0;
+                            hit_object->collision = 0;
                             count++;
                         }
                     }

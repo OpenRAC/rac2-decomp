@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/camera.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -312,8 +313,8 @@ void rocket_spawn_smoke_burst(float *position)
         speed_scale = math_random_float_range(0.5f, 1.0f);
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.05f, 0.2f) * 210000.0f;
-        elevation = math_random_float_range(0.0f, 1.3962636f);
-        r = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, 1.3962636f));
+        elevation = math_random_float_range(0.0f, DEG(80));
+        r = FastAddRotations(camera_yaw, math_random_signed_float_range(0.0f, DEG(80)));
         vec_build_spherical_offset(velocity, speed_scale * (1.0f / 60.0f), r, elevation);
         r = math_random_signed_float_range(0.0f, 0.1f);
         spawn_point[0] = position[0] + r;

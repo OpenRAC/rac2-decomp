@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -25,6 +26,6 @@ void moby_update_spinning_frame_orientation_pal(Moby *moby) {
     FastVecAdd(vars_pos, moby_pos, vars_pos);
     FastVecAdd(vars->start, moby_pos, vars->start);
     vars->angle =
-        fast_subtract_rotations(vars->angle, g_spinning_moby_rot_rate * 0.0003490659f);
+        fast_subtract_rotations(vars->angle, g_spinning_moby_rot_rate * PAL_SPEED(DEG_PER_SEC(1)));
     gfx_add_draw_callback_first(gfx_draw_beam_effect_passes, moby);
 }

@@ -1,9 +1,11 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "enums/level.h"
 #include "globals/scene_marker_state.h"
 
 #include "structs/moby.h"
@@ -38,11 +40,11 @@ void hrugis_update_scene_effects_pal(void) {
             }
         }
     }
-    if(g_current_map_index!=10 || g_scene_marker_state.mode) return;
+    if(g_current_map_index!=LEVEL_HRUGIS_CLOUD || g_scene_marker_state.mode) return;
     target_obj=g_scene_marker_state.objects[2];
     if(g_scene_marker_state.frame==0x151) {
         vec_fast_to_int_helper(target_obj->cur_frame_data+0x10,scratch.matrix);
-        quaternion_to_rotation_basis(scratch.matrix,(f32 *)(target_obj->rot_rows));
+        quaternion_to_rotation_basis(scratch.matrix,(f32 *)target_obj->rot_rows);
         moby_compute_local_point(target_obj,pos,4.0f,3.0f,5.0f);
         moby_spawn_large_explosion_pal(pos,1,1.5f,25,20,20,20,45,1,1,1,0);
         moby_compute_local_point(target_obj,pos,9.0f,4.0f,4.0f);
@@ -59,7 +61,7 @@ void hrugis_update_scene_effects_pal(void) {
     scratch.vectors.v[1]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[2]+=math_random_signed_float_range(0.5f,1.5f);
     FastVecSub((u8 *)scratch.vectors.d,(u8 *)scratch.vectors.v,(u8 *)pos);
-    vec_scale_to_length(scratch.vectors.d,scratch.vectors.d,1.4000001f);
+    vec_scale_to_length(scratch.vectors.d,scratch.vectors.d,PAL_SPEED(PER_SEC(70)));
     /* The two packed RGB colours become the effect's start/end colours. */
     moby_spawn_shot_effect(target_obj,pos,scratch.vectors.d,0x46BE20,0x327814,1,0,1,sign);
 }

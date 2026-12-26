@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/tracked.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -45,7 +46,7 @@ void tracked_state_update_pal(unsigned char *moby) {
         break;
     case 1:
         self->rot[1] = FastAddRotations(
-            self->rot[1], state->unk_008 * 0.0003490659f);
+            self->rot[1], state->unk_008 * PAL_SPEED(DEG_PER_SEC(1)));
         moby_update_attached_transforms(self, (unsigned char *)state + 0x30);
         break;
     }

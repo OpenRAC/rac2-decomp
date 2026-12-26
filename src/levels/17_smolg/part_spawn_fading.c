@@ -15,7 +15,7 @@ u8 *part_l17_spawn_fading(u8 *object,int color,int lifetime,float size)
         *(s16 *)(state+6)=lifetime;
         *(int *)(state+0xc)=color>>24;
         *(s16 *)(state+4)=lifetime;
-        *(VecQuad *)(particle+0x10)=*(VecQuad *)(object+0x10);
+        vec_copy(particle+0x10, object+0x10);
         particle[8]=rand();
         *(int *)(particle+4)=color;
         particle[9]=FloatToInt(4.0f)+0x70;

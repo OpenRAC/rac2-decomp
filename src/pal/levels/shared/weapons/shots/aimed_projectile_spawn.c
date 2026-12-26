@@ -110,7 +110,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
             if (target) {
                 FastVecSub(projectile->forward, aim, projectile->position);
                 vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, (g_hero.moby)->rot_rows[2]);
+                FastVecCross(projectile->right, projectile->forward, g_hero.moby->rot_rows[2]);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             } else {
@@ -120,7 +120,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
                     qcopy(trace_end, g_hero_l00_position);
                 FastVecSub(trace_direction, trace_end, projectile->position);
                 vec_scale_to_length(projectile->forward, trace_direction, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, (g_hero.moby)->rot_rows[2]);
+                FastVecCross(projectile->right, projectile->forward, g_hero.moby->rot_rows[2]);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             }
@@ -131,7 +131,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
         } else if (target) {
             FastVecSub(projectile->forward, aim, projectile->position);
             vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-            FastVecCross(projectile->right, projectile->forward, (g_hero.moby)->rot_rows[2]);
+            FastVecCross(projectile->right, projectile->forward, g_hero.moby->rot_rows[2]);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, projectile->forward);
         } else {
@@ -164,7 +164,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
         }
         state->life = 250;
         if (target) {
-            float *target_position = (float *)(target->position);
+            float *target_position = (float *)target->position;
 
             state->last_target[0] = target->position[0];
             state->last_target[1] = target_position[1];
@@ -173,7 +173,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
         }
 
         /* Trace from the owner (at the spawn height) to the spawn point. */
-        *(VecQuad *)offset = *(VecQuad *)owner->position;
+        vec_copy(offset, owner->position);
         offset[2] = ((float *)position)[2];
         if (CollLine(offset, position, 0, g_hero.moby, 0)) {
             projectile->hit = 1;

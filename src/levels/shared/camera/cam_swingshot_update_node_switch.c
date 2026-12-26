@@ -30,10 +30,10 @@ void cam_swingshot_update_node_switch(Camera *camera)
     }
     if (trackedId != heroTargetId) {
         char *cameraDst = g_camera_l00_state.previous;
-        *(VecQuad *)(cameraDst + 0x30) = *(VecQuad *)pos;
-        *(VecQuad *)cameraDst = *(VecQuad *)camera;
-        *(VecQuad *)(cameraDst + 0x10) = *(VecQuad *)camera->basis[1];
-        *(VecQuad *)(cameraDst + 0x20) = *(VecQuad *)camera->basis[2];
+        vec_copy(cameraDst + 0x30, pos);
+        vec_copy(cameraDst, camera);
+        vec_copy(cameraDst + 0x10, camera->basis[1]);
+        vec_copy(cameraDst + 0x20, camera->basis[2]);
         cam_swingshot_init(camera);
         g_camera_l00_state.blend.orbit.frames = 0x2D;
     }

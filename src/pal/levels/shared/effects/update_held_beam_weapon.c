@@ -1,6 +1,7 @@
 #include "names.h"
 /* UpdateHeldBeamWeapon_pal, the PAL copy of UpdateHeldBeamWeapon: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename hero_l07_set_move_state becomes hero_l07_set_move_state_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_l00_update_effect_slots_2 becomes part_l00_update_effect_slots_2_pal; lit 10.0f becomes 12.0f. */
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/voice.h"
@@ -110,9 +111,9 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
     } else g_hero.weapon_cooldown = 33;
     if ((g_pad_state.held & g_hero.items[0].button_mask) && allowed &&
         get_ammo(-1) && !g_hero.item_use_locked) {
-        math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 10.0f, 0.009000001f, 0.0024f, 12.0f);
+        math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 10.0f, PAL_SPEED(0.0075f), PAL_SPEED(0.002f), PAL_SPEED(10.0f));
         if (data->fire_frames % 10 == 0) weapon_spend_ammo(-1, 1);
-        (data->fire_frames)++;
+        data->fire_frames++;
         if (!snd_is_voice_playing_for_owner(object, data->handle))
             data->handle = PlayMobySound(0, 4, object);
         if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 0);
@@ -148,7 +149,7 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
         data->handle = -1;
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked)
             PlayMobySound(2, 0, object);
-        math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 0.0f, 0.072000004f, 0.012f, 0.15f);
+        math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 0.0f, PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
         data->fire_frames = 0;
     }
     if (g_hero.state.current == HERO_STATE_LOOK) hero_l07_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
@@ -168,7 +169,7 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
     }
     qcopy(data->nozzle, data);
     if (g_hero.state.current)
-        math_apply_axis_rotation_to_quat(&vector, &vector, g_hero.moby->rot_rows[1], -0.098174773f);
+        math_apply_axis_rotation_to_quat(&vector, &vector, g_hero.moby->rot_rows[1], -0.09817477f);
     if (data->stream_speed != 0.0f) AppendVectorRingEntry(object, data, &vector, 33);
     data->scroll -= 0.1f;
     if (data->scroll <= -8.0f) data->scroll += 8.0f;

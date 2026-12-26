@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
@@ -48,7 +49,7 @@ void part_spawn_sprite_pair_burst(float *position, int count, int color, Moby *o
         if (!spin_side) {
             spin_side = spin_side - 1;
         }
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, up, angle);
         vec_scale_to_length(velocity, velocity,
                             math_random_float_range(g_sprite_burst_speed_min,

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
@@ -84,7 +85,7 @@ void ship_update_attached_parts(Moby *moby)
   attachment->position[2]+=vars->tilt;
   transform_vector(attachment->position,attachment->position,mat);
   *(VecQuad *)oldpos=0;
-  oldpos[2]=1.5707964f;
+  oldpos[2]=(PI / 2);
   euler_rotation_basis(attachment->rot_rows,oldpos);
   multiply_matrix3x3(attachment->rot_rows,mat,attachment->rot_rows);
   refresh_moby_spatial_bounds(attachment);

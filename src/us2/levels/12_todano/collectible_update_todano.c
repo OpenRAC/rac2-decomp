@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -41,10 +42,10 @@ void collectible_update_todano_us2(Moby *object) {
     s32 bits;
 
     if (object->state) return;
-    object->rot[0] = g_collectible_tilt_x * 0.0174532942f;
-    object->rot[1] = g_collectible_tilt_y * 0.0174532942f;
-    object->rot[2] = g_todano_spin_degrees * 0.0174532942f;
-    moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.00029088825f, 0.0f);
+    object->rot[0] = g_collectible_tilt_x * DEG(1);
+    object->rot[1] = g_collectible_tilt_y * DEG(1);
+    object->rot[2] = g_todano_spin_degrees * DEG(1);
+    moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * DEG_PER_SEC(1), 0.0f);
     index = (u16)object->uid;
     if (g_level_l12_checkpoint.mobys.gone[(s16)index]) goto kill;
     bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];

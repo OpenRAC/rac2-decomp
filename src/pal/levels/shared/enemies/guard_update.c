@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -6,6 +8,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
@@ -44,7 +47,7 @@ extern void guard_update_hit_timer(void *);
 extern u8 *SpawnEA7Moby_pal(void *, void *, void *, int, float);
 
 /* guard_l13_update_pal, the PAL copy of guard_l13_update: the same C, where frame counts are scaled to 50 Hz,
-   ((s32)(x) * 5 + 2) / 6, and per-frame rates grow by 6/5. */
+   PAL_FRAMES(x), and per-frame rates grow by 6/5. */
 /* The per-frame update of the level-13 guard: the action states (+0x95) first, then the
    animation states (+0x20), then the shared timer update. */
 void guard_l13_update_pal(Moby *moby)
@@ -90,7 +93,7 @@ void guard_l13_update_pal(Moby *moby)
                     if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0xC);
                     }
-                    moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.010053098f, 1.0053098f);
+                    moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
                 }
             }
         } else if (*(s64 *)&vars->target_in_patrol_area == 1) {
@@ -136,12 +139,12 @@ void guard_l13_update_pal(Moby *moby)
                     if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0xC);
                     }
-                    moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.010053098f, 1.0053098f);
+                    moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
                 }
             }
             vars->alarmed = 0;
             if (vars->alert_timer < 0xFA) {
-                vars->alert_timer = ((s32)(math_random_int_range(0x1E0, 0x258)) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(0x1E0, 0x258));
             }
         }
         break;
@@ -253,7 +256,7 @@ void guard_l13_update_pal(Moby *moby)
             if (moby->next_seq != 0x15) {
                 anim_start_blended_pal(moby, 0x15, 0, 0x19);
             }
-            vars->alert_timer = ((s32)(math_random_int_range(0x244, 0x258)) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(0x244, 0x258));
             flag = math_random_int_below(2);
             vars->shots_fired = 0;
             vars->shots_to_fire = vars->min_shots + flag;
@@ -320,7 +323,7 @@ void guard_l13_update_pal(Moby *moby)
                     }
                 }
                 moby_set_state(moby, GUARD_LOOKS_AROUND, GUARD_LOOKS_FOR_HERO);
-                vars->alert_timer = ((s32)(math_random_int_range(0x244, 0x258)) * 5 + 2) / 6;
+                vars->alert_timer = PAL_FRAMES(math_random_int_range(0x244, 0x258));
             }
             if (vars->attack_path != -1) {
                 moby_set_state(moby, GUARD_FOLLOWS_ATTACK_PATH, GUARD_FIGHTS);
@@ -346,13 +349,13 @@ void guard_l13_update_pal(Moby *moby)
                 if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0xC);
                 }
-                moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.010053098f, 1.0053098f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
             }
         }
         if (vars->info.health <= 0.0f && moby->state_time == 0x28) {
             STUB_printf(g_str_guard_msg_a);
             moby_transform_joint_point(moby, 0, mat);
-            vec_scale_to_length(vec, &mat[4], -1.0000001f);
+            vec_scale_to_length(vec, &mat[4], -PAL_SPEED(PER_SEC(50)));
             SpawnEA7Moby_pal(moby, vec, &mat[12], 0, vars->info.damage);
         }
         break;
@@ -517,7 +520,7 @@ void guard_l13_update_pal(Moby *moby)
         if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD
             || FastDiffRots(moby->rot[2],
                              fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                           vars->aim.position[1] - moby->position[1])) > 1.7453294f) {
+                                           vars->aim.position[1] - moby->position[1])) > DEG(100)) {
             if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 8);
             }
@@ -533,13 +536,13 @@ void guard_l13_update_pal(Moby *moby)
                 if (moby->next_seq != 0xD) {
                     anim_start_blended_pal(moby, 0xD, 0, 8);
                 }
-                moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.010053098f, 1.0053098f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
             }
         }
         break;
     }
     case GUARD_CHARGES:
-        moby_turn_toward_target_and_step_pal(moby, vars->aim.position, vars->charge_angle * 0.017453294f);
+        moby_turn_toward_target_and_step_pal(moby, vars->aim.position, vars->charge_angle * DEG(1));
         if (moby->state_time >= 0x65) {
             if (math_random_int_below(0xA) == 1) {
                 if (moby->next_seq != 5) {
@@ -620,7 +623,7 @@ void guard_l13_update_pal(Moby *moby)
         break;
     }
     case GUARD_RUNS_BACK:
-        *(VecQuad *)mat = *(VecQuad *)vars->start_position;
+        vec_copy(mat, vars->start_position);
         if (vars->on_curved_ground != 0) {
             creature_move_along_ground_pal(moby, mat);
         } else {
@@ -648,7 +651,7 @@ void guard_l13_update_pal(Moby *moby)
         break;
     case GUARD_WAITS_BEHIND_SHIELD: {
         u8 *linked;
-        u8 *hit;
+        Moby *hit;
         linked = g_object_table_base + (vars->shield_moby << 8);
         if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
             if (moby->next_seq != 5) {
@@ -666,7 +669,7 @@ void guard_l13_update_pal(Moby *moby)
                 if (moby->next_seq != 0xD) {
                     anim_start_blended_pal(moby, 0xD, 0, 8);
                 }
-                moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.010053098f, 1.0053098f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
             }
         } else {
             moby_transform_joint_to_world(moby, 0, mat);
@@ -683,7 +686,7 @@ void guard_l13_update_pal(Moby *moby)
                 }
             } else {
                 hit = *(u8 * *)&g_collision_l13_result.moby;
-                if (hit != 0 && (hit == g_hero.moby || *(s16 *)(hit + 0xAA) == 0xC87
+                if (hit != 0 && (hit == g_hero.moby || hit->oclass == 0xC87
                                  || hit == vars->aim.moby)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 8);
@@ -733,10 +736,10 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case GUARD_WAITS_KNEELING: {
-        u8 *hit;
+        Moby *hit;
         moby_transform_joint_to_world(moby, 0, mat);
         FastVecSub(&mat[4], vars->aim.position, mat);
-        vec_scale_to_length(&mat[4], &mat[4], 0.8000001f);
+        vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
         if (CollLine(mat, vars->aim.position, 0, moby, 0) == 0) {
             if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 1);
@@ -751,11 +754,11 @@ void guard_l13_update_pal(Moby *moby)
         } else {
             hit = *(u8 * *)&g_collision_l13_result.moby;
             if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
-                             || *(s16 *)(hit + 0xAA) == 0xC87 || *(s16 *)(hit + 0xAA) == 0xC86
-                             || *(s16 *)(hit + 0xAA) == 0x1F4 || *(s16 *)(hit + 0xAA) == 0x10CE
-                             || *(s16 *)(hit + 0xAA) == 0x200 || *(s16 *)(hit + 0xAA) == 0x1FF)) {
+                             || hit->oclass == 0xC87 || hit->oclass == 0xC86
+                             || hit->oclass == MOBY_CLASS_CRATE || hit->oclass == 0x10CE
+                             || hit->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || hit->oclass == MOBY_CLASS_AMMO_CRATE)) {
                 if (moby->next_seq != 5) {
-                    anim_start_blended_pal(moby, 5, 0, ((s32)(math_random_int_below(0xF)) * 5 + 2) / 6);
+                    anim_start_blended_pal(moby, 5, 0, PAL_FRAMES(math_random_int_below(0xF)));
                 }
                 moby_set_state(moby, GUARD_SHOOTS, -1);
                 if (vars->shoots_kneeling == 1) {
@@ -799,9 +802,9 @@ void guard_l13_update_pal(Moby *moby)
         if (math_is_value_within_step_pal(moby, 1.0f) != 0) {
             moby_transform_joint_to_world(moby, 0, mat);
             FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], 0.8000001f);
+            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
             SpawnEA7Moby_pal(moby, &mat[4], mat, 0, vars->info.damage);
-            (vars->shots_fired)++;
+            vars->shots_fired++;
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vars->shots_to_fire == vars->shots_fired) {
@@ -815,18 +818,18 @@ void guard_l13_update_pal(Moby *moby)
                 vars->shots_to_fire = vars->min_shots + flag;
             } else {
                 if (moby->next_seq != 0xE) {
-                    anim_start_blended_pal(moby, 0xE, 0, ((s32)(math_random_int_below(5) + 0xA) * 5 + 2) / 6);
+                    anim_start_blended_pal(moby, 0xE, 0, PAL_FRAMES(math_random_int_below(5) + 0xA));
                 }
                 moby_set_state(moby, GUARD_WAITS_KNEELING, -1);
             }
         }
         break;
     case GUARD_WAITS_TO_SHOOT: {
-        u8 *hit;
+        Moby *hit;
         if (moby->state_time >= 0x79) {
             moby_transform_joint_to_world(moby, 0, mat);
             FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], 0.8000001f);
+            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
             if (CollLine(mat, vars->aim.position, 0, moby, 0) == 0) {
                 if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 1);
@@ -841,11 +844,11 @@ void guard_l13_update_pal(Moby *moby)
             } else {
                 hit = *(u8 * *)&g_collision_l13_result.moby;
                 if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
-                                 || *(s16 *)(hit + 0xAA) == 0xC87 || *(s16 *)(hit + 0xAA) == 0xC86
-                                 || *(s16 *)(hit + 0xAA) == 0x1F4 || *(s16 *)(hit + 0xAA) == 0x10CE
-                                 || *(s16 *)(hit + 0xAA) == 0x200 || *(s16 *)(hit + 0xAA) == 0x1FF)) {
+                                 || hit->oclass == 0xC87 || hit->oclass == 0xC86
+                                 || hit->oclass == MOBY_CLASS_CRATE || hit->oclass == 0x10CE
+                                 || hit->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE || hit->oclass == MOBY_CLASS_AMMO_CRATE)) {
                     if (moby->next_seq != 5) {
-                        anim_start_blended_pal(moby, 5, 0, ((s32)(math_random_int_below(0xF)) * 5 + 2) / 6);
+                        anim_start_blended_pal(moby, 5, 0, PAL_FRAMES(math_random_int_below(0xF)));
                     }
                     moby_set_state(moby, GUARD_SHOOTS, -1);
                     if (vars->shoots_kneeling == 1) {
@@ -868,9 +871,9 @@ void guard_l13_update_pal(Moby *moby)
         if (math_is_value_within_step_pal(moby, 3.0f) != 0) {
             moby_transform_joint_to_world(moby, 0, mat);
             FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], 0.8000001f);
+            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
             SpawnEA7Moby_pal(moby, &mat[4], mat, 0, vars->info.damage);
-            (vars->shots_fired)++;
+            vars->shots_fired++;
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vars->shots_to_fire == vars->shots_fired) {
@@ -884,7 +887,7 @@ void guard_l13_update_pal(Moby *moby)
                 vars->shots_fired = 0;
             } else {
                 if (moby->next_seq != 0xE) {
-                    anim_start_blended_pal(moby, 0xE, 0, ((s32)(math_random_int_below(5) + 0xA) * 5 + 2) / 6);
+                    anim_start_blended_pal(moby, 0xE, 0, PAL_FRAMES(math_random_int_below(5) + 0xA));
                 }
                 moby_set_state(moby, GUARD_WAITS_TO_SHOOT, -1);
             }
@@ -899,9 +902,9 @@ void guard_l13_update_pal(Moby *moby)
         if (math_is_value_within_step_pal(moby, 3.0f) != 0) {
             moby_transform_joint_to_world(moby, 0, mat);
             FastVecSub(&mat[4], vars->aim.position, mat);
-            vec_scale_to_length(&mat[4], &mat[4], 0.8000001f);
+            vec_scale_to_length(&mat[4], &mat[4], PAL_SPEED(PER_SEC(40)));
             SpawnEA7Moby_pal(moby, &mat[4], mat, 0, vars->info.damage);
-            (vars->shots_fired)++;
+            vars->shots_fired++;
         }
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && vars->shots_to_fire == vars->shots_fired) {
             moby_set_state(moby, GUARD_ENDS_SHOTS, -1);
@@ -975,19 +978,19 @@ int guard_init_check_pal(Moby *moby) {
         if (!vars->info.max_health) { vars->info.max_health=1; vars->info.health=1.0f; }
         vars->move.arrive_distance=0.5f; vars->move.clearance=0.2f; vars->move.radius=0.825f;
         vars->move.max_step_down=vars->move.max_step_up=0.75f;
-        vars->move.max_slope=1.5707964897155762f; vars->move.walk_angle=0.523598849773407f;
+        vars->move.max_slope=DEG(90); vars->move.walk_angle=DEG(30);
         if (vars->on_curved_ground) {
             vars->move.flags|=4; vars->move.max_step_down=vars->move.max_step_up=0.7f;
-            moby->flags|=MOBY_OWN_MATRIX; vars->move.max_slope=12.56637191772461f;
+            moby->flags|=MOBY_OWN_MATRIX; vars->move.max_slope=DEG(720);
             vars->move.flags|=1;
         }
         if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
-        moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,0.010053098f,1.0053098f);
+        moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         moby_set_state(moby, GUARD_STANDS, GUARD_CALM);
         if (moby->next_seq!=21) anim_start_blended_pal(moby,21,0,0);
         if (vars->walk_path!=-1) {
             moby_set_state(moby, GUARD_WALKS, GUARD_CALM); if (moby->next_seq!=3) anim_start_blended_pal(moby,3,0,0);
-            moby_set_controller_speed_limits(moby,0.0032000002f,0.080000006f,0.010053098f,1.0053098f);
+            moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         }
         if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(moby, GUARD_HIDDEN, GUARD_HIDES);
         if (vars->plays_rps) { moby_set_state(moby, GUARD_RPS_AGAIN, GUARD_CALM); if (moby->next_seq!=24) anim_start_blended_pal(moby,24,0,0); }

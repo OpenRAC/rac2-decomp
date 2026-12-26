@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "pvars/spinning_trigger.h"
 #include "structs/moby.h"
@@ -24,7 +25,7 @@ void spinning_trigger_burst_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        mat_apply_offset_to_object(moby, 0.0f, 0.0f, -(vars->spin_speed * 0.0003490659f));
+        mat_apply_offset_to_object(moby, 0.0f, 0.0f, -(vars->spin_speed * PAL_SPEED(DEG_PER_SEC(1))));
         effect_slot = moby_get_hit(moby, 0x4010000, 0);
         if (effect_slot != 0) {
             hit_moby = effect_slot->source;
@@ -38,9 +39,9 @@ void spinning_trigger_burst_update_pal(Moby *moby)
     case 2:
         *(VecQuad *)vec = 0;
         if (vars->state_id != 0) {
-            vec[0] = -0.20000002f;
+            vec[0] = -PAL_SPEED(PER_SEC(10));
         } else {
-            vec[0] = 0.20000002f;
+            vec[0] = PAL_SPEED(PER_SEC(10));
         }
         part_spawn_masked_debris_pal(moby, 0x1FE, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(0, 0, moby);

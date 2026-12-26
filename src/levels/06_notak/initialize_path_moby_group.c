@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "globals/moby_entry_data.h"
@@ -50,7 +51,7 @@ void InitializePathMobyGroup(int group)
         state = moby->pvars;
         state->speed = (reciprocal * (1.0f / 60.0f)) *
                                   math_random_float_range(state->random_min, state->random_max);
-        state->deceleration = (reciprocal * 0.0002777777845f) *
+        state->deceleration = (reciprocal * PER_SEC_SQ(1)) *
                                   (state->random_max - state->random_min);
         position = IntToFloat(reverse);
         reverse--;
@@ -69,7 +70,7 @@ void InitializePathMobyGroup(int group)
         *(float *)((char *)state + 0x28) = math_random_signed_float_range(0.0f, *(float *)((char *)state + 4));
         state->delay_length = math_random_int_range(g_spawn_timer_min, g_spawn_timer_max);
         *(float *)((char *)state + 0x4C) = math_random_angle();
-        state->phase_speed = math_random_signed_float_range(g_spawn_spin_min, g_spawn_spin_max) * 0.0002908882452f;
+        state->phase_speed = math_random_signed_float_range(g_spawn_spin_min, g_spawn_spin_max) * DEG_PER_SEC(1);
         moby->state = 1;
         moby->draw_dist = 0xFF;
         state->sound = -1;

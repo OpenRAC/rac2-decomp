@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
@@ -56,7 +57,7 @@ void UpdateChainParticle_pal(ChainParticle *particle) {
             else FastVecScale(velocity, velocity, 0.5f);
             if (dynamics->next) FastVecScale(velocity, velocity, damping);
             else FastVecScale(velocity, velocity, 0.97f);
-            velocity->f[2] -= 0.028800001f;
+            velocity->f[2] -= PAL_ACCEL(0.02f);
             FastVecAdd(&point, &particle->position, velocity);
         }
         else qcopy(&point,&particle->position);

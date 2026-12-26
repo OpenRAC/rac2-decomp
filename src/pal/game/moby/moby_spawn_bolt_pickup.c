@@ -1,7 +1,9 @@
 #include "names.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 /* moby_spawn_bolt_pickup_pal, the PAL copy of moby_spawn_bolt_pickup: the same C, where rename pickup_start_fly_to_target becomes pickup_start_fly_to_target_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -70,13 +72,13 @@ BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *posit
     }
     switch (value) {
     default:
-    case 1: object=(BoltSpawnObject *)CreateMoby(13); scale=g_bolt_pickup_scale_1; break;
-    case 5: object=(BoltSpawnObject *)CreateMoby(14); scale=g_bolt_pickup_scale_5; break;
-    case 20: object=(BoltSpawnObject *)CreateMoby(15); scale=g_bolt_pickup_scale_20; break;
-    case 50: object=(BoltSpawnObject *)CreateMoby(16); scale=g_bolt_pickup_scale_50; break;
-    case 100: object=(BoltSpawnObject *)CreateMoby(17); scale=g_bolt_pickup_scale_100; break;
-    case 500: object=(BoltSpawnObject *)CreateMoby(18); scale=g_bolt_pickup_scale_500; break;
-    case 1000: object=(BoltSpawnObject *)CreateMoby(19); scale=g_bolt_pickup_scale_1000; break;
+    case 1: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT); scale=g_bolt_pickup_scale_1; break;
+    case 5: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_2); scale=g_bolt_pickup_scale_5; break;
+    case 20: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_3); scale=g_bolt_pickup_scale_20; break;
+    case 50: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_4); scale=g_bolt_pickup_scale_50; break;
+    case 100: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_5); scale=g_bolt_pickup_scale_100; break;
+    case 500: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_6); scale=g_bolt_pickup_scale_500; break;
+    case 1000: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_7); scale=g_bolt_pickup_scale_1000; break;
     }
     if (object) {
     state=object->vars;
@@ -103,14 +105,14 @@ BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *posit
     state->angle=math_random_angle();
     state->phase=math_random_angle();
     state->startZ=object->position.f[2];
-    spin=math_random_float_range(0.0f,720.0f)*0.0003490659f;
+    spin=math_random_float_range(0.0f,720.0f)*PAL_SPEED(DEG_PER_SEC(1));
     FastVecSub(&difference,&source->position,&object->position);
     FastVecCross(&crossed,&state->velocity,&difference);
     vec_scale_to_length(&state->spin,&crossed,1.0f);
     math_build_axis_angle_quat(&state->spin,(int)(&state->spin),spin);
     if (flags&2) {
         angle=0.0f;
-        if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*0.017453294f;
+        if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*DEG(1);
         pickup_start_fly_to_target_pal((char *)object,g_hero.moby,angle,0.0f);
     }
     refresh_moby_spatial_bounds(object);

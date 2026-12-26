@@ -1,6 +1,9 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 /* lancer_init_pal, the PAL copy of lancer_init: the same C, where 0.1f becomes 0.4166667f and both arms scale for 50 Hz. */
+#include "moby_classes.h"
 #include "pvars/lancer.h"
 #include "structs/moby.h"
 
@@ -32,10 +35,10 @@ void lancer_init_pal(Moby *object)
     state->unk_2C = 0;
     state->last_target = 0;
     state->rumble = -1;
-    if (object->oclass == 1490)
-        state->spark_delay = ((s32)(g_lancer_state_int) * 5 + 2) / 6;
+    if (object->oclass == MOBY_CLASS_LANCER)
+        state->spark_delay = PAL_FRAMES(g_lancer_state_int);
     else
-        state->spark_delay = ((s32)(g_other_weapon_state_int) * 5 + 2) / 6;
+        state->spark_delay = PAL_FRAMES(g_other_weapon_state_int);
     object->glow_color = 0xFF0020FF;
     index = AcquireEntitySlot(object, 0, local);
     state->owner_index = index;
@@ -48,13 +51,13 @@ void lancer_init_pal(Moby *object)
         }
     }
     kind = object->oclass;
-    g_lancer_horizontal_arc = 0.104719766f;
+    g_lancer_horizontal_arc = DEG(6);
     range = 30.0f;
-    if (kind == 1490) {
+    if (kind == MOBY_CLASS_LANCER) {
         range = 20.0f;
         g_lancer_range = range;
     } else {
         ref_L00_003A7AF0_00 = range;
     }
-    g_lancer_vertical_arc = 0.104719766f;
+    g_lancer_vertical_arc = DEG(6);
 }

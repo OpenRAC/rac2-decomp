@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/aranos_prison_lift.h"
 #include "pvars/aranos_prison_swing.h"
 #include "pvars/bobbing.h"
@@ -116,9 +118,9 @@ void level_process_mob_list(void) {
         if (mob->oclass == 0xD54 /* moby class 3412 */)
             UpdateEquipmentPieces(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && (unsigned int)mob->pvars != 0)
-            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == 0xE && g_l14_mob_list.mode == 0) {
+    if (g_current_map_index == LEVEL_ARANOS_PRISON && g_l14_mob_list.mode == 0) {
         moby_copy_group_word_to_members();
         EmitScaledObjectParticles(*(int *)((char *)&g_l14_mob_list + 0x194));
     }
@@ -177,7 +179,7 @@ void debris_l14_update(Moby *moby) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -185,7 +187,7 @@ void debris_l14_update(Moby *moby) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     part_emit_sparkle(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
@@ -209,7 +211,7 @@ void debris_l14_update(Moby *moby) {
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_projectile_l14_collision.point.f[2];
@@ -221,10 +223,10 @@ void debris_l14_update(Moby *moby) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -245,7 +247,7 @@ void debris_l14_update(Moby *moby) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
                         reflect_vector(&frame.velocity, vars, &reread->normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
                     }
                 }
@@ -254,7 +256,7 @@ void debris_l14_update(Moby *moby) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
                 }
             }
@@ -281,7 +283,7 @@ void projectile_l14_update(Moby *moby) {
     Collision *collision;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -302,7 +304,7 @@ void projectile_l14_update(Moby *moby) {
     frame.packet.source_class = (u16)moby->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = (Collision *)&g_projectile_l14_collision;
         hit = collision->hit;
@@ -320,7 +322,7 @@ void projectile_l14_update(Moby *moby) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &reread->normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
                 }
             }
@@ -330,7 +332,7 @@ void projectile_l14_update(Moby *moby) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
@@ -496,7 +498,7 @@ void lift_l14_update(Moby *moby)
             float target = state->upper_z;
             float start = moby->position[2];
             state->sound = -1;
-            state->acceleration = 0.0011666667f;
+            state->acceleration = PER_SEC(0.07f);
             state->lower_z = start;
             state->unk_70 = 0;
             state->middle_z = (start + target) * 0.5f;
@@ -528,7 +530,7 @@ void lift_l14_update(Moby *moby)
     case 2:
         if (flag_set_first_pending(moby)) {
             state->speed = 0.0f;
-            (state->unk_70)++;
+            state->unk_70++;
         }
         if (state->upper_z - moby->position[2] < 0.03f) {
             sound = state->sound;
@@ -542,12 +544,12 @@ void lift_l14_update(Moby *moby)
                 moby->position[2] = state->upper_z;
                 moby_set_state(moby, 1, -1);
             }
-        } else math_step_value_toward_target(&moby->position[2], &state->speed, state->upper_z, state->acceleration, state->acceleration, 0.10000001f);
+        } else math_step_value_toward_target(&moby->position[2], &state->speed, state->upper_z, state->acceleration, state->acceleration, PER_SEC(6));
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
             state->speed = 0.0f;
-            (state->unk_70)++;
+            state->unk_70++;
         }
         if (moby->position[2] - state->lower_z < 0.03f) {
             sound = state->sound;
@@ -565,7 +567,7 @@ void lift_l14_update(Moby *moby)
             int ridden = hero_is_current_selected_id(moby) != 0;
             int away = IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) == 0;
             if (ridden || away)
-                math_step_value_toward_target(&moby->position[2], &state->speed, state->lower_z, state->acceleration, state->acceleration, 0.10000001f);
+                math_step_value_toward_target(&moby->position[2], &state->speed, state->lower_z, state->acceleration, state->acceleration, PER_SEC(6));
         }
         break;
     }
@@ -618,8 +620,8 @@ void lift_clamp_group_riders(Moby *self) {
         entity = g_moby_l14_pool + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity->state != 0xFE) {
-            if (entity->state != 0xFD) {
+        if (entity->state != MOBY_FREE) {
+            if (entity->state != MOBY_DELETED) {
                 if (entity_is_flag_set((char *)entity) != 0) {
                     FastVecSub(offset, entity->position, self->position);
                     clamped = 0;
@@ -724,11 +726,11 @@ float moby_get_state_progress(Moby *moby) {
 float math_wrap_angle_two_pi(float angle) {
     float wrapped = angle;
 
-    while (6.2831855f < wrapped) {
-        wrapped = wrapped - 6.2831855f;
+    while ((2 * PI) < wrapped) {
+        wrapped = wrapped - (2 * PI);
     }
     while (wrapped < 0.0f) {
-        wrapped = wrapped + 6.2831855f;
+        wrapped = wrapped + (2 * PI);
     }
     return wrapped;
 }
@@ -753,12 +755,12 @@ void group_steering_update(Moby *self) {
         }
         break;
     case 2:
-        if (self->rot[0] > -1.5707964f) {
+        if (self->rot[0] > -(PI / 2)) {
             voice = VOICE_ROW(vars->voice_slot);
             if ((int)voice->voice.moby != (int)self || voice->voice.state == VOICE_FREE) {
                 vars->voice_slot = PlayMobySound(0, 4, self);
             }
-            self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0087266471f);
+            self->rot[0] = fast_subtract_rotations(self->rot[0], DEG_PER_SEC(30));
         }
         voice_slot = vars->voice_slot;
         if (voice_slot != -1) {
@@ -898,10 +900,10 @@ void moby_clear_linked_flag(Moby *moby) {
 /* Copies the two packed colour words and the key word into the linked object and turns its flag on. */
 void moby_send_colors_to_linked(Moby *moby) {
     KeyedGroupVars *vars = moby->pvars;
-    char *linked = vars->linked;
+    Moby *linked = vars->linked;
 
     if (linked != 0) {
-        char *linked_vars = *(char **)(linked + 0x68);
+        char *linked_vars = linked->pvars;
 
         *(int *)(linked_vars + 0x48) = ((unsigned int)vars->blue_a << 16)
                               | ((unsigned int)vars->green_bits_42 << 8)

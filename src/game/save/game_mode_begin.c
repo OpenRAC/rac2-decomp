@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/hero.h"
 /* game_mode_begin starts a request for slot `index`. Its result is the first of these that applies:
@@ -57,7 +58,7 @@ int game_mode_begin(int index, int mode, int argA, int argB, unsigned char *flag
     g_requested_mode_arg_b = argB;
     g_requested_mode_done_flag = (int)flag;
     g_requested_game_mode = index;
-    if ((g_current_map_index == 8 && g_map_mode == 1) || (g_current_map_index == 0x13 && g_map_mode == 0)) {
+    if ((g_current_map_index == LEVEL_TABORA && g_map_mode == 1) || (g_current_map_index == LEVEL_GRELBIN && g_map_mode == 0)) {
         if ((unsigned)(index - 3) < 2) {
             g_occl_fallback_mode = 2;
             if (index == 4)

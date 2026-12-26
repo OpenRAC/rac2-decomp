@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -100,13 +101,13 @@ void UpdateCrateStackMotion_pal(Moby *moby)
             if (vars->attachment != 0) {
                 /* Ride the attachment, the lift easing towards its target. */
                 if (vars->below == 0) {
-                    vars->velocity[3] -= 0.004f;
+                    vars->velocity[3] -= PAL_ACCEL(PER_SEC_SQ(10));
                     if (ApproachValue(&vars->lift, 0.0f, math_fabs(vars->velocity[3])) == 0.0f)
                         vars->velocity[3] = 0.0f;
                 } else {
                     float target;
 
-                    vars->velocity[3] -= 0.004f;
+                    vars->velocity[3] -= PAL_ACCEL(PER_SEC_SQ(10));
                     target = ((CrateVars *)vars->below->pvars)->lift + 1.0f;
                     if (ApproachValue(&vars->lift, target,
                                       math_fabs(vars->velocity[3])) == 0.0f)
@@ -148,7 +149,7 @@ void UpdateCrateStackMotion_pal(Moby *moby)
                 if (landed) {
                     /* A fast landing sets off a class 0x1F9 crate in state 1: this one, or the
                      * one below. */
-                    if ((vars->flags & 0x20) && FastVecLength(vars->velocity) > 0.010000001f) {
+                    if ((vars->flags & 0x20) && FastVecLength(vars->velocity) > PAL_SPEED(PER_SEC_SQ(30))) {
                         if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && moby->state == 1) {
                             moby->command = 0;
                             moby->state = 5;

@@ -30,7 +30,7 @@ void effect_group_update_pal(Moby *obj)
     float position[4];
     int count, id, allowed;
     Moby *player = g_hero.ship_moby;
-    if (player && player->oclass == 0x45 && player->state != 254 && player->state != 253 && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (player && player->oclass == 0x45 && player->state != MOBY_FREE && player->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = obj->pvars;
     if (!vars) return;
     count = 1;

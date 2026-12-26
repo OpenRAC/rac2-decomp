@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -36,10 +37,10 @@ void level_start_progress_cue(void) {
     s32 progress ;
     s32 limit ;
 
-    if (g_current_map_index == 11) {
+    if (g_current_map_index == LEVEL_JOBA) {
         level_state = ref_L11_0030ED58_00;
-        if ((*(s32 *)((s8 *)(level_state) + (0x30))) == 2) {
-            progress = (*(s32 *)((s8 *)(level_state) + (0x34)));
+        if ((*(s32 *)((s8 *)level_state + 0x30)) == 2) {
+            progress = (*(s32 *)((s8 *)level_state + 0x34));
             cue_id = -1;
             if ((u32)(progress - 0x1B9) < 0xB3U) {
                 cue_id = 0x46;

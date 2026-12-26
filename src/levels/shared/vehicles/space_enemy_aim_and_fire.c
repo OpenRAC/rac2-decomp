@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -83,10 +84,10 @@ void space_enemy_aim_and_fire(Moby *obj)
         vec_clear_128(state->joint2_part.quat.f);
         vec_clear_128(state->joint3_part.quat.f);
         if (follower_get_state(obj) == 8) {
-            state->joint2_part.quat.f[1] = FastSin(0.78539824f);
-            state->joint2_part.quat.f[3] = FastCos(0.78539824f);
-            state->joint3_part.quat.f[1] = FastSin(0.78539824f);
-            state->joint3_part.quat.f[3] = FastCos(0.78539824f);
+            state->joint2_part.quat.f[1] = FastSin(DEG(45));
+            state->joint2_part.quat.f[3] = FastCos(DEG(45));
+            state->joint3_part.quat.f[1] = FastSin(DEG(45));
+            state->joint3_part.quat.f[3] = FastCos(DEG(45));
             if (sub->f108)
                 moby_spawn_effect_after_guards(obj);
         } else {

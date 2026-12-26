@@ -20,7 +20,7 @@ void math_apply_axis_rotation_to_quat(GuidedRocketVars *dst, GuidedRocketVars *s
     float v[4];
 
     if (math_fabs(amount) < 1e-5f) {
-        *(VecQuad *)dst->direction = *(VecQuad *)src->direction;
+        vec_copy(dst->direction, src->direction);
     } else {
         vec_scale_to_length(v, axis, 1.0f);
         math_build_axis_angle_quat(v, v, amount);

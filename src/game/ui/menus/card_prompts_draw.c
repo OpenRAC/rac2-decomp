@@ -145,12 +145,11 @@ int title_options_page_enter(void)
     return 0;
 }
 
-extern int g_menu_input_flags;
 extern int resident_map_screen_update_layout(int);
 
 /* Draws a menu page using the current button state. */
 int planets_map_update(void) {
-    resident_map_screen_update_layout(g_menu_input_flags);
+    resident_map_screen_update_layout(g_pad_state.pressed_unmasked);
     return 0;
 }
 
@@ -188,7 +187,7 @@ extern int resident_planet_screen_update(int);
 int planet_info_update(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         FadeToBlack(4);
         menu_set_pause_scale_inverse(4.0f);

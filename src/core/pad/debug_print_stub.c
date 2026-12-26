@@ -98,7 +98,7 @@ typedef struct {
 /* The library's debug print, compiled out to an empty varargs function.
    Only Sony's 2.9-ee gives retail's shape, spilling $5-$11 and no FP
    argument registers; the game's 2.95.3 also saves $f12-$f18. That is
-   how this file was found to be built with 2.9-ee (Makefile.sn). */
+   how this file was found to be built with 2.9-ee Makefile.sn. */
 /* Debug print that does nothing in the final game. */
 void debug_print_stub(void *fmt, ...) {
 }

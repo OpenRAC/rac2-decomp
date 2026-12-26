@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -55,8 +56,8 @@ void moby_pick_random_home_target(char *moby)
     char *target_pos = vars->goal;
     Buffer offset;
 
-    vars->goal[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)vars->full_update_distance;
-    vars->goal[1] = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)vars->full_update_distance;
+    vars->goal[0] = FastCos(math_random_float_range(-PI, PI)) * (float)vars->full_update_distance;
+    vars->goal[1] = FastSin(math_random_float_range(-PI, PI)) * (float)vars->full_update_distance;
     *(int *)((char *)vars + 0x1E8) = 0;
     FastVecAdd(target_pos, target_pos, vars->ground_point);
     vars->goal[2] = vars->goal[2] + 1.7f;
@@ -152,8 +153,8 @@ void moby_choose_wander_destination(void *object)
             }
             math_closest_point_on_polygon_edge(vars->goal, vars->goal, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
         } else {
-            vars->goal[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
-            vars->goal[1] = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+            vars->goal[0] = FastCos(math_random_float_range(-PI, PI)) * 1.2f;
+            vars->goal[1] = FastSin(math_random_float_range(-PI, PI)) * 1.2f;
             *(int *)((char *)vars + 0x1E8) = 0;
             FastVecAdd(vars->goal, vars->goal, g_hero.motion.pos);
             vars->goal[2] += 1.7f;
@@ -242,7 +243,7 @@ void moby_set_animation_and_speed(Moby *moby, int anim_index, int unused_param, 
         anim_start_blended(moby);
     }
     if (anim_index != 12) {
-        obj->anim_speed = 0.6666667f;
+        obj->anim_speed = PER_SEC(40);
     }
     if ((unsigned int)(anim_index - 6) < 3) {
         obj->anim_speed = obj->anim_speed * 1.25f;

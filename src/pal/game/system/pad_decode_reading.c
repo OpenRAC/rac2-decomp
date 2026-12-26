@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -167,7 +168,7 @@ void pad_decode_reading_pal(PadState *pad_state, u8 *reading, s32 length) {
         if (!(pad_state->pressed & 0x10000)) {
             for (k = 1; k < 4; k++) {
                 if (FastDiffRots(pad_state->hist_ang[(pad_state->hist_idx - k + 30) % 30], angle) >
-                    0.959931194782257080078125f) {
+                    DEG(55)) {
                     pad_state->pressed |= 0x10000;
                     break;
                 }

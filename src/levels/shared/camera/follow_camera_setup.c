@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "globals/camera_control_ptr.h"
 /* follow_camera_setup (follow_camera_setup): own unit for -G8 with the
@@ -121,8 +122,8 @@ void follow_camera_setup(CameraOwner *owner)
     orientation = &owner->state->orientation;
     orientation->h0 = 0;
     orientation->f20 = 0.2f;
-    orientation->f34 = 0.0002908882452175021f;
-    orientation->f38 = 0.0002908882452175021f;
+    orientation->f34 = DEG_PER_SEC(1);
+    orientation->f38 = DEG_PER_SEC(1);
     orientation->f1C = 0.005f;
     orientation->i10 = 0;
     orientation->iC = 0;
@@ -139,7 +140,7 @@ void follow_camera_setup(CameraOwner *owner)
     rotation->i4 = 0;
     rotation->iC = 0;
     rotation->i10 = 0;
-    rotation->f18 = 0.523598849773407f;
+    rotation->f18 = DEG(30);
     rotation->i1C = 0;
     rotation->i20 = 0;
     rotation->i24 = 0;
@@ -165,7 +166,7 @@ void follow_camera_setup(CameraOwner *owner)
     vec_clear_128(tracker->direction);
     if (owner->handoff == 2) {
         cam_follow_init_from_hero((unsigned char *)owner);
-        *(VecQuad *)(owner->previous) = *(VecQuad *)owner;
+        vec_copy(owner->previous, owner);
         if (g_camera_control_ptr[0]->mode == 7 && hero->frames_off_ground == 0)
             orientation->h0 = 0;
         else {
@@ -177,9 +178,9 @@ void follow_camera_setup(CameraOwner *owner)
         cam_follow_update_orientation(1);
     }
     FastVecSub(movement, owner->pos, camera->direction);
-    *(VecQuad *)(movement->previous) = *(VecQuad *)movement;
-    *(VecQuad *)root = *(VecQuad *)(owner->pos);
-    *(VecQuad *)(tracker->previous) = *(VecQuad *)(owner->pos);
+    vec_copy(movement->previous, movement);
+    vec_copy(root, owner->pos);
+    vec_copy(tracker->previous, owner->pos);
     distance = FastVecDot(movement, ((VecQuad *)g_hero.gravity_dir));
     FastVecScale(&projected, ((VecQuad *)g_hero.gravity_dir), distance);
     FastVecSub(&difference, movement, &projected);

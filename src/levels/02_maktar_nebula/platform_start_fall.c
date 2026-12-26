@@ -14,5 +14,5 @@ void platform_start_fall(Moby *self, char *velocity) {
     char *state = self->pvars;
 
     moby_set_state(self, 4, -1);
-    *(VecQuad *)(state + 0xB0) = *(VecQuad *)velocity;
+    vec_copy(state + 0xB0, velocity);
 }

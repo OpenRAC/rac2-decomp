@@ -24,7 +24,7 @@ int moby_scan_award_when_cleared_us2(void)
         for (i = 0; i < 40; i++) {
             moby = g_moby_l19_array + g_moby_array_cursor;
             if (moby->oclass == 0x11C7 || moby->oclass == 0x1266 || moby->oclass == MOBY_CLASS_ARCTIC_LEVIATHAN) {
-                if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD)
+                if (moby != 0 && moby->state != MOBY_FREE && moby->state != MOBY_DELETED)
                     g_moby_spawn_counter++;
             }
             g_moby_array_cursor++;

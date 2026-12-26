@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -25,14 +27,14 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
     int result;
     float amount;
 
-    moby_set_controller_speed_limits(object, speed * 0.00040000002f,
-                  turn * 0.020000001f,
-                  accel * 6.981318e-06f,
-                  damping * 0.0003490659f);
+    moby_set_controller_speed_limits(object, speed * PAL_ACCEL(PER_SEC_SQ(1)),
+                  turn * PAL_SPEED(PER_SEC(1)),
+                  accel * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+                  damping * PAL_SPEED(DEG_PER_SEC(1)));
     *(float *)(state + 0x154) = friction;
     if (fast_dec_word_timer(state + 0x474) != 0) {
         *(float *)(state + 0x46C) = -*(float *)(state + 0x46C);
-        *(float *)(state + 0x470) = *(float *)(state + 0x46C) * 0.01745329424738884f;
+        *(float *)(state + 0x470) = *(float *)(state + 0x46C) * 0.017453294f;
         *(int *)(state + 0x474) = ((s32)(math_random_float_range(30.0f, 90.0f)) * 5 + 2) / 6;
     }
     if (*(int *)(state + 0x48C) != 0 ||
@@ -44,7 +46,7 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
     amount += math_fabs(*(float *)(state + 0x1D4));
     if (result & 15) {
         fast_dec_word_timer(state + 0x448);
-        amount = math_fabs(*(float *)(state + 0x1D4)) + 0.012000001f;
+        amount = math_fabs(*(float *)(state + 0x1D4)) + PAL_SPEED(PER_SEC(0.6f));
     }
     *(float *)(object + 0x48) = amount * 24.999998f;
     if (*(float *)(object + 0x48) > 1.5f)
@@ -67,7 +69,7 @@ void crawler_tick_timers_pal(Moby *moby)
     if (moby->command != 0) {
         moby->command = 0;
         if (state->chase_frames < 167) {
-            state->chase_frames = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+            state->chase_frames = PAL_FRAMES(math_random_int_range(300, 360));
             state->far_range = 12;
         }
     }
@@ -130,18 +132,18 @@ void crawler_spawn_spit_effect_pal(char *object)
         position[0]+=math_random_float_range(-0.065f,0.065f);
         position[1]+=math_random_float_range(-0.065f,0.065f);
         position[2]+=math_random_float_range(-0.065f,0.065f);
-        velocity[0]=FastCos(heading)*0.34000003f;
-        velocity[1]=FastSin(heading)*0.34000003f;
+        velocity[0]=FastCos(heading)*PAL_SPEED(PER_SEC(17));
+        velocity[1]=FastSin(heading)*PAL_SPEED(PER_SEC(17));
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
-        angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=FastCos(FastAddRotations(heading,angle))*0.010000001f;
-        accel[1]=FastSin(FastAddRotations(heading,angle))*0.010000001f;
+        angle=math_random_float_range(-90,90)*DEG(1);
+        accel[0]=FastCos(FastAddRotations(heading,angle))*PAL_SPEED(PER_SEC_SQ(30));
+        accel[1]=FastSin(FastAddRotations(heading,angle))*PAL_SPEED(PER_SEC_SQ(30));
         accel[2]=0;
-        accel[2]=math_random_float_range(0.018000001f,0.022000002f);
-        trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*0.16666667f);
-        trail_b=FloatToInt((math_random_float_range(12,14.40000057220459f)*5.0f+2.0f)*0.16666667f);
-        trail_c=FloatToInt((math_random_float_range(200,240.00001525878906f)*5.0f+2.0f)*0.16666667f);
+        accel[2]=math_random_float_range(PAL_SPEED(PER_SEC(0.9f)),PAL_SPEED(PER_SEC_SQ(66)));
+        trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        trail_b=FloatToInt((math_random_float_range(12,14.400001f)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        trail_c=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
         particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,trail_a,trail_b,trail_c,-1);
         if(particle && (rand()&1)) particle[3]=0x48;
     }
@@ -152,19 +154,19 @@ void crawler_spawn_spit_effect_pal(char *object)
         position[0]+=math_random_float_range(-0.2f,0.2f);
         position[1]+=math_random_float_range(-0.2f,0.2f);
         position[2]+=math_random_float_range(-0.2f,0.2f);
-        angle=math_random_float_range(-10,10)*0.01745329424738884f;
+        angle=math_random_float_range(-10,10)*DEG(1);
         velocity[0]=FastCos(FastAddRotations(heading,angle))*0.24000001f;
         velocity[1]=FastSin(FastAddRotations(heading,angle))*0.24000001f;
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
-        angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=FastCos(FastAddRotations(heading,angle))*0.010000001f;
-        accel[1]=FastSin(FastAddRotations(heading,angle))*0.010000001f;
+        angle=math_random_float_range(-90,90)*DEG(1);
+        accel[0]=FastCos(FastAddRotations(heading,angle))*PAL_SPEED(PER_SEC_SQ(30));
+        accel[1]=FastSin(FastAddRotations(heading,angle))*PAL_SPEED(PER_SEC_SQ(30));
         accel[2]=0;
-        accel[2]=math_random_float_range(0.014f,0.030000001f);
-        trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*0.16666667f);
-        trail_b=FloatToInt((math_random_float_range(20,24)*5.0f+2.0f)*0.16666667f);
-        trail_c=FloatToInt((math_random_float_range(200,240.00001525878906f)*5.0f+2.0f)*0.16666667f);
+        accel[2]=math_random_float_range(PAL_SPEED(PER_SEC_SQ(42)),0.030000001f);
+        trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        trail_b=FloatToInt((math_random_float_range(20,24)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
+        trail_c=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
         particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,trail_a,trail_b,trail_c,-1);
         if(particle && (rand()&1)) particle[3]=0x48;
     }

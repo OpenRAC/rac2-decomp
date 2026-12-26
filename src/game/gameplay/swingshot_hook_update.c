@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -139,7 +140,7 @@ void moby_fade_out_update(Moby *moby)
     switch (moby->state) {
     case 0:
         if (cam_moby_update(moby) != 0 ||
-            (g_draw_frame_time_ratio[0] > 0.949999988079071044921875f && math_random_int_below(10) == 0)) {
+            (g_draw_frame_time_ratio[0] > 0.95f && math_random_int_below(10) == 0)) {
             moby_set_state(moby, 1, -1);
             moby->flags |= 0x2800;
         }
@@ -258,7 +259,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
     vars->flags |= 4;
     if (group == 0xFF) {
         if (moby->oclass == MOBY_CLASS_CRATE && math_random_int_below(2) != 0 && moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
-            moby->rotation[2] = FastAddRotations(moby->rotation[2], 1.5707964897155762f);
+            moby->rotation[2] = FastAddRotations(moby->rotation[2], DEG(90));
         }
         if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != 0xFF && g_slot_play_counters[moby->mission] < vars->death_count) {
             DeleteMoby(moby);
@@ -299,7 +300,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
         vars = moby->vars;
         if (moby_is_in_special_class_range(moby) != 0) {
             if (moby->oclass == MOBY_CLASS_CRATE && math_random_int_below(2) != 0 && moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
-                moby->rotation[2] = FastAddRotations(moby->rotation[2], 1.5707964897155762f);
+                moby->rotation[2] = FastAddRotations(moby->rotation[2], DEG(90));
             }
             if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != 0xFF && g_slot_play_counters[moby->mission] < vars->death_count) {
                 DeleteMoby(moby);
@@ -432,7 +433,7 @@ int moby_is_state_six(Moby *moby) {
 }
 
 /* Returns 1 when the object is in state 1. */
-int moby_is_state_one(Moby *p) { return (p->state) == 1; }
+int moby_is_state_one(Moby *p) { return p->state == 1; }
 
 extern char g_nanotech_ball_axes[][16];
 
@@ -470,18 +471,18 @@ void AllocEffectSlot(void *owner, Moby *target, int duration)
 
         effect->owner = owner;
         qcopy(effect->origin, origin);
-        effect->angle[0] = math_random_float_range(-3.1415927f, 3.1415927f);
-        effect->angle[1] = math_random_float_range(-3.1415927f, 3.1415927f);
-        effect->angle[2] = math_random_float_range(-3.1415927f, 3.1415927f);
-        effect->angle2[0] = math_random_float_range(-3.1415927f, 3.1415927f);
-        effect->angle2[1] = math_random_float_range(-3.1415927f, 3.1415927f);
-        effect->angle2[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+        effect->angle[0] = math_random_float_range(-PI, PI);
+        effect->angle[1] = math_random_float_range(-PI, PI);
+        effect->angle[2] = math_random_float_range(-PI, PI);
+        effect->angle2[0] = math_random_float_range(-PI, PI);
+        effect->angle2[1] = math_random_float_range(-PI, PI);
+        effect->angle2[2] = math_random_float_range(-PI, PI);
         effect->speed[0] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[1] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[2] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->unk_070[0] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->unk_070[1] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->unk_070[2] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->speeds[0] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->speeds[1] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->speeds[2] = math_random_signed_float_range(0.001f, 0.005f);
         effect->amplitude[0] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[1] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[2] = math_random_float_range(3.25f, 4.75f) * 0.5f;
@@ -529,16 +530,16 @@ void UpdateEffectSlots(void *owner)
             effect->angle[0] = FastAddRotations(effect->angle[0], effect->speed[0] * 100.0f);
             effect->angle[1] = FastAddRotations(effect->angle[1], effect->speed[1] * 100.0f);
             effect->angle[2] = FastAddRotations(effect->angle[2], effect->speed[2] * 100.0f);
-            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->unk_070[0] * 100.0f);
-            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->unk_070[1] * 100.0f);
-            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->unk_070[2] * 100.0f);
+            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->speeds[0] * 100.0f);
+            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->speeds[1] * 100.0f);
+            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->speeds[2] * 100.0f);
         } else {
             effect->angle[0] = FastAddRotations(effect->angle[0], effect->speed[0] * 50.0f);
             effect->angle[1] = FastAddRotations(effect->angle[1], effect->speed[1] * 50.0f);
             effect->angle[2] = FastAddRotations(effect->angle[2], effect->speed[2] * 50.0f);
-            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->unk_070[0] * 50.0f);
-            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->unk_070[1] * 50.0f);
-            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->unk_070[2] * 50.0f);
+            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->speeds[0] * 50.0f);
+            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->speeds[1] * 50.0f);
+            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->speeds[2] * 50.0f);
         }
         effect->offset[0] = FastCos(effect->angle[0]) * effect->amplitude[0];
         effect->offset[1] = FastSin(effect->angle[1]) * effect->amplitude[1];

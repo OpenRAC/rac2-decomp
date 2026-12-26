@@ -5,6 +5,8 @@
  */
 
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/grulch.h"
@@ -158,7 +160,7 @@ restore_collision:
         DeleteMoby(object);
         return;
     }
-    if(object->position[2]<75.0f && g_current_map_index==11) {
+    if(object->position[2]<75.0f && g_current_map_index==LEVEL_JOBA) {
         vars->reaction.flags=0;
         qzero_nc(object->rot);
         if(object->bolts) SetDeathBits(object,0,3);
@@ -172,8 +174,8 @@ restore_collision:
         if(object->next_seq==0 && vars->timer_400!=0) {
             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
         }
-        if(vars->timer_400>20) ApproachValue((float *)(&vars->wander.speed),g_grulch_approach_speed_a*(1.0f/60.0f),0.0019444445f);
-        else ApproachValue((float *)(&vars->wander.speed),0.0f,0.0019444445f);
+        if(vars->timer_400>20) ApproachValue((float *)(&vars->wander.speed),g_grulch_approach_speed_a*(1.0f/60.0f),PER_SEC_SQ(7));
+        else ApproachValue((float *)(&vars->wander.speed),0.0f,PER_SEC_SQ(7));
         if(object->next_seq==9) {
             object->anim_speed=0.8f;
             if(vars->timer_400==0) {
@@ -190,8 +192,8 @@ restore_collision:
         if(object->next_seq!=9 && object->next_seq!=5 && object->next_seq!=4) {
             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
         }
-        if(vars->timer_400>20) ApproachValue((float *)(&vars->wander.speed),g_grulch_approach_speed_b*(1.0f/60.0f),0.0019444445f);
-        else ApproachValue((float *)(&vars->wander.speed),0.0f,0.0019444445f);
+        if(vars->timer_400>20) ApproachValue((float *)(&vars->wander.speed),g_grulch_approach_speed_b*(1.0f/60.0f),PER_SEC_SQ(7));
+        else ApproachValue((float *)(&vars->wander.speed),0.0f,PER_SEC_SQ(7));
         if(object->next_seq==9) {
             if(vars->timer_400==0) {
                 anim_start_blended(object,5,0,12);
@@ -208,7 +210,7 @@ restore_collision:
             moby_set_state(object,4,-1);
             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
         }
-        StepAngleTowardTarget(&object->rot[2],0,fast_arc_tan(g_hero.motion.pos[0]-object->position[0],g_hero.motion.pos[1]-object->position[1]),0.10471977f);
+        StepAngleTowardTarget(&object->rot[2],0,fast_arc_tan(g_hero.motion.pos[0]-object->position[0],g_hero.motion.pos[1]-object->position[1]),PER_SEC(DEG(360)));
         break;
     case 4:
         if(flag_set_first_pending(object)) vars->timer_418=math_random_int_range(80,100);
@@ -221,7 +223,7 @@ restore_collision:
             /* The separate magnitude lets angle avoid crossing the side call, so its store
                schedules after the arguments of the timer call below. */
             {
-                float magnitude=math_random_float_range(0.26179942f,0.52359884f);
+                float magnitude=math_random_float_range(DEG_PER_SEC(900),DEG(30));
                 int side=math_random_int_below(2);
                 angle=magnitude;
                 if(side==0) angle=-angle;
@@ -262,7 +264,7 @@ restore_collision:
         }
         break;
     case 6:
-        moby_set_controller_speed_limits(object,0.005f,0.10000001f,0.017453294f,1.0471977f);
+        moby_set_controller_speed_limits(object,0.005f,PER_SEC(6),DEG(1),DEG(60));
         if(flag_set_first_pending(object)) {
             FastVecSub(vars->target_3E0,object->position,vars->target_408->position);
             vars->target_3E0[2]=0;
@@ -297,7 +299,7 @@ restore_animation_speed:
         break;
     case 3:
         angle=FastAddRotations(fast_arc_tan(vars->target_408->position[0]-object->position[0],vars->target_408->position[1]-object->position[1]),vars->angle);
-        MobySpringTurn(object,angle,(float *)(&vars->turn_velocity),0.05f,0.3f,0.10471977f);
+        MobySpringTurn(object,angle,(float *)(&vars->turn_velocity),0.05f,0.3f,PER_SEC(DEG(360)));
         if(object->anim_flags&2) {
             moby_set_state(object,4,-1);
             if(object->next_seq!=9) anim_start_blended(object,9,0,15);

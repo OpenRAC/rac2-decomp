@@ -2,6 +2,7 @@
 #include "game/math.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/particle_trail.h"
@@ -49,7 +50,7 @@ Particle *part_spawn_spinning_particle(float size, float gravity, VecQuad *posit
         trail->end_color = end_color;
         trail->has_trail = has_trail;
         *(VecQuad *)trail->velocity = *velocity;
-        trail->gravity = gravity * 0.00027777778f /* 1 / (60 * 60) */;
+        trail->gravity = gravity * PER_SEC_SQ(1) /* 1 / (60 * 60) */;
     }
     return particle;
 }

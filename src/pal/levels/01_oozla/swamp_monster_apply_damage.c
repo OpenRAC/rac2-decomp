@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -97,7 +98,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
             }
             if (0.1f < strength) {
                 FastVecSub(vars->push, moby->position, g_hero.motion.pos);
-                push_speed = (strength + strength + 3.0f) * 0.020000001f;
+                push_speed = (strength + strength + 3.0f) * PAL_SPEED(PER_SEC(1));
                 if (0.24000001f < push_speed)
                     push_speed = 0.24000001f;
                 vec_scale_to_length(vars->push, vars->push, push_speed);

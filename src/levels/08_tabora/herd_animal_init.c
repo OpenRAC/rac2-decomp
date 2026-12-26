@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -150,12 +151,12 @@ void herd_animal_init(Moby *object)
     qcopy_nc(vars->target_position, object->position);
     moby_store_ground_height(object);
     vars->near_range = object->update_dist;
-    *(VecQuad *)position = *(VecQuad *)object->position;
+    vec_copy(position, object->position);
     depth = coll_point_depth_in_volumes(position, vars->face_box_index_410, vars->edge_box_index_418, vars->near_group, -1);
     if (depth > 0)
         object->update_dist = FloatToInt(depth + 2.0f);
     vars->near_range = vars->unk_40A = object->update_dist;
-    *(VecQuad *)position = *(VecQuad *)object->position;
+    vec_copy(position, object->position);
     depth = coll_point_depth_in_volumes(position, vars->face_box_index_41C, vars->edge_box_index_424, vars->far_group, -1);
     if (depth > 0)
         vars->near_range = FloatToInt(depth + 2.0f);
@@ -170,9 +171,9 @@ void herd_animal_init(Moby *object)
     vars->reaction.death_anim = 13;
     vars->reaction.tumble_anim = 10;
     vars->reaction.speed = 0.25f;
-    vars->reaction.rise_speed = 0.11666667461395264f;
-    vars->reaction.fall_gravity = 0.008333333767950535f;
-    vars->reaction.drag = vars->reaction.gravity = 0.004166666883975267f;
+    vars->reaction.rise_speed = PER_SEC(7);
+    vars->reaction.fall_gravity = PER_SEC_SQ(30);
+    vars->reaction.drag = vars->reaction.gravity = PER_SEC_SQ(15);
     vars->reaction.height = vars->reaction.radius = 0.8f;
     vars->reaction.bounce = 0.4f;
     vars->reaction.big_top_time = vars->reaction.small_top_time = 2;
@@ -191,9 +192,9 @@ void herd_animal_init(Moby *object)
         vars->move.area_path = vars->unk_42C;
     else
         vars->move.area_path = vars->shape_index;
-    vars->move.walk_angle = 0.0872664749622345f;
+    vars->move.walk_angle = DEG(5);
     vars->move.radius = 0.7f;
-    vars->move.max_slope = 0.7853982448577881f;
+    vars->move.max_slope = DEG(45);
     qcopy(vars->point, object->position);
     vars->unk_450 = 0;
     switch (vars->wake_mode) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -147,10 +148,10 @@ void endako_boss_update_damage_pal(Moby *entity) {
                     i = state->stage * 2 + part;
                     bit = 1 << i;
                     local.q = 0;
-                    local.f[1] = 0.14000002f;
-                    local.f[2] = 0.10000001f;
+                    local.f[1] = PAL_SPEED(PER_SEC(7));
+                    local.f[2] = PAL_SPEED(PER_SEC(5));
                     if (part) {
-                        local.f[1] = -0.14000002f;
+                        local.f[1] = -PAL_SPEED(PER_SEC(7));
                     }
                     matrix_mul_vec3(&local, &local, entity->rot_rows);
                     effect = cam_moby_create_pal(entity, 1, entity->oclass, i, entity->position,

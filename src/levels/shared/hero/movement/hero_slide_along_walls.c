@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "vector_math.h"
@@ -23,10 +24,10 @@ void hero_slide_along_walls(int force) {
         if ((unsigned)(hero->state.control_mode - 17) < 2) {
             reach = 0;
             scale = 0.7f;
-        } else if (hero->vehicle_mode == 1) {
+        } else if (hero->vehicle_mode == HERO_AS_CLANK) {
             reach = 0.35f;
             scale = 0.27f;
-        } else if (hero->vehicle_mode == 2) {
+        } else if (hero->vehicle_mode == HERO_AS_GIANT_CLANK) {
             reach = 1;
             scale = 5;
         }
@@ -56,7 +57,7 @@ void hero_slide_along_walls(int force) {
         if (CollLine(start, end, 2, (void *)hero->moby, 0) && g_collision_l22_result.surface > 0)
             angle = cam_get_view_space_angle(g_collision_l22_result.normal.f);
     }
-    if (angle >= 0.8726647f || hit == 8 || hit == 12) {
+    if (angle >= DEG(50) || hit == 8 || hit == 12) {
         Hero *hero = &g_hero;
         CollisionHit *contact = &g_collision_l22_result;
         float *normal = contact->normal.f;

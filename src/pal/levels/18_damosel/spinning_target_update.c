@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -36,7 +37,7 @@ void spinning_target_update_pal(Moby *obj) {
         }
         hit_flash = (u8 *)state + 0x50;
         obj->rot[2] = FastAddRotations(obj->rot[2],
-                                               state->spin_speed * 0.0003490659f);
+                                               state->spin_speed * PAL_SPEED(DEG_PER_SEC(1)));
         damage = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x230000, 0));
         if (damage > 0.0f) {
             state->fade.color[0] = 0xFF;

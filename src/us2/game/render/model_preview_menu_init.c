@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/render.h"
@@ -111,7 +112,7 @@ int model_preview_menu_init_us2(void)
         line->draw_dist = 0xFF;
         line->in_view = 1;
         line->update_dist = 0xFF;
-        if (line->oclass == 0x10E3) {
+        if (line->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_15) {
             line->alpha = 0xFF;
         }
         line->state = 0;

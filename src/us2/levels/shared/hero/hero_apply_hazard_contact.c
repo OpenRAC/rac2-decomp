@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -107,7 +108,7 @@ s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&vec);
         } else {
-            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
+            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
             if (flag != 0 && entry->kind == 4) {
                 cam_scale_view_space_height(&vec, &vec, 2.0f);
             }

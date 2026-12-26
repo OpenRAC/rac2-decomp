@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -37,9 +38,9 @@ void EmitHeroRandomizedMotionEffects(int count, int sourceMode, int sparks) {
         qcopy(&velocity, inheritedVelocity);
         if (player->state.current == HERO_STATE_SWIM_IDLE) FastVecScale(&velocity, &velocity, 1.15f);
         else FastVecScale(&velocity, &velocity, 0.7f);
-        velocity.f[0] += math_random_float_range(-0.0066666672937572f, 0.0066666672937572f);
-        velocity.f[1] += math_random_float_range(-0.0066666672937572f, 0.0066666672937572f);
-        velocity.f[2] += math_random_float_range(-0.01666666753590107f, 0.0f);
+        velocity.f[0] += math_random_float_range(-0.0066666673f, 0.0066666673f);
+        velocity.f[1] += math_random_float_range(-0.0066666673f, 0.0066666673f);
+        velocity.f[2] += math_random_float_range(-PER_SEC(1), 0.0f);
         if (sparks) {
             unsigned char *matrix = player->moby->rot_rows;
             size = math_random_float_range(0.7f, 1.1f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -18,7 +19,6 @@
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
-extern u32 g_pad_held_flags NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_request_l11_queue[];
 extern ArenaCameraEntry *g_arena_camera_table[] MACRO_ADDR;
@@ -40,7 +40,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
     float rate, blend;
     float yaw, pitch, distance, yaw_jitter, pitch_jitter, heading;
     moby_reset_matching_effects_alt(moby);
-    switch ((moby->state)) {
+    switch (moby->state) {
     case 0:
         if (g_inventory_have_flags) { DeleteMoby(moby); return; }
         if (g_object_state_flags_d & 0x800) moby_set_state(moby, 2, -1);
@@ -48,7 +48,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         moby_reset_vars_defaults((char *)moby);
         break;
     case 1:
-        if (IsPointInCuboid((char *)(g_hero.motion.pos), *(int *)(vars + 0x120)) && req_push_queue(g_request_l11_queue, 0x6B)) {
+        if (IsPointInCuboid((char *)g_hero.motion.pos, *(int *)(vars + 0x120)) && req_push_queue(g_request_l11_queue, 0x6B)) {
             level_apply_index_for_key((int)moby);
             req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
             moby_set_state(moby, 2, -1);
@@ -88,7 +88,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             module_call_table_handler(150);
             text_print_localized_formatted(0x130D, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)moby);
-            if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l11_queue, 0x6C)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l11_queue, 0x6C)) {
                 req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
                 moby_set_state(moby, 5, -1);
             }
@@ -104,7 +104,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             g_level_state_flags[2] = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
-            if ((moby->group) != 0xFF) moby_set_byte_on_group((moby->group), 1);
+            if (moby->group != 0xFF) moby_set_byte_on_group(moby->group, 1);
             if (!g_inventory_have_flags) {
                 g_player_bolts = g_player_bolts - (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(150);
@@ -122,18 +122,18 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         }
         break;
     }
-    if ((moby->state) != 0) {
-        if ((moby->next_seq) == 0 && FastDecTimer(vars + 0x11E)) {
+    if (moby->state != 0) {
+        if (moby->next_seq == 0 && FastDecTimer(vars + 0x11E)) {
             *(short *)(vars + 0x11E) = FloatToInt(((math_random_float_range(1200.0f, 2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
-            if ((moby->next_seq) != 1) anim_start_blended_pal(moby, 1, 0, 8);
-        } else if (((moby->anim_flags) & 2) && (moby->next_seq) != 0) {
+            if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
+        } else if ((moby->anim_flags & 2) && moby->next_seq != 0) {
             anim_start_blended_pal(moby, 0, 0, 8);
         }
     }
     tracking = 0;
     rate = 0.02f;
     blend = 0.3f;
-    if ((moby->next_seq) == 0) {
+    if (moby->next_seq == 0) {
         tracking = 1;
         distance = vec_distance_xy(moby->position, g_hero.motion.pos);
         if (distance < 8.0f && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1])) < 1.5707965f) {
@@ -149,7 +149,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             heading = FastAddRotations(moby->rot[2], yaw_jitter * 0.017453294f);
             pitch_jitter = math_random_float_range(0, 30.0f);
             vec_build_spherical_offset((float *)(vars + 0x100), 6.0f, heading, pitch_jitter * 0.017453294f);
-            FastVecAdd((float *)(vars + 0x100), (float *)(vars + 0x100), (float *)(moby->position));
+            FastVecAdd((float *)(vars + 0x100), (float *)(vars + 0x100), (float *)moby->position);
         }
         if (*(int *)(vars + 0x114)) {
             qcopy(destination, g_hero.motion.body_center);

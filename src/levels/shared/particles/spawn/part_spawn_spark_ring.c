@@ -1,5 +1,6 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -35,7 +36,7 @@ void part_l00_spawn_spark_ring(Moby *moby)
     radius.q = 0;
     radius.f[2] = g_spark_ring_radius;
     FastVecSub(&to_camera, g_camera_l00_position, moby->position);
-    angle_step = 6.2831855f / IntToFloat(g_spark_ring_spark_count);
+    angle_step = (2 * PI) / IntToFloat(g_spark_ring_spark_count);
     for (i = 0; i < g_spark_ring_spark_count; i++) {
         Particle *particle;
         int spin_speed;

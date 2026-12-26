@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -42,17 +43,17 @@ void DrawDomeEffect(Moby *moby)
     rotation.q = *(VecQuad *)moby->rot;
     rotation.f[0] = 0;
     euler_to_matrix(matrix, &rotation);
-    *(VecQuad *)(matrix + 0xC) = *(VecQuad *)moby->position;
+    vec_copy(matrix + 0xC, moby->position);
     quad.packet[1] = GetEffectTextureDescriptor(21);
     quad.packet[2] = 0xFF9000000260UL;
     quad.packet[3] = 0x8000000048UL;
     quad.packet[0] = 0;
     for (i = 0; i < 10; i++) {
-        float elevation_low = IntToFloat(i) * 0.17453295f / IntToFloat(10) - 0.087266475f;
-        float elevation_high = IntToFloat(i + 1) * 0.17453295f / IntToFloat(10) - 0.087266475f;
+        float elevation_low = IntToFloat(i) * DEG(10) / IntToFloat(10) - DEG(5);
+        float elevation_high = IntToFloat(i + 1) * DEG(10) / IntToFloat(10) - DEG(5);
         for (j = 0; j < 16; j++) {
-            float left = FastNormalizeAngle(IntToFloat(j) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
-            float right = FastNormalizeAngle(IntToFloat(j + 1) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(j) * DEG(80) / IntToFloat(16)) - DEG(40);
+            float right = FastNormalizeAngle(IntToFloat(j + 1) * DEG(80) / IntToFloat(16)) - DEG(40);
             float alpha, base_alpha;
             int alpha_low, alpha_high;
             quad.uv[0] = u_scroll + (FastCos(left) + 1.0f) * 0.5f;
@@ -66,8 +67,8 @@ void DrawDomeEffect(Moby *moby)
             base_alpha = IntToFloat(64);
             if (dome->timer) alpha = IntToFloat(dome->timer) * (base_alpha * (1.0f / 15.0f));
             else alpha = base_alpha;
-            alpha_low = FloatToInt(alpha * FastSin(IntToFloat(i) * 3.141593f / IntToFloat(10)));
-            alpha_high = FloatToInt(alpha * FastSin(IntToFloat(i + 1) * 3.141593f / IntToFloat(10)));
+            alpha_low = FloatToInt(alpha * FastSin(IntToFloat(i) * DEG(180) / IntToFloat(10)));
+            alpha_high = FloatToInt(alpha * FastSin(IntToFloat(i + 1) * DEG(180) / IntToFloat(10)));
             quad.colors[0] = j ? ((unsigned)alpha_low << 24) | 0xA06060 : 0xA06060;
             quad.colors[1] = j != 15 ? ((unsigned)alpha_low << 24) | 0xA06060 : 0xA06060;
             quad.colors[2] = j ? ((unsigned)alpha_high << 24) | 0xA06060 : 0xA06060;
@@ -87,8 +88,8 @@ void DrawDomeEffect(Moby *moby)
     for (band_ring = 0; band_ring < 3; band_ring++) {
         float previous_height = 0, previous_angle = 0;
         for (segment = 0; segment < 28; segment++) {
-            float left = FastNormalizeAngle(IntToFloat(segment) * 0.04986656f) - 0.6981318f;
-            float right = FastNormalizeAngle(IntToFloat(segment + 1) * 0.04986656f) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(segment) * 0.04986656f) - DEG(40);
+            float right = FastNormalizeAngle(IntToFloat(segment + 1) * 0.04986656f) - DEG(40);
             float next_angle = math_random_float_range(left, right);
             float alpha, height;
             unsigned int color;
@@ -107,9 +108,9 @@ void DrawDomeEffect(Moby *moby)
             if (alpha < 0) alpha = 0;
             color = FastTweenColor(0x7FC04070, 0xFF0000, alpha);
             quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color;
-            height = (dome->heights[segment] * (math_random_float_range(-1, 1) * 0.017453294f)) * dome->age;
-            if (height > 0.069813184f) height = 0.069813184f;
-            if (height < -0.069813184f) height = -0.069813184f;
+            height = (dome->heights[segment] * (math_random_float_range(-1, 1) * DEG(1))) * dome->age;
+            if (height > PER_SEC(DEG(240))) height = PER_SEC(DEG(240));
+            if (height < -PER_SEC(DEG(240))) height = -PER_SEC(DEG(240));
             if (segment == 0) previous_height = 0;
             vec_build_spherical_offset(quad.vertices[0], radius, previous_angle, previous_height);
             vec_build_spherical_offset(quad.vertices[1], radius, next_angle, height);

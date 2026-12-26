@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
@@ -59,7 +60,7 @@ void UpdateHomingProjectile(Moby *moby)
             }
         } else {
             char *target;
-            SelectBestTargetInCone(moby->position, pvars, 3.14159298f, 3.14159298f, &work.phase.search.count, work.phase.search.list, 0x20, 0, 8.0f, 0.0f, 0.0f, 0, 0);
+            SelectBestTargetInCone(moby->position, pvars, DEG(180), DEG(180), &work.phase.search.count, work.phase.search.list, 0x20, 0, 8.0f, 0.0f, 0.0f, 0, 0);
             work.phase.search.found = 0;
             target = pair_choose_owner_for_key(g_hero.moby, work.phase.search.list, work.phase.search.count, &work.phase.search.found, -1);
             pvars->target = target;
@@ -91,8 +92,8 @@ acquired:
         if (CollLine(work.phase.flight.a, work.phase.flight.c, 0x12, g_hero.moby, 0)) {
             FastVecSub(work.phase.flight.d, moby->position, g_collision_result.point.f);
             step = 0.5f - FastVecLength(work.phase.flight.d);
-            if (step > 0.06666667f)
-                step = 0.06666667f;
+            if (step > PER_SEC(4))
+                step = PER_SEC(4);
             if (pvars->side_offset < step) {
                 moved = 1;
                 FastVecScale(work.phase.flight.b, work.phase.flight.b, step + step);
@@ -161,7 +162,7 @@ acquired:
         }
         if ((void *)pvars->target) {
             FastVecSub(work.phase.flight.a, moby->position, pvars->target->position);
-            vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, 0.083333336f);
+            vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, PER_SEC(5));
             FastVecAdd(moby->position, moby->position, work.phase.flight.a);
         }
         break;
@@ -172,7 +173,7 @@ acquired:
         float scale;
         if (ratio < 0.0f)
             ratio = 0.0f;
-        scale = ratio * 0.083333336f;
+        scale = ratio * PER_SEC(5);
         if ((void *)pvars->target) {
             FastVecSub(work.phase.flight.a, moby->position, pvars->target->position);
             vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, scale);
@@ -222,7 +223,7 @@ acquired:
             DeleteMoby(moby);
             return;
         }
-        limit = 0.025000002f;
+        limit = PER_SEC(1.5f);
         FastVecScale(work.phase.flight.c, work.phase.flight.c, 1.0f / length);
         FastVecAdd(work.phase.flight.d, g_collision_result.point.f, work.phase.flight.c);
         FastVecSub(work.phase.flight.e, work.phase.flight.d, moby->position);

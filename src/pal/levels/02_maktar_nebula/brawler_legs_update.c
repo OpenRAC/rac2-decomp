@@ -10,6 +10,8 @@
  * argument setup order (see AGENTS.md).
  */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/brawler_legs.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -144,7 +146,7 @@ void brawler_legs_update_pal(Moby *self)
             vec_scale_to_length(direction, direction, 30.0f);
             FastVecAdd(direction, direction, self->position);
             direction[2] = arena_get_camera_point(self->parent)[2];
-            moby_aim_move_record_at_target(self, direction, 0.40000004f, state->x7C);
+            moby_aim_move_record_at_target(self, direction, PAL_SPEED(PER_SEC(20)), state->x7C);
             break;
         }
         else if (self->command == 1 && (self->anim_flags & 2)) {
@@ -189,7 +191,7 @@ void brawler_legs_update_pal(Moby *self)
                     anim_start_blended_pal((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body), 0, 0, 0);
                 }
                 moby_set_state(self, 5, 1);
-                state->timer = (((int)(FloatToInt(math_random_float_range(600.0f, 1200.0f))) * 5 + 2) / 6);
+                state->timer = PAL_FRAMES(FloatToInt(math_random_float_range(600.0f, 1200.0f)));
             }
         }
         break;
@@ -218,7 +220,7 @@ void brawler_legs_update_pal(Moby *self)
                     anim_start_blended_pal((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body), 6, 0, 8);
                 }
                 vec_clear_128(&state->xF0);
-                moby_aim_move_record_at_target(self, g_brawler_target_position, 0.40000004f, state->x7C);
+                moby_aim_move_record_at_target(self, g_brawler_target_position, PAL_SPEED(PER_SEC(20)), state->x7C);
                 break;
             }
         }
@@ -258,7 +260,7 @@ void brawler_legs_update_pal(Moby *self)
                 anim_start_blended_pal((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body), 0, 0, 8);
             }
         }
-        vec_step_toward_target_limited(self->position, g_brawler_target_position, 0.20000002f);
+        vec_step_toward_target_limited(self->position, g_brawler_target_position, PAL_SPEED(PER_SEC(10)));
         if (state->x280 == 1 && vec_distance_xy(self->position, g_brawler_target_position) < 0.001f) {
             moby_set_state(self, 2, 1);
         }
@@ -274,7 +276,7 @@ void brawler_legs_update_pal(Moby *self)
             self->command = 1;
         }
         facing = FastDiffRots(yaw, self->rot[2]);
-        if (self->command == 1 && facing > 0.78539824f) {
+        if (self->command == 1 && facing > DEG(45)) {
             self->command = 2;
             if (self->next_seq != 2) {
                 anim_start_blended_pal(self, 2, 0, 12);
@@ -283,7 +285,7 @@ void brawler_legs_update_pal(Moby *self)
                 anim_start_blended_pal((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body), 3, 0, 8);
             }
         }
-        if (self->command == 2 && facing < 0.17453295f) {
+        if (self->command == 2 && facing < DEG(10)) {
             self->command = 1;
             if (self->next_seq != 1) {
                 anim_start_blended_pal(self, 1, 0, 12);
@@ -308,7 +310,7 @@ void brawler_legs_update_pal(Moby *self)
             moby_switch_to_state_seven(self);
         }
         if (FastDecTimer(&state->timer)) {
-            state->timer = (((int)(FloatToInt(math_random_float_range(600.0f, 1200.0f))) * 5 + 2) / 6);
+            state->timer = PAL_FRAMES(FloatToInt(math_random_float_range(600.0f, 1200.0f)));
             moby_set_state(self, 6, -1);
         }
         if (brawler_is_health_below_stage(self)) {
@@ -369,7 +371,7 @@ void brawler_legs_update_pal(Moby *self)
             state->x30 = 11.0f;
             self->ray_collision = 0;
             self->flags |= 0x1000;
-            state->timer = (((int)(FloatToInt(math_random_float_range(600.0f, 1200.0f))) * 5 + 2) / 6);
+            state->timer = PAL_FRAMES(FloatToInt(math_random_float_range(600.0f, 1200.0f)));
             moby_set_state(self, 5, -1);
             sound = state->sound;
             if (sound != -1) {
@@ -386,7 +388,7 @@ void brawler_legs_update_pal(Moby *self)
             if ((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body)->next_seq != 7) {
                 anim_start_blended_pal((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body), 7, 0, 12);
             }
-            state->x24C += 0.27925274f;
+            state->x24C += PAL_ACCEL(0.1939255f);
             self->state_time = 0;
         } else if (self->state_time >= 181) {
             moby_set_state(self, 6, -1);
@@ -400,7 +402,7 @@ void brawler_legs_update_pal(Moby *self)
             if ((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body)->next_seq != 9) {
                 anim_start_blended_pal((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body), 9, 0, 12);
             }
-            state->x24C += 0.27925274f;
+            state->x24C += PAL_ACCEL(0.1939255f);
         } else if (frame > 45.0f) {
             moby_set_state(self, state->saved_mode, -1);
         }
@@ -474,11 +476,11 @@ void brawler_legs_update_pal(Moby *self)
             (g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body)->anim_speed = 0.0f;
             self->state_time = 0;
             FastVecSub(direction, g_camera_l02_position, (g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body)->position);
-            vec_scale_to_length(direction, direction, math_random_float_range(0.10000001f, 0.14000002f));
-            direction[2] += 0.080000006f;
+            vec_scale_to_length(direction, direction, math_random_float_range(PAL_SPEED(PER_SEC(5)), PAL_SPEED(PER_SEC(7))));
+            direction[2] += PAL_SPEED(PER_SEC(4));
             if (((BrawlerLegsVars *)self->pvars)->top) {
                 part_spawn_flying_fragment_pal(((BrawlerLegsVars *)self->pvars)->top, 0xA4C, ((BrawlerLegsVars *)self->pvars)->top->position, ((BrawlerLegsVars *)self->pvars)->top->rot, 250, 0, direction,
-                        g_zero_l02_vector, g_zero_l02_vector, 0.002f);
+                        g_zero_l02_vector, g_zero_l02_vector, PAL_ACCEL(PER_SEC_SQ(5)));
                 part_spawn_green_glitter_pal(self, g_zero_l02_vector);
                 DeleteMoby(((BrawlerLegsVars *)self->pvars)->top);
                 ((BrawlerLegsVars *)self->pvars)->top = 0;
@@ -506,16 +508,16 @@ void brawler_legs_update_pal(Moby *self)
             SpawnExplosion_pal(self->position, 0, 20, 0.7f, 0, 15, 10, 30, 1, 20.0f, 0, 0, 0, 0);
             moby_transform_joint_to_world(self, 8, direction);
             SpawnExplosion_pal(self->position, 0, 5, 0.7f, 15, 5, 25, 25, 1, 20.0f, 0, 0, 0, 0);
-            vec_random_direction(burst_velocity, 0.120000005f, 0.24000001f);
+            vec_random_direction(burst_velocity, PAL_ACCEL(PER_SEC(5)), PAL_ACCEL(PER_SEC(10)));
             part_spawn_masked_debris_pal(self, 0xFFF, burst_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-            vec_random_direction(burst_velocity, 0.16000001f, 0.32000002f);
+            vec_random_direction(burst_velocity, PAL_SPEED(PER_SEC(8)), PAL_SPEED(PER_SEC(16)));
             part_spawn_masked_debris_pal((g_moby_l02_pool + ((BrawlerLegsVars *)self->pvars)->body), 0x1F, burst_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             snd_play_from_class_bank(5, 0, self, 0xA44);
             brawler_switch_off_actor(self);
             state->scale[0] = state->scale[1] = state->scale[2] = 1.0f;
             state->x1F2 = 0;
             child = state->child;
-            if (child && child->state != 254 && child->state != 253 && child->state > 2) {
+            if (child && child->state != MOBY_FREE && child->state != MOBY_DELETED && child->state > 2) {
                 chainblade_advance_health_phase(child);
                 arena_set_current_boss(self->parent, state->child);
             }

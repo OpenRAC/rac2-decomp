@@ -30,17 +30,17 @@ void part_spawn_homing_trail(u32 color, Vector point, Moby *moby)
     Vector offset;
     Particle *particle;
 
-    *(VecQuad *)target = *(VecQuad *)point;
+    vec_copy(target, point);
     particle = part_alloc(PARTICLE_TETHERED);
     if (particle == 0) {
         return;
     }
     FastVecSub(offset, target, moby->position);
-    *(VecQuad *)step = *(VecQuad *)offset;
+    vec_copy(step, offset);
     FastVecScale(step, step, 0.25f);
     FastVecAdd(offset, moby->position, step);
-    *(VecQuad *)particle->position = *(VecQuad *)offset;
-    *(VecQuad *)((PulledLine *)particle->data)->tail = *(VecQuad *)target;
+    vec_copy(particle->position, offset);
+    vec_copy(((PulledLine *)particle->data)->tail, target);
     particle->color = color;
     *(u32 *)&particle->size = color & 0xFFFFFF; /* of a line: the colour of the far end, here a clear one */
     particle->draw_range = FloatToInt(4.0f) + (7 << 4); /* PARTICLE_DRAW_RANGE(1.0f, 7) */

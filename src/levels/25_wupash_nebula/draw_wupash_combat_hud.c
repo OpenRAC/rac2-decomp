@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/text.h"
@@ -118,13 +119,13 @@ int DrawWupashCombatHud(void)
             }
             break;
         case 14:
-            if(fill_ratio>0.666666687f) {
-                fill_ratio-=0.666666687f;
+            if(fill_ratio>PER_SEC(40)) {
+                fill_ratio-=PER_SEC(40);
                 gfx_draw_scaled_object(g_hud_fill_icon_c,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio*3.0f),1.0f,0.0f);
                 gfx_draw_scaled_object(g_hud_fill_icon_b,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
                 gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
-            } else if(fill_ratio>0.333333343f) {
-                fill_ratio-=0.333333343f;
+            } else if(fill_ratio>PER_SEC(20)) {
+                fill_ratio-=PER_SEC(20);
                 gfx_draw_scaled_object(g_hud_fill_icon_b,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,fill_ratio*3.0f),1.0f,0.0f);
                 gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,0x8000ff00,1.0f,0.0f);
             } else if(fill_ratio>0.0f) {

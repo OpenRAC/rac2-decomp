@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ void part_place_around_hero(void *unused, RingItem *item)
     float wave;
 
     wave = IntToFloat(3);
-    wave = 3.1415927f / wave;
+    wave = PI / wave;
     angle *= wave;
     side = g_hero.moby->rot_rows[1];
     wave = FastCos(angle);

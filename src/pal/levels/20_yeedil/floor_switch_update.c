@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "structs/hero.h"
@@ -23,7 +24,7 @@ void floor_l20_switch_update_pal(Moby *object)
     YeedilActivation *state = object->pvars;
     int color;
     if (!state) return;
-    state->angle = FastAddRotations(state->angle, 0.12566373f);
+    state->angle = FastAddRotations(state->angle, PAL_SPEED(PER_SEC(DEG(360))));
     color = FloatToInt((FastSin(state->angle) * 4.0f - 3.0f) * 128.0f);
     if (color > 128) color = 128;
     else if (color < 32) color = 32;

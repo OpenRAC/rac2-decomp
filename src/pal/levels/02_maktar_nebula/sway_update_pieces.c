@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/camera_point_actor.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -37,23 +39,23 @@ void sway_update_pieces_pal(Moby *moby) {
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(moby);
     if (fast_dec_word_timer(&state->timer) != 0) {
-        ApproachValue(&state->turn, state->turn_limit, 0.0012566373f);
+        ApproachValue(&state->turn, state->turn_limit, PAL_ACCEL(DEG_PER_SEC(3)));
         if ((state->turn >= state->turn_limit && state->turn_limit >= 0.0f) ||
             (state->turn <= state->turn_limit && state->turn_limit <= 0.0f)) {
-            state->timer = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(math_random_int_range(0x1E, 0x5A));
             if (0.0f < state->turn_limit)
                 state->turn_limit =
-                    -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f);
+                    -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * PAL_SPEED(DEG_PER_SEC(1)));
             else
                 state->turn_limit =
-                    math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f;
+                    math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * PAL_SPEED(DEG_PER_SEC(1));
         }
     } else {
-        ApproachValue(&state->turn, 0.0f, 0.0012566373f);
+        ApproachValue(&state->turn, 0.0f, PAL_ACCEL(DEG_PER_SEC(3)));
     }
     *(VecQuad *)angle_vec = 0;
     angle_vec[2] = state->turn;
-    *(VecQuad *)angle_copy = *(VecQuad *)angle_vec;
+    vec_copy(angle_copy, angle_vec);
     euler_rotation_basis(matrix, angle_copy);
     for (i = 0; i < state->frames; i++) {
         char *piece_record;

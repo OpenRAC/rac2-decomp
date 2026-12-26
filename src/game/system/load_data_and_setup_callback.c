@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
@@ -103,7 +104,7 @@ void cutscene_start(int cutscene_id)
     g_cutscene_camera_blend = 0;
     g_scene_playback_state.frame = 0;
     g_scene_playback_state.chunk = 0;
-    if (g_current_map_index == 20)
+    if (g_current_map_index == LEVEL_YEEDIL)
         mem_top = g_packet_buffer_size[0] - 0x60000;
     else
         mem_top = g_packet_buffer_size[0] - 0x40000;

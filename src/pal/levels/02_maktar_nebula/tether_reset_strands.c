@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -52,10 +53,10 @@ void tether_reset_strands_pal(Moby *moby) {
     if (g_tether_strands_dirty != 0) {
         g_tether_strands_dirty = 0;
         g_tether_state_flag = 0;
-        g_tether_l02_state_word = (g_tether_reset_value * 5 + 2) / 6;
+        g_tether_l02_state_word = PAL_FRAMES(g_tether_reset_value);
         FastVecSub(strand_dir, state + 0x30, state + 0x20);
         vec_scale_to_length(strand_step, strand_dir, g_tether_strand_length * 0.05f);
-        *(VecQuad *)g_tether_strand_points[0] = *(VecQuad *)(state + 0x20);
+        vec_copy(g_tether_strand_points[0], state + 0x20);
         for (i = 1; i < 20; i++) {
             FastVecAdd(g_tether_strand_points[i], g_tether_strand_points[i - 1], strand_step);
             g_tether_strand_prev_heights[i] = 0;

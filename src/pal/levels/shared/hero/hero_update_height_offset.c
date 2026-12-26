@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -22,13 +24,13 @@ void hero_update_height_offset_pal(void)
         if (g_hero.state.current == HERO_STATE_WATER_SURFACE_MOVE) {
             math_spring_float_to_goal(&g_hero.surface_bob,
                     &g_hero.water_spring_vel,
-                    0.0f, 0.0432f, 0.43200004f, 0.030000001f);
+                    0.0f, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f), 0.030000001f);
             g_hero.surface_bob_vel = 0.0f;
         } else {
             old = g_hero.surface_bob;
             v = g_hero.surface_bob_vel;
             g_hero.surface_bob_vel =
-                v - (old * 0.0072000003f + v * 0.054000005f);
+                v - (old * PAL_ACCEL(0.005f) + v * PAL_SPEED(0.045f));
             r = math_fabs(old);
             if (r < 0.001f) {
                 if (g_hero.surface_bob_vel < 0.0001f)
@@ -44,7 +46,7 @@ void hero_update_height_offset_pal(void)
             if (g_hero.surface_bob_vel > 0.0f)
                 g_hero.surface_bob_vel = 0.0f;
             ApproachValue(&g_hero.surface_bob,
-                    0.0f, 0.014f);
+                    0.0f, PAL_SPEED(PER_SEC_SQ(42)));
         }
     }
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER) {
@@ -53,7 +55,7 @@ void hero_update_height_offset_pal(void)
             x = g_hero.swim_surface_z;
         math_spring_float_to_goal(&g_hero.surface_z,
                 &g_hero.surface_z_vel,
-                x, 0.03888f, 0.43200004f, 0.0f);
+                x, PAL_ACCEL(0.027f), PAL_ACCEL(0.3f), 0.0f);
     }
     g_hero.motion.pos[2] =
         (g_hero.surface_z + (-0.12f))
@@ -63,7 +65,6 @@ void hero_update_height_offset_pal(void)
 
 extern int hero_get_step_offset_from_direction(void);
 extern int pad_presses_within_frames(int, int, int, int);
-extern int g_pad_pressed_flags[];
 
 /* Looks the object up in the shared table and stops when the lookup fails; otherwise the state
  * machine's offset advances the object and a second lookup asks for a transition when it
@@ -74,10 +75,10 @@ int hero_try_start_move_from_buffer_pal(int window, int no_idle_fallback)
     int index;
     int r;
 
-    if (PadPressedWithin(0x40, window, &index) == 0)
+    if (PadPressedWithin(PAD_CROSS, window, &index) == 0)
         return 0;
     r = hero_get_step_offset_from_direction();
-    if ((g_pad_pressed_flags[0] & 8) && r > 0) {
+    if ((g_pad_state.held & PAD_R1) && r > 0) {
         if (pad_presses_within_frames(0x40, 0x1F000, window + r, r) != 0) {
             hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
             return 1;

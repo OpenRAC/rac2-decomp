@@ -80,15 +80,15 @@ struct TtyInitState {
 
 extern struct TtyInitState r1_D_00154B50;
 
-/* rac1-decomp src/core/00119868.c: func_00119890 */
 /* Moves the ring buffer write position forward by one and wraps it at the end. */
-void tty_ring_advance_write_ptr(char *ring) {
-    char *write_ptr;
-    *(int *)(ring + 0x4) += 1;
-    write_ptr = *(char **)(ring + 0xC) + 1;
-    *(char **)(ring + 0xC) = write_ptr;
-    if (write_ptr == ring + (*(int *)ring + 0x10)) {
-        *(char **)(ring + 0xC) = ring + 0x10;
+/* rac1-decomp src/core/kernel/tty_queue.c: tty_queue_write_advance() */
+void tty_ring_advance_write_ptr(struct TtyRing *self) {
+    char *p;
+    self->count += 1;
+    p = self->wp + 1;
+    self->wp = p;
+    if (p == (char *)(self + 1) + self->size) {
+        self->wp = (char *)(self + 1);
     }
 }
 

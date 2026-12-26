@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
+#include "enums/hero_anim.h"
 #include "game/hero.h"
 #include "game/math.h"
 
-extern unsigned int g_pad_pressed_flags[];
 extern int ref_L00_002CA898_00(int, int);
 extern void set_hero_animation_pal(int, int, float);
 extern int ref_L00_002CA898_01(int);
@@ -18,9 +19,9 @@ void hero_l00_choose_next_move_after_landing_pal(void)
         return;
     }
     hero_resolve_stick_direction(0, 1.0f);
-    if (g_pad_pressed_flags[0] & 8) {
+    if (g_pad_state.held & PAD_R1) {
         ref_L00_002CA898_00(4, 0);
-        set_hero_animation_pal(0xD, 2, -2.0f);
+        set_hero_animation_pal(HERO_ANIM_CROUCH, 2, -2.0f);
         hero_select_anim_frame(3, 0x12);
         return;
     }
@@ -33,7 +34,7 @@ void hero_l00_choose_next_move_after_landing_pal(void)
             amount = 7;
             if (g_hero.frames_since_landing > 4) amount = 12;
             g_hero.state.step = 1;
-            set_hero_animation_pal(4, g_hero_landing_anim_id, (float)amount);
+            set_hero_animation_pal(HERO_ANIM_RUN, g_hero_landing_anim_id, (float)amount);
             g_hero.run_start_blending = 1;
         }
         return;
@@ -41,14 +42,14 @@ void hero_l00_choose_next_move_after_landing_pal(void)
     if ((0.060000002f < g_hero.motion.forward_speed && g_hero.frames_since_landing > 2) ||
         g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
         if (ref_L00_002CA898_00(3, 0)) {
-            set_hero_animation_pal(5, 0, -1.0f);
+            set_hero_animation_pal(HERO_ANIM_STOP_FROM_STEP, 0, -1.0f);
             vec_clamp_length(g_hero.motion.momentum, 0.10000001f);
         }
         return;
     }
     if (g_hero.frames_since_landing < 11 && (g_hero.anim_flags & 2) == 0) return;
     if (!ref_L00_002CA898_00(0, 0)) return;
-    if (ref_L00_002CA898_01(0) == 0x51) {
+    if (ref_L00_002CA898_01(0) == HERO_ANIM_IDLE_HURT) {
         set_hero_animation_pal(ref_L00_002CA898_01(0), 0, 12.0f);
     } else if (g_hero.anim_flags & 2) {
         set_hero_animation_pal(ref_L00_002CA898_01(0), 0, -2.0f);

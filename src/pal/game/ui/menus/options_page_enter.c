@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/ui_pal.h"
 #include "structs/menu.h"
@@ -26,23 +27,20 @@ int options_page_enter_pal(void)
 }
 
 /* planets_map_update_pal, the PAL copy of input_l00_update_return_zero: the same C, calling PAL's resident_popup_update_position. */
-extern int g_menu_input_flags;
 extern int resident_popup_update_position(int);
 
 int planets_map_update_pal(void)
 {
-    resident_popup_update_position(g_menu_input_flags);
+    resident_popup_update_position(g_pad_state.pressed_unmasked);
     return 0;
 }
 
-extern int g_menu_input_flags;
 extern int resident_popup_update_position_alt(int);
-extern int g_menu_input_flags;
 extern int resident_popup_update_position_alt(int);
 
 /* Passes the current pad buttons to the page button handler (PAL). */
 int load_prompts_update_pal(void) {
-    resident_popup_update_position_alt(g_menu_input_flags);
+    resident_popup_update_position_alt(g_pad_state.pressed_unmasked);
     return 0;
 }
 
@@ -150,7 +148,7 @@ extern int menu_update_info_panel_pal(int);
 int planet_info_update_pal(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         FadeToBlack(4);
         menu_set_pause_scale_inverse(4.0f);

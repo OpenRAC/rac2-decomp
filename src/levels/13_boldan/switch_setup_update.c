@@ -33,8 +33,8 @@ extern void ref_L13_004267B0_01();
 void switch_setup_update(Moby *moby) {
     s32 *vars;
 
-    vars = (moby->pvars);
-    if (g_moby_group_flags[(moby->mission) + (g_current_map_index << 4)] & 0x80) {
+    vars = moby->pvars;
+    if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) {
         ref_L13_004267B0_01(ref_L13_004267B0_00 + (*vars << 8), vars);
         ref_L13_004267B0_01(moby);
     }

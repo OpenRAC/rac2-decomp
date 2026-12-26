@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -37,15 +38,15 @@ void boss_move_toward_target(Moby *obj,f32 limit)
    vec_clamp_length(delta,limit);
    FastVecAdd(obj->position,obj->position,delta);
   } else FastVecAdd(obj->position,obj->position,platform_root+0x10);
-  obj->rot[2]=FastAddRotations(vars->target->rot[2],3.1415927f);
+  obj->rot[2]=FastAddRotations(vars->target->rot[2],PI);
  } else {
   qcopy(target,vars->move_goal);
   yaw=&obj->rot[2];
   angle=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
-  math_approach_target_with_direction_mode(yaw, angle, &vars->yaw_velocity, 0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
+  math_approach_target_with_direction_mode(yaw, angle, &vars->yaw_velocity, DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
  }
  FastVecSub(delta,target,obj->position);
- rate=(obj->behavior?g_boss_rate_alt:g_boss_rate_normal)*0.00027777778f;
+ rate=(obj->behavior?g_boss_rate_alt:g_boss_rate_normal)*PER_SEC_SQ(1);
  speed=(obj->behavior?g_boss_speed_alt:g_boss_speed_normal)*(1.0f/60.0f);
  distance=FastVecLength(delta);
  step_length=square_root(distance*rate*0.5f);
@@ -58,12 +59,12 @@ void boss_move_toward_target(Moby *obj,f32 limit)
  FastVecAdd(vars->up,vars->up,accel);
  FastVecAdd(obj->position,obj->position,vars->up);
  angle=FastVecDot(obj->rot_rows[1],vars->up)*g_boss_angle_scale;
- if(angle>1.5707965f) angle=1.5707965f;
- else if(angle< -1.5707965f) angle= -1.5707965f;
+ if(angle>DEG(90)) angle=DEG(90);
+ else if(angle< -DEG(90)) angle= -DEG(90);
  turnRate=g_boss_l07_turn_rate;
  turnSpeed=g_boss_turn_speed;
- turnRate*=0.0000048481375f;
- turnSpeed*=0.000290888245f;
+ turnRate*=DEG_PER_SEC_SQ(1);
+ turnSpeed*=DEG_PER_SEC(1);
  math_step_value_toward_target(obj->rot,(f32 *)(&vars->rot_velocity),angle,turnRate,turnRate,turnSpeed);
  bank=obj->rot[0]*g_boss_bank_scale;
  if(obj->next_seq>=8) vars->joint1_turn.goal[0]=bank;

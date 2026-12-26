@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
@@ -39,7 +40,7 @@ void bobbing_l01_moby_update_2_pal(Moby *moby)
         moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_68);
         moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_64);
         moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_60);
-        moby->rot[3] = FastAddRotations(moby->rot[3], 0.0003490659f * g_class_rotation_scale);
+        moby->rot[3] = FastAddRotations(moby->rot[3], PAL_SPEED(DEG_PER_SEC(1)) * g_class_rotation_scale);
     }
 
     gfx_draw_glow_rings_pal(moby);

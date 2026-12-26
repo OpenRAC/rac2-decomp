@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "pvars/space_debris.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -51,7 +52,7 @@ void space_debris_update_piece(Moby *obj)
             obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
             if (g_shot_reach_table[kind] >= 5.0f) {
                 snd_play_from_class_bank(0, 0, obj, 0x956);
-                if (g_current_map_index == 5 && g_map_event_flag_c[0] == 0)
+                if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_map_event_flag_c[0] == 0)
                     space_drop_random_reward(obj, 1, 5);
                 else
                     space_drop_random_reward(obj, 0, 5);

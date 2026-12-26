@@ -14,7 +14,7 @@ s32 SelectHeroStateAnimation(s32 allow_weapon)
     switch (state) {
     case HERO_AS_CLANK:
         return 0;
-    case 4:
+    case HERO_AS_RECEIVER_BOT:
         return 0xD;
     }
     if (allow_weapon != 0) {

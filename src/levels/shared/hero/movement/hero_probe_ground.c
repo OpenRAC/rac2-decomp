@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -50,7 +52,7 @@ void hero_probe_ground(void) {
     g_hero.ground_distance = 32.0f;
     g_hero.ground_moby = 0;
     if (g_hero.in_water_frames != 0) {
-        (g_hero.in_water_frames)++;
+        g_hero.in_water_frames++;
     }
     offset_mode = 1;
     probe_height = g_hero.capsule_radius * 2.2f;
@@ -66,7 +68,7 @@ void hero_probe_ground(void) {
 
     g_hero.ground_sound_class = surface_type;
     if (g_collision_l09_result.moby != 0) g_hero.ground_sound_class = 0;
-    if (g_current_map_index == 7 && g_collision_l09_result.moby != 0) g_hero.ground_sound_class = 1;
+    if (g_current_map_index == LEVEL_SIBERIUS && g_collision_l09_result.moby != 0) g_hero.ground_sound_class = 1;
     g_hero.ground_type = GetCollHitMaterial();
     if (g_hero.ground_type == GROUND_WATER) {
         g_hero.water_surface_z = coll_get_ground_height_at_position(g_collision_l09_hit_point, g_hero.water_surface_normal);
@@ -119,7 +121,7 @@ void hero_probe_ground(void) {
         }
         if (g_hero.ground_distance < 0.02f) {
             g_hero.frames_off_ground = 0;
-            if (g_hero.ground_slope <= 0.87266469f || g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
+            if (g_hero.ground_slope <= DEG(50) || g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
                 g_hero.air_frames = 0;
                 g_hero.last_landed_moby = g_collision_l09_result.moby;
             }
@@ -129,7 +131,7 @@ tail:
     if (g_hero.motion.pos[2] > g_hero.water_surface_z) g_hero.in_water_frames = 0;
     if (g_hero.air_frames != 0) g_hero.grounded_frames = 0;
     else {
-        (g_hero.grounded_frames)++;
+        g_hero.grounded_frames++;
         qcopy(g_hero.last_ground_point, g_hero.ground_point);
         if (g_hero.state.current != HERO_STATE_BURN_JUMP) g_hero.sink_jump_count = 0;
     }
@@ -172,16 +174,16 @@ tail:
         return;
     }
     hero_compute_angles_to_local_dir(g_hero.ground_normal, &local_vector);
-    if (-0.785398244f < local_vector.f[1] && local_vector.f[1] < 0.785398244f) {
+    if (-DEG(45) < local_vector.f[1] && local_vector.f[1] < DEG(45)) {
         g_hero.ground_pitch = local_vector.f[1];
     }
-    if (-0.785398244f < local_vector.f[0] && local_vector.f[0] < 0.785398244f) {
+    if (-DEG(45) < local_vector.f[0] && local_vector.f[0] < DEG(45)) {
         g_hero.ground_roll = local_vector.f[0];
     }
     /* Probes once to each side (plus and minus 90 degrees) for the height difference and surface
        angles there. */
     for (i = 0; i < 2; i++) {
-        side_value = 1.57079649f;
+        side_value = DEG(90);
         if (i == 1) {
             side_value = -side_value;
         }
@@ -195,10 +197,10 @@ tail:
             }
             sceVu0Normalize(&side_normal, (u8 *)&g_collision_l09_result.normal.f[0]);
             hero_compute_angles_to_local_dir(&side_normal, &side_angles);
-            if (-0.785398244f < side_angles.f[1] && side_angles.f[1] < 0.785398244f) {
+            if (-DEG(45) < side_angles.f[1] && side_angles.f[1] < DEG(45)) {
                 g_hero.foot_pitch[i] = side_angles.f[1];
             }
-            if (-0.785398244f < side_angles.f[0] && side_angles.f[0] < 0.785398244f) {
+            if (-DEG(45) < side_angles.f[0] && side_angles.f[0] < DEG(45)) {
                 g_hero.foot_roll[i] = side_angles.f[0];
             }
         } else {

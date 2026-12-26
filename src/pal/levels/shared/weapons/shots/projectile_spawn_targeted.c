@@ -1,5 +1,6 @@
 /* projectile_spawn_targeted_pal, the PAL copy of projectile_spawn_targeted: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -99,7 +100,7 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
             qcopy(obj->rot_rows[0], g_hero.facing);
             basis = obj->rot_rows[0];
             if (g_hero.item_mode)
-                math_compute_aim_direction(basis, pos, 1.0f, 75.0f, 0.52359885f);
+                math_compute_aim_direction(basis, pos, 1.0f, 75.0f, DEG(30));
             FastVecCross(obj->rot_rows[1], basis, g_hero.basis[2]);
             vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
             FastVecCross(obj->rot_rows[2], obj->rot_rows[1], basis);
@@ -147,7 +148,7 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
             data->scale = scale;
         }
 
-        *(VecQuad *)w = *(VecQuad *)(owner->position);
+        vec_copy(w, owner->position);
         w[2] = ((float *)pos)[2];
 
         if (CollLine(w, pos, 0, g_hero.moby, 0)) {

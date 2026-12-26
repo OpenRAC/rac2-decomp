@@ -60,7 +60,7 @@ char *moby_spawn_explosion_effect_pal(void *position, int shake, int a2, int a3,
             if (state->visible) {
                 FastVecSub(delta, obj->position, g_camera_l05_state.pos);
                 vec_scale_to_length(delta, delta, 1.0f);
-                if (1.57079637f - FastArcSin(FastVecDot(delta, g_camera_l05_state.matrix[0])) < 0.45378566f)
+                if (1.5707964f - FastArcSin(FastVecDot(delta, g_camera_l05_state.matrix[0])) < 0.45378566f)
                     state->visible = 1;
                 else
                     state->visible = 0;

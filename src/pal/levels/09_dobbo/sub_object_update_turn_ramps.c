@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -19,7 +20,7 @@ void sub_object_update_turn_ramps_pal(unsigned char *moby) {
     if (self->state != 1)
         return;
     if (FastDecTimer((unsigned short *)&vars->turn_delay) != 0) {
-        float turn = 2.0943954f;
+        float turn = DEG(120);
         vars->turn_delay = 0xD9;
         if (math_random_int_below(2) != 0)
             turn = -turn;

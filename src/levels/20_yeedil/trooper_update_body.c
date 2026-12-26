@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "pvars/scripted_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -57,11 +59,11 @@ void trooper_update_body(char *moby_in) {
     if ((g_frame_l20_counter & 7) == (((s32)moby >> 8) & 7)) {
         trooper_count_closer_mates(moby);
     }
-    turn_rate = 0.009696274995803833f;
+    turn_rate = DEG_PER_SEC_SQ(2000);
     angle_delta = fast_subtract_rotations(vars->gun_yaw, moby->rot[2]);
     {
         f32 turn_rate2 = turn_rate;
-        math_approach_target_with_direction_mode(&vars->gun_turn, angle_delta, &vars->gun_turn_velocity, turn_rate, turn_rate2, 0.58177649974823f, 0);
+        math_approach_target_with_direction_mode(&vars->gun_turn, angle_delta, &vars->gun_turn_velocity, turn_rate, turn_rate2, DEG_PER_SEC(2000), 0);
     }
     vars->gun_yaw = moby->rot[2];
     age = moby->state_time;
@@ -121,7 +123,7 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
     vars = moby->pvars;
     if (create_parts != 0) {
         if ((char *)vars->child_254 == 0) {
-            part = (char *)CreateMoby(0xD0E);
+            part = (char *)CreateMoby(MOBY_CLASS_MEGACORP_TROOPER_TORSO);
             if (part == 0) {
                 result = 0;
                 return result;
@@ -195,7 +197,7 @@ void trooper_choose_stand_point(Moby *moby) {
     dist = math_random_float_range(8.0f, 12.0f);
     if ((void *)state->aim.moby == g_hero.moby) {
         angle = math_random_float_range(-45.0f, 45.0f);
-        angle = FastAddRotations(angle * 0.017453294f, g_camera_l20_yaw);
+        angle = FastAddRotations(angle * DEG(1), g_camera_l20_yaw);
         state->side_x = FastCos(angle) * dist;
         state->side_y = FastSin(angle) * dist;
         state->unk_268 = 0;

@@ -26,8 +26,8 @@ void joba_path_follower_update_pal(Moby *object) {
     u8 *state = object->pvars;
     u8 *position;
     s32 slot;
-    *(VecQuad *)(previous) = *(VecQuad *)object->position;
-    *(VecQuad *)(rotation) = *(VecQuad *)object->rot;
+    vec_copy((previous), object->position);
+    vec_copy((rotation), object->rot);
     if (object->behavior == 0) {
         object->behavior = 1;
         object->flags |= 0x2000;
@@ -48,7 +48,7 @@ void joba_path_follower_update_pal(Moby *object) {
             (*(u8 **)(state + 0x68))[0x18] = 1;
             {
                 u8 *record = *(u8 **)(state + 0x68) + 0x20;
-                *(VecQuad *)(record) = *(VecQuad *)object->rot_rows;
+                vec_copy((record), object->rot_rows);
                 vec_scale_to_length(record, record, -1.0f);
             }
             (*(u8 **)(state + 0x68))[0x1E] = 1;
@@ -85,7 +85,7 @@ void joba_path_follower_update_pal(Moby *object) {
             }
             *(s32 *)(state + 0x70) = -1;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
             FastVecSub(step, point, (((u8 *)object->position)));
             vec_scale_to_length(step, step, 0.040000003f);
             FastVecAdd((((u8 *)object->position)), (((u8 *)object->position)), step);
@@ -93,7 +93,7 @@ void joba_path_follower_update_pal(Moby *object) {
         }
         if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
             moby_set_byte_on_group(object->group, 0);
-            *(VecQuad *)object->position = *(VecQuad *)(path + 0x10);
+            vec_copy(object->position, path + 0x10);
             object->state = 0;
             *(s32 *)(state + 0x64) = 0;
             slot = *(s32 *)(state + 0x70);
@@ -111,7 +111,7 @@ void joba_path_follower_update_pal(Moby *object) {
         if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
             path = g_path_l11_table[*(s32 *)(state + 0x60)];
             moby_set_byte_on_group(object->group, 0);
-            *(VecQuad *)(position) = *(VecQuad *)(path + 0x10);
+            vec_copy((position), path + 0x10);
             object->state = 0;
             *(s32 *)(state + 0x64) = 0;
             slot = *(s32 *)(state + 0x70);
@@ -130,7 +130,7 @@ void joba_path_follower_update_pal(Moby *object) {
             object->state = 0;
             *(s32 *)(state + 0x64) = 0;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.080000006f);
             FastVecAdd(position, position, step);
@@ -150,7 +150,7 @@ void joba_path_follower_update_pal(Moby *object) {
             }
             *(s32 *)(state + 0x70) = -1;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.080000006f);
             FastVecAdd(position, position, step);
@@ -173,7 +173,7 @@ void joba_path_follower_update_pal(Moby *object) {
                 *(s32 *)(state + 0x70) = -1;
             }
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.080000006f);
             FastVecAdd(position, position, step);

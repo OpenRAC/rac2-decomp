@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "pvars/maktar_beam_emitter.h"
 #include "pvars/message_sequence.h"
@@ -60,7 +61,7 @@ void flamethrower_robot_update_common(Moby *moby) {
         vars->blocks.move = &vars->move.radius;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(12.0f);
-        turnRate = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
+        turnRate = math_random_float_range(15.0f, 40.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
             turnRate = -turnRate;
         vars->turn_direction = turnRate;
@@ -75,11 +76,11 @@ void flamethrower_robot_update_common(Moby *moby) {
         vars->move.clearance = 0.5f;
         vars->move.max_step_up = 0.4f;
         vars->move.max_step_down = 0.4f;
-        vars->move.max_slope = 1.5707965f;
-        vars->move.walk_angle = 0.52359885f;
-        vars->move.gravity = 0.0055555557f;
-        moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f,
-                        0.0011635529808700085f, 0.10471977293491364f);
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PER_SEC_SQ(20);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8),
+                        DEG_PER_SEC(4), PER_SEC(DEG(360)));
         vars->info.weight = 3;
         flamethrower_robot_knock_out(moby);
     }
@@ -110,7 +111,7 @@ void flamethrower_robot_update_common(Moby *moby) {
         }
         if (moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0) == 5) {
             *(s32 *)vars->reaction.spin = 0;
-            vars->reaction.spin[1] = 0.8377582f;
+            vars->reaction.spin[1] = PER_SEC(DEG(2880));
         }
         if (moby->state >= 2 && vars->info.morph == 2)
             flamethrower_robot_knock_out(moby);
@@ -151,8 +152,8 @@ void flamethrower_robot_wake(Moby *moby, int alertDelay) {
 
     vars->info.health = (float)vars->info.max_health;
     vars->was_hit = one;
-    moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f,
-                  0.0011635529808700085f, 0.10471977293491364f);
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8),
+                  DEG_PER_SEC(4), PER_SEC(DEG(360)));
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 2)
         anim_start_blended(moby, 2, 0, 0);
@@ -183,7 +184,7 @@ void flamethrower_robot_knock_out(Moby *moby) {
     if (moby->in_view) {
         SpawnExplosion(moby->position, 0.5f, 0, 5, 5, 0x19, 0x14, 0xA, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
-        vec_random_direction(burstVelocity, 0.083333335816860199f, 0.11666667461395264f);
+        vec_random_direction(burstVelocity, PER_SEC(5), PER_SEC(7));
         FastVecAdd(burstVelocity, burstVelocity, vars->reaction.velocity);
         part_spawn_masked_debris(moby, 0xFF, burstVelocity, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
@@ -273,7 +274,7 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
     moby->unk_7F = 0;
     moby->in_view = 1;
     moby->flags = (moby->flags | 0x1000) & 0xFFB8;
-    vars->phase = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
+    vars->phase = math_random_float_range(0.0f, 90.0f) * DEG(1);
     vars->alert_delay = alertDelay;
     vars->info.attack_time = 0;
     vars->info.attacker = 0;
@@ -415,9 +416,9 @@ void beam_emitter_update(Moby *moby) {
         }
         value = vec_distance_xy(moby->position, g_camera_l02_position);
         if (value > 64.0f)
-            ApproachValue(&vars->power, 0.0f, 0.016666668f);
+            ApproachValue(&vars->power, 0.0f, PER_SEC(1));
         else
-            ApproachValue(&vars->power, 1.0f, 0.016666668f);
+            ApproachValue(&vars->power, 1.0f, PER_SEC(1));
         if (vars->power != 0.0f)
             gfx_add_draw_callback_first((void *)DrawWavyBeamToTarget, moby);
         hitRecord = moby_get_hit(moby, 0x10000, 0);
@@ -444,10 +445,10 @@ void beam_emitter_update(Moby *moby) {
     case 2:
         break;
     }
-    vars->angle = FastAddRotations(vars->angle, 0.05817765f);
-    vars->angle_2 = FastAddRotations(vars->angle_2, -0.10471977f);
+    vars->angle = FastAddRotations(vars->angle, DEG_PER_SEC(200));
+    vars->angle_2 = FastAddRotations(vars->angle_2, -PER_SEC(DEG(360)));
     moby->position[2] = FastSin(vars->angle) * 0.5f + vars->base_z;
-    value = vars->fall + -0.06666667f;
+    value = vars->fall + -PER_SEC(4);
     vars->fall = value;
     if (value > 1.0f)
         vars->fall = value - 1.0f;
@@ -485,12 +486,12 @@ void part_throw_front_sparks(Moby *moby) {
     front[2] = 1.5f;
     matrix_mul_vec3(front, front, moby->rot_rows);
     FastVecAdd(front, front, moby->position);
-    vec_random_direction(velocity, range.f[0] * 0.016666668f, range.f[1] * 0.016666668f);
+    vec_random_direction(velocity, range.f[0] * PER_SEC(1), range.f[1] * PER_SEC(1));
     part_spawn_hero_relative(front, velocity, colours.i[0], sizes.f[0], (u8)math_random_int_range(kinds.b[0], kinds.b[1]), (u8)math_random_int_below(0xFF), 0);
     vec_clear_128(velocity);
     vec_random_direction(spot, 0.0f, 1.5f);
     FastVecAdd(spot, spot, front);
-    velocity[2] = -(math_random_float_range(range.f[2], range.f[3]) * 0.016666668f);
+    velocity[2] = -(math_random_float_range(range.f[2], range.f[3]) * PER_SEC(1));
     part_spawn_hero_relative(spot, velocity, colours.i[1], sizes.f[1], (u8)math_random_int_range(kinds.b[2], kinds.b[3]), (u8)math_random_int_below(0xFF), 0);
 }
 
@@ -500,7 +501,7 @@ extern int g_spark_burst_colors_b[2] __attribute__((sda));
 /* Throws twenty sparks from a point built from the actor's transform (+0x10) and its vectors at
    +0xC0 and +0xE0. Each one flies along a random mix of the vectors at +0xC0, +0xD0 and +0xE0 at
    a speed drawn between lo and hi, with a random size, two colours blended from the level's two
-   colour pairs and a small downward pull. Retail negates its constant at run time (neg.s), so k
+   colour pairs and a small downward pull. Retail negates its constant at run time neg.s, so k
    stays a variable. */
 /* Throws a burst of twenty sparks from behind the object, each with its own speed, size and colour. */
 void part_throw_spark_burst(Moby *moby, float lo, float hi) {
@@ -514,7 +515,7 @@ void part_throw_spark_burst(Moby *moby, float lo, float hi) {
     float scale;
     int partA, partB, partC;
     int colorA, colorB;
-    float k = 0.0013888889f;
+    float k = PER_SEC_SQ(5);
 
     FastVecScale(offset, moby->rot_rows[2], 1.75f);
     FastVecAdd(origin, offset, moby->position);
@@ -588,8 +589,8 @@ void spark_pod_update(Moby *moby) {
         part_explode_object_into_pieces(moby, colors, &sizesB, &sizesA, 0xB, 0, 1, 5, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts(moby, 1, 4.0f);
         *(VecQuad *)localOffset = 0;
-        localOffset[1] = -0.10000001f;
-        localOffset[2] = 0.050000004f;
+        localOffset[1] = -PER_SEC(6);
+        localOffset[2] = PER_SEC(3);
         matrix_mul_vec3(localOffset, localOffset, moby->rot_rows);
         cam_moby_create(moby, 1, moby->oclass, 1, moby->position, moby->rot, localOffset, 0xFF, 0.0f, 15.0f);
         *(VecQuad *)flashPoint = 0;
@@ -598,11 +599,11 @@ void spark_pod_update(Moby *moby) {
         matrix_mul_vec3(flashPoint, flashPoint, moby->rot_rows);
         FastVecAdd(flashPoint, flashPoint, moby->position);
         *(VecQuad *)flashStep = 0;
-        flashStep[1] = 0.050000004f;
-        flashStep[2] = 0.025000002f;
+        flashStep[1] = PER_SEC(3);
+        flashStep[2] = PER_SEC(1.5f);
         matrix_mul_vec3(flashStep, flashStep, moby->rot_rows);
         SpawnTintedEffects(moby, flashPoint, 0.25f, 4, 1, flashStep, 5.0f, 0.5f, 0x50404040, 1.0f, 0);
-        part_throw_spark_fan(moby, 0.016666668f, 0.23333335f);
+        part_throw_spark_fan(moby, PER_SEC(1), PER_SEC(14));
         DeleteMoby(moby);
         break;
     }

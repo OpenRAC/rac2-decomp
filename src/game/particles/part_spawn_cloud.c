@@ -18,7 +18,7 @@ Particle *part_spawn_cloud(Moby *position, f32 *velocity, int life, int alpha, i
     if (particle) {
         DriftingCloud *cloud;
 
-        *(VecQuad *)particle->position = *(VecQuad *)position->bsphere;
+        vec_copy(particle->position, position->bsphere);
         cloud = (DriftingCloud *)particle->data;
         particle->color = (alpha << 24) | rgb;
         particle->position[3] = carry;

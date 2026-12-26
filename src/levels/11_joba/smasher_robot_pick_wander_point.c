@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/smasher_robot.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ void smasher_robot_pick_wander_point(Moby *object, VecQuad *point)
         float angle, scale;
         dx = object->position[0] - *(float *)point;
         dy = object->position[1] - *(float *)((char *)point + 4);
-        angle = fast_arc_tan(dx, dy) + math_random_float_range(-0.78539825f, 0.78539825f);
+        angle = fast_arc_tan(dx, dy) + math_random_float_range(-DEG(45), DEG(45));
         scale = 15.0f;
         qcopy(state->goal, point);
         state->goal[0] += FastCos(angle) * scale;
@@ -25,7 +26,7 @@ void smasher_robot_pick_wander_point(Moby *object, VecQuad *point)
         dx = object->position[0] - *(float *)point;
         dy = object->position[1] - *(float *)((char *)point + 4);
         angle = fast_arc_tan(dx, dy);
-        angle += math_random_float_range(-0.78539825f, 0.78539825f);
+        angle += math_random_float_range(-DEG(45), DEG(45));
         k = math_random_float_range(-2.0f, 2.0f);
         k += 8.0f;
         qcopy(state->goal, point);

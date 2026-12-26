@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -31,10 +32,10 @@ void EaseHeroPositionToGoal(void)
                     return;
                 }
                 vec_spring_to_target((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point, &g_hero.ground_spring_velocity,
-                              0.05f, 0.21f, 0.0833333358f);
+                              0.05f, 0.21f, PER_SEC(5));
             } else {
                 vec_spring_to_target((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point, &g_hero.ground_spring_velocity,
-                              0.05f, 0.21f, 0.0833333358f);
+                              0.05f, 0.21f, PER_SEC(5));
             }
         } else {
             g_hero.ground_spring_velocity = 0.0f;
@@ -49,7 +50,7 @@ void EaseHeroPositionToGoal(void)
                     return;
                 }
                 math_spring_float_to_goal(&g_hero.motion.pos[2], g_hero.ground_z, &g_hero.ground_spring_velocity,
-                              0.05f, 0.17f, 0.0833333358f);
+                              0.05f, 0.17f, PER_SEC(5));
             } else {
                 if (g_hero.motion.resolved_velocity[2] < 0.0f) {
                     g_hero.motion.pos[2] -= g_hero.motion.resolved_velocity[2];
@@ -57,7 +58,7 @@ void EaseHeroPositionToGoal(void)
                         g_hero.motion.pos[2] = g_hero.ground_z;
                 }
                 math_spring_float_to_goal(&g_hero.motion.pos[2], g_hero.ground_z, &g_hero.ground_spring_velocity,
-                              0.05f, 0.17f, 0.0833333358f);
+                              0.05f, 0.17f, PER_SEC(5));
             }
         } else {
             g_hero.ground_spring_velocity = 0.0f;

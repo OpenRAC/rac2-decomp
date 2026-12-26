@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -37,8 +38,8 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
     float distance;
     float load = g_draw_frame_time_ratio[0] + g_frame_time_scale[0];
     *(VecQuad *)drift = 0;
-    drift[2] = scale * 0.13333334028720856f;
-    if (quality == -1 && load > 1.7000000476837158f) quality = 1;
+    drift[2] = scale * PER_SEC(8);
+    if (quality == -1 && load > 1.7f) quality = 1;
     if (!position) {
         if (!owner) return;
         position = owner->position;
@@ -60,11 +61,11 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
                 float vector[4];
                 float angle, azimuth, speed;
                 int color_a, color_b, life;
-                angle = math_random_float_range(0.2617994248867035f, 1.396263599395752f);
+                angle = math_random_float_range(DEG_PER_SEC(900), DEG(80));
                 azimuth = math_random_angle();
                 speed = math_random_float_range(7.0f, 10.5f);
-                vec_build_spherical_offset(vector, scale * 0.01666666753590107f * speed, azimuth, angle);
-                vector[2] += 0.05000000447034836f;
+                vec_build_spherical_offset(vector, scale * PER_SEC(1) * speed, azimuth, angle);
+                vector[2] += PER_SEC(3);
                 color_a = gfx_swap_packed_color_channels(0x4F007FFF, channels);
                 color_b = gfx_swap_packed_color_channels(0x1F00007F, channels);
                 life = math_random_int_range(60, 120);
@@ -82,13 +83,13 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
             vectors.random[0] = math_random_float_range(-1.0f, 1.0f);
             vectors.random[1] = math_random_float_range(-1.0f, 1.0f);
             vectors.random[2] = math_random_float_range(-1.0f, 1.0f);
-            *(VecQuad *)vectors.vector = *(VecQuad *)vectors.random;
+            vec_copy(vectors.vector, vectors.random);
             if (distance < 14.0f) {
                 delta[2] += distance * 0.5f;
-                vec_scale_to_length(vectors.vector, vectors.vector, distance * 0.0033333336468786f);
-                vec_scale_to_length(delta, delta, (distance + distance) * 0.01666666753590107f);
+                vec_scale_to_length(vectors.vector, vectors.vector, distance * 0.0033333336f);
+                vec_scale_to_length(delta, delta, (distance + distance) * PER_SEC(1));
                 FastVecAdd(vectors.vector, vectors.vector, delta);
-                clamp_vector_length(vectors.vector, vectors.vector, 0.1666666716337204f);
+                clamp_vector_length(vectors.vector, vectors.vector, PER_SEC(10));
                 part_spawn_spinning_debris(position, vectors.vector, math_random_int_range(60, 90), 0, 0);
             }
             debris--;
@@ -96,11 +97,11 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
                 int special;
                 float angle, azimuth, speed;
                 int life;
-                angle = math_random_float_range(0.2617994248867035f, 1.3089970350265503f);
+                angle = math_random_float_range(DEG_PER_SEC(900), DEG(75));
                 azimuth = math_random_angle();
                 speed = math_random_float_range(7.0f, 10.5f);
-                vec_build_spherical_offset(vectors.random, scale * 0.01666666753590107f * speed, azimuth, angle);
-                vectors.random[2] += 0.03333333507180214f;
+                vec_build_spherical_offset(vectors.random, scale * PER_SEC(1) * speed, azimuth, angle);
+                vectors.random[2] += PER_SEC(2);
                 {
                     int rem = i % 3;
                     special = 0;
@@ -126,10 +127,10 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
                 BurstColorsA colors1, colors2;
                 float size, big;
                 int color_a, color_b;
-                size = math_random_float_range(8.0f, 10.0f) * 0.01666666753590107f;
+                size = math_random_float_range(8.0f, 10.0f) * PER_SEC(1);
                 colors1 = g_burst_colors_a;
                 colors2 = g_burst_colors_b;
-                size = size - under * 0.01666666753590107f;
+                size = size - under * PER_SEC(1);
                 color_a = math_random_int_below(6);
                 size *= scale;
                 color_a = gfx_swap_packed_color_channels(colors1.colors[color_a], channels);
@@ -162,8 +163,8 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
                 vectors.random[0] = math_random_float_range(-1.0f, 1.0f);
                 vectors.random[1] = math_random_float_range(-1.0f, 1.0f);
                 vectors.random[2] = math_random_float_range(-1.0f, 1.0f);
-                *(VecQuad *)vectors.vector = *(VecQuad *)vectors.random;
-                k = 0.01666666753590107f;
+                vec_copy(vectors.vector, vectors.random);
+                k = PER_SEC(1);
                 speed = math_random_float_range(0.0f, 3.0f);
                 vec_scale_to_length(vectors.vector, vectors.vector, scale * k * speed);
                 color_a = gfx_swap_packed_color_channels(colors1.colors[math_random_int_below(6)], channels);
@@ -178,7 +179,7 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
             if (!(channels & 4)) { ring_red = 70; ring_blue = 70; glow_red = 60; }
             else { ring_red = 35; ring_green = 0; ring_blue = 250; glow_red = 32; glow_green = 0; glow_blue = 100; }
         }
-        if (g_frame_time_scale[0] < 0.949999988079071f && cutoff < distance) {
+        if (g_frame_time_scale[0] < 0.95f && cutoff < distance) {
             part_spawn_shockwave_ring(owner, position, drift, glow, 16, ring_red, ring_green, ring_blue, 32);
             part_spawn_shockwave_ring(owner, position, drift, glow, 22, glow_red & 255, glow_green & 255, glow_blue + 80, 32);
         }
@@ -188,12 +189,12 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
     if (shake) {
         {
             float vector[4];
-            *(VecQuad *)vector = *(VecQuad *)position;
+            vec_copy(vector, position);
             vector[3] = 2.0f;
             if (fast_bsphere_check(vector, 10.0f) != -1) {
                 CameraSystem *camera = &g_active_camera;
-                if (distance < 20.0f) camera->shake[0].amplitude = 0.4f - distance * 0.017500000074505806f;
-                else camera->shake[0].amplitude = 0.050000011920928955f;
+                if (distance < 20.0f) camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
+                else camera->shake[0].amplitude = 0.050000012f;
                 g_active_camera.shake[0].frames = 25;
                 g_active_camera.shake[0].frames_max = 0;
             }

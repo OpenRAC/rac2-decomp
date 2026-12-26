@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
@@ -33,17 +34,17 @@ int shooter_init(Moby *object)
     state->reaction.tumble_anim=0xff;
     state->reaction.radius=0.4f;
     state->reaction.height=0.4f;
-    state->reaction.gravity=0.004166666884f;
+    state->reaction.gravity=PER_SEC_SQ(15);
     state->reaction.big_top_time=5; state->reaction.big_land_time=11; state->info.morph=1;
     state->reaction.state=10;
-    state->reaction.speed=0.1833333373f;
-    state->reaction.rise_speed=0.08333333582f;
-    state->reaction.fall_gravity=0.008333333768f;
+    state->reaction.speed=PER_SEC(11);
+    state->reaction.rise_speed=PER_SEC(5);
+    state->reaction.fall_gravity=PER_SEC_SQ(30);
     state->reaction.bounce=0.4f;
     state->update_dist=ownerClass;
     state->reaction.small_land_time=6;
     state->reaction.death_anim=8; state->reaction.air_anim=9;
-    state->reaction.drag=0.004166666884f;
+    state->reaction.drag=PER_SEC_SQ(15);
     state->reaction.small_top_time=3; state->reaction.death_top_time=5; state->reaction.death_land_time=11;
     state->info.weight=1;
     state->info.aim_height=0.75f;
@@ -54,19 +55,19 @@ int shooter_init(Moby *object)
     state->move.clearance=0.5f;
     state->move.max_step_up=0.5f;
     state->move.max_step_down=0.5f;
-    state->move.max_slope=1.22173059f;
+    state->move.max_slope=DEG(70);
     randomAngle=math_random_float_range(20.0f,25.0f);
-    { float turn_speed=g_shooter_motion_defaults.unk_018;
+    { float turn_speed=g_shooter_motion_defaults.turn_speed;
     state->move.arrive_distance=0.5f;
     state->move.walk_anim=0; state->move.run_anim=0;
-    state->move.walk_angle=randomAngle*0.017453294f;
-    state->move.gravity=turn_speed*0.0002777777845f; }
+    state->move.walk_angle=randomAngle*DEG(1);
+    state->move.gravity=turn_speed*PER_SEC_SQ(1); }
     if(object->oclass==0xed4 /* moby class 3796 */) state->move.radius=1.0f;
     if(object->oclass==MOBY_CLASS_RECEIVER_BOT) state->move.radius=1.1f;
     if(state->accel==0.0f && state->speed==0.0f && state->attack_accel==0.0f && state->attack_speed==0.0f) {
-        float walk_speed=g_shooter_motion_defaults.unk_000,run_speed=g_shooter_motion_defaults.unk_004;
-        float strafe_speed=g_shooter_motion_defaults.unk_008,back_speed=g_shooter_motion_defaults.f_c;
-        float turn_rate=g_shooter_motion_defaults.unk_010,aim_rate=g_shooter_motion_defaults.unk_014;
+        float walk_speed=g_shooter_motion_defaults.walk_speed,run_speed=g_shooter_motion_defaults.run_speed;
+        float strafe_speed=g_shooter_motion_defaults.strafe_speed,back_speed=g_shooter_motion_defaults.back_speed;
+        float turn_rate=g_shooter_motion_defaults.turn_rate,aim_rate=g_shooter_motion_defaults.aim_rate;
         state->accel=walk_speed;
         state->speed=run_speed;
         state->attack_accel=strafe_speed;
@@ -76,10 +77,10 @@ int shooter_init(Moby *object)
         state->attack_turn_accel=turn_rate;
         state->attack_turn_speed=aim_rate;
     }
-    moby_set_controller_speed_limits(object,state->accel*0.0002777777845f,state->speed*0.016666668f,state->turn_accel*0.000004848137451f,state->turn_speed*0.0002908882452f);
+    moby_set_controller_speed_limits(object,state->accel*PER_SEC_SQ(1),state->speed*PER_SEC(1),state->turn_accel*DEG_PER_SEC_SQ(1),state->turn_speed*DEG_PER_SEC(1));
     randomAngle=math_random_float_range(20.0f,40.0f);
     state->move.weave_max_frames=120; state->move.weave_min_frames=180;
-    state->move.weave_angle=randomAngle*0.017453294f;
+    state->move.weave_angle=randomAngle*DEG(1);
     {
         void *initialPosition=&state->wander;
         void *position=(unsigned char *)object->position;

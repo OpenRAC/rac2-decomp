@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -104,7 +105,7 @@ int hero_try_grab_object_pal(int apply)
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(v);
         } else {
-            scale = 0.06600001f;
+            scale = PAL_SPEED(PER_SEC(3.3f));
             if (g_hero.on_magnet_ground)
                 scale = 0.0f;
             hero_flatten_push_vector(v, special, scale, 0.034f);
@@ -115,7 +116,7 @@ int hero_try_grab_object_pal(int apply)
     }
     case HERO_AS_CLANK: {
         ref_L00_002B2CC8_0(66, 1);
-        hero_flatten_push_vector(v, special, 0.10000001f, 0.060000002f);
+        hero_flatten_push_vector(v, special, PAL_SPEED(PER_SEC(5)), 0.060000002f);
         break;
     }
     }

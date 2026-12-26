@@ -1,4 +1,6 @@
 #include "common.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/animation.h"
@@ -45,13 +47,13 @@ void level_update_objects_pal(void)
             object->flags |= 0x800;
         if (object->oclass == 0xD54)
             update_equipment_pieces_pal(object);
-        if (object != 0 && object->oclass == 0xFA0 && g_current_map_index != 0x33) {
+        if (object != 0 && object->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             u8 *vars = object->pvars;
             if (vars != 0)
                 math_store_angle_update_result(object, vars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
-    if (g_current_map_index != 3)
+    if (g_current_map_index != LEVEL_ENDAKO)
         return;
     if (g_endako_state.mode < 3) {
         u8 *object2 = g_endako_state.objects[1];

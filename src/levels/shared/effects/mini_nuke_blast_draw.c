@@ -33,7 +33,7 @@ void mini_nuke_blast_draw(Moby *object)
         DeleteMoby(object);
         return;
     }
-    *(VecQuad *)&local = *(VecQuad *)object->position;
+    vec_copy(&local, object->position);
     local.w = 2.0f;
     result = fast_bsphere_check(&local, 100.0f);
     if (result != -1) {

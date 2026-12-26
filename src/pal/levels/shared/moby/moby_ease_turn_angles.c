@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/hover_tank.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,8 +16,8 @@ void moby_ease_turn_angles_pal(Moby *object) {
     *dst = *src;
     moby_bob(object, &frame->bob_phase, &frame->bob_offset, 0.2f, 0.010471977f,
                   frame->last_position[2]);
-    moby_wobble(object, &frame->wobble_phase, &frame->wobble_turn, 0.087266474962234497f,
-                  0.008726647f, 0.010821043f);
+    moby_wobble(object, &frame->wobble_phase, &frame->wobble_turn, DEG(5),
+                  0.008726647f, PAL_SPEED(DEG_PER_SEC(31)));
     object->rot[0] = FastAddRotations(frame->roll, object->rot[0]);
     object->rot[1] = FastAddRotations(frame->pitch, object->rot[1]);
 }

@@ -168,7 +168,7 @@ void menu_draw_message_panel_pal(void)
             }
             id = g_modal_state.countdown ? 0 : 0x1137;
             memset(&box_template, 0, sizeof(box_template));
-            box_template.unk_002 = g_screen_height;
+            box_template.height = g_screen_height;
             box_template.unk_004 = 0x60;
             box_template.unk_006 = 0x1A0;
             box_template.unk_008 = 0x100;
@@ -187,7 +187,7 @@ void menu_draw_message_panel_pal(void)
             text = GetLocalizedString(g_modal_state.saved_value ? 0xC15 : 0xC14);
             id = g_modal_state.countdown ? 0 : 0x1137;
             memset(&box_template_b, 0, sizeof(box_template_b));
-            box_template_b.unk_002 = g_screen_height;
+            box_template_b.height = g_screen_height;
             box_template_b.unk_004 = 0x60;
             box_template_b.unk_006 = 0x1A0;
             box_template_b.unk_008 = 0x100;
@@ -319,7 +319,7 @@ void menu_draw_message_panel_pal(void)
             }
             if (show) {
                 memset(&box_template, 0, sizeof(box_template));
-                box_template.unk_002 = g_screen_height;
+                box_template.height = g_screen_height;
                 box_template.unk_004 = 0x60;
                 box_template.unk_006 = 0x1A0;
                 box_template.unk_008 = 0x100;

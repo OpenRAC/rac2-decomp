@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,7 +18,7 @@
    - moby_update_collision_controller returns int: it leaves coll_update_controller's status in v0, which that function
      sets on every path. A call's unused result still occupies v0 for a local set by the next insn,
      so the f110 test right after the call loads into v1 as retail does.
-   - moby_queue_hit is void (moby_queue_hit.c): a result would change the post-reload ranking of
+   - moby_queue_hit is void moby_queue_hit.c: a result would change the post-reload ranking of
      its argument setup. */
 
 typedef struct Moby_003BF9B0 Moby_003BF9B0;
@@ -82,14 +83,14 @@ void enemy_update_state_machine(Moby *object)
         moby_clear_selected((char *)object);
     if (object->state!=13) {
         state->height=gravity_get_center_distance(object->position);
-        FastVecSub(difference,(g_hero.motion.pos),object->position);
-        if (moby_measure_step_angle((char *)object,(VecQuad *)difference,0)<=0.7853982f) facing=1;
+        FastVecSub(difference,g_hero.motion.pos,object->position);
+        if (moby_measure_step_angle((char *)object,(VecQuad *)difference,0)<=(PI / 4)) facing=1;
         distance=fast_vec_dist(g_hero.motion.pos,object->position);
         range=g_enemy_range;
         state->distance=distance;
         state->sees_hero=0;
         if (distance<range)
-            state->sees_hero=IsPathClear(object,object->position,(g_hero.motion.pos));
+            state->sees_hero=IsPathClear(object,object->position,g_hero.motion.pos);
         qcopy(state->goal, object->position);
         mothership_project_point_onto_surface(state->goal,0.0f);
     }
@@ -101,7 +102,7 @@ void enemy_update_state_machine(Moby *object)
         if (object->next_seq==8 && FastVecLength(state->reaction.velocity)>0.0f) {
             if (state->height<g_mothership_surface_radius) mothership_project_point_onto_surface(object->position,0.0f);
             *(VecQuad *)local=0; local[2]=state->reaction.height;
-            *(VecQuad *)point=*(VecQuad *)local;
+            vec_copy(point, local);
             matrix_mul_vec3(point,point,object->rot_rows);
             FastVecAdd(point,point,object->position);
             vec_scale_to_length(difference,state->reaction.velocity,4.0f);
@@ -116,7 +117,7 @@ void enemy_update_state_machine(Moby *object)
                 qcopy(difference, object->position);
                 mothership_project_point_onto_surface((char *)difference,0.0f);
                 index=boss_pick_random_ready_attack();
-                if (index!=-1) stored_object_forward((int)(g_hero.motion.pos),index);
+                if (index!=-1) stored_object_forward((int)g_hero.motion.pos,index);
             }
             qcopy(object->position, g_hero.motion.pos);
             mothership_project_point_onto_surface(object->position,(-g_mothership_surface_radius)*2.0f);
@@ -190,7 +191,7 @@ void enemy_update_state_machine(Moby *object)
         if (flag_set_second_pending(object)) {
             state->unk_250=200;
             state->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
-            state->target=(char *)(g_hero.motion.pos);
+            state->target=(char *)g_hero.motion.pos;
         }
         if (!object->in_view) state->attack_delay=g_enemy_timer_float_idle;
         else if (state->attack_delay==g_enemy_timer_float_idle)
@@ -210,7 +211,7 @@ void enemy_update_state_machine(Moby *object)
             moby_set_state(object,5,0); state->unk_250=0;
         } else if (state->distance>g_enemy_chase_time_limit ||
                    ((unsigned int)(object->next_seq-5)<2 && state->distance>g_enemy_chase_time_limit-2.0f)) {
-            state->target=(char *)(g_hero.motion.pos); UpdatePathFollowing(object);
+            state->target=(char *)g_hero.motion.pos; UpdatePathFollowing(object);
         } else {
             moby_play_anim_and_link((char *)object,3,0,10,1,1.0f); moby_update_collision_controller((char *)object);
         }
@@ -233,7 +234,7 @@ void enemy_update_state_machine(Moby *object)
         moby_transform_joint_to_world(state->target_moby,1,state->start_pos);
         moby_transform_joint_to_world(state->target_moby,0,state->target_pos);
         if ((int)object->state_time>g_enemy_high_health_threshold) {
-            state->target=(char *)(g_hero.motion.pos);
+            state->target=(char *)g_hero.motion.pos;
             if (state->distance<g_enemy_min_state_time) moby_set_state(object,10,2);
             UpdatePathFollowing(object);
         }

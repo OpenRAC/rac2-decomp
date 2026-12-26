@@ -46,7 +46,7 @@ int list_page_update(UiListPage *object, int flags)
     position = object->position;
     prompt_bar_set_position(first, position[0], position[1]);
     option_list_update(second, flags);
-    option_list_set_position(second, (object->position)[0], (object->position)[1]);
+    option_list_set_position(second, object->position[0], object->position[1]);
     return (flags >> 6) & 1;
 }
 

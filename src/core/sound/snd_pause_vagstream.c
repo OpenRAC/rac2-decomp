@@ -28,8 +28,8 @@
 
 
 /* Pauses VAG stream STREAM. */
-void snd_PauseVAGStream(s32 stream) {
-    s32 payload[1];
-    payload[0] = stream;
-    snd_SendIOPCommandNoWait(SND_CMD_PAUSE_VAG_STREAM, 4, payload, 0, 0);
+/* rac1-decomp src/core/sound/989snd.c: snd_PauseVAGStream() */
+void snd_PauseVAGStream(int stream) {
+    int local = stream;
+    snd_SendIOPCommandNoWait(SND_CMD_PAUSE_VAG_STREAM, 4, &local, 0, 0);
 }

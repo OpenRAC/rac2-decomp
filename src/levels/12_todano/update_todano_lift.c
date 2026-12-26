@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "pvars/todano_lift.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -12,7 +14,6 @@
 
 /* Position snapshots, height interpolation and the attached movement sound. */
 extern u8 *g_path_waypoint_table MACRO_ADDR;
-extern int g_pad_held_flags NOT_SDA;
 
 /* Moves a lift between two heights and plays a sound while it moves. It carries the hero standing on it. */
 void UpdateTodanoLift(Moby *object)
@@ -41,7 +42,7 @@ void UpdateTodanoLift(Moby *object)
             reference = *(float *)(g_path_waypoint_table + data->cuboid_index * 128 + 0x38);
             if (g_hero.ground_moby == object && g_hero.grounded_frames) {
                 TryClaimNotice(8, 0x279a, 1);
-                if (g_pad_held_flags & 0x10)
+                if (g_pad_state.pressed & PAD_TRIANGLE)
                     data->direction = (data->direction + 1) & 1;
             } else if (data->direction) {
                 if (math_fabs(g_hero.motion.pos[2] - data->start_position[2]) < 4.0f &&
@@ -53,17 +54,17 @@ void UpdateTodanoLift(Moby *object)
                     data->direction = 1;
             }
         }
-        rate = 0.003888888983055949f;
+        rate = PER_SEC_SQ(14);
         if (data->direction) {
             if (g_hero.motion.pos[2] < object->position[2] - 1.0f &&
                 IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
                 target += 3.0f;
-                rate = 0.007777777966111898f;
+                rate = PER_SEC_SQ(28);
             } else {
                 target += 0.5f;
             }
         }
-        math_step_value_toward_target(&object->position[2], (float *)(&data->rise_velocity), target, 0.0019444444915279746f, rate, 0.5f);
+        math_step_value_toward_target(&object->position[2], (float *)(&data->rise_velocity), target, PER_SEC_SQ(7), rate, 0.5f);
         if (math_fabs(target - object->position[2]) < 0.8f) {
             index = data->sound;
             if (index != -1) {

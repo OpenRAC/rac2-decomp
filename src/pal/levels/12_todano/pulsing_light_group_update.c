@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -20,7 +21,7 @@ extern char g_str_pulsing_light_debug_a[], g_str_pulsing_light_debug_b[];
 extern void STUB_printf(void *, int);
 
 static inline int pulse_colour(int *vars) {
-    int period = ((s32)(vars[8]) * 5 + 2) / 6;
+    int period = PAL_FRAMES(vars[8]);
     float phase = IntToFloat(g_frame_l12_counter % period) * 6.2831855f / IntToFloat(period) - 3.1415927f;
 
     return PulseColor(vars[10], vars[11], phase);

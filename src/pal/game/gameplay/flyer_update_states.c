@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -44,7 +46,7 @@ void flyer_update_states_pal(Moby *self)
     switch (self->behavior) {
     case 0:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
+            moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if (*(int *)(data + 0x258)==1 && fast_dec_word_timer(data+0x2A4) && *(int *)(data + 0x2AC)) {
             if (*(int *)(data + 0x294)==-1) {
                 moby_set_state(self,6,2);
@@ -54,13 +56,13 @@ void flyer_update_states_pal(Moby *self)
         } else if (*(short *)(data + 0x276)) {
             moby_set_state(self,3,1);
             *(short *)(data + 0x276)=0;
-            if (*(short *)(data + 0x270)<250) *(short *)(data + 0x270)=(((int)(math_random_int_range(480,600)) * 5 + 2) / 6);
+            if (*(short *)(data + 0x270)<250) *(short *)(data + 0x270)=PAL_FRAMES(math_random_int_range(480,600));
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 1:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
+            moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if ((*(int *)(data + 0x258)==1 || *(int *)(data + 0x25C)==1) && *(int *)(data + 0x2AC)) {
             if (*(int *)(data + 0x294)!=-1) moby_set_state(self,4,2);
             else {
@@ -69,11 +71,11 @@ void flyer_update_states_pal(Moby *self)
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             }
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 2:
         if (flag_set_second_pending(self))
-            moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
+            moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if (*(int *)(data + 0x258)!=1 && *(int *)(data + 0x25C)!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended_pal(self,0,0,17);
@@ -138,14 +140,14 @@ void flyer_update_states_pal(Moby *self)
             *(float *)(data + 0x28C)=self->position[2];
             light_moby_from_zones(self);
         }
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 5:
         saved_height=self->position[2];
         moby_turn_toward_target_and_step_pal(self,data+0x230,*(float *)(data + 0x290));
         self->position[2]=saved_height;
         if (vec_distance_xy(self->position,*(char **)(data + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
-        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 6:
         if (self->anim_flags&2) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -32,7 +33,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
     center[1] = moby->position[1];
     center[2] = moby->position[2];
     center[3] = 5.0f;
-    *(VecQuad *)bounds = *(VecQuad *)center;
+    vec_copy(bounds, center);
     if (fast_bsphere_check(bounds, 255.0f) <= 0) {
         moby->draw_dist = 0;
         return;
@@ -64,7 +65,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
         if (fullness < g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, 1, -1);
         break;
     case 3:
-        orbit_angle = ((float)(g_frame_l02_counter % g_wandering_creature_wave_period) * -6.2831855f) / (float)g_wandering_creature_wave_period + 3.1415927f;
+        orbit_angle = ((float)(g_frame_l02_counter % g_wandering_creature_wave_period) * -(2 * PI)) / (float)g_wandering_creature_wave_period + PI;
         {
             center[1] = 600.0f;
             center[0] = 500.0f;
@@ -74,7 +75,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
             heading = fast_arc_tan(delta, moby->position[1] - center[1]);
         }
         if (FastDiffRots(heading, orbit_angle) < g_wandering_creature_wave_angle_window ||
-            FastDiffRots(heading, FastAddRotations(orbit_angle, 3.1415927f)) < g_wandering_creature_wave_angle_window) {
+            FastDiffRots(heading, FastAddRotations(orbit_angle, PI)) < g_wandering_creature_wave_angle_window) {
             if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);
         } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != math_random_int_below(2)) {
             anim = math_random_int_below(2);

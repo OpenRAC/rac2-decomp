@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rotating_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -31,8 +32,8 @@ void rotating_effect_update(Moby *m) {
     if(!s->second_child)s->second_child=moby_create_at_parent_pose(m,(void *)0xB1D,1.0f);
     if(!s->third_child)s->third_child=moby_create_at_parent_pose(m,(void *)0xB1E,1.0f);
     if(!s->first_child||!s->second_child||!s->third_child)return;
-    m->rot[2]=FastAddRotations(m->rot[2],0.05235988646745682f);
-    moby_bob(m,&s->phase,&delta,0.01f,0.10471977293491364f,s->base_height);
+    m->rot[2]=FastAddRotations(m->rot[2],PER_SEC(DEG(180)));
+    moby_bob(m,&s->phase,&delta,0.01f,PER_SEC(DEG(360)),s->base_height);
     mode=g_game_tick_counter;
     *(VecQuad *)(((unsigned char *)s->first_child) + 0x10)=*(VecQuad *)m->position;
     *(VecQuad *)(((unsigned char *)s->second_child) + 0x10)=*(VecQuad *)m->position;

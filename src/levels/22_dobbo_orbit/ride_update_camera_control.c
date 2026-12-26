@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "game/camera.h"
 #include "vector_math.h"
@@ -118,7 +120,7 @@ void ride_update_camera_control(MobyView *moby)
     s32 i;
 
     if (pvars->active == 0) {
-        if (g_hero_flag_a != 0 || (g_current_map_index == 16 && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
+        if (g_hero_flag_a != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
             f32 entry_position[4];
 
             entry_position[0] = ride_entry->x;
@@ -131,7 +133,7 @@ void ride_update_camera_control(MobyView *moby)
         return;
     }
     if (((CameraView *)g_camera_l22_state.current)->f86 != 0
-        || (g_hero_flag_a == 0 && (g_current_map_index != 16 || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
+        || (g_hero_flag_a == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
         if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.pos)) {
             g_ride_camera_mode = 3;
         } else {
@@ -169,7 +171,7 @@ void ride_update_camera_control(MobyView *moby)
     follow_camera_start_slide();
     follow_camera_set_lateral_spring(g_ride_cam_speed, 0.2f);
     if (fast_dec_word_timer(&pvars->steer_delay) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
-        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, 0.0052359886f, 0.0f);
+        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, DEG_PER_SEC(18), 0.0f);
     }
     if (math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
         pvars->steer_delay = 300;
@@ -189,8 +191,8 @@ void ride_update_camera_control(MobyView *moby)
             follow_camera_set_look_height(0, g_ride_cam_aim_offset_b, 0.005f);
             follow_camera_set_distance(1, g_ride_cam_distance, 0.01f);
             follow_camera_set_height(g_ride_cam_height, 0.01f);
-            g_ride_cam_angle_rad = g_ride_cam_angle_deg * 0.017453294f;
-            follow_camera_set_auto_pitch(g_ride_cam_tuning_deg * 0.017453294f);
+            g_ride_cam_angle_rad = g_ride_cam_angle_deg * DEG(1);
+            follow_camera_set_auto_pitch(g_ride_cam_tuning_deg * DEG(1));
         } else {
             f32 distance_travelled;
             f32 progress;
@@ -223,7 +225,7 @@ void ride_update_camera_control(MobyView *moby)
     } else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
         follow_camera_set_up_spring(0.05f, 0.2f);
         moby_push_axis_to_linked_node(0.04f, 0.0f);
-        if (g_current_map_index == 16) {
+        if (g_current_map_index == LEVEL_SNIVELAK) {
             follow_camera_set_look_height(0, 0.5f, 0.04f);
             follow_camera_set_distance(0, 4.0f, 0.002f);
             follow_camera_set_height(2.0f, 0.04f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/saur_beast.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -26,14 +27,14 @@ void saur_beast_update_base(Moby *obj) {
   d->info.look_range=FloatToInt(20.0f);
   d->info.look_height=FloatToInt(12.8f);
   d->reaction.state=26; d->reaction.small_anim=11; d->reaction.big_anim=11; d->reaction.death_anim=13;
-  d->reaction.speed=0.10000000894f; d->reaction.rise_speed=0.0666666701f; d->reaction.gravity=0.00416666688f;
-  d->reaction.fall_gravity=0.00833333377f; d->reaction.drag=0.00416666688f;
+  d->reaction.speed=PER_SEC(6); d->reaction.rise_speed=PER_SEC(4); d->reaction.gravity=PER_SEC_SQ(15);
+  d->reaction.fall_gravity=PER_SEC_SQ(30); d->reaction.drag=PER_SEC_SQ(15);
   d->reaction.behavior=3; d->reaction.radius=0.5f; d->reaction.height=0.5f; d->reaction.bounce=0.4f;
   d->reaction.small_top_time=-1; d->reaction.small_land_time=-1; d->reaction.big_top_time=-1; d->reaction.big_land_time=-1;
   d->reaction.death_top_time=-1; d->reaction.death_land_time=-1; d->reaction.ignores_small=1;
-  d->move.radius=1; d->move.clearance=0.25f; d->move.max_step_up=0.6f; d->move.max_step_down=0.6f; d->move.max_slope=1.48353004f;
-  d->move.walk_angle=1.48353004f; d->move.gravity=0.00138888892f;
-  moby_set_controller_speed_limits(obj,0.00222222228f,0.0666666701f,0.0011635529808700085f,0.10471977293491364f);
+  d->move.radius=1; d->move.clearance=0.25f; d->move.max_step_up=0.6f; d->move.max_step_down=0.6f; d->move.max_slope=DEG(85);
+  d->move.walk_angle=DEG(85); d->move.gravity=PER_SEC_SQ(5);
+  moby_set_controller_speed_limits(obj,PER_SEC_SQ(8),PER_SEC(4),DEG_PER_SEC(4),PER_SEC(DEG(360)));
   qcopy(d->home,obj->position);
   d->beam_width=1.25f; d->glow_size=d->start_glow_size; d->glow_frames=10;
   d->timer=math_random_int_range(120,700);
@@ -45,7 +46,7 @@ void saur_beast_update_base(Moby *obj) {
  if(obj->in_view && fast_vec_dist(obj->position,g_camera_l11_position)<24.0f) {moby_update_ground_check(obj);obj->shadow_range=22;}
  if(obj->behavior!=3) {
   float height=coll_probe_ground_height_below(obj->position,0,0.5f);
-  obj->position[2]-=1.146666765f;
+  obj->position[2]-=1.1466668f;
   if(obj->position[2]<height) obj->position[2]=height;
  }
  hit_result=moby_apply_damage_to_object(obj,&d->reaction.fade.timer,0);
@@ -54,7 +55,7 @@ void saur_beast_update_base(Moby *obj) {
   if(attacker) {int attacker_class=attacker->oclass; if(attacker_class!=0x47 /* moby class 71 */ && attacker_class!=0xdd9 /* moby class 3545 */ && attacker_class!=0xd1b /* moby class 3355 */ && attacker_class!=0xce7 /* moby class 3303 */ && attacker_class!=MOBY_CLASS_JOBIAN_SAUR_BEAST && attacker_class) g_enemy_spawn_enabled=0;}
   d->roar_count=0;
   if(d->light_slot>=0) {gfx_free_point_light(d->light_slot);d->light_slot=-1;}
-  if(hit_result==5) {*(s32 *)d->reaction.spin=0;d->reaction.spin[1]=0.837758183f;}
+  if(hit_result==5) {*(s32 *)d->reaction.spin=0;d->reaction.spin[1]=PER_SEC(DEG(2880));}
   if((int)d->target) {
    switch(hit_result) {
    case 1: break;

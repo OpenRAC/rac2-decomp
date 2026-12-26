@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui_us2.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -39,7 +40,6 @@ void popup_init_us2 (UiPopup *self, UiPool *arg)
   self->flag = 0;
 }
 
-extern int g_menu_input_flags[4];
 extern int g_popup_label_y_offsets[4] __attribute__((sda));
 extern int g_popup_label_x_offset __attribute__((sda));
 extern int g_popup_row_spacing __attribute__((sda));
@@ -55,7 +55,7 @@ int popup_update_position_us2(UiPopup *p)
 
     mem_store_two_floats_through_cell(a, ((float *)((int)p->position))[0], ((float *)((int)p->position))[1]);
     prompt_bar_update(a);
-    if (g_menu_input_flags[0] & 0x5000)
+    if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
     b = &p->highlight;
     r = widget_get_colors(b);

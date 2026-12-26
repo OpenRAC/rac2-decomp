@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -109,7 +110,7 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
         if (alpha < 0)
             alpha = 0;
     }
-    pvars->angle = FastAddRotations(pvars->angle, -0.06981318f);
+    pvars->angle = FastAddRotations(pvars->angle, -DEG(4));
 }
 
 /* Per-moby state of the beam emitter, reached through the moby's +0x68 pointer. */

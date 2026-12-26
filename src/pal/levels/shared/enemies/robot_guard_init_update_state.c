@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -41,9 +43,9 @@ void robot_guard_init_update_state_pal(Moby *obj) {
         vars->reaction.small_anim = 4;
         vars->reaction.big_anim = 5;
         vars->reaction.death_anim = 6;
-        vars->reaction.speed = 0.20000002f;
-        vars->reaction.rise_speed = 0.080000006f;
-        vars->reaction.fall_gravity = 0.010000001f;
+        vars->reaction.speed = PAL_SPEED(PER_SEC(10));
+        vars->reaction.rise_speed = PAL_SPEED(PER_SEC(4));
+        vars->reaction.fall_gravity = PAL_ACCEL(PER_SEC_SQ(25));
         vars->reaction.drag = vars->reaction.gravity = 0.006f;
         vars->reaction.height = vars->reaction.radius = 0.5f;
         vars->reaction.bounce = 0.4f;
@@ -62,9 +64,9 @@ void robot_guard_init_update_state_pal(Moby *obj) {
         vars->move.arrive_distance = 0.3f;
         vars->move.radius = 1.25f;
         vars->move.max_step_down = vars->move.max_step_up = vars->move.clearance = 2.0f;
-        vars->move.max_slope = 3.1415929794311523f;
-        vars->move.walk_angle = 0.523598849773407f;
-        vars->move.gravity = 0.008f;
+        vars->move.max_slope = DEG(180);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
         vars->reaction.no_motion = 1;
         moby_set_state(obj, ROBOT_GUARD_RESTS, ROBOT_GUARD_IS_CALM);
         if (obj->next_seq)
@@ -119,7 +121,7 @@ void robot_guard_init_update_state_pal(Moby *obj) {
     }
     if (obj->in_view) {
         angle = IntToFloat(g_frame_l12_counter % 50);
-        angle = angle * 6.2831854820251465f / IntToFloat(50) - 3.1415927410125732f;
+        angle = angle * (2 * PI) / IntToFloat(50) - PI;
         obj->glow_color = PulseColor(0x80808080, 0x80303030, angle);
     }
     value_set_and_smooth_pal(obj, &vars->head_turn, 1, 1, g_robot_guard_smooth_value);
@@ -132,5 +134,5 @@ extern int g_moby_init_state_value __attribute__((sda));
 /* Sets the object's byte at +0x95 to 9 and stores a level-wide halfword, scaled for 50 Hz, in its private data. */
 void moby_init_state_byte_pal(Moby *moby) {
     moby->behavior = ROBOT_GUARD_LOSES_TURN;
-    ((RobotGuardVars *)moby->pvars)->wait_timer = ((s32)(g_moby_init_state_value) * 5 + 2) / 6;
+    ((RobotGuardVars *)moby->pvars)->wait_timer = PAL_FRAMES(g_moby_init_state_value);
 }

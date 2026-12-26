@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/three_part_turret.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ void three_part_turret_update_parts(Moby *moby)
     /* 0x95 of the moby is the behavior. */
     if ((moby->behavior != TURRET_BEHAVIOR_WAIT) && (moby->state != TURRET_HOVERS)
         && (moby->behavior != TURRET_BEHAVIOR_HURT) && (vars->rotors_stand_still == 0)) {
-        vars->rotor_angle = FastAddRotations(vars->rotor_angle, 0.3141593039035797f /* 18 degrees */);
+        vars->rotor_angle = FastAddRotations(vars->rotor_angle, DEG(18) /* 18 degrees */);
         if (0.00001f <= math_fabs(vars->rotor_angle)) {
             Moby *rotor;
 

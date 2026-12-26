@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -49,7 +50,7 @@ void enemy_update_move_by_type_pal(Moby *object)
             if (object->command == 0) return;
             FastVecSub(local, state->point, object->position);
             rotation = &object->rot[2];
-            vec_scale_to_length(local, local, state->walk_speed * 0.020000001f);
+            vec_scale_to_length(local, local, state->walk_speed * PAL_SPEED(PER_SEC(1)));
             heading = fast_arc_tan(state->point[0] - object->position[0],
                                     state->point[1] - object->position[1]);
             math_approach_target_with_direction_mode(rotation, (float *)&state->move.turn_velocity, 0, heading, state->move.turn_accel,
@@ -101,7 +102,7 @@ void enemy_update_move_by_type_pal(Moby *object)
         hero_set_control_motion_and_step(object, velocity);
         state->move.radius = scale;
         if (vector_length_sq(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
-            (state->bite_count)++;
+            state->bite_count++;
             position = object->position;
             FastVecAdd(position, position, state->move.last_step);
             reflect_vector(velocity, local, &g_normalize_scratch_vec);

@@ -1,9 +1,11 @@
 /* train_l18_update_pal, the PAL copy of train_l18_update: the same C at 50 Hz (frame constants
-   rescaled, tick counts through (x * 5 + 2) / 6).
+   rescaled, tick counts through PAL_FRAMES(x)).
    Per-frame update of the grelbin-style effect moby (L18, L19 and L20): a seven-state switch that
    blends the instance's colors and vectors from the state timer, steps the timer, and
    handles the hero hit loop and the sound slots. Needs -g and -ffast-math (min/max). */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -152,7 +154,7 @@ void train_l18_update_pal(Moby *moby)
             vars->fD8 = 0.0f;
             path = g_path_l18_table[vars->iB0];
             ratio = 1.0f / fast_vec_dist(path + 0x10, path + 0x20);
-            vars->fDC = ratio * (0.020000001f * vars->fD0);
+            vars->fDC = ratio * (PAL_SPEED(PER_SEC(1)) * vars->fD0);
             qcopy(moby->position, path + 0x10);
             vars->iE0 = -1;
         }
@@ -187,7 +189,7 @@ void train_l18_update_pal(Moby *moby)
         break;
     case 1:
         if (flag_set_first_pending(moby) != 0) {
-            vec_scale_to_length(vars->v80, moby->rot_rows, vars->fD0 * 0.020000001f);
+            vec_scale_to_length(vars->v80, moby->rot_rows, vars->fD0 * PAL_SPEED(PER_SEC(1)));
         }
         if (vars->iB0 != -1) {
             path_sample_position(g_path_l18_table[vars->iB0], 0, moby->position, moby->rot, 0, vars->fD8);
@@ -243,7 +245,7 @@ void train_l18_update_pal(Moby *moby)
                         hero_l18_set_move_state(HERO_STATE_IDLE, 1);
                         damage = (f32)g_player_stats[0] * 30.0f;
                         moby_queue_hit(target, moby, 0x10001, g_hero.motion.pos, vm[1], damage > 100.0f ? damage : 100.0f);
-                        vars->iE0 = (g_train_timer_start * 5 + 2) / 6;
+                        vars->iE0 = PAL_FRAMES(g_train_timer_start);
                         SpawnExplosion(g_hero.motion.pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                     } else {
                         FastVecScale(vm[1], moby->rot_rows, g_train_push_speed_forward);
@@ -258,9 +260,9 @@ void train_l18_update_pal(Moby *moby)
                 for (i = 0; i < g_train_flash_count; i++) {
                     matrix_mul_vec3(vm[1], g_train_offset_vector_b, moby->rot_rows);
                     FastVecAdd(vm[1], vm[1], moby->position);
-                    speed = math_random_float_range(g_train_l18_speed_min, g_train_l18_speed_max) * 0.020000001f;
+                    speed = math_random_float_range(g_train_l18_speed_min, g_train_l18_speed_max) * PAL_SPEED(PER_SEC(1));
                     vec_scale_to_length(vm[2], moby->rot_rows[1], math_random_int_below(2) != 0 ? -speed : speed);
-                    vm[2][2] = math_random_float_range(-0.10000001f, 0.020000001f);
+                    vm[2][2] = math_random_float_range(-PAL_SPEED(PER_SEC(5)), PAL_SPEED(PER_SEC(1)));
                     vm[2][3] = -0.012f;
                     part_spawn_white_flash(vm[1], vm[2], 0, math_random_float_range(g_train_flash_scale_min, g_train_flash_scale_max));
                 }
@@ -269,8 +271,8 @@ void train_l18_update_pal(Moby *moby)
         break;
     case 5:
         flag_set_first_pending(moby);
-        ratio = g_train_turn_angle * 0.0003490659f;
-        vars->v80[2] = vars->v80[2] - g_train_sink_rate * 0.00040000002f;
+        ratio = g_train_turn_angle * PAL_SPEED(DEG_PER_SEC(1));
+        vars->v80[2] = vars->v80[2] - g_train_sink_rate * PAL_ACCEL(PER_SEC_SQ(1));
         moby->rot[1] = FastAddRotations(moby->rot[1], ratio);
         FastVecAdd(moby->position, moby->position, vars->v80);
         break;
@@ -282,23 +284,23 @@ void train_l18_update_pal(Moby *moby)
             vars->fC0 = g_train_l18_value_low;
             matrix_mul_vec3(vars->v90, g_train_offset_vector_c, moby->rot_rows);
             FastVecAdd(vars->v90, moby->position, vars->v90);
-            vec_scale_to_length(vars->v80, moby->rot_rows, g_train_speed_a * 0.020000001f);
+            vec_scale_to_length(vars->v80, moby->rot_rows, g_train_speed_a * PAL_SPEED(PER_SEC(1)));
             moby->flags |= 8;
             snd_play_from_class_bank(1, 0, moby, 0xD5C);
             if (moby->in_view != 0) {
                 part_spawn_spray(moby);
             }
         } else if (moby->command == 0) {
-            FastVecScale(moby->rot_rows, moby->rot_rows, g_train_l18_accel_by_video[g_is_pal_video[0] != 0] * 0.020000001f + 1.0f);
+            FastVecScale(moby->rot_rows, moby->rot_rows, g_train_l18_accel_by_video[g_is_pal_video[0] != 0] * PAL_SPEED(PER_SEC(1)) + 1.0f);
             vars->fC0 = g_train_l18_value_low + (g_train_l18_value_mid[0] - g_train_l18_value_low) * (IntToFloat(moby_timer(moby)) / ((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f));
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / ((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f), g_train_color_table[0], g_train_color_table[1]);
             if (((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f) < (f32)moby_timer(moby)) {
                 moby->command = 1;
-                vec_scale_to_length(vars->v80, moby->rot_rows, g_train_speed_b * 0.020000001f);
+                vec_scale_to_length(vars->v80, moby->rot_rows, g_train_speed_b * PAL_SPEED(PER_SEC(1)));
                 moby->state_time = 0;
             }
         } else if (moby->command == 1) {
-            FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f - g_train_l18_drag_by_video[g_is_pal_video[0] != 0] * 0.020000001f);
+            FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f - g_train_l18_drag_by_video[g_is_pal_video[0] != 0] * PAL_SPEED(PER_SEC(1)));
             vars->fC0 = g_train_l18_value_mid[0] + (g_train_l18_value_high[0] - g_train_l18_value_mid[0]) * (IntToFloat(moby_timer(moby)) / ((g_train_phase_two_frames * 5.0f + 2.0f) / 6.0f));
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / ((g_train_phase_two_frames * 5.0f + 2.0f) / 6.0f), g_train_color_table[1], g_train_color_table[2]);
             moby->alpha = FloatToInt((1.0f - IntToFloat(moby_timer(moby)) / ((g_train_phase_two_frames * 5.0f + 2.0f) / 6.0f)) * 128.0f);
@@ -334,14 +336,14 @@ void train_l18_update_pal(Moby *moby)
             matrix_mul_vec3(vars->v90, g_train_offset_vector_d, vm[0]);
             FastVecScale(vars->v90, vars->v90, IntToFloat(vars->iCC) + 1.0f);
             FastVecAdd(vars->v90, moby->position, vars->v90);
-            vec_scale_to_length(vars->v80, moby->rot_rows, (IntToFloat(vars->iCC) + 1.0f) * (0.020000001f * g_train_speed_by_video[g_is_pal_video[0] != 0]));
+            vec_scale_to_length(vars->v80, moby->rot_rows, (IntToFloat(vars->iCC) + 1.0f) * (PAL_SPEED(PER_SEC(1)) * g_train_speed_by_video[g_is_pal_video[0] != 0]));
             moby->flags |= 8;
             if (moby->in_view != 0) {
                 part_spawn_spray(moby);
             }
             snd_play_from_class_bank(1, 0, moby, 0xD5C);
         } else if (moby->command == 1) {
-            FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f / (1.0f - g_train_l18_drag_by_video[g_is_pal_video[0] != 0] * 0.020000001f));
+            FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f / (1.0f - g_train_l18_drag_by_video[g_is_pal_video[0] != 0] * PAL_SPEED(PER_SEC(1))));
             vars->fC0 = g_train_l18_value_high[0] + (g_train_l18_value_mid[0] - g_train_l18_value_high[0]) * (IntToFloat(moby_timer(moby)) / ((g_train_phase_two_frames * 5.0f + 2.0f) / 6.0f));
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / ((g_train_phase_two_frames * 5.0f + 2.0f) / 6.0f), g_train_color_table[2], g_train_color_table[1]);
             moby->alpha = FloatToInt(IntToFloat(moby_timer(moby)) * 128.0f / ((g_train_phase_two_frames * 5.0f + 2.0f) / 6.0f));
@@ -349,11 +351,11 @@ void train_l18_update_pal(Moby *moby)
                 moby->alpha = 0x80;
                 moby->command = 0;
                 moby->flags &= ~8;
-                vec_scale_to_length(vars->v80, moby->rot_rows, vars->fD0 * 0.020000001f);
+                vec_scale_to_length(vars->v80, moby->rot_rows, vars->fD0 * PAL_SPEED(PER_SEC(1)));
                 moby->state_time = 0;
             }
         } else if (moby->command == 0) {
-            FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f / (g_train_l18_accel_by_video[g_is_pal_video[0] != 0] * 0.020000001f + 1.0f));
+            FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f / (g_train_l18_accel_by_video[g_is_pal_video[0] != 0] * PAL_SPEED(PER_SEC(1)) + 1.0f));
             vars->fC0 = g_train_l18_value_mid[0] + (g_train_l18_value_low - g_train_l18_value_mid[0]) * (IntToFloat(moby_timer(moby)) / ((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f));
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / ((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f), g_train_color_table[1], g_train_color_table[0]);
             if (((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f) < (f32)moby_timer(moby)) {

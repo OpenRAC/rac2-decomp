@@ -78,12 +78,12 @@ void follow_camera_hide_obstructions_pal(char *obj)
                     span=dot/span;
                     t=FastArcSin(span);
                     }
-                    t=math_fabs(1.5707963705062866f-t);
-                    if(t<0.4363323450088501f) {
+                    t=math_fabs(1.5707964f-t);
+                    if(t<0.43633235f) {
                         FastVecCross(turn_axis,move,axis);
                         vec_scale_to_length(turn_axis,turn_axis,1.0f);
-                        if(FastVecDot(turn_axis,to_moby)>0.0f)math_apply_axis_rotation_to_quat(move,move,camera->up,-0.01745329424738884f);
-                        else math_apply_axis_rotation_to_quat(move,move,camera->up,0.01745329424738884f);
+                        if(FastVecDot(turn_axis,to_moby)>0.0f)math_apply_axis_rotation_to_quat(move,move,camera->up,-0.017453294f);
+                        else math_apply_axis_rotation_to_quat(move,move,camera->up,0.017453294f);
                     }
                 }
             }

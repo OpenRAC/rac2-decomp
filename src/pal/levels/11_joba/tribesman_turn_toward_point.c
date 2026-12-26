@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/joba_tribesman.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -70,23 +71,23 @@ int tribesman_turn_toward_point_pal(Moby *object, void *target, f32 desired_head
         int collision = vars->node_index;
         angle = 0.0f;
         ComputeRegionRouteHeading(object->position, target, &angle, vars->route_nodes, collision, &vars->route_node, &vars->route_next, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.010053098f, 0.005026549f, 0.25132746f, &vars->brake, 0);
-        if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frame_speed, &vars->walk_speed, distance, acceleration, acceleration, speed * 0.020000001f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), &vars->brake, 0);
+        if (FastDiffRots(object->rot[2], angle) < DEG(30)) {
+            math_step_value_toward_target(&frame_speed, &vars->walk_speed, distance, acceleration, acceleration, speed * PAL_SPEED(PER_SEC(1)));
         } else {
             vars->walk_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desired_heading, 0.010053098f, 0.28800002f, 0.25132746f, &vars->brake, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], desired_heading, PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(0.2f), PAL_SPEED(PER_SEC(DEG(720))), &vars->brake, 0);
         ApproachValue(&vars->walk_speed, 0.0f, acceleration);
-        if (vars->walk_speed == 0.0f && FastDiffRots(object->rot[2], desired_heading) < 0.0872664749622345f) {
+        if (vars->walk_speed == 0.0f && FastDiffRots(object->rot[2], desired_heading) < DEG(5)) {
             vars->brake = 0.0f;
             done = 1;
         }
     }
     vec_scale_to_length(displacement, object->rot_rows, vars->walk_speed);
     FastVecAdd(destination, displacement, object->position);
-    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
+    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, DEG(30), 0))
         vars->stuck_frames += 1;
     if (vars->stuck_frames >= 30) {
         vars->stuck_frames = 0;
@@ -108,6 +109,6 @@ void tribesman_rearm_guard_nodes_pal(Moby *object)
     FastDecTimer(&vars->info.hit_timer);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
-    joint_turn_update(object, &vars->joint4_turn, 4, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &vars->joint4_turn, 4, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
     value_set_and_smooth_pal(object, &vars->joint4_turn, 4, 1, 3.5f);
 }

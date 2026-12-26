@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/smolg_follower.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -72,7 +73,7 @@ void follower_l17_update_pal(Moby *obj)
                       obj->position, obj->rot, target, dir);
         target[2] = 0;
         FastVecSub(delta, target, obj->position);
-        *(VecQuad *)target = *(VecQuad *)delta;
+        vec_copy(target, delta);
         dir[0] = FastCos(obj->rot[2]);
         dir[1] = FastSin(obj->rot[2]);
         dir[2] = 0;
@@ -82,7 +83,7 @@ void follower_l17_update_pal(Moby *obj)
     stage[1] = FastSin(obj->rot[2]) * state->step;
     stage[2] = 0;
     moby_ride_from_poses(&state->ride, stage, obj->rot, obj->rot);
-    obj->anim_speed = state->step * 12.499999f;
+    obj->anim_speed = state->step * PAL_TO_USA_SPEED(14.999999f);
 
     if (math_fabs(obj->anim_speed) < 0.1f) {
         if (state->sound != -1) {

@@ -5,7 +5,7 @@
 #include "game/render.h"
 
 /* menu_draw_challenge_pal (PAL, levels 2, 3, 4, 9, 12, 17, 20 and 30): the PAL copy of
-   menu_draw_challenge, from v2.00's menu_draw_challenge_us2 (menu_draw_challenge.c). It uses PAL's
+   menu_draw_challenge, from v2.00's menu_draw_challenge_us2 menu_draw_challenge.c. It uses PAL's
    text ids. Both header labels are drawn at x 254 with text_draw_centered_small and move up one pixel when
    the display mode is 1; in that mode the bottom label moves down two pixels. */
 

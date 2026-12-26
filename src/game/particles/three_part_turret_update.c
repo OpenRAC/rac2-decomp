@@ -1,6 +1,7 @@
 /* KEPT: the hero's moby is read as a field of g_hero, not as a symbol of its own: that gives retail's order in
    TURRET_STRIKES. */
 #include "common.h"
+#include "units.h"
 #include "structs/three_part_turret.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -35,8 +36,8 @@ enum {
 #define KEEP_BEHAVIOR -1 /* for moby_set_state */
 
 /* For moby_set_controller_speed_limits. */
-#define WALK_SPEEDS 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f
-#define RUN_SPEEDS 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f
+#define WALK_SPEEDS PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360))
+#define RUN_SPEEDS PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(4), PER_SEC(DEG(360))
 
 extern char g_str_turret_ticks_debug[];
 
@@ -167,13 +168,13 @@ void three_part_turret_update(Moby *moby)
     case TURRET_IDLES:
         break;
     case TURRET_HOVERS:
-        moby_wobble(moby, &vars->sway_phase, &vars->sway_turn, 0.06981318f, 0.052359886f, 0.013089972f);
+        moby_wobble(moby, &vars->sway_phase, &vars->sway_turn, DEG(4), PER_SEC(DEG(180)), PER_SEC(DEG(45)));
         break;
     case TURRET_DROPS:
         vars->ticks++;
         moby_turn_toward_position(moby, g_hero.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal((s32)&moby->rot[0], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, PER_SEC(1), 0.0f, PER_SEC(4));
+        math_spring_float_to_goal((s32)&moby->rot[0], 0.0f, (s32)&vars->tilt_speed, PER_SEC(1), 0.0f, PER_SEC(4));
         {
             float level = coll_probe_ground_height_below(moby->position, 0, 0.5f);
 
@@ -197,12 +198,12 @@ void three_part_turret_update(Moby *moby)
     case TURRET_FALLS:
         vars->ticks++;
         moby_turn_toward_position(moby, g_hero.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal((s32)&moby->rot[0], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, PER_SEC(1), 0.0f, PER_SEC(4));
+        math_spring_float_to_goal((s32)&moby->rot[0], 0.0f, (s32)&vars->tilt_speed, PER_SEC(1), 0.0f, PER_SEC(4));
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         goal = ground - 3.0f;
         if (moby->position[2] - ground > 0.05f) {
-            math_step_value_toward_target(&moby->position[2], &vars->height_speed, goal, 0.016666668f, 0.16333334f, 0.16666667f);
+            math_step_value_toward_target(&moby->position[2], &vars->height_speed, goal, PER_SEC(1), PER_SEC(9.8f), PER_SEC(10));
         } else {
             STUB_printf(g_str_turret_ticks_debug, vars->ticks);
             moby_set_state(moby, TURRET_LANDS, KEEP_BEHAVIOR);
@@ -220,13 +221,13 @@ void three_part_turret_update(Moby *moby)
         }
         break;
     case TURRET_COMES_DOWN:
-        math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, PER_SEC(1), 0.0f, PER_SEC(4));
         euler_rotation_basis(moby->rot_rows, moby->rot);
         moby_turn_toward_position(moby, g_hero.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         goal = ground - 3.0f;
         if (moby->position[2] - ground > 0.05f) {
-            math_step_value_toward_target(&moby->position[2], &vars->height_speed, goal, 0.025000002f, 0.16333334f, 0.25f);
+            math_step_value_toward_target(&moby->position[2], &vars->height_speed, goal, PER_SEC(1.5f), PER_SEC(9.8f), 0.25f);
         } else {
             moby_set_state(moby, TURRET_LANDS, KEEP_BEHAVIOR);
             if (moby->next_seq != ANIM_LAND) {
@@ -250,7 +251,7 @@ void three_part_turret_update(Moby *moby)
         moby->rot[2] = fast_arc_tan(delta.f[0], delta.f[1]);
         moby->rot[1] = fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        vec_spring_to_target((s32)moby->position, (s32)&target, (s32)&vars->height_speed, 0.016666668f, 0.0f, 0.33333334f);
+        vec_spring_to_target((s32)moby->position, (s32)&target, (s32)&vars->height_speed, PER_SEC(1), 0.0f, PER_SEC(20));
         if (fast_vec_dist(moby->position, &target) < 0.4f) {
             if (moby->next_seq != ANIM_COME_DOWN) {
                 anim_start_blended(moby, ANIM_COME_DOWN, 0, 10);
@@ -269,7 +270,7 @@ void three_part_turret_update(Moby *moby)
         break;
     case TURRET_WALKS:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.8f
-            && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1])) < 0.38397247f /* 22 degrees */) {
+            && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1])) < DEG(22) /* 22 degrees */) {
             moby_set_state(moby, TURRET_STRIKES, KEEP_BEHAVIOR);
             if (moby->next_seq != ANIM_STRIKE) {
                 anim_start_blended(moby, ANIM_STRIKE, 4, 3);

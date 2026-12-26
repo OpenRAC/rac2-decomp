@@ -35,15 +35,15 @@ void hero_exit_vehicle_mode_pal(s32 keep)
     Moby *current;
 
     if (hero[0x22B4] == 1) {
-        *(s32 *)(hero + 0x24D0) = *(s32 *)(hero + 0x24CC);
-        *(s32 *)(hero + 0x24CC) = *(s16 *)(hero + 0x24D4);
-        if (*(void **)(hero + 0x1860)) {
-            DeleteMoby(*(void **)(hero + 0x1860));
-            *(void **)(hero + 0x1860) = 0;
+        g_hero.health.vehicle_mode_hp = g_hero.health.hp;
+        g_hero.health.hp = g_hero.health.saved_hp;
+        if (g_hero.clank_pack_moby) {
+            DeleteMoby(g_hero.clank_pack_moby);
+            g_hero.clank_pack_moby = 0;
         }
-        if (*(void **)(hero + 0x1864)) {
-            DeleteMoby(*(void **)(hero + 0x1864));
-            *(void **)(hero + 0x1864) = 0;
+        if (g_hero.antenna_moby) {
+            DeleteMoby(g_hero.antenna_moby);
+            g_hero.antenna_moby = 0;
         }
     }
     base = (u8 *)&g_hero;
@@ -63,7 +63,7 @@ void hero_exit_vehicle_mode_pal(s32 keep)
         base[0x22B5] = 0;
     }
     attachment_reset_all();
-    g_hero.vehicle_mode = 0;
+    g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(35, 0, menu_init_panel_layout_pal, weapon_wheel_update_select_pal, weapon_wheel_draw_pal, 0, 0);
     level_run_slot_callback(3);
     attached = (u8 *)g_hero.vehicle_moby;
@@ -77,14 +77,14 @@ void hero_exit_vehicle_mode_pal(s32 keep)
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
     current = (u8 *)g_hero.moby;
-    if ((current->seq) != 255) {
-        value = anim_copy_entry_data((char *)current, (current->seq), (current->frame), (s32)g_anim_entry_buffer_low);
-        *(s32 *)((u8 *)g_hero.moby + 0x58) = value;
+    if (current->seq != 255) {
+        value = anim_copy_entry_data((char *)current, current->seq, current->frame, (s32)g_anim_entry_buffer_low);
+        g_hero.moby->cur_frame_data = value;
     }
     current = (u8 *)g_hero.moby;
-    value = anim_copy_entry_data((char *)current, (current->next_seq), (current->next_frame), (s32)g_anim_entry_buffer_high);
-    *(s32 *)((u8 *)g_hero.moby + 0x5C) = value;
-    if (g_hero.state.current == 0x61) {
+    value = anim_copy_entry_data((char *)current, current->next_seq, current->next_frame, (s32)g_anim_entry_buffer_high);
+    g_hero.moby->next_frame_data = value;
+    if (g_hero.state.current == HERO_STATE_CUTSCENE) {
         switch (g_hero_vehicle_mode[0]) {
         case 2:
         case 6:
@@ -93,5 +93,5 @@ void hero_exit_vehicle_mode_pal(s32 keep)
     }
     hero_l20_set_move_state_pal(HERO_STATE_IDLE, 1);
 done:
-    if (g_hero.vehicle_mode == 4) cam_reset_default();
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) cam_reset_default();
 }

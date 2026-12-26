@@ -34,17 +34,17 @@ void tab_screen_init_pal(UiTabScreen *self, UiPool *parent) {
     if (parent != 0) {
         allocation = ui_use_cell(0x10, pool_alloc_cell(parent));
         self->position = allocation;
-        (*(s32 *)((s8 *)(allocation) + (4))) = 0;
-        (*(s32 *)((s8 *)(allocation) + (8))) = 0;
-        (*(s32 *)((s8 *)(allocation) + (0xC))) = 0;
-        (*(s32 *)((s8 *)(allocation) + (0))) = 0;
+        (*(s32 *)((s8 *)allocation + 4)) = 0;
+        (*(s32 *)((s8 *)allocation + 8)) = 0;
+        (*(s32 *)((s8 *)allocation + 0xC)) = 0;
+        (*(s32 *)((s8 *)allocation + 0)) = 0;
     }
-    (self->enabled) = 1;
-    (*(f32 *)((s8 *)(self->position) + (0))) = 251.0f;
+    self->enabled = 1;
+    (*(f32 *)((s8 *)self->position + 0)) = 251.0f;
     highlight = &self->inner;
     widget_b = &self->frame;
     widget_c = &self->border;
-    (*(f32 *)((s8 *)(self->position) + (4))) = 170.0f;
+    (*(f32 *)((s8 *)self->position + 4)) = 170.0f;
     frame = &self->cursor;
     sprite_init(&self->back, g_menu_widget_desc_first, parent);
     icon = &self->icon;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -46,7 +47,7 @@ void firefly_update_collision_and_light(Moby *moby)
             qcopy(effect_position, object_position);
             effect_position[2] += 1.0f;
             vars->glow_level = 0.01f;
-            vars->glow_slot = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.01f, 0.008999999612569809f, 0.003000000026077032f);
+            vars->glow_slot = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.01f, 0.009f, 0.003f);
         } else {
             vars->glow_level += 0.01f;
             if (vars->glow_level > 1.0f) vars->glow_level = 1.0f;
@@ -76,7 +77,7 @@ void firefly_update_collision_and_light(Moby *moby)
     if (moby->state == 8) vars->fall_speed = 1.0f;
     else if (moby->state >= 6 && fast_dec_word_timer((int *)&vars->timer_25C)) {
         if (vars->fall_speed > -1.75f) vars->fall_speed = math_random_float_range(0.5f, 1.1f);
-        else vars->fall_speed = math_random_float_range(1.6500000953674316f, 5.0f);
+        else vars->fall_speed = math_random_float_range(PER_SEC(99), 5.0f);
         vars->timer_25C = math_random_int_range(110, 60);
     }
 }

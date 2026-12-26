@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -23,7 +24,7 @@ void part_claim_debris_piece_pal(void *owner)
         if (debris->owner == 0) {
             debris->owner = owner;
             debris->spin = math_random_angle();
-            debris->speed = math_random_signed_float_range(1200.0f, 1400.0f) * 0.0003490659f;
+            debris->speed = math_random_signed_float_range(1200.0f, 1400.0f) * PAL_SPEED(DEG_PER_SEC(1));
             debris->life = 0x1F;
             debris->scale = math_random_float_range(0.3f, 0.4f);
             moby_get_facing_direction(g_hero.moby->position, out);

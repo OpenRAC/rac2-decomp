@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
@@ -53,9 +54,9 @@ void RunLevelTransition_pal(void)
     g_current_game_mode[0]=GAME_MODE_SPACE;
     ((TransitionState *)g_hero_moby_default)->phase=0;
     ((TransitionState *)g_hero_moby_default)->scene=0;
-    if(g_small_data_value[0]==22 || g_current_map_index[0]==22) ((TransitionState *)g_hero_moby_default)->scene=1;
-    else if(g_small_data_value[0]==23 || g_current_map_index[0]==23) ((TransitionState *)g_hero_moby_default)->scene=1;
-    else if(g_small_data_value[0]==26 || g_current_map_index[0]==26) ((TransitionState *)g_hero_moby_default)->scene=2;
+    if(g_small_data_value[0]==22 || g_current_map_index[0]==LEVEL_DOBBO_ORBIT) ((TransitionState *)g_hero_moby_default)->scene=1;
+    else if(g_small_data_value[0]==23 || g_current_map_index[0]==LEVEL_DAMOSEL_ORBIT) ((TransitionState *)g_hero_moby_default)->scene=1;
+    else if(g_small_data_value[0]==26 || g_current_map_index[0]==LEVEL_JAMMING_ARRAY) ((TransitionState *)g_hero_moby_default)->scene=2;
     if(g_small_data_value[0]==14 && !g_glow_marker_flag) ((TransitionState *)g_hero_moby_default)->scene=3;
     if(g_map_unlocked_flags[0] && g_small_data_value[0] && !(g_progress_flags_d&0x200)) g_transition_pending_sound=0xa9;
     else if(g_map_unlocked_flags[1] && g_small_data_value[0]!=1 && !(g_progress_flags_a&0x800000))g_transition_pending_sound=23;
@@ -87,13 +88,13 @@ void RunLevelTransition_pal(void)
     ((TransitionFog *)g_view_params)->far_plane=524288.0f;
     ((TransitionFog *)g_view_params)->near_intensity=255.0f;
     ((TransitionFog *)g_view_params)->far_intensity=128.0f;
-    g_fog_color.unk_000=*(unsigned char *)&((TransitionFog *)g_view_params)->red;
-    g_fog_color.unk_001=*(unsigned char *)&((TransitionFog *)g_view_params)->green;
-    g_fog_color.unk_002=*(unsigned char *)&((TransitionFog *)g_view_params)->blue;
-    g_fog_color.unk_004=((TransitionFog *)g_view_params)->near_plane;
-    g_fog_color.unk_008=((TransitionFog *)g_view_params)->far_plane;
-    g_fog_color.unk_00C=((TransitionFog *)g_view_params)->near_intensity;
-    g_fog_color.unk_010=((TransitionFog *)g_view_params)->far_intensity;
+    g_fog_color.r=*(unsigned char *)&((TransitionFog *)g_view_params)->red;
+    g_fog_color.g=*(unsigned char *)&((TransitionFog *)g_view_params)->green;
+    g_fog_color.b=*(unsigned char *)&((TransitionFog *)g_view_params)->blue;
+    g_fog_color.near=((TransitionFog *)g_view_params)->near_plane;
+    g_fog_color.far=((TransitionFog *)g_view_params)->far_plane;
+    g_fog_color.near_value=((TransitionFog *)g_view_params)->near_intensity;
+    g_fog_color.far_value=((TransitionFog *)g_view_params)->far_intensity;
     SetBackgroundColor(0,0,0);
     if(g_small_data_value[0]<0) {
         while(((TransitionAudio *)g_memcard_state)->state>=3 || ((TransitionAudio *)g_memcard_state)->request>=0){

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/save.h"
 #include "game/math.h"
@@ -55,7 +56,7 @@ char *vaporizer_bolt_spawn(char *position,char *velocity,int id,int mode)
         qcopy(location,position);
         object->state=0;
         vec_add_transformed_or_copy(state,velocity,position);
-        frames=0.016666668f * (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed;
+        frames=PER_SEC(1) * (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed;
         state->frames=FloatToInt(128.0f / frames);
         /* Call and division in one statement: retail has no line label between them,
            so no division padding (docs/build/compiler-notes.md). */

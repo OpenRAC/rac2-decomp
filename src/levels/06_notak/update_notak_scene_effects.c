@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -51,11 +53,11 @@ void UpdateNotakSceneEffects(void)
             char *state = obj->pvars;
 
             if (state)
-                math_store_angle_update_result(obj, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545f);
+                math_store_angle_update_result(obj, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
 
-    if (g_current_map_index != 6 || g_scene_object_list.active)
+    if (g_current_map_index != LEVEL_NOTAK || g_scene_object_list.active)
         return;
 
     ship = g_scene_object_list.objects[2];
@@ -65,7 +67,7 @@ void UpdateNotakSceneEffects(void)
     moby_transform_joint_to_world(ship, 0, left);
     moby_transform_joint_to_world(ship, 1, right);
     rotation = math_random_int_below(16);
-    vec_scale_to_length(velocity, ship->rot_rows[0], 0.7333333492f);
+    vec_scale_to_length(velocity, ship->rot_rows[0], PER_SEC(44));
     if (math_random_int_below(2))
         rotation = -rotation;
     qcopy(position, left);
@@ -101,7 +103,7 @@ void UpdateNotakSceneEffects(void)
         tail->frame = (*(unsigned char *)(&first->timer));
     }
 
-    *(VecQuad *)shift = *(VecQuad *)ship->rot_rows[1];
+    vec_copy(shift, ship->rot_rows[1]);
     vec_scale_to_length(shift, shift, 0.3f);
     FastVecAdd(position, position, shift);
 

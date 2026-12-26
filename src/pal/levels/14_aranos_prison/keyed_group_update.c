@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -72,7 +73,7 @@ void keyed_group_update_pal(Moby *moby)
     }
     if (vars->wrap_count != 0) {
         if (FastDecTimer(&vars->timer) != 0) {
-            vars->timer = (vars->wrap_count * 5 + 2) / 6;
+            vars->timer = PAL_FRAMES(vars->wrap_count);
             for (key_walk = g_group_entity_lists[moby->group];
                  moby->group != MOBY_NO_GROUP && moby->group <= g_group_link_limit && key_walk != 0 &&
                  ((key_walk != 0 && (short)key_walk[-1] >= 0) || key_walk == g_group_entity_lists[moby->group]);

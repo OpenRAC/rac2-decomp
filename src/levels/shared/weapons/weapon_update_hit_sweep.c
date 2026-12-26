@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -22,7 +23,7 @@ void weapon_update_hit_sweep(Moby *object)
     object->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
     limit=(IntToFloat(table[globals[12]*0xE0+4]!=0)+1.0f)*3.0f-0.5f;
     amount=IntToFloat(object->command);
-    amount=math_lerp_float(0.5f,limit,amount*0.06666667014360428f);
+    amount=math_lerp_float(0.5f,limit,amount*PER_SEC(4));
     effect=coll_process_hit(object->position, amount, 0x10, object, 0);
     local=*(VecQuad *)object->position;
     moby_queue_knockback_for_nodes(object,&local,g_area_hit_targets,effect,0,0x830000,2,1,*(float *)(table+globals[12]*0xE0+0x70),1.0f,1.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
@@ -26,7 +27,7 @@ extern void anim_start_free_slot_in_range(void *,int,int), anim_start_slot(void 
 void anim_choose_next(Moby *obj) {
     SpaceShipVars *ctl = obj->pvars;
     float health_ratio = ctl->info.health / ctl->info.max_health;
-    float seconds = g_hero.vehicle_hud_time * 0.00083333335f;
+    float seconds = g_hero.vehicle_hud_time * PER_SEC_SQ(3);
     if (g_anim_choose_next_disabled) return;
     if (g_frame_l22_counter && !(ctl->unk_4E0 & 0x1000000)) {
         ctl->unk_4E0 |= 0x1000000;

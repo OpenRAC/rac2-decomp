@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -44,7 +45,7 @@ int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
             float y = obj->position[1];
             float x = obj->position[0];
             angle = fast_arc_tan(g_hero.motion.pos[0] - x, g_hero.motion.pos[1] - y);
-            math_approach_target_with_direction_mode(&obj->rot[2], FastAddRotations(angle, 1.5707964897155762f), (char *)&state->field104, state->field64, state->field68, state->field6C, 0);
+            math_approach_target_with_direction_mode(&obj->rot[2], FastAddRotations(angle, DEG(90)), (char *)&state->field104, state->field64, state->field68, state->field6C, 0);
         }
         speed = FastVecLength((char *)state->velocity);
         math_approach_target_with_braking(&speed, distance, state->field70, state->field74, state->field78);

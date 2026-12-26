@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/debris_piece.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -37,14 +38,14 @@ char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation
         vars->sway_phase=math_random_angle();
         vars->fall_speed=speed;
         if(kind==0xA28 /* moby class 2600 */) {
-            vars->target_pitch=0.349065899848938f;
-            if(speed==0.0f) vars->fall_speed=math_random_float_range(9.0f,15.0f)*0.0002777777845f;
-            vars->floor_height=math_random_float_range(-3.0f,-1.5f)*0.0166666675f;
+            vars->target_pitch=DEG(20);
+            if(speed==0.0f) vars->fall_speed=math_random_float_range(9.0f,15.0f)*PER_SEC_SQ(1);
+            vars->floor_height=math_random_float_range(-3.0f,-1.5f)*PER_SEC(1);
         } else {
-            vars->target_pitch=1.5707964897155762f;
+            vars->target_pitch=DEG(90);
             if(!math_random_int_below(1)) vars->target_pitch=-vars->target_pitch;
-            if(vars->fall_speed==0.0f) vars->fall_speed=math_random_float_range(9.0f,12.0f)*0.0002777777845f;
-            vars->floor_height=math_random_float_range(-100.0f,-200.0f)*0.0166666675f;
+            if(vars->fall_speed==0.0f) vars->fall_speed=math_random_float_range(9.0f,12.0f)*PER_SEC_SQ(1);
+            vars->floor_height=math_random_float_range(-100.0f,-200.0f)*PER_SEC(1);
         }
         piece->collision=0;
         if(!life) vars->timer=FloatToInt(math_random_float_range(180.0f,240.0f));
@@ -56,16 +57,16 @@ char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation
                 euler_rotation_basis(matrix,rotation);
                 matrix_mul_vec3(direction,dimensions,matrix);
                 angle=fast_arc_tan(direction[0],direction[1]);
-                angle=FastAddRotations(angle,math_random_float_range(-1.047197699546814f,1.047197699546814f));
+                angle=FastAddRotations(angle,math_random_float_range(-DEG(60),DEG(60)));
             }
-            magnitude=math_random_float_range(0.7f,1.8f)*0.0166666675f;
+            magnitude=math_random_float_range(0.7f,1.8f)*PER_SEC(1);
             temp[0]=FastCos(angle)*magnitude;
             temp[1]=FastSin(angle)*magnitude;
             temp[2]=0;
             qcopy(vars,temp);
         } else qcopy(vars,velocity);
         if(FastVecLength(spin)==0.0f) {
-            temp[2]=math_random_float_range(0.013089971616864204f,0.03199770674109459f);
+            temp[2]=math_random_float_range(PER_SEC(DEG(45)),DEG_PER_SEC(110));
             qcopy(vars->velocity_10,temp);
         } else qcopy(vars->velocity_10,spin);
         if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+0xC)==0.0f) {

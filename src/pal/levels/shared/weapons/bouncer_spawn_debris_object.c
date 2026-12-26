@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -56,7 +57,7 @@ DebrisObject *bouncer_spawn_debris_object_pal(VecQuad *position, VecQuad *veloci
         object->angle[1] = math_random_angle();
         object->angle[2] = math_random_angle();
         euler_rotation_basis(object->rotation, object->angle);
-        spin = math_random_float_range(0.062831864f, 0.12566373f);
+        spin = math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360))));
         math_build_axis_angle_quat(&state->spin, object->matrix, spin);
         if (flag) object->scale *= g_bouncer_l00_debris_scale_2;
         else object->scale *= g_bouncer_l00_debris_scale;

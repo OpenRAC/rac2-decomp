@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
 #include "pvars/dobbo_paid_offer_npc.h"
@@ -60,7 +62,7 @@ void part_spawn_joint_sparkles(Moby *obj) {
         return;
     for (i = 12; i < 14; i++) {
         drift.q = 0;
-        drift.f[2] = -(math_random_float_range(3.5f, 4.5f) * 0.016666668f);
+        drift.f[2] = -(math_random_float_range(3.5f, 4.5f) * PER_SEC(1));
         velocity.q = (VecQuad)drift.q;
         for (j = 0; j < 2; j++) {
             moby_transform_joint_to_world(obj, i, joint_pos.f);
@@ -110,7 +112,7 @@ void dobbo_alert_group_wake_first(char *obj, s32 mode) {
     char *moby_table;
     u16 *list;
     Moby *member;
-    char *member_vars;
+    DobboPathEnemyVars *member_vars;
 
     if (mode == 0) {
         return;
@@ -131,8 +133,8 @@ void dobbo_alert_group_wake_first(char *obj, s32 mode) {
         member = moby_table + ((*list & 0x7FFF) << 8);
         if (member->oclass == 0xD57 /* moby class 3415 */) {
             member_vars = member->pvars;
-            if (*(s16 *)(member_vars + 0x26A) == 0) {
-                *(s16 *)(member_vars + 0x26A) = 1;
+            if (member_vars->is_flying == 0) {
+                member_vars->is_flying = 1;
                 return;
             }
         }
@@ -217,10 +219,10 @@ void dobbo_set_linked_state(s32 moby_index, u8 new_state) {
     if (moby == 0) {
         return;
     }
-    if (((Moby *)moby)->state == 0xFE) {
+    if (((Moby *)moby)->state == MOBY_FREE) {
         return;
     }
-    if (((Moby *)moby)->state == 0xFD) {
+    if (((Moby *)moby)->state == MOBY_DELETED) {
         return;
     }
     if (((Moby *)moby)->oclass == 0x102 /* moby class 258 */ || ((Moby *)moby)->oclass == 0xDE0 /* moby class 3552 */) {
@@ -261,10 +263,10 @@ void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 
         return;
     }
     byte_value = target->state;
-    if (byte_value == 0xFE) {
+    if (byte_value == MOBY_FREE) {
         return;
     }
-    if (byte_value == 0xFD) {
+    if (byte_value == MOBY_DELETED) {
         return;
     }
     cls = target->oclass;
@@ -294,18 +296,18 @@ void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 
 /* Hands the record's colour key to every entry the index names, negating the
    three offsets when the caller asks for it. */
 void dobbo_apply_setting_by_index(char *controller, s32 index, char *settings, s32 enable) {
-    char *vars = settings;
+    DobboPathEnemyVars *vars = settings;
     char *target = g_moby_record_table + (index << 8);
 
     if (target == 0) {
         return;
     }
     if (enable != 0) {
-        dobbo_apply_setting_linked(controller, target, *(s8 *)(vars + 0xBC), *(s8 *)(vars + 0xBD),
-                          *(s8 *)(vars + 0xBF));
+        dobbo_apply_setting_linked(controller, target, vars->reaction.small_top_time, vars->reaction.small_land_time,
+                          vars->reaction.big_land_time);
     } else {
-        dobbo_apply_setting_linked(controller, target, -*(s8 *)(vars + 0xBC), -*(s8 *)(vars + 0xBD),
-                          -*(s8 *)(vars + 0xBF));
+        dobbo_apply_setting_linked(controller, target, -vars->reaction.small_top_time, -vars->reaction.small_land_time,
+                          -vars->reaction.big_land_time);
     }
 }
 
@@ -328,7 +330,6 @@ extern u8 g_dobbo_setting_flag_a[];
 extern u8 g_dobbo_setting_flag_b[];
 extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
-extern int g_pad_held_flags;
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
 extern char g_request_l09_queue[];
 extern int g_player_bolts SDATA(D_001A79F8);
@@ -499,7 +500,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             text_print_localized_formatted(0x27d2, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l09_queue, 10)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l09_queue, 10)) {
                 STUB_printf(g_str_dobbo_setting_h);
                 balance = g_player_bolts;
                 if (g_item_owned_flags[0x197])
@@ -547,8 +548,8 @@ void part_spawn_death_sparks(char *obj)
     float initial[4];
     int i;
     *(VecQuad *)initial = 0;
-    initial[2] = -(math_random_float_range(3.5f, 4.5f) * 0.0166666675f);
-    *(VecQuad *)vel = *(VecQuad *)initial;
+    initial[2] = -(math_random_float_range(3.5f, 4.5f) * PER_SEC(1));
+    vec_copy(vel, initial);
     for (i = 0; i < 2; i++) {
         moby_transform_joint_to_world(obj, 2, pos);
         pos[2] += IntToFloat(i) * 0.015f;
@@ -595,10 +596,10 @@ void part_update_periodic_emitter(Moby *obj) {
                 Vec4 b;
                 a.q = 0;
                 b.q = 0;
-                a.f[1] = -0.033333335f;
-                a.f[2] = 0.016666668f;
+                a.f[1] = -PER_SEC(2);
+                a.f[2] = PER_SEC(1);
                 b.f[2] = 2.0f;
-                part_l00_spawn_spark_burst(obj, b.f, 0.0f, a.f, 0.033333335f, math_random_int_range(3, 7), 0, 0.7f, 15.0f, 1.0f);
+                part_l00_spawn_spark_burst(obj, b.f, 0.0f, a.f, PER_SEC(2), math_random_int_range(3, 7), 0, 0.7f, 15.0f, 1.0f);
             }
             vars->delay = math_random_int_range(0x78, 0xF0);
         }

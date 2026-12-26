@@ -1,8 +1,10 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 
 /* gfx_draw_glowing_spark_rings_pal, the PAL copy of gfx_draw_glowing_spark_rings: the same C, where 0.016666668f becomes
-   0.020000001f and the ring colour's 0xFF becomes its 50 Hz scale, 0xD4 = (0xFF * 5 + 2) / 6, with
+   0.020000001f and the ring colour's 0xFF becomes its 50 Hz scale, 0xD4 = PAL_FRAMES(0xFF), with
    the counter scaled the same way and 1/255 becoming 1/212. The longer loop keeps its float
    constants and 0xFF inside; the 20 in a local keeps k * 20 a reduced counter. */
 #include "structs/moby.h"
@@ -46,11 +48,11 @@ void gfx_draw_glowing_spark_rings_pal(Moby *obj)
 
     moby_transform_joint_to_world(obj, 0, &joint);
     if (math_random_int_below(4) == 0) {
-        vec_random_direction(&velocity, g_spark_velocity_min * 0.020000001f, g_spark_velocity_max * 0.020000001f);
+        vec_random_direction(&velocity, g_spark_velocity_min * PAL_SPEED(PER_SEC(1)), g_spark_velocity_max * PAL_SPEED(PER_SEC(1)));
         b = g_spark_angle_byte;
         part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_a, b, math_random_int_below(255), 0, g_spark_hero_scale_a);
         for (count = 2; count >= 0; count--) {
-            vec_random_direction(&step, g_spark_step_min * 0.020000001f, g_spark_step_max * 0.020000001f);
+            vec_random_direction(&step, g_spark_step_min * PAL_SPEED(PER_SEC(1)), g_spark_step_max * PAL_SPEED(PER_SEC(1)));
             FastVecAdd(&velocity, &velocity, &step);
             b = g_spark_angle_byte;
             part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_b, b, math_random_int_below(255), 0, g_spark_hero_scale_b);
@@ -61,7 +63,7 @@ void gfx_draw_glowing_spark_rings_pal(Moby *obj)
     vec_scale_to_length(&ring_step, &ring, 0.1f);
     FastVecAdd(&ring, &ring, &joint);
     for (k = 0; k < 4; k++) {
-        t = IntToFloat(0xD4 - (((g_frame_l08_counter + k * spacing) & 0xFF) * 5 + 2) / 6);
+        t = IntToFloat(0xD4 - PAL_FRAMES((g_frame_l08_counter + k * spacing) & 0xFF));
         color = FastTweenColor(g_spark_ring_color_a, g_spark_ring_color_b, math_fabs(0.5f - t * 0.004716981f));
         b = g_frame_l08_counter & 0xFF;
         if (k & 2)

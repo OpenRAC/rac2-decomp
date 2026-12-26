@@ -1,6 +1,7 @@
 /* pickup_spawn_if_not_taken_pal, the PAL copy of pickup_spawn_if_not_taken: the same C, where 0.00029088825f
    becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -49,9 +50,9 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         moby->rot[3] = r;
         vars->unk_08 = a3;
         vars->unk_04 = a2;
-        x *= 0.0003490659f;
-        y *= 0.0003490659f;
-        z *= 0.0003490659f;
+        x *= PAL_SPEED(DEG_PER_SEC(1));
+        y *= PAL_SPEED(DEG_PER_SEC(1));
+        z *= PAL_SPEED(DEG_PER_SEC(1));
         vars->spin_z = z;
         vars->spin_x = x;
         vars->spin_y = y;

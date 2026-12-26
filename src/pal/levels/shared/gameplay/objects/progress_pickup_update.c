@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -69,9 +71,9 @@ void progress_pickup_update_pal(Moby *obj)
         } else moby_set_state(obj,1,-1);
         break;
     case 1:
-        vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*0.0003490659f);
+        vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*PAL_SPEED(DEG_PER_SEC(1)));
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        if(vars->fade!=0.0f) ApproachValue(&vars->fade,0.0f,0.040000003f);
+        if(vars->fade!=0.0f) ApproachValue(&vars->fade,0.0f,PAL_SPEED(PER_SEC(2)));
         if(obj->in_view && !math_random_int_below(5)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*1.15f;
@@ -83,7 +85,7 @@ void progress_pickup_update_pal(Moby *obj)
             color=FastTweenColor(g_pickup_sparkle_color_pair,g_pickup_sparkle_color_pair_abs[1],math_random_float_range(0,1));
             speed=math_random_float_range(1,2);
             duration=math_random_int_range(60,180);
-            duration=(duration*5+2)/6;
+            duration=PAL_FRAMES(duration);
             vec_clear_128(vel);
             vel[2]=speed/IntToFloat(duration);
             part_spawn_hero_relative(pos,vel,color,size,(unsigned char)duration,(unsigned char)math_random_int_below(255),0);
@@ -114,13 +116,13 @@ void progress_pickup_update_pal(Moby *obj)
             }
         }
         if(g_hero.ground_moby!=(char *)obj) moby_set_state(obj,1,-1);
-        vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*0.0003490659f);
-        angle=FastAddRotations(vars->angle2,g_pickup_second_spin_speed*0.0003490659f);
+        vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*PAL_SPEED(DEG_PER_SEC(1)));
+        angle=FastAddRotations(vars->angle2,g_pickup_second_spin_speed*PAL_SPEED(DEG_PER_SEC(1)));
         frame=g_frame_l02_counter[0];
         vars->angle2=angle;
         if((frame&1) && vars->alpha<255) vars->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        ApproachValue(&vars->fade,1,0.040000003f);
+        ApproachValue(&vars->fade,1,PAL_SPEED(PER_SEC(2)));
         break;
     case 3:
         if(flag_set_first_pending(obj)) {
@@ -141,17 +143,17 @@ void progress_pickup_update_pal(Moby *obj)
             moby_set_flag_bit((g_moby_l02_pool[0]+vars->first),1);
             moby_set_flag_bit((g_moby_l02_pool[0]+vars->second),1);
         }
-        vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*0.0003490659f);
-        angle=FastAddRotations(vars->angle2,g_pickup_second_spin_speed*0.0003490659f);
+        vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*PAL_SPEED(DEG_PER_SEC(1)));
+        angle=FastAddRotations(vars->angle2,g_pickup_second_spin_speed*PAL_SPEED(DEG_PER_SEC(1)));
         frame=g_frame_l02_counter[0];
         vars->angle2=angle;
         if((frame&1) && vars->alpha<255) vars->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        ApproachValue(&vars->fade,1,0.040000003f);
+        ApproachValue(&vars->fade,1,PAL_SPEED(PER_SEC(2)));
         break;
     case 4:
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        ApproachValue(&vars->fade,0,0.040000003f);
+        ApproachValue(&vars->fade,0,PAL_SPEED(PER_SEC(2)));
         if(vars->fade<=0) {
             completedIndex=(unsigned short)obj->uid;
             if(completedIndex&1) {

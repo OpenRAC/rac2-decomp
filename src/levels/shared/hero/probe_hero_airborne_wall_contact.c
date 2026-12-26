@@ -2,6 +2,7 @@
  * src/overlays/shared/hero_idle_and_animation.c (GPL-3.0). */
 
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ void ProbeHeroAirborneWallContact(void)
     float height, distance, angle, limit;
 
     if (g_hero.ground_distance < 0.4f) return;
-    if (cam_get_view_space_height(g_hero.motion.velocity) < -0.3333333432674408f || g_hero.gravity_mode) return;
+    if (cam_get_view_space_height(g_hero.motion.velocity) < -PER_SEC(20) || g_hero.gravity_mode) return;
     if (g_hero.ledge_found) {
         g_hero.wall_jump_window = 0;
         return;
@@ -71,11 +72,11 @@ void ProbeHeroAirborneWallContact(void)
     if (contact == 10 || contact == 12) return;
     g_hero.wall_moby = g_collision_result.moby;
     angle = cam_get_view_space_angle((WallContactHit *)&g_collision_result.normal);
-    if (angle < 1.3089970350265503f) return;
+    if (angle < DEG(75)) return;
     transform_vector(&localNormal, (WallContactHit *)&g_collision_result.normal, g_hero.inv_rot_matrix);
     angle = fast_arc_tan(localNormal.f[0], localNormal.f[1]);
-    angle = FastDiffRots(angle, 3.1415927410125732f);
-    if (0.8726646900177002f < angle) return;
+    angle = FastDiffRots(angle, PI);
+    if (DEG(50) < angle) return;
     limit = g_hero.state.current == HERO_STATE_WALL_JUMP ? 0.95f : 0.72f;
     hero_build_relative_offset(predicted.f, 0.0f, 0.0f, 0.2f, 1);
     hero_build_relative_offset(probeEnd.f, g_hero.capsule_radius + 1.4f, 0.0f, 0.2f, 1);
@@ -85,7 +86,7 @@ void ProbeHeroAirborneWallContact(void)
     *(VecQuad *)g_hero.wall_plane = (VecQuad)g_collision_result.normal.q;
     g_hero.wall_plane[3] = fast_arc_tan(g_collision_result.normal.f[0], g_collision_result.normal.f[1]);
     if (g_hero.state.control_mode != HERO_MODE_JUMP && g_hero.state.prev_control_mode != HERO_MODE_JUMP && g_hero.state.prev2_control_mode != HERO_MODE_JUMP) return;
-    if (g_hero.wall_jump_used && FastDiffRots(g_hero.wall_jump_plane[3], g_hero.wall_plane[3]) < 2.967060089111328f) return;
+    if (g_hero.wall_jump_used && FastDiffRots(g_hero.wall_jump_plane[3], g_hero.wall_plane[3]) < DEG(170)) return;
     g_hero.low_wall_jumps = 0;
     if (contact == 15) g_hero.low_wall_jumps = 1;
     else if (g_hero.wall_jump_count) return;

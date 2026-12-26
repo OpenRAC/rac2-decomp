@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -40,7 +41,7 @@ void racer_update_trails_pal(void)
         }
         for (j = 0; j < count; j++) {
             float width_step = 0.0009f;
-            gravity = 0.0028000001f;
+            gravity = PAL_ACCEL(PER_SEC_SQ(7));
             point = trail->points[j];
             age = &trail->ages[j];
             velocity = trail->velocities[j];

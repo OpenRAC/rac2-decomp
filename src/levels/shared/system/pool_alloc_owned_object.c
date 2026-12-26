@@ -70,7 +70,7 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         *(float *)(child + 0xf8) = fast_arc_tan(direction[0], direction[1]);
         head_part = (u8 *)moby_get_hit_reaction(child);
         if (head_part != 0)
-            *(VecQuad *)(head_part + 0x80) = *(VecQuad *)direction;
+            vec_copy(head_part + 0x80, direction);
         else
             STUB_printf(g_str_pool_alloc_child_debug, *(short *)(child + 0xaa), *(short *)(child + 0xb2), g_frame_l08_counter);
         if (vars->smallScale)

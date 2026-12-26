@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_trooper.h"
 #include "structs/vector.h"
@@ -82,7 +83,7 @@ void trooper_update(Moby *object) {
             angle = fast_arc_tan(aimTarget->position[0] - object->position[0],
                                   aimTarget->position[1] - object->position[1]);
             moby_start_effect_from_entry((int)object, angle);
-            if (FastDiffRots(object->rot[2], angle) < 0.05235988274216652f)
+            if (FastDiffRots(object->rot[2], angle) < DEG(3))
                 moby_set_state(object, 4, -1);
         } else {
             moby_l01_turn_toward_target((char *)object, &state->side_x);

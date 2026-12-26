@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -74,7 +76,7 @@ void energy_gate_update_pal(Moby *object)
         }
         break;
     case 2:
-        ApproachValue(&state->visible, 0.0f, 0.020000001f);
+        ApproachValue(&state->visible, 0.0f, PAL_SPEED(PER_SEC(1)));
         if (state->visible <= 0.0f) {
             s32 i;
             ids = (s32 *)state;
@@ -100,7 +102,7 @@ void energy_gate_update_pal(Moby *object)
                 s32 shade;
                 scratch[1].q = g_scratch_vec;
                 scratch[1].f[2] += math_random_float_range(-0.5f, 0.5f);
-                lifetime = (u8)(((int)(math_random_int_range(30, 60)) * 5 + 2) / 6);
+                lifetime = (u8)(PAL_FRAMES(math_random_int_range(30, 60)));
                 shade = (u8)math_random_int_below(255);
                 part_spawn_hero_relative(scratch[1].f, g_zero_l02_vector, 0x60106070, lifetime, shade, 0, 1.0f);
             }
@@ -108,7 +110,7 @@ void energy_gate_update_pal(Moby *object)
         scale_vector(scratch[0].f, object, 0.0009765625f);
         if (fast_bsphere_check(scratch[0].f, 80.0f) != -1) {
             state->angle = FastAddRotations(state->angle, 0.048869226f);
-            state->open_progress += 0.025000002f;
+            state->open_progress += PAL_SPEED(PER_SEC_SQ(75));
             if (state->open_progress > 1.0f)
                 state->open_progress -= 1.0f;
             {
@@ -125,11 +127,11 @@ void energy_gate_update_pal(Moby *object)
             gfx_add_draw_callback_first(energy_gate_draw_effect, object);
         }
         if (vec_distance_xy(object->position, g_camera_l02_position) > 68.0f)
-            ApproachValue(&state->visible, 0.0f, 0.010000001f);
+            ApproachValue(&state->visible, 0.0f, PAL_SPEED(PER_SEC_SQ(30)));
         else
-            ApproachValue(&state->visible, 1.0f, 0.010000001f);
+            ApproachValue(&state->visible, 1.0f, PAL_SPEED(PER_SEC_SQ(30)));
     } else if (state->visible < 1.0f && vec_distance_xy(object->position, g_camera_l02_position) < 64.0f)
-        ApproachValue(&state->visible, 1.0f, 0.010000001f);
+        ApproachValue(&state->visible, 1.0f, PAL_SPEED(PER_SEC_SQ(30)));
 
     {
     s32 *out = (s32 *)scratch;

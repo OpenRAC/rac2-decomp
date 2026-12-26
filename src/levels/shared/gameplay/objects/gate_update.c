@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -59,8 +60,8 @@ void gate_l00_update(Moby *gate)
     gate->state=12;
     qcopy(work,gate->position);work[2]+=1.0f;
     PlayMobySound(2,0,gate);
-    probe_mid[0]=FastCos(gate->rot[2]-1.5707964897155762f)*0.3f;
-    probe_mid[1]=FastSin(gate->rot[2]-1.5707964897155762f)*0.3f;probe_mid[2]=0;
+    probe_mid[0]=FastCos(gate->rot[2]-DEG(90))*0.3f;
+    probe_mid[1]=FastSin(gate->rot[2]-DEG(90))*0.3f;probe_mid[2]=0;
     SpawnExplosionEffects(gate,g_default_vector,work,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(gate,255,probe_mid,3,6,3,6,255);
 
@@ -79,15 +80,15 @@ void gate_l00_update(Moby *gate)
         if(gate->next_seq!=2)anim_start_blended(gate,2,0,0);
     }
     if(gate->state==2) {
-        work[0]=FastCos(gate->rot[2]-1.5707964897155762f)*0.3f;
-        work[1]=FastSin(gate->rot[2]-1.5707964897155762f)*0.3f;work[2]=0;
+        work[0]=FastCos(gate->rot[2]-DEG(90))*0.3f;
+        work[1]=FastSin(gate->rot[2]-DEG(90))*0.3f;work[2]=0;
         FastVecAdd(gate->position,gate->position,work);
         qcopy(probe_mid,gate->position);qcopy(probe_left,gate->position);qcopy(probe_right,gate->position);
         probe_mid[2]+=0.75f;probe_left[2]+=0.75f;probe_right[2]+=0.75f;
         work[0]=FastCos(gate->rot[2])*0.8f;
         work[1]=FastSin(gate->rot[2])*0.8f;work[2]=0;
-        work[0]=FastCos(gate->rot[2]+3.1415929794311523f)*0.8f;
-        work[1]=FastSin(gate->rot[2]+3.1415929794311523f)*0.8f;work[2]=0;
+        work[0]=FastCos(gate->rot[2]+DEG(180))*0.8f;
+        work[1]=FastSin(gate->rot[2]+DEG(180))*0.8f;work[2]=0;
         /* The two side offsets are never assigned; the vectors computed just above into the work
            vector are not used. */
         FastVecAdd(probe_left,probe_left,left_offset);FastVecAdd(probe_right,probe_right,right_offset);
@@ -104,8 +105,8 @@ void gate_l00_update(Moby *gate)
     gate->state=12;
     qcopy(work,gate->position);work[2]+=1.0f;
     PlayMobySound(2,0,gate);
-    probe_mid[0]=FastCos(gate->rot[2]-1.5707964897155762f)*0.3f;
-    probe_mid[1]=FastSin(gate->rot[2]-1.5707964897155762f)*0.3f;probe_mid[2]=0;
+    probe_mid[0]=FastCos(gate->rot[2]-DEG(90))*0.3f;
+    probe_mid[1]=FastSin(gate->rot[2]-DEG(90))*0.3f;probe_mid[2]=0;
     SpawnExplosionEffects(gate,g_default_vector,work,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(gate,255,probe_mid,3,6,3,6,255);
     DeleteMoby(gate);return;

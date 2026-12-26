@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs.h"
 #include "game/gameplay.h"
+#include "structs/dma_regs.h"
+#include "core/gs/gs_regs.h"
 
 
 extern short sceGszbufaddr(short psm, short w, short h);
@@ -108,27 +110,28 @@ int sceGsSetDefDrawEnv(DrawEnv1 *draw, short psm, short w, short h,
 
 extern char r1_D_00153178[];
 
-/* rac1-decomp src/core/001224B0.c: func_001224B0 */
+
 /* Kicks a DMA transfer on the GIF channel (D2 at 0x1000A000), waiting
    for the channel with a timeout. Every register access is volatile. */
 /* Starts a data transfer to the graphics chip and waits if the channel is busy. */
-int gfx_start_gif_dma_transfer(void *gif_packet) {
-    int packet_addr = (int)gif_packet;
-    unsigned int spin;
+/* rac1-decomp src/core/gs/put_draw_env.c: sceGsPutDrawEnv() */
+int gfx_start_gif_dma_transfer(void *packet) {
+    int p = (int)packet;
+    unsigned int i;
 
-    spin = 0;
-    while (((int)D2_CHCR) & 0x100) {
-        if (spin++ > 0x1000000) {
+    i = 0;
+    while (HW_REG(DMA_GIF_CONTROL) & DMA_BUSY) {
+        if (i++ > GS_POLL_MAX) {
             r1_func_0011A6C8(r1_D_00153178);
             return -1;
         }
     }
-    D2_QWC = (int)(*(long *)gif_packet & 0x7FFF) + 1;
-    if ((packet_addr & 0x70000000) == 0x70000000) {
-        D2_MADR = (packet_addr & 0x0FFFFFFF) | 0x80000000;
+    HW_REG(DMA_GIF_COUNT) = (int)(*(long *)packet & GIF_TAG_COUNT) + 1;
+    if ((p & 0x70000000) == 0x70000000) {
+        HW_REG(DMA_GIF_ADDRESS) = (p & PHYSICAL_ADDRESS) | DMA_FROM_SCRATCHPAD;
     } else {
-        D2_MADR = packet_addr & 0x0FFFFFFF;
+        HW_REG(DMA_GIF_ADDRESS) = p & PHYSICAL_ADDRESS;
     }
-    D2_CHCR = 0x101;
+    HW_REG(DMA_GIF_CONTROL) = DMA_BUSY | DMA_FROM_MEMORY;
     return 0;
 }

@@ -45,9 +45,9 @@ int gate_move_along_path(Moby *object) {
             return 1;
         }
         if (state->unk_0C < 480.0f)
-            state->unk_10 += (0.03333f / state->unk_10) * 0.00016666666488163173f;
+            state->unk_10 += (0.03333f / state->unk_10) * 0.00016666666f;
         else
-            state->unk_10 += (0.03333f / state->unk_10) * 0.00008333333244081587f;
+            state->unk_10 += (0.03333f / state->unk_10) * 0.00008333333f;
 
         FastVecSub(delta, (float *)(((char *)state->unk_18) + ((state->unk_14 << 4) + 0x20)), object->position);
         vec_scale_to_length(delta, delta, state->unk_10);

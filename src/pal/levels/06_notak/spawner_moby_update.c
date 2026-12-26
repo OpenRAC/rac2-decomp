@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/math.h"
@@ -101,9 +102,9 @@ void spawner_moby_update_pal(Moby *moby)
                              state->radius);
         } else {
             target = state->target;
-            if (target && target->state != 0xFE &&
-                target->state != 0xFD) {
-                qcopy(state->unk_F0, (target->position));
+            if (target && target->state != MOBY_FREE &&
+                target->state != MOBY_DELETED) {
+                qcopy(state->unk_F0, target->position);
             } else {
                 state->target = 0;
                 state->unk_134 = 2;
@@ -188,8 +189,8 @@ void spawner_moby_update_pal(Moby *moby)
             ((SpawnerSlots *)state)->children[slot] = flock_create_member_pal(moby, origin, delta,
                                                state->unk_83, (unsigned char)slot);
             PlayMobySound(0, 0, moby);
-            state->timer = ((s32)(state->unk_7C) * 5 + 2) / 6;
-            (state->unk_81)++;
+            state->timer = PAL_FRAMES(state->unk_7C);
+            state->unk_81++;
         }
         break;
     }

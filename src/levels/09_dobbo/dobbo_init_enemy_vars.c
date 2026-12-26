@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -95,8 +96,8 @@ void dobbo_init_enemy_vars(Moby *obj) {
     data->field_294 = value;
     if (value < data->field_264) data->field_294 = data->field_264;
     data->field_274 = -1;
-    if (data->field_260 == -1.0f) data->field_260 = 0.0174532942f * math_random_signed_float_range(25.0f, 100.0f);
-    else data->field_260 *= 0.0174532942f;
+    if (data->field_260 == -1.0f) data->field_260 = DEG(1) * math_random_signed_float_range(25.0f, 100.0f);
+    else data->field_260 *= DEG(1);
     data->field_48 = FloatToInt(15.0f);
     data->field_4A = FloatToInt(2.4f);
     data->field_60 = 9;
@@ -105,11 +106,11 @@ void dobbo_init_enemy_vars(Moby *obj) {
     data->field_66 = 0;
     data->field_67 = 0;
     one = 1;
-    data->field_6C = 0.100000009f;
-    data->field_70 = 0.0666666701f;
+    data->field_6C = PER_SEC(6);
+    data->field_70 = PER_SEC(4);
     data->field_98 = one;
-    data->field_78 = 0.00833333377f;
-    data->field_7C = data->field_74 = 0.00416666688f;
+    data->field_78 = PER_SEC_SQ(30);
+    data->field_7C = data->field_74 = PER_SEC_SQ(15);
     data->field_80 = 0.5f;
     data->field_84 = g_dobbo_height_base_offset;
     data->field_8C = 0.4f;
@@ -118,16 +119,16 @@ void dobbo_init_enemy_vars(Moby *obj) {
     data->field_100 = 1.0f;
     data->field_104 = 1.1f;
     data->field_10C = data->field_108 = 2.8f;
-    data->field_110 = 3.14159274f;
-    data->field_130 = 25.1327438f;
-    data->field_12C = 0.000777777808f;
+    data->field_110 = PI;
+    data->field_130 = DEG(1440);
+    data->field_12C = PER_SEC_SQ(2.8f);
     if (data->field_258 != -1) data->field_13C = data->field_258;
     else data->field_13C = data->field_254;
     data->field_1E4 = 240;
     data->field_138 |= 0x10;
-    data->field_1DC = data->field_260 * 0.0174532942f;
+    data->field_1DC = data->field_260 * DEG(1);
     data->field_1E2 = 120;
-    moby_set_controller_speed_limits(obj, 0.00666666683f, 0.0666666701f, 0.837758183f, 0.837758183f);
+    moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
     qcopy((char *)data+0x1F0, obj->position);
     data->field_200 = 1.0f;
     data->field_20C = 5.0f;

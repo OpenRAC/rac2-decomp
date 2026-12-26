@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
+#include "structs/pad.h"
 
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -17,7 +18,7 @@
 extern int g_frame_l00_counter MACRO_ADDR;
 /* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
 /* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
-   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_pressed_flags set
+   state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_state.held set
    (recording it in a new slot when RecordHeroTrailNode gives one); then hands both slot cursors to
    ref_L00_003B1270_0. */
 /* Moby index list: entry 0 is the count, entries 1..count index the 256-byte moby array. */

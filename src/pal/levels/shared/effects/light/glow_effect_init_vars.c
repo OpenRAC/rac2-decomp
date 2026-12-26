@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/charge_boots_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,21 +24,21 @@ void glow_effect_init_vars_pal(Moby *self)
         cursor++;
     }
 
-    vars->rate[0] = -1.0000000000000000000000e+00f;
-    vars->rate[1] = -2.2500000000000000000000e+00f;
-    vars->rate[2] = 1.2500000000000000000000e+00f;
-    vars->rate[3] = 2.5000000000000000000000e+00f;
+    vars->rate[0] = -1.0f;
+    vars->rate[1] = -2.25f;
+    vars->rate[2] = 1.25f;
+    vars->rate[3] = 2.5f;
 
     timers = (int *)((float *)vars + 8);
     for (j = 0; j < 4; j++)
     {
-        timers[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
+        timers[j] = PAL_FRAMES(j * 64 + 63);
     }
 
-    vars->size[0] = 2.5000000000000000000000e+00f;
-    vars->size[1] = 3.0000000000000000000000e+00f;
-    vars->size[3] = 2.5000000000000000000000e+00f;
-    vars->size[2] = 3.0000000000000000000000e+00f;
+    vars->size[0] = 2.5f;
+    vars->size[1] = 3.0f;
+    vars->size[3] = 2.5f;
+    vars->size[2] = 3.0f;
 }
 
 

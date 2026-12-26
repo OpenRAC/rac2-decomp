@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -41,7 +43,7 @@ void linked_object_mover_update_pal(Moby *obj)
         break;
     case 1:
         if (!g_mover_trigger_flag[0] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) &&
-            (((int)(g_frame_counter[0]) * 5 + 2) / 6) - g_linked_mover_start_time[0] > 3000)
+            PAL_FRAMES(g_frame_counter[0]) - g_linked_mover_start_time[0] > 3000)
             subtitle_request_voice_line_pal(0xA12,0x69);
         if (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] & 0x80) {
             if (vars->is_flag_changed) moby_set_state(obj,2,-1);
@@ -68,7 +70,7 @@ void linked_object_mover_update_pal(Moby *obj)
         FastVecSub(end,end,start);
         {
             float ratio = (float)vars->ratio / (float)vars->duration;
-            float ease = FastSin((1.0f - ratio) * 3.1415927f + -1.5707964f);
+            float ease = FastSin((1.0f - ratio) * PI + -(PI / 2));
             FastVecScale(end,end,ease * 0.45f + 0.45f);
         }
         FastVecAdd(other_vars,start,end);

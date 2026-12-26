@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/breakable_machine.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,8 +35,8 @@ void breakable_machine_update(Moby *moby) {
  switch(moby->state) {
  case 0:
  vars->info.max_health=6; vars->info.health=6; vars->is_broken=0;
- *(VecQuad *)vel=0; vel[0]=0.06666667f; vel[2]=math_random_float_range(6,9)*0.0166666675f;
- *(VecQuad *)pos=*(VecQuad *)vel;
+ *(VecQuad *)vel=0; vel[0]=0.06666667f; vel[2]=math_random_float_range(6,9)*0.016666668f;
+ vec_copy(pos, vel);
  refresh_moby_spatial_bounds(moby);
  matrix_mul_vec3(vars->velocity,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
@@ -54,9 +55,9 @@ void breakable_machine_update(Moby *moby) {
  PlayMobySound(1,0,moby);
  }
  gfx_update_color_fade(moby,(char *)vars+0x50);
- vars->roll_speed+=0.000290888245f;
+ vars->roll_speed+=DEG_PER_SEC(1);
  moby->rot[1]=FastAddRotations(moby->rot[1],vars->roll_speed);
- if(moby->rot[1]>0.628318548f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {
+ if(moby->rot[1]>0.62831855f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {
  moby->collision=0;
  for(i=0;i<6;i++) {
  frac=i*0.2f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -79,7 +80,7 @@ void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int
 
     fr.dir[2] = moby->rot[2];
     fr.dir[1] = moby->rot[1];
-    fr.dir[0] = 1.5707965f;
+    fr.dir[0] = DEG(90);
     fr.dir[3] = 0.0f;
     euler_to_matrix(fr.mat, fr.dir);
 

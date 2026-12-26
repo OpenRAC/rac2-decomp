@@ -65,7 +65,7 @@ void lift_l14_update_pal(Moby *moby)
     case 2:
         if (flag_set_first_pending(moby)) {
             state->speed = 0.0f;
-            (state->unk_70)++;
+            state->unk_70++;
         }
         if (state->upper_z - moby->position[2] < 0.03f) {
             sound = state->sound;
@@ -84,7 +84,7 @@ void lift_l14_update_pal(Moby *moby)
     case 3:
         if (flag_set_first_pending(moby)) {
             state->speed = 0.0f;
-            (state->unk_70)++;
+            state->unk_70++;
         }
         if (moby->position[2] - state->lower_z < 0.03f) {
             sound = state->sound;

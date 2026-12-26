@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -60,7 +61,7 @@ void DrawOceanWaterSheet(Moby *owner)
         VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(22));
     font_queue_vu_state();
-    if (g_current_map_index == 13 || (g_current_map_index == 16 && g_hero.magnet_mode == 1)) {
+    if (g_current_map_index == LEVEL_BOLDAN || (g_current_map_index == LEVEL_SNIVELAK && g_hero.magnet_mode == 1)) {
         qcopy(g_water_axes_matrix[1], g_water_basis_matrix[1]);
         g_water_axes_matrix[2][0] = 0;
         g_water_axes_matrix[2][1] = 0;
@@ -89,7 +90,7 @@ void DrawOceanWaterSheet(Moby *owner)
         axis_y[3] = 1;
         matrix_mul_vec3(axis_y, axis_y, g_water_basis_matrix);
     }
-    if (g_current_map_index != 16) {
+    if (g_current_map_index != LEVEL_SNIVELAK) {
         axis_x[2] = 0;
         vec_scale_to_length(axis_x, axis_x, 1);
         axis_y[2] = 0;
@@ -104,7 +105,7 @@ void DrawOceanWaterSheet(Moby *owner)
         axis_y[2] = -0.60389f;
         axis_y[3] = 1.00405f;
     }
-    if (g_current_map_index != 16) {
+    if (g_current_map_index != LEVEL_SNIVELAK) {
         vec_scale_to_length(edge_start, axis_x, -75);
         vec_scale_to_length(edge_offset, axis_y, -87);
         FastVecAdd(corner[0], edge_start, edge_offset);

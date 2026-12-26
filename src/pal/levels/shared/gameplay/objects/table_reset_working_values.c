@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
 
@@ -13,8 +14,8 @@ void table_reset_working_values_pal(void)
 
     for (i = 0; i < 15; i++)
         g_ship_items_l05[i].ammo = g_ship_items_l05[i].start_ammo;
-    g_ship_items_l05[SHIP_ITEM_BOOST].ammo = ((s32)g_ship_items_l05[SHIP_ITEM_BOOST].start_ammo * 5 + 2) / 6;
-    g_ship_items_l05[SHIP_ITEM_BOOST_2].ammo = ((s32)g_ship_items_l05[SHIP_ITEM_BOOST_2].start_ammo * 5 + 2) / 6;
+    g_ship_items_l05[SHIP_ITEM_BOOST].ammo = PAL_FRAMES(g_ship_items_l05[SHIP_ITEM_BOOST].start_ammo);
+    g_ship_items_l05[SHIP_ITEM_BOOST_2].ammo = PAL_FRAMES(g_ship_items_l05[SHIP_ITEM_BOOST_2].start_ammo);
     i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
 }

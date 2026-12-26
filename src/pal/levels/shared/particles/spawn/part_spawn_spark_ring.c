@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 
 #include "structs/vector.h"
@@ -34,7 +35,7 @@ void part_l00_spawn_spark_ring_pal(u8 *obj)
     axis.q = 0;
     axis.f[2] = g_spark_ring_radius;
     FastVecSub(&to_camera, g_camera_l00_position, obj + 0x10);
-    step = 6.2831855f / IntToFloat(g_spark_ring_spark_count);
+    step = (2 * PI) / IntToFloat(g_spark_ring_spark_count);
     for (i = 0; i < g_spark_ring_spark_count; i++) {
         u8 *effect;
         int spin;

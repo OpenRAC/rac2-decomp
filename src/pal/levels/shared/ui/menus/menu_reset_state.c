@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "globals/menu_reset_rows.h"
 #include "globals/menu_reset_state.h"
 #include "globals/menu_reset_blocks.h"
@@ -47,8 +48,8 @@ void menu_reset_state_pal(void) {
     g_menu_state_word_b = 0;
     for (i = 0; i < 15; i++)
         g_menu_reset_rows[i].unk_000[5] = g_menu_reset_rows[i].unk_000[3];
-    g_menu_reset_rows[7].unk_000[5] = (g_menu_reset_rows[7].unk_000[3] * 5 + 2) / 6;
-    g_menu_reset_rows[13].unk_000[5] = (g_menu_reset_rows[13].unk_000[3] * 5 + 2) / 6;
+    g_menu_reset_rows[7].unk_000[5] = PAL_FRAMES(g_menu_reset_rows[7].unk_000[3]);
+    g_menu_reset_rows[13].unk_000[5] = PAL_FRAMES(g_menu_reset_rows[13].unk_000[3]);
     for (i = 127; i >= 0; i--)
         g_menu_reset_blocks[i].active = 0;
 }

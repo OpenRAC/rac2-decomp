@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -34,7 +36,6 @@ extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
 extern s32 hero_l20_set_move_state(s32, s32);
 extern void set_hero_animation(s32, s32, f32);
-extern s32 g_pad_pressed_flags[];
 extern void UpdateYeedilHeroCollisionCapsule(void);
 
 /*W23E*/
@@ -59,7 +60,7 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     g_hero.vehicle_moby = (s32)vehicle;
     g_hero.moby = (s32)vehicle;
     if ((mode & 0xFF) == 1) {
-        if (g_pad_pressed_flags[0] & 0x10) {
+        if (g_pad_state.held & PAD_TRIANGLE) {
             hud_set_slot_contents(0x23, 0, (void *)weapon_wheel_init, (void *)UpdateRadialMenuSelection,
                           (void *)DrawRadialSelectorPanel, 0, 0);
             level_run_slot_callback(3);
@@ -98,15 +99,15 @@ void UpdateYeedilHeroCollisionCapsule(void)
     Hero *initial = &g_hero;
     switch (initial->vehicle_mode) {
     case HERO_AS_CLANK:
-        initial->capsule_top_target = 0.5999999642372131f;
-        initial->capsule_bottom_target = 0.45000001788139343f;
+        initial->capsule_top_target = 0.59999996f;
+        initial->capsule_bottom_target = PER_SEC(27);
         initial->capsule_radius_target = 0.3f;
         break;
     case HERO_AS_RATCHET:
     case 4:
         initial->capsule_top_target = 0.8f;
         initial->capsule_bottom_target = 0.7f;
-        initial->capsule_radius_target = 0.44999998807907104f;
+        initial->capsule_radius_target = 0.45f;
         break;
     }
     if (g_hero.state.control_mode == HERO_MODE_JUMP) {
@@ -115,7 +116,7 @@ void UpdateYeedilHeroCollisionCapsule(void)
     } else if (g_hero.state.current == HERO_STATE_FALL) {
         g_hero.capsule_bottom_target = 0.5f;
     } else if (g_hero.state.current == HERO_STATE_CROUCH) {
-        g_hero.capsule_top_target = 0.3500000238418579f;
+        g_hero.capsule_top_target = PER_SEC(21);
     } else if ((unsigned)(g_hero.state.control_mode - 17) < 2) {
         g_hero.capsule_top_target = 0.0f;
         g_hero.capsule_bottom_target = 0.0f;
@@ -134,7 +135,7 @@ void UpdateYeedilHeroCollisionCapsule(void)
         ApproachValue(&g_hero.capsule_top, g_hero.capsule_top_target, 0.02f);
         ApproachValue(&g_hero.capsule_bottom, g_hero.capsule_bottom_target, 0.02f);
         math_spring_float_to_goal(&g_hero.capsule_radius, &g_hero.capsule_radius_velocity,
-                     g_hero.capsule_radius_target, 0.02f, 0.3f, 0.0666666701f);
+                     g_hero.capsule_radius_target, 0.02f, 0.3f, PER_SEC(4));
     }
 }
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. */
@@ -153,7 +154,7 @@ void hero_slide_along_wall(int force)
     } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         height = 0.35f;
         radius = 0.27f;
-    } else if (g_hero.vehicle_mode == 4) height = 0.35f;
+    } else if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) height = 0.35f;
     hero_build_relative_point(&offset.x, 0.0f, 0.0f, 1, height);
     lowerHeight = height * 0.3f;
     hero_build_relative_point(&lowerOffset.x, 0.0f, 0.0f, 1, lowerHeight);
@@ -173,7 +174,7 @@ void hero_slide_along_wall(int force)
     angle = 0.0f;
     if (CollLine(&offset, &start, 2, g_hero.moby, 0) && CONTACT->count > 0)
         angle = cam_get_view_space_angle((char *)&CONTACT->normal);
-    if (angle >= 0.8726647f || kind == 8 || kind == 12) {
+    if (angle >= DEG(50) || kind == 8 || kind == 12) {
         float dot;
         g_hero.moby_ahead = CONTACT->contact;
         cam_set_view_space_height((VecQuad *)&CONTACT->normal, (VecQuad *)&CONTACT->normal, 0.0f);

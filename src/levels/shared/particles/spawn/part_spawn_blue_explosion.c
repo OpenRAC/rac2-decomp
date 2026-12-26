@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/explosion.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -162,8 +163,8 @@ void part_spawn_blue_explosion(Moby *moby)
     if (vars->has_shockwave) {
         *(VecQuad *)velocity = 0;
         /* KEPT: not 0.05f, but one step above it. */
-        velocity[2] = vars->scale * 0.05000000447f;
-        *(VecQuad *)position = *(VecQuad *)velocity;
+        velocity[2] = vars->scale * PER_SEC(3);
+        vec_copy(position, velocity);
         part_spawn_shockwave_ring(moby, moby->position, position, 16, 255, 0, 0, 40, vars->scale * 3.0f);
     }
     SpawnExplosionEffects(moby, g_effect_direction_vec, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f,

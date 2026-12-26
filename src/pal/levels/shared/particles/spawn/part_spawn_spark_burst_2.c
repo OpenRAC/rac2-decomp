@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -31,16 +32,16 @@ void part_l00_spawn_spark_burst_2_pal(float *position, float *direction, int cou
         if (!spin)
             spin--;
         angles[3] = 0;
-        angles[1] = math_random_float_range(-1.57079637f, 1.57079637f);
-        angles[0] = math_random_float_range(-1.57079637f, 1.57079637f);
-        angles[2] = math_random_float_range(-1.57079637f, 1.57079637f);
+        angles[1] = math_random_float_range(-(PI / 2), (PI / 2));
+        angles[0] = math_random_float_range(-(PI / 2), (PI / 2));
+        angles[2] = math_random_float_range(-(PI / 2), (PI / 2));
         euler_rotation_basis(matrix, angles);
         matrix_mul_vec3(velocity, direction, matrix);
 
         alpha = 0x4F000000;
         saved = previous;
         vec_scale_to_length(velocity, velocity, 0.05f);
-        velocity[2] += 0.060000002f;
+        velocity[2] += PAL_SPEED(0.05f);
         qcopy(saved, position);
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
@@ -48,20 +49,20 @@ void part_l00_spawn_spark_burst_2_pal(float *position, float *direction, int cou
 
         if (rand() & 1) {
             particle = part_spawn_ground_effect(position, 50, scale * 0.1f, scale, color | alpha, 0,
-                                     spin, velocity, 1, 0.0028800003f);
+                                     spin, velocity, 1, PAL_ACCEL(0.002f));
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
             particle = part_spawn_ground_effect(position, 50, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
-                                     -spin, velocity, 1, 0.0028800003f);
+                                     -spin, velocity, 1, PAL_ACCEL(0.002f));
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
         } else {
             particle = part_spawn_ground_effect(position, 50, scale * 0.1f, scale, color | alpha, 0,
-                                     spin, velocity, 1, 0.0028800003f);
+                                     spin, velocity, 1, PAL_ACCEL(0.002f));
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
             particle = part_spawn_ground_effect(position, 50, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
-                                     -spin, velocity, 1, 0.0028800003f);
+                                     -spin, velocity, 1, PAL_ACCEL(0.002f));
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 112;
         }

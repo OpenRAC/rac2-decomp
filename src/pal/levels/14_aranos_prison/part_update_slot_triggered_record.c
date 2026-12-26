@@ -16,7 +16,7 @@ extern void *cam_alloc_override_slot_pal(int size);
 void part_update_slot_triggered_record_pal(Moby *moby)
 {
     LiftSceneVars *state = moby->pvars;
-    int *slot = (int *)(state->cuboids);
+    int *slot = (int *)state->cuboids;
     int i;
 
     for (i = 0; i < 4; i++, slot++) {

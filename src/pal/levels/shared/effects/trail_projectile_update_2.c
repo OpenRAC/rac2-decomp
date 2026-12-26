@@ -27,7 +27,7 @@ void trail_l03_l03_projectile_update_pal_2(Moby *moby) {
  switch(moby->state) {
  case 0:
  FastVecAdd(next_position,moby->position,vars);
- if(vars->unk_12<12)(vars->unk_12)++;
+ if(vars->unk_12<12)vars->unk_12++;
  make_hit_descriptor(matrix,moby,0x10001,g_effect_descriptor_default,(float)vars->unk_18);
  if(CollLine(moby->position,next_position,0,vars->unk_14,matrix)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);

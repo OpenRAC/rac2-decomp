@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -66,11 +67,11 @@ void moby_turn_toward_target_limited(Moby *owner) {
     vec_transform_by_object_or_given(owner, direction, direction, 0);
     angle = fast_arc_tan(direction[0], direction[1]);
     state->field2E0 = angle;
-    if (0.78539824f < angle) state->field2E0 = 0.78539824f;
-    else if (angle < -0.78539824f) state->field2E0 = -0.78539824f;
+    if (DEG(45) < angle) state->field2E0 = DEG(45);
+    else if (angle < -DEG(45)) state->field2E0 = -DEG(45);
     xy_length = vec_length_xy(direction);
     angle = -fast_arc_tan(xy_length, direction[2]);
     state->field2E8 = angle;
-    if (0.52359885f < angle) state->field2E8 = 0.52359885f;
-    else if (angle < -0.52359885f) state->field2E8 = -0.52359885f;
+    if (DEG(30) < angle) state->field2E8 = DEG(30);
+    else if (angle < -DEG(30)) state->field2E8 = -DEG(30);
 }

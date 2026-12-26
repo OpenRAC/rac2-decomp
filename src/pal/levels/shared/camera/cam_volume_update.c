@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "enums/level.h"
 #include "structs/hero.h"
 extern s32 *ref_L06_0047AC68_00[] __attribute__((sda));
 extern void ref_L06_0047AC68_01(s32);
@@ -29,7 +30,7 @@ s32 cam_volume_update_pal(s32 moby)
         if (*(s16 *)(state + 0x2E) != 0)
             break;
         if (g_hero.frames_off_ground != 0) {
-            if (g_current_map_index != 14)
+            if (g_current_map_index != LEVEL_ARANOS_PRISON)
                 return 0;
             if (g_hero.camera_id != HERO_CAMERA_LEDGE)
                 return 0;

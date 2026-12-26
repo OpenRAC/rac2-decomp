@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -49,7 +50,7 @@ void l13_pulse_trigger_update_us2(Moby *obj)
         break;
     }
     if (obj->in_view != 0) {
-        pulse = FastAddRotations(*(float *)(rig + 4), 0.10471977f);
+        pulse = FastAddRotations(*(float *)(rig + 4), PER_SEC(DEG(360)));
         *(float *)(rig + 4) = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)

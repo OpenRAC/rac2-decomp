@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -245,7 +246,7 @@ void lightning_l00_beam_update(Moby *moby)
             float step, travel_fraction, segment_remainder, inv_length;
             float off_axis[4];
             if (g_lightning_spark_timers[spark_index] < g_lightning_spark_fade_time) g_lightning_spark_alphas[spark_index] -= g_lightning_spark_fade_rate;
-            step = g_lightning_step_speed * 0.016666668f;
+            step = g_lightning_step_speed * PER_SEC(1);
             g_lightning_spark_ages[spark_index] += step;
             travel_fraction = g_lightning_spark_ages[spark_index] / g_aim_target_range;
             if (travel_fraction > 1.0f) travel_fraction = 1.0f;

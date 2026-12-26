@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -29,7 +30,7 @@ void part_spawn_joint_sparkles_pal(Moby *moby) {
         return;
     for (i = 12; i < 14; i++) {
         spawn_vel.q = 0;
-        spawn_vel.f[2] = -(math_random_float_range(3.5f, 4.5f) * 0.020000001f);
+        spawn_vel.f[2] = -(math_random_float_range(3.5f, 4.5f) * PAL_SPEED(PER_SEC(1)));
         velocity.q = (VecQuad)spawn_vel.q;
         for (j = 0; j < 2; j++) {
             moby_transform_joint_to_world(moby, i, joint_pos.f);

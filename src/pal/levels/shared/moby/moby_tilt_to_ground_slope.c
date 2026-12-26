@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -16,10 +17,10 @@ void moby_tilt_to_ground_slope_pal(Moby *object)
     SpinningObjectVars *vars=object->pvars;
     vec_transform_by_object_or_given(object,(char *)&local.normal,&g_hero,0);
     vars->ground_pitch=-fast_arc_tan(((float *)&local.normal)[0],((float *)&local.normal)[1]);
-    if (vars->ground_pitch>0.25132746f) {
-        vars->ground_pitch=0.25132746f;
-    } else if (vars->ground_pitch<-0.25132746f) vars->ground_pitch=-0.25132746f;
-    if (math_fabs(vars->ground_pitch) <= 0.00174532947f) return;
+    if (vars->ground_pitch>PAL_SPEED(PER_SEC(DEG(720)))) {
+        vars->ground_pitch=PAL_SPEED(PER_SEC(DEG(720)));
+    } else if (vars->ground_pitch<-PAL_SPEED(PER_SEC(DEG(720)))) vars->ground_pitch=-PAL_SPEED(PER_SEC(DEG(720)));
+    if (math_fabs(vars->ground_pitch) <= DEG_PER_SEC(6)) return;
     vec_scale_to_length(&local.quaternion,object->rot_rows[2],FastSin(vars->ground_pitch*0.5f));
     ((float *)&local.quaternion)[3]=FastCos(vars->ground_pitch*0.5f);
     quaternion_to_rotation_basis(&local.quaternion,local.matrix);

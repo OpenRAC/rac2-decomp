@@ -1,6 +1,7 @@
 #include "names.h"
 /* joba_rider_update_pal, the PAL copy of joba_rider_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename part_l04_spawn_spinning_pairs becomes part_l04_spawn_spinning_pairs_pal; rename gfx_start_color_fade becomes gfx_start_color_fade_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/joba_tribesman.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -84,9 +85,9 @@ int joba_rider_update_pal(Moby *object)
         }
         angle = state->angle_298;
         if (angle == 0.0f) {
-            state->angle_298 = 0.017453294f * math_random_signed_float_range(15.0f, 25.0f);
+            state->angle_298 = DEG(1) * math_random_signed_float_range(15.0f, 25.0f);
         } else {
-            state->angle_298 = angle * 0.017453294f;
+            state->angle_298 = angle * DEG(1);
         }
         if (math_random_int_below(2) == 1) {
             object->flags |= 0x8000;
@@ -109,7 +110,7 @@ int joba_rider_update_pal(Moby *object)
         state->reaction.death_top_time = 6;
         state->reaction.death_land_time = 11;
         state->reaction.special_damage = 0.5f;
-        state->reaction.small_hit = 0.18000000715255737305f;
+        state->reaction.small_hit = 0.18f;
         state->reaction.radius = 0.75f;
         state->reaction.height = 0.75f;
         state->reaction.bounce = 0.0f;
@@ -118,14 +119,14 @@ int joba_rider_update_pal(Moby *object)
         state->move.arrive_distance = 0.25f;
         state->move.radius = 0.75f;
         state->move.clearance = 0.75f;
-        state->move.max_step_up = 0.60000002384185791016f;
-        state->move.max_step_down = 0.60000002384185791016f;
+        state->move.max_step_up = 0.6f;
+        state->move.max_step_down = 0.6f;
         if (state->area != -1) state->move.area_path = state->area;
-        state->move.max_slope = 1.5533431768417358398f;
-        state->move.walk_angle = 1.4835300445556640625f;
+        state->move.max_slope = DEG(89);
+        state->move.walk_angle = DEG(85);
         state->move.gravity = 0.002f;
-        moby_set_controller_speed_limits(object, 0.0022f, 0.055000003f,
-                     0.0016755164f, 0.12566373f);
+        moby_set_controller_speed_limits(object, 0.0022f, PAL_SPEED(PER_SEC(2.75f)),
+                     PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         state->touch_damage = (float)state->info.damage;
         state->info.weight = 3;
         state->info.unk_09 = 1;
@@ -289,7 +290,7 @@ int joba_rider_update_pal(Moby *object)
             part_l04_spawn_spinning_pairs_pal(&hit_position, 8);
         }
         if (result == 5) {
-            state->reaction.spin[1] = 1.0053098f;
+            state->reaction.spin[1] = PAL_SPEED(PER_SEC(DEG(2880)));
             state->reaction.spin[0] = 0.0f;
             if ((void *)state->child_29C != 0) {
                 part_spawn_explosion_with_sparks_pal(object, state->child_29C->position, -1, 0.5f, 3.0f);
@@ -324,7 +325,7 @@ int joba_rider_update_pal(Moby *object)
                                     state->zone_distance_2, 0, state->near_distance, state->far_distance);
     if (object->behavior != 4 && object->state != 0x25) {
         float ground = coll_probe_ground_height_below(object->position, 0, 0.5f);
-        float drop = 0.37600002f;
+        float drop = PAL_SPEED(0.31333333f);
         float height = object->position[2] - drop;
         object->position[2] = height;
         if (height < ground) object->position[2] = ground;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -41,12 +43,12 @@ void spark_emitter_update_pal(Moby *self)
         FastVecAdd(origin, origin, self->position);
     }
     matrix_mul_vec3(dir0, g_spark_dir_a_gp, self->rot_rows);
-    vec_scale_to_length(dir0, dir0, speed.a * 0.020000001f);
+    vec_scale_to_length(dir0, dir0, speed.a * PAL_SPEED(PER_SEC(1)));
     matrix_mul_vec3(dir1, g_spark_dir_b, self->rot_rows);
-    vec_scale_to_length(dir1, dir1, speed.b * 0.020000001f);
+    vec_scale_to_length(dir1, dir1, speed.b * PAL_SPEED(PER_SEC(1)));
     g_spark_dir_a[1] = -g_spark_dir_a[1];
     g_spark_dir_b[1] = -g_spark_dir_b[1];
     part_spawn_spark_burst_line_pal(origin, dir0, dir1, 12, 0, 0, 0, 15.0f);
-    state->timer = ((s32)(math_random_int_range(range.lo, range.hi)) * 5 + 2) / 6;
+    state->timer = PAL_FRAMES(math_random_int_range(range.lo, range.hi));
     snd_play_from_class_bank(4, 0, (char *)self, 0x896);
 }

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/camera.h"
 #include "game/math.h"
 #include "game/hero.h"
@@ -136,10 +139,10 @@ void UpdateTimedTransformState_pal(Camera *obj)
         if (fast_dec_word_timer(&g_ship_transition_timer)) {
             hero_record_play_counters_pal();
         } else {
-            float t = 0.16000001f;
-            if (g_current_map_index == 20) t = 0.32000002f;
+            float t = PAL_SPEED(PER_SEC(8));
+            if (g_current_map_index == LEVEL_YEEDIL) t = PAL_SPEED(PER_SEC(16));
             ship_update_record_transform(obj, t);
-            if ((((int)(g_ship_crash_recovery_time - 20) * 5 + 2) / 6) < g_ship_transition_timer) {
+            if (PAL_FRAMES(g_ship_crash_recovery_time - 20) < g_ship_transition_timer) {
                 actuator_play_waves(g_ship_l05_rumble_waves);
             }
         }

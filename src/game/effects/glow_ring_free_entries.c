@@ -34,8 +34,8 @@ void glow_ring_free_entries(s32 owner) {
     entry = g_glow_ring_entries[0];
     remaining = 0x3F;
     do {
-        if ((*(s32 *)((char *)(entry) + (0x10))) == owner) {
-            (*(s32 *)((char *)(entry) + (0x10))) = 0;
+        if ((*(s32 *)((char *)entry + 0x10)) == owner) {
+            (*(s32 *)((char *)entry + 0x10)) = 0;
         }
         remaining -= 1;
         entry += 0x30;

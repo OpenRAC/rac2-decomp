@@ -43,7 +43,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
             foundPoint = 1;
         }
     } else {
-        *(VecQuad *)targetPoint = *(VecQuad *)(g_path_pointer_table[*(s32 *)vars->path_index] + 0x10);
+        vec_copy(targetPoint, g_path_pointer_table[*(s32 *)vars->path_index] + 0x10);
     }
 
     listEntry = (u16 *)g_condition_target_lists[obj->group];

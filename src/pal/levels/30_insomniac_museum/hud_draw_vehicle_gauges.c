@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/render.h"
 #include "vector_math.h"
 
@@ -32,17 +33,17 @@ void hud_draw_vehicle_gauges_pal(Moby *obj) {
     texture=GetEffectTextureDescriptor(g_vehicle_gauge_texture_right+0x12);
     {
         float angle;
-        angle=FastVecLength(st)*0.017453294f;
+        angle=FastVecLength(st)*DEG(1);
         { float numerator=g_vehicle_gauge_angle_scale*angle;
-        angle=numerator/(g_vehicle_l30_max_speed*0.020000001f); }
-        angle=FastAddRotations(angle,g_vehicle_gauge_angle_offset*0.017453294f);
+        angle=numerator/(g_vehicle_l30_max_speed*PAL_SPEED(PER_SEC(1))); }
+        angle=FastAddRotations(angle,g_vehicle_gauge_angle_offset*DEG(1));
         AppendRotatedSpriteQuad(g_vehicle_gauge_x+64,(float)(g_screen_height-64),64,64,angle,64,64,texture,0x00FFFFF3,0x60808080,0,0,0.5f,0.35f);
     }
     {
         float angle;
-        angle=math_fabs(st->unk_4C)*0.017453294f;
+        angle=math_fabs(st->unk_4C)*DEG(1);
         { float scaled=g_vehicle_gauge_needle_scale*angle;
-        angle=FastAddRotations(g_vehicle_gauge_needle_offset*0.017453294f,scaled); }
+        angle=FastAddRotations(g_vehicle_gauge_needle_offset*DEG(1),scaled); }
         AppendRotatedSpriteQuad(g_vehicle_gauge_x+128+64,(float)(g_screen_height-64),64,64,angle,64,64,texture,0x00FFFFF3,0x60808080,0,0,0.5f,0.35f);
     }
 }

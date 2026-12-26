@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 
 #include "structs/moby.h"
@@ -23,7 +24,7 @@ void puff_update_pal(Moby *moby) {
         break;
     case 2:
         qzero(&puff);
-        puff.f[2] = 0.18f;
+        puff.f[2] = PAL_SPEED(0.15f);
         part_spawn_masked_debris_pal(moby, 0x7F, &puff, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         DeleteMoby(moby);
         break;

@@ -25,7 +25,7 @@ void lane_find_nearest_point(Moby *obj, char *out, char *pos, int flag) {
 
                 if (d < best) {
                     best = d;
-                    *(VecQuad *)out = *(VecQuad *)e;
+                    vec_copy(out, e);
                 }
             }
         }

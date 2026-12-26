@@ -45,7 +45,7 @@ void rocket_draw_ribbon_strip(void *self,int color,int alpha)
         FastVecAdd(packet.view.corners[2],table[state->trail_index]+index,&side);
         FastVecSub(packet.view.corners[3],table[state->trail_index]+index,&side);
         draw_world_quad(&packet,0,0);
-        *(VecQuad *)packet.view.corners[0]=*(VecQuad *)packet.view.corners[2]; *(VecQuad *)packet.view.corners[1]=*(VecQuad *)packet.view.corners[3];
+        vec_copy(packet.view.corners[0], packet.view.corners[2]); vec_copy(packet.view.corners[1], packet.view.corners[3]);
         packet.view.uv[0][0]=packet.view.uv[2][0]; packet.view.uv[1][0]=packet.view.uv[3][0];
         packet.view.uv[2][0]+=uvStep; packet.view.uv[3][0]+=uvStep;
     }

@@ -34,11 +34,11 @@ void snd_PrepareReturnBuffer(s32 *buffer, s32 count) {
     s32 end_addr;
 
     g_snd_reply_count = count;
-    base = (s8 *)(buffer);
+    base = (s8 *)buffer;
     byte_offset = count * 4;
     end_addr = byte_offset + base;
     g_snd_rpc_reply_ptr = base;
-    (*(s32 *)((s8 *)(&((s32 *)base)[count]) + (4))) = 0;
+    (*(s32 *)((s8 *)(&((s32 *)base)[count]) + 4)) = 0;
     *(s32 *)base = 0;
     kernel_process_request_b(buffer, base + 3);
     byte_offset += 4;

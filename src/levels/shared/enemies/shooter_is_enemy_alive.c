@@ -29,8 +29,8 @@ s32 shooter_is_enemy_alive(Moby *moby) {
     s32 result = 0;
     if (moby != 0) {
         u8 state_id = moby->state;
-        if (state_id != 0xFE) {
-            if (state_id != 0xFD) {
+        if (state_id != MOBY_FREE) {
+            if (state_id != MOBY_DELETED) {
                 s16 class_id = moby->oclass;
                 if (class_id == 0xEC0 /* moby class 3776 */ || class_id == 0xED4 /* moby class 3796 */ || class_id == MOBY_CLASS_RECEIVER_BOT) {
                     result = 1;

@@ -1,5 +1,6 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -29,8 +30,8 @@ extern ParticleSettings g_spark_ring_particle_settings __attribute__((sda));
 void part_l11_spawn_spark_ring(void *position, int count)
 {
     float velocity[4];
-    float step = 6.2831855f / IntToFloat(count);
-    float angle = math_random_float_range(-3.1415927f, 3.1415927f);
+    float step = (2 * PI) / IntToFloat(count);
+    float angle = math_random_float_range(-PI, PI);
     float speed;
     int sparks_left, spark_kind, spin_speed;
 

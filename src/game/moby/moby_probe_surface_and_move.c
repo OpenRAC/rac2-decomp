@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -55,7 +56,7 @@ void moby_probe_surface_and_move(Moby *self)
         angle = IntToFloat(i);
         angle /= IntToFloat(31);
         vec_scale_to_length(offset, rowD, g_vehicle_probe_radius);
-        angle *= 1.57079637f;
+        angle *= PI / 2;
         sine = FastSin(angle);
         if (!negative)
             sine = -sine;

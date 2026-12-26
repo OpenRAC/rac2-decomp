@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -52,7 +53,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec4 *from, Vec4 *to)
     if (count > 0) {
         do {
             spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
-            down_speed = -(math_random_float_range(0.1f, 0.2f) * 0.016666668f /* 1 / 60 */);
+            down_speed = -(math_random_float_range(0.1f, 0.2f) * PER_SEC(1) /* 1 / 60 */);
             FastVecScale(&velocity, g_hero.gravity_dir, down_speed);
             life = math_random_int_range(30, 45);
             size_step = -math_random_float_range(500.0f, 1000.0f);
@@ -73,13 +74,13 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec4 *from, Vec4 *to)
     if (math_random_int_below(4) == 0) {
         Particle *spark;
 
-        FastVecScale(&spark_velocity, moby_velocity, -0.033333335f);
-        vec_add_random_offset(&spark_velocity, 0.016666668f);
-        spark_velocity.f[2] += 0.025000002f;
+        FastVecScale(&spark_velocity, moby_velocity, -PER_SEC(2));
+        vec_add_random_offset(&spark_velocity, PER_SEC(1));
+        spark_velocity.f[2] += PER_SEC(1.5f);
         life = math_random_int_range(30, 45);
         spark = part_spawn_spark(moby->position, &spark_velocity, 0x7F000000 | ORANGE, 255, 31500.002f, life, 0, -1, -1, 0);
         if (spark) {
-            ((SparkMotion *)spark->data)->gravity = 0.0016666667f;
+            ((SparkMotion *)spark->data)->gravity = PER_SEC_SQ(6);
             spark->texture = **(g_part_tex_l00_by_type + PARTICLE_SIZE_ALPHA_TWEEN);
         }
     }

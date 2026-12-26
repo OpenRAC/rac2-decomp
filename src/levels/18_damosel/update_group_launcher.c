@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -60,15 +61,15 @@ void UpdateGroupLauncher(Moby *moby)
             moby->rot[1] = 0;
             zero = moby->rot[0];
             moby->position[2] = vars->restHeight;
-            vars->verticalSpeed += math_random_float_range(zero, g_leader_vertical_speed_max * 0.0166666675f);
-            vars->angles[0] = math_random_float_range(zero, g_debris_angle_x_max_deg * 0.0002908882452175021f);
-            vars->angles[1] = math_random_float_range(zero, g_debris_angle_y_max_deg * 0.0002908882452175021f);
+            vars->verticalSpeed += math_random_float_range(zero, g_leader_vertical_speed_max * PER_SEC(1));
+            vars->angles[0] = math_random_float_range(zero, g_debris_angle_x_max_deg * DEG_PER_SEC(1));
+            vars->angles[1] = math_random_float_range(zero, g_debris_angle_y_max_deg * DEG_PER_SEC(1));
             moby->position[2] = vars->restHeight;
             PlayMobySound(0, 0, moby);
         }
         if (moby->position[2] >= vars->restHeight) {
             moby->position[2] += vars->verticalSpeed;
-            vars->verticalSpeed -= g_debris_l18_gravity * 0.000277777785f;
+            vars->verticalSpeed -= g_debris_l18_gravity * PER_SEC_SQ(1);
             if (vars->verticalSpeed > 0) {
                 moby->rot[0] = FastAddRotations(vars->angles[0], moby->rot[0]);
                 moby->rot[1] = FastAddRotations(vars->angles[1], moby->rot[1]);
@@ -95,8 +96,8 @@ void UpdateGroupLauncher(Moby *moby)
                 piece = protopet_count_group(vars->group, &count);
                 if (piece) {
                     vec_clear_128(velocity);
-                    velocity[2] = g_debris_launch_speed_z * 0.0166666675f;
-                    vec_add_random_offset(velocity, g_debris_velocity_jitter * 0.0166666675f);
+                    velocity[2] = g_debris_launch_speed_z * PER_SEC(1);
+                    vec_add_random_offset(velocity, g_debris_velocity_jitter * PER_SEC(1));
                     FastVecAdd(position, moby->position, g_debris_spawn_offset);
                     protopet_launch_shot(piece, position, velocity);
                     piece->parent = moby;
@@ -105,17 +106,17 @@ void UpdateGroupLauncher(Moby *moby)
             if (i) {
                 SpawnExplosion(moby->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
                 PlayMobySound(0, 0, moby);
-                vars->verticalSpeed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * 0.0166666675f;
+                vars->verticalSpeed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * PER_SEC(1);
                 duration = (float)projectile_compute_flight_time(moby->position[2], vars->restHeight,
-                                                   vars->verticalSpeed, g_debris_l18_gravity * 0.000277777785f);
-                vars->angles[0] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.28318548f / duration;
-                vars->angles[1] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.28318548f / duration;
-                vars->angles[2] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.28318548f / duration;
+                                                   vars->verticalSpeed, g_debris_l18_gravity * PER_SEC_SQ(1));
+                vars->angles[0] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
+                vars->angles[1] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
+                vars->angles[2] = (float)math_random_int_below(g_debris_angle_random_limit) * (2 * PI) / duration;
             }
         }
         if (moby->position[2] >= vars->restHeight) {
             moby->position[2] += vars->verticalSpeed;
-            vars->verticalSpeed -= g_debris_l18_gravity * 0.000277777785f;
+            vars->verticalSpeed -= g_debris_l18_gravity * PER_SEC_SQ(1);
             moby->rot[0] = FastAddRotations(vars->angles[0], moby->rot[0]);
             moby->rot[1] = FastAddRotations(vars->angles[1], moby->rot[1]);
             moby->rot[2] = FastAddRotations(vars->angles[2], moby->rot[2]);
@@ -134,9 +135,9 @@ void UpdateGroupLauncher(Moby *moby)
         }
         if (vars->amplitude >= 0.1f) {
             moby->rot[0] = vars->amplitude * FastSin(FastNormalizeAngle(
-                IntToFloat(moby->state_time) * 6.28318548f / vars->period));
+                IntToFloat(moby->state_time) * (2 * PI) / vars->period));
             moby->rot[1] = vars->amplitude * FastCos(FastNormalizeAngle(
-                IntToFloat(moby->state_time) * 6.28318548f / vars->period));
+                IntToFloat(moby->state_time) * (2 * PI) / vars->period));
             vars->amplitude *= g_debris_wave_scale;
             vars->period *= g_debris_wave_scale;
         } else {

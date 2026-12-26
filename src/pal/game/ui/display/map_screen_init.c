@@ -36,8 +36,8 @@ void map_screen_init_pal(UiMapScreen *self, UiPool *owner)
         allocation[0] = 0;
     }
     self->enabled = 1;
-    (self->position)[0] = 255.0f;
-    (self->position)[1] = 207.0f;
+    self->position[0] = 255.0f;
+    self->position[1] = 207.0f;
     sprite_init(&self->back, g_menu_widget_desc_first, owner);
     sprite_init(&self->inner, g_menu_widget_desc_second, owner);
     sprite_init(&self->frame, g_menu_widget_desc_third, owner);

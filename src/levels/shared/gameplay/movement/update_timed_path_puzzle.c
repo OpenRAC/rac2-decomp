@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
@@ -12,7 +15,6 @@
 #include "game/render.h"
 
 extern int g_game_l03_mode, g_current_map_index, g_frame_counter;
-extern int g_pad_held_flags __attribute__((nosda));
 extern u8 g_subtitle_history[], g_sound_state[];
 extern u16 g_infiltrator_ball_id[];
 extern u8 *g_scene_switch_moby MACRO_ADDR;
@@ -52,7 +54,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
             moby_set_state(moby, 0, -1);
         return;
     }
-    ApproachValue(&g_gadget_approach_value, 0.0f, 0.16666667f);
+    ApproachValue(&g_gadget_approach_value, 0.0f, PER_SEC(10));
     g_puzzle_triggered_flag = 1;
     switch (moby->state) {
     case 0:
@@ -61,7 +63,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         InitializePathPuzzle(moby);
         moby->flags |= MOBY_OWN_MATRIX;
         ComputePathPuzzleTurn(moby);
-        moby_set_state(moby, g_current_map_index == 11 ? 1 : 3, -1);
+        moby_set_state(moby, g_current_map_index == LEVEL_JOBA ? 1 : 3, -1);
         break;
     case 1:
         timeRecord = g_subtitle_history;
@@ -150,7 +152,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         }
         break;
     }
-    if (g_pad_held_flags & 16) {
+    if (g_pad_state.pressed & PAD_TRIANGLE) {
         if (moby->state == 5)
             moby_set_flag_on(g_scene_switch_moby);
     exit:
@@ -175,7 +177,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         vars->sound = -1;
     }
     path_puzzle_update_glow_color(moby);
-    vars->charge -= g_path_puzzle_drain_rate * 0.016666667f;
+    vars->charge -= g_path_puzzle_drain_rate * PER_SEC(1);
     if (vars->charge < -1.0f)
         vars->charge += 1.0f;
     gfx_add_draw_callback_first(DrawPathPuzzleHud, moby);

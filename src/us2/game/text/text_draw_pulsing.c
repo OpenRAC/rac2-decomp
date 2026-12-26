@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/text.h"
 
 
@@ -28,7 +29,7 @@ void text_draw_pulsing_us2(void)
     if (1.0f < pulse) {
         pulse = 1.0f;
     }
-    pulse = FastCos(pulse * 3.14159274f);
+    pulse = FastCos(pulse * PI);
     pulse = pulse + 1.0f;
     style = FastTweenColor(pulse * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
     text = GetLocalizedString(0x2DB6);

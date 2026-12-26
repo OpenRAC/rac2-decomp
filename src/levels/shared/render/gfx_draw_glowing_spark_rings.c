@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -72,11 +73,11 @@ void gfx_draw_glowing_spark_rings(Moby *moby)
 
     moby_transform_joint_to_world(moby, 0, &joint);
     if (math_random_int_below(4) == 0) {
-        vec_random_direction(&velocity, g_spark_velocity_min * 0.016666668f, g_spark_velocity_max * 0.016666668f);
+        vec_random_direction(&velocity, g_spark_velocity_min * PER_SEC(1), g_spark_velocity_max * PER_SEC(1));
         angle_byte = g_spark_angle_byte;
         part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_a, g_spark_hero_scale_a, angle_byte, math_random_int_below(255), 0);
         for (spark_index = 2; spark_index >= 0; spark_index--) {
-            vec_random_direction(&step, g_spark_step_min * 0.016666668f, g_spark_step_max * 0.016666668f);
+            vec_random_direction(&step, g_spark_step_min * PER_SEC(1), g_spark_step_max * PER_SEC(1));
             FastVecAdd(&velocity, &velocity, &step);
             angle_byte = g_spark_angle_byte;
             part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_b, g_spark_hero_scale_b, angle_byte, math_random_int_below(255), 0);

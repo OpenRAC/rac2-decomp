@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/target_seeking_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -24,8 +25,8 @@ char *shot_moby_create_pal(void *position, void *direction,
     object = CreateMoby(0xA82);
     if (object != 0) {
         data = object->pvars;
-        *(VecQuad *)object->position = *(VecQuad *)position;
-        vec_scale_to_length(data, direction, speed * 0.020000001f);
+        vec_copy(object->position, position);
+        vec_scale_to_length(data, direction, speed * PAL_SPEED(PER_SEC(1)));
         alpha = 255;
         object->state = 0;
         object->draw_dist = alpha;

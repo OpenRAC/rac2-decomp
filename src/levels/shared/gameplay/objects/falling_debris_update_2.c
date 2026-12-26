@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -41,7 +42,7 @@ void falling_l01_debris_update(Moby *moby) {
     position_ptr = moby->position;
     vars = moby->pvars;
     moby->scale = moby->pclass->scale * g_001B1B24;
-    vars->velocity_z = vars->velocity_z - 0.0041666668839752674103f;
+    vars->velocity_z = vars->velocity_z - PER_SEC_SQ(15);
     ref_L01_0041C890_00(position_ptr, position_ptr, vars);
     rotation_ptr = moby->rot;
     ref_L01_0041C890_00(rotation_ptr, rotation_ptr, vars->spin);

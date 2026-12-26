@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,16 +28,16 @@ u8 *projectile_l02_spawn(u8 *position, int owner, u8 *direction, float speed) {
     if (spawned != 0) {
         spawned->state = 0;
         spawned->update_dist = 0xFF;
-        frameTime = g_projectile_l02_speed * 0.016666668f;
+        frameTime = g_projectile_l02_speed * PER_SEC(1);
         vars = spawned->pvars;
         vars->speed = speed;
         vec_scale_to_length(vars->velocity, direction, frameTime);
-        *(VecQuad *)spawned->position = *(VecQuad *)position;
-        *(VecQuad *)spawned->rot_rows = *(VecQuad *)vars->velocity;
+        vec_copy(spawned->position, position);
+        vec_copy(spawned->rot_rows, vars->velocity);
         FastVecCross(spawned->rot_rows[1], spawned->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(spawned->rot_rows[1], spawned->rot_rows[1], -1.0f);
         FastVecCross(spawned->rot_rows[2], spawned->rot_rows[1], spawned->rot_rows);
-        frameTime = g_projectile_l02_speed * 0.016666668f;
+        frameTime = g_projectile_l02_speed * PER_SEC(1);
         steps = FloatToInt(g_projectile_range / frameTime);
         vars->timer = steps;
         vars->step = 1.0f / IntToFloat(steps);

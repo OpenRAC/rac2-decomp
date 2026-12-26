@@ -15,5 +15,5 @@ void arena_push_point_out(char *point, float extra) {
     FastVecSub(scratch, point, g_hero.motion.gravity_point);
     vec_scale_to_length(scratch, scratch, extra + g_round_arena_radius);
     FastVecAdd(scratch, scratch, g_hero.motion.gravity_point);
-    *(VecQuad *)point = *(VecQuad *)scratch;
+    vec_copy(point, scratch);
 }

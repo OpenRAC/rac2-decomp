@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -135,12 +136,12 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
         target = 8.0f;
         if (old[2] > 0.0f)
             target = 0.0f;
-        ApproachValue(&data->pull, target, 0.0096f);
+        ApproachValue(&data->pull, target, PAL_ACCEL(0.006666667f));
         vec_scale_to_length(move, hero_pos - 0x60, data->pull);
         FastVecAdd(object->position, object->position, move);
         FastVecAdd(object->position, object->position, hero_pos + 0xD0);
         speed = FastVecLength(data);
-        ApproachValue(&speed, 1.2800001f, 0.0096f);
+        ApproachValue(&speed, PAL_SPEED(PER_SEC(64)), PAL_ACCEL(0.006666667f));
         FastVecSub(delta, hero_pos + 0x60, object->position);
         time = FastVecLength(delta) / speed;
         if (time < 25.0f)
@@ -152,7 +153,7 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
         vec_scale_to_length(data, delta, speed);
         FastVecAdd(object->position, object->position, data);
         FastVecCross(angle, hero_pos - 0x60, data);
-        vec_set_direction_with_complement(angle, angle, 0.10471977f);
+        vec_set_direction_with_complement(angle, angle, PAL_SPEED(DEG(5)));
         *(VecQuad *)pivot = 0;
         pivot[2] = 0.3f;
         matrix_mul_vec3(before, pivot, object->rot_rows[0]);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -44,7 +45,7 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
         qcopy(state, &temporary);
     } else qcopy(state, velocity);
     if (FastVecLength(spin) == 0.0f) {
-        vec_random_direction(&temporary, 0.062831864f, 0.12566373f);
+        vec_random_direction(&temporary, PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(0.10471977f));
         qcopy(state + 0x10, &temporary);
     } else qcopy(state + 0x10, spin);
     if (FastVecLength(bounds) == 0.0f && ((float *)bounds)[3] == 0.0f) {

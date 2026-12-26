@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -16,11 +17,11 @@ void part_update_fade_in_out_pal(char *particle)
         part_kill(particle);
     } else {
         *(float *)(state + 0xC) = FastAddRotations(*(float *)(state + 0xC), *(float *)(state + 8));
-        particle[8] = FloatToInt(*(float *)(state + 0xC) * 40.7436637878418f) - 128;
-        if (*(int *)(particle + 0x20) > ((g_particle_fade_lifetime * 5 + 2) / 6) * 3 / 4)
-            alpha = *(int *)(state + 0x10) * (((g_particle_fade_lifetime * 5 + 2) / 6) - *(int *)(particle + 0x20)) / (((g_particle_fade_lifetime * 5 + 2) / 6) / 4);
-        else if (*(int *)(particle + 0x20) < ((g_particle_fade_lifetime * 5 + 2) / 6) / 4)
-            alpha = *(int *)(state + 0x10) * *(int *)(particle + 0x20) / (((g_particle_fade_lifetime * 5 + 2) / 6) / 4);
+        particle[8] = FloatToInt(*(float *)(state + 0xC) * 40.743664f) - 128;
+        if (*(int *)(particle + 0x20) > PAL_FRAMES(g_particle_fade_lifetime) * 3 / 4)
+            alpha = *(int *)(state + 0x10) * (PAL_FRAMES(g_particle_fade_lifetime) - *(int *)(particle + 0x20)) / (PAL_FRAMES(g_particle_fade_lifetime) / 4);
+        else if (*(int *)(particle + 0x20) < PAL_FRAMES(g_particle_fade_lifetime) / 4)
+            alpha = *(int *)(state + 0x10) * *(int *)(particle + 0x20) / (PAL_FRAMES(g_particle_fade_lifetime) / 4);
         else
             alpha = *(int *)(state + 0x10);
         shifted = (unsigned int)alpha << 24;

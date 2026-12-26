@@ -42,12 +42,12 @@ void spark_lane_draw(u8 *moby) {
     lane = ctl + 0x20;
     for (; i >= 0; i--) {
         *(VecQuad *)w = 0;
-        w[2] = *(f32 *)(lane) * *(f32 *)(lane - 0x10);
-        *(VecQuad *)v = *(VecQuad *)w;
+        w[2] = *(f32 *)lane * *(f32 *)(lane - 0x10);
+        vec_copy(v, w);
         matrix_mul_vec3(v, v, obj->rot_rows);
         FastVecAdd(v, v, obj->position);
-        weight = math_lerp_float(g_spark_lane_weight_min, g_spark_lane_weight_max, *(f32 *)(lane));
-        phase = *(f32 *)(lane);
+        weight = math_lerp_float(g_spark_lane_weight_min, g_spark_lane_weight_max, *(f32 *)lane);
+        phase = *(f32 *)lane;
         if (phase < 0.1f)
             count = FloatToInt((f32)g_spark_lane_count_scale * phase * 10.0f);
         else

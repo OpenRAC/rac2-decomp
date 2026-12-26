@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -39,7 +40,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         vars->blocks.move = &vars->move.radius;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(12.0f);
-        turn_rate = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
+        turn_rate = math_random_float_range(15.0f, 40.0f) * DEG(1);
         if (math_random_int_below(2) != 0)
             turn_rate = -turn_rate;
         vars->turn_direction = turn_rate;
@@ -54,11 +55,11 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         vars->move.clearance = 0.5f;
         vars->move.max_step_up = 0.4f;
         vars->move.max_step_down = 0.4f;
-        vars->move.max_slope = 1.5707965f;
-        vars->move.walk_angle = 0.52359885f;
-        vars->move.gravity = 0.008f;
-        moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f,
-                        0.0016755164f, 0.12566373f);
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+                        PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         vars->info.weight = 3;
         flamethrower_robot_knock_out_pal(moby);
     }
@@ -89,7 +90,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         }
         if (moby_apply_damage_to_object_pal(moby, &vars->reaction.fade.timer, 0) == 5) {
             *(s32 *)vars->reaction.spin = 0;
-            vars->reaction.spin[1] = 1.0053098f;
+            vars->reaction.spin[1] = PAL_SPEED(PER_SEC(DEG(2880)));
         }
         if (moby->state >= 2 && vars->info.morph == 2)
             flamethrower_robot_knock_out_pal(moby);

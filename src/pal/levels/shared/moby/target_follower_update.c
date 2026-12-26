@@ -3,6 +3,8 @@
  * The same C as target_l02_follower_update_pal.
  */
 #include "common.h"
+#include "pal_units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -95,7 +97,7 @@ void target_l00_follower_update_pal(Moby *self)
             }
         }
         BuildObjectAttachmentTransforms(self, state->track, 100, state->group_b, state->group, state->x18, 7, 0);
-        if (g_current_map_index[0] == 2 && state->group_b != -1) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && state->group_b != -1) {
             id_ptr = g_turn_state_table[state->group_b];
             do {
                 id = *id_ptr & 0x7FFF;
@@ -140,7 +142,7 @@ void target_l00_follower_update_pal(Moby *self)
                 part_spawn_bolt_pickups_pal(state->moby, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
                 snd_play_from_class_bank(0, 0, state->moby, 0xE9B);
                 here = *(FollowerColorVec *)self->position;
-                part_spawn_random_spark_rays((char *)state->moby, (char *)&here, 1.5f, 0.14000002f);
+                part_spawn_random_spark_rays((char *)state->moby, (char *)&here, 1.5f, PAL_SPEED(PER_SEC(7)));
                 SpawnExplosion_pal(state->moby + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
                 for (clear_ptr = g_level_reloc_record[state->group];
                      clear_ptr != 0 && ((s16)clear_ptr[-1] >= 0 || clear_ptr == g_level_reloc_record[state->group]); clear_ptr++) {
@@ -168,12 +170,12 @@ void target_l00_follower_update_pal(Moby *self)
         if (fast_bsphere_check(state, 500.0f) == -1)
             return;
         if (state->x34 > 0.0f)
-            moby_bob(self, &state->x20, &state->x24, state->x30, state->x34 * 0.0003490659f, state->base_z);
+            moby_bob(self, &state->x20, &state->x24, state->x30, state->x34 * PAL_SPEED(DEG_PER_SEC(1)), state->base_z);
         if (state->x3C > 0.0f)
-            moby_wobble(self, &state->x28, &state->x2C, state->x38 * 0.017453294f, state->x3C * 0.0003490659f,
+            moby_wobble(self, &state->x28, &state->x2C, state->x38 * DEG(1), state->x3C * PAL_SPEED(DEG_PER_SEC(1)),
                           0.0069813184f);
-        self->rot[2] = FastAddRotations(self->rot[2], state->spin * 0.0003490659f);
-        state->angle = FastAddRotations(state->angle, state->spin * 0.0003490659f);
+        self->rot[2] = FastAddRotations(self->rot[2], state->spin * PAL_SPEED(DEG_PER_SEC(1)));
+        state->angle = FastAddRotations(state->angle, state->spin * PAL_SPEED(DEG_PER_SEC(1)));
         moby_update_attached_transforms(self, state->track);
         break;
     }

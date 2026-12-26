@@ -9,10 +9,10 @@ typedef struct ScreenCopyRegions {
     /* 0x014 */ u32 threshold;
     /* 0x018 */ u8 pad_018[0x4];
     /* 0x01C */ s32 flags;
-    /* 0x020 */ s16 unk_020;
-    /* 0x022 */ s16 unk_022;
-    /* 0x024 */ s16 unk_024;
-    /* 0x026 */ s16 unk_026;
+    /* 0x020 */ s16 x;
+    /* 0x022 */ s16 y;
+    /* 0x024 */ s16 width;
+    /* 0x026 */ s16 height;
     /* 0x028 */ u8 pad_028[0x8];
 } ScreenCopyRegions;
 

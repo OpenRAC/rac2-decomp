@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* gfx_draw_laser_beam_us2, the v2.00 copy of gfx_draw_laser_beam (levels 12 and 17), unchanged. */
@@ -151,7 +152,7 @@ void gfx_draw_laser_beam_us2(int unused0, int unused1, int unused2, int unused3,
             q += 2;
         }
     }
-    state->angle = FastAddRotations(state->angle, g_laser_spin_degrees * 0.017453294f);
+    state->angle = FastAddRotations(state->angle, g_laser_spin_degrees * DEG(1));
     gfx_init_quad_packet_state(&quad, g_laser_quad_state_b, 1, 0x80);
     quad.colors[1] = g_laser_alpha_a << 24;
     quad.colors[1] |= g_laser_color_c_blue << 16;

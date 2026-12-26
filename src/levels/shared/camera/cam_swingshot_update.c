@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -35,11 +37,11 @@ void cam_swingshot_update(Camera *camera)
   aim_dot/=g_hero.swing_rest_length;
   height=aim_dot+3.65f; dist=aim_dot+aim_dot;
  } else {height=4.64f;dist=2.0f;}
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xA0,height,0.13333334f);
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xB0,dist,0.06666667f);
- ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0x8C,dist-0.5f,0.13333334f);
+ ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xA0,height,PER_SEC(8));
+ ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xB0,dist,PER_SEC(4));
+ ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0x8C,dist-0.5f,PER_SEC(8));
  if(g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
-  if((g_current_map_index!=14 && g_current_map_index!=7 && g_current_map_index!=9) || (g_hero.swing_target_moby && g_hero.swing_target_moby->group==255)) {
+  if((g_current_map_index!=LEVEL_ARANOS_PRISON && g_current_map_index!=LEVEL_SIBERIUS && g_current_map_index!=LEVEL_DOBBO) || (g_hero.swing_target_moby && g_hero.swing_target_moby->group==255)) {
    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],angle+4,0.00125f,0.175f,0.0f);
   } else {
    turn=angle+4; best_node=0; closest=1000.0f;

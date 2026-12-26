@@ -39,7 +39,7 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
         vec_scale_to_length(trace_end, obj->rot_rows, g_trail_projectile_trace_length);
         FastVecAdd(trace_end, trace_end, next_position);
         make_hit_descriptor(matrix, obj, 1, g_effect_descriptor_default, (float)state->unk_38);
-        *(VecQuad *)(trail_position) = *(VecQuad *)obj->position;
+        vec_copy((trail_position), obj->position);
         FastVecScale(trail_step, state, -0.2f);
         i = 4;
         do {
@@ -52,13 +52,13 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
             FastVecAdd(trail_position, trail_position, trail_step);
         } while (i >= 0);
         if (CollLine(next_position, trace_end, 0, obj, matrix) && g_hero_ground_collision.surface > 0) {
-            *(VecQuad *)((char *)state + 0x20) = *(VecQuad *)(g_hero_ground_collision.point.f);
-            *(VecQuad *)state->unk_10 = *(VecQuad *)(g_hero_ground_collision.normal.f);
+            vec_copy((char *)state + 0x20, g_hero_ground_collision.point.f);
+            vec_copy(state->unk_10, g_hero_ground_collision.normal.f);
             state->unk_34 = g_trail_projectile_trace_length;
             part_l00_spawn_spark_burst_3_pal(g_hero_ground_collision.point.f, 10, 1);
             moby_set_state(obj, 1, -1);
         }
-        *(VecQuad *)obj->position = *(VecQuad *)(next_position);
+        vec_copy(obj->position, (next_position));
         if (fast_dec_word_timer(&state->timer)) DeleteMoby(obj);
         break;
     }
@@ -67,7 +67,7 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
         float step;
         step = fast_arc_tan(vec_length_xy(state->unk_10), state->unk_10[2]);
         StepAngleTowardTarget(rotation, 0, step, 0.12566373f);
-        *(VecQuad *)obj->position = *(VecQuad *)((char *)state + 0x20);
+        vec_copy(obj->position, (char *)state + 0x20);
         vec_scale_to_length(next_position, obj->rot_rows, -state->unk_34);
         FastVecAdd(obj->position, obj->position, next_position);
         ApproachValue(&state->unk_34, 0.0f, 0.0060000005f);

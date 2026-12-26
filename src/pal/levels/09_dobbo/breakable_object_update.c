@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -46,12 +47,12 @@ void breakable_l09_object_update_pal(Moby *obj) {
         SpawnExplosion_pal(first,0,12,12,12,12,12,0,1,0,0,0,obj->scale,20.0f);
         SpawnExplosionEffects_pal(obj,second,first,20,1,1,-1,0.0f,0.0f,0.0f,0.0f,0,0,-1,0,0x810001,9.0f,0.75f,0.0f);
         *(VecQuad *)velocity = 0;
-        velocity[1] = 0.080000006f;
+        velocity[1] = PAL_SPEED(PER_SEC(4));
         matrix_mul_vec3(velocity,velocity,obj->rot_rows);
         part_spawn_glow_fade_effects_pal(obj,first,10,1,velocity,0.25f,5.0f,0.75f,1.5f,0x7FAAAA40,0);
         *(VecQuad *)extra = 0;
-        extra[1] = 0.24000001f; extra[2] = -0.10000001f;
-        part_l00_spawn_spark_burst_pal(obj,offset,extra,60,3,obj->scale*2.0f,0.24000001f,1.0f,5.0f,1.0f);
+        extra[1] = 0.24000001f; extra[2] = -PAL_SPEED(PER_SEC(5));
+        part_l00_spawn_spark_burst_pal(obj,offset,extra,60,3,obj->scale*2.0f,PAL_SPEED(0.2f),1.0f,5.0f,1.0f);
         if (g_break_group_index >= 0) {
             obj->parts_left = (1 << g_break_group_index) | 0x8000;
             moby_set_state(obj,3,-1);

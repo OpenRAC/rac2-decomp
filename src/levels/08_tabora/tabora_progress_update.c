@@ -121,11 +121,11 @@ relocate_child:
             moby->state_time=6;
         }
         if (g_item_owned_flags[ITEM_GLIDER] && vars->replacement_index!=-1 &&
-            (g_moby_array+vars->replacement_index)->state!=0xFE &&
-            (g_moby_array+vars->replacement_index)->state!=0xFD &&
+            (g_moby_array+vars->replacement_index)->state!=MOBY_FREE &&
+            (g_moby_array+vars->replacement_index)->state!=MOBY_DELETED &&
             vars->bolt_index!=-1 &&
-            (g_moby_array+vars->bolt_index)->state!=0xFE &&
-            (g_moby_array+vars->bolt_index)->state!=0xFD) {
+            (g_moby_array+vars->bolt_index)->state!=MOBY_FREE &&
+            (g_moby_array+vars->bolt_index)->state!=MOBY_DELETED) {
             STUB_printf(g_str_tabora_progress_sixth);
             if (!g_level_progress_flags[*(int *)g_moby_array[vars->bolt_index].pvars+(g_current_map_index<<2)]) {
                 mode=1;

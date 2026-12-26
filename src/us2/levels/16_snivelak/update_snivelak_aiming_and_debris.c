@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -92,7 +93,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         if (state->info.health <= 0.0f) {
             SetDeathBits_us2(moby, 0, 3);
             for (i = 0; i < 5; i++) {
-                vec_random_direction(position, 0.13333334f, 0.20000002f);
+                vec_random_direction(position, PER_SEC(8), PER_SEC(12));
                 position[2] = math_fabs(position[2]);
                 position[2] *= 2.5f;
                 FastVecAdd(position, position, (float *)&g_particle_template);
@@ -109,9 +110,9 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
             g_camera_l16_state.duration = 60;
             g_camera_l16_state.timer = 0;
             DeleteMoby(state->created);
-            position[0] = math_random_signed_float_range(0.5f, 4.0f) * 0.016666668f;
-            position[1] = math_random_signed_float_range(0.0f, 4.0f) * 0.016666668f;
-            position[2] = math_random_float_range(7.0f, 9.0f) * 0.016666668f;
+            position[0] = math_random_signed_float_range(0.5f, 4.0f) * PER_SEC(1);
+            position[1] = math_random_signed_float_range(0.0f, 4.0f) * PER_SEC(1);
+            position[2] = math_random_float_range(7.0f, 9.0f) * PER_SEC(1);
             position[2] = math_fabs(position[2]);
             position[2] += position[2];
             FastVecAdd(position, position, (float *)&g_particle_template);
@@ -167,19 +168,19 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
             pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
                 g_hero.moby->position[2] - moby->position[2]);
             math_approach_target_with_direction_mode(pitchField3, (float *)(&state->pitch_velocity),
-                -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+                -pitch, DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         }
         if (!math_is_value_within_step_us2(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]);
-        if (!(FastDiffRots(moby->rot[2], angle) < 1.5707965f)) break;
+        if (!(FastDiffRots(moby->rot[2], angle) < DEG(90))) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         break;
     case 6:
@@ -191,14 +192,14 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
         math_approach_target_with_direction_mode(pitchField6, (float *)(&state->pitch_velocity),
-            -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+            -pitch, DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         if (!math_is_value_within_step_us2(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]);
-        if (!(FastDiffRots(moby->rot[2], angle) < 1.5707965f)) break;
+        if (!(FastDiffRots(moby->rot[2], angle) < DEG(90))) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
@@ -207,7 +208,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         }
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
@@ -224,14 +225,14 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
         math_approach_target_with_direction_mode(pitchField7, (float *)(&state->pitch_velocity),
-            -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+            -pitch, DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         if (!math_is_value_within_step_us2(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]);
-        if (!(FastDiffRots(moby->rot[2], angle) < 1.5707965f)) break;
+        if (!(FastDiffRots(moby->rot[2], angle) < DEG(90))) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
@@ -240,7 +241,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         }
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
@@ -250,7 +251,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         break;
     case 4:
         math_step_value_toward_target(&moby->position[2], (float *)(&state->rise_velocity),
-            state->highest_z, 0.0125f, 0.0027777778f, 0.06666667f);
+            state->highest_z, 0.0125f, PER_SEC_SQ(10), PER_SEC(4));
         if (!(state->highest_z - moby->position[2] < 0.3f) ||
             state->third_part_lost) break;
         if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
@@ -264,14 +265,14 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
         math_approach_target_with_direction_mode(pitchField5, (float *)(&state->pitch_velocity),
-            -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
+            -pitch, DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         if (!math_is_value_within_step_us2(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]);
-        if (!(FastDiffRots(moby->rot[2], angle) < 1.5707965f)) break;
+        if (!(FastDiffRots(moby->rot[2], angle) < DEG(90))) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
@@ -280,7 +281,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         }
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, g_hero.motion.body_center, position);
-        vec_scale_to_length(aim, aim, 0.833333373f);
+        vec_scale_to_length(aim, aim, PER_SEC(50));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
             snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||

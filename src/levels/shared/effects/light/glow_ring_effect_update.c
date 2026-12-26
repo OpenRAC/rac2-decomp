@@ -33,7 +33,7 @@ void glow_ring_effect_update(Moby *object)
             state->spin[i] = v + 255.0f;
         if (fast_dec_word_timer(&state->timer[i]))
             state->timer[i] = 0xFF;
-        v = math_fabs(0.5f - IntToFloat(0xFF - state->timer[i]) * 0.0039215689f);
+        v = math_fabs(0.5f - IntToFloat(0xFF - state->timer[i]) * 0.003921569f);
         color = FastTweenColor(0x4040FFFF, 0x1040FFFF, v);
         part_spawn_fading(sprite_position, color, FloatToInt(state->spin[i]) & 0xFF, 0x35, 1, 2, 0, state->size[i]);
         FastVecAdd(sprite_position, sprite_position, sprite_step);

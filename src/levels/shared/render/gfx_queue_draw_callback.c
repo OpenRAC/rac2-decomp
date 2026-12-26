@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -94,11 +95,15 @@ extern DrawCallback_r002F2D10 r1_D_0018DC40_002F2D10[];
 
 extern void *r1_D_0018DD40_002F2D10[];
 
-/* rac1-decomp src/game/draw.c: func_001F49B0 */
+/* Functions that draw something in this frame, in four lists for four moments of it. */
+typedef void (*DrawCallback)(void *);
+#define DRAW_CALLBACKS 64 /* in each list */
+
 /* Adds a drawing callback and its argument to a list of up to 64 pending draw jobs. */
-void gfx_queue_draw_callback(DrawCallback_r002F2D10 fn, void *arg) {
+/* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
+void gfx_queue_draw_callback(DrawCallback fn, void *arg) {
     int count = r1_D_0015F564_002F2D10;
-    if (count < 0x40) {
+    if (count < DRAW_CALLBACKS) {
         r1_D_0018DC40_002F2D10[count] = fn;
         r1_D_0018DD40_002F2D10[count] = arg;
         r1_D_0015F564_002F2D10 = count + 1;
@@ -167,8 +172,8 @@ s32 moby_count_of_class(s32 classId) {
 
     for (; moby < g_moby_array_end; moby += 0x100) {
         if (moby != 0 && ((Moby *)moby)->oclass == classId) {
-            if (((Moby *)moby)->state != 0xFE) {
-                if (((Moby *)moby)->state != 0xFD)
+            if (((Moby *)moby)->state != MOBY_FREE) {
+                if (((Moby *)moby)->state != MOBY_DELETED)
                     count++;
             }
         }
@@ -185,9 +190,9 @@ void moby_set_visibility_flags(void *moby_arg, s32 hide_mode, s32 active_mode, s
     if (moby == 0)
         return;
     kind = moby->state;
-    if (kind == 0xFE)
+    if (kind == MOBY_FREE)
         return;
-    if (kind == 0xFD)
+    if (kind == MOBY_DELETED)
         return;
     if (hide_mode != -1) {
         if (hide_mode != 0)
@@ -248,7 +253,7 @@ void moby_set_group_flags(s32 group_index, s32 hide_mode, s32 active_mode, s32 c
 void vec_resolve_direction(u8 *input, f32 *out_angle, f32 *out_scale_a, f32 *out_scale_b) {
     f32 vec[4];
 
-    *(VecQuad *)vec = *(VecQuad *)input;
+    vec_copy(vec, input);
     if (vec[3] != HIT_PUSH_MARK) {
         *out_angle = fast_arc_tan(vec[0], vec[1]);
         return;
@@ -286,7 +291,7 @@ void moby_init_launched_object(Moby *moby, LaunchState *launch, int animation, i
     launch->direction[2] = launch->height;
     launch->direction[3] = 1.0f;
     {
-        float heading = FastAddRotations(angle, 3.141593f);
+        float heading = FastAddRotations(angle, DEG(180));
         short lifetime = 300;
         active = 1;
         launch->age = 0;
@@ -319,7 +324,7 @@ s32 part_fill_effect_record(Moby *owner, s32 value_a, s32 value_b, u8 *out, f32 
     *(u32 *)(out + 0x1C) = (u32)owner;
     *(f32 *)(out + 0x14) = speed_b * 0.016666668f;
     *(f32 *)(out + 0x10) = speed_a * 0.016666668f;
-    *(VecQuad *)out = *(VecQuad *)owner->position;
+    vec_copy(out, owner->position);
     *(s32 *)(out + 0x18) = value_b;
     *(s32 *)(out + 0x20) = value_a;
     return 1;
@@ -348,7 +353,7 @@ void thrown_l08_projectile_update(Moby *moby) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -356,7 +361,7 @@ void thrown_l08_projectile_update(Moby *moby) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     ref_L08_0039DBE8_06(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
@@ -380,7 +385,7 @@ void thrown_l08_projectile_update(Moby *moby) {
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_thrown_l08_coll_result.point.f[2];
@@ -392,10 +397,10 @@ void thrown_l08_projectile_update(Moby *moby) {
             do {
                 --sparks_left;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (sparks_left >= 0);
@@ -413,7 +418,7 @@ void thrown_l08_projectile_update(Moby *moby) {
                         moby->command = 1;
                         qcopy(moby->position, &g_thrown_l08_coll_result.point);
                         reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
                     }
                 }
@@ -422,7 +427,7 @@ void thrown_l08_projectile_update(Moby *moby) {
                     moby->command = 1;
                     qcopy(moby->position, &g_thrown_l08_coll_result.point);
                     reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
                 }
             }
@@ -457,7 +462,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -478,7 +483,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
     frame.packet.source_class = (u16)moby->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         hit = g_bouncing_l08_coll_result.moby;
         if (hit) {
@@ -493,7 +498,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
                 }
             }
@@ -502,7 +507,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
                 moby->command = 1;
                 qcopy(position, &g_bouncing_l08_coll_result.point);
                 reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
             }
         }
@@ -533,8 +538,8 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
     float *pos_ptr = pos_copy;
     float *dir_ptr = dir_copy;
 
-    *(VecQuad *)pos_copy = *(VecQuad *)pos;
-    *(VecQuad *)dir_copy = *(VecQuad *)dir;
+    vec_copy(pos_copy, pos);
+    vec_copy(dir_copy, dir);
     moby = CreateMoby(0x4EA /* moby class 1258 */);
     if (moby) {
         pvars = moby->pvars;
@@ -548,7 +553,7 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
         moby->rot_z = fast_arc_tan(dir_copy[0], dir_ptr[1]);
         qcopy(moby->pos, pos_ptr);
         qcopy(pvars->velocity, dir_ptr);
-        pvars->f10 = math_random_float_range(-0.02617994323372841f, 0.02617994323372841f);
+        pvars->f10 = math_random_float_range(-PER_SEC(DEG(90)), PER_SEC(DEG(90)));
         pvars->f14 = 0;
         pvars->frames_left = lifetime;
         pvars->lifetime_frames = lifetime;
@@ -624,7 +629,7 @@ destroy:
             reflect_vector(&frame.random, state, &g_bolt_effect_hit_normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, FastVecLength(&frame.random) * 0.5f);
             FastVecAdd((char *)&frame.velocity, (char *)&frame.random, (char *)&frame.velocity);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, math_random_float_range(0.05000000447034836f, 0.10000000894069672f));
+            vec_scale_to_length(&frame.velocity, &frame.velocity, math_random_float_range(PER_SEC(3), PER_SEC(6)));
             part_spawn_velocity_particle(moby->position, &frame.velocity, 0x7F2F4F6F, math_random_int_range(10, 15), 60000.0f);
         }
     }
@@ -653,7 +658,7 @@ void UpdateAttachedChildObjects(Moby *moby) {
             qcopy(child->position, point);
             child->rot[2] = moby->rot[2];
             child->rot[1] = moby->rot[1];
-            child->rot[0] = IntToFloat(index) * 3.1415927410125732f;
+            child->rot[0] = IntToFloat(index) * PI;
         }
     }
 }

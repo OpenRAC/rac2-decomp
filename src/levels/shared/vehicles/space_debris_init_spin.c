@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/lightning_bolt.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,17 +24,17 @@ void space_debris_init_spin(Moby *owner, char *vel, int life)
         if (((int)slot->owner) != 0)
             continue;
         slot->owner = owner;
-        *(VecQuad *)slot->start = *(VecQuad *)origin;
-        *(VecQuad *)slot->target = *(VecQuad *)vel;
+        vec_copy(slot->start, origin);
+        vec_copy(slot->target, vel);
         slot->start[0] += math_random_float_range(-0.1f, 0.1f);
         slot->start[1] += math_random_float_range(-0.1f, 0.1f);
         slot->start[2] += math_random_float_range(-0.1f, 0.1f);
-        slot->start_angles[0] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->start_angles[1] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->start_angles[2] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->tip_angles[0] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->tip_angles[1] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->tip_angles[2] = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->start_angles[0] = math_random_float_range(-PI, PI);
+        slot->start_angles[1] = math_random_float_range(-PI, PI);
+        slot->start_angles[2] = math_random_float_range(-PI, PI);
+        slot->tip_angles[0] = math_random_float_range(-PI, PI);
+        slot->tip_angles[1] = math_random_float_range(-PI, PI);
+        slot->tip_angles[2] = math_random_float_range(-PI, PI);
         slot->start_turns[0] = math_random_signed_float_range(0.001f, 0.005f);
         slot->start_turns[1] = math_random_signed_float_range(0.001f, 0.005f);
         slot->start_turns[2] = math_random_signed_float_range(0.001f, 0.005f);

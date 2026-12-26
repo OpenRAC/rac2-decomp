@@ -136,13 +136,13 @@ void UpdateLinkedPlatformController(Moby *moby) {
                 *(u16 *)(mobys + state->second_actor * 0x100 + 0x34) |= 0x1000;
                 {
                     Moby *first = (char *)((state->second_actor << 8) + (u32)mobys);
-                    *(int *)((char *)first + 0x98) = first->pclass->collision;
+                    first->collision = first->pclass->collision;
                 }
                 *(u16 *)(mobys + state->first_actor * 0x100 + 0x34) &= 0xFFBE;
                 *(u16 *)(mobys + state->first_actor * 0x100 + 0x34) |= 0x1000;
                 {
                     Moby *second = (char *)((state->first_actor << 8) + (u32)mobys);
-                    *(int *)((char *)second + 0x98) = second->pclass->collision;
+                    second->collision = second->pclass->collision;
                 }
                 g_hero_timer_trigger_a = 0.0f;
                 moby_set_state(moby, 3, -1);

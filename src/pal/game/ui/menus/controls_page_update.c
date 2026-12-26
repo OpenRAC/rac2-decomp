@@ -1,16 +1,15 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
 
 extern MenuSystem g_menu_system;
-extern int g_menu_input_flags;
-extern int g_menu_input_flags;
 extern int resident_controls_screen_update(int);
 
 /* Handles input on a menu page: closes or refuses on cancel, otherwise passes the buttons on. */
 int controls_page_update_pal(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
     }

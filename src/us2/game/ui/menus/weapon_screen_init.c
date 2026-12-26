@@ -72,18 +72,18 @@ void weapon_screen_init_us2(UiWeaponScreen *menu, UiPool *parent) {
     if (parent != 0) {
         position = ui_use_cell(0x10, pool_alloc_cell(parent));
         ((s32)menu->position) = position;
-        (*(s32 *)((s8 *)(position) + (4))) = 0;
-        (*(s32 *)((s8 *)(position) + (8))) = 0;
-        (*(s32 *)((s8 *)(position) + (0xC))) = 0;
-        (*(s32 *)((s8 *)(position) + (0))) = 0;
+        (*(s32 *)((s8 *)position + 4)) = 0;
+        (*(s32 *)((s8 *)position + 8)) = 0;
+        (*(s32 *)((s8 *)position + 0xC)) = 0;
+        (*(s32 *)((s8 *)position + 0)) = 0;
     }
-    (menu->enabled) = 1;
-    (*(f32 *)((s8 *)(((s32)menu->position)) + (0))) = 250.0f;
+    menu->enabled = 1;
+    (*(f32 *)((s8 *)(((s32)menu->position)) + 0)) = 250.0f;
     part_4c = &menu->inner;
     bar = &menu->experience;
     part_130 = &menu->border;
     part_98 = &menu->frame;
-    (*(f32 *)((s8 *)(((s32)menu->position)) + (4))) = 207.0f;
+    (*(f32 *)((s8 *)(((s32)menu->position)) + 4)) = 207.0f;
     part_3a0 = &menu->extra_sprites[1];
     sprite_init(&menu->back, g_menu_widget_desc_first, parent);
     part_3ec = &menu->extra_sprites[2];
@@ -124,8 +124,8 @@ void weapon_screen_init_us2(UiWeaponScreen *menu, UiPool *parent) {
     sprite_set_image(part_17c, g_ui->images, 0x2A);
     sprite_set_image(part_3a0, g_ui->images, 0x2C);
     sprite_set_image(part_3ec, g_ui->images, 0x2B);
-    (menu->column) = 0;
-    (menu->row) = 0;
+    menu->column = 0;
+    menu->row = 0;
     icon_init(&menu->icon, g_menu_icon_desc, parent);
     *(s32 *)widget_get_colors(&menu->icon) = 0x60F0F0B0;
     widget_set_scale(&menu->icon, 32.0f, 32.0f, 0.0f, 0.0f);
@@ -138,8 +138,8 @@ void weapon_screen_init_us2(UiWeaponScreen *menu, UiPool *parent) {
     label_set_alignment(&menu->ammo_label, 1);
     label_init_us2(label_2c0, g_menu_hud_label_desc, parent);
     label_set_alignment(label_2c0, 1);
-    (label_2c0->fits) = 1;
-    (label_2c0->max_width) = 200;
+    label_2c0->fits = 1;
+    label_2c0->max_width = 200;
     *(s32 *)widget_get_colors(&menu->name_label) = 0x80F0F0F0;
     *(s32 *)widget_get_colors(&menu->ammo_label) = 0x80F0F0F0;
     *(s32 *)widget_get_colors(label_2c0) = 0x80F0F0F0;

@@ -40,7 +40,7 @@ void part_update_trailing_spark(Particle *particle)
         random[0] = math_random_float_range(-1.0f, 1.0f);
         random[1] = math_random_float_range(-1.0f, 1.0f);
         random[2] = math_random_float_range(-1.0f, 1.0f);
-        *(VecQuad *)trail_velocity = *(VecQuad *)random;
+        vec_copy(trail_velocity, random);
         speed = FastVecLength(spark->velocity);
         vec_scale_to_length(trail_velocity, trail_velocity, speed * math_random_float_range(0.21f, 0.25f));
         FastVecAdd(trail_velocity, trail_velocity, spark->velocity);

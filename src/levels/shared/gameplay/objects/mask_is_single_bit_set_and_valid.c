@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/usage_stat.h"
 #include "structs/impact.h"
@@ -156,7 +158,7 @@ extern void hero_restart_in_mode(int a0, int a1, void *a2);
 
 /* Per-frame update for moby class 637: when the player is close, it starts an effect on this object. */
 void proximity_effect_update(u8 *moby) {
-    if (g_hero.vehicle_mode != 0) return;
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) return;
     if (fast_vec_dist(g_hero.motion.pos, moby + 0x10) < 4.0f) {
         hero_restart_in_mode(2, 0x56, moby);
     }
@@ -209,9 +211,9 @@ void spark_lane_update(Moby *obj)
         {
             float *offset, *rate, *radius;
             i = 0;
-            radius = (float *)(ctl->radii);
-            rate = (float *)(ctl->rates);
-            offset = (float *)(ctl->offsets);
+            radius = (float *)ctl->radii;
+            rate = (float *)ctl->rates;
+            offset = (float *)ctl->offsets;
             for (; i < 4; i++) {
                 *offset++ = (float)i * 0.25f;
                 *rate++ = math_random_float_range(g_spark_rate_min[0], g_spark_rate_min[1]) * (1.0f / 60.0f);
@@ -235,9 +237,9 @@ void spark_lane_update(Moby *obj)
             unsigned int count = history[31].count;
             if ((unsigned short)count <= 65534) {
                 u8 *player2 = (u8 *)&g_hero;
-                if (*(int *)(player2 + 0x2294) == 0x81)
+                if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP)
                     history[31].count = 65535;
-                else if (*(u8 **)(player2 + 0x33C) == obj) {
+                else if (g_hero.ground_moby == obj) {
                     /* each arm reads the clock itself: reorg merges the two
                      * reads into the branch's delay slot */
                     if ((unsigned short)count != 0) {
@@ -266,7 +268,7 @@ void spark_lane_update(Moby *obj)
     if (obj->in_view) {
         float f;
         ctl->phase = FastAddRotations(ctl->phase,
-                                            g_spark_angle_scale[0] * 0.0002908882452175021f);
+                                            g_spark_angle_scale[0] * DEG_PER_SEC(1));
         f = FastSin(ctl->phase);
         f = f * f;
         f = f * f;
@@ -302,7 +304,7 @@ void moby_explode(u8 *moby, int a1, int a2) {
     snd_play_from_class_bank(soundBase + math_random_int_below(3), 0, obj, soundId);
     part_spawn_explosion_with_sparks(obj, obj->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, obj);
-    vec_scale_to_length(offset, target->push, 0.23333335f);
+    vec_scale_to_length(offset, target->push, PER_SEC(14));
     part_spawn_masked_debris(obj, 3, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     DeleteMoby(obj);
 }

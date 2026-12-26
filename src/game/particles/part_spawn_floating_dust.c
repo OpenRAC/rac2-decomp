@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/floating_dust.h"
@@ -26,7 +27,7 @@ Particle *part_spawn_floating_dust(VecQuad *position, VecQuad *velocity, int lif
         particle->timer = life;
         *(VecQuad *)particle->position = *position;
         *(VecQuad *)dust->velocity = *velocity;
-        dust->gravity = math_random_float_range(0.6f, 2.6f) * 0.00027777778f /* 1 / 3600 */;
+        dust->gravity = math_random_float_range(0.6f, 2.6f) * PER_SEC_SQ(1) /* 1 / 3600 */;
         dust->full_size = particle->size * 2.0f;
         dust->spin_speed = math_random_int_range(0, 3);
         dust->fade_time = life / 2;

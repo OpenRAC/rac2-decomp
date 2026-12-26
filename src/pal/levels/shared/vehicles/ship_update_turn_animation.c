@@ -1,5 +1,7 @@
 /* ship_update_turn_animation_pal, the PAL copy of ship_update_turn_animation: the same C, with the turn time scaled for 50 Hz. */
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -13,9 +15,9 @@ int ship_update_turn_animation_pal(char *object)
  {
  float angle = FastVecDot(&up,object+0x20);
  if ((*(unsigned long *)(state+0x18)&0xFFFFFF00000000UL)==0x2000000000000UL) {
- *(float *)(state+0x24)=1.5707963705062866f-FastArcSin(angle);
- if (*(float *)(state+0x24)<1.5707964897155762f) *(short *)(state+0x1c)=((g_ship_turn_anim_early * 5 + 2) / 6);
- else *(short *)(state+0x1c)=((g_ship_turn_anim_default * 5 + 2) / 6);
+ *(float *)(state+0x24)=1.5707964f-FastArcSin(angle);
+ if (*(float *)(state+0x24)<DEG(90)) *(short *)(state+0x1c)=PAL_FRAMES(g_ship_turn_anim_early);
+ else *(short *)(state+0x1c)=PAL_FRAMES(g_ship_turn_anim_default);
  *(float *)(state+0x20)=1.0f/IntToFloat(*(short *)(state+0x1c));
  }
  }

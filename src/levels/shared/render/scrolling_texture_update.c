@@ -17,18 +17,18 @@ void scrolling_l09_texture_update(Moby *object) {
         break;
     case 1:
         if (state->speed_u > 0.0f) {
-            g_scrolling_l09_texture_entries[state->texture_index].unk_030 += state->speed_u * (1.0f / 60.0f);
-            while (g_scrolling_l09_texture_entries[state->texture_index].unk_030 > 1.0f)
-                g_scrolling_l09_texture_entries[state->texture_index].unk_030 -= 1.0f;
-            while (g_scrolling_l09_texture_entries[state->texture_index].unk_030 < -1.0f)
-                g_scrolling_l09_texture_entries[state->texture_index].unk_030 += 1.0f;
+            g_scrolling_l09_texture_entries[state->texture_index].u += state->speed_u * (1.0f / 60.0f);
+            while (g_scrolling_l09_texture_entries[state->texture_index].u > 1.0f)
+                g_scrolling_l09_texture_entries[state->texture_index].u -= 1.0f;
+            while (g_scrolling_l09_texture_entries[state->texture_index].u < -1.0f)
+                g_scrolling_l09_texture_entries[state->texture_index].u += 1.0f;
         }
         if (state->speed_v > 0.0f) {
-            g_scrolling_l09_texture_entries_gp[state->texture_index].unk_034 += state->speed_v * (1.0f / 60.0f);
-            while (g_scrolling_l09_texture_entries_gp[state->texture_index].unk_034 > 1.0f)
-                g_scrolling_l09_texture_entries_gp[state->texture_index].unk_034 -= 1.0f;
-            while (g_scrolling_l09_texture_entries[state->texture_index].unk_034 < 1.0f)
-                g_scrolling_l09_texture_entries[state->texture_index].unk_034 += 1.0f;
+            g_scrolling_l09_texture_entries_gp[state->texture_index].v += state->speed_v * (1.0f / 60.0f);
+            while (g_scrolling_l09_texture_entries_gp[state->texture_index].v > 1.0f)
+                g_scrolling_l09_texture_entries_gp[state->texture_index].v -= 1.0f;
+            while (g_scrolling_l09_texture_entries[state->texture_index].v < 1.0f)
+                g_scrolling_l09_texture_entries[state->texture_index].v += 1.0f;
         }
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/moby.h"
@@ -85,7 +86,7 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
         } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
             (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
             { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
-            math_step_value_toward_target(&moby->position[2],&vars->speed,vars->lower_position[2],0.00194444449f,0.00166666671f,0.100000009f);
+            math_step_value_toward_target(&moby->position[2],&vars->speed,vars->lower_position[2],PER_SEC_SQ(7),PER_SEC_SQ(6),PER_SEC(6));
         } else {
             sound_id=vars->sound_id;
             if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
@@ -93,7 +94,7 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
         }
         break;
     case 3:
-        math_step_value_toward_target(&moby->position[2],&vars->speed,vars->upper_position[2],0.00194444449f,0.00166666671f,0.100000009f);
+        math_step_value_toward_target(&moby->position[2],&vars->speed,vars->upper_position[2],PER_SEC_SQ(7),PER_SEC_SQ(6),PER_SEC(6));
         if(moby->position[2]>=vars->upper_position[2]) {
             if(vars->has_camera) { cam_end_override(vars->camera); vars->has_camera=0; }
             sound_id=vars->sound_id;

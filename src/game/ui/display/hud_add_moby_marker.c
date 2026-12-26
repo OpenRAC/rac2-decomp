@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 
 typedef struct {
@@ -49,7 +50,7 @@ void hud_add_moby_marker(void *moby, f32 scale, u32 color, void *pos, s32 type, 
             case 31: case 32: case 33: case 34: case 35:
             case 36: case 37: case 38: case 39:
                 mark->arg = 2;
-                mark->angle = 1.5707965f;
+                mark->angle = DEG(90);
                 mark->mode = 0;
                 break;
             }

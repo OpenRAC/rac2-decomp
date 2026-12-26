@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -63,7 +64,7 @@ void orbiting_moby_update(Moby *object) {
     case 0:
         if (g_trail_ribbon_template[0].f[3] == 0.0f) {
             position.q = 0;
-            position.f[2] = 2.0943954f;
+            position.f[2] = DEG(120);
             euler_rotation_basis(workspace.init_matrix, &position);
             g_trail_ribbon_template[0].f[3] = 1.0f;
             g_trail_ribbon_template[1].f[3] = 1.0f;
@@ -85,7 +86,7 @@ void orbiting_moby_update(Moby *object) {
         upper = g_orbit_tilt_max;
         *(float *)((char *)private + 0x188) = math_random_signed_float_range(g_orbit_tilt_min, upper) * 0.00029088825f;
         upper = g_orbit_spin_max;
-        private->unk_180 = math_random_float_range(g_orbit_spin_min, upper) * 0.00029088825f;
+        private->unk_180 = math_random_float_range(g_orbit_spin_min, upper) * DEG_PER_SEC(1);
         private->unk_184 = math_random_angle();
         moby_set_state(object, 1, -1);
         break;
@@ -96,7 +97,7 @@ void orbiting_moby_update(Moby *object) {
         position.f[2] = 0.0f;
         matrix_mul_vec3(object->position, &position, private->unk_50);
         FastVecAdd(object->position, object->position, &g_orbit_center_offset);
-        angle = FastAddRotations(private->unk_184, 1.5707965f);
+        angle = FastAddRotations(private->unk_184, DEG(90));
         workspace.motion.tangent.f[0] = FastCos(angle);
         workspace.motion.tangent.f[1] = FastSin(angle);
         workspace.motion.tangent.f[2] = 0.0f;

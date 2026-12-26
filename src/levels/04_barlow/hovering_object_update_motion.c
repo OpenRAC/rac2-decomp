@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/flying_vehicle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -51,25 +52,25 @@ void hovering_object_update_motion(Moby *moby)
         input[1] += delta[0] * 1.5f;
     }
     for (i = 0; i < 2; i++) {
-        base[i] = g_hover_base_speed_scale[i] * ((math_fabs(input[i]) + 1.0f) * 0.00027777778f);
+        base[i] = g_hover_base_speed_scale[i] * ((math_fabs(input[i]) + 1.0f) * PER_SEC_SQ(1));
         rate[i] = base[i] * scale;
         desired[i] = active ? g_hover_input_speed_scale[i] * input[i] : 0;
         math_step_value_toward_target(((char *)&vars->roll) + i * 4, ((char *)&vars->roll_speed) + i * 4, desired[i], rate[i], base[i], 0.1f);
     }
-    base[2] = g_hover_base_z_speed[0] * 0.00027777778f;
+    base[2] = g_hover_base_z_speed[0] * PER_SEC_SQ(1);
     rate[2] = base[2] * scale;
     desired[2] = active ? g_hover_desired_z_speed[0] : 0;
     math_step_value_toward_target(&vars->height, &vars->height_speed, desired[2], rate[2], base[2], 0.1f);
     moby->rot[0] = vars->roll;
     moby->rot[1] = vars->pitch;
     *(float *)((u8 *)moby + 0x18) += vars->height;
-    angle = FastAddRotations(vars->angle_1A8, g_hover_phase_rate_a * 0.0002908882452175021f);
+    angle = FastAddRotations(vars->angle_1A8, g_hover_phase_rate_a * DEG_PER_SEC(1));
     vars->angle_1A8 = angle;
-    moby->rot[0] += g_hover_sway_amp_x * (FastSin(angle) * 0.017453294f);
-    angle = FastAddRotations(vars->angle_1AC, g_hover_phase_rate_b[0] * 0.0002908882452175021f);
+    moby->rot[0] += g_hover_sway_amp_x * (FastSin(angle) * DEG(1));
+    angle = FastAddRotations(vars->angle_1AC, g_hover_phase_rate_b[0] * DEG_PER_SEC(1));
     vars->angle_1AC = angle;
-    moby->rot[1] += g_hover_sway_amp_y[0] * (FastSin(angle) * 0.017453294f);
-    angle = FastAddRotations(vars->angle_1C0, g_hover_phase_rate_c[0] * 0.0002908882452175021f);
+    moby->rot[1] += g_hover_sway_amp_y[0] * (FastSin(angle) * DEG(1));
+    angle = FastAddRotations(vars->angle_1C0, g_hover_phase_rate_c[0] * DEG_PER_SEC(1));
     vars->angle_1C0 = angle;
     moby->position[2] += g_hover_bob_amp_z[0] * FastSin(angle);
 }

@@ -1,6 +1,7 @@
 /* swamp_monster_init_pal, the PAL copy of swamp_monster_init: the same C, where the f7c-f8c tuning
    values rise for 50 Hz (x1.2 for f7c and f80, x36/25 for f84-f8c) and the scale constants change. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -128,13 +129,13 @@ void swamp_monster_init_pal(Moby *moby)
     state->f134 = 0.35f;
     state->f138 = 0.1f;
     state->f13c = 0.1f;
-    state->f140 = 0.3490659f;
-    state->f160 = 0.52359885f;
-    state->f15c = g_swamp_monster_init_param * 0.00040000002f;
-    moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * 0.00040000002f,
-                 g_swamp_monster_limit_step_a * 0.020000001f,
-                 g_swamp_monster_limit_angular_a * 6.981318e-06f,
-                 g_swamp_monster_limit_turn_a * 0.0003490659f);
+    state->f140 = DEG(20);
+    state->f160 = DEG(30);
+    state->f15c = g_swamp_monster_init_param * PAL_ACCEL(PER_SEC_SQ(1));
+    moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)),
+                 g_swamp_monster_limit_step_a * PAL_SPEED(PER_SEC(1)),
+                 g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
+                 g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
     state->f28 = 3;
     moby->command = 0;
     if (state->f2c8 != -1) {

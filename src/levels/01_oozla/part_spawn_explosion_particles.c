@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -48,18 +49,18 @@ void part_l01_spawn_explosion_particles(Moby *moby, void *base_velocity)
         speed = math_random_float_range(g_explosion_l01_speed_min, g_explosion_l01_speed_max);
         rise = math_random_float_range(g_explosion_rise_min, g_explosion_rise_max);
         spread = math_random_float_range(0.0f, g_explosion_spread_max);
-        FastVecScale(vel, base_velocity, spread * 0.016666668f);
-        vel[0] += FastCos(angle) * 0.016666668f * speed;
-        vel[1] += FastSin(angle) * 0.016666668f * speed;
-        vel[2] += rise * 0.016666668f;
+        FastVecScale(vel, base_velocity, spread * PER_SEC(1));
+        vel[0] += FastCos(angle) * PER_SEC(1) * speed;
+        vel[1] += FastSin(angle) * PER_SEC(1) * speed;
+        vel[2] += rise * PER_SEC(1);
         qcopy(acc, vel);
-        acc[2] -= g_explosion_gravity * ((float)g_explosion_particle_life * 0.00027777778f);
+        acc[2] -= g_explosion_gravity * ((float)g_explosion_particle_life * PER_SEC_SQ(1));
         for (j = 0; j < g_explosion_inner_count; j++) {
             scale = math_random_float_range(0.5f, 1.5f);
             vel[3] = scale * g_explosion_vel_scale;
             acc[3] = scale * g_explosion_accel_scale;
             vec_add_random_offset(pos, g_explosion_pos_offset_b);
-            vec_add_random_offset(acc, g_explosion_accel_jitter * 0.016666668f);
+            vec_add_random_offset(acc, g_explosion_accel_jitter * PER_SEC(1));
             start_color = FastTweenColor(g_explosion_start_color_a, g_explosion_start_color_b,
                               math_random_float_range(0.0f, 1.0f));
             upperScale = 2.5f;

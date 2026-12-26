@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 
+#include "enums/level.h"
 #include "pvars/color_fade_sync.h"
 #include "structs/moby.h"
 extern f32 g_fade_speed __attribute__((sda));
@@ -15,20 +17,20 @@ void color_l12_fade_update_pal(Moby *moby)
     ColorFadeSyncVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:
-        vars->phase *= 0.017453294f;
+        vars->phase *= DEG(1);
         moby->state = 1;
         break;
     case 1: {
         s32 color, alpha;
         s32 r, g, b;
         u32 packed;
-        vars->phase = FastAddRotations(vars->phase, g_fade_speed * 0.0003490659f);
+        vars->phase = FastAddRotations(vars->phase, g_fade_speed * PAL_SPEED(DEG_PER_SEC(1)));
         color = FastTweenColor(g_fade_color_a, g_fade_color_b, FastSin(vars->phase) * 0.5f + 0.5f);
         b = (color >> 16) & 255;
         g = (color >> 8) & 255;
         r = color & 255;
         alpha = 0x38;
-        if (g_current_map_index == 0 || g_current_map_index == 0x12) alpha = 0x20;
+        if (g_current_map_index == LEVEL_ARANOS_TUTORIAL || g_current_map_index == LEVEL_DAMOSEL) alpha = 0x20;
         packed = alpha << 24;
         packed |= b << 16;
         packed |= g << 8;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 #include "pvars/chain_creature.h"
@@ -17,7 +18,7 @@ void rotor_tick_timers_pal(Moby *obj)
         u8 *armed = (u8 *)(state->joints_on + i);
         f32 *timer = (f32 *)((char *)state + 0x2F0 + 4 * i);
         if (*armed == 1) {
-            f32 left = *timer - g_rotor_timer_step * 0.020000001f;
+            f32 left = *timer - g_rotor_timer_step * PAL_SPEED(PER_SEC(1));
             *timer = left;
             if (left < 0.0f) {
                 *timer = 0.0f;

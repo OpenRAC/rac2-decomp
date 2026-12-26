@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "pvars/feltzin_projectile.h"
@@ -86,22 +88,22 @@ void space_pickup_home_and_reward_a(Moby *moby)
     if (g_glow_effect_target_moby != 0) {
         distance = fast_vec_dist((void *)(g_glow_effect_target_moby + 0x10), moby->position);
 
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->velocity,
-                         0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
+                         PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (distance < 60.0f) {
             float *class_data = moby->pclass;
-            float size = class_data[9] * 0.02222222276031971f * distance;
+            float size = class_data[9] * PER_SEC_SQ(80) * distance;
 
             moby->scale = size;
             {
-                float min_size = class_data[9] * 0.30000001192092896f;
+                float min_size = class_data[9] * 0.3f;
 
                 if (size < min_size)
                     moby->scale = min_size;
             }
             vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->velocity,
-                         0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
+                         PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (distance < 0.5f) {
             slot_add_value_clamped(2, 10);
@@ -132,22 +134,22 @@ void space_pickup_home_and_reward_b(Moby *moby)
     if (g_glow_ring_target_moby != 0) {
         distance = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), moby->position);
 
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->velocity,
-                         0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
+                         PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (distance < 60.0f) {
             float *class_data = moby->pclass;
-            float size = class_data[9] * 0.02222222276031971f * distance;
+            float size = class_data[9] * PER_SEC_SQ(80) * distance;
 
             moby->scale = size;
             {
-                float min_size = class_data[9] * 0.30000001192092896f;
+                float min_size = class_data[9] * 0.3f;
 
                 if (size < min_size)
                     moby->scale = min_size;
             }
             vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->velocity,
-                         0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
+                         PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (distance < 0.5f) {
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
@@ -171,22 +173,22 @@ void space_pickup_home_and_reward_c(Moby *moby)
     if (g_glow_ring_follow_moby != 0) {
         distance = fast_vec_dist((void *)(g_glow_ring_follow_moby + 0x10), moby->position);
 
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->velocity,
-                         0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
+                         PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (distance < 60.0f) {
             float *class_data = moby->pclass;
-            float size = class_data[9] * 0.02222222276031971f * distance;
+            float size = class_data[9] * PER_SEC_SQ(80) * distance;
 
             moby->scale = size;
             {
-                float min_size = class_data[9] * 0.30000001192092896f;
+                float min_size = class_data[9] * 0.3f;
 
                 if (size < min_size)
                     moby->scale = min_size;
             }
             vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->velocity,
-                         0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
+                         PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (distance < 0.5f) {
             slot_add_value_clamped(3, 10);
@@ -217,19 +219,19 @@ void space_pickup_home_and_reward_d(Moby *moby)
         float min_size;
 
         distance = fast_vec_dist((char *)g_glow_ring_draw_target_moby + 0x10, position);
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->velocity,
-                          0.008888889f, 0.0033333333f, 1.0666667f);
+                          PER_SEC_SQ(32), 0.0033333333f, PER_SEC(64));
         } else {
             if (distance < 60.0f) {
                 class_data = moby->pclass;
-                size = class_data->scale * 0.022222222f * distance;
+                size = class_data->scale * PER_SEC_SQ(80) * distance;
                 moby->scale = size;
                 min_size = class_data->scale * 0.3f;
                 if (min_size > size)
                     moby->scale = min_size;
                 vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->velocity,
-                              0.0055555556f, 0.0016666667f, 0.5f);
+                              PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
             }
         }
         if (distance < 0.5f) {
@@ -448,7 +450,7 @@ void UpdateProjectile(Moby *moby)
         FastVecAdd(trail_position, trail_position, trail_step);
         value = math_random_angle();
         angle = math_random_angle();
-        vec_build_spherical_offset(trail_velocity, 0.012500001f, value, angle);
+        vec_build_spherical_offset(trail_velocity, PER_SEC(0.75f), value, angle);
         if (pvars->is_large) {
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4FFF0040, 0x1FFF0040, 10, 1, 30000.0f);
             if (particle)

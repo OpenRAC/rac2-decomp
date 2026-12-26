@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -41,7 +42,7 @@ void wandering_l02_creature_update(Moby *moby) {
     point[1] = moby->position[1];
     point[2] = moby->position[2];
     point[3] = 5.0f;
-    *(VecQuad *)sphere = *(VecQuad *)point;
+    vec_copy(sphere, point);
     if (fast_bsphere_check(sphere, 255.0f) <= 0) {
         moby->draw_dist = 0;
         return;
@@ -73,7 +74,7 @@ void wandering_l02_creature_update(Moby *moby) {
         if (excitement < g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, 1, -1);
         break;
     case 3:
-        wave_angle = ((float)(g_frame_l02_counter % g_wandering_creature_wave_period) * -6.2831855f) / (float)g_wandering_creature_wave_period + 3.1415927f;
+        wave_angle = ((float)(g_frame_l02_counter % g_wandering_creature_wave_period) * -(2 * PI)) / (float)g_wandering_creature_wave_period + PI;
         {
             point[1] = 600.0f;
             point[0] = 500.0f;
@@ -83,7 +84,7 @@ void wandering_l02_creature_update(Moby *moby) {
             moby_angle = fast_arc_tan(dx, moby->position[1] - point[1]);
         }
         if (FastDiffRots(moby_angle, wave_angle) < g_wandering_creature_wave_angle_window ||
-            FastDiffRots(moby_angle, FastAddRotations(wave_angle, 3.1415927f)) < g_wandering_creature_wave_angle_window) {
+            FastDiffRots(moby_angle, FastAddRotations(wave_angle, PI)) < g_wandering_creature_wave_angle_window) {
             if (moby->next_seq != 4) anim_start_blended(moby, 4, 0, 10);
         } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);

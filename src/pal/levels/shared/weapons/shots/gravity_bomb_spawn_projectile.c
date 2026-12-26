@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -20,12 +21,12 @@ char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *directi
         object->draw_dist = stamp;
         object->update_dist = stamp;
         object->state = 0;
-        *(VecQuad *)object->position = *(VecQuad *)position;
-        *(VecQuad *)state->velocity = *(VecQuad *)direction;
+        vec_copy(object->position, position);
+        vec_copy(state->velocity, direction);
         object->scale = 0.01f;
-        first = math_random_float_range(0.062831864f,0.12566373f);
+        first = math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))),PAL_SPEED(PER_SEC(DEG(360))));
         state->roll_speed = first;
-        second = math_random_float_range(0.062831864f,0.12566373f);
+        second = math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))),PAL_SPEED(PER_SEC(DEG(360))));
         state->owner = owner;
         state->unk_18 = 0;
         state->pitch_speed = second;

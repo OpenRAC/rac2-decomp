@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -7,7 +8,7 @@
 /* Creates an object of class 0x10E3 that copies the position and orientation of the given object. */
 char *CreateTransformClone(Moby *source, float scale_factor)
 {
-    Moby *new_obj = CreateMoby(0x10E3);
+    Moby *new_obj = CreateMoby(MOBY_CLASS_SPACESHIP_ATTACHMENT_15);
 
     if (new_obj != 0) {
         int i;
@@ -22,10 +23,10 @@ char *CreateTransformClone(Moby *source, float scale_factor)
         new_obj->state = 0;
         *(char **)vars = source;
         dst = (VecQuad *)new_obj->position;
-        src = (VecQuad *)(source->position);
+        src = (VecQuad *)source->position;
         qcopy(dst, src);
         {
-            src = (VecQuad *)(source->rot_rows);
+            src = (VecQuad *)source->rot_rows;
             i = 0;
             dst = (VecQuad *)new_obj->rot_rows;
             do {

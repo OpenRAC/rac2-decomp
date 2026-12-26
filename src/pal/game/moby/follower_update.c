@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -43,7 +45,7 @@ void follower_update_pal(Moby *obj)
             motion->state_timer = 750;
             direction = (rand() & 1) ? -1.0f : 1.0f;
             motion->circle_direction = direction;
-            motion->circle_angle = direction < 0.0f ? 1.5707964f : -1.5707964f;
+            motion->circle_angle = direction < 0.0f ? (PI / 2) : -(PI / 2);
             motion->circle_radius = math_random_float_range(5.0f, 15.0f);
         }
         break;
@@ -53,7 +55,7 @@ void follower_update_pal(Moby *obj)
             v[0] = FastSin(motion->circle_angle) * motion->circle_radius;
             v[1] = -FastCos(motion->circle_angle) * motion->circle_radius;
             v[3] = 0;
-            motion->circle_angle = FastAddRotations(motion->circle_angle, motion->circle_direction * 0.015707966f);
+            motion->circle_angle = FastAddRotations(motion->circle_angle, motion->circle_direction * PAL_SPEED(PER_SEC(DEG(45))));
             qcopy(v9, player + 0x20);
             basis = v7;
             FastVecCross(v8, &axes[1], v9);
@@ -96,7 +98,7 @@ void follower_update_pal(Moby *obj)
         follower_set_push_vector(obj, v);
         if (follower_has_reached_target(obj)) {
             follower_set_state(obj, 5);
-            motion->state_timer = ((s32)(math_random_int_range(300, 600)) * 5 + 2) / 6;
+            motion->state_timer = PAL_FRAMES(math_random_int_range(300, 600));
         }
         break;
     case 5:

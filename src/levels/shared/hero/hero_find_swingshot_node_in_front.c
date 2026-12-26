@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -28,12 +29,12 @@ void hero_find_swingshot_node_in_front(void)
         if (3.0f < g_hero.motion.pos[2] - node->position[2]) continue;
         if (*(float *)(data + 0x20) != 0.0f &&
             *(float *)(data + 0x20) < fast_vec_dist(g_hero.motion.pos, node->position)) continue;
-        horizontal = 0.785398244857788086f;
-        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) horizontal = 1.221730589866638184f;
-        vertical = 0.785398244857788086f;
-        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) vertical = 1.134464144706726074f;
+        horizontal = DEG(45);
+        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) horizontal = DEG(70);
+        vertical = DEG(45);
+        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) vertical = DEG(65);
         if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
-            horizontal = vertical = 0.087266474962234497f;
+            horizontal = vertical = DEG(5);
         heading = g_hero.motion.rot[2];
         range = 16.0f;
         if (*(float *)(data + 0x20) != 0.0f) range = *(float *)(data + 0x20);
@@ -45,9 +46,9 @@ void hero_find_swingshot_node_in_front(void)
     }
     g_hero.swing_target = best;
     if (best) {
-        *(VecQuad *)first = *(VecQuad *)&g_hero.motion;
+        vec_copy(first, &g_hero.motion);
         first[2] += 0.5f;
-        *(VecQuad *)second = *(VecQuad *)best->position;
+        vec_copy(second, best->position);
         if (!CollLine(first, second, 2, 0, 0)) {
             g_hero.swing_target_in_sight = 1;
             g_hero.swing_target_dist = closest;

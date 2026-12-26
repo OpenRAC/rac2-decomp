@@ -1,5 +1,7 @@
 /* Museum vehicle update: collision damage, activation, driving and respawn. */
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -17,7 +19,6 @@ extern int flag_set_first_pending(struct Moby *moby);
 #define H(p,o) (*(unsigned short *)((char *)(p)+(o)))
 typedef struct { char pad[10]; unsigned short offset; char pad2[4]; } PaletteRow;
 extern PadState g_pad_state;
-extern int g_pad_held_flags;
 extern int g_museum_effect_mode __attribute__((sda));
 extern unsigned char g_vehicle_hit_timer_reset __attribute__((sda));
 extern float g_vehicle_damage_scale __attribute__((sda));
@@ -108,32 +109,32 @@ void MuseumVehicleUpdate(Moby *moby) {
         vars->power.bits=0;vars->count=0;
         break; }
     case 1:
-        if (vec_length_xy(vars)>0.004166667f) UpdateHoverVehicleMotion(moby,0);
+        if (vec_length_xy(vars)>PER_SEC_SQ(15)) UpdateHoverVehicleMotion(moby,0);
         if (g_hero.state.current==HERO_STATE_VISIBOMB || g_hero.state.current==HERO_STATE_HURT || g_hero.state.current==HERO_STATE_DYING || g_hero.state.current==HERO_STATE_STAND_STILL ||
             g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.control_mode==HERO_MODE_JUMP || g_hero.state.control_mode==HERO_MODE_LEDGE || g_hero.state.control_mode>=13 ||
             g_hero.state.control_mode==HERO_MODE_HURT || g_hero.state.control_mode==HERO_MODE_PUSHBACK || g_hero.state.control_mode==HERO_MODE_SLIDE || g_hero.state.control_mode==HERO_MODE_GLIDE || g_hero.state.current==HERO_STATE_APPROACH_TARGET_POSE ||
             g_hero.health.hp<=0 || g_museum_effect_mode || !g_hero.grounded_frames) break;
-        if (g_hero.ground_moby && (g_hero.ground_moby->oclass==0x13E || g_hero.ground_moby->oclass==0x46F)) break;
+        if (g_hero.ground_moby && (g_hero.ground_moby->oclass==0x13E || g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER)) break;
         if (moby_bounds_distance(moby,g_hero.moby)<g_vehicle_near_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int claimed=TryClaimNotice(7,0x2798,1)!=0;
-            if (g_pad_state.pressed&16) activate=claimed;
+            if (g_pad_state.pressed&PAD_TRIANGLE) activate=claimed;
         }
         if (activate) {
             hero_l00_set_move_state(HERO_STATE_RIDE,0);set_hero_animation(g_vehicle_animation_id,0,15.0f);
             qcopy(g_hero.motion.rot,moby->rot);qcopy(g_hero.motion.pos,moby->position);
-            g_hero.ship_moby=moby;moby->state=3;moby->collision=0;I(g_hero.moby,0x9C)=-1;
+            g_hero.ship_moby=moby;moby->state=3;moby->collision=0;g_hero.moby->ray_collision=-1;
         }
         break;
     case 3:
-        if (g_pad_state.held&4) {
+        if (g_pad_state.held&PAD_L1) {
             vars->power.throttle-=g_vehicle_throttle_decay;
-            if (!math_random_int_below(9) || (g_pad_state.pressed&4)) moby_mark_in_range(moby);
+            if (!math_random_int_below(9) || (g_pad_state.pressed&PAD_L1)) moby_mark_in_range(moby);
         } else vars->power.throttle+=g_vehicle_throttle_gain;
         if (g_vehicle_prev_animation_id!=g_vehicle_animation_id && g_vehicle_animation_id!=-1) set_hero_animation(g_vehicle_animation_id,0,15.0f);
         UpdateHoverVehicleMotion(moby,1);
         if (vars->power.throttle>1.0f) vars->power.throttle=1.0f; else if (vars->power.throttle<0.0f) vars->power.throttle=0.0f;
         if (g_hero.ship_moby==moby) {
-            if (g_pad_state.pressed&16) moby_set_state(moby,4,-1);
+            if (g_pad_state.pressed&PAD_TRIANGLE) moby_set_state(moby,4,-1);
             qcopy(g_hero.motion.near_ground_point,g_hero.motion.body_center);
         }
         break;
@@ -142,20 +143,20 @@ void MuseumVehicleUpdate(Moby *moby) {
             g_hero.stick_x=0;g_hero.stick_y=-1.0f;hero_l00_set_move_state(HERO_STATE_HIGH_JUMP,1);
             g_hero.ship_moby=0;g_hero.ship_class=-1;
         }
-        moby->collision=0;I(g_hero.moby,0x9C)=0;UpdateHoverVehicleMotion(moby,0);
+        moby->collision=0;g_hero.moby->ray_collision=0;UpdateHoverVehicleMotion(moby,0);
         { unsigned int timer=moby->state_time; unsigned int old_timer=timer++; moby->state_time=timer;
         if (old_timer>=31) {moby->collision=I(moby->pclass,0x10);moby->state=1;} }
         break;
     case 6: break;
     case 5:
-        moby->collision=I(moby->pclass,0x10);I(g_hero.moby,0x9C)=0;
+        moby->collision=I(moby->pclass,0x10);g_hero.moby->ray_collision=0;
         hero_l00_set_move_state(HERO_STATE_IDLE,1);moby_transform_joint_to_world(moby,0,explosion_pos);
         SpawnExplosionEffects(moby,vars,explosion_pos,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         qcopy(moby->position,&vars->spawn);g_hero.ship_class=-1;g_hero.ship_moby=0;moby->state=0;
         break;
     }
     bob_step=vars->power.throttle;
-    deg_per_sec_to_rad_per_frame=0.00029088824f;
+    deg_per_sec_to_rad_per_frame=DEG_PER_SEC(1);
     bob_step=g_vehicle_scale_factor*(bob_step*deg_per_sec_to_rad_per_frame);
     vars->height=moby->position[2];
     vars->phase=FastAddRotations(vars->phase,bob_step);
@@ -163,7 +164,7 @@ void MuseumVehicleUpdate(Moby *moby) {
     tilt_amplitude=g_vehicle_roll_rate; tilt_x_rate=g_vehicle_yaw_rate; tilt_y_rate=g_vehicle_pitch_rate;
     vars->bob=bob;
     moby->position[2]+=vars->bob*vars->power.throttle;
-    moby_wobble(moby,&vars->yawRate,&vars->pitchRate,tilt_amplitude*0.017453294f,tilt_x_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame),tilt_y_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame));
+    moby_wobble(moby,&vars->yawRate,&vars->pitchRate,tilt_amplitude*DEG(1),tilt_x_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame),tilt_y_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame));
     moby->rot[2]=vars->roll;moby->rot[0]=FastAddRotations(moby->rot[0],vars->pitch);moby->rot[1]=FastAddRotations(moby->rot[1],vars->yaw);
     if (moby->state==3) {moby_transform_joint_to_world(moby,(int)g_vehicle_joint_index,g_hero.motion.pos);{g_hero.motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(g_hero.motion.rot,moby->rot);
         gfx_add_draw_callback_third(DrawMuseumStatusGauge,moby);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -34,35 +35,35 @@ void swinging_l20_arm_update_pal(Moby *obj) {
             moby_set_state(obj, 2, -1);
         }
         if (g_moby_group_flags[(unsigned char)(s8)obj->mission+g_current_map_index*16]&0x80) {
-            obj->rot[0]=fast_subtract_rotations(obj->rot[0], 1.5707965f);
+            obj->rot[0]=fast_subtract_rotations(obj->rot[0], DEG(90));
             moby_set_state(obj, 6, -1);
         }
         break;
     case 2:
-        math_step_value_toward_target(obj->rot, &state->velocity, -1.5707965f, 0.000767945f, 251.32744f, 349.06592f);
-        if (obj->rot[0]<=-0.785398245f) {
+        math_step_value_toward_target(obj->rot, &state->velocity, -DEG(90), 0.000767945f, 251.32744f, 349.06592f);
+        if (obj->rot[0]<=-DEG(45)) {
             Moby *other=state->tank;
             if (other && other->oclass==MOBY_CLASS_MEGACORP_HOVER_TANK && (unsigned char)(s8)other->state!=MOBY_FREE && (unsigned char)(s8)other->state!=MOBY_DELETED)
                 moby_destroy_with_explosion_pal(other);
         }
-        if (obj->rot[0]<=-1.5707965f) { state->velocity=0; moby_set_state(obj, 3, -1); PlayMobySound(1, 0, obj); }
+        if (obj->rot[0]<=-DEG(90)) { state->velocity=0; moby_set_state(obj, 3, -1); PlayMobySound(1, 0, obj); }
         break;
     case 3:
-        math_step_value_toward_target(obj->rot, &state->velocity, -1.308997f, 0.025132746f, 0.00062831864f, 1.0471977f);
-        if (obj->rot[0]>=-1.308997f) { state->velocity=0; moby_set_state(obj, 4, -1); }
+        math_step_value_toward_target(obj->rot, &state->velocity, -PAL_TO_USA_SPEED(DEG(90)), PAL_ACCEL(DEG(1)), PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_SPEED(DEG_PER_SEC(3000)));
+        if (obj->rot[0]>=-PAL_TO_USA_SPEED(DEG(90))) { state->velocity=0; moby_set_state(obj, 4, -1); }
         break;
     case 4:
-        math_step_value_toward_target(obj->rot, &state->velocity, -1.5707965f, 0.00062831864f, 0.25132746f, 3.4906592f);
-        if (obj->rot[0]<=-1.5707965f) { state->velocity=0; moby_set_state(obj, 5, -1); PlayMobySound(1, 0, obj); }
+        math_step_value_toward_target(obj->rot, &state->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_ACCEL(DEG(10)), PAL_SPEED(PER_SEC(DEG(10000))));
+        if (obj->rot[0]<=-DEG(90)) { state->velocity=0; moby_set_state(obj, 5, -1); PlayMobySound(1, 0, obj); }
         break;
     case 5:
-        math_step_value_toward_target(obj->rot, &state->velocity, -1.48353f, 0.025132746f, 0.00062831864f, 1.0471977f);
-        if (obj->rot[0]>=-1.48353f) { state->velocity=0; moby_set_state(obj, 6, -1); }
+        math_step_value_toward_target(obj->rot, &state->velocity, -DEG(85), PAL_ACCEL(DEG(1)), PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_SPEED(DEG_PER_SEC(3000)));
+        if (obj->rot[0]>=-DEG(85)) { state->velocity=0; moby_set_state(obj, 6, -1); }
         break;
     case 6:
         if (flag_set_first_pending(obj)) yeedil_wake_group_troopers(obj);
-        math_step_value_toward_target(obj->rot, &state->velocity, -1.5707965f, 0.00062831864f, 0.25132746f, 3.4906592f);
-        if (obj->rot[0]<=-1.5707965f) { state->velocity=0; moby_set_state(obj, 7, -1); PlayMobySound(1, 0, obj); }
+        math_step_value_toward_target(obj->rot, &state->velocity, -DEG(90), PAL_ACCEL(DEG_PER_SEC_SQ(90)), PAL_ACCEL(DEG(10)), PAL_SPEED(PER_SEC(DEG(10000))));
+        if (obj->rot[0]<=-DEG(90)) { state->velocity=0; moby_set_state(obj, 7, -1); PlayMobySound(1, 0, obj); }
         break;
     case 7:
         break;

@@ -59,7 +59,7 @@ int hero_adjust_jump_speed_to_target(Moby *object, float lower, float target, fl
         object->anim_speed = 1.0f;
     }
     if (object->anim_flags & MOBY_ANIM_ENDED) {
-        VecQuad *motion = (VecQuad *)(control->velocity);
+        VecQuad *motion = (VecQuad *)control->velocity;
         object->position[2] = control->ground_height;
         qzero(motion);
         return 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
 #include "structs/vector.h"
@@ -41,16 +42,16 @@ void chain_creature_update_damage(Moby *obj)
         consumed=0;
         for (i=0;i<10;i++) {
             if (!((ChildSlots *)vars)->flags[i]) {
-                hit=moby_get_hit(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))),0x10000,0);
+                hit=moby_get_hit(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),0x10000,0);
                 damage=moby_update_aim_target_strength(obj,hit);
                 if (damage!=0.0f) {
                     g_enemy_damage_accum[vars->info.hit_kind]+=(int)(damage*32.0f);
-                    gfx_start_color_fade(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))),(char *)vars+0x70);
+                    gfx_start_color_fade(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),(char *)vars+0x70);
                     if (hit->scale>3.0f) {
                         scale=damage*0.125f;
                         if (scale>1.0f) scale=1.0f;
                         else if (scale<0.0f) scale=0.0f;
-                        vec_scale_to_length((char *)v,hit->position,scale*0.2777777910232544f);
+                        vec_scale_to_length((char *)v,hit->position,scale*PER_SEC_SQ(1000));
                         FastVecAdd((char *)vars+0x110+i*16,(char *)vars+0x110+i*16,(char *)v);
                         moby_set_state(obj,5,-1);
                     }
@@ -60,7 +61,7 @@ void chain_creature_update_damage(Moby *obj)
                     if (!consumed && vars->damage_taken>10.0f) {
                         char *records=(char *)g_moby_l11_table;
                         vars->info.health-=vars->damage_taken;
-                        (vars->links_hit)--;
+                        vars->links_hit--;
                         vars->damage_taken=0;
                         consumed=1;
                         part_spawn_blast_burst(obj,records+(((ChildSlots *)((char *)obj->pvars))->children[i]<<8)+0x10);
@@ -80,7 +81,7 @@ void chain_creature_update_damage(Moby *obj)
                 scale=damage*0.125f;
                 if (scale>1.0f) scale=1.0f;
                 else if (scale<0.0f) scale=0.0f;
-                vec_scale_to_length((char *)direction,hit->position,scale*0.5555555820465088f);
+                vec_scale_to_length((char *)direction,hit->position,scale*PER_SEC_SQ(2000));
                 FastVecAdd(obj->position,obj->position,(char *)direction);
             }
             if (vars->links_hit>=4) vars->damage_taken+=damage;
@@ -106,16 +107,16 @@ void chain_creature_update_damage(Moby *obj)
         vec_scale_to_length((char *)direction,(char *)direction,0.5f);
         qcopy(v,vars->points);
         part_spawn_blast_burst(obj,(char *)v);
-        vec_random_direction(random,0.03333333507180214f,0.06666667014360428f);
+        vec_random_direction(random,PER_SEC(2),PER_SEC(4));
         FastVecAdd((char *)velocity,(char *)direction,(char *)random);
         for (k=0;k<10;k++) {
             if (!((ChildSlots *)vars)->flags[k]) {
                 qcopy(pos,((char *)vars->points)+k*16);
-                vec_random_direction(random,0.1666666716337204f,0.3333333432674408f);
+                vec_random_direction(random,PER_SEC(10),PER_SEC(20));
                 FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-                part_spawn_masked_debris(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[k] << 8))),3,velocity,3,6,3,6,255);
+                part_spawn_masked_debris(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[k] << 8))),3,velocity,3,6,3,6,255);
                 part_spawn_blast_burst(obj,(char *)pos);
-                drone_kill_with_effects(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[k] << 8))));
+                drone_kill_with_effects(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[k] << 8))));
             }
         }
     }

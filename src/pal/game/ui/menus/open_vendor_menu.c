@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -64,14 +66,14 @@ void OpenVendorMenu_pal(Moby *moby)
     mode = (int)moby;
     if ((unsigned)moby < 4) {
         g_vendor_menu_state.is_portable = 1;
-        moby = CreateMoby(11);
+        moby = CreateMoby(MOBY_CLASS_MEGACORP_VENDOR);
         moby->draw_dist = 64;
         if (g_display_mode_flag) qcopy(vec, g_shop_moby_offset_b);
         else qcopy(vec, g_shop_moby_offset_a);
         vec[2] = -vec[2];
         FastVecAdd(moby->position, g_camera_eye_state, vec);
         vec_clear_128(moby->rot);
-        moby->rot[2] = 3.1415927f;
+        moby->rot[2] = PI;
         refresh_moby_spatial_bounds(moby);
         g_vendor_menu_state.is_portable = 1;
         g_vendor_menu_state.is_gadgetron = 0;
@@ -83,14 +85,14 @@ void OpenVendorMenu_pal(Moby *moby)
             g_vendor_menu_state.mode = 1;
         } else if (mode == 2) {
             g_vendor_menu_state.mode = 2;
-            g_vendor_menu_state.unk_0BC = -1.5707964f;
+            g_vendor_menu_state.unk_0BC = -(PI / 2);
             g_vendor_menu_state.unk_0B4 = 0;
             g_vendor_menu_state.unk_0B8 = 0;
             g_vendor_menu_state.unk_0A4 = 0;
         } else {
             g_vendor_menu_state.mode = 3;
         }
-    } else if (moby->oclass == 11) {
+    } else if (moby->oclass == MOBY_CLASS_MEGACORP_VENDOR) {
         g_vendor_menu_state.is_gadgetron = 0;
         vendor_type = *(int *)(moby->pvars + 0x94);
         if (vendor_type == 0) {
@@ -109,7 +111,7 @@ void OpenVendorMenu_pal(Moby *moby)
     } else if (moby->oclass == 0x1309) {
         g_vendor_menu_state.moby = moby;
         g_vendor_menu_state.mode = 2;
-    } else if (moby->oclass == 0xDDC) {
+    } else if (moby->oclass == MOBY_CLASS_SLIM_COGNITO_BUTTON) {
         g_vendor_menu_state.moby = moby;
         g_vendor_menu_state.mode = 1;
         shop_run_menu_input_pal();
@@ -176,7 +178,7 @@ void OpenVendorMenu_pal(Moby *moby)
         if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_b, g_vendor_menu_state.moby + 0xC0);
         else matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_a, g_vendor_menu_state.moby + 0xC0);
         FastVecAdd(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_pos, g_vendor_menu_state.moby + 0x10);
-        g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(*(float *)(g_vendor_menu_state.moby + 0xF8), 3.1415927f);
+        g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(*(float *)(g_vendor_menu_state.moby + 0xF8), PI);
         SetCamera5Pose(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_rot.f, 1, 0, 0);
         qcopy(vec, g_vendor_menu_state.camera_pos);
         if (g_vendor_menu_state.mode == 2) vec[1] += 5.0f;

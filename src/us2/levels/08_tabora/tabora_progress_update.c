@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -125,11 +126,11 @@ relocate_child:
             moby->state_time=6;
         }
         if (g_item_owned_flags[ITEM_GLIDER] && state->replacement_index!=-1 &&
-            (g_moby_array+state->replacement_index)->state!=0xFE &&
-            (g_moby_array+state->replacement_index)->state!=0xFD &&
+            (g_moby_array+state->replacement_index)->state!=MOBY_FREE &&
+            (g_moby_array+state->replacement_index)->state!=MOBY_DELETED &&
             state->bolt_index!=-1 &&
-            (g_moby_array+state->bolt_index)->state!=0xFE &&
-            (g_moby_array+state->bolt_index)->state!=0xFD) {
+            (g_moby_array+state->bolt_index)->state!=MOBY_FREE &&
+            (g_moby_array+state->bolt_index)->state!=MOBY_DELETED) {
             STUB_printf(g_str_tabora_progress_sixth);
             if (!g_level_progress_flags[*(int *)g_moby_array[state->bolt_index].pvars+(g_current_map_index<<2)]) {
                 mode=1;
@@ -220,7 +221,7 @@ relocate_child:
         if (!seen) subtitle_request_voice_line(0x9F9,0x50);
     }
     TriggerSubtitleInCuboid(0xA3A,0x91,0,state->area,-1);
-    if (g_hero.state.current==HERO_STATE_RIDE && g_hero.ship_moby && g_hero.ship_moby->oclass==0xEEF) {
+    if (g_hero.state.current==HERO_STATE_RIDE && g_hero.ship_moby && g_hero.ship_moby->oclass==MOBY_CLASS_MINING_VEHICLE) {
         if (g_voice_line_trigger_flag>=0) subtitle_request_voice_line(0xA40,0x97);
         {
             float scale = -65.0f;

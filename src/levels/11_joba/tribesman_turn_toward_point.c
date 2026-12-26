@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_tribesman.h"
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
@@ -28,24 +29,24 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
     FastVecSub(toTarget, (f32 *)point, object->position);
     toTarget[2] = 0.0f;
     distance = FastVecLength(toTarget);
-    stepRate = rate * 0.0008333333535119891f;
+    stepRate = rate * PER_SEC_SQ(3);
     if (limit < distance) {
         int nodeIndex = vars->node_index;
 
         targetAngle = 0.0f;
         ComputeRegionRouteHeading(object->position, (int)point, &targetAngle, vars->route_nodes, nodeIndex, &vars->route_node,
                           &vars->route_next, extra, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], targetAngle, &vars->brake, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, 0);
-        if (FastDiffRots(object->rot[2], targetAngle) < 0.52359885f) {
-            math_step_value_toward_target(&speedOut, &vars->walk_speed, distance, stepRate, stepRate, rate * 0.01666666753590107f);
+        math_approach_target_with_direction_mode(&object->rot[2], targetAngle, &vars->brake, DEG(0.4f), DEG(0.2f), PER_SEC(DEG(720)), 0);
+        if (FastDiffRots(object->rot[2], targetAngle) < DEG(30)) {
+            math_step_value_toward_target(&speedOut, &vars->walk_speed, distance, stepRate, stepRate, rate * PER_SEC(1));
         } else {
             vars->walk_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], value, &vars->brake, 0.006981317885220051f, 0.2f, 0.20943954586982727f, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], value, &vars->brake, DEG(0.4f), 0.2f, PER_SEC(DEG(720)), 0);
         ApproachValue(&vars->walk_speed, 0.0f, stepRate);
         if (vars->walk_speed == 0.0f) {
-            if (FastDiffRots(object->rot[2], value) < 0.0872664749622345f) {
+            if (FastDiffRots(object->rot[2], value) < DEG(5)) {
                 vars->brake = 0.0f;
                 result = 1;
             }
@@ -54,7 +55,7 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
     vec_scale_to_length(scaled, object->rot_rows, vars->walk_speed);
     FastVecAdd(nextPos, scaled, object->position);
     if (moby_move_over_ground(object, object->position, (char *)nextPos, 0.75f, 0.75f, 0.4f,
-                     0.52359885f, 0) == 0) {
+                     DEG(30), 0) == 0) {
         vars->stuck_frames = vars->stuck_frames + 1;
     }
     /* The counter at +0x53C wraps at 0x1E, and the object then reports the change. */

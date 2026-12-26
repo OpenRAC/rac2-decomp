@@ -7,7 +7,7 @@
 typedef struct GroundShadows {
     /* 0x000 */ f32 unk_000;
     /* 0x004 */ f32 unk_004;
-    /* 0x008 */ f32 unk_008;
+    /* 0x008 */ f32 z;
     /* 0x00C */ f32 size;
     /* 0x010 */ VecQuad normal;
 } GroundShadows;

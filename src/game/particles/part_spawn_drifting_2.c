@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/particles/slowing_fade_2.h"
 #include "vector_math.h"
@@ -38,7 +39,7 @@ Particle *part_spawn_drifting_2(void *position, void *velocity, int life)
 
             fade->spin_speed = spin_speed;
             fade->fade_frames = life / 2;
-            fade->gravity = math_random_float_range(gravity_min, gravity_max) * 0.00027777778f /* 1 / 3600 */;
+            fade->gravity = math_random_float_range(gravity_min, gravity_max) * PER_SEC_SQ(1) /* 1 / 3600 */;
         }
     }
     return particle;

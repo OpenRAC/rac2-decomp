@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/move_query.h"
 #include "pvars/bouncing_blast_projectile.h"
 #include "structs/weapon_row.h"
@@ -60,7 +61,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
         qcopy(&previous, position);
         FastVecAdd(position, position, state);
         part_steer_effect_direction(state->effect_slot, state, 0);
-        vec_add_object_direction_scaled(position, (float *)state, 0.0040555559f);
+        vec_add_object_direction_scaled(position, (float *)state, 0.004055556f);
         /* Set here rather than at its use: sched1 issues this constant right after the call, which
            leaves the %hi of the copy below in $v1 and the list pointer in $a1. */
         min_facing = 1.5f;
@@ -129,8 +130,8 @@ void UpdateBouncingBlastProjectile(Moby *object)
                         projection = FastVecDot(&workspace.math.difference, &direction);
                         FastVecScale(&workspace.math.projection, &direction, projection);
                         FastVecSub(&workspace.math.perpendicular, &workspace.math.difference, &workspace.math.projection);
-                        if (length < 0.06666667f)
-                            length = 0.06666667f;
+                        if (length < PER_SEC(4))
+                            length = PER_SEC(4);
                         vec_scale_to_length(&workspace.math.perpendicular, &workspace.math.perpendicular, length);
                         FastVecAdd(state, &workspace.math.perpendicular, &workspace.math.work);
                     }
@@ -140,12 +141,12 @@ void UpdateBouncingBlastProjectile(Moby *object)
             workspace.math.point.f[2] = 0.0f;
             FastVecCross(&workspace.math.point, &workspace.math.point, &direction);
             vec_scale_to_length(&workspace.math.point, &workspace.math.point, 1.0f);
-            range = math_random_signed_float_range(0.0f, 0.52359885f);
+            range = math_random_signed_float_range(0.0f, DEG(30));
             if (math_fabs(range) < 0.00001f) {
                 math_build_axis_angle_quat(&workspace.math.work, &direction, range);
                 vec_rotate_by_quaternion(&workspace.math.point, &workspace.math.point, &workspace.math.work);
             }
-            range = math_random_float_range(0.05235988646745682f, 0.10471977293491364f);
+            range = math_random_float_range(PER_SEC(DEG(180)), PER_SEC(DEG(360)));
             math_build_axis_angle_quat(state->quaternion, &workspace.math.point, range);
             PlayMobySound(0, 0, object);
         }
@@ -186,7 +187,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
                     }
                 }
             } else {
-                (state->life)--;
+                state->life--;
                 if (state->life < 0)
                     state->life = 0;
             }

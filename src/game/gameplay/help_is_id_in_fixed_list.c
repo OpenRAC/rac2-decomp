@@ -134,7 +134,7 @@ void help_show_message_for_id(int helpId)
         WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[helpId]].is_weapon;
         int *actionList = 0;
         if (entry->level < 6) {
-            actionList = (int *)table.unk_000[((u8 *)entry)[4]];
+            actionList = (int *)table.lists[((u8 *)entry)[4]];
         }
         if (actionList) {
             for (i = 0; actionList[i] != -1; i += 2) {

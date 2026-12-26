@@ -1,9 +1,11 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/pad.h"
 #include "globals/race_challenge_entry.h"
 #include "globals/attack_choices.h"
 #include "structs/hero.h"
@@ -45,7 +47,6 @@ extern RaceChallengeEntry g_race_challenge_table[];
 
 extern unsigned char *g_special_moby_list[];
 extern int g_current_race_index __attribute__((sda));
-extern int g_pad_pressed_flags NOT_SDA,g_pad_held_flags NOT_SDA;
 extern int coll_process_hit(void *,float,int,void *,int);
 extern void racer_update_boost_pal(void *);
 extern void part_l04_spawn_burst_pal(void *,void *,int,int);
@@ -78,8 +79,8 @@ void racer_update_item_use_pal(Moby *moby)
     if(!*(int *)item_box_vars && vector_length_sq(delta)<1) {
      choice=vars->state;state=choice;
      if(*(int *)(item_box_vars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(item_box_vars + 4)==-1);
-     if(choice==4) {vars->alternate=1;vars->alternate_timer=choices.unk_000[4];}
-     else {int duration; vars->state=choice;duration=choices.unk_000[choice];vars->timer=0;vars->duration=duration;}
+     if(choice==4) {vars->alternate=1;vars->alternate_timer=choices.durations[4];}
+     else {int duration; vars->state=choice;duration=choices.durations[choice];vars->timer=0;vars->duration=duration;}
      if(moby->state!=3)snd_play_from_class_bank(0,0,moby,0xab8);
      part_l04_spawn_burst_pal(target+16,vars->offset,8,0);*(int *)item_box_vars=250;
     }
@@ -96,7 +97,7 @@ void racer_update_item_use_pal(Moby *moby)
  switch(vars->state) {
  case 0: break;
  case 1:
-  if(fast_dec_word_timer(&vars->timer) && (g_pad_pressed_flags&5)) {
+  if(fast_dec_word_timer(&vars->timer) && (g_pad_state.held&(PAD_L2 | PAD_L1))) {
    vars->timer=2;moby_transform_joint_to_world(moby,((vars->duration^1)&1),origin);
    if(vars->elevated)vec_build_spherical_offset(dir,vars->length+0.6f,moby->rot[2],-vars->tilt);
    else vec_build_spherical_offset(dir,vars->length+0.6f,moby->rot[2],-moby->rot[1]);
@@ -105,12 +106,12 @@ void racer_update_item_use_pal(Moby *moby)
   }return;
  case 2: {
   unsigned char *target; float tilt;
-  if(fast_dec_word_timer(&vars->timer) && (g_pad_held_flags&5)) {
+  if(fast_dec_word_timer(&vars->timer) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
    yaw=0;extra=0;vars->timer=25;moby_transform_joint_to_world(moby,((vars->duration^1)&1),origin);tilt=moby->rot[2];
    if(vars->elevated)vec_build_spherical_offset(dir,vars->length+0.6f+vars->height,tilt,yaw);
    else {vec_build_spherical_offset(dir,vars->length+0.6f+vars->height,tilt,-moby->rot[1]);yaw=moby->rot[1];}
-   pitch=tilt;yaw-=0.3490659f;
-   target=bike_find_aim_target(moby,origin,dir,&aim_pitch,&aim_yaw,&extra,0.78539824f,30);
+   pitch=tilt;yaw-=DEG(20);
+   target=bike_find_aim_target(moby,origin,dir,&aim_pitch,&aim_yaw,&extra,DEG(45),30);
    if(target) {
     FastVecSub(delta,origin,target+16);
     if(vector_length_sq(delta)<25) {pitch=aim_pitch;yaw=aim_yaw;}
@@ -120,8 +121,8 @@ void racer_update_item_use_pal(Moby *moby)
    if(fast_dec_word_timer(&vars->duration))vars->state=0;
   }return; }
  case 3:
-  if(fast_dec_word_timer(&vars->timer) && (g_pad_held_flags&5)) {
-   vars->timer=25;FastVecAdd(temp,moby->position,vars->offset);*(VecQuad *)origin=*(VecQuad *)temp;shield_dome_spawn_pal(moby,origin);
+  if(fast_dec_word_timer(&vars->timer) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
+   vars->timer=25;FastVecAdd(temp,moby->position,vars->offset);vec_copy(origin, temp);shield_dome_spawn_pal(moby,origin);
    if(fast_dec_word_timer(&vars->duration))vars->state=0;
   }
   break;

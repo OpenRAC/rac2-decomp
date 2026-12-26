@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/triggered.h"
 #include "structs/moby.h"
@@ -38,8 +39,8 @@ void triggered_move_to_target_update(Moby *moby)
     float offset[4] __attribute__((aligned(16)));
     TriggeredVars *vars = moby->pvars;
     float ease;
-    *(VecQuad *)oldpos = *(VecQuad *)moby->position;
-    *(VecQuad *)oldrot = *(VecQuad *)moby->rot;
+    vec_copy(oldpos, moby->position);
+    vec_copy(oldrot, moby->rot);
     switch (B(moby,0x20)) {
     case 0:
         if (vars->target_index==-1) {
@@ -49,8 +50,8 @@ void triggered_move_to_target_update(Moby *moby)
         }
         vars->amount=0;
         vars->ride.flags|=1;
-        *(VecQuad *)vars->start_position = *(VecQuad *)moby->position;
-        *(VecQuad *)vars->start_rotation = *(VecQuad *)moby->rot;
+        vec_copy(vars->start_position, moby->position);
+        vec_copy(vars->start_rotation, moby->rot);
         if (g_level_l19_checkpoint.mobys.gone[vars->linked_moby] ||
             (B(moby,0xB0)!=255 && B((u8 *)vars,0x92) && (g_moby_group_flags[B(moby,0xB0)+g_current_map_index*16]&128)) ||
             (vars->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) {
@@ -91,14 +92,14 @@ void triggered_move_to_target_update(Moby *moby)
         if (flag_set_first_pending(moby) && (moby->oclass==0xEDB /* moby class 3803 */ || moby->oclass==0x1146 /* moby class 4422 */)) PlayMobySound(0,0,moby);
         vars->amount+=1.0f/ vars->move_frames;
         if (vars->amount>1) vars->amount=1;
-        ease=1.0f-FastCos(vars->amount*3.1415927f);
+        ease=1.0f-FastCos(vars->amount*PI);
         ease*=0.5f;
         FastVecSub(delta,g_linked_object_table[vars->target_index].position,vars->start_position);
         FastVecScale(delta,delta,ease);
         FastVecAdd(moby->position,vars->start_position,delta);
         (((Word *)(&moby->rot[2]))->f)=math_move_angle_toward_target(vars->start_rotation[2],g_linked_object_table[vars->target_index].rotation[2],ease);
         (((Word *)(&moby->rot[1]))->f)=math_move_angle_toward_target(vars->start_rotation[1],g_linked_object_table[vars->target_index].rotation[1],ease);
-        (((Word *)(moby->rot))->f)=math_move_angle_toward_target(vars->start_rotation[0],g_linked_object_table[vars->target_index].rotation[0],ease);
+        (((Word *)moby->rot)->f)=math_move_angle_toward_target(vars->start_rotation[0],g_linked_object_table[vars->target_index].rotation[0],ease);
         if (vars->amount>=1) moby_set_state(moby,3,-1);
         break;
     case 3:

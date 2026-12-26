@@ -27,7 +27,7 @@ void part_update_lightning_bolts(char *owner)
 
         /* The whole bolt moves along with its start. */
         FastVecSub(to_target, piece->target, piece->start);
-        *(VecQuad *)piece->start = *(VecQuad *)origin;
+        vec_copy(piece->start, origin);
         FastVecAdd(piece->target, piece->start, to_target);
 
         /* It twists twice as fast while the tip is on its way. */

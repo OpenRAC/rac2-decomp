@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -21,7 +22,7 @@ void *spark_trail_create(char *origin, char *direction, VecQuad *position, char 
         object->in_view = 1;
         object->state = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        vec_scale_to_length(vars->velocity, direction, 0.13333334f);
+        vec_scale_to_length(vars->velocity, direction, PER_SEC(8));
         *(VecQuad *)object->position = *position;
         vec_scale_to_length(tmp, vars->velocity, -1.5f);
         FastVecAdd(vars->position, origin, tmp);

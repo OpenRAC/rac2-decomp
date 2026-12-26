@@ -17,6 +17,7 @@
 #include "globals/voice_line_request.h"
 #include "structs/disc_table.h"
 #include "globals/player_bolts.h"
+#include "structs/hud.h"
 
 extern int hud_close_element_by_key(int key);
 extern void hud_queue_hint_message(int key, int value);
@@ -114,7 +115,7 @@ void subtitle_clear_state(void)
     if (g_subtitle_state.state == 0)
         return;
     if (g_subtitle_state.entry != -1) {
-        voiceId = g_subtitle_entries[g_subtitle_state.entry].unk_008;
+        voiceId = g_subtitle_entries[g_subtitle_state.entry].voice_id;
         if (voiceId != -1 && g_disc_table.help_speech[0][voiceId] != 0 &&
             voiceId == g_music_state.secondary.track - 6000) {
             if ((unsigned short)g_music_state.secondary.state != STREAM_STOPPING && (unsigned short)g_music_state.secondary.state != STREAM_ENDED)
@@ -302,7 +303,7 @@ void UpdateBoltCounter(void)
             break;
         case 3:
             row->timer++;
-            delta = (int)((float)g_bolt_counter_state.pending * 0.0714285746f);
+            delta = (int)((float)g_bolt_counter_state.pending * 0.071428575f);
             g_bolt_counter_state.shown += delta;
             row->value -= delta;
             if (g_bolt_counter_state.falling ? row->value > 0 : row->value < 0)
@@ -380,7 +381,7 @@ void DrawBoltCounterDeltas(void)
         one = 1;
         switch (row->state) {
         case 1:
-            fade = (float)row->age * 0.0714285746f;
+            fade = (float)row->age * 0.071428575f;
             first = FastTweenColor(0x00F0C070, 0x55F0C070, fade);
             second = FastTweenColor(0x00442D00, 0x60442D00, fade);
             if (row->value < 0)
@@ -397,7 +398,7 @@ void DrawBoltCounterDeltas(void)
             break;
         case 2:
             if (row->timer < 14)
-                fade = (float)row->timer * 0.0714285746f;
+                fade = (float)row->timer * 0.071428575f;
             else
                 fade = 1.0f;
             first = 0x55F0C070;
@@ -418,7 +419,7 @@ void DrawBoltCounterDeltas(void)
             if (row->timer < 7)
                 fade = 1.0f;
             else
-                fade = 1.0f - ((float)row->timer - 7.0f) * 0.142857149f;
+                fade = 1.0f - ((float)row->timer - 7.0f) * 0.14285715f;
             first = FastTweenColor(0x00F0C070, 0x55F0C070, fade);
             second = FastTweenColor(0x00442D00, 0x60442D00, fade);
             if (row->value < 0)
@@ -627,21 +628,19 @@ char *hud_alloc_mem(int size)
 
 /* Calls a callee with (this, word at +32), copies six words from +36..+56 down to +4..+24, calls the function pointer at +48 with this when non-zero, then clears +104. */
 /* Finishes setting up a HUD element: copies its settings, runs its setup function and clears its busy flag. */
-void hud_finish_element_setup(char *element)
-{
-    int callback;
-
-    hud_load_element_from_table(element, *(int *)(element + 0x20));
-    callback = *(int *)(element + 0x30);
-    *(int *)(element + 4) = *(int *)(element + 0x24);
-    *(int *)(element + 0x14) = *(int *)(element + 0x34);
-    *(int *)(element + 0x18) = *(int *)(element + 0x38);
-    *(int *)(element + 0xC) = *(int *)(element + 0x2C);
-    *(int *)(element + 8) = *(int *)(element + 0x28);
-    *(int *)(element + 0x10) = callback;
-    if (callback != 0)
-        ((void (*)(char *))callback)(element);
-    *(int *)(element + 0x68) = 0;
+/* rac1-decomp src/game/ui/hud.c: start_hud_element() */
+void hud_finish_element_setup(HudElement *e) {
+    hud_load_element_from_table(e, e->next_icon);
+    e->flags = e->next_flags;
+    e->update = e->next_update;
+    e->draw = e->next_draw;
+    e->value = e->next_value;
+    e->max = e->next_max;
+    e->init = e->next_init;
+    if (e->init != 0) {
+        e->init(e);
+    }
+    e->pending = 0;
 }
 
 extern HudElements g_hud_elements[];
@@ -754,29 +753,38 @@ void hud_offset_element_for_slide(HudElem *element, int *x, int *y, int index, i
     *y += dy;
 }
 
+
 /* Works out the starting number and the size of a HUD number counter. */
-void hud_init_counter_values(u8 *element) {
-    s32 *value=*(s32 **)(element+0xc);
-    s32 digits;
-    s32 remaining;
-    if (value!=0 && ((u32)value&3)==0) {
-        s32 initial=*value;
-        s32 maximum=*(s32 *)(element+8);
-        *(s32 *)(element+0x78)=initial;
-        if (maximum<initial) *(s32 *)(element+0x78)=maximum;
-        *(s32 *)(element+0x74)=*(s32 *)(element+0x78);
+/* rac1-decomp src/overlays/shared/weapon_hud_and_counters.c: init_hud_counter_value_and_size() */
+void hud_init_counter_values(HudElement *e) {
+    int *value = e->value;
+    int more_digits;
+    int rest, anchor, h;
+    if (value && !((int)value & 3)) {
+        e->target = *value;
+        if (e->max < e->target)
+            e->target = e->max;
+        e->shown = e->target;
     } else {
-        *(volatile s32 *)(element+0x74)=99999;
-        *(volatile s32 *)(element+0x78)=99999;
+        e->target = 99999;
+        e->shown = 99999;
     }
-    digits=0;
-    for (remaining=*(s32 *)(element+8);remaining>9;remaining/=10) digits++;
-    if ((*(u32 *)(element+0x60)&3)==0 && (*(u32 *)(element+0x60)&12)!=0) {
-        *(s32 *)(element+0x5c)+=(digits+1)*12;
-        if (*(s32 *)(element+0x58)<14) { *(s32 *)(element+0x58)=14; return; }
+    rest = e->max;
+    more_digits = 0;
+    anchor = e->anchor;
+    h = e->h;
+    while (rest >= 10) {
+        rest /= 10;
+        more_digits++;
+    }
+    if (!(anchor & (HUD_ANCHOR_TOP | HUD_ANCHOR_BOTTOM)) && (anchor & (HUD_ANCHOR_LEFT | HUD_ANCHOR_RIGHT))) {
+        e->h = h + (more_digits + 1) * 12;
+        if (e->w < 14)
+            e->w = 14;
     } else {
-        if (*(s32 *)(element+0x5c)<12) *(s32 *)(element+0x5c)=12;
-        *(s32 *)(element+0x58)=*(s32 *)(element+0x58)+(digits+1)*14;
+        if (h < 12)
+            e->h = 12;
+        e->w += (more_digits + 1) * 14;
     }
 }
 

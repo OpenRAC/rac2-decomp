@@ -1,9 +1,11 @@
 #include "common.h"
+#include "units.h"
 #include "game/render.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -14,7 +16,6 @@ typedef struct {
     f32 f1C;
     f32 f20;
 } FollowVars;
-extern u32 g_pad_pressed_flags;
 extern unsigned int stub_empty(int);
 extern void stub_empty_12(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
@@ -65,9 +66,9 @@ have:
             u8 *t;
             moby_transform_joint_to_world(self, 0, data->target + 0x10);
             t = data->target;
-            *(VecQuad *)(t + 0xC0) = *(VecQuad *)self->rot_rows;
-            *(VecQuad *)(t + 0xD0) = *(VecQuad *)self->rot_rows[1];
-            *(VecQuad *)(t + 0xE0) = *(VecQuad *)self->rot_rows[2];
+            vec_copy(t + 0xC0, self->rot_rows);
+            vec_copy(t + 0xD0, self->rot_rows[1]);
+            vec_copy(t + 0xE0, self->rot_rows[2]);
         }
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SHOOT || (g_hero.state.control_mode == HERO_MODE_GRIND && g_hero.grind_hook_flying != 0)) {
             if (vars != 0) {
@@ -160,11 +161,11 @@ have:
                 anim_start_blended_pal(self, 4, 0, 8);
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
             data->f20 = data->f20 * 0.88f;
-            data->f18 = data->f18 + 0.6981318f;
+            data->f18 = data->f18 + DEG(40);
             if (data->f20 < 0.16800001f) {
                 g_hero.grind_hook_flying = 0;
                 if (data->target != 0 && fast_vec_dist(data->target + 0x10, g_hero.motion.pos) > 3.5f) {
-                    if ((g_pad_pressed_flags & g_hero.items[0].button_mask) == 0) {
+                    if ((g_pad_state.held & g_hero.items[0].button_mask) == 0) {
                         g_hero.swingshot_released = 1;
                         stub_empty_8(0, 0);
                         stub_empty_12(stub_empty(0), 0, 12.0f);
@@ -190,7 +191,7 @@ have:
         if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         data->f20 = data->f20 * 0.88f;
-        data->f18 = data->f18 + 0.6981318f;
+        data->f18 = data->f18 + DEG(40);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         if (g_hero.state.current != HERO_STATE_GRAPPLE_PULL && g_hero.state.current != HERO_STATE_GRAPPLE_HANG)
             self->state = 6;
@@ -239,7 +240,7 @@ have:
             anim_start_blended_pal(self, 4, 0, 8);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         data->f20 = data->f20 * 0.27999997f;
-        data->f18 = data->f18 + 0.6981318f;
+        data->f18 = data->f18 + DEG(40);
         if (data->f20 < 0.16800001f) {
             g_hero.swing_hooked = 1;
             self->state = 0xC;
@@ -251,7 +252,7 @@ have:
         if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         data->f20 = data->f20 * 0.27999997f;
-        data->f18 = data->f18 + 0.6981318f;
+        data->f18 = data->f18 + DEG(40);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         if (g_hero.state.current != HERO_STATE_GRAPPLE_SWING)
             self->state = 0xD;
@@ -323,7 +324,7 @@ have:
             anim_start_blended_pal(self, 4, 0, 8);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         data->f20 = data->f20 * 0.27999997f;
-        data->f18 = data->f18 + 0.6981318f;
+        data->f18 = data->f18 + DEG(40);
         if (data->f20 < 0.16800001f) {
             g_hero.pull_hook_landed = 1;
             self->state = 0x12;
@@ -335,7 +336,7 @@ have:
         if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         data->f20 = data->f20 * 0.27999997f;
-        data->f18 = data->f18 + 0.6981318f;
+        data->f18 = data->f18 + DEG(40);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         if (g_hero.state.control_mode != HERO_MODE_PULL)
             self->state = 0x13;

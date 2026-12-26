@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -37,10 +38,10 @@ int hero_find_blue_swingshot_target(void)
             flags = node->flags;
             if (flags & 1) continue;
             if (flag_is_third_pending_set(node)) continue;
-            horizontal = 0.5235988497734069824f;
+            horizontal = DEG(30);
             vertical = -1.0f;
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
-                horizontal = vertical = 0.087266474962234497f;
+                horizontal = vertical = DEG(5);
             heading = g_hero.motion.rot[2];
             if (g_hero.state.control_mode == HERO_MODE_GRIND) heading = g_hero.rail_dir_yaw;
             score = hero_score_target_by_heading((char *)node, &blocked, heading, 30.0f, horizontal, vertical);

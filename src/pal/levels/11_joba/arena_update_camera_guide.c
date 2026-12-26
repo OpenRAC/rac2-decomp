@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -65,9 +66,9 @@ void arena_update_camera_guide_pal(Moby *obj) {
             (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_b_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_b_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_b_z);
             if (g_hero.motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
                 if (obj->state_time < 417)
-                    follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.17453295f, 0.0f);
+                    follow_camera_turn_to_point_at(arena_get_center_point(obj), DEG(10), 0.0f);
                 else
-                    follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.008726647f, 0.0f);
+                    follow_camera_turn_to_point_at(arena_get_center_point(obj), DEG_PER_SEC(30), 0.0f);
             }
         } else {
             (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);

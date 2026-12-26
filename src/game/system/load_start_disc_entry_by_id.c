@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
 #include "game/gameplay.h"
@@ -110,7 +111,7 @@ typedef struct {
 /* Loads a 256-colour texture file p (width at +8, height at +0xC, CLUT at +0x20,
    pixels after it): the CLUT and the pixels take the next VRAM space, the texture
    is queued in the 64-entry upload table and its GS TEX0 value is returned.  The
-   TEX0 value is written with RAC1's mixed signed/unsigned grouping (loaders.c):
+   TEX0 value is written with RAC1's mixed signed/unsigned grouping loaders.c:
    the casts stop fold's tree flattening, which keeps retail's term order. */
 long load_texture_file(char *p)
 {
@@ -347,24 +348,29 @@ int map_choose_slot_to_reuse(void)
 }
 
 /* Builds a bitmap by taking each byte from one of two sources depending on the bits of a mask. */
-void compose_bitmap_from_mask(u8 *out,u8 *sourceSet,u8 *sourceClear,u8 *maskBits) {
- s32 i=0;
- do {
-  s32 next=i+1;
-  u32 mask=1;
-  u8 *nextp=maskBits+1;
-  s32 j=7;
-  do {
-   u8 value;
-   j--;
-   if(*maskBits&mask) value=*sourceSet; else value=*sourceClear;
-   mask<<=1;
-   *out=value;
-   sourceSet++;sourceClear++;out++;
-  } while(j>=0);
-  i=next;
-  maskBits=nextp;
- } while(i<0x8000);
+/* rac1-decomp src/game/ui/map.c: compose_bitmap_from_mask() */
+void compose_bitmap_from_mask(unsigned char *dst, unsigned char *a, unsigned char *b, unsigned char *mask) {
+    int i;
+    int j;
+    int bit;
+    unsigned char *next;
+
+    for (i = 0; i <= 512 * 512 / 8 - 1; i++) {
+        bit = 1;
+        next = mask + 1;
+        for (j = 7; j >= 0; j--) {
+            if (*mask & bit) {
+                *dst = *a;
+            } else {
+                *dst = *b;
+            }
+            bit <<= 1;
+            a++;
+            b++;
+            dst++;
+        }
+        mask = next;
+    }
 }
 
 extern int g_selected_map_index;
@@ -392,7 +398,7 @@ int map_refresh_ready_flag(void)
     else
         g_map_overlay_state[0x9] = 0;
     if (g_map_overlay_state[0x8C] == 0) {
-        if (g_current_map_index_small != 0)
+        if (g_current_map_index_small != LEVEL_ARANOS_TUTORIAL)
             g_map_overlay_state[0x9] = 0;
     }
     return g_map_overlay_state[0x9] != 0;
@@ -400,72 +406,102 @@ int map_refresh_ready_flag(void)
 
 extern void decode_map_rle_row(u8 *, s32, u8 *, short *);
 
+/* The 16 KB of fast memory in the CPU. */
+#define SCRATCHPAD 0x70000000
+
 /* packs a mask of the non-zero nibbles of every 32-nibble group of the
    4-bit-per-pixel bitmap that decode_map_rle_row leaves at 0x70000000 */
-void map_build_mask_bitmap(u8 *out, u8 *base, short *offsets)
-{
-    int i;
-    int group;
-    int bit;
-    int tileX;
-    int tileRowOffset;
-    u32 *dst;
-    u8 *src = (u8 *)0x70000000;
+/* rac1-decomp src/game/ui/map.c: decode_map_mask() */
+void map_build_mask_bitmap(int *dst, unsigned char *src, short *offs) {
+    int row;
+    unsigned char *points = (unsigned char *)SCRATCHPAD;
 
-    for (i = 0; i < 0x100; i++) {
-        decode_map_rle_row((u8 *)0x70000000, i, base, offsets);
-        tileX = i % 16;
-        tileRowOffset = (i / 16) << 9;
-        dst = (u32 *)(out + ((tileX + tileRowOffset) << 2));
-        for (group = 0; group < 0x20; group++) {
-            u32 mask = 0;
-            for (bit = 0; bit < 0x20; bit++) {
-                u8 pixel = src[group * 16 + (bit >> 1)];
-                u8 value = (bit & 1) ? (pixel >> 4) : (pixel & 0xF);
-                if (value != 0)
-                    mask |= 1 << bit;
-                if ((bit & 0x1F) == 0x1F) {
-                    *dst = mask;
-                    dst++;
-                    mask = 0;
+    for (row = 0; row < 256; row++) {
+        int *p;
+        int j;
+
+        decode_map_rle_row(points, row, src, offs);
+        {
+            int column = row % 16;
+            int square_row = row / 16;
+            p = dst + (column + square_row * 512);
+        }
+        for (j = 0; j < 32; j++) {
+            int bits = 0;
+            int k;
+
+            for (k = 0; k < 32; k++) {
+                unsigned char b = points[j * 16 + (k >> 1)];
+                int v;
+
+                if (k & 1) {
+                    v = b >> 4;
+                } else {
+                    v = b & 0xF;
+                }
+                if (v != 0) {
+                    bits |= 1 << k;
+                }
+                if ((k & 31) == 31) {
+                    *p++ = bits;
+                    bits = 0;
                 }
             }
-            dst += 15;
+            p += 15;
         }
     }
 }
 
 /* Unpacks one run-length coded row of the map picture into 4-bit pixels. */
-void decode_map_rle_row(u8 *out,s32 index,u8 *base,short *offsets) {
-    s32 pending=0;
-    u8 *start;
-    short *table;
-    s32 records,i;
-    if (index!=0) start=base+(offsets+index)[-1];
-    else start=base+0x200;
-    table=(short *)(index*2+(s32)offsets);
-    records=((base+*table-start)*2)/3;
-    for(i=0;i<records;i++) {
-        s32 position=i*2+i;
-        u8 *p=start+(position>>1);
-        u8 color=p[0],runByte=p[1],fill;
-        s32 run;
-        if ((position&1)!=0) color>>=4;
-        else {
-            runByte=(u8)((runByte<<4)|(color>>4));
-            color&=15;
+/* rac1-decomp src/game/ui/map.c: decode_map_rle_row() */
+void decode_map_rle_row(unsigned char *dst, int row, unsigned char *src, short *offs) {
+    int half = 0;
+    unsigned char *p;
+    int n;
+    int i;
+
+    if (row != 0) {
+        p = src + offs[row - 1];
+    } else {
+        p = src + 0x200;
+    }
+    n = (src + offs[row] - p) * 2 / 3;
+    for (i = 0; i < n; i++) {
+        int nib = i * 3;
+        unsigned char *q = p + (nib >> 1);
+        unsigned char v = q[0];
+        unsigned char c = q[1];
+        unsigned char pair;
+        int count;
+
+        if (nib & 1) {
+            v >>= 4;
+        } else {
+            c = (c << 4) | (v >> 4);
+            v &= 0xF;
         }
-        run=256;
-        if(runByte!=0) run=runByte;
-        fill=(u8)(color|(color<<4));
-        if(pending) {
-            pending=0;run--;
-            *out |= color<<4;
-            out++;
+        pair = v | (v << 4);
+        count = 256;
+        if (c != 0) {
+            count = c;
         }
-        if(run!=0) {
-            do {*out++=fill;run-=2;} while(run>0);
-            if(run!=0) {out--;pending=1;*out=color;}
+        if (half) {
+            *dst |= v << 4;
+            dst++;
+            half = 0;
+            count--;
+        }
+        if (count != 0) {
+            do {
+                *dst = pair;
+                count -= 2;
+                dst++;
+            } while (count > 0);
+            if (count != 0) {
+                dst--;
+                half = 1;
+                *dst = v;
+            }
         }
     }
 }

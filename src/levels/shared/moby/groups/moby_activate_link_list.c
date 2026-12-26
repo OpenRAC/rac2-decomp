@@ -7,7 +7,7 @@ extern int g_feltzin_target_mobys MACRO_ADDR;
 /* Sets the active flag on every object listed in the object's link list. */
 void moby_activate_link_list(Moby *obj)
 {
-    int base = g_spawn_list_table[(unsigned char)(obj->group)];
+    int base = g_spawn_list_table[(unsigned char)obj->group];
     unsigned short *p;
 
     if (base == 0)

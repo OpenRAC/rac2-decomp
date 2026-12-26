@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -68,7 +69,7 @@ void spark_trail_draw_ribbon_wide(Moby *object) {
     life = IntToFloat(state->timer) * state->rate;
     /* Turns the remaining-life fraction into a pulse that rises and then falls (probably a
        sine). */
-    life = FastSin(life * 3.1415927f);
+    life = FastSin(life * PI);
     gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);
     alpha = life * 128.0f;
     COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] =
@@ -99,8 +100,8 @@ void spark_trail_draw_ribbon_wide(Moby *object) {
     COLORS(packet)[0] = COLORS(packet)[2];
     COLORS(packet)[1] = COLORS(packet)[3];
     COLORS(packet)[2] = COLORS(packet)[3] = state->color2;
-    *(VecQuad *)VERTEX(packet,0) = *(VecQuad *)VERTEX(packet,2);
-    *(VecQuad *)VERTEX(packet,1) = *(VecQuad *)VERTEX(packet,3);
+    vec_copy(VERTEX(packet,0), VERTEX(packet,2));
+    vec_copy(VERTEX(packet,1), VERTEX(packet,3));
     FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
     FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
     draw_world_quad(&packet, 0, 0);

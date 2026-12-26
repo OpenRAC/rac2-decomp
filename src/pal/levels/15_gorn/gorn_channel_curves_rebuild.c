@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -28,7 +29,7 @@ void gorn_channel_curves_rebuild_pal(Moby *moby)
         if (!FastDecTimer(&g_part_channel_timers[channel]))
             continue;
         g_part_channel_counters[channel] = 0;
-        g_part_channel_timers[channel] = ((s32)(g_part_channel_reload_values[channel]) * 5 + 2) / 6;
+        g_part_channel_timers[channel] = PAL_FRAMES(g_part_channel_reload_values[channel]);
         qcopy(&origin, state->unk_10);
         origin.f[0] += math_random_float_range(-30, 30);
         origin.f[1] += math_random_float_range(-30, 30);

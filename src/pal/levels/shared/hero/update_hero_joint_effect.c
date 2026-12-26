@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -59,11 +60,11 @@ void UpdateHeroJointEffect_pal(void)
             ApproachValue(&g_hero.antenna_moby->scale, g_hero.antenna_moby->pclass->scale * scale, 0.02f);
         }
     }
-    g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.059341207f);
+    g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(PER_SEC(DEG(170))));
     first = 0x281414C8;
     second = 0x1E00004B;
     if (!FastDecTimer((short *)&g_hero.antenna_flash_timer)) {
-        g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.24434614f);
+        g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(DEG_PER_SEC(700)));
         switch (g_hero.antenna_flash_kind) {
         case 1: first = 0x2814C814; second = 0x1E004B00; break;
         case 2: first = 0x2814C8C8; second = 0x1E004B4B; break;
@@ -75,6 +76,6 @@ void UpdateHeroJointEffect_pal(void)
     }
     color = FastTweenColor(first, second, FastSin(g_hero.glow_phase) * 0.5f + 0.5f);
     if (g_hero.antenna_moby)
-        g_hero.antenna_moby->glow_color = FastTweenColor(g_hero.antenna_moby->glow_color, color, 0.120000005f);
-    g_hero.antenna_glow_color = FastTweenColor(g_hero.antenna_glow_color, color, 0.120000005f);
+        g_hero.antenna_moby->glow_color = FastTweenColor(g_hero.antenna_moby->glow_color, color, PAL_SPEED(0.1f));
+    g_hero.antenna_glow_color = FastTweenColor(g_hero.antenna_glow_color, color, PAL_SPEED(0.1f));
 }

@@ -2,6 +2,7 @@
  * trooper_play_anim_with_torso calls), 0.25f becomes 0.3f, `> 120` becomes `> 100`, and six callees take their
  * PAL names. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_trooper.h"
 #include "structs/vector.h"
@@ -87,7 +88,7 @@ void trooper_update_pal(Moby *object) {
             angle = fast_arc_tan(aim_target->position[0] - object->position[0],
                                   aim_target->position[1] - object->position[1]);
             moby_start_effect_from_entry((int)object, angle);
-            if (FastDiffRots(object->rot[2], angle) < 0.05235988274216652f)
+            if (FastDiffRots(object->rot[2], angle) < DEG(3))
                 moby_set_state(object, 4, -1);
         } else {
             moby_l01_turn_toward_target_pal((char *)object, &state->side_x);
@@ -102,7 +103,7 @@ void trooper_update_pal(Moby *object) {
             hand = tick == 0 ? 4 : 0;
             moby_transform_joint_to_world(*(char **)(hand + (unsigned char *)state + 0x258), 0, (char *)&position);
             FastVecSub(&velocity, state->aim.position, &position);
-            vec_scale_to_length(&velocity, &velocity, 0.3f);
+            vec_scale_to_length(&velocity, &velocity, PAL_SPEED(0.25f));
             PlayMobySound(1, 0, (void *)state->child_254);
             moby_spawn_aimed_effect_pal(object, &velocity, &position, (float)state->info.damage);
         }

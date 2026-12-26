@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/point_light.h"
 #include "structs/particle.h"
 #include "pvars/charged_shot.h"
@@ -55,7 +56,7 @@ void UpdateChargedBlast(Moby *moby) {
         int r, g, b, count;
         if (pvars->on_planet && (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || !pvars->in_flight)) {
             if (!pvars->is_other_slot && shot_slot==&g_shot_default_slot) { g_screen_effect.enabled=1; g_screen_effect.color=0xFFFF00; }
-            charge=IntToFloat(++pvars->is_other_slot)*0.033333335f;
+            charge=IntToFloat(++pvars->is_other_slot)*PER_SEC(2);
             if(charge>1.0f) charge=1.0f;
             if(pvars->in_flight) charge *= charge*10.0f;
             else charge *= charge*5.0f;
@@ -89,7 +90,7 @@ void UpdateChargedBlast(Moby *moby) {
                 effects[pvars->light].position[2]=moby->position[2];
                 count=pvars->is_other_slot; if(count>50)count=50; if(count<0)count=0;
                 effects[pvars->light].radius=IntToFloat(count)*0.14f;
-                intensity=IntToFloat(pvars->is_other_slot)*0.033333335f; if(intensity>1.0f)intensity=1.0f;
+                intensity=IntToFloat(pvars->is_other_slot)*PER_SEC(2); if(intensity>1.0f)intensity=1.0f;
                 lights=(char *)effects->position; light=lights+pvars->light*32;
                 r=math_random_int_range(15,47)&255;g=math_random_int_range(47,63)&255;b=math_random_int_range(63,127)&255;
                 part_spawn_glow_record(light,r,g,b,20,intensity*840000.0f,0.0f);
@@ -106,15 +107,15 @@ void UpdateChargedBlast(Moby *moby) {
             if(pvars->in_flight) { if(g_shot_hero_voice!=-1) {snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=snd_start_in_slot(21,0,0);} }
             else if(g_shot_alt_voice!=-1) {snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=snd_start_in_slot(21,0,0);}
             if(!g_hero_special_mode) {
-                pvars->velocity[0]=FastCos(g_hero.motion.rot[2])*0.6666667f;
-                pvars->velocity[1]=FastSin(g_hero.motion.rot[2])*0.6666667f;pvars->velocity[2]=0.0f;moby->state=1;
+                pvars->velocity[0]=FastCos(g_hero.motion.rot[2])*PER_SEC(40);
+                pvars->velocity[1]=FastSin(g_hero.motion.rot[2])*PER_SEC(40);pvars->velocity[2]=0.0f;moby->state=1;
             } else {FastVecScale(pvars,moby->rot_rows,2.0f);moby->state=1;}
             pvars->frames=0;
         }
     } break;
     case 1: {
-        radius=IntToFloat(pvars->frames)*0.33333334f+1.3f;
-        (pvars->frames)++;scale=radius+3.5f;radius*=0.5f;
+        radius=IntToFloat(pvars->frames)*PER_SEC(20)+1.3f;
+        pvars->frames++;scale=radius+3.5f;radius*=0.5f;
         gravity_get_up_direction(moby->position,&frame.ground,1);
         if (pvars->in_flight) vec_scale_to_length(&frame.motion,moby->rot_rows,2.0f);
         else vec_scale_to_length(&frame.motion,moby->rot_rows,g_shot_motion_length);
@@ -166,11 +167,11 @@ void UpdateChargedBlast(Moby *moby) {
             emission=scale*105000.0f;
             { int r=math_random_int_range(63,127),g=math_random_int_range(47,63),b=math_random_int_range(15,47);
             u32 x=(u32)g<<8|0x4F000000; SpawnJointFollowParticle(moby,((u32)r<<16|x)|b,count,-1,emission); }
-            part_spawn_random_direction_effect(&frame.point,scale*0.016666668f,(scale+scale)*0.016666668f);
+            part_spawn_random_direction_effect(&frame.point,scale*PER_SEC(1),(scale+scale)*PER_SEC(1));
             { int r=math_random_int_range(63,127),g=math_random_int_range(47,63),b=math_random_int_range(15,47); u32 x=(u32)g<<8|0x7F000000;
             part_spawn_spark(moby->position,&frame.point,((u32)r<<16|x)|b,0x4F7F4F2F,210000.0f,45,1,*g_spark_color_ptr,-1,0); }
             for(i=5;i>=0;i--) {
-                part_spawn_random_direction_effect(&frame.point,scale*0.016666668f,(scale+scale)*0.016666668f);
+                part_spawn_random_direction_effect(&frame.point,scale*PER_SEC(1),(scale+scale)*PER_SEC(1));
                 part_spawn_random_direction_effect(&frame.velocity,0.0f,scale*0.5f);
                 add_vectors(&frame.ground,&frame.velocity,moby->position);
                 particle=part_spawn_short_lived(&frame.velocity,&frame.point,127,moby);
@@ -179,7 +180,7 @@ void UpdateChargedBlast(Moby *moby) {
             for(i=0;i<8;i++) {
                 particle=part_spawn_short_lived(moby->position,g_zero_l23_vec,127,moby);
                 if(particle) {
-                    ParticleTail *tail=(ParticleTail *)(particle->data);
+                    ParticleTail *tail=(ParticleTail *)particle->data;
                     if(i==2 && !math_random_int_below(8))particle->size=180000.0f;
                     else particle->size=math_random_float_range(80000.0f,120000.0f);
                     particle->size*=scale;particle->timer=2;
@@ -196,7 +197,7 @@ void UpdateChargedBlast(Moby *moby) {
             emission=scale*105000.0f;
             { int r=math_random_int_range(15,47),g=math_random_int_range(47,63),b=math_random_int_range(63,127);
             u32 x=(u32)g<<8|0x4F000000; SpawnJointFollowParticle(moby,((u32)r<<16|x)|b,count,-1,emission); }
-            part_spawn_random_direction_effect(&frame.point,scale*0.016666668f,(scale+scale)*0.016666668f);
+            part_spawn_random_direction_effect(&frame.point,scale*PER_SEC(1),(scale+scale)*PER_SEC(1));
             { int r=math_random_int_range(15,47),g=math_random_int_range(31,47),b=math_random_int_range(63,127); u32 x=(u32)g<<8|0x7F000000;
             part_spawn_spark(moby->position,&frame.point,((u32)r<<16|x)|b,0x4F1F1F7F,210000.0f,45,1,*g_spark_color_ptr,-1,0); }
         }

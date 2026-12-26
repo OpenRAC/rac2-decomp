@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "pvars/barlow_encounter_trigger.h"
 #include "pvars/gadgetron_hound.h"
@@ -113,14 +114,14 @@ void barlow_lift_update(Moby *object) {
     if (object->state == 2) {
         f32 height = object->position[2];
         if (height >= 30.0f)
-            object->position[2] = height - 0.28333336114883423f;
+            object->position[2] = height - PER_SEC(17);
         if (object->position[2] < 30.0f)
             object->state = 4;
     }
     if (object->state == 3) {
         math_spring_float_to_goal(&object->position[2], (f32 *)vars, 55.0f,
-                      0.008333333767950535f, 0.013888888992369175f,
-                      0.45000001788139343f);
+                      PER_SEC_SQ(30), PER_SEC_SQ(50),
+                      PER_SEC(27));
         if (55.0f <= object->position[2]) {
             PlayMobySound(0, 0, (char *)object);
             vars->unk_04 = 0;
@@ -265,7 +266,7 @@ void enemy_turn_toward_hero(Moby *object) {
         target = (void *)vars->aim.moby;
         deltaX = target->position[0] - object->position[0];
         deltaY = target->position[1] - object->position[1];
-        limit = 1.047197699546814f;
+        limit = DEG(60);
         angle = fast_arc_tan(deltaX, deltaY);
         angle = fast_subtract_rotations(angle, object->rot[2]);
         if (limit < angle) {
@@ -334,28 +335,28 @@ int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32
     FastVecSub(delta, target, object->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
-    acceleration = speed * 0.0008333333535119891f;
+    acceleration = speed * PER_SEC_SQ(3);
     if (stopDistance < distance) {
         int collision = data->collision;
         angle = 0.0f;
         ComputeRegionRouteHeading(object->position, target, &angle, data->route_nodes, collision, &data->route_node, &data->route_next, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, &data->brake, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, 0);
-        if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * 0.01666666753590107f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, &data->brake, DEG(0.4f), DEG(0.2f), PER_SEC(DEG(720)), 0);
+        if (FastDiffRots(object->rot[2], angle) < DEG(30)) {
+            math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * PER_SEC(1));
         } else {
             data->walk_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, &data->brake, 0.006981317885220051f, 0.2f, 0.20943954586982727f, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, &data->brake, DEG(0.4f), 0.2f, PER_SEC(DEG(720)), 0);
         ApproachValue(&data->walk_speed, 0.0f, acceleration);
-        if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
+        if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < DEG(5)) {
             data->brake = 0.0f;
             done = 1;
         }
     }
     vec_scale_to_length(displacement, object->rot_rows, data->walk_speed);
     FastVecAdd(destination, displacement, object->position);
-    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
+    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, DEG(30), 0))
         data->stuck_frames += 1;
     if (data->stuck_frames >= 30) {
         data->stuck_frames = 0;

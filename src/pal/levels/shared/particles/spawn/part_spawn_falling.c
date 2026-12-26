@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/particles.h"
 #include "vector_math.h"
 
@@ -38,11 +39,11 @@ void part_spawn_falling_pal(Moby *object) {
             zero.f[2] = -(math_random_float_range(4.5f, 5.5f) * (0.020000001f));
             vel.q = (VecQuad)zero.q;
             if (g_frame_l09_counter & 1)
-                part_spawn_scaling(&pos, &vel, 0xCF0000FF, 207, ((s32)(math_random_int_range(18, 22)) * 5 + 2) / 6, 180, -10, 1);
+                part_spawn_scaling(&pos, &vel, 0xCF0000FF, 207, PAL_FRAMES(math_random_int_range(18, 22)), 180, -10, 1);
             else
-                part_spawn_scaling(&pos, &vel, 0x6000FFFF, 128, ((s32)(math_random_int_range(20, 24)) * 5 + 2) / 6, 350, -10, 1);
+                part_spawn_scaling(&pos, &vel, 0x6000FFFF, 128, PAL_FRAMES(math_random_int_range(20, 24)), 350, -10, 1);
             life = math_random_int_range(20, 90);
-            size = ((s32)(math_random_int_range(10, 15)) * 5 + 2) / 6;
+            size = PAL_FRAMES(math_random_int_range(10, 15));
             part_spawn_scaling(&pos, &vel, 0xEFFF7F4F, 0xFF0000, size, life, -life, 1);
         }
     }
@@ -51,11 +52,11 @@ void part_spawn_falling_pal(Moby *object) {
             vec_scale_to_length(&vel, object->rot_rows, -(math_random_float_range(4.5f, 5.5f) * (0.020000001f)));
             moby_transform_joint_to_world(object, j, &pos);
             if (g_frame_l09_counter & 1)
-                part_spawn_scaling(&pos, &vel, 0xCF0000FF, 207, ((s32)(math_random_int_range(18, 22)) * 5 + 2) / 6, 50, -10, 1);
+                part_spawn_scaling(&pos, &vel, 0xCF0000FF, 207, PAL_FRAMES(math_random_int_range(18, 22)), 50, -10, 1);
             else
-                part_spawn_scaling(&pos, &vel, 0x6000FFFF, 128, ((s32)(math_random_int_range(20, 24)) * 5 + 2) / 6, 100, -10, 1);
+                part_spawn_scaling(&pos, &vel, 0x6000FFFF, 128, PAL_FRAMES(math_random_int_range(20, 24)), 100, -10, 1);
             life = math_random_int_range(10, 25);
-            size = ((s32)(math_random_int_range(10, 15)) * 5 + 2) / 6;
+            size = PAL_FRAMES(math_random_int_range(10, 15));
             part_spawn_scaling(&pos, &vel, 0xEFFF7F4F, 0xFF0000, size, life, -life, 1);
         }
     }

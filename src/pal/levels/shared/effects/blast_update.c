@@ -95,7 +95,7 @@ void blast_l00_update_pal(Moby *object)
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
                 make_hit_descriptor((&g_weapon_l00_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->damage_more[0],&hit,object,0x830000,direction);
-                *(VecQuad *)hit.point = *(VecQuad *)direction;
+                vec_copy(hit.point, direction);
                 hit.flags=3; hit.type=5; hit.active=1;
                 hit.point[3]=HIT_PUSH_MARK;
                 hit.id=*(short *)(g_area_hit_targets[i]+0xAA);

@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
+#include "enums/level.h"
 #include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -110,9 +111,9 @@ void barrier_pieces_update_pal(Moby *obj) {
                 if(created) {
                     qcopy(created->position,obj->position);
                     qcopy(created->rot,obj->rot);
-                    *(VecQuad *)created->rot_rows=*(VecQuad *)obj->rot_rows;
-                    *(VecQuad *)created->rot_rows[1]=*(VecQuad *)obj->rot_rows[1];
-                    *(VecQuad *)created->rot_rows[2]=*(VecQuad *)obj->rot_rows[2];
+                    vec_copy(created->rot_rows, obj->rot_rows);
+                    vec_copy(created->rot_rows[1], obj->rot_rows[1]);
+                    vec_copy(created->rot_rows[2], obj->rot_rows[2]);
                     vec_add_transformed_point(obj,created->position,0.0f,0.0f,offset);
                     offset+=4.0f;
                     FastVecScale(created->rot_rows,created->rot_rows,scale);
@@ -239,9 +240,9 @@ void barrier_pieces_update_pal(Moby *obj) {
                         }
                         moby_init_child_from_parent(created,((ControllerPrefix *)vars)->children[i]);
                         ((ControllerPrefix *)vars)->converted[i]=created;
-                        *(VecQuad *)created->rot_rows=*(VecQuad *)(entity);
-                        *(VecQuad *)created->rot_rows[1]=*(VecQuad *)(entity+0x10);
-                        *(VecQuad *)created->rot_rows[2]=*(VecQuad *)(entity+0x20);
+                        vec_copy(created->rot_rows, (entity));
+                        vec_copy(created->rot_rows[1], entity+0x10);
+                        vec_copy(created->rot_rows[2], entity+0x20);
                         created->flags|=0x100;
                         *(u8 *)((u8 *)inst + 0x1e)|=4;
                     }
@@ -277,8 +278,8 @@ void barrier_pieces_update_pal(Moby *obj) {
             snd_start_in_slot(16,0,0);
             part_spray_height(obj);
             part_emit_column_pal(obj,1);
-            if(g_current_map_index==22) SpawnRandomKindAt(obj->position,0);
-            else if(g_current_map_index==23) ref_L22_003F45D8_13(obj->position,0);
+            if(g_current_map_index==LEVEL_DOBBO_ORBIT) SpawnRandomKindAt(obj->position,0);
+            else if(g_current_map_index==LEVEL_DAMOSEL_ORBIT) ref_L22_003F45D8_13(obj->position,0);
             for(i=0;i<vars->piece_count;i++) if(((ControllerPrefix *)vars)->children[i]) DeleteMoby(((ControllerPrefix *)vars)->children[i]);
             for(j=0;j<vars->piece_count;j++) if(((ControllerPrefix *)vars)->converted[j]) DeleteMoby(((ControllerPrefix *)vars)->converted[j]);
             if(vars->nearest>=0) {

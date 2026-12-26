@@ -34,17 +34,17 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
     if (r) {
         unsigned short id = (u16)obj->oclass;
 
-        if ((unsigned char)(r->kind) != 1 || (short)id != 0x956) {
+        if ((unsigned char)r->kind != 1 || (short)id != 0x956) {
             index = moby_class_id_to_table_index((short)id);
             {
                 int kind = g_burst_kind_table[index];
 
                 radius = g_shot_reach_table[index] * 0.5f;
                 speed = g_burst_speed_size * 0.020000001f;
-                if ((unsigned char)(r->kind) == 0)
+                if ((unsigned char)r->kind == 0)
                     speed *= 3.0f;
                 vec_scale_to_length(base, r->push, speed);
-                if ((unsigned char)(r->kind) != 0 && math_random_int_below(4) == 0) {
+                if ((unsigned char)r->kind != 0 && math_random_int_below(4) == 0) {
                     FastVecSub(offset, obj->position, g_camera_l05_position);
                     FastVecCross(center, offset, g_camera_l05_position + 0x250);
                     math_apply_axis_rotation_to_quat(offset, center, offset, math_random_angle());
@@ -104,7 +104,7 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
             angle = g_burst_angle_rate * 0.020000001f;
             count = (float)g_burst_particle_count_table[index];
             qcopy(center, obj->position);
-            if ((unsigned char)(r->kind) == 0) {
+            if ((unsigned char)r->kind == 0) {
                 vec_scale_to_length(base, g_camera_l05_position + 0x230, speed * 0.5f);
                 vec_scale_to_length(vel, g_camera_l05_position + 0x230, 0.5f);
                 FastVecAdd(center, center, vel);

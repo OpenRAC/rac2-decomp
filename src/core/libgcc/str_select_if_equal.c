@@ -185,7 +185,7 @@ void *eh_throw_helper(struct eh_context *eh, void *pc, frame_state *my_udata,
       if (udata->eh_ptr == 0)
         new_eh_model = 0;
       else
-        new_eh_model = (((exception_descriptor *)(udata->eh_ptr))->
+        new_eh_model = (((exception_descriptor *)udata->eh_ptr)->
                                           runtime_id_field == NEW_EH_RUNTIME);
 
       if (rethrow)

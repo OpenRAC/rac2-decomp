@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "structs/pad.h"
 #include "structs/usage_stat.h"
 
-extern unsigned int g_menu_input_flags;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern char g_menu_system[];
@@ -20,7 +20,7 @@ extern int resident_update_camera_screen_input(int);
 int camera_page_update_us2(void)
 {
     int result = 0;
-    unsigned int flags = g_menu_input_flags;
+    unsigned int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         char *root;
         int value, status;

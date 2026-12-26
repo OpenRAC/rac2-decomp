@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -126,15 +127,15 @@ void DrawGrelbinBeamEffect(Moby *moby)
     }
 
     FastVecSub(corner, origin, jitter);
-    *(VecQuad *)quad.corners[0] = *(VecQuad *)corner;
+    vec_copy(quad.corners[0], corner);
     FastVecAdd(corner, origin, jitter);
-    *(VecQuad *)quad.corners[1] = *(VecQuad *)corner;
+    vec_copy(quad.corners[1], corner);
     FastVecSub(corner, impact, other);
-    *(VecQuad *)quad.corners[2] = *(VecQuad *)corner;
+    vec_copy(quad.corners[2], corner);
     tag = 0;
     mode = 0;
     FastVecAdd(corner, impact, other);
-    *(VecQuad *)quad.corners[3] = *(VecQuad *)corner;
+    vec_copy(quad.corners[3], corner);
     draw_world_quad(&quad, tag, mode);
 
     vec_scale_to_length(jitter, jitter, pvars->unk_234 * 1.5f);
@@ -204,21 +205,21 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
             moby_set_state(moby, 2, -1);
         break;
     case 2:
-        vec_spring_to_target(moby->position, vars->target_30, &vars->pad_10[4], vars->unk_08 * 0.00027777778f,
-                      vars->unk_08 * 0.00027777778f, vars->unk_08 * 0.016666668f);
+        vec_spring_to_target(moby->position, vars->target_30, &vars->pad_10[4], vars->unk_08 * PER_SEC_SQ(1),
+                      vars->unk_08 * PER_SEC_SQ(1), vars->unk_08 * PER_SEC(1));
         sound_slot = VOICE_ROW(vars->sound);
         if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * 0.016666668f)
+        if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * PER_SEC(1))
             moby_set_state(moby, 3, -1);
         break;
     case 3:
         sound_slot = VOICE_ROW(vars->sound);
         if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
-        vec_spring_to_target(moby->position, vars->target_20, &vars->pad_10[4], vars->unk_08 * 0.00027777778f,
-                      vars->unk_08 * 0.00027777778f, vars->unk_08 * 0.016666668f);
-        if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * 0.016666668f)
+        vec_spring_to_target(moby->position, vars->target_20, &vars->pad_10[4], vars->unk_08 * PER_SEC_SQ(1),
+                      vars->unk_08 * PER_SEC_SQ(1), vars->unk_08 * PER_SEC(1));
+        if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * PER_SEC(1))
             moby_set_state(moby, 2, -1);
         break;
     }
@@ -260,16 +261,16 @@ void rotated_rig_update(Moby *moby)
         return;
     case 1:
         if (g_mover_var_index[0] == rig->unk_00C) {
-            turn[0] = rig->unk_010 * 0.00029088825f;
-            turn[1] = rig->unk_014 * 0.00029088825f;
-            turn[2] = rig->unk_018 * 0.00029088825f;
+            turn[0] = rig->unk_010 * DEG_PER_SEC(1);
+            turn[1] = rig->unk_014 * DEG_PER_SEC(1);
+            turn[2] = rig->unk_018 * DEG_PER_SEC(1);
             euler_rotation_basis(mat, turn);
             multiply_matrix3x3(moby->rot_rows, moby->rot_rows, mat);
             joint = (char *)rig + 0x30;
             do {
-                turn[0] = rig->unk_01C * 0.00029088825f;
-                turn[1] = rig->unk_020 * 0.00029088825f;
-                turn[2] = rig->unk_024 * 0.00029088825f;
+                turn[0] = rig->unk_01C * DEG_PER_SEC(1);
+                turn[1] = rig->unk_020 * DEG_PER_SEC(1);
+                turn[2] = rig->unk_024 * DEG_PER_SEC(1);
                 euler_rotation_basis(mat, turn);
                 multiply_matrix3x3(joint, joint, mat);
                 tag = *(u8 *)(joint + 0x4A);
@@ -397,13 +398,13 @@ void EmitGrelbinGlowSprites(Moby *moby)
         moby_transform_joint_to_world(moby, 0, origin);
     }
     if (!math_random_int_below(4)) {
-        vec_random_direction(velocity, g_group_release_speed_min_a[0] * 0.016666668f, g_group_release_speed_max_a[0] * 0.016666668f);
+        vec_random_direction(velocity, g_group_release_speed_min_a[0] * PER_SEC(1), g_group_release_speed_max_a[0] * PER_SEC(1));
         {
             int glowAlpha = g_group_release_glow_alpha[0];
             part_spawn_hero_relative(origin, velocity, g_group_release_particle_type_a[0], g_group_release_particle_scale_a[0], glowAlpha, math_random_int_below(255), 0);
         }
         for (i = 2; i >= 0; i--) {
-            vec_random_direction(jitter, g_group_release_speed_min_b[0] * 0.016666668f, g_group_release_speed_max_b[0] * 0.016666668f);
+            vec_random_direction(jitter, g_group_release_speed_min_b[0] * PER_SEC(1), g_group_release_speed_max_b[0] * PER_SEC(1));
             FastVecAdd(velocity, velocity, jitter);
             {
                 int glowAlpha = g_group_release_glow_alpha[0];
@@ -494,7 +495,7 @@ void sinking_l19_platform_update(Moby *moby)
     case 3:
         vars->unk_74 += 1.0f / vars->unk_70;
         if (vars->unk_74 > 1.0f) vars->unk_74 = 1.0f;
-        ease = (FastCos(vars->unk_74 * 3.1415927f) + 1.0f) * 0.5f;
+        ease = (FastCos(vars->unk_74 * PI) + 1.0f) * 0.5f;
         qzero_nc(delta);
         delta[2] = -6.0f;
         FastVecScale(delta, delta, ease);

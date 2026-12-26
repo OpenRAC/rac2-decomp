@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/flying_boss.h"
 #include "pvars/todano_path_wandering.h"
 #include "pvars/zone_event_trigger.h"
@@ -27,7 +28,7 @@ void linked_moby_trigger_burst(u8 *moby) {
 
     FastVecSub(vec, self->position, g_hero.motion.pos);
     vec_transform_and_set_height((char *)self, (char *)vec, (char *)vec, 0, 0.0f);
-    vec_scale_to_length(vec, vec, 0.10000000894069672f);
+    vec_scale_to_length(vec, vec, PER_SEC(6));
     part_spawn_masked_debris(self, 31, vec, 6.0f, 12.0f, 6.0f, 12.0f, 255);
 
     raw_id = (u16)self->uid;
@@ -129,7 +130,7 @@ void part_spawn_three_sparks(Moby *self)
     qcopy(pos, self->position);
     pos[2] = state->floor_height;
     math_random_planar_offset(velocity, 0.5f);
-    velocity[2] = 0.083333336f;
+    velocity[2] = PER_SEC(5);
     spark1 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
     if (spark1) {
         u8 *payload = spark1 + 0x20;
@@ -141,7 +142,7 @@ void part_spawn_three_sparks(Moby *self)
         spark1[3] = 0x44;
     }
     math_random_planar_offset(velocity, 0.5f);
-    velocity[2] = 0.083333336f;
+    velocity[2] = PER_SEC(5);
     spark2 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
     if (spark1) {
         u8 *payload = spark2 + 0x20;
@@ -152,8 +153,8 @@ void part_spawn_three_sparks(Moby *self)
         payload[11] = spark2[10];
         spark2[3] = 0x48;
     }
-    math_random_planar_offset(velocity, 0.33333334f);
-    velocity[2] = 0.083333336f;
+    math_random_planar_offset(velocity, PER_SEC(20));
+    velocity[2] = PER_SEC(5);
     spark2 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
     if (spark1) {
         u8 *payload = spark2 + 0x20;

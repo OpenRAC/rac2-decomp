@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/space_tourist.h"
 #include "enums/item_id.h"
@@ -50,127 +51,127 @@ void space_l12_tourist_update(Moby *creature) {
                 part_spawn_explosion_with_sparks(creature,creature->position,-1,1.0f,0.0f);
                 SetDeathBits(creature,0,3);
                 vars->reaction.flags=0;
-                (vars->info.health)=(vars->info.max_health);
-                { ((s32)creature->collision)=0; (creature->flags)=((creature->flags)|0x41)&0xEFFF; };
+                vars->info.health=vars->info.max_health;
+                { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
             } else if (hit&2) moby_set_state(creature,4,1);
         }
     }
     switch(creature->state) {
     case 2:
         g_tourist_wait_counter=0;
-        (vars->is_scared)=0;
+        vars->is_scared=0;
         FastVecSub(step,vars->goal,creature->position);
-        speed=0.10000000894069672f;
+        speed=PER_SEC(6);
         if (FastVecLength(step)>speed) { vec_scale_to_length(step,step,speed); goto add; }
         moby_set_state(creature,3,-1);
         ANIM(((u8 *)creature),4,20);
         goto add;
     case 3: {
         WaypointPath *path=(WaypointPath *)((u8 *)vars+0x518);
-        matrix_mul_vec3(step,vars->seat_offset,&g_path_waypoint_table[path->points[(vars->path_point)]]);
-        FastVecAdd(step,step,g_path_waypoint_table[path->points[(vars->path_point)]].position);
-        ComputeRegionRouteHeading(creature->position, step, &angle, vars->route_nodes, (vars->route_end), &vars->route_node, &vars->route_next, 0.0f, (vars->target_node));
-        if ((vars->current_point) && (vars->current_point)==(vars->path_point)-1) {
-            speed=0.05000000447034836f;
-            if (!(vars->is_scared)) {
-                (vars->is_scared)=squirrel_alert_for_object((vars->group_id),creature);
-                if ((vars->is_scared)) { moby_set_state(creature,7,2); ANIM(((u8 *)creature),5,10); }
+        matrix_mul_vec3(step,vars->seat_offset,&g_path_waypoint_table[path->points[vars->path_point]]);
+        FastVecAdd(step,step,g_path_waypoint_table[path->points[vars->path_point]].position);
+        ComputeRegionRouteHeading(creature->position, step, &angle, vars->route_nodes, vars->route_end, &vars->route_node, &vars->route_next, 0.0f, vars->target_node);
+        if (vars->current_point && vars->current_point==vars->path_point-1) {
+            speed=PER_SEC(3);
+            if (!vars->is_scared) {
+                vars->is_scared=squirrel_alert_for_object(vars->group_id,creature);
+                if (vars->is_scared) { moby_set_state(creature,7,2); ANIM(((u8 *)creature),5,10); }
             }
-        } else speed=(vars->speed);
-        if (!fast_dec_word_timer(&vars->sidestep_frames)) angle=FastAddRotations(angle,(vars->sidestep_angle));
-        if (!(vars->sidestep_frames) && (vars->move.blocked_frames)>60) {
-            (vars->sidestep_frames)=60;
-            (vars->sidestep_angle)=math_random_signed_float_range(90.0f,135.0f)*0.01745329424738884f;
+        } else speed=vars->speed;
+        if (!fast_dec_word_timer(&vars->sidestep_frames)) angle=FastAddRotations(angle,vars->sidestep_angle);
+        if (!vars->sidestep_frames && vars->move.blocked_frames>60) {
+            vars->sidestep_frames=60;
+            vars->sidestep_angle=math_random_signed_float_range(90.0f,135.0f)*DEG(1);
         }
         if (moby_move_to_target_temp_limits(creature,step,1,angle,speed,-1.0f)&0x80) {
             moby_set_state(creature,4,-1);
             ANIM(((u8 *)creature),1,20);
-            if ((vars->current_point) && (vars->current_point)==(vars->path_point)) (vars->stay_frames)=math_random_int_range(80,180);
-            else (vars->stay_frames)=math_random_int_range(10,160);
+            if (vars->current_point && vars->current_point==vars->path_point) vars->stay_frames=math_random_int_range(80,180);
+            else vars->stay_frames=math_random_int_range(10,160);
         }
-        if ((creature->position[2])<50.0f) moby_set_state(creature,1,0);
-        if ((vars->move.blocked_frames)>200) {
+        if (creature->position[2]<50.0f) moby_set_state(creature,1,0);
+        if (vars->move.blocked_frames>200) {
             moby_set_state(creature,1,0);
             ANIM(((u8 *)creature),4,20);
             part_spawn_explosion_with_sparks(creature,creature->position,-1,1.0f,0.0f);
             SetDeathBits(creature,0,3);
-            (vars->info.health)=(vars->info.max_health);
-            { ((s32)creature->collision)=0; (creature->flags)=((creature->flags)|0x41)&0xEFFF; };
-        } else if ((vars->target_node)>=0.5f && (vars->move.target_distance)<4.0f) (vars->target_node)=0.4f;
-        if ((vars->path_point)!=(vars->last_point) && (vars->stay_frames)>20) (vars->stay_frames)=20;
+            vars->info.health=vars->info.max_health;
+            { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
+        } else if (vars->target_node>=0.5f && vars->move.target_distance<4.0f) vars->target_node=0.4f;
+        if (vars->path_point!=vars->last_point && vars->stay_frames>20) vars->stay_frames=20;
         break;
     }
     case 5:
-        ComputeRegionRouteHeading(creature->position, vars->goal, &angle2, vars->route_nodes, (vars->route_end), &vars->route_node, &vars->route_next, 0.0f, (vars->target_node));
-        if (!fast_dec_word_timer(&vars->sidestep_frames)) angle2=FastAddRotations(angle2,(vars->sidestep_angle));
-        moby_move_to_target_temp_limits(creature,vars->goal,1,angle2,(vars->speed),-1.0f);
-        if ((creature->position[2])<50.0f) moby_set_state(creature,1,0);
-        if (!(vars->sidestep_frames) && (vars->move.blocked_frames)>60) {
-            (vars->sidestep_frames)=60;
-            (vars->sidestep_angle)=math_random_signed_float_range(90.0f,135.0f)*0.01745329424738884f;
+        ComputeRegionRouteHeading(creature->position, vars->goal, &angle2, vars->route_nodes, vars->route_end, &vars->route_node, &vars->route_next, 0.0f, vars->target_node);
+        if (!fast_dec_word_timer(&vars->sidestep_frames)) angle2=FastAddRotations(angle2,vars->sidestep_angle);
+        moby_move_to_target_temp_limits(creature,vars->goal,1,angle2,vars->speed,-1.0f);
+        if (creature->position[2]<50.0f) moby_set_state(creature,1,0);
+        if (!vars->sidestep_frames && vars->move.blocked_frames>60) {
+            vars->sidestep_frames=60;
+            vars->sidestep_angle=math_random_signed_float_range(90.0f,135.0f)*DEG(1);
         }
-        if (IsPointInCuboid(creature->position,(vars->cuboid_index))) { moby_set_state(creature,6,-1); ANIM(((u8 *)creature),3,20); }
+        if (IsPointInCuboid(creature->position,vars->cuboid_index)) { moby_set_state(creature,6,-1); ANIM(((u8 *)creature),3,20); }
         break;
     case 4: {
-        if ((vars->path_point)!=(vars->last_point) && fast_dec_word_timer(&vars->stay_frames)) {
-            if ((vars->last_point)>=6) {
+        if (vars->path_point!=vars->last_point && fast_dec_word_timer(&vars->stay_frames)) {
+            if (vars->last_point>=6) {
                 if (!g_tourist_wait_counter && !g_item_enabled_flags[ITEM_WRENCH]) {
                     g_item_enabled_flags[ITEM_WRENCH]=1;
                     snd_play_from_global_bank(1,0,0);
                     msg_box_show_short_text_id(0x1233,-1);
                     g_tourist_active_flag=1;
                 }
-                gate_compute_sight_points((Moby *)(g_moby_list_start+((vars->route_target)<<8)),vars->goal,vars->route_position);
+                gate_compute_sight_points((Moby *)(g_moby_list_start+(vars->route_target<<8)),vars->goal,vars->route_position);
                 moby_set_state(creature,5,-1);
                 ANIM(((u8 *)creature),4,20);
             } else {
-                (vars->path_point)=(vars->last_point);
+                vars->path_point=vars->last_point;
                 moby_set_state(creature,3,-1);
                 ANIM(((u8 *)creature),4,20);
-                (vars->target_node)=math_random_float_range(0.5f,0.7f);
+                vars->target_node=math_random_float_range(0.5f,0.7f);
             }
             break;
         }
-        if ((creature->state_time)<2 || fast_dec_word_timer(&vars->idle_frames)) {
-            if ((u32)((vars->path_point)-1)<4 && ((creature->state_time)<2 || math_random_int_below(2))) {
+        if (creature->state_time<2 || fast_dec_word_timer(&vars->idle_frames)) {
+            if ((u32)((vars->path_point)-1)<4 && (creature->state_time<2 || math_random_int_below(2))) {
                 qcopy(&vars->look_x,g_path_waypoint_table[(*(s32 *)((u8 *)((u8 *)vars+((u32)((vars->path_point)-1)<<2))+0x530))].position);
             } else {
-                target=(Moby *)(((vars->goal_index)<<8)+g_moby_list_start);
-                if ((target->flags^1)&1) { qcopy(&vars->look_x,target->position); (vars->look_z)+=0.5f; }
+                target=(Moby *)((vars->goal_index<<8)+g_moby_list_start);
+                if ((target->flags^1)&1) { qcopy(&vars->look_x,target->position); vars->look_z+=0.5f; }
                 else {
                     f32 randomYaw=math_random_angle();
-                    (vars->look_x)=FastCos(randomYaw);
-                    (vars->look_y)=FastSin(randomYaw);
+                    vars->look_x=FastCos(randomYaw);
+                    vars->look_y=FastSin(randomYaw);
                     vars->look_z=0;
-                    (vars->look_z)+=math_random_float_range((vars->look_z),0.5f);
+                    vars->look_z+=math_random_float_range(vars->look_z,0.5f);
                     FastVecAdd(&vars->look_x,&vars->look_x,creature->position);
                 }
             }
-            (vars->idle_frames)=math_random_int_range(60,120);
+            vars->idle_frames=math_random_int_range(60,120);
         }
         FastVecSub(step,&vars->look_x,creature->position);
         yaw=fast_arc_tan(step[0],step[1]);
         pitch=-fast_arc_tan(vec_length_xy(step),step[2]);
         moby_step_at_own_position_factor(creature,yaw);
-        (vars->joint0_turn.goal[1])=(vars->joint1_turn.goal[1])=pitch*0.5f;
+        vars->joint0_turn.goal[1]=vars->joint1_turn.goal[1]=pitch*0.5f;
         break;
     }
     case 8:
-        if ((creature->state_time)>=5) {
-            { ((s32)creature->collision)=0; (creature->flags)=((creature->flags)|0x41)&0xEFFF; };
+        if (creature->state_time>=5) {
+            { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
             part_spawn_explosion_with_sparks(creature,creature->position,-1,1.0f,0.0f);
             moby_set_state(creature,1,0);
         }
     case 6:
         FastVecSub(step,vars->route_position,creature->position);
-        speed=0.10000000894069672f;
+        speed=PER_SEC(6);
         if (FastVecLength(step)>speed) {
             vec_scale_to_length(step,step,speed);
         } else {
             moby_set_state(creature,1,0);
             ANIM(((u8 *)creature),4,20);
-            (creature->parts_left)=1<<math_random_int_below(6);
-            { ((s32)creature->collision)=0; (creature->flags)=((creature->flags)|0x41)&0xEFFF; };
+            creature->parts_left=1<<math_random_int_below(6);
+            { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
         }
 add:
         FastVecAdd(creature->position,creature->position,step);
@@ -179,7 +180,7 @@ add:
         if (creature->anim_flags&2) { moby_set_state(creature,3,1); ANIM(((u8 *)creature),7,10); }
         break;
     case 1:
-        { ((s32)creature->collision)=0; (creature->flags)=((creature->flags)|0x41)&0xEFFF; };
+        { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
         break;
     }
     joint_pair_advance_counter(creature);

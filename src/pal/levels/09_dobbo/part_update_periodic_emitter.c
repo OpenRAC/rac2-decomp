@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -45,7 +47,7 @@ void part_update_periodic_emitter_pal(Moby *moby) {
     PartPeriodicEmitterVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:
-        vars->delay = (((int)(math_random_int_range(0, 0xF0)) * 5 + 2) / 6);
+        vars->delay = PAL_FRAMES(math_random_int_range(0, 0xF0));
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -55,12 +57,12 @@ void part_update_periodic_emitter_pal(Moby *moby) {
                 Vec4 b;
                 a.q = 0;
                 b.q = 0;
-                a.f[1] = -0.040000003f;
-                a.f[2] = 0.020000001f;
+                a.f[1] = -PAL_SPEED(PER_SEC(2));
+                a.f[2] = PAL_SPEED(PER_SEC(1));
                 b.f[2] = 2.0f;
-                part_l00_spawn_spark_burst_pal(moby, b.f, a.f, math_random_int_range(3, 7), 0, 0.0f, 0.040000003f, 0.7f, 15.0f, 1.0f);
+                part_l00_spawn_spark_burst_pal(moby, b.f, a.f, math_random_int_range(3, 7), 0, 0.0f, PAL_SPEED(PER_SEC(2)), 0.7f, 15.0f, 1.0f);
             }
-            vars->delay = (((int)(math_random_int_range(0x78, 0xF0)) * 5 + 2) / 6);
+            vars->delay = PAL_FRAMES(math_random_int_range(0x78, 0xF0));
         }
         break;
     }

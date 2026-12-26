@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/render.h"
 
@@ -45,7 +46,7 @@ void ribbon_update_pal(Moby *moby)
 
     qcopy(&ribbon->pos, moby->position);
     qcopy(&ribbon->next, &ribbon->pos);
-    ribbon->height += (6.0f - ribbon->height) * 0.08400001f + 12.0f;
+    ribbon->height += (6.0f - ribbon->height) * PAL_SPEED(0.07f) + 12.0f;
     up[0] = 0;
     up[1] = ribbon->height;
     up[2] = 0;

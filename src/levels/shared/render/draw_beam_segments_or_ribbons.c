@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -38,7 +39,7 @@ void DrawBeamSegmentsOrRibbons(Moby *object)
                                target->position[1] - g_hero.motion.pos[1]);
 
     angle = FastDiffRots(angle, g_hero.motion.rot[2]);
-    if (g_clank_zapper_cone_angle * 0.017453294f < angle) {
+    if (g_clank_zapper_cone_angle * DEG(1) < angle) {
         if (state->unk_1C) {
             gfx_init_quad_packet_state(packet, 0x17, 1, 0x80);
             position = object->position;

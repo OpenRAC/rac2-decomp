@@ -1,5 +1,6 @@
 /* KEPT: built with -g, because its line label puts a nop before the divide. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -7,7 +8,7 @@
 #include "game/moby.h"
 
 
-#define HALF_TURN 3.1415927f
+#define HALF_TURN PI
 
 /* The ring's own data. */
 typedef struct {
@@ -36,7 +37,7 @@ Moby *part_spawn_shockwave_ring(Moby *parent, void *position, void *unk_vector, 
         rotation[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
         rotation[1] = math_random_float_range(-HALF_TURN, HALF_TURN);
         rotation[2] = math_random_float_range(-HALF_TURN, HALF_TURN);
-        *(VecQuad *)rotation_copy = *(VecQuad *)rotation;
+        vec_copy(rotation_copy, rotation);
         moby->state = 0;
         moby->alpha = alpha;
         moby->update_dist = 0xFF;

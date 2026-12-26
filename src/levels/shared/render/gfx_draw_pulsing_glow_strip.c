@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -104,7 +105,7 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
         packet[6].vertex[corner].f[2] += private->fade_b * g_glow_strip_edge_scale;
     }
     setup.q = 0;
-    setup.f[2] = -3.1415927f / g_glow_strip_rotation_divisor;
+    setup.f[2] = -PI / g_glow_strip_rotation_divisor;
     setup_source.q = 0;
     setup_source.f[2] = g_glow_strip_z_offset;
     rotation.q = (VecQuad)setup.q;

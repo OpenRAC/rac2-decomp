@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@ void actor_pick_approach_point(Moby *actor, char *target_pos) {
 
     angle = fast_arc_tan(actor->position[0] - *(float *)target_pos,
                           actor->position[1] - *(float *)(target_pos + 4));
-    angle += math_random_float_range(-0.78539824f, 0.78539824f);
+    angle += math_random_float_range(-DEG(45), DEG(45));
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = actor->pvars;
     qcopy(state->target, target_pos);

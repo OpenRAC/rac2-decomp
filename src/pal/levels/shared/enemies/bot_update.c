@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -7,7 +9,7 @@
 #include "game/render.h"
 /* bot_update_pal, the PAL copy of bot_update (bot_update.c): the same C, where the
    per-frame rates and angles take PAL's 50 Hz values (x 6/5, or x 36/25 for accelerations), the frame
-   counts (most of them) and frame tests are scaled ((x * 5 + 2) / 6: 10 -> 8, 15 -> 12, 20 -> 17, 60 -> 50) and the
+   counts (most of them) and frame tests are scaled (PAL_FRAMES(x): 10 -> 8, 15 -> 12, 20 -> 17, 60 -> 50) and the
    callees are PAL's own. Own unit: -G8 globals, the hazard-nop branch label and -malign-loops=2. */
 #include "structs/moby.h"
 #include "pvars/bot.h"
@@ -51,7 +53,7 @@ extern void moby_set_height_offset(u8 *, float);
 extern int route_check_object_points(void *, void *, void *);
 extern void bot_update_timers_and_path_pal(u8 *);
 extern int moby_step_at_own_position_pal(char *);
-#define ANIM_FRAMES(off) (*(u8 *)(*(u8 **)(*(u8 **)((u8 *)object + 0x24) + (off)) + 0x10))
+#define ANIM_FRAMES(off) (*(u8 *)(*(u8 **)(((u8 *)object->pclass) + (off)) + 0x10))
 
 /* Per-frame update for the robot enemies: sets speeds by kind, then runs its state machine (walk, turn, hunt, jump, fall). (PAL: 50 Hz speeds and frame counts) */
 void bot_update_pal(Moby *object)
@@ -70,40 +72,40 @@ void bot_update_pal(Moby *object)
         break;
     case 1:
         if (flag_set_second_pending(object)) {
-            moby_set_controller_speed_limits(object, g_bot_speed_limit_b * 0.00040000002f, g_bot_turn_limit_b * 0.020000001f,
-                          0.005026549f, 0.12566373f);
-            state->move.braking = 0.0024f;
+            moby_set_controller_speed_limits(object, g_bot_speed_limit_b * PAL_ACCEL(PER_SEC_SQ(1)), g_bot_turn_limit_b * PAL_SPEED(PER_SEC(1)),
+                          PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(360))));
+            state->move.braking = PAL_ACCEL(PER_SEC_SQ(6));
             state->move.arrive_distance = g_bot_move_speed;
         }
         break;
     case 2:
         if (flag_set_second_pending(object)) {
-            moby_set_controller_speed_limits(object, g_bot_speed_limit_a * 0.00040000002f, g_bot_turn_limit_a * 0.020000001f,
-                          0.010053098f, 0.25132746f);
-            state->move.arrive_distance = 0.0f; state->move.braking = 0.008f;
+            moby_set_controller_speed_limits(object, g_bot_speed_limit_a * PAL_ACCEL(PER_SEC_SQ(1)), g_bot_turn_limit_a * PAL_SPEED(PER_SEC(1)),
+                          PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(720))));
+            state->move.arrive_distance = 0.0f; state->move.braking = PAL_ACCEL(PER_SEC_SQ(20));
         }
         break;
     case 3:
         if (flag_set_second_pending(object)) {
-            moby_set_controller_speed_limits(object, g_bot_speed_limit_b * 0.00040000002f, g_bot_turn_limit_b * 0.020000001f,
-                          0.010053098f, 0.25132746f);
-            state->move.braking = 0.008f; state->move.arrive_distance = 0.1f;
+            moby_set_controller_speed_limits(object, g_bot_speed_limit_b * PAL_ACCEL(PER_SEC_SQ(1)), g_bot_turn_limit_b * PAL_SPEED(PER_SEC(1)),
+                          PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(720))));
+            state->move.braking = PAL_ACCEL(PER_SEC_SQ(20)); state->move.arrive_distance = 0.1f;
         }
         break;
     case 4:
-        moby_set_controller_speed_limits(object, g_bot_speed_limit_b * 0.00040000002f, g_bot_turn_limit_b * 0.020000001f,
-                      0.005026549f, 0.12566373f);
-        state->move.braking = 0.0024f; state->move.arrive_distance = 0.4f;
+        moby_set_controller_speed_limits(object, g_bot_speed_limit_b * PAL_ACCEL(PER_SEC_SQ(1)), g_bot_turn_limit_b * PAL_SPEED(PER_SEC(1)),
+                      PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(360))));
+        state->move.braking = PAL_ACCEL(PER_SEC_SQ(6)); state->move.arrive_distance = 0.4f;
         break;
     case 5:
-        moby_set_controller_speed_limits(object, g_bot_speed_limit_b * 0.00040000002f, g_bot_turn_limit_b * 0.020000001f,
-                      0.005026549f, 0.12566373f);
-        state->move.braking = 0.0024f; state->move.arrive_distance = 0.05f;
+        moby_set_controller_speed_limits(object, g_bot_speed_limit_b * PAL_ACCEL(PER_SEC_SQ(1)), g_bot_turn_limit_b * PAL_SPEED(PER_SEC(1)),
+                      PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(360))));
+        state->move.braking = PAL_ACCEL(PER_SEC_SQ(6)); state->move.arrive_distance = 0.05f;
         break;
     case 6:
-        moby_set_controller_speed_limits(object, g_bot_speed_limit_b * 0.00040000002f, g_bot_turn_limit_b * 0.020000001f,
-                      0.010053098f, 0.25132746f);
-        state->move.braking = 0.0072000003f; state->move.arrive_distance = 0.05f;
+        moby_set_controller_speed_limits(object, g_bot_speed_limit_b * PAL_ACCEL(PER_SEC_SQ(1)), g_bot_turn_limit_b * PAL_SPEED(PER_SEC(1)),
+                      PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(720))));
+        state->move.braking = PAL_ACCEL(0.005f); state->move.arrive_distance = 0.05f;
         break;
     case 8:
         dispatch = moby_dispatch_action_by_kind(object, (DispatchContext *)&state->reaction);
@@ -168,7 +170,7 @@ void bot_update_pal(Moby *object)
             }
             break;
         case 3:
-            if (!bot_move_toward_waypoint_pal(object, (int)(g_hero.motion.pos), 1) || state->move.target_distance < g_bot_move_speed ||
+            if (!bot_move_toward_waypoint_pal(object, (int)g_hero.motion.pos, 1) || state->move.target_distance < g_bot_move_speed ||
                 (state->move.blocked_frames > 50 && state->move.target_distance < g_bot_chase_distance)) {
                 moby_set_state(object, 4, -1);
                 if (object->next_seq) anim_start_blended_pal(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 8);
@@ -219,7 +221,7 @@ void bot_update_pal(Moby *object)
             break;
         case 13:
             if (flag_set_first_pending(object)) {
-                moby_decrement_count_and_finish(state->work_place, (u32)object); state->move.walk_angle = 0.174532949924469f;
+                moby_decrement_count_and_finish(state->work_place, (u32)object); state->move.walk_angle = DEG(10);
                 vec_transform_by_object_or_given((char *)state->work_place, state->move.velocity, state->move.velocity, 0);
                 state->move.velocity[1] = 0;
                 matrix_mul_vec3(state->move.velocity, state->move.velocity, state->work_place->rot_rows); state->move.radius = 0;
@@ -235,7 +237,7 @@ void bot_update_pal(Moby *object)
                 else {
                     heading = fast_arc_tan(parent->position[0] - object->position[0], parent->position[1] - object->position[1]);
                     turn = fast_subtract_rotations(heading, object->rot[2]);
-                    heading = FastAddRotations(turn < 0.0f ? -1.5707963705062866f : 1.5707963705062866f, object->rot[2]);
+                    heading = FastAddRotations(turn < 0.0f ? -(PI / 2) : (PI / 2), object->rot[2]);
                 }
                 entity_stun_in_front(object, heading);
             }
@@ -248,7 +250,7 @@ void bot_update_pal(Moby *object)
             bot_move_toward_waypoint_pal(object, (int)(target + 0x10), 0);
             if ((g_frame_l03_counter & 3) == (((int)object >> 8) & 3)) {
                 qcopy(&point, object->position); point.f[2] += 0.2f;
-                vec_scale_to_length(&other, object->rot_rows, 0.3330000042915344f);
+                vec_scale_to_length(&other, object->rot_rows, 0.333f);
                 FastVecAdd(&other, &other, object->position); other.f[2] += 0.2f;
                 if (CollLine(&point, &other, 0, object, 0) && g_collision_hit_result[0] == state->work_place) {
                     moby_set_state(object, 10, -1);
@@ -258,7 +260,7 @@ void bot_update_pal(Moby *object)
             break;
         case 10:
             if (math_is_value_within_step_pal((char *)object, 14.0f))
-                coll_test_hit_at_bone(0.3330000042915344f, 4.0f, 1.0f, object, 1, 0x10000, 0, 1, 0);
+                coll_test_hit_at_bone(0.333f, 4.0f, 1.0f, object, 1, 0x10000, 0, 1, 0);
             else if (object->anim_flags & 2) {
                 state->work_place = moby_find_nearest_tilt_target(object);
                 if (state->work_place) {
@@ -284,7 +286,7 @@ void bot_update_pal(Moby *object)
         case 14:
             bot_move_toward_waypoint_pal(object, (int)state->goal, 0);
             if (flag_set_first_pending(object)) g_bot_flag_reset_first[0] = -1;
-            if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], 3.141592741012573f));
+            if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], PI));
             if (state->move.result & 0x80) moby_set_state(object, 15, -1);
             break;
         case 15:
@@ -301,7 +303,7 @@ void bot_update_pal(Moby *object)
             }
             heading = fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]);
             moby_start_effect_from_entry((int)object, heading);
-            if (moby_get_anim_value((char *)object) > 11.0f) vec_step_toward_target_limited(object->position, state->goal, 0.16000001f);
+            if (moby_get_anim_value((char *)object) > 11.0f) vec_step_toward_target_limited(object->position, state->goal, PAL_SPEED(PER_SEC(8)));
             if (object->anim_flags & 2) {
                 route_set_node_enabled_flag(state->route, state->work_place->position, 1);
                 moby_set_state(object, 16, -1);
@@ -317,7 +319,7 @@ void bot_update_pal(Moby *object)
             break;
         case 17:
             FastVecSub(&point, state->goal, object->position);
-            vec_clamp_length(point.f, 0.50000006f);
+            vec_clamp_length(point.f, PAL_SPEED(PER_SEC(25)));
             FastVecAdd(object->position, object->position, &point);
             if (object->seq == object->next_seq) {
                 qcopy(object->position, state->goal);
@@ -326,7 +328,7 @@ void bot_update_pal(Moby *object)
             break;
         case 18:
             bot_move_toward_waypoint_pal(object, (int)state->goal, 0);
-            if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], 3.141592741012573f));
+            if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], PI));
             if (state->move.result & 0x80) {
                 moby_set_state(object, 19, -1);
                 moby_set_flag_bit(state->work_place, 1);
@@ -348,7 +350,7 @@ void bot_update_pal(Moby *object)
             break;
         case 20:
             bot_move_toward_waypoint_pal(object, (int)state->goal, 0);
-            if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], 3.141592741012573f));
+            if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], PI));
             if (state->move.result & 0x80) moby_set_state(object, 21, -1);
             break;
         case 21:
@@ -382,8 +384,8 @@ void bot_update_pal(Moby *object)
             matrix_mul_vec3(&point, &point, object->rot_rows);
             if (state->move.velocity[2] < 0.0f) {
                 state->move.velocity[2] -= state->fall_gravity;
-                if (object->rot[1] > 0.0f) math_step_value_toward_target(&object->rot[1], &state->tilt_velocity, 0, 0.010053098f, 0.010053098f, 0.5026549f);
-                else object->rot[1] = fast_subtract_rotations(object->rot[1], 0.5026549f);
+                if (object->rot[1] > 0.0f) math_step_value_toward_target(&object->rot[1], &state->tilt_velocity, 0, PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(1440))));
+                else object->rot[1] = fast_subtract_rotations(object->rot[1], PAL_SPEED(PER_SEC(DEG(1440))));
                 if (object->position[2] < state->ground_height) {
                     floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
                     if (object->position[2] <= floor) {
@@ -397,7 +399,7 @@ void bot_update_pal(Moby *object)
                     }
                 }
             } else {
-                state->move.velocity[2] -= state->unk_394; object->rot[1] = fast_subtract_rotations(object->rot[1], 0.5026549f);
+                state->move.velocity[2] -= state->unk_394; object->rot[1] = fast_subtract_rotations(object->rot[1], PAL_SPEED(PER_SEC(DEG(1440))));
             }
             euler_rotation_basis(object->rot_rows, object->rot);
             matrix_mul_vec3(offset, offset, object->rot_rows);

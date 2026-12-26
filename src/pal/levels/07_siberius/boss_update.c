@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -53,7 +55,7 @@ void boss_update_pal(Moby *moby)
     case 0:
     case 1:
         if (moby->state != 3 && moby->state != 11) boss_setup_screen_effect_pal(moby);
-        if (moby->behavior == 0) g_boss_l07_turn_rate_2 = 0.6981318f;
+        if (moby->behavior == 0) g_boss_l07_turn_rate_2 = DEG(40);
         break;
     case 2:
         if (vars->camera) {
@@ -113,7 +115,7 @@ start_path:
         boss_move_toward_target_pal(moby,-1.0f);
         if (moby->state_time==vars->handler_a-vars->length)
             moby_start_timer_state((u8 *)vars->child,vars->length,vars->length+10);
-        else if (moby->state_time==vars->handler_a-(((int)(g_boss_frame_offset) * 5 + 2) / 6))
+        else if (moby->state_time==vars->handler_a-PAL_FRAMES(g_boss_frame_offset))
             moby_store_attached_pos(moby,vars->aim.position);
         else if (vars->handler_a<moby->state_time)
             moby_set_state(moby,vars->next_action,-1);
@@ -149,11 +151,11 @@ start_path:
     case 11:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=4) anim_start_blended_pal(moby,4,0,17);
-            vars->move_speed=1.3000001f;
+            vars->move_speed=PAL_SPEED(PER_SEC(65));
         }
         boss_move_toward_target_pal(moby,vars->move_speed);
         ApproachValue((f32 *)&vars->move_speed,0.0f,0.008f);
-        ApproachValue((f32 *)&vars->move_goal[2],18.0f,0.040000003f);
+        ApproachValue((f32 *)&vars->move_goal[2],18.0f,PAL_SPEED(PER_SEC(2)));
         if (!moby->in_view) {
             moby_set_state(moby,1,2);
             boss_reset_with_children(moby);

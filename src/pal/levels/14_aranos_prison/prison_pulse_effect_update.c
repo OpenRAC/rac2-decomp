@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -72,7 +73,7 @@ void prison_pulse_effect_update_pal(Moby *moby)
     int i;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        vars->pulse_frames=((s32)(vars->pulse_frames) * 5 + 2) / 6;
+        vars->pulse_frames=PAL_FRAMES(vars->pulse_frames);
         vars->w00=0;
         vars->w04=69; vars->w08=1.2f; vars->w0c=0x50000080;
         vars->w20=2.0f; vars->w24=4.2f; vars->w28=3.1f; vars->w2c=3.7f;

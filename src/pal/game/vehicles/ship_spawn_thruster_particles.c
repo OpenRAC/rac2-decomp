@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/effect_record.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -58,8 +60,8 @@ void ship_spawn_thruster_particles_pal(void *object)
  }
  vec_clear_128(effect.velocity);
  effect.angle = math_random_angle();
- effect.turn = math_random_float_range(90.0f, 180.0f) * 0.0003490659f;
- effect.timer = effect.life = ((s32)(math_random_int_range(70, 90)) * 5 + 2) / 6;
+ effect.turn = math_random_float_range(90.0f, 180.0f) * PAL_SPEED(DEG_PER_SEC(1));
+ effect.timer = effect.life = PAL_FRAMES(math_random_int_range(70, 90));
  effect.texture = 5;
  effect.flags = ((g_scene_playback_state.frame % 2 + 1) << 1) | 1;
  part_add_effect_record(object, &effect);
@@ -77,8 +79,8 @@ void ship_spawn_thruster_particles_pal(void *object)
    spark.position[2] += math_random_float_range(-1.5f, 1.5f);
    vec_clear_128(spark.velocity);
    spark.angle = math_random_angle();
-   spark.turn = math_random_float_range(90.0f, 180.0f) * 0.0003490659f;
-   spark.timer = spark.life = ((s32)(math_random_int_range(135, 160)) * 5 + 2) / 6;
+   spark.turn = math_random_float_range(90.0f, 180.0f) * PAL_SPEED(DEG_PER_SEC(1));
+   spark.timer = spark.life = PAL_FRAMES(math_random_int_range(135, 160));
    spark.texture = 0;
    spark.flags = 0;
    part_add_effect_record(object, &spark);

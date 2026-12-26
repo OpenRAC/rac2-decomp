@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/crawler.h"
@@ -24,9 +25,9 @@ void crawler_pick_walk_target(Moby *object)
             if (state->handle == -1 || (rand() & 1)) {
                 qcopy(target, state->target_position);
             } else {
-                state->point[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                state->point[0] = FastCos(math_random_float_range(-PI, PI)) * 3.0f;
                 {
-                    float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                    float y = FastSin(math_random_float_range(-PI, PI)) * 3.0f;
                     int handle = state->handle;
                     char *entry = g_moby_array[0];
                     state->point[2] = 0;
@@ -35,8 +36,8 @@ void crawler_pick_walk_target(Moby *object)
                 }
             }
         } else {
-            state->point[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
-            state->point[1] = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+            state->point[0] = FastCos(math_random_float_range(-PI, PI)) * 3.0f;
+            state->point[1] = FastSin(math_random_float_range(-PI, PI)) * 3.0f;
             state->point[2] = 0;
             FastVecAdd(pos, pos, g_hero.motion.pos);
         }

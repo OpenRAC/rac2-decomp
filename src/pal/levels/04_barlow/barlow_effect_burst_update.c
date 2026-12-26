@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/barlow_effect_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -59,7 +60,7 @@ void barlow_effect_burst_update_pal(Moby *moby)
                           g_barlow_burst_scatter_param, 1, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts_pal(moby, 5, 0.0f);
         *(VecQuad *)origin = 0;
-        origin[2] = 0.20000002f;
+        origin[2] = PAL_SPEED(PER_SEC(10));
         vec_local_offset_to_world(moby, offset, 0.0f, 0.0f, 4.0f);
         SpawnExplosionEffects_pal(moby, origin, offset, 0.0f, 0.0f, 50, 10, 10, 3.0f, 1.0f, 9.0f, 2.25f, -1, 15.0f, 1, 7,
                       -1, 0, 0x810001);

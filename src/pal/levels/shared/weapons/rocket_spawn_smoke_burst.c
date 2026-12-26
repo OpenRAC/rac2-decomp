@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 
 extern float g_camera_l00_position[];
@@ -31,8 +32,8 @@ void rocket_spawn_smoke_burst_pal(float *pos)
         speed_scale = math_random_float_range(0.5f, 1.0f);
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.05f, 0.2f) * 210000.0f;
-        pitch = math_random_float_range(0.0f, 1.3962636f);
-        r = FastAddRotations(view_yaw, math_random_signed_float_range(0.0f, 1.3962636f));
+        pitch = math_random_float_range(0.0f, DEG(80));
+        r = FastAddRotations(view_yaw, math_random_signed_float_range(0.0f, DEG(80)));
         vec_build_spherical_offset(dir, speed_scale * (0.020000001f), r, pitch);
         r = math_random_signed_float_range(0.0f, 0.1f);
         out[0] = pos[0] + r;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/camera.h"
 #include "vector_math.h"
@@ -62,14 +63,14 @@ void path_update_hero_heading_pal(Moby *moby) {
                            *(float *)(to_point + 0x14) - *(float *)(from_point + 0x14));
     }
     hero_angle = fast_arc_tan(hero_dir[0], hero_dir[1]);
-    hero_angle = FastAddRotations(hero_angle, 3.1415927f);
+    hero_angle = FastAddRotations(hero_angle, PI);
     path_angle = fast_subtract_rotations(path_angle, hero_angle);
-    if (math_fabs(path_angle) < 0.0017453294713050127f) {
+    if (math_fabs(path_angle) < DEG_PER_SEC(6)) {
         state->unk_038 = 0.0f;
     } else {
         ease_weight = scale * g_path_heading_easing_scale;
-        math_approach_target_with_braking(&state->unk_038, path_angle, (ease_weight + 0.5f) * 0.00040000002f,
-                      (ease_weight + 0.5f) * 0.00040000002f, ease_weight * 0.020000001f);
+        math_approach_target_with_braking(&state->unk_038, path_angle, (ease_weight + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)),
+                      (ease_weight + 0.5f) * PAL_ACCEL(PER_SEC_SQ(1)), ease_weight * PAL_SPEED(PER_SEC(1)));
     }
     *(float *)(cam_state + 0x1C) = 1.0f;
     *(float *)(cam_state + 0x14) = state->unk_038;

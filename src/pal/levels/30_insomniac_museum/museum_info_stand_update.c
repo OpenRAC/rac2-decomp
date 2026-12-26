@@ -2,6 +2,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum_info.h"
@@ -42,7 +43,7 @@ void museum_info_stand_update_pal(Moby *object) {
         break;
     case 3:
         notice_id = -1;
-        if (g_current_map_index != 0x15 && g_current_map_index != 0x1E) {
+        if (g_current_map_index != 0x15 && g_current_map_index != LEVEL_INSOMNIAC_MUSEUM) {
             switch (state->page) {
             case 0:
                 notice_id = 0x12EE;

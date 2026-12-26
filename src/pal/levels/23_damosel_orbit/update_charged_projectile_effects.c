@@ -1,5 +1,6 @@
 /* UpdateChargedProjectileEffects_pal, the PAL copy of UpdateChargedProjectileEffects: the same C, where rename part_spawn_homing_trail becomes part_spawn_homing_trail_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_spark becomes part_spawn_spark_pal; rename part_spawn_short_lived becomes part_spawn_short_lived_pal; lit 1.0f becomes 1.2f. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -137,8 +138,8 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 g_enemy_charge_sound_handle=snd_start_in_slot(21,0,0);
             }
             if (!g_hero_special_mode) {
-                state->velocity.f.x=FastCos(g_hero.motion.rot[2])*0.8000001f;
-                state->velocity.f.y=FastSin(g_hero.motion.rot[2])*0.8000001f;
+                state->velocity.f.x=FastCos(g_hero.motion.rot[2])*PAL_SPEED(PER_SEC(40));
+                state->velocity.f.y=FastSin(g_hero.motion.rot[2])*PAL_SPEED(PER_SEC(40));
                 state->velocity.f.z=0;
                 projectile->state=1;
                 state->age=0;
@@ -152,7 +153,7 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
     }
     case 1: {
         float extra = 3.5f;
-        radius=IntToFloat(state->age)*0.40000004f+1.3f;
+        radius=IntToFloat(state->age)*PAL_SPEED(PER_SEC(20))+1.3f;
         ++state->age;
         gravity_get_up_direction(projectile->position,&frame.position,1);
         spread=radius+extra;
@@ -167,7 +168,7 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
         multiply_matrix3x3(projectile->rot_rows,frame.matrix,projectile->rot_rows);
         if (state->override) {
-            if (state->kind) FastVecScale(&frame.scaled,&state->direction,0.8000001f);
+            if (state->kind) FastVecScale(&frame.scaled,&state->direction,PAL_SPEED(PER_SEC(40)));
             else FastVecScale(&frame.scaled,&state->direction,1.2f);
             vec_scale_to_length(&frame.temp,&frame.scaled,1.0f);
             qcopy(projectile->rot_rows, &frame.temp);
@@ -217,7 +218,7 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 int high=(g<<8)|0x4F000000;
                 SpawnJointFollowParticle(projectile,(b<<16)|high|r,count,-1,effect);
                 }
-                part_spawn_random_direction_effect(&frame.velocity,spread*0.020000001f,diameter*0.020000001f);
+                part_spawn_random_direction_effect(&frame.velocity,spread*PAL_SPEED(PER_SEC(1)),diameter*PAL_SPEED(PER_SEC(1)));
                 {
                 int b=math_random_int_range(63,127);
                 int g=math_random_int_range(47,63);
@@ -228,7 +229,7 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 }
                 i=5;
                 do {
-                    part_spawn_random_direction_effect(&frame.velocity,spread*0.020000001f,(spread+spread)*0.020000001f);
+                    part_spawn_random_direction_effect(&frame.velocity,spread*PAL_SPEED(PER_SEC(1)),(spread+spread)*PAL_SPEED(PER_SEC(1)));
                     part_spawn_random_direction_effect(&frame.random,0.0f,spread*0.5f);
                     add_vectors(&frame.position,&frame.random,projectile->position);
                     particle=part_spawn_short_lived_pal(&frame.random,&frame.velocity,127,projectile);
@@ -270,7 +271,7 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 SpawnJointFollowParticle(projectile,(r<<16)|high|b,count,-1,effect);
                 }
                 }
-                part_spawn_random_direction_effect(&frame.velocity,spread*0.020000001f,(spread+spread)*0.020000001f);
+                part_spawn_random_direction_effect(&frame.velocity,spread*PAL_SPEED(PER_SEC(1)),(spread+spread)*PAL_SPEED(PER_SEC(1)));
                 {
                 int r=math_random_int_range(15,47);
                 int g=math_random_int_range(31,47);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -48,7 +49,7 @@ static inline void InitQuadD2618(WorldQuad *q, int texture)
 /* One axis of the object's rotation. */
 static inline float RotationAxisD2618(Moby *object, int axis)
 {
-    return ((float *)(object->rot))[axis];
+    return ((float *)object->rot)[axis];
 }
 
 /* One axis of the object's position, which follows four words after the object's start. */
@@ -239,8 +240,8 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
         matrix[12 + 1] += object->position[1];
         matrix[12 + 3] = 1;
         draw_world_quad(&q, matrix, 0);
-        angle_a[state->index] = FastAddRotations(angle_a[state->index], 0.04654212296009064f);
-        angle_b[state->index] = fast_subtract_rotations(angle_b[state->index], 0.04654212296009064f);
+        angle_a[state->index] = FastAddRotations(angle_a[state->index], PER_SEC(DEG(160)));
+        angle_b[state->index] = fast_subtract_rotations(angle_b[state->index], PER_SEC(DEG(160)));
         size[state->index] += 0.02f;
     }
     if (fast_dec_word_timer(g_glow_effect_timers + state->index)) {

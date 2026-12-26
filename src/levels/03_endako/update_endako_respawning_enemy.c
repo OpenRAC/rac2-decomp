@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -78,7 +79,7 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
         } else if(vec_distance_xy(moby->position,g_hero.motion.pos)>24.0f && vars->idle_delay==0) moby_set_state(moby,1,0);
         break;
     case 2:
-        if(flag_set_second_pending(moby)) { float upper=g_sweeper_bot_turn_range_abs[1]; vars->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
+        if(flag_set_second_pending(moby)) { float upper=g_sweeper_bot_turn_range_abs[1]; vars->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*DEG(1); }
         if(vars->aim.found!=1) {
             moby_set_state(moby,3,1);
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
@@ -94,7 +95,7 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
             part_spawn_explosion_with_sparks(moby,&a,-1,0.333f,0.0f);
             FastVecSub(&b,moby->position,g_hero.motion.pos);
             b.f[2]=0;
-            vec_scale_to_length(&b,&b,0.10000001f);
+            vec_scale_to_length(&b,&b,PER_SEC(6));
             part_spawn_masked_debris(moby,31,g_effect_descriptor_default,3.0f,6.0f,3.0f,6.0f,255);
             if(g_hero.state.current==HERO_STATE_RIDE) {
                 g_bot_hit_count=g_bot_hit_count+1;

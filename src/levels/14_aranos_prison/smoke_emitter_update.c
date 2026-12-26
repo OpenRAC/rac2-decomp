@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -99,8 +100,8 @@ void smoke_emitter_update(Moby *self)
         st->entry = -1;
         if (fast_dec_word_timer(&st->remaining) == 0) {
             rate = (st->rate_end - st->rate_start) / (float)st->total;
-            rate = st->rate_start + rate * (((float)st->total - (float)st->remaining) - 0.008333334f);
-            rate *= 0.016666668f;
+            rate = st->rate_start + rate * (((float)st->total - (float)st->remaining) - PER_SEC_SQ(30));
+            rate *= PER_SEC(1);
             st->accum += rate;
             while (st->accum > 1.0f) {
                 char *src = self->position;
@@ -148,8 +149,8 @@ void smoke_emitter_update(Moby *self)
         }
         if (st->trigger == 0.0f) {
             rate = (st->rate_end - st->rate_start) / (float)st->total;
-            rate = st->rate_start + rate * ((float)st->total - 0.008333334f);
-            rate *= 0.016666668f;
+            rate = st->rate_start + rate * ((float)st->total - PER_SEC_SQ(30));
+            rate *= PER_SEC(1);
             st->accum += rate;
             while (st->accum > 1.0f) {
                 int color;

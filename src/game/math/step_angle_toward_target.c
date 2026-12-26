@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "pvars/bobbing_spinning_object.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -291,9 +293,9 @@ void part_spawn_sparks_around_moby(void *moby, char *base_velocity, void *shape_
         remaining = point_count;
         do {
             yaw = math_random_angle();
-            vec_build_spherical_offset(velocity_ptr, 0.030000001192092896f, yaw, math_random_angle());
+            vec_build_spherical_offset(velocity_ptr, PER_SEC(1.8f), yaw, math_random_angle());
             F904cc63b_FUN_00282CC0((V4_F904cc63b *)velocity_ptr, (V4_F904cc63b *)velocity_ptr, base_velocity);
-            velocity[2] += 0.015000000596046448f;
+            velocity[2] += PER_SEC(0.9f);
             first = math_random_int_range(20, 35);
             part_spawn_scaling(spawn_point, velocity_ptr, 0x7000A0FFu, 255, first, 30, math_random_int_range(40, 60), 1);
             spawn_point += 16;
@@ -320,15 +322,23 @@ void moby_copy_hero_light(Moby *moby) {
     moby->light = hero_moby->light;
 }
 
+/* Vector / Quaternion aliases used in Wrench headers */
+typedef struct vec4f {
+    float x;
+    float y;
+    float z;
+    float w;
+} vec4f;
+typedef vec4f quat;
+
 /* Builds a rotation quaternion from an axis and an angle in radians: the axis times sin(angle /
    2), with cos(angle / 2) in the fourth slot. */
-void math_build_axis_angle_quat(void *quaternion, int axis, float angle)
-{
-    float half_angle = angle * 0.5f;
-    float sine = FastSin(half_angle);
+/* rac1-decomp src/game/moby/mobyutil.c: build_quaternion_from_axis_angle() */
+void math_build_axis_angle_quat(float *quat, void *axis, float angle) {
+    float half = angle * 0.5f;
 
-    FastVecScale(quaternion, axis, sine);
-    *(float *)((char *)quaternion + 0xC) = FastCos(half_angle);
+    FastVecScale(quat, axis, FastSin(half));
+    quat[3] = FastCos(half);
 }
 
 /* Splits a rotation matrix into three angles and writes them to angles (x, y, z), peeling off
@@ -340,10 +350,10 @@ void mat_get_euler_angles(float *source, float *angles)
     float step_angles[4];
     float angle_z, angle_y, angle_x;
 
-    *(VecQuad *)work = *(VecQuad *)source;
-    *(VecQuad *)(work + 4) = *(VecQuad *)(source + 4);
-    *(VecQuad *)(work + 8) = *(VecQuad *)(source + 8);
-    *(VecQuad *)(work + 0xC) = *(VecQuad *)(source + 0xC);
+    vec_copy(work, source);
+    vec_copy(work + 4, source + 4);
+    vec_copy(work + 8, source + 8);
+    vec_copy(work + 0xC, source + 0xC);
     vec_clear_128((char *)(work + 12));
     work[15] = 1.0f;
     angle_z = fast_arc_tan(work[0], work[1]);
@@ -469,7 +479,7 @@ void part_spawn_explosion_with_sparks(Moby *moby, void *position, int sound, flo
     int *color, *end_color;
     vec_clear_128((char *)zero_velocity);
     for (i=2;i>=0;i--) {
-        burst_speed = math_random_float_range(8.0f,10.0f) * 0.01666666753590107f;
+        burst_speed = math_random_float_range(8.0f,10.0f) * PER_SEC(1);
         spark_size = scale * 400000.0f;
         color_choices = g_explosion_spark_colors;
         end_color_choices = g_explosion_spark_end_colors;
@@ -573,21 +583,27 @@ int IsPointInCuboid(void *point, int cuboid_index)
 
 extern char *g_follower_tuning_table __attribute__((sda));
 
-/* Transforms a point by the record of its index and returns whether the result lies inside the unit sphere. */
-int coll_is_point_inside_unit_sphere(void *point, int index)
-{
-    float offset[4];
-    float local_point[4];
-    char *record;
+/* A box of the level (level_cuboids), or a place with a direction. */
+typedef struct LevelCuboid {
+    Vec4 axis[3]; /* 0x00 half of each side */
+    Vec4 pos; /* 0x30 of its middle */
+    u8 inverse[48]; /* 0x40 from a place in the level to one in the box */
+    Vec4 rot; /* 0x70 */
+} LevelCuboid;
 
-    if (index < 0) {
-        return 0;
-    } else {
-        record = g_follower_tuning_table + (index << 7);
-        FastVecSub(offset, point, record + 0x30);
-        offset[3] = 0.0f;
-        matrix_mul_vec3((char *)local_point, (char *)offset, record + 0x40);
-        if (FastVecLength(local_point) < 1.0f)
+/* Transforms a point by the record of its index and returns whether the result lies inside the unit sphere. */
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: is_point_in_sphere() */
+int coll_is_point_inside_unit_sphere(void *pos, int number)
+{
+    float offset[4] __attribute__((aligned(16)));
+    float in_shape[4] __attribute__((aligned(16)));
+    LevelCuboid *shape;
+    if (number >= 0) {
+        shape = (char *)g_follower_tuning_table + number * sizeof(LevelCuboid);
+        FastVecSub(offset, pos, &shape->pos);
+        offset[3] = 0;
+        matrix_mul_vec3(in_shape, offset, shape->inverse);
+        if (FastVecLength(in_shape) < 1.0f)
             return 1;
     }
     return 0;
@@ -651,7 +667,7 @@ int moby_transform_point_by_attachment(char *unused, Moby *platform, char *point
         F904cc63b_FUN_00283410(previous_rotation, motion + 32);
         F904cc63b_FUN_00283698(previous_inverse, previous_rotation);
         F904cc63b_FUN_00283098(moved, moved, previous_inverse);
-        F904cc63b_FUN_00283098(moved, moved, (V4_F904cc63b *)(platform->rot_rows));
+        F904cc63b_FUN_00283098(moved, moved, (V4_F904cc63b *)platform->rot_rows);
     }
     else
     {
@@ -725,7 +741,7 @@ s32 moby_get_kind_slot(Moby *moby) {
     case 0xA66: /* moby class 2662 */
     case 0xA82: /* moby class 2690 */
         return 0x29;
-    case 0xC07: /* Mini Nuke Projectile */
+    case MOBY_CLASS_MINI_NUKE_PROJECTILE: /* Mini Nuke Projectile */
     case 0xCE4: /* moby class 3300 */
     case 0xCE5: /* moby class 3301 */
         return 0x2A;
@@ -743,12 +759,12 @@ s32 moby_get_kind_slot(Moby *moby) {
     case 0x9A9: /* moby class 2473 */
     case 0xA9B: /* moby class 2715 */
         return 0x1C;
-    case 0xB58: /* Spider Bot */
-    case 0xE79: /* Turret Spider Bot */
+    case MOBY_CLASS_SPIDER_BOT: /* Spider Bot */
+    case MOBY_CLASS_TURRET_SPIDER_BOT: /* Turret Spider Bot */
         return 0x20;
     case 0x79: /* moby class 121 */
         return 0xC;
-    case 0xAC: /* Visibomb Missile */
+    case MOBY_CLASS_VISIBOMB_MISSILE: /* Visibomb Missile */
         return 0xE;
     }
 
@@ -794,7 +810,7 @@ void vec_pack_to_word(float *direction, int *packed_out)
 
     max_xy = (abs_x > abs_y) ? abs_x : abs_y;
     max_abs = (max_xy > max_abs) ? max_xy : max_abs;
-    range_code = FloatToInt(max_abs * 158.73016357421875f);
+    range_code = FloatToInt(max_abs * 158.73016f);
     range_code = (range_code < 256) ? range_code : 255;
     range_code = (range_code > 0) ? range_code : 1;
     biased[3] = (float)range_code;
@@ -934,7 +950,7 @@ void snd_play_indexed(int index)
 /* Scores a moby as a target seen from origin facing facing_yaw: distance * (1 + yaw error), plus
    8 for the special class range; lower is probably better. Sets *out_of_range if it is too far,
    too far off to the side, or too steeply above or below. */
-float moby_measure_target_reach(char *origin, char *target, int *out_of_range,
+float moby_measure_target_reach(char *origin, Moby *target, int *out_of_range,
                                        float facing_yaw, float max_distance, float max_yaw, float max_pitch)
 {
     float pitch_limit = max_pitch;
@@ -946,17 +962,17 @@ float moby_measure_target_reach(char *origin, char *target, int *out_of_range,
     float pitch;
 
     *out_of_range = 0;
-    distance = Fb5729173_FUN_00282E48(origin, target + 16);
+    distance = Fb5729173_FUN_00282E48(origin, target->position);
     if (score < distance) {
         *out_of_range = 1;
     }
 
     /* From here the same variable is reused: zero for the limit test, then the returned score. */
     score = 0.0f;
-    yaw_error = Fb5729173_FUN_00283C80(Fb5729173_FUN_00283248(((float *)(target + 16))[0] - ((float *)origin)[0],
-                             ((float *)(target + 16))[1] - ((float *)origin)[1]), facing_yaw);
-    horizontal_distance = Fb5729173_FUN_00282E80(origin, target + 16);
-    pitch = Fb5729173_FUN_00283C80(Fb5729173_FUN_00283248(horizontal_distance, ((float *)(target + 16))[2] - ((float *)origin)[2]), 0.0f);
+    yaw_error = Fb5729173_FUN_00283C80(Fb5729173_FUN_00283248(target->position[0] - ((float *)origin)[0],
+                             target->position[1] - ((float *)origin)[1]), facing_yaw);
+    horizontal_distance = Fb5729173_FUN_00282E80(origin, target->position);
+    pitch = Fb5729173_FUN_00283C80(Fb5729173_FUN_00283248(horizontal_distance, target->position[2] - ((float *)origin)[2]), 0.0f);
 
     if (score < yaw_limit) {
         if (yaw_limit < yaw_error) {

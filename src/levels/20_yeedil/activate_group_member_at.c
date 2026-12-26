@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/moby.h"
@@ -52,7 +53,7 @@ u8 *ActivateGroupMemberAt(int group, const float position[4], const float veloci
             refresh_moby_spatial_bounds(actor);
             set_vector_unit_z(origin);
             FastVecCross(delta, origin, velocity);
-            vec_set_direction_with_complement(delta, delta, 0.10471977293491364f);
+            vec_set_direction_with_complement(delta, delta, PER_SEC(DEG(360)));
             state = actor->pvars;
             actor->pvars = state + 0x210;
             cam_moby_init_tracking(actor, 3, 0, velocity, delta, 0xFF, 15.0f);

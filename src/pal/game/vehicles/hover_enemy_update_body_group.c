@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -69,7 +70,7 @@ void hover_enemy_update_body_group_pal(Moby *self)
     if(result) {
         if(result==5) {
             data->reaction.spin[0]=0;
-            data->reaction.spin[1]=1.0053098f;
+            data->reaction.spin[1]=PAL_SPEED(PER_SEC(DEG(2880)));
         }
         hover_enemy_alert_group(self);
         group_pass_lead_token(self);

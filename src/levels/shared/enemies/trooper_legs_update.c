@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -160,7 +161,7 @@ void trooper_legs_update(Moby *moby)
         break;
     case TROOPER_IS_BLIND:
         pvars->torso_yaw = FastAddRotations(pvars->torso_yaw,
-            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l09_counter) * 0.02f)) + 2.0f) * 0.023271061f);
+            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l09_counter) * 0.02f)) + 2.0f) * PER_SEC(DEG(80)));
         break;
     case TROOPER_IS_HIT: {
         int action_flags;
@@ -317,7 +318,7 @@ void trooper_legs_update(Moby *moby)
         float target_heading = fast_arc_tan(pvars->aim.position[0] - moby->position[0],
                                 pvars->aim.position[1] - moby->position[1]);
         moby_step_at_own_position_factor(moby, target_heading);
-        if (FastDiffRots(target_heading, moby->rot[2]) < 0.17453295f) {
+        if (FastDiffRots(target_heading, moby->rot[2]) < DEG(10)) {
             enemy_set_animation_state(moby, 5, 0, math_random_int_range(7, 0xC));
             pvars->checks_other_arm = 0;
             pvars->shoots_up = 0;

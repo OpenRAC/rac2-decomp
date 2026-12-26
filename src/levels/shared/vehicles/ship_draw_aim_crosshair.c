@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ void ship_draw_aim_crosshair(Moby *object)
     float matrix[4][4];
     int i, j;
     u64 blend;
-    if (g_current_map_index == 20)
+    if (g_current_map_index == LEVEL_YEEDIL)
         packet.tex0 = GetEffectTextureDescriptor(65);
     else
         packet.tex0 = GetEffectTextureDescriptor(63);

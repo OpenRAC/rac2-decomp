@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/swingshot_node.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -61,7 +62,7 @@ void swingshot_node_update(Moby *object) {
             anglePointer = &object->rot[2];
             angle = fast_arc_tan(g_hero_l03.position[0] - object->position[0],
                                   g_hero_l03.position[1] - object->position[1]);
-            math_approach_target_with_direction_mode(anglePointer, angle, &state->turn_velocity, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, 0);
+            math_approach_target_with_direction_mode(anglePointer, angle, &state->turn_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(720)), 0);
             inputBits = g_frame_l03_counter[0];
             if ((inputBits & 1) && object->in_view) {
                 direction = 1.0f;

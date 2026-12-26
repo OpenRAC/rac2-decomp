@@ -38,8 +38,8 @@ void todano_tether_anchor_update(Moby *moby) {
         if (color > 208) color = 208;
         else if (color < 80) color = 80;
         if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == 0xA61 && color >= 101) {
-            part_spawn_object_following_effect(&vector, moby, 0x20000012, 3.15e+05f, -1, 0, 0.0f, 12, 0, -1);
-            part_spawn_object_following_effect(&vector, moby, 0x20000012, 3.15e+05f, -1, 1, 0.0f, 12, 0, -1);
+            part_spawn_object_following_effect(&vector, moby, 0x20000012, 315000.0f, -1, 0, 0.0f, 12, 0, -1);
+            part_spawn_object_following_effect(&vector, moby, 0x20000012, 315000.0f, -1, 1, 0.0f, 12, 0, -1);
         }
         ((Moby *)moby)->glow_color = color | 0x800C0C00;
         if (flag_is_third_pending_set(moby)) {

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -47,11 +49,11 @@ void hit_reaction_burst_update_pal(char *obj) {
         if (hit) {
           if (*(short *)(*(char **)(&hit->source)+0xAA)!=0x8B8) {
             if (math_random_int_below(3)==1) {
-                state->timer=(((int)(math_random_int_range(20,10)) * 5 + 2) / 6);
+                state->timer=PAL_FRAMES(math_random_int_range(20,10));
                 state->height=*(float *)(obj+0x18)+20.0f;
                 obj[0x20]=3;
             } else {
-                state->timer=(((int)(math_random_int_range(0,10)) * 5 + 2) / 6);
+                state->timer=PAL_FRAMES(math_random_int_range(0,10));
                 obj[0x20]=2;
             }
 
@@ -80,7 +82,7 @@ void hit_reaction_burst_update_pal(char *obj) {
         return;
     case 3:
         if (fast_dec_word_timer(state)) {obj[0x20]=2; return;}
-        math_step_value_toward_target(obj+0x18,state->height,&state->speed,0.040000003f,0.040000003f,0.40000004f);
+        math_step_value_toward_target(obj+0x18,state->height,&state->speed,PAL_ACCEL(PER_SEC_SQ(100)),PAL_ACCEL(PER_SEC_SQ(100)),PAL_SPEED(PER_SEC(20)));
         *(float *)(obj+0xF0)=FastAddRotations(*(float *)(obj+0xF0),math_random_int_range(-10,10)*0.017453294f);
         *(float *)(obj+0xF4)=FastAddRotations(*(float *)(obj+0xF4),math_random_int_range(-10,10)*0.017453294f);
         *(float *)(obj+0xF8)=FastAddRotations(*(float *)(obj+0xF8),math_random_int_range(-5,25)*0.017453294f);
@@ -98,8 +100,8 @@ void hit_reaction_burst_update_pal(char *obj) {
     frame.random.f[1]=math_random_float_range(-1.0f,1.0f);
     frame.random.f[2]=math_random_float_range(-1.0f,1.0f);
     frame.direction.q=frame.random.q;
-    vec_scale_to_length(&frame.direction,&frame.direction,math_random_float_range(0.1f,0.2f)*0.020000001f);
-    vec_scale_to_length(&frame.pos,velocity,-math_random_float_range(0.002f,0.020000001f));
+    vec_scale_to_length(&frame.direction,&frame.direction,math_random_float_range(0.1f,0.2f)*PAL_SPEED(PER_SEC(1)));
+    vec_scale_to_length(&frame.pos,velocity,-math_random_float_range(0.002f,PAL_SPEED(PER_SEC(1))));
     FastVecAdd(&frame.direction,&frame.direction,&frame.pos);
     vec_scale_to_length(&frame.pos,velocity,math_random_float_range(0.0f,1.0f)*speed);
     FastVecAdd(&frame.pos,&frame.pos,position);

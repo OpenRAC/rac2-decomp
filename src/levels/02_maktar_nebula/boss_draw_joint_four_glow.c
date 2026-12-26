@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -17,13 +18,13 @@ void boss_draw_joint_four_glow(Moby *moby)
     EmitterOrigin emitter;
     float jointMatrix[16];
     float localOffset[4];
-    char *vars = moby->parent->pvars;
+    BrawlerLegsVars *vars = moby->parent->pvars;
 
     moby_transform_joint_to_world(moby, 4, (char *)emitter.position);
-    *(VecQuad *)emitter.original = *(VecQuad *)emitter.position;
+    vec_copy(emitter.original, emitter.position);
     moby_transform_joint_point(moby, 4, (char *)jointMatrix);
     transform_vector(localOffset, g_boss_four_glow_local_offset, jointMatrix);
     FastVecAdd(emitter.position, emitter.position, localOffset);
-    gfx_l00_draw_billboard_quad(emitter.position, *(int *)(vars + 0x250),
+    gfx_l00_draw_billboard_quad(emitter.position, vars->glow_color,
             g_boss_four_glow_size_b, g_boss_four_glow_size_a);
 }

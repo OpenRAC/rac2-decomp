@@ -1,6 +1,8 @@
 /* guard_l14_update_pal, the PAL copy of guard_l14_update: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -38,11 +40,11 @@ void guard_l14_update_pal(Moby *moby) {
     switch (moby->behavior) {
     case 0:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.0072000003f,0.080000006f,0.010053098f,0.5026549f);
-            vars->move.anim_base_speed=g_guard_alt_frame_scale*0.020000001f;
-            vars->move.braking=0.0096f;
+            moby_set_controller_speed_limits(moby,PAL_ACCEL(0.005f),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(1440))));
+            vars->move.anim_base_speed=g_guard_alt_frame_scale*PAL_SPEED(PER_SEC(1));
+            vars->move.braking=PAL_ACCEL(0.006666667f);
             vars->move.arrive_distance=0.5f;
-            vars->timer=((s32)(math_random_int_range(0,30)) * 5 + 2) / 6;
+            vars->timer=PAL_FRAMES(math_random_int_range(0,30));
         }
         if (vars->sees_target==1 && FastDecTimer(&vars->timer)) {
             if (math_random_int_below(3)) moby_set_state(moby,9,2);
@@ -51,13 +53,13 @@ void guard_l14_update_pal(Moby *moby) {
             if (math_random_int_below(2)) moby_set_state(moby,7,1);
             else moby_set_state(moby,6,1);
             vars->was_hit=0;
-            if (vars->call_delay<250) vars->call_delay=((s32)(math_random_int_range(480,600)) * 5 + 2) / 6;
+            if (vars->call_delay<250) vars->call_delay=PAL_FRAMES(math_random_int_range(480,600));
         }
         break;
     case 1:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.0072000003f,0.080000006f,0.025132746f,1.2566373f);
-            vars->move.anim_base_speed=g_guard_frame_scale*0.020000001f;
+            moby_set_controller_speed_limits(moby,PAL_ACCEL(0.005f),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(1)),PAL_SPEED(DEG(60)));
+            vars->move.anim_base_speed=g_guard_frame_scale*PAL_SPEED(PER_SEC(1));
             vars->move.arrive_distance=0.05f;
         }
         if (vars->sees_target==1) moby_set_state(moby,9,2);
@@ -65,15 +67,15 @@ void guard_l14_update_pal(Moby *moby) {
         break;
     case 2:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.0072000003f,0.080000006f,0.025132746f,1.2566373f);
-            vars->move.anim_base_speed=g_guard_frame_scale*0.020000001f;
-            vars->move.braking=0.0096f;
+            moby_set_controller_speed_limits(moby,PAL_ACCEL(0.005f),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(1)),PAL_SPEED(DEG(60)));
+            vars->move.anim_base_speed=g_guard_frame_scale*PAL_SPEED(PER_SEC(1));
+            vars->move.braking=PAL_ACCEL(0.006666667f);
             vars->move.arrive_distance=0.05f;
-            vars->timer=((s32)(math_random_int_range(0,30)) * 5 + 2) / 6;
+            vars->timer=PAL_FRAMES(math_random_int_range(0,30));
         }
         if (vars->sees_target!=1 && FastDecTimer(&vars->timer)) {
             moby_set_state(moby,3,1);
-            vars->call_delay=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;
+            vars->call_delay=PAL_FRAMES(math_random_int_range(580,600));
         }
         break;
     case 3:
@@ -83,7 +85,7 @@ void guard_l14_update_pal(Moby *moby) {
             if (vars->sees_target==1) moby_set_state(moby,9,2);
             else {
                 moby_set_state(moby,3,1);
-                vars->call_delay=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;
+                vars->call_delay=PAL_FRAMES(math_random_int_range(580,600));
             }
         }
         break;
@@ -94,7 +96,7 @@ void guard_l14_update_pal(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             int choice=!math_random_int_below(4);
             if (moby->next_seq!=choice) anim_start_blended_pal(moby,choice,0,8);
-            vars->idle_frames=((s32)(math_random_int_range(60,120)) * 5 + 2) / 6;
+            vars->idle_frames=PAL_FRAMES(math_random_int_range(60,120));
         }
         if (moby->next_seq==1) {
             if (moby->anim_flags&2) anim_start_blended_pal(moby,0,0,17);
@@ -177,7 +179,7 @@ void guard_l14_update_pal(Moby *moby) {
         break;
     case 9:
         if (flag_set_first_pending(moby) && moby->next_seq!=6) anim_start_blended_pal(moby,6,0,4);
-        if (!(moby->state_time&3)) vars->side_angle=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*0.087266475f;
+        if (!(moby->state_time&3)) vars->side_angle=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*DEG(5);
         moby_run_entry_hook_by_mode_pal(moby,vars->aim.position,1);
         turret_clamp_aim_yaw_pitch(moby);
         if (vars->move.target_distance<=1.25f) moby_set_state(moby,10,-1);

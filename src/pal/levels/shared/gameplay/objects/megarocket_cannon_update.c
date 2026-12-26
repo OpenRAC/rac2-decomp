@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
@@ -96,7 +97,7 @@ void megarocket_cannon_update_pal(Moby *moby)
             vars->candidateTimer = 4;
         }
         vars->aiming = 1;
-        spread = 0.06981317699f;
+        spread = DEG(4);
         if (vars->cooldown > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else
@@ -107,7 +108,7 @@ void megarocket_cannon_update_pal(Moby *moby)
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
         vars->aiming = 0;
-        spread = 0.349065899848938f;
+        spread = DEG(20);
         if (g_hero.item_near_wall != 0) {
             FastVecScale(&direction, &moby->rot_rows[1], -1.0f);
             } else {
@@ -123,7 +124,7 @@ void megarocket_cannon_update_pal(Moby *moby)
 
     if (vars->target != 0) {
         float *hp = moby_get_target_info(vars->target);
-        if (vars->target == 0 || vars->target->state == 0xFE || vars->target->state == 0xFD ||
+        if (vars->target == 0 || vars->target->state == MOBY_FREE || vars->target->state == MOBY_DELETED ||
             (hp != 0 && *hp <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
             vars->target = 0;
             vars->candidateTimer = 4;
@@ -182,7 +183,7 @@ void megarocket_cannon_update_pal(Moby *moby)
             float size;
             int life;
             math_apply_axis_rotation_to_quat(&work, &moby->rot_rows[2], &moby->rot_rows[1], math_random_angle());
-            FastVecScale(&work, &work, math_random_float_range(1.5f, 2.0f) * 0.020000001f);
+            FastVecScale(&work, &work, math_random_float_range(1.5f, 2.0f) * PAL_SPEED(PER_SEC(1)));
             life = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
             size = math_random_float_range(0.45f, 0.75f) * 210000.0f;
             spark.f[0] = nozzle.f[0] + math_random_signed_float_range(0.0f, 0.1f);
@@ -227,9 +228,9 @@ void megarocket_cannon_update_pal(Moby *moby)
                             continue;
                         if (hit == 0)
                             continue;
-                        if (hit->state == 0xFE)
+                        if (hit->state == MOBY_FREE)
                             continue;
-                        if (hit->state == 0xFD)
+                        if (hit->state == MOBY_DELETED)
                             continue;
                         if (hit->oclass == 0xC87)
                             continue;

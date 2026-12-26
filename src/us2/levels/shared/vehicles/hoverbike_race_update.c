@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -20,12 +22,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "structs/pad.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
 
-extern int g_pad_pressed_flags NOT_SDA;
-extern int g_pad_held_flags NOT_SDA;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_arena_state_flag MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
@@ -130,7 +131,7 @@ void hoverbike_race_update_us2(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
-    if ((g_requested_l04_game_mode == GAME_MODE_CUTSCENE || g_game_l04_mode == GAME_MODE_CUTSCENE) && g_race_mode_started_flag == 0 && g_current_map_index != 11) {
+    if ((g_requested_l04_game_mode == GAME_MODE_CUTSCENE || g_game_l04_mode == GAME_MODE_CUTSCENE) && g_race_mode_started_flag == 0 && g_current_map_index != LEVEL_JOBA) {
         H(moby, 0x34) = (H(moby, 0x34) | 0x41) & ~0x1000;
         I(moby, 0x98) = 0;
         g_race_mode_started_flag = 1;
@@ -183,7 +184,7 @@ void hoverbike_race_update_us2(Moby *moby)
         I(vars, 0x318) = 0;
         I(vars, 0x498) = 0;
         I(vars, 0x640) = 0;
-        if (g_current_map_index == 4) {
+        if (g_current_map_index == LEVEL_BARLOW) {
             I(vars, 0x648) = 0x48;
             I(vars, 0x644) = 0x4D;
         } else {
@@ -214,9 +215,9 @@ void hoverbike_race_update_us2(Moby *moby)
         for (k = 0; k < 6; k++) {
             fp[k] = math_random_float_range(0.0f, 1.0f);
         }
-        if (g_current_map_index == 11 && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
+        if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
             help_unlock_entry(0x36);
-        } else if (g_current_map_index == 4 && race_get_course_win_count(0) > 0) {
+        } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
             moby_mark_flag_and_append_to_list(5);
         }
         if (vars[0x441] == 0) {
@@ -255,12 +256,12 @@ void hoverbike_race_update_us2(Moby *moby)
                 return;
             }
             if (g_race_voice_pending == 0 && snd_is_voice_playing_for_owner(moby, I(vars, 0x330)) == 0) {
-                I(vars, 0x330) = snd_start_in_slot(g_current_map_index == 4 ? 0x16 : 0x1A, 5, moby);
+                I(vars, 0x330) = snd_start_in_slot(g_current_map_index == LEVEL_BARLOW ? 0x16 : 0x1A, 5, moby);
                 snd_set_slot_field(I(vars, 0x330), FloatToInt(IntToFloat(0x400) * 0.75f));
             }
         }
         TryClaimNotice(4, 0x12F3, 1);
-        if (g_race_voice_busy_flag == 0 && g_race_voice_pending == 0 && !(g_pad_held_flags & 0x10)) {
+        if (g_race_voice_busy_flag == 0 && g_race_voice_pending == 0 && !(g_pad_state.pressed & PAD_TRIANGLE)) {
             return;
         }
         D_L04_001A8ED0_flags[5] = 1;
@@ -296,12 +297,12 @@ void hoverbike_race_update_us2(Moby *moby)
             I(vars, 0x340) = 0;
             F(vars, 0x28) = 2.0f;
             I(vars, 0x54) = 0;
-            F(vars, 0x40) = 0.008333334f;
+            F(vars, 0x40) = PER_SEC_SQ(30);
             F(vars, 0x24) = 0.1f;
             F(vars, 0x20) = 0.25f;
             F(vars, 0x2C) = 2.0f;
             F(vars, 0x30) = 1.0f;
-            F(vars, 0x44) = 0.008333334f;
+            F(vars, 0x44) = PER_SEC_SQ(30);
             F(vars, 0x48) = 0.5f;
             F(vars, 0x4C) = 0.0033333334f;
             I(vars, 0x270) = 0;
@@ -376,7 +377,7 @@ void hoverbike_race_update_us2(Moby *moby)
             return;
         case 1:
             hoverbike_update_rider_entry_state(moby, vars);
-            if (*(u8 *)&g_pad_held_flags != 0) {
+            if ((u8)g_pad_state.pressed != 0) {
                 snd_play_from_global_bank(4, 0, 0);
                 moby->command = 3;
             }
@@ -444,7 +445,7 @@ void hoverbike_race_update_us2(Moby *moby)
             }
             PlayMobySound(0xE, 0, moby);
             moby->command = 5;
-            if (g_pad_pressed_flags & 0x40) {
+            if (g_pad_state.held & PAD_CROSS) {
                 g_race_l04_state_flag_c_2 = 0;
             } else {
                 g_race_l04_state_flag_c_2 = 1;
@@ -582,7 +583,7 @@ void hoverbike_race_update_us2(Moby *moby)
         level_store_value_pair_us2(0, DrawRaceStandingsHud);
         fast_dec_word_timer(vars + 0x398);
         if (g_race_init_flag == 0) {
-            if (I(vars, 0x398) > 0 || !(g_pad_held_flags & 0x10)) {
+            if (I(vars, 0x398) > 0 || !(g_pad_state.pressed & PAD_TRIANGLE)) {
                 return;
             }
             g_race_init_flag = 1;
@@ -622,7 +623,7 @@ void hoverbike_race_update_us2(Moby *moby)
                 u8 *bike;
 
                 path = I(vars, 0x480);
-                if (g_current_map_index == 11) {
+                if (g_current_map_index == LEVEL_JOBA) {
                     path = I(vars, 0x484);
                 }
                 Q(a, 0) = Q(NODE(I(vars, 0x19C)), 0x70);

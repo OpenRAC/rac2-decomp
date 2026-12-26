@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -34,22 +35,22 @@ void sinking_l16_platform_update(Moby *moby) {
     s32 still_running;
     f32 new_height;
 
-    if ((moby->state) == 0) {
-        if ((moby->command) != 0) {
-            (moby->state) = 1;
+    if (moby->state == 0) {
+        if (moby->command != 0) {
+            moby->state = 1;
             ref_L16_00424B48_00(0, 0, moby, 0xE71);
         }
-        (moby->draw_dist) = 0x80;
+        moby->draw_dist = 0x80;
     }
-    if ((moby->state) == 1) {
-        new_height = (moby->position[2]) - 0.13333334028720855712890625f;
-        frame = (moby->state_time) + 1;
+    if (moby->state == 1) {
+        new_height = moby->position[2] - PER_SEC(8);
+        frame = moby->state_time + 1;
         frame_low = frame & 0xFFFF;
-        (moby->state_time) = frame;
+        moby->state_time = frame;
         still_running = (u32) frame_low < 0x3CU;
-        (moby->position[2]) = new_height;
+        moby->position[2] = new_height;
         if (still_running == 0) {
-            (moby->state) = 2;
+            moby->state = 2;
         }
     }
 }

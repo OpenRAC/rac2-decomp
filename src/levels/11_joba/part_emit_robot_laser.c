@@ -25,7 +25,7 @@ void part_emit_robot_laser(Moby *object)
 {
     float position[4], velocity[4];
     JobaArenaVars *state = object->pvars;
-    float *p = (float *)(state->row_x);
+    float *p = (float *)state->row_x;
     int i, j;
     float angle, radius, scale;
     int color, kind;

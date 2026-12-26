@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -28,12 +29,12 @@ void snivelak_fire_lobbed_shot(Moby *moby)
     FastVecScale(goal, offset, 3.0f);
     goal[2] = 0.0f;
     FastVecAdd(goal, goal, vars->target->position);
-    rate = g_snivelak_lobbed_launch_rate * 0.016666668f;
-    angle = math_random_float_range(g_snivelak_lobbed_angle_min, g_snivelak_lobbed_angle_max[0]) * 0.00027777778f;
+    rate = g_snivelak_lobbed_launch_rate * PER_SEC(1);
+    angle = math_random_float_range(g_snivelak_lobbed_angle_min, g_snivelak_lobbed_angle_max[0]) * PER_SEC_SQ(1);
     FastVecSub(velocity, goal, start);
     velocity[2] = 0.0f;
     vec_scale_to_length(velocity, velocity, rate);
-    velocity[2] = weapon_compute_shot_launch_speed(start, goal, 0, g_snivelak_lobbed_launch_rate * 0.016666668f, -angle);
+    velocity[2] = weapon_compute_shot_launch_speed(start, goal, 0, g_snivelak_lobbed_launch_rate * PER_SEC(1), -angle);
     SpawnExplosion(start, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0, 20.0f);
     part_spawn_spinning_fragment((s32)vars->body, start, velocity, 0, angle, (float)vars->info.attack_damage[1]);
 }

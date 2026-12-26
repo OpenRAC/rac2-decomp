@@ -32,7 +32,7 @@ int enemy_probe_ahead_point(Moby *moby) {
     F(2, 0) = 4.0f;
     loc[0] = loc[1];
     value = math_random_int_below(8);
-    F(2, 1) = (float)value * 0.4285714626f + -1.5f;
+    F(2, 1) = (float)value * 0.42857146f + -1.5f;
     F(2, 2) = vars->move.clearance + vars->move.radius;
     loc[1] = loc[2];
     FastVecScale(loc, moby->rot_rows[2], F(0, 2));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -38,7 +39,7 @@ void swing_update_yaw(Moby *moby, f32 turn_step) {
     vars = moby->pvars;
     swing_angle = ref_L07_003F68F0_02(vars->swing_angle, turn_step);
     vars->swing_angle = swing_angle;
-    yaw = g_swing_yaw_amplitude * (ref_L07_003F68F0_01(swing_angle) * 0.017453294f);
+    yaw = g_swing_yaw_amplitude * (ref_L07_003F68F0_01(swing_angle) * DEG(1));
     moby->rot[2] = yaw;
     moby->rot[2] = ref_L07_003F68F0_02(yaw, vars->start_yaw);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 /* dobbo_tick_timers_age_pal, the PAL copy of dobbo_tick_timers_age: the same C, where g_dobbo_timer_value is read as
    a word and scaled to 50 Hz, both in the test and in the store to 0x26C. */
@@ -14,8 +15,8 @@ void dobbo_tick_timers_age_pal(char *moby) {
     u16 age;
     if (vars->was_hit != 0
         || (vars->aim.found == 1
-            && vars->dobbo_timer < ((s32)(g_dobbo_timer_value / 2) * 5 + 2) / 6)) {
-        vars->dobbo_timer = ((s32)(g_dobbo_timer_value) * 5 + 2) / 6;
+            && vars->dobbo_timer < PAL_FRAMES(g_dobbo_timer_value / 2))) {
+        vars->dobbo_timer = PAL_FRAMES(g_dobbo_timer_value);
         vars->was_hit = 0;
     }
     FastDecTimer(&vars->dobbo_timer);

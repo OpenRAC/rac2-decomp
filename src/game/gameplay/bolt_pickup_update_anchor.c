@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -47,8 +48,8 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
     if (object->state==3 && state->parent) {
         parent=state->parent;
         detach=0;
-        if (parent->state==254) detach=1;
-        else if (parent->state==253) detach=1;
+        if (parent->state==MOBY_FREE) detach=1;
+        else if (parent->state==MOBY_DELETED) detach=1;
         else if (!coll_test_point(object->position,0x22,object,0.25f)) detach=1;
         if (detach) {
             object->state=1;
@@ -66,9 +67,9 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
         }
     }
     switch (object->oclass) {
-    case 13: step=0.04f; tilt=-0.25f; radius=0.04875f; lift=0.325f; break;
-    case 14: step=0.03f; tilt=-0.5f; radius=0.0245f; lift=0.35f; break;
-    case 15: step=0.025f; tilt=-0.4f; radius=0.05625f; lift=0.375f; break;
+    case MOBY_CLASS_BOLT: step=0.04f; tilt=-0.25f; radius=0.04875f; lift=0.325f; break;
+    case MOBY_CLASS_BOLT_2: step=0.03f; tilt=-0.5f; radius=0.0245f; lift=0.35f; break;
+    case MOBY_CLASS_BOLT_3: step=0.025f; tilt=-0.4f; radius=0.05625f; lift=0.375f; break;
     default: step=0.0175f; tilt=-0.35f; radius=0.135f; lift=0.3f; break;
     }
     if (state->unk_55&1) {

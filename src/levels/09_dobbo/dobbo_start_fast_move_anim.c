@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/checkpoint.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "pvars/dobbo_switch_controller.h"
@@ -28,7 +30,7 @@ extern U16S32 g_dobbo_timer_value __attribute__((sda));
 /* Switches the creature to its fast-moving animation and sets its turn speed. */
 void dobbo_start_fast_move_anim(char *moby, s32 param) {
     Moby *self = moby;
-    f32 speed = g_dobbo_fast_move_speed * 0.0166666675f;
+    f32 speed = g_dobbo_fast_move_speed * PER_SEC(1);
     WanderingVars *vars = self->pvars;
     vars->move.max_anim_speed = 3.0f;
     vars->move.anim_base_speed = speed;
@@ -41,7 +43,7 @@ void dobbo_start_fast_move_anim(char *moby, s32 param) {
 /* Switches the creature to its slow-moving animation and sets its turn speed. */
 void dobbo_start_slow_move_anim(char *moby, s32 param) {
     Moby *self = moby;
-    f32 speed = g_dobbo_slow_move_speed * 0.0166666675f;
+    f32 speed = g_dobbo_slow_move_speed * PER_SEC(1);
     WanderingVars *vars = self->pvars;
     vars->move.max_anim_speed = 1.75f;
     vars->move.anim_base_speed = speed;
@@ -128,7 +130,7 @@ void dobbo_update_release_record(char *moby) {
         }
     }
     hit_level = moby_apply_damage_to_object(self, &vars->reaction.fade.timer, 0);
-    if (g_current_map_index == 9) {
+    if (g_current_map_index == LEVEL_DOBBO) {
         record_index = vars->reaction.attacker_slot;
         if (record_index != -1) {
             if (moby_is_hero_or_special(g_moby_record_table + (record_index << 8)) == 0) {
@@ -171,7 +173,7 @@ void dobbo_update_large_release_record(char *moby) {
         }
     }
     hit_level = moby_apply_damage_to_object(self, &vars->reaction.fade.timer, 0);
-    if (g_current_map_index == 9) {
+    if (g_current_map_index == LEVEL_DOBBO) {
         record_index = vars->reaction.attacker_slot;
         if (record_index != -1) {
             if (moby_is_hero_or_special(g_moby_record_table + (record_index << 8)) == 0) {
@@ -225,7 +227,7 @@ void dobbo_update_pulsing_tint(Moby *moby) {
     f32 angle;
     f32 wave;
 
-    angle = FastAddRotations(state->angle, 0.20943954f);
+    angle = FastAddRotations(state->angle, PER_SEC(DEG(720)));
     state->angle = angle;
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;
@@ -281,7 +283,7 @@ void dobbo_draw_pulsing_glows(Moby *moby) {
                 if (entity->state != MOBY_DELETED) {
                     entity_vars = entity->pvars;
                     FastVecScale((char *)point, g_dobbo_glow_offset, entity_vars->axis_x[1]);
-                    transform_vector((char *)point, (char *)point, (char *)(entity_vars->joint0_turn.manip.offset.f));
+                    transform_vector((char *)point, (char *)point, (char *)entity_vars->joint0_turn.manip.offset.f);
                     color = FastTweenColor(g_dobbo_glow_colors[0], g_dobbo_glow_colors[1],
                                       entity_vars->axis_x[3]);
                     gfx_l00_draw_billboard_quad((char *)point, color, entity_vars->axis_x[1] * 0.2f, 0.08f);
@@ -313,7 +315,7 @@ void dobbo_update_spin_direction(Moby *moby) {
     }
     moby_set_light_color(moby, anim_id);
     velocity = moby->rot_rows;
-    vars->unk_10 = FastAddRotations(vars->unk_10, g_dobbo_spin_turn_rate * 0.00029088825f);
+    vars->unk_10 = FastAddRotations(vars->unk_10, g_dobbo_spin_turn_rate * DEG_PER_SEC(1));
     dir[0] = FastCos(vars->unk_10) * g_dobbo_spin_radius;
     dir[1] = FastSin(vars->unk_10) * g_dobbo_spin_radius;
     dir[2] = 0;
@@ -344,9 +346,9 @@ void dobbo_update_item_indicator(Moby *moby) {
     if (linked_index == -1)
         return;
     linked = (char *)((linked_index << 8) + (int)g_moby_record_table);
-    if (linked->state == 0xFE)
+    if (linked->state == MOBY_FREE)
         return;
-    if (linked->state == 0xFD)
+    if (linked->state == MOBY_DELETED)
         return;
     linked_vars = linked->pvars;
     if (*(s32 *)(linked_vars + 0x70) == -1)
@@ -379,8 +381,8 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
         return 0;
     if (vars->first_linked_moby != -1) {
         Moby *linked = (char *)((vars->first_linked_moby << 8) + (s32)g_moby_record_table);
-        if (linked->state != 0xFE) {
-            if (linked->state != 0xFD) {
+        if (linked->state != MOBY_FREE) {
+            if (linked->state != MOBY_DELETED) {
                 if (g_level_progress_flags[*(s32 *)linked->pvars + (g_current_map_index << 2)] == 0)
                     return 0;
             }
@@ -388,8 +390,8 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
     }
     if (vars->second_linked_moby != -1) {
         Moby *linked = (char *)((vars->second_linked_moby << 8) + (s32)g_moby_record_table);
-        if (linked->state != 0xFE) {
-            if (linked->state != 0xFD) {
+        if (linked->state != MOBY_FREE) {
+            if (linked->state != MOBY_DELETED) {
                 if (*(u8 *)(*(s32 *)linked->pvars + (s32)g_collection_progress_flags) == 0)
                     return 0;
             }

@@ -93,8 +93,8 @@ void part_update_fade_record(u8 *object)
         vec_transform_or_copy(position, position);
     }
     *(f32 *)(record + 0xC) = *(f32 *)(record + 0xC) + *(f32 *)(fade + 4);
-    if (*(s32 *)(fade) < 6) {
+    if (*(s32 *)fade < 6) {
         *(u32 *)(record + 4) = (*(u32 *)(record + 4) & 0xFFFFFF)
-            | ((u32)(*(s32 *)(fade) * 127 / 6) << 24);
+            | ((u32)(*(s32 *)fade * 127 / 6) << 24);
     }
 }

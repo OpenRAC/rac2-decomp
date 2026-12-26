@@ -46,7 +46,7 @@ void option_list_set_rows_us2(UiOptionList *object,f32 *records) {
  if(records[0]>0.0f) {
   do {
    records+=5;
-   (object->count)++;
+   object->count++;
   } while(*records>0.0f && (s32)records<(s32)records_end);
  }
  if(object->selected>=object->count) object->selected=0;
@@ -58,8 +58,8 @@ void menu_set_words_b8_bc_us2(UiOptionList *a0, s32 a1, s32 a2) { a0->first_y = 
 
 /* Sets the menu position pair (x, y) and clears the two words after it. */
 void option_list_set_position_us2(UiOptionList *object,f32 x,f32 y) {
- (object->position)[0]=x;
- (object->position)[1]=y;
+ object->position[0]=x;
+ object->position[1]=y;
  ((s32 *)object->position)[2]=0;
  ((s32 *)object->position)[3]=0;
 }

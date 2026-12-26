@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -92,7 +93,7 @@ void lightning_rebuild_bolt_points(Moby *object)
                  &g_ribbon_row_table[state->row].core[i]);
         nz = amplitude * FastSin(phase) + math_random_signed_float_range(0.0f, 0.1f);
         g_ribbon_row_table[state->row].wave[i].z += nz;
-        angle = FastAddRotations(fast_arc_tan(delta.x, delta.y), 1.5707964897155762f);
+        angle = FastAddRotations(fast_arc_tan(delta.x, delta.y), DEG(90));
         horizontalAmplitude = g_lightning_horizontal_amplitude * FastCos(phase);
         perpendicular.x = FastCos(angle) * horizontalAmplitude;
         perpendicular.y = FastSin(angle) * horizontalAmplitude;

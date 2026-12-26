@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snowfall.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -22,8 +23,8 @@ void part_scatter_around_camera(Moby *moby)
         FastVecAdd(pos, pos, g_hero_position_block);
         FastVecScale(ahead, g_hero_position_block + 0x230, 4.0f);
         FastVecAdd(pos, ahead, pos);
-        math_random_planar_offset(vel, vars->drift_speed * 0.0166666675f);
-        vel[2] = -(vars->fall_speed * 0.0166666675f) * math_random_float_range(0.8f, 1.2f);
+        math_random_planar_offset(vel, vars->drift_speed * PER_SEC(1));
+        vel[2] = -(vars->fall_speed * PER_SEC(1)) * math_random_float_range(0.8f, 1.2f);
         part_spawn_snow(pos, vel, 0, 1);
     }
     FastVecScale(ahead, g_hero_position_block + 0x230, 4.0f);

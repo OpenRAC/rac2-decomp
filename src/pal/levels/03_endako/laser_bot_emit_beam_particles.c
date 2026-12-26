@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -37,8 +39,8 @@ void laser_bot_emit_beam_particles_pal(Moby *moby, Vec4 *from, Vec4 *to, int ena
     if (test.f[3] > 1.0f) return;
     if (fast_bsphere_check(&test, 32.0f) == -1) return;
     for (i=0; i<g_laser_beam_particle_loops; i++) {
-        float lo = 0.0f, dt = 0.020000001f, scale = 210000.0f;
-        color = (math_random_int_range(g_laser_beam_color_range, D_L03_001B1C58_1[1]) * 5 + 2) / 6;
+        float lo = 0.0f, dt = PAL_SPEED(PER_SEC(1)), scale = 210000.0f;
+        color = PAL_FRAMES(math_random_int_range(g_laser_beam_color_range, D_L03_001B1C58_1[1]));
         rotation = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         life = math_random_float_range(g_laser_beam_life_range, D_L03_001B1C68_1[1]) * scale;
         vec_random_direction(&velocity, lo, dt);

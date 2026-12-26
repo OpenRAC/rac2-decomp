@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -46,7 +47,7 @@ void part_spawn_blast_burst(char *owner, char *pos)
     Particle *spark;
 
     *(VecQuad *)velocity = 0;
-    velocity[2] = 0.13333334f;
+    velocity[2] = PER_SEC(8);
     damage_ring_radius = 4.0f;
     blast_radius = 5.0f;
     spark_scale = 2.0f;

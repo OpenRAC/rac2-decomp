@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/move_query.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -68,7 +69,7 @@ void projectile_update(Moby *actor) {
         qcopy(&scratch.oldPosition, actor->position);
         FastVecAdd(actor->position, actor->position, vars->destination);
         part_steer_effect_direction(vars->unk_20, vars->destination, 0);
-        vec_add_object_direction_scaled(actor->position, vars->destination, 0.0030555557f);
+        vec_add_object_direction_scaled(actor->position, vars->destination, PER_SEC_SQ(11));
         vec_transform_or_copy(actor->position, actor->position);
         shop_trigger_current_state_effect((int)vars->destination, (int)vars->destination);
         scratch.ignore[0] = 0; scratch.ignore[1] = 0x232;
@@ -76,7 +77,7 @@ void projectile_update(Moby *actor) {
         qcopy(&scratch.phase.query.end, actor->position);
         qcopy(&scratch.phase.query.velocity, vars->destination);
         scratch.phase.query.moby = actor; scratch.phase.query.ignored = scratch.ignore; scratch.phase.query.ignored_count = 2;
-        scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = 0.5555556f;
+        scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = PER_SEC_SQ(2000);
         scratch.phase.query.flags = 0; scratch.phase.query.mask = 0; scratch.phase.query.gravity = 1; scratch.phase.query.response = 1; scratch.phase.query.max_turn = 0.174f;
         collision = CollideSweptSphere(&scratch.phase.query);
         qcopy(actor->position, &scratch.phase.query.end);

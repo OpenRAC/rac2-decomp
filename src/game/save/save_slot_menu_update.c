@@ -79,9 +79,9 @@ int save_slot_menu_update(SaveMenu *menu)
             g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
         }
     }
-    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) && g_menu_system.close_locked == 0)
         return 1;
-    if (g_pad_state.pressed_unmasked & 0x10) {
+    if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
         return menu_go_back();
     }
     if (g_save_menu_screen == 9)

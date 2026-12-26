@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
@@ -40,7 +41,7 @@ void start_equipped_item_animation_pal(void)
     definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
     primary = definition->fire_anim;
     held = definition->fire_anim_arms;
-    if (g_hero.state.control_mode == 12)
+    if (g_hero.state.control_mode == HERO_MODE_CROUCH)
         held = definition->fire_anim_arms_crouch;
     g_hero.item_anim_active = 1;
     { int flags = definition->firing_held; g_hero.item_anim_held = flags; }
@@ -58,7 +59,7 @@ void start_equipped_item_animation_pal(void)
         blendDuration = 9;
     hero_clear_slot_records();
     g_hero.idle_look_timer = math_random_int_range(75, 100);
-    if (g_hero.state.control_mode == 0 && g_hero.item_near_wall == 0) {
+    if (g_hero.state.control_mode == HERO_MODE_IDLE && g_hero.item_near_wall == 0) {
         g_hero.item_hold_anim = primary;
         set_hero_animation_pal((void *)primary, 0, (float)duration);
         return;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -32,7 +33,7 @@ void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scal
     vec_clear_128(&zero);
     for (i = 2; i >= 0; i--) {
         int firstColor, secondColor, life, fadeLife;
-        speed = math_random_float_range(8.0f, 10.0f) * 0.020000001f;
+        speed = math_random_float_range(8.0f, 10.0f) * PAL_SPEED(PER_SEC(1));
         size = scale * 500000.0f;
         first = g_burst_palette_a[0];
         second = g_burst_palette_b[0];

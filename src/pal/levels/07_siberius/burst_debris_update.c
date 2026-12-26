@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -39,9 +41,9 @@ void burst_debris_update_pal(Moby *moby)
         if (flag_set_first_pending(moby))
             PlayMobySound(0, 0, moby);
         for (i = 0; i < 9; i++) {
-            vec[0] = math_random_float_range(g_debris_velocity_range[0], g_debris_velocity_range[4]) * 0.020000001f;
-            vec[1] = math_random_float_range(g_debris_velocity_range[1], g_debris_velocity_range[5]) * 0.020000001f;
-            vec[2] = math_random_float_range(g_debris_velocity_range[2], g_debris_velocity_range[6]) * 0.020000001f;
+            vec[0] = math_random_float_range(g_debris_velocity_range[0], g_debris_velocity_range[4]) * PAL_SPEED(PER_SEC(1));
+            vec[1] = math_random_float_range(g_debris_velocity_range[1], g_debris_velocity_range[5]) * PAL_SPEED(PER_SEC(1));
+            vec[2] = math_random_float_range(g_debris_velocity_range[2], g_debris_velocity_range[6]) * PAL_SPEED(PER_SEC(1));
             matrix_mul_vec3(vec, vec, moby->rot_rows);
             child_param_a = math_random_signed_float_range(g_debris_child_param_range[0], g_debris_child_param_range[1]);
             child_param_b = math_random_float_range(g_debris_child_param_range_gp[2], g_debris_child_param_range[3]);
@@ -56,7 +58,7 @@ void burst_debris_update_pal(Moby *moby)
         break;
     case 3:
         if (flag_set_first_pending(moby))
-            moby->state_time = ((s32)(math_random_int_range(0, 60)) * 5 + 2) / 6;
+            moby->state_time = PAL_FRAMES(math_random_int_range(0, 60));
         cam_moby_update_pal(moby);
         if (moby->state_time == 0 || --moby->state_time == 0) {
             if (moby->alpha >= 4)

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/particles.h"
 /* gfx_draw_sparkle_trail_to_hero_pal, the PAL copy of gfx_draw_sparkle_trail_to_hero: the same C at 50 Hz (0.02f steps, the
@@ -24,13 +26,13 @@ void gfx_draw_sparkle_trail_to_hero_pal(Moby *moby) {
     matrix_mul_vec3(pos, g_sparkle_trail_local_offset, moby->rot_rows);
     FastVecAdd(pos, pos, moby->position);
     if (!math_random_int_below(4)) {
-        vec_random_direction(velocity, g_sparkle_trail_velocity_a * 0.020000001f,
-                     g_sparkle_trail_velocity_b * 0.020000001f);
+        vec_random_direction(velocity, g_sparkle_trail_velocity_a * PAL_SPEED(PER_SEC(1)),
+                     g_sparkle_trail_velocity_b * PAL_SPEED(PER_SEC(1)));
         part_spawn_hero_relative(pos, velocity, g_sparkle_trail_part_type_a, g_sparkle_trail_spawn_flag,
                      (u8)math_random_int_below(255), 0, g_sparkle_trail_scale_a);
         for (j = 2; j >= 0; j--) {
-            vec_random_direction(delta, g_sparkle_trail_delta_a * 0.020000001f,
-                         g_sparkle_trail_delta_b * 0.020000001f);
+            vec_random_direction(delta, g_sparkle_trail_delta_a * PAL_SPEED(PER_SEC(1)),
+                         g_sparkle_trail_delta_b * PAL_SPEED(PER_SEC(1)));
             FastVecAdd(velocity, velocity, delta);
             part_spawn_hero_relative(pos, velocity, g_sparkle_trail_part_type_b, g_sparkle_trail_spawn_flag,
                          (u8)math_random_int_below(255), 0, g_sparkle_trail_scale_b);
@@ -45,7 +47,7 @@ void gfx_draw_sparkle_trail_to_hero_pal(Moby *moby) {
 
         color = FastTweenColor(g_sparkle_trail_color_a, g_sparkle_trail_color_b,
             math_fabs(0.5f - IntToFloat(
-                212 - ((s32)((g_frame_l12_counter + i * 20) & 255) * 5 + 2) / 6) * 0.004716981f));
+                212 - PAL_FRAMES((g_frame_l12_counter + i * 20) & 255)) * 0.004716981f));
         alpha = *(u8 *)&g_frame_l12_counter;
         if (i & 2) alpha *= 2;
         if (i & 1) alpha = 255 - alpha;

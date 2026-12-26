@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -38,11 +39,11 @@ void blade_ball_update_common_pal(Moby *object)
         state->slot = -1;
         state->info.look_range = FloatToInt(15.0f);
         state->info.look_height = FloatToInt(4.0f);
-        state->swerve = math_random_float_range(-state->swerve, state->swerve) * 0.017453294f;
+        state->swerve = math_random_float_range(-state->swerve, state->swerve) * DEG(1);
         object->update_dist = 0x80;
         state->closest = 1;
-        state->speed *= 0.020000001f;
-        moby_set_controller_speed_limits(object, 0.040000003f, 2.0000002f, 0.0016755164f, 0.12566373f);
+        state->speed *= PAL_SPEED(PER_SEC(1));
+        moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(100)), PAL_SPEED(PER_SEC(100)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         get_moby_color(object, (s32 *)&state->color, (s32 *)&state->color_2, (s32 *)&state->unk_1A8);
         state->move.radius = 0.75f;
         state->move.max_step_up = 0.75f;
@@ -50,9 +51,9 @@ void blade_ball_update_common_pal(Moby *object)
         state->info.aim_height = 0;
         state->was_hit = 0;
         state->move.max_step_down = 0.5f;
-        state->move.max_slope = 1.1344641f;
-        state->move.walk_angle = 0.52359885f;
-        state->move.gravity = 0.004f;
+        state->move.max_slope = DEG(65);
+        state->move.walk_angle = DEG(30);
+        state->move.gravity = PAL_ACCEL(PER_SEC_SQ(10));
         state->move.flags |= 0x14;
         state->info.weight = 3;
         blade_ball_explode_pal(object);
@@ -84,16 +85,16 @@ void blade_ball_update_common_pal(Moby *object)
     amount = moby_update_aim_target_strength_pal(object, contact);
     object->hit_slot = MOBY_NO_HIT;
     if (amount != 0.0f) {
-        scale = 0.00040000002f;
+        scale = PAL_ACCEL(PER_SEC_SQ(1));
         push = g_blade_ball_push_speed * scale;
         state->info.health -= amount;
-        vec_scale_to_length(velocity, (float *)(contact->push), push);
+        vec_scale_to_length(velocity, (float *)contact->push, push);
         vec_random_direction(random, g_blade_ball_random_spread_min * scale, g_blade_ball_random_spread_max * scale);
         FastVecAdd(velocity, velocity, random);
         velocity[2] = math_random_float_range(g_blade_ball_up_speed, g_blade_ball_up_speed) * scale;
         velocity[3] = HIT_PUSH_MARK;
         FastVecAdd(state->move.velocity, state->move.velocity, velocity);
-        vec_random_direction(random, g_blade_ball_angle_spread_min * 6.981318e-06f, g_blade_ball_angle_spread_max * 6.981318e-06f);
+        vec_random_direction(random, g_blade_ball_angle_spread_min * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_blade_ball_angle_spread_max * PAL_ACCEL(DEG_PER_SEC_SQ(1)));
         state->angle_170 = FastAddRotations(state->angle_170, random[0]);
         state->angle_174 = FastAddRotations(state->angle_174, random[1]);
         state->angle_178 = FastAddRotations(state->angle_178, random[2]);

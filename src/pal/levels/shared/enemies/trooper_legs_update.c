@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -78,7 +80,7 @@ void trooper_legs_update_pal(Moby *self)
             if (vars->aim.found == 1 || vars->alert_timer != 0) {
                 vars->area = vars->awake_area;
                 if ((vars->wake_flags ^ 1) & 1) {
-                    vars->alert_timer = ((s32)(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max)) * 5 + 2) / 6;
+                    vars->alert_timer = PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
                     moby_set_state(self, self->state, 2);
                 } else {
                     enemy_set_animation_state_pal(self, 0xC, 0, math_random_int_range(7, 0xC));
@@ -111,13 +113,13 @@ void trooper_legs_update_pal(Moby *self)
         vars->torso_yaw = fast_arc_tan(vars->aim.moby->position[0] - self->position[0],
                                                  vars->aim.moby->position[1] - self->position[1]);
         if (vars->aim.found == 1)
-            vars->alert_timer = ((s32)(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max)) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
         break;
     case TROOPER_GOES_HOME:
         vars->torso_yaw = self->rot[2];
         if (vars->aim.found == 1 || vars->alert_timer != 0) {
             enemy_select_path(self, vars->fight_path, -1);
-            vars->alert_timer = ((s32)(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max)) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
             enemy_set_animation_state_pal(self, 2, 0, 0xA);
             self->anim_speed = g_trooper_move_speed;
             moby_set_state(self, TROOPER_TURNS_TO_PATH, TROOPER_COMES);
@@ -129,7 +131,7 @@ void trooper_legs_update_pal(Moby *self)
         if (vars->wake_flags & 2) {
             enemy_set_animation_state_pal(self, rand() & 1, 0, math_random_int_range(10, 20));
             shared_counter_release(self);
-            vars->alert_timer = ((s32)(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max)) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
             vars->wake_delay = 1;
             moby_set_state(self, self->state, 2);
         }
@@ -143,7 +145,7 @@ void trooper_legs_update_pal(Moby *self)
         vars->torso_yaw = self->rot[2];
         if (vars->aim.found == 1 || vars->alert_timer != 0) {
             shared_counter_release(self);
-            vars->alert_timer = ((s32)(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max)) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
             enemy_set_animation_state_pal(self, 3, 0, math_random_int_range(7, 0xC));
             moby_set_state(self, TROOPER_STANDS, TROOPER_FIGHTS);
         } else if (vars->look_timer == 0) {
@@ -176,7 +178,7 @@ void trooper_legs_update_pal(Moby *self)
             moby_set_state(self, TROOPER_EXPLODES, -1);
         } else if (flags & 2) {
             shared_counter_release(self);
-            vars->alert_timer = ((s32)(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max)) * 5 + 2) / 6;
+            vars->alert_timer = PAL_FRAMES(math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max));
             if (self->seq == 0xF || self->next_seq == 0xF
                 || (vars->path != -1 && vars->path == vars->entry_path)
                 || vars->ride_state != 0) {
@@ -316,7 +318,7 @@ void trooper_legs_update_pal(Moby *self)
         float a = fast_arc_tan(vars->aim.position[0] - self->position[0],
                                 vars->aim.position[1] - self->position[1]);
         moby_step_at_own_position_factor(self, a);
-        if (FastDiffRots(a, self->rot[2]) < 0.17453295f) {
+        if (FastDiffRots(a, self->rot[2]) < DEG(10)) {
             enemy_set_animation_state_pal(self, 5, 0, math_random_int_range(7, 0xC));
             vars->checks_other_arm = 0;
             vars->shoots_up = 0;
@@ -374,17 +376,17 @@ void trooper_legs_update_pal(Moby *self)
                 enemy_set_animation_state_pal(self, 0xA, 0, 0xA);
             else
                 enemy_set_animation_state_pal(self, 0x13, 0, 0xC);
-            vars->shot_timer = ((s32)(g_trooper_anim_period) * 5 + 2) / 6;
+            vars->shot_timer = PAL_FRAMES(g_trooper_anim_period);
             moby_set_state(self, TROOPER_SHOOTS, -1);
         }
         break;
     case TROOPER_SHOOTS:
-        if (self->state_time > ((s32)(g_trooper_frame_max) * 5 + 2) / 6)
+        if (self->state_time > PAL_FRAMES(g_trooper_frame_max))
             trooper_fire_arm_shot_pal(self);
-        if ((self->state_time > ((s32)(g_trooper_frame_min) * 5 + 2) / 6
+        if ((self->state_time > PAL_FRAMES(g_trooper_frame_min)
              && g_trooper_attack_range < vec_distance_xy(self->position, vars->aim.moby->position))
             || vars->torso == 0) {
-            vars->rest_timer = ((s32)(math_random_int_range(g_trooper_timer_min, g_trooper_timer_max)) * 5 + 2) / 6;
+            vars->rest_timer = PAL_FRAMES(math_random_int_range(g_trooper_timer_min, g_trooper_timer_max));
             shared_counter_release(self);
             enemy_set_animation_state_pal(self, 0xC, 0, math_random_int_range(7, 0xC));
             if (vars->ride_state != 0)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -219,8 +220,8 @@ void follow_camera_set_view_offset(float distance, float yaw, float pitch)
         FollowCameraView *block = &state->view;
 
         block->side_offset = distance;
-        block->yaw_limit = yaw * 4.848137450608192e-06f;
-        block->pitch_limit = pitch * 4.848137450608192e-06f;
+        block->yaw_limit = yaw * DEG_PER_SEC_SQ(1);
+        block->pitch_limit = pitch * DEG_PER_SEC_SQ(1);
     }
 }
 
@@ -346,11 +347,11 @@ float follow_camera_turn_to_direction(Camera *object, char *vector, float thresh
     if (length == 0.0f) return 0.0f;
     length *= FastVecLength(second);
     if (length == 0.0f) return 0.0f;
-    angle = 1.57079632679f - FastArcSin(dot / length);
+    angle = (PI / 2) - FastArcSin(dot / length);
     sign = -1.0f;
     FastVecCross(cross, first, up);
     if (FastVecDot(cross, second) >= 0.0f) sign = 1.0f;
-    signed_angle = fast_subtract_rotations(3.14159265359f, angle);
+    signed_angle = fast_subtract_rotations(PI, angle);
     if (threshold != 0.0f && math_fabs(signed_angle) > threshold) return signed_angle;
     factor = cubic_hermite_scalar(-1.0f, 0.0f, 1.0f, 0.0f, signed_angle * 0.63661975f);
     if (factor > 1.0f) factor = 1.0f;

@@ -12,7 +12,7 @@ unsigned char *effect_create_timed(void *position, void *data, int type, int own
     unsigned char *payload;
     if (effect != 0) {
         payload = effect->data;
-        *(VecQuad *)effect->position = *(VecQuad *)position;
+        vec_copy(effect->position, position);
         effect->color = owner;
         if (marker == 0xFF) {
             effect->draw_range = ((flags >> 5) << 4) + FloatToInt(4.0f);

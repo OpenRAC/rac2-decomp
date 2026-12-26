@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,17 +31,17 @@ u8 *projectile_l02_spawn_pal(u8 *position, int target_id, u8 *direction, float d
     if (projectile != 0) {
         projectile->state = 0;
         projectile->update_dist = 0xFF;
-        step = g_projectile_l02_speed * 0.020000001f;
+        step = g_projectile_l02_speed * PAL_SPEED(PER_SEC(1));
         vars = projectile->pvars;
         vars->speed = damage;
         vec_scale_to_length(vars->velocity, direction, step);
-        *(VecQuad *)projectile->position = *(VecQuad *)position;
-        *(VecQuad *)projectile->rot_rows = *(VecQuad *)vars->velocity;
+        vec_copy(projectile->position, position);
+        vec_copy(projectile->rot_rows, vars->velocity);
         FastVecCross(projectile->rot_rows[1], projectile->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], -1.0f);
         FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], projectile->rot_rows);
-        step = g_projectile_l02_speed * 0.020000001f;
-        frame_count = (((int)(FloatToInt(g_projectile_range / step)) * 5 + 2) / 6);
+        step = g_projectile_l02_speed * PAL_SPEED(PER_SEC(1));
+        frame_count = PAL_FRAMES(FloatToInt(g_projectile_range / step));
         vars->timer = frame_count;
         vars->step = 1.0f / IntToFloat(frame_count);
         *(int *)&vars->owner = target_id;

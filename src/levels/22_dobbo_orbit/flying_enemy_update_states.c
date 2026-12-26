@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "pvars/flying_enemy.h"
@@ -29,9 +30,9 @@ void flying_enemy_update_states(Moby *obj) {
         ctx->move.flags|=5;
         ctx->move.arrive_distance=0.5f; ctx->move.clearance=-7.0f; ctx->move.radius=7.0f;
         ctx->move.max_step_up=0.4f; ctx->move.max_step_down=0.4f;
-        ctx->move.max_slope=1.5707964897155762f;
-        ctx->move.walk_angle=1.5533431768417358f;
-        moby_set_controller_speed_limits(obj,0.006666666828095913f,0.20000001788139343f,0.0017453294713050127f,0.20943954586982727f);
+        ctx->move.max_slope=DEG(90);
+        ctx->move.walk_angle=DEG(89);
+        moby_set_controller_speed_limits(obj,0.006666667f,PER_SEC(12),DEG_PER_SEC(6),PER_SEC(DEG(720)));
         ctx->ship_mode=0; ctx->has_crashed=1; obj->collision=0;
         obj->flags=(obj->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
         moby_set_state(obj,1,4);

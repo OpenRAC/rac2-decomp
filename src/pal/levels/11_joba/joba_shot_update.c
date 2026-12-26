@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -59,9 +61,9 @@ void joba_shot_update_pal(Moby *p) {
  case 0: {
   q->info.look_range=FloatToInt(15);q->info.look_height=FloatToInt(4);
   {float speed, max, damping, turn, gravity, limit;
-  q->swerve=math_random_float_range(-q->swerve,q->swerve)*0.017453294f;
+  q->swerve=math_random_float_range(-q->swerve,q->swerve)*DEG(1);
   p->update_dist=128;q->move.clearance=0;
-  speed=0.3f;max=0.75f;damping=0.5f;turn=1.134464144706726f;gravity=0.004f;limit=0.523598849773407f;
+  speed=0.3f;max=0.75f;damping=0.5f;turn=DEG(65);gravity=PAL_ACCEL(PER_SEC_SQ(10));limit=DEG(30);
   q->info.weight=3;q->info.aim_height=0;
   q->move.gravity=gravity;
   q->move.radius=speed;q->move.max_step_up=max;q->move.max_step_down=damping;q->move.max_slope=turn;q->move.walk_angle=limit;q->move.arrive_distance=0.1f;
@@ -80,7 +82,7 @@ void joba_shot_update_pal(Moby *p) {
    for(i=0;i<3;i++) {float third=0.3333f,scale=45000; /* FAKEMATCH: set-once copies so loop pass 1 hoists both */
     {VecQuad *c=(VecQuad *)scratch.v.c;*c=*(VecQuad *)p->position;LerpVector4(scratch.v.b,c,scratch.v.a,(float)i*third);}
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
-    f=IntToFloat((g_joba_shot_lifetime*5+2)/6);
+    f=IntToFloat(PAL_FRAMES(g_joba_shot_lifetime));
     {
     float t=(float)q->lifetime/f*scale+5000;
     Particle *particle;
@@ -99,7 +101,7 @@ void joba_shot_update_pal(Moby *p) {
   FastVecAdd(p->position,g_collision_l11_result.point.f,scratch.v.b);
   reflect_vector(q->move.velocity,q->move.velocity,g_collision_l11_result.normal.f);
   PlayMobySound(1,0,p);
-  if(p->state==2) {float bounce;p->state=3;bounce=g_joba_shot_bounce_scale;(q->bounces)++;FastVecScale(q->move.velocity,q->move.velocity,bounce);}
+  if(p->state==2) {float bounce;p->state=3;bounce=g_joba_shot_bounce_scale;q->bounces++;FastVecScale(q->move.velocity,q->move.velocity,bounce);}
   if((s16)q->bounces>=g_joba_shot_max_bounces) p->state=5;
   break;
  case 4: {
@@ -119,9 +121,9 @@ void joba_shot_update_pal(Moby *p) {
  case 5: {
   float f,t;
   if(flag_set_first_pending(p)) {
-   p->command=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
+   p->command=0;f=math_random_float_range(15,40)*DEG(1);if(math_random_int_below(2))f=-f;
    t=g_joba_shot_float_param;
-   q->swerve=f;moby_set_controller_speed_limits(p,(t+t)*0.0004000000189989805f,t*0.020000001415610313f,0.0016755163669586182f,0.12566372752189636f);
+   q->swerve=f;moby_set_controller_speed_limits(p,(t+t)*PAL_ACCEL(PER_SEC_SQ(1)),t*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
   } else if(!p->command) {
    other=arena_get_center_point(p->parent);
    if(p->position[2]<*(float *)(other+8)+g_joba_shot_height_offset) {
@@ -155,15 +157,15 @@ void joba_shot_update_pal(Moby *p) {
  {
   float f;
   float min,max;
-  f=vec_length_xy(q->move.velocity);min=0.004000000189989805f;max=0.12000000476837158f;
+  f=vec_length_xy(q->move.velocity);min=0.004f;max=PAL_SPEED(0.1f);
   if(f<min)f=min;if(f>max)f=max;
   f=f-min;
   p->rot[1]=FastAddRotations(
-    ({float fraction=f/0.11600000411272049f;
-      (fraction*7+1)*0.017453294f;}),p->rot[1]);
+    ({float fraction=f/0.116000004f;
+      (fraction*7+1)*DEG(1);}),p->rot[1]);
  }
  if(p->state>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,p);
  if(p->parent) {other=arena_get_center_point(p->parent);if(p->position[2]<*(float *)(other+8)-1){p->collision=0;p->flags=(p->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(p,1,-1);}}
  if(moby_get_hit(p,0x10000,0))moby_set_state(p,6,-1);
- p->hit_slot=MOBY_NO_HIT;if(p->state_time<0xFFFF)(p->state_time)++;
+ p->hit_slot=MOBY_NO_HIT;if(p->state_time<0xFFFF)p->state_time++;
 }

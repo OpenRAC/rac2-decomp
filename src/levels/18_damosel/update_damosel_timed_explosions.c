@@ -9,6 +9,8 @@
  * unreduced; locals holding the bounds are strength-reduced.  The scene timer is read before the
  * table address so that the hoisted state address comes first. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "vector_math.h"
@@ -50,11 +52,11 @@ void UpdateDamoselTimedExplosions(void)
         if (object && object->oclass == MOBY_CLASS_TV_SCREENS) {
             state = object->pvars;
             if (state) {
-                math_store_angle_update_result(object, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
+                math_store_angle_update_result(object, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }
-    if (g_current_map_index != 18 || g_scene_movables_state.mode != 4) {
+    if (g_current_map_index != LEVEL_DAMOSEL || g_scene_movables_state.mode != 4) {
         return;
     }
     if (g_scene_movables_state.timer == 1) {

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/ui.h"
 #include "structs/moby.h"
@@ -42,7 +44,6 @@ extern float g_thrown_object_speed __attribute__((sda)), g_vehicle_probe_lift __
 extern int g_hud_timer_a_state __attribute__((sda)), g_thrown_object_timer_init __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
 extern UiState *g_ui[] MACRO_ADDR;
-extern int g_pad_held_flags[];
 extern char *g_turret_target_moby[] MACRO_ADDR;
 extern char *g_camera_state_ptr[];
 extern char g_coll_hit_normal[], g_collision_hit[];
@@ -100,7 +101,7 @@ void thrown_object_update(Moby *object)
         do {
             i--;
             (*randoms)[0] = math_random_angle();
-            (*randoms)[1] = math_random_signed_float_range(720.0f, 2160.0f) * 0.0002908882452175021f;
+            (*randoms)[1] = math_random_signed_float_range(720.0f, 2160.0f) * DEG_PER_SEC(1);
             randoms++;
         } while (i >= 0);
         if (g_ui[0]) level_store_value_pair(0, hud_draw_timer_a);
@@ -116,14 +117,14 @@ void thrown_object_update(Moby *object)
             break;
         }
         object->scale += 0.01f;
-        if (object->scale > 0.0181099995970726f)
-            object->scale = 0.0181099995970726f;
+        if (object->scale > 0.01811f)
+            object->scale = 0.01811f;
         qcopy(oldpos, object->position);
         FastVecAdd(object->position, object->position, data);
         part_steer_effect_direction(g_effect_direction_ptrs[0], data, 0);
         vec_transform_or_copy(object->position, object->position);
         shop_trigger_current_state_effect(data, data);
-        vec_add_object_direction_scaled(object->position, data, 0.003055555745959282f);
+        vec_add_object_direction_scaled(object->position, data, PER_SEC_SQ(11));
         if (CollLine(oldpos, object->position, 2, object, 0)) {
             char *hitinfo = g_collision_hit;
             Moby *hit = *(char **)(hitinfo + 0x18);
@@ -160,7 +161,7 @@ void thrown_object_update(Moby *object)
             object->state = 9;
             data->timer = 10;
         }
-        if (g_pad_held_flags[0] & 0x20) {
+        if (g_pad_state.pressed & PAD_CIRCLE) {
             object->state = 9;
             data->timer = 10;
         }
@@ -181,7 +182,7 @@ void thrown_object_update(Moby *object)
         } collision;
         qcopy(oldpos, object->position);
         FastVecAdd(object->position, object->position, data);
-        vec_add_object_direction_scaled(object->position, data, 0.006111111491918564f);
+        vec_add_object_direction_scaled(object->position, data, PER_SEC_SQ(22));
         vec_transform_or_copy(object->position, object->position);
         shop_trigger_current_state_effect(data, data);
         qcopy(collision.start, oldpos);

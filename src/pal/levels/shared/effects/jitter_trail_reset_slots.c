@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 
 extern short g_jitter_trail_timers[];
 extern short g_jitter_trail_counts[];
@@ -19,7 +20,7 @@ void jitter_trail_reset_slots_pal(void)
         g_jitter_trail_counts[i] = 2;
         g_jitter_trail_flags[i] = 1;
     }
-    g_jitter_trail_param_a = ((s32)(g_jitter_trail_reset_value_a) * 5 + 2) / 6;
-    g_jitter_trail_param_b = ((s32)(g_jitter_trail_reset_value_b) * 5 + 2) / 6;
+    g_jitter_trail_param_a = PAL_FRAMES(g_jitter_trail_reset_value_a);
+    g_jitter_trail_param_b = PAL_FRAMES(g_jitter_trail_reset_value_b);
     g_jitter_trail_alpha_scale = 1.0f;
 }

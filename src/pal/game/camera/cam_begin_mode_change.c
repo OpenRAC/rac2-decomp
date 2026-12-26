@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/camera.h"
@@ -66,7 +67,7 @@ void cam_begin_mode_change_pal(char *src_matrix)
         qcopy(cam + 0x30, cam + 0x60);
     } else {
         unsigned char *trans = cam + 0x70;
-        int steps = ((s32)(++*(int *)(trans + 0x14)) * 5 + 2) / 6;
+        int steps = PAL_FRAMES(++*(int *)(trans + 0x14));
 
         *(int *)(trans + 0xC) = steps;
         *(float *)(trans + 0x10) = 1.0f / IntToFloat(steps);

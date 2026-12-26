@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -46,10 +48,10 @@ void hovering_object_update_pal(Moby *object)
         qcopy(effect,object->position);
         effect->angle=math_random_angle();
         effect->angle_2=math_random_angle();
-        effect->spin_speed_a=math_random_signed_float_range(g_hovering_object_spin_range_a[0],g_hovering_object_spin_range_a[1])*0.0003490659f;
-        effect->spin_speed_b=math_random_signed_float_range(g_hovering_object_spin_range_b[0],g_hovering_object_spin_range_b[1])*0.0003490659f;
+        effect->spin_speed_a=math_random_signed_float_range(g_hovering_object_spin_range_a[0],g_hovering_object_spin_range_a[1])*PAL_SPEED(DEG_PER_SEC(1));
+        effect->spin_speed_b=math_random_signed_float_range(g_hovering_object_spin_range_b[0],g_hovering_object_spin_range_b[1])*PAL_SPEED(DEG_PER_SEC(1));
         effect->is_counted=0;
-        effect->turn_speed=0.12566373f;
+        effect->turn_speed=PAL_SPEED(PER_SEC(DEG(360)));
         object->frame=math_random_int_below((*(u8 **)(((u8 *)object->pclass)+0x48))[0x10]);
         effect->turn_delay=180;
         mode=math_random_int_below(2)+1;
@@ -74,7 +76,7 @@ void hovering_object_update_pal(Moby *object)
         if(effect->hero_on_top) {
             if(g_hero.ground_moby==object && g_hero.grounded_frames) effect->hero_on_top=2;
             if(effect->hero_on_top==2) {
-                effect->fall_speed-=0.080000006f;
+                effect->fall_speed-=PAL_SPEED(PER_SEC(4));
                 if(effect->area && coll_point_inside_record_volume(object->position,effect->area)) moby_set_state(object,3,-1);
             }
         }
@@ -82,14 +84,14 @@ void hovering_object_update_pal(Moby *object)
         hit=moby_get_hit(object,0x4210000,0);
         if(!hit) break;
         g_hovering_object_count--;
-        effect->timer=((s32)(math_random_int_range(30,60)) * 5 + 2) / 6;
+        effect->timer=PAL_FRAMES(math_random_int_range(30,60));
         qcopy(effect->origin,hit->push);
-        vec_scale_to_length(effect->origin,effect->origin,0.3f);
+        vec_scale_to_length(effect->origin,effect->origin,PAL_SPEED(0.25f));
         FastVecSub(&delta,hit,object->position);
         matrix_from_basis_rows(workspace.inverse,object->rot_rows);
         transform_vector(&delta,&delta,workspace.inverse);
         effect->tilt_speed_x=-(clamp_float(delta.f[2],-1.0f,1.0f)*0.08377582f);
-        effect->tilt_speed_y=clamp_float(delta.f[1],-1.0f,1.0f)*0.062831864f;
+        effect->tilt_speed_y=clamp_float(delta.f[1],-1.0f,1.0f)*PAL_SPEED(PER_SEC(DEG(180)));
         FastVecScale(&destination,effect->origin,(float)effect->timer);
         FastVecAdd(&destination,object->position,&destination);
         if(CollLine(object->position,&destination,2,0,0)) effect->is_blocked=1;
@@ -100,7 +102,7 @@ void hovering_object_update_pal(Moby *object)
     case 2:
         if(flag_set_first_pending(object)) PlayMobySound(0,0,object);
         delta.q=0; workspace.tilt.angles.q=0;
-        delta.f[2]=0.080000006f;
+        delta.f[2]=PAL_SPEED(PER_SEC(4));
         workspace.tilt.angles.f[2]=-0.5f;
         FastVecAdd(&workspace.tilt.angles,&workspace.tilt.angles,object->position);
         if(!math_random_int_below(2)) part_l01_spawn_spark_burst_pal(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.008f,0.9f,1.04f);

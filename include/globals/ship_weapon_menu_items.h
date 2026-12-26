@@ -8,7 +8,7 @@ typedef struct ShipWeaponMenuItems {
     /* 0x004 */ s32 second;
     /* 0x008 */ s32 color;
     /* 0x00C */ f32 angle;
-    /* 0x010 */ s16 unk_010;
+    /* 0x010 */ s16 name_text;
     /* 0x012 */ s16 unk_012;
     /* 0x014 */ s32 text;
 } ShipWeaponMenuItems;

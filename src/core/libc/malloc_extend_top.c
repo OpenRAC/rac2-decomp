@@ -76,12 +76,12 @@ void func_00116460(void *reent_ptr, INTERNAL_SIZE_T nb) {
     INTERNAL_SIZE_T sbrk_size = nb + top_pad + MINSIZE;
     unsigned long long pagesz = 0x1000;
 
-    if (sbrk_base != (char *)(MORECORE_FAILURE))
+    if (sbrk_base != (char *)MORECORE_FAILURE)
         sbrk_size = (sbrk_size + (pagesz - 1)) & ~(pagesz - 1);
 
     brk = (char *)MORECORE(reent_ptr, sbrk_size);
 
-    if (brk == (char *)(MORECORE_FAILURE) ||
+    if (brk == (char *)MORECORE_FAILURE ||
         (brk < old_end && old_top != initial_top))
         return;
 
@@ -91,7 +91,7 @@ void func_00116460(void *reent_ptr, INTERNAL_SIZE_T nb) {
         top_size = sbrk_size + old_top_size;
         set_head(top, top_size | PREV_INUSE);
     } else {
-        if (sbrk_base == (char *)(MORECORE_FAILURE))
+        if (sbrk_base == (char *)MORECORE_FAILURE)
             sbrk_base = brk;
         else
             sbrked_mem += brk - (char *)old_end;
@@ -106,7 +106,7 @@ void func_00116460(void *reent_ptr, INTERNAL_SIZE_T nb) {
         correction += pagesz - ((unsigned int)(brk + sbrk_size) & (pagesz - 1));
 
         new_brk = (char *)MORECORE(reent_ptr, correction);
-        if (new_brk == (char *)(MORECORE_FAILURE))
+        if (new_brk == (char *)MORECORE_FAILURE)
             return;
 
         sbrked_mem += correction;

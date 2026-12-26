@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -28,7 +29,7 @@ void blast_spawn_burst_particles_pal(char *object, Vec4 *position) {
     int i, j, k, a, b, lifetimeA, lifetimeB;
     int colorA, colorB;
     unsigned int *pa, *pb;
-    rate = 0.020000001415610313f;
+    rate = PAL_SPEED(PER_SEC(1));
     base = object + 0xC0;
     FastVecSub(&delta, &g_camera_l00_position, position);
     distance = FastVecLength(&delta);
@@ -38,20 +39,20 @@ void blast_spawn_burst_particles_pal(char *object, Vec4 *position) {
     random.f[2] = math_random_float_range(-1.0f, 1.0f);
     delta.f[2] += distance * 0.5f;
     velocity.q = (VecQuad)random.q;
-    vec_scale_to_length(&velocity, &velocity, distance * 0.004000000189989805f);
+    vec_scale_to_length(&velocity, &velocity, distance * 0.004f);
     vec_scale_to_length(&delta, &delta, (distance + distance) * rate);
     FastVecAdd(&velocity, &velocity, &delta);
-    clamp_vector_length(&velocity, &velocity, 0.20000001788139343f);
+    clamp_vector_length(&velocity, &velocity, PAL_SPEED(PER_SEC(10)));
     matrix_mul_vec3(&velocity, &velocity, base);
     lifetimeA = math_random_int_range(50, 75);
     part_spawn_spinning_debris(position, &velocity, lifetimeA, 0, 0);
     i = 8;
     do {
         i--;
-        pitch = math_random_float_range(0.4363323450088501f, 0.7853982448577881f);
+        pitch = math_random_float_range(DEG(25), DEG(45));
         yaw = math_random_angle();
         speed = math_random_float_range(13.0f, 20.0f);
-        vec_build_spherical_offset(random.f, speed * 0.020000001415610313f, yaw, pitch);
+        vec_build_spherical_offset(random.f, speed * PAL_SPEED(PER_SEC(1)), yaw, pitch);
         matrix_mul_vec3(&random, &random, object + 0xC0);
         lifetimeA = math_random_int_range(50, 75);
         part_spawn_spinning_debris(position, &random, lifetimeA, 1, 0);
@@ -61,7 +62,7 @@ void blast_spawn_burst_particles_pal(char *object, Vec4 *position) {
     j = 9;
     do {
         j--;
-        speed = math_random_float_range(8.0f, 10.0f) * 0.020000001415610313f;
+        speed = math_random_float_range(8.0f, 10.0f) * PAL_SPEED(PER_SEC(1));
         colorsA = g_blast_burst_colors_a;
         colorsB = g_blast_burst_colors_b;
         pa = &colorsA.values[math_random_int_below(6)];
@@ -71,16 +72,16 @@ void blast_spawn_burst_particles_pal(char *object, Vec4 *position) {
         part_spawn_firework_spark(position, vp, *pa, *pb, lifetimeA, lifetimeB, 0, 0,
                      600000.0f, speed * 1.5f);
     } while (j >= 0);
-    g_blast_burst_light.unk_020 = g_blast_burst_light.unk_028 = g_blast_burst_light.unk_024 = 40.0f;
+    g_blast_burst_light.color_r = g_blast_burst_light.color_b = g_blast_burst_light.color_g = 40.0f;
     moby_spawn_template_effect(&g_blast_burst_light, position, 0, 0);
     base2 = object + 0xC0;
     k = 49;
     do {
         k--;
-        pitch = math_random_float_range(0.13962635397911072f, 0.6108652949333191f);
+        pitch = math_random_float_range(DEG(8), DEG(35));
         yaw = math_random_angle();
         speed = math_random_float_range(16.0f, 30.0f);
-        vec_build_spherical_offset(random.f, speed * 0.020000001415610313f, yaw, pitch);
+        vec_build_spherical_offset(random.f, speed * PAL_SPEED(PER_SEC(1)), yaw, pitch);
         colorA = gfx_swap_packed_color_channels(0x4F007FFF, 0);
         colorB = gfx_swap_packed_color_channels(0x1F00007F, 0);
         matrix_mul_vec3(&random, &random, base2);

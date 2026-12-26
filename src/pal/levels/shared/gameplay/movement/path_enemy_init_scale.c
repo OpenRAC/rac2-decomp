@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -30,10 +31,10 @@ void path_enemy_init_scale_pal(Moby *self) {
             float half = 0.5f;
             float quarter = 0.25f;
             float fraction = 0.4f;
-            float turn = 0.261799425f;
-            float step = 0.008f;
-            float pi = 3.14159012f;
-            rate = g_path_enemy_rate * 0.020000001f;
+            float turn = DEG_PER_SEC(900);
+            float step = PAL_ACCEL(PER_SEC_SQ(20));
+            float pi = 3.14159f;
+            rate = g_path_enemy_rate * PAL_SPEED(PER_SEC(1));
             state->move.arrive_distance = quarter;
             state->move.radius = fraction;
             state->move.max_step_down = state->move.max_step_up = state->move.clearance = half;
@@ -42,7 +43,7 @@ void path_enemy_init_scale_pal(Moby *self) {
             state->move.area_path = -1;
             state->move.max_slope = pi;
         }
-        moby_set_controller_speed_limits(self, 0.012800001f, rate, 0.005026549f, 0.25132746f);
+        moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(32)), rate, PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
         state->slot = 0;
         state->anim_index = 0;
     }

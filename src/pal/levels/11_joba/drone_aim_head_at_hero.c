@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
@@ -35,7 +36,7 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
     ref_L11_0043A810_06(&joint.v10.x, (s32)target, joint.b00);
     horiz_dist = ref_L11_0043A810_07((s32)target, joint.b00);
     ref_L11_0043A810_05(&joint.v20);
-    pitch = ref_L11_0043A810_08(joint.v10.z, horiz_dist) + -1.5707964f + g_drone_head_pitch_offset;
+    pitch = ref_L11_0043A810_08(joint.v10.z, horiz_dist) + -(PI / 2) + g_drone_head_pitch_offset;
     joint.v20.y = pitch;
     if (g_drone_head_pitch_max < pitch) {
         joint.v20.y = g_drone_head_pitch_max;
@@ -43,7 +44,7 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
         joint.v20.y = g_drone_head_pitch_min;
     }
     ref_L11_0043A810_13(&joint.v30, &joint.v20);
-    ref_L11_0043A810_14((s32)(vars->part_260.quat.f), &joint.v30, g_drone_head_blend_rate);
+    ref_L11_0043A810_14((s32)vars->part_260.quat.f, &joint.v30, g_drone_head_blend_rate);
     ref_L11_0043A810_05(&joint.v20);
     heading = ref_L11_0043A810_08(joint.v10.x, joint.v10.y);
     joint.v20.z = heading;
@@ -52,7 +53,7 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
     heading_clamped = ref_L11_0043A810_11(heading_diff);
     joint.v20.z = heading_clamped;
     joint.v20.z = heading_clamped + vars->sway;
-    sway_step = vars->sway_step * 0.0003490659f;
+    sway_step = vars->sway_step * PAL_SPEED(DEG_PER_SEC(1));
     sway_dir = vars->gun_side;
     sway = vars->sway;
     if (sway_dir == 0) {

@@ -53,17 +53,17 @@ int menu_choice_list_update_widgets_us2(UiChoiceList *m, int pad)
     EnabledSet *enabled_flags;
     int step, i = 0, next = 0, original = 0, last = 0;
 
-    widget_set_visible(m, (m->mode) == 0);
-    widget_set_visible(w98, (m->mode) == 0);
-    widget_set_visible(w4C, (m->mode) == 0);
-    widget_set_visible(&m->highlight, (m->mode) == 0);
-    widget_set_visible(w130, (m->mode) == 0);
-    widget_set_visible(w17C, (m->mode) == 1);
-    widget_set_visible(w1C8, (m->mode) == 1);
+    widget_set_visible(m, m->mode == 0);
+    widget_set_visible(w98, m->mode == 0);
+    widget_set_visible(w4C, m->mode == 0);
+    widget_set_visible(&m->highlight, m->mode == 0);
+    widget_set_visible(w130, m->mode == 0);
+    widget_set_visible(w17C, m->mode == 1);
+    widget_set_visible(w1C8, m->mode == 1);
     sprite_set_frame(w17C, g_list_menu_value_float);
     sprite_set_frame(w1C8, g_list_menu_value_float);
 
-    if ((m->mode) == 0 && m->shows_second_frame != 0) {
+    if (m->mode == 0 && m->shows_second_frame != 0) {
         sprite_set_frame(m, 1.0f);
         sprite_set_frame(&m->lines, 1.0f);
         sprite_set_frame(&m->frame, 1.0f);
@@ -71,7 +71,7 @@ int menu_choice_list_update_widgets_us2(UiChoiceList *m, int pad)
         label_c = ((u8 *)&m->lines);
         label_b = ((u8 *)&m->frame);
         label_a = ((u8 *)&m->border);
-        (m->position)[1] = 170.0f;
+        m->position[1] = 170.0f;
     } else {
         sprite_set_frame(m, 0.0f);
         sprite_set_frame(&m->lines, 0.0f);
@@ -80,31 +80,31 @@ int menu_choice_list_update_widgets_us2(UiChoiceList *m, int pad)
         label_c = ((u8 *)&m->lines);
         label_b = ((u8 *)&m->frame);
         label_a = ((u8 *)&m->border);
-        (m->position)[1] = 190.0f;
+        m->position[1] = 190.0f;
     }
 
     position = ((float *)widget_get_position(m));
-    position[0] = g_list_menu_positions[0] + (m->position)[0];
-    position[1] = g_list_menu_positions[1] + (m->position)[1];
+    position[0] = g_list_menu_positions[0] + m->position[0];
+    position[1] = g_list_menu_positions[1] + m->position[1];
     position = ((float *)widget_get_position(label_a));
-    position[0] = g_list_menu_positions[2] + (m->position)[0];
-    position[1] = g_list_menu_positions[3] + (m->position)[1];
+    position[0] = g_list_menu_positions[2] + m->position[0];
+    position[1] = g_list_menu_positions[3] + m->position[1];
     position = ((float *)widget_get_position(label_b));
-    position[0] = g_list_menu_positions[4] + (m->position)[0];
-    position[1] = g_list_menu_positions[5] + (m->position)[1];
+    position[0] = g_list_menu_positions[4] + m->position[0];
+    position[1] = g_list_menu_positions[5] + m->position[1];
     position = ((float *)widget_get_position(label_c));
-    position[0] = g_list_menu_positions[6] + (m->position)[0];
-    position[1] = g_list_menu_positions[7] + (m->position)[1];
+    position[0] = g_list_menu_positions[6] + m->position[0];
+    position[1] = g_list_menu_positions[7] + m->position[1];
     position = ((float *)widget_get_position(&m->highlight));
-    position[0] = g_list_menu_positions[8] + (m->position)[0];
-    position[1] = g_list_menu_positions[9] + (m->position)[1];
+    position[0] = g_list_menu_positions[8] + m->position[0];
+    position[1] = g_list_menu_positions[9] + m->position[1];
 
     for (i = 0; i < m->count; i++) {
         UiLabel *row = &m->labels[i];
 
         position = ((float *)widget_get_position(row));
-        position[0] = ((float *)((int)m->row_places + i * 12))[0] + (m->position)[0];
-        position[1] = ((float *)((int)m->row_places + i * 12))[1] + (m->position)[1];
+        position[0] = ((float *)((int)m->row_places + i * 12))[0] + m->position[0];
+        position[1] = ((float *)((int)m->row_places + i * 12))[1] + m->position[1];
         widget_set_scale(row, ((float *)((int)m->row_places + i * 12))[2], 0.0f, 0.0f, 0.0f);
         if (m->enabled[i] != 0)
             *((unsigned int *)widget_get_colors(row)) = 0x80F0F0F0;

@@ -107,9 +107,9 @@ void group_launcher_update_pal(Moby *moby)
                 vars->verticalSpeed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * 0.020000001f;
                 duration = (float)projectile_compute_flight_time(object->position[2], vars->restHeight,
                                                    vars->verticalSpeed, g_debris_l18_gravity * 0.00040000002f);
-                vars->angles[0] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.28318548f / duration;
-                vars->angles[1] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.28318548f / duration;
-                vars->angles[2] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.28318548f / duration;
+                vars->angles[0] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.2831855f / duration;
+                vars->angles[1] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.2831855f / duration;
+                vars->angles[2] = (float)math_random_int_below(g_debris_angle_random_limit) * 6.2831855f / duration;
             }
         }
         if (object->position[2] >= vars->restHeight) {
@@ -133,9 +133,9 @@ void group_launcher_update_pal(Moby *moby)
         }
         if (vars->amplitude >= 0.1f) {
             object->rot[0] = vars->amplitude * FastSin(FastNormalizeAngle(
-                IntToFloat(object->state_time) * 6.28318548f / vars->period));
+                IntToFloat(object->state_time) * 6.2831855f / vars->period));
             object->rot[1] = vars->amplitude * FastCos(FastNormalizeAngle(
-                IntToFloat(object->state_time) * 6.28318548f / vars->period));
+                IntToFloat(object->state_time) * 6.2831855f / vars->period));
             vars->amplitude *= g_debris_wave_scale;
             vars->period *= g_debris_wave_scale;
         } else {

@@ -17,7 +17,7 @@ void glow_ring_update_variant_pal(Moby *moby)
     float src[4];
     int i;
 
-    *(VecQuad *)src = *(VecQuad *)moby->position;
+    vec_copy(src, moby->position);
     src[2] += 0.25f;
     FastVecSub(point, g_glow_ring_pulse_away_point, src);
     vec_scale_to_length(point, point, -0.3f);

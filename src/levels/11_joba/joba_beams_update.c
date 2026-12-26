@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -69,8 +70,8 @@ void joba_beams_update(Moby *object) {
             coll_sweep_from_object(object,starts[1],0.2f,0x10001,((u8 *)data)[0x34],1.0f,0,1,0);
             if (((PathState *)data)->timer[i]>g_joba_beam_phase_frames_a) {
                 u8 *path=(u8 *)data+0xA0+i*0xA0;
-                vec_random_direction(path+0x60,g_joba_beam_dir_min_angle_b*0.0002908882452175021f,g_joba_beam_dir_max_angle_b*0.0002908882452175021f);
-                vec_random_direction(path+0x70,g_joba_beam_dir_min_angle_b*0.0002908882452175021f,g_joba_beam_dir_max_angle_b*0.0002908882452175021f);
+                vec_random_direction(path+0x60,g_joba_beam_dir_min_angle_b*DEG_PER_SEC(1),g_joba_beam_dir_max_angle_b*DEG_PER_SEC(1));
+                vec_random_direction(path+0x70,g_joba_beam_dir_min_angle_b*DEG_PER_SEC(1),g_joba_beam_dir_max_angle_b*DEG_PER_SEC(1));
                 vec_random_direction(path+0x80,g_joba_beam_dir_min_c,g_joba_beam_dir_max_c);
                 vec_random_direction(path+0x90,g_joba_beam_dir_min_c,g_joba_beam_dir_max_c);
                 ((PathState *)data)->timer[i]=0;
@@ -99,7 +100,7 @@ void joba_beams_update(Moby *object) {
                 *(f32 *)((u8 *)((u8 *)data+off) + 0xB4)=((PathState *)data)->origin[i].y+(((PathState *)data)->target[i].y-((PathState *)data)->origin[i].y)*t;
                 *(f32 *)((u8 *)((u8 *)data+off) + 0xB8)=((PathState *)data)->origin[i].z+(((PathState *)data)->target[i].z-((PathState *)data)->origin[i].z)*t;
                 FastVecSub(delta,path+0x10,path);
-                vec_scale_to_length(delta,delta,0.03333333507180214f);
+                vec_scale_to_length(delta,delta,PER_SEC(2));
                 make_hit_descriptor(&query,object,0x210001,delta,((u8 *)data)[0x34]);
                 query.kind=5;
                 query.flags=3;
@@ -153,8 +154,8 @@ void joba_beams_update(Moby *object) {
             } else if (((PathState *)data)->repeat[i]<g_joba_beam_repeat_count) {
                 u8 *path=(u8 *)data+0xA0+i*0xA0;
                 ((PathState *)data)->repeat[i]++;
-                vec_random_direction(path+0x60,g_joba_beam_dir_min_angle_b*0.0002908882452175021f,g_joba_beam_dir_max_angle_b*0.0002908882452175021f);
-                vec_random_direction(path+0x70,g_joba_beam_dir_min_angle_b*0.0002908882452175021f,g_joba_beam_dir_max_angle_b*0.0002908882452175021f);
+                vec_random_direction(path+0x60,g_joba_beam_dir_min_angle_b*DEG_PER_SEC(1),g_joba_beam_dir_max_angle_b*DEG_PER_SEC(1));
+                vec_random_direction(path+0x70,g_joba_beam_dir_min_angle_b*DEG_PER_SEC(1),g_joba_beam_dir_max_angle_b*DEG_PER_SEC(1));
                 vec_random_direction(path+0x80,g_joba_beam_dir_min_c,g_joba_beam_dir_max_c);
                 vec_random_direction(path+0x90,g_joba_beam_dir_min_c,g_joba_beam_dir_max_c);
                 ((PathState *)data)->timer[i]=0;
@@ -173,8 +174,8 @@ void joba_beams_update(Moby *object) {
                 ((PathState *)data)->timer[i]=0;
                 ((PathState *)data)->state[i]=0;
                 path=(u8 *)data+0xA0+i*0xA0;
-                vec_random_direction(path+0x60,g_joba_beam_dir_min_angle_a*0.0002908882452175021f,g_joba_beam_dir_max_angle_a*0.0002908882452175021f);
-                vec_random_direction(path+0x70,g_joba_beam_dir_min_angle_a*0.0002908882452175021f,g_joba_beam_dir_max_angle_a*0.0002908882452175021f);
+                vec_random_direction(path+0x60,g_joba_beam_dir_min_angle_a*DEG_PER_SEC(1),g_joba_beam_dir_max_angle_a*DEG_PER_SEC(1));
+                vec_random_direction(path+0x70,g_joba_beam_dir_min_angle_a*DEG_PER_SEC(1),g_joba_beam_dir_max_angle_a*DEG_PER_SEC(1));
                 vec_random_direction(path+0x80,g_joba_beam_dir_min_b,g_joba_beam_dir_max_b);
                 vec_random_direction(path+0x90,g_joba_beam_dir_min_b,g_joba_beam_dir_max_b);
             }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/ui.h"
+#include "enums/level.h"
 extern int g_current_map_index;
 extern char g_trail_slice_mesh[];
 extern int g_trail_slice_source __attribute__((sda));
@@ -25,7 +26,7 @@ void todano_build_trail_slice_meshes_pal(void)
     int i;
     int offset;
 
-    if (g_current_map_index != 12)
+    if (g_current_map_index != LEVEL_TODANO)
         return;
 
     screen = 0;

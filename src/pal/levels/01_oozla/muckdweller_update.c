@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -62,14 +64,14 @@ void muckdweller_update_pal(Moby *moby)
             if (state->unk_3D0) {
                 muckdweller_find_farthest_anchor(moby, pos);
                 FastVecSub(delta, pos, moby->position);
-                rate = 0.033333335071802139282f;
-                if (FastVecLength(delta) * rate < 0.16000001f)
+                rate = PER_SEC(2);
+                if (FastVecLength(delta) * rate < PAL_SPEED(PER_SEC(8)))
                     speed = FastVecLength(delta) * rate;
                 else
-                    speed = 0.16000001f;
+                    speed = PAL_SPEED(PER_SEC(8));
                 vec_scale_to_length(delta, delta, speed);
                 height = 0;
-                delta[2] = weapon_compute_shot_launch_speed(moby->position, pos, &height, speed, -0.0072000003f);
+                delta[2] = weapon_compute_shot_launch_speed(moby->position, pos, &height, speed, -PAL_ACCEL(0.005f));
                 qcopy(state->reaction.velocity, delta);
                 qcopy(state->target_390, pos);
                 if (moby->next_seq != 12)
@@ -95,7 +97,7 @@ void muckdweller_update_pal(Moby *moby)
         FastVecAdd(moby->position, moby->position, state->reaction.velocity);
         MobySpringTurn(moby, fast_arc_tan(state->aim.position[0] - moby->position[0], state->aim.position[1] - moby->position[1]),
                       state->move.turn_accel, state->move.braking, state->move.max_turn_speed * 2, &state->move.turn_velocity);
-        state->reaction.velocity[2] -= 0.0072000003f;
+        state->reaction.velocity[2] -= PAL_ACCEL(0.005f);
         if (state->reaction.velocity[2] <= 0 && math_fabs(moby->position[2] - state->target_390[2]) < -state->reaction.velocity[2]) {
             moby->anim_speed = 1;
             moby->position[2] = state->target_390[2];
@@ -110,7 +112,7 @@ void muckdweller_update_pal(Moby *moby)
                 if (moby->next_seq != 6)
                     anim_start_blended_pal(moby, 6, 0, 10);
                 moby->anim_speed = 1;
-                state->turn_offset = math_random_signed_float_range(20, 45) * 0.01745329424738884f;
+                state->turn_offset = math_random_signed_float_range(20, 45) * DEG(1);
                 if (state->path_c != -1)
                     state->aim_target = state->path_c;
                 if (state->unk_3D3)
@@ -130,7 +132,7 @@ void muckdweller_update_pal(Moby *moby)
             if ((moby->anim_flags & 2) && !state->timer_3D8) {
                 int wait = math_random_int_range(180, 440);
 
-                wait = ((s32)(wait) * 5 + 2) / 6;
+                wait = PAL_FRAMES(wait);
                 state->timer_3D8 = wait;
                 if (moby->next_seq != 6)
                     anim_start_blended_pal(moby, 6, 7, math_random_int_range(7, 12));
@@ -285,7 +287,7 @@ void muckdweller_update_pal(Moby *moby)
     if (moby->behavior != 5 && moby->behavior >= 3) {
         *(VecQuad *)pos = 0;
         pos[2] = moby->rot[2];
-        *(VecQuad *)delta = *(VecQuad *)pos;
+        vec_copy(delta, pos);
         euler_to_matrix(matrix, delta);
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(old_inverse, moby->rot_rows);
@@ -303,18 +305,18 @@ void muckdweller_update_pal(Moby *moby)
         }
         angle = fast_arc_tan(pos[2], pos[0]);
         pitch = -fast_arc_tan(pos[2], pos[1]);
-        if (angle > 0.69813179969787597656f)
-            angle = 0.69813179969787597656f;
-        else if (angle < -0.69813179969787597656f)
-            angle = -0.69813179969787597656f;
-        if (pitch > 0.69813179969787597656f)
-            pitch = 0.69813179969787597656f;
-        else if (pitch < -0.69813179969787597656f)
-            pitch = -0.69813179969787597656f;
-        math_approach_target_with_direction_mode(&moby->rot[1], angle, 0.0025132746f, 0.0025132746f,
-                      0.12566373f, &state->pitch_velocity, 0);
-        math_approach_target_with_direction_mode(moby->rot, pitch, 0.0025132746f, 0.0025132746f,
-                      0.12566373f, &state->yaw_velocity, 0);
+        if (angle > DEG(40))
+            angle = DEG(40);
+        else if (angle < -DEG(40))
+            angle = -DEG(40);
+        if (pitch > DEG(40))
+            pitch = DEG(40);
+        else if (pitch < -DEG(40))
+            pitch = -DEG(40);
+        math_approach_target_with_direction_mode(&moby->rot[1], angle, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)),
+                      PAL_SPEED(PER_SEC(DEG(360))), &state->pitch_velocity, 0);
+        math_approach_target_with_direction_mode(moby->rot, pitch, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)),
+                      PAL_SPEED(PER_SEC(DEG(360))), &state->yaw_velocity, 0);
     }
     muckdweller_tick_timers_pal(moby);
 }

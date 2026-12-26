@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -59,7 +60,7 @@ void hrugis_boss_update_pal(Moby *obj) {
             level_append_object(obj, hrugis_init_group_states, 0, hrugis_release_group_effects);
         g_boss_flag_a = 0;
         g_boss_flag_b = 0;
-        g_boss_step_rate = 1.0f / (g_boss_time_limit * 5e+01f);
+        g_boss_step_rate = 1.0f / (g_boss_time_limit * 50.0f);
         break;
     case 1:
         if (!vars->list_2C0)
@@ -81,7 +82,7 @@ void hrugis_boss_update_pal(Moby *obj) {
         ((Vec4 *)obj->position)->f[2] = FastSin(vars->unk_2BC) * 4.0f + vars->unk_2B8;
         distance = fast_vec_dist(*(u8 **)(&info->target) + 0x10, obj->position);
         qcopy(&probe, obj->position);
-        probe.f[3] = obj->bsphere[3] * 0.000976559997071f;
+        probe.f[3] = obj->bsphere[3] * 0.00097656f;
         if (fast_bsphere_check(&probe, 64.0f) != -1 && distance >= 24.0f)
             hrugis_play_carried_flash_pal(obj);
         fast_dec_word_timer(&vars->fire_delay);
@@ -128,14 +129,14 @@ void hrugis_boss_update_pal(Moby *obj) {
                 break;
             }
             vars->unk_2D4 += vars->turn_speed;
-            if (vars->unk_2D4 > 3.1415927f) {
+            if (vars->unk_2D4 > PI) {
                 t = g_boss_step_rate;
-                vars->unk_2D4 = 3.1415927f;
+                vars->unk_2D4 = PI;
                 vars->unk_2E0 += t;
             }
             childpos = ((u8 *)vars->childpos) + 0x10;
             qcopy(&oldpos, childpos);
-            t = (FastCos(vars->unk_2D4 - 3.1415927f) + 1.0f) * 0.5f;
+            t = (FastCos(vars->unk_2D4 - PI) + 1.0f) * 0.5f;
             math_l00_interpolate_cubic_vector(childpos, vars->segment_start, vars->segment_end, vars->previous, vars->point, t);
             FastVecSub(&delta, ((u8 *)vars->childpos) + 0x10, &oldpos);
             if (FastVecLength(&delta) >= 0.0001f) {
@@ -157,8 +158,8 @@ void hrugis_boss_update_pal(Moby *obj) {
                 vec_scale_to_length(&f, &f, 4.0f);
                 FastVecAdd(&e, &c, &e);
                 FastVecAdd(&f, &d, &f);
-                energy_strip_create_pal(&c, &e, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402000010014f, 1.1222499609f);
-                energy_strip_create_pal(&d, &f, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402000010014f, 1.1222499609f);
+                energy_strip_create_pal(&c, &e, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
+                energy_strip_create_pal(&d, &f, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
             }
             for (i = 0; i < 16; i++) {
                 math_l00_interpolate_cubic_vector(&a, vars->segment_start, vars->segment_end, vars->previous, vars->point, IntToFloat(i) * 0.0625f);

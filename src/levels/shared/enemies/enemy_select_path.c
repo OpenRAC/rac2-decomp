@@ -33,16 +33,16 @@ s32 enemy_select_path(Moby *moby, s32 path_index, s32 mode) {
     TrooperVars *vars;
     s32 path_param;
 
-    vars = (moby->pvars);
-    (*(s32 *)((s8 *)(vars) + (0x2DC))) = path_index;
+    vars = moby->pvars;
+    (*(s32 *)((s8 *)vars + 0x2DC)) = path_index;
     if (path_index == -1) {
-        (*(s16 *)((s8 *)(vars) + (0x1C8))) = (s16) path_index;
+        (*(s16 *)((s8 *)vars + 0x1C8)) = (s16) path_index;
         return -1;
     }
     path_param = ref_L09_003F7C50_01(moby->position, path_index, 0.0f);
     if (ref_L09_003F7C50_00(moby, path_index, mode, path_param) != 0) {
-        return (*(s16 *)((s8 *)(vars) + (0x1C8)));
+        return (*(s16 *)((s8 *)vars + 0x1C8));
     }
-    (*(s16 *)((s8 *)(vars) + (0x1C8))) = 0;
+    (*(s16 *)((s8 *)vars + 0x1C8)) = 0;
     return -1;
 }

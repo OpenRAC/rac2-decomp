@@ -1,6 +1,8 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
+#include "enums/hero_anim.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -44,9 +46,9 @@ void platinum_bolt_update(Moby *moby)
             moby->rot[1]=math_random_angle();
             moby->rot[2]=math_random_angle();
             ((float *)moby)[0xFC/4]=math_random_angle();
-            vars->spin_z=g_bolt_spin_speed_a*0.0002908882452175021f;
-            vars->spin_y=g_bolt_spin_speed_b*0.0002908882452175021f;
-            vars->spin_x=g_bolt_spin_speed_c*0.0002908882452175021f;
+            vars->spin_z=g_bolt_spin_speed_a*DEG_PER_SEC(1);
+            vars->spin_y=g_bolt_spin_speed_b*DEG_PER_SEC(1);
+            vars->spin_x=g_bolt_spin_speed_c*DEG_PER_SEC(1);
             if (moby->draw_dist<64) moby->draw_dist=64;
             moby->state=1;
             moby_init_randomized_vars(moby);
@@ -58,17 +60,17 @@ void platinum_bolt_update(Moby *moby)
         {
             float phase = FastSin(moby->rot[3]);
             float height = vars->base_position[2]+g_bob_base_height+g_bob_l01_amplitude*phase;
-            float step = g_bolt_spin_speed_a*0.0002908882452175021f;
+            float step = g_bolt_spin_speed_a*DEG_PER_SEC(1);
             float angle;
             moby->position[2]=height;
             angle=FastAddRotations(moby->rot[0],step);
-            step=g_bolt_spin_speed_b*0.0002908882452175021f;
+            step=g_bolt_spin_speed_b*DEG_PER_SEC(1);
             moby->rot[0]=angle;
             angle=FastAddRotations(moby->rot[1],step);
-            step=g_bolt_spin_speed_c*0.0002908882452175021f;
+            step=g_bolt_spin_speed_c*DEG_PER_SEC(1);
             moby->rot[1]=angle;
             angle=FastAddRotations(moby->rot[2],step);
-            step=g_bolt_bob_spin_speed*0.0002908882452175021f;
+            step=g_bolt_bob_spin_speed*DEG_PER_SEC(1);
             moby->rot[2]=angle;
             moby->rot[3]=FastAddRotations(moby->rot[3],step);
         }
@@ -126,7 +128,7 @@ void platinum_bolt_update(Moby *moby)
         }
         {
         Hero *player = &g_hero;
-        if (player->anim_flags&2) set_hero_animation(0,0,30.0f);
+        if (player->anim_flags&2) set_hero_animation(HERO_ANIM_IDLE,0,30.0f);
         if (!moby->seq && fast_dec_word_timer(&vars->glint_delay)) {
             g_platinum_bolt_timer=180;
             msg_box_show_short_text_id(0x124B,-1);

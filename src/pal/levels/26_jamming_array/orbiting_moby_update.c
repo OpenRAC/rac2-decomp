@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -47,7 +49,7 @@ void orbiting_moby_update_pal(Moby *object) {
     case 0:
         if (g_trail_ribbon_template[0].f[3] == 0.0f) {
             position.q = 0;
-            position.f[2] = 2.0943954f;
+            position.f[2] = DEG(120);
             euler_rotation_basis(workspace.init_matrix, &position);
             g_trail_ribbon_template[0].f[3] = 1.0f;
             g_trail_ribbon_template[1].f[3] = 1.0f;
@@ -66,8 +68,8 @@ void orbiting_moby_update_pal(Moby *object) {
         vec_scale_to_length(private->unk_070, private->unk_070, radius);
         FastVecCross(private->unk_060, private->unk_050, private->unk_070);
         vec_scale_to_length(private->unk_060, private->unk_060, radius);
-        private->unk_188 = math_random_signed_float_range(g_orbit_tilt_min[0], g_orbit_tilt_min[1]) * 0.0003490659f;
-        private->unk_180 = math_random_float_range(g_orbit_spin_min[0], g_orbit_spin_min[1]) * 0.0003490659f;
+        private->unk_188 = math_random_signed_float_range(g_orbit_tilt_min[0], g_orbit_tilt_min[1]) * PAL_SPEED(0.00029088825f);
+        private->unk_180 = math_random_float_range(g_orbit_spin_min[0], g_orbit_spin_min[1]) * PAL_SPEED(0.00029088825f);
         private->unk_184 = math_random_angle();
         moby_set_state(object, 1, -1);
         break;
@@ -78,7 +80,7 @@ void orbiting_moby_update_pal(Moby *object) {
         position.f[2] = 0.0f;
         matrix_mul_vec3(object->position, &position, private->unk_050);
         FastVecAdd(object->position, object->position, &g_orbit_center_offset);
-        angle = FastAddRotations(private->unk_184, 1.5707965f);
+        angle = FastAddRotations(private->unk_184, DEG(90));
         workspace.motion.tangent.f[0] = FastCos(angle);
         workspace.motion.tangent.f[1] = FastSin(angle);
         workspace.motion.tangent.f[2] = 0.0f;
@@ -94,7 +96,7 @@ void orbiting_moby_update_pal(Moby *object) {
             selection = (object->command + 1) & 1;
             object->command = selection;
             object->glow_color = g_orbit_object_values[object->command];
-            private->timer = (g_orbit_private_values[object->command] * 5 + 2) / 6;
+            private->timer = PAL_FRAMES(g_orbit_private_values[object->command]);
         }
         trail_advance_samples(object);
         break;

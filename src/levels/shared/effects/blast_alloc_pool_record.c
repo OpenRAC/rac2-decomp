@@ -8,6 +8,7 @@
  * needs -frac2-qcopy with its barrier.
  */
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -85,7 +86,7 @@ PoolRecord *blast_alloc_pool_record(char *owner, int kind, Vec4 *position, float
             FastVecAdd(&slot->position, slot->owner + 0x20, &direction);
             vec_scale_to_length(&offset, &slot->velocity, 0.75f);
             FastVecAdd(&slot->position, &offset, &slot->position);
-            slot->angularSpeed = math_random_signed_float_range(0.05235988646745682f, 0.10471977293491364f);
+            slot->angularSpeed = math_random_signed_float_range(PER_SEC(DEG(180)), PER_SEC(DEG(360)));
             slot->mode = 2;
             slot->kind = 2;
         } else if (kind == secondKind) {
@@ -99,7 +100,7 @@ PoolRecord *blast_alloc_pool_record(char *owner, int kind, Vec4 *position, float
             scale = math_random_float_range(0.25f, 0.5f);
             slot->height = slot->width = scale;
             slot->scale = math_random_float_range(1.0f, 1.5f);
-            slot->strength = math_random_float_range(0.06666667f, 0.083333336f);
+            slot->strength = math_random_float_range(PER_SEC(4), PER_SEC(5));
             random = math_random_int_range(100, 120);
             slot->b = slot->a = random;
             qcopy(&slot->position, position);
@@ -118,17 +119,17 @@ PoolRecord *blast_alloc_pool_record(char *owner, int kind, Vec4 *position, float
             scale = math_random_float_range(0.5f, 1.8f);
             slot->b = slot->a = 90;
             slot->scale = scale * 0.7f;
-            slot->strength = 0.20833334f;
+            slot->strength = PER_SEC(12.5f);
             vec_scale_to_length(&direction, slot->owner, 0.1f);
             FastVecAdd(&slot->position, slot->owner + 0x20, &direction);
             vec_scale_to_length(&offset, &slot->velocity, 0.75f);
             FastVecAdd(&slot->position, &offset, &slot->position);
-            slot->angularSpeed = math_random_signed_float_range(0.05235988646745682f, 0.10471977293491364f);
+            slot->angularSpeed = math_random_signed_float_range(PER_SEC(DEG(180)), PER_SEC(DEG(360)));
             slot->mode = 2;
         }
         slot->colorB = slot->colorA = 0x103080;
-        slot->gravity = 0.00055555557f;
-        scale = math_random_signed_float_range(0.3141593f, 0.35633811354637146f);
+        slot->gravity = PER_SEC_SQ(2);
+        scale = math_random_signed_float_range(DEG(18), 0.3563381f);
         slot->randomB = slot->randomA = scale;
         slot->phase = math_random_angle();
         slot->reserved = 0;

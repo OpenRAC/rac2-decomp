@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 
@@ -50,8 +51,8 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
     float *pp = p;
     float *dd = d;
 
-    *(VecQuad *)p = *(VecQuad *)pos;
-    *(VecQuad *)d = *(VecQuad *)dir;
+    vec_copy(p, pos);
+    vec_copy(d, dir);
     moby = CreateMoby(0x4EA /* moby class 1258 */);
     if (moby) {
         state = moby->state;
@@ -65,7 +66,7 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
         moby->fF8 = fast_arc_tan(d[0], dd[1]);
         qcopy(moby->pos, pp);
         qcopy(state->dir, dd);
-        state->f10 = math_random_float_range(-0.031415932f, 0.031415932f);
+        state->f10 = math_random_float_range(-PAL_SPEED(PER_SEC(DEG(90))), PAL_SPEED(PER_SEC(DEG(90))));
         state->f14 = 0;
         state->h1C = life;
         state->h1E = life;

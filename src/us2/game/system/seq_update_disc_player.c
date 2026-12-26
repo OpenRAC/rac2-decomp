@@ -1,8 +1,10 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/save.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "structs/pad.h"
 #include "globals/disc_player_seq_state.h"
 #include "structs/disc_table.h"
 
@@ -25,7 +27,6 @@ extern DiscPlayerSeqState g_disc_player_seq_state;
 
 extern DiscTable g_disc_table;
 
-extern int g_pad_held_flags;
 extern short g_sequence_active_flag;
 extern unsigned char g_language __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
@@ -43,7 +44,7 @@ void seq_update_disc_player_us2(void)
     int i;
     int frame;
 
-    if (g_pad_held_flags & 2) {
+    if (g_pad_state.pressed & PAD_R2) {
         if (g_level_sequence_state == 0) {
             g_disc_player_seq_state.row = 1;
             g_level_sequence_state = 1;
@@ -176,7 +177,7 @@ void seq_update_disc_player_us2(void)
         break;
     }
     case 4: {
-        ApproachValue(&g_screen_fade, 0.0f, 0.06666667f);
+        ApproachValue(&g_screen_fade, 0.0f, PER_SEC(4));
         if (data_query_shared_block()) {
             g_disc_player_seq_state.state = 2;
             g_disc_player_seq_state.frame = g_disc_player_seq_table.rows[g_disc_player_seq_state.row].frame;

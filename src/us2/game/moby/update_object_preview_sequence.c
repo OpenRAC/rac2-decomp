@@ -1,6 +1,7 @@
 #include "names.h"
 /* UpdateObjectPreviewSequence_us2, the USA v2.00 copy of UpdateObjectPreviewSequence: the same C, where rename help_show_message_for_id becomes help_show_message_for_id_us2. */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -73,8 +74,8 @@ void UpdateObjectPreviewSequence_us2(void)
             g_object_preview_state.s0_e = 0;
             qcopy(object->rot, g_active_camera.rot);
             if (g_object_preview_state.spin)
-                object->rot[1] = FastAddRotations(object->rot[1], -1.5707964897155762f);
-            angle = 0.5621705651283264f;
+                object->rot[1] = FastAddRotations(object->rot[1], -DEG(90));
+            angle = 0.56217057f;
             sine = FastSin(angle);
             tangent = sine / FastCos(angle);
             g_fov_tangent = tangent;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
     PairedSparkEmitterUpdateVars *vars = moby->pvars;
     char *glow_a, *glow_b, *glow_c;
     if ((unsigned char)moby->state == 0) {
-        vars->timer = ((s32)(math_random_int_below(40)) * 5 + 2) / 6;
+        vars->timer = PAL_FRAMES(math_random_int_below(40));
         moby->state = 1;
         moby->update_dist = 100;
         vars->unk_18 = 0;

@@ -1,6 +1,7 @@
 /* UpdateTodanoPathDriver_pal, the PAL copy of UpdateTodanoPathDriver: the same C, where rename part_spawn_driver_spark_bursts becomes part_spawn_driver_spark_bursts_pal; rename anim_start_blended becomes anim_start_blended_pal; rename space_tourist_launch becomes space_tourist_launch_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -107,7 +108,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         path = g_path_zone_table[state->path0];
         math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
-                     0.020000001f,0.002f,0.40000004f);
+                     PAL_ACCEL(PER_SEC_SQ(50)),PAL_ACCEL(PER_SEC_SQ(5)),PAL_SPEED(PER_SEC(20)));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts_pal(self);
         state->rotation[1] *= -0.333f;
@@ -150,7 +151,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         path = g_path_zone_table[state->path1];
         math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
-                     0.002f,0.002f,0.40000004f);
+                     PAL_ACCEL(PER_SEC_SQ(5)),PAL_ACCEL(PER_SEC_SQ(5)),PAL_SPEED(PER_SEC(20)));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts_pal(self);
         state->rotation[1] *= -0.333f;
@@ -187,9 +188,9 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         path = g_path_zone_table[state->path2];
         math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
-                     g_driver_turn_speed*0.00040000002f,
-                     g_driver_turn_speed*0.00040000002f,
-                     g_driver_move_speed*0.020000001f);
+                     g_driver_turn_speed*PAL_ACCEL(PER_SEC_SQ(1)),
+                     g_driver_turn_speed*PAL_ACCEL(PER_SEC_SQ(1)),
+                     g_driver_move_speed*PAL_SPEED(PER_SEC(1)));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts_pal(self);
         state->rotation[1] *= -0.333f;
@@ -219,11 +220,11 @@ void UpdateTodanoPathDriver_pal(Moby *self)
     if (self->state != 7) {
         qcopy(self->position,state->position);
         qcopy(self->rot,state->rotation);
-        state->phase0 = FastAddRotations(state->phase0,g_driver_tilt_x_speed*0.0003490659f);
-        self->rot[0] = FastAddRotations(g_driver_tilt_x_amplitude*(FastSin(state->phase0)*0.017453294f),state->rotation[0]);
-        state->phase1 = FastAddRotations(state->phase1,g_driver_tilt_y_speed*0.0003490659f);
-        self->rot[1] = FastAddRotations(g_driver_tilt_y_amplitude*(FastSin(state->phase1)*0.017453294f),state->rotation[1]);
-        state->phase2 = FastAddRotations(state->phase2,g_driver_bob_speed*0.0003490659f);
+        state->phase0 = FastAddRotations(state->phase0,g_driver_tilt_x_speed*PAL_SPEED(DEG_PER_SEC(1)));
+        self->rot[0] = FastAddRotations(g_driver_tilt_x_amplitude*(FastSin(state->phase0)*DEG(1)),state->rotation[0]);
+        state->phase1 = FastAddRotations(state->phase1,g_driver_tilt_y_speed*PAL_SPEED(DEG_PER_SEC(1)));
+        self->rot[1] = FastAddRotations(g_driver_tilt_y_amplitude*(FastSin(state->phase1)*DEG(1)),state->rotation[1]);
+        state->phase2 = FastAddRotations(state->phase2,g_driver_bob_speed*PAL_SPEED(DEG_PER_SEC(1)));
         self->position[2] += g_driver_bob_amplitude*FastSin(state->phase2);
     }
 }

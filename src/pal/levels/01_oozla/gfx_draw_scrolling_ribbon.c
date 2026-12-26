@@ -1,6 +1,7 @@
 /* gfx_draw_scrolling_ribbon_pal, the PAL copy of gfx_draw_scrolling_ribbon: the same C, where 1.0f / 60.0f becomes
    0.020000001f. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -124,7 +125,7 @@ void gfx_draw_scrolling_ribbon_pal(Moby *moby)
         q.uv[3][1]=q.uv[2][1]=v+1.0f;
         while(t<1.0f) {
             int rgb = 0xFFFFFF;
-            angle=math_ease_out_quad(FastSin(t*3.14159274f))*128.0f;
+            angle=math_ease_out_quad(FastSin(t*PI))*128.0f;
             q.colors[0]=q.colors[1]=q.colors[2];
             color=FloatToInt((g_ribbon_alpha_scale*angle)* vars->unk_AC);
             q.colors[2]=q.colors[3]=(q.colors[0]&rgb)|(color<<24);

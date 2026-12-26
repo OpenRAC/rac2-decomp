@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/audio.h"
+#include "enums/level.h"
 /* one_shot_trigger_update_pal, the PAL copy of one_shot_trigger_update: the same C with the callee is PAL's
    value_set_entry_by_index_pal. */
 
@@ -25,7 +26,7 @@ void one_shot_trigger_update_pal(struct TriggerState *self) {
     }
     if (g_destroyed_target_count < 14)
         return;
-    if (g_current_map_index != 16)
+    if (g_current_map_index != LEVEL_SNIVELAK)
         return;
     if (g_one_shot_trigger_done != 0)
         return;

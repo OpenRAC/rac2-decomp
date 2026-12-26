@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -35,14 +36,14 @@ int object_pull_toward_hero(Moby *object) {
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
-            step = g_pull_step_speed * 0.01666666753590107f;
+            step = g_pull_step_speed * PER_SEC(1);
             if (length < step)
                 step = length;
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
             FastVecAdd(object->position, object->position, delta);
-            delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_pull_side_speed;
-            delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_pull_side_speed;
+            delta[0] = FastCos(FastAddRotations(heading, DEG(90))) * PER_SEC(1) * g_pull_side_speed;
+            delta[1] = FastSin(FastAddRotations(heading, DEG(90))) * PER_SEC(1) * g_pull_side_speed;
             delta[2] = 0.0f;
             FastVecAdd(object->position, object->position, delta);
         }

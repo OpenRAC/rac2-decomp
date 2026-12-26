@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -65,7 +67,7 @@ void spawner_l08_update_pal(Moby *moby)
         index=list_count_entries(moby,vars);
         if(vars->max_alive>vars->alive_count && index!=-1) {
             moby->state=2;
-            if(moby->next_seq!=1) anim_start_blended(moby,1,0,((s32)(10)*5+2)/6);
+            if(moby->next_seq!=1) anim_start_blended(moby,1,0,PAL_FRAMES(10));
         }
         break;
     case 2: {
@@ -73,7 +75,7 @@ void spawner_l08_update_pal(Moby *moby)
         float speed;
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
             moby->state=1;
-            if(moby->next_seq) anim_start_blended(moby,0,0,((s32)(10)*5+2)/6);
+            if(moby->next_seq) anim_start_blended(moby,0,0,PAL_FRAMES(10));
             break;
         }
         if(!math_is_value_within_step_pal(moby,12.0f)) break;
@@ -121,7 +123,7 @@ void spawner_l08_update_pal(Moby *moby)
         {float height=coll_probe_ground_height_below(&frame.target,0,0.5f);
         if(height!=0.0f) *(float *)((u8 *)(&frame.target) + 8)=height;}
         FastVecSub(&frame.direction,&frame.target,moby->position);
-        speed=FastVecLength(&frame.direction)/g_spawner_speed_divisor<0.09600001f ? FastVecLength(&frame.direction)/g_spawner_speed_divisor : 0.09600001f;
+        speed=FastVecLength(&frame.direction)/g_spawner_speed_divisor<PAL_SPEED(PER_SEC(4.8f)) ? FastVecLength(&frame.direction)/g_spawner_speed_divisor : PAL_SPEED(PER_SEC(4.8f));
         vec_scale_to_length(&frame.direction,&frame.direction,speed);
         moby_transform_joint_to_world(moby,0,&frame.velocity);
         vec_scale_to_length(&frame.step,&frame.direction,0.05f);
@@ -129,7 +131,7 @@ void spawner_l08_update_pal(Moby *moby)
         FastVecAdd(&frame.velocity,&frame.velocity,&frame.step);
         *(float *)((u8 *)(&frame.direction) + 8)=weapon_compute_shot_launch_speed(&frame.velocity,&frame.target,0,speed,-0.00392f);
         pool_alloc_owned_object(moby,&frame.velocity,&frame.direction);
-        vars->timer=((s32)(*(s16 *)&vars->start_delay)*5+2)/6;
+        vars->timer=PAL_FRAMES(*(s16 *)&vars->start_delay);
         vars->alive_count++;
         break;
     }
@@ -137,12 +139,12 @@ void spawner_l08_update_pal(Moby *moby)
         knockback_step(moby,&vars->knock);
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
             moby->state=1;
-            if(moby->next_seq) anim_start_blended(moby,0,0,((s32)(20)*5+2)/6);
+            if(moby->next_seq) anim_start_blended(moby,0,0,PAL_FRAMES(20));
         }
         break;
     case 4:
         if(knockback_step(moby,&vars->knock)&0x40) {
-            vec_scale_to_length(&frame.target,g_normalize_length_vec,0.20000002f);
+            vec_scale_to_length(&frame.target,g_normalize_length_vec,PAL_SPEED(PER_SEC(10)));
             SpawnExplosionEffects(moby,&frame.target,0,0.0f,0.0f,30,8,20,8.0f,4.0f,18.0f,1.0f,1,15.0f,1,1,-1,0,0x810001);
             DeleteMoby(moby);
         }

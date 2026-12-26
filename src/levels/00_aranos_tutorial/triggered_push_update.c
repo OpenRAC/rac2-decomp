@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -49,8 +50,8 @@ void triggered_push_update(Moby *object) {
     }
     if (object->state == 1) {
         angle = object->rot[2];
-        pi = 3.141593f;
-        ratio = 0.4166667f;
+        pi = DEG(180);
+        ratio = PER_SEC(25);
         args.first = ref_L00_003CF438_02(angle + pi) * ratio;
         args.second = ref_L00_003CF438_03(object->rot[2] + pi) * ratio;
         args.flag = 0;

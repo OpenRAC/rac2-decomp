@@ -15,6 +15,8 @@
  *   sched1's order, which decides local-alloc's FP registers in this long block (calls do not end it).
  */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -403,11 +405,11 @@ void RideableMobyUpdate(RideMoby *moby)
         thrust *= vars->engine_power;
         vars->throttle = speed;
         hover_height = g_hover_ground_height_high * vars->engine_power + g_hover_ground_height_low * (1.0f - vars->engine_power);
-        pitch = pitch * 0.017453294f;
+        pitch = pitch * DEG(1);
         pitch *= g_hover_pitch_damp;
         {
             f32 raw = FastVecLength(vars);
-            f32 frame = 0.016666668f;
+            f32 frame = PER_SEC(1);
             f32 current_speed = raw * vars->engine_power;
             f32 top = g_hover_top_speed_scale * frame;
             f32 capped_speed = current_speed < top ? current_speed : top;
@@ -415,11 +417,11 @@ void RideableMobyUpdate(RideMoby *moby)
 
             rate = turn * (capped_speed / top * g_hover_turn_blend + (1.0f - g_hover_turn_blend)
                 + g_hover_blend_offset * (1.0f - vars->engine_power));
-            slew = rate * 0.000290888245f;
+            slew = rate * DEG_PER_SEC(1);
             cruise = g_hover_cruise_speed * frame;
             vars->heading = FastAddRotations(vars->heading, g_hover_slew_rate * slew);
             gain = g_hover_gain_blend * speed + (1.0f - g_hover_gain_blend);
-            rad = turn * 0.017453294f;
+            rad = turn * DEG(1);
             target = g_hover_roll_target_scale * rad * vars->engine_power;
             vars->roll += (target * gain - moby->rot.f[0]) * g_hover_roll_gain;
             dir[0] = FastCos(vars->heading);
@@ -439,7 +441,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 f32 turn_amount = math_fabs(turn), accel_factor = IntegerPower(2, (cruise - current_speed) / cruise);
                 {
                     f32 t = speed + g_hover_steer_gain * turn_amount * sign;
-                    t *= 0.00027777778f;
+                    t *= PER_SEC_SQ(1);
                     moby->x48 += (speed * g_hover_speed_to_tilt - moby->x48) * 0.02f;
                     t *= g_hover_time_scale;
                     forward_accel = t * accel_factor;
@@ -457,16 +459,16 @@ void RideableMobyUpdate(RideMoby *moby)
             }
         }
         if (g_hover_timer_limit - g_hover_timer_margin < vars->jump_frames) {
-            vars->vel_z += g_hover_speed_gain * 0.00027777778f;
+            vars->vel_z += g_hover_speed_gain * PER_SEC_SQ(1);
         } else {
-            vars->vel_z -= g_hover_gravity * 0.00027777778f;
+            vars->vel_z -= g_hover_gravity * PER_SEC_SQ(1);
         }
         if (ground != 0.0f) {
             can_thrust = 1;
             if (ground + hover_height < next_position[2]) {
                 vars->pitch = FastAddRotations(vars->pitch,
                     fast_subtract_rotations(pitch, vars->pitch) * g_hover_pitch_follow_b);
-                if (g_current_map_index == 8) {
+                if (g_current_map_index == LEVEL_TABORA) {
                     can_thrust = 0;
                 }
             } else {
@@ -508,7 +510,7 @@ void RideableMobyUpdate(RideMoby *moby)
             if (can_thrust) {
                 vec_scale_to_length(accel, (u8 *)moby + 0xC0, forward_accel);
                 {
-                    f32 climb = lift * 0.00027777778f;
+                    f32 climb = lift * PER_SEC_SQ(1);
                     vec_scale_to_length(work.basis[0], (u8 *)moby + 0xD0, g_hover_climb_scale * climb * vars->engine_power);
                 }
                 FastVecAdd(accel, accel, work.basis[0]);
@@ -575,7 +577,7 @@ void RideableMobyUpdate(RideMoby *moby)
         moby_transform_joint_to_world(moby, 0, work.query.position.f);
         work.query.position.f[2] += g_hover_probe_lift;
         coll_process_hit(work.query.position.f, g_hover_hit_radius, 0, moby, &work.query.request);
-        if (FastVecLength(vars) > g_hover_min_move_speed * 0.016666668f) {
+        if (FastVecLength(vars) > g_hover_min_move_speed * PER_SEC(1)) {
             f32 vA0[4] __attribute__((aligned(16)));
 
             moby_transform_joint_to_world(moby, 3, vA0);
@@ -592,7 +594,7 @@ void RideableMobyUpdate(RideMoby *moby)
         g_hero.moby->ray_collision = 0;
         hero_l08_set_move_state(HERO_STATE_IDLE, 1);
         g_hero.ship_class = -1;
-        g_hero.motion.platform_delta[2] = 0.16666667f;
+        g_hero.motion.platform_delta[2] = PER_SEC(10);
         g_hero.ship_moby = 0;
         g_hero.motion.pos[2] += 1.0f;
         if (vars->target_marker != 0) {
@@ -626,22 +628,22 @@ void RideableMobyUpdate(RideMoby *moby)
     }
     vars->base_z = moby->pos.f[2];
     {
-        f32 t = vars->engine_power * 0.000290888245f;
+        f32 t = vars->engine_power * DEG_PER_SEC(1);
         vars->bob_phase = FastAddRotations(vars->bob_phase, g_hover_sway_rate * t);
     }
     {
         f32 t;
         vars->bob_offset = FastSin(vars->bob_phase) * g_hover_sway_scale * vars->engine_power;
         moby->pos.f[2] += vars->bob_offset * vars->engine_power;
-        t = vars->engine_power * 0.000290888245f;
-        moby_wobble(moby, (u8 *)vars + 0x50, (u8 *)vars + 0x54, g_hover_tilt_degrees * 0.017453294f,
+        t = vars->engine_power * DEG_PER_SEC(1);
+        moby_wobble(moby, (u8 *)vars + 0x50, (u8 *)vars + 0x54, g_hover_tilt_degrees * DEG(1),
             g_hover_tilt_rate_x * t, g_hover_tilt_rate_y * t);
     }
     moby->rot.f[2] = vars->heading;
     moby->rot.f[0] = FastAddRotations(moby->rot.f[0], vars->roll);
     moby->rot.f[1] = FastAddRotations(moby->rot.f[1], vars->pitch);
     if (moby->state == 3) {
-        if (g_current_map_index == 8) {
+        if (g_current_map_index == LEVEL_TABORA) {
             switch (vars->indicator_state) {
             case 0:
                 if (vars->target_distance < g_hud_l08_bar_threshold) {

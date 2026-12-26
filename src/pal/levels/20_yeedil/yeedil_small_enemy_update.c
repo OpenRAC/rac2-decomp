@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "vector_math.h"
@@ -68,12 +69,12 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
         float distance;
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq != 2) anim_start_blended_pal(obj, 2, 0, 17);
-            st->move.max_speed = g_yeedil_small_speed_a * 0.020000001f;
-            st->turn_speed = 1.0471977f;
+            st->move.max_speed = g_yeedil_small_speed_a * PAL_SPEED(PER_SEC(1));
+            st->turn_speed = DEG(60);
         }
         distance = vec_distance_xy(obj->position, g_hero.motion.pos);
-        if (distance < g_yeedil_small_near_distance) st->turn_speed = 2.0943954f;
-        else if (g_yeedil_small_far_distance < distance) st->turn_speed = 1.0471977f;
+        if (distance < g_yeedil_small_near_distance) st->turn_speed = DEG(120);
+        else if (g_yeedil_small_far_distance < distance) st->turn_speed = DEG(60);
         if (st->move.blocked_frames == 50) {
             st->move.blocked_frames = 0;
             st->turns_left = (st->turns_left + 1) & 1;
@@ -88,7 +89,7 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
     case 3:
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq != 2) anim_start_blended_pal(obj, 2, 0, 8);
-            st->move.max_speed = g_yeedil_small_speed_b * 0.020000001f;
+            st->move.max_speed = g_yeedil_small_speed_b * PAL_SPEED(PER_SEC(1));
         }
         moby_turn_toward_target_and_step_pal(obj, g_hero.motion.pos, 0.0f);
         if (st->move.target_distance < g_yeedil_small_leave_distance) moby_set_state(obj, 4, -1);
@@ -100,8 +101,8 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
         }
         distance = moby_get_anim_value(obj);
         if (obj->seq == obj->next_seq && distance >= 9.0f && distance <= 17.0f) {
-            float accel = g_yeedil_small_accel_b * 0.00040000002f;
-            float speed = g_yeedil_small_speed_c * 0.020000001f;
+            float accel = g_yeedil_small_accel_b * PAL_ACCEL(PER_SEC_SQ(1));
+            float speed = g_yeedil_small_speed_c * PAL_SPEED(PER_SEC(1));
             st->move.braking = accel;
             st->move.max_speed = speed;
             st->move.accel = accel;
@@ -112,8 +113,8 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
                 g_hero.motion.pos[1] - obj->position[1]));
         }
         {
-            float accel = g_yeedil_small_accel_a * 0.00040000002f;
-            float speed = g_yeedil_small_speed_b * 0.020000001f;
+            float accel = g_yeedil_small_accel_a * PAL_ACCEL(PER_SEC_SQ(1));
+            float speed = g_yeedil_small_speed_b * PAL_SPEED(PER_SEC(1));
             st->move.braking = accel;
             st->move.max_speed = speed;
             st->move.accel = accel;
@@ -137,7 +138,7 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
         matrix_mul_vec3(st->push_velocity, st->push_velocity, matrix);
         length = vec_length_xy(st->push_velocity);
         if (length < 0.060000002f) {
-            ApproachValue(&length, 0.0f, 0.004f);
+            ApproachValue(&length, 0.0f, PAL_ACCEL(PER_SEC_SQ(10)));
             if (length <= 0.0f) moby_set_state(obj, 1, 1);
             else vec_set_length_xy(st->push_velocity, st->push_velocity, length);
         }

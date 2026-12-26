@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/particle.h"
 #include "pvars/destructible_object.h"
@@ -90,8 +91,8 @@ void extermibot_beam_update(Moby *moby) {
    u8 *amplitudes_b=vars->swing_sizes_b,*amplitudes_a=vars->swing_sizes_a,*angle_speeds_b=vars->swing_speeds_b,*angle_speeds_a=vars->swing_speeds_a;
    int i;
    for(i=1;i>=0;i--) {
-    vec_random_direction(angle_speeds_a,0.232710599899292f,0.290888249874115f);
-    vec_random_direction(angle_speeds_b,0.232710599899292f,0.290888249874115f);
+    vec_random_direction(angle_speeds_a,DEG_PER_SEC(800),DEG_PER_SEC(1000));
+    vec_random_direction(angle_speeds_b,DEG_PER_SEC(800),DEG_PER_SEC(1000));
     vec_random_direction(amplitudes_a,2,5);vec_random_direction(amplitudes_b,2,5);
     angle_speeds_a+=0xa0;angle_speeds_b+=0xa0;amplitudes_a+=0xa0;amplitudes_b+=0xa0;
    }
@@ -152,8 +153,8 @@ void extermibot_beam_update(Moby *moby) {
    { u8 *amplitudes_b=vars->swing_sizes_b,*amplitudes_a=vars->swing_sizes_a,*angle_speeds_b=vars->swing_speeds_b,*angle_speeds_a=vars->swing_speeds_a;
    int i;
    for(i=1;i>=0;i--) {
-    vec_random_direction(angle_speeds_a,0.232710599899292f,0.290888249874115f);
-    vec_random_direction(angle_speeds_b,0.232710599899292f,0.290888249874115f);
+    vec_random_direction(angle_speeds_a,DEG_PER_SEC(800),DEG_PER_SEC(1000));
+    vec_random_direction(angle_speeds_b,DEG_PER_SEC(800),DEG_PER_SEC(1000));
     vec_random_direction(amplitudes_a,1,1.7f);vec_random_direction(amplitudes_b,1,1.7f);
     angle_speeds_a+=0xa0;angle_speeds_b+=0xa0;amplitudes_a+=0xa0;amplitudes_b+=0xa0;
    } }
@@ -268,7 +269,7 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
         sign = math_random_int_below(2);
         if (sign == 0)
             sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(0.05f, 3.0f) * (1.0f / 60.0f);
         vec_scale_to_length((char *)velocity, (char *)velocity, speed);
@@ -290,7 +291,7 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
             particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0.002f, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
+            particle = part_spawn_ground_effect(point, 40, size * 1.4350001f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         }
         if (particle)
             particle->draw_range = FloatToInt(4.0f) + 0x70;
@@ -334,7 +335,7 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
         sign = math_random_int_below(2);
         if (sign == 0)
             sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(0.05f, 3.0f) * (1.0f / 60.0f);
         vec_scale_to_length((char *)velocity, (char *)velocity, speed);
@@ -385,7 +386,7 @@ void spinning_target_update(Moby *obj) {
         }
         hit_flash = (u8 *)state + 0x50;
         obj->rot[2] = FastAddRotations(obj->rot[2],
-                                               state->spin_speed * 0.000290888245f);
+                                               state->spin_speed * DEG_PER_SEC(1));
         hit_damage = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x230000, 0));
         if (hit_damage > 0.0f) {
             state->fade.color[0] = 0xFF;
@@ -473,7 +474,7 @@ void destructible_object_update(Moby *object)
                 PlayMobySound(0, 0, object);
                 FastVecSub(direction, object->position, g_hero.motion.pos);
                 vec_transform_and_set_height(object, direction, direction, 0, 0.0f);
-                vec_scale_to_length((char *)direction, (char *)direction, 0.10000001f);
+                vec_scale_to_length((char *)direction, (char *)direction, PER_SEC(6));
                 part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
                 SetDeathBits(object, 0, 3);
                 DeleteMoby(object);

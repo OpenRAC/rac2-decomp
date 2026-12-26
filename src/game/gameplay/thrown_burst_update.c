@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/thrown_burst.h"
@@ -44,9 +45,9 @@ void thrown_burst_update(Moby *self)
     }
     /* Fall through to move the object on its first update. */
     case 1:
-        *(VecQuad *)previous = *(VecQuad *)self->position;
+        vec_copy(previous, self->position);
         FastVecAdd(self->position, self->position, state);
-        state->velocity[2] -= 0.00305555575f;
+        state->velocity[2] -= PER_SEC_SQ(11);
         self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
         self->rot[2] = FastAddRotations(self->rot[2], state->unk_18);
         part_claim_spark_record(self);
@@ -61,14 +62,14 @@ void thrown_burst_update(Moby *self)
             PlayMobySound(0, 0, self);
             FastVecScale(state->direction, g_coll_hit_position + 0x20, 0.0009765625f);
             vec_scale_to_length(state->direction, state->direction, 1.0f);
-            *(VecQuad *)state->origin = *(VecQuad *)g_coll_hit_position;
+            vec_copy(state->origin, g_coll_hit_position);
             if (!state->has_landed) {
                 float *v = velocity;
                 int i;
                 for (i = 7; i >= 0; i--) {
                     angle = math_random_angle();
-                    elevation = math_random_float_range(0.392699093f, 3.14159274f);
-                    vec_build_spherical_offset(v, 0.13333334f, angle, elevation);
+                    elevation = math_random_float_range(0.3926991f, PI);
+                    vec_build_spherical_offset(v, PER_SEC(8), angle, elevation);
                     part_spawn_white_flash(self->position, v, 0, -1.0f);
                 }
             }
@@ -77,7 +78,7 @@ void thrown_burst_update(Moby *self)
     case 2:
         SpawnObjectParticle(self, self->position, 0.1f);
         FastVecAdd(self->position, self->position, state);
-        state->velocity[2] -= 0.00152777787f;
+        state->velocity[2] -= PER_SEC_SQ(5.5f);
         self->alpha -= 4;
         fast_dec_word_timer((int *)&state->timer);
         if (self->alpha > 4) self->alpha -= 4;

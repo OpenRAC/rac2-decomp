@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/audio.h"
@@ -74,10 +75,10 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         if(vars->aim.found==1) {
             moby_set_state(moby,5,2);
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
-        } else if(vec_distance_xy(moby->position,(g_hero.motion.pos))>24.0f && vars->idle_delay==0) moby_set_state(moby,1,0);
+        } else if(vec_distance_xy(moby->position,g_hero.motion.pos)>24.0f && vars->idle_delay==0) moby_set_state(moby,1,0);
         break;
     case 2:
-        if(flag_set_second_pending(moby)) { float upper=g_sweeper_bot_turn_range_abs[1]; vars->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
+        if(flag_set_second_pending(moby)) { float upper=g_sweeper_bot_turn_range_abs[1]; vars->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*DEG(1); }
         if(vars->aim.found!=1) {
             moby_set_state(moby,3,1);
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
@@ -91,9 +92,9 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
             FastVecAdd(&position,&position,moby->position);
             PlayMobySound(2,0,moby);
             part_spawn_explosion_with_sparks(moby,&position,-1,0.333f,0.0f);
-            FastVecSub(&push_dir,moby->position,(g_hero.motion.pos));
+            FastVecSub(&push_dir,moby->position,g_hero.motion.pos);
             push_dir.f[2]=0;
-            vec_scale_to_length(&push_dir,&push_dir,0.10000001f);
+            vec_scale_to_length(&push_dir,&push_dir,PER_SEC(6));
             part_spawn_masked_debris(moby,31,g_effect_descriptor_default,3.0f,6.0f,3.0f,6.0f,255);
             if(g_hero.state.current==HERO_STATE_RIDE) {
                 g_bot_hit_count=g_bot_hit_count+1;
@@ -168,7 +169,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         angle=fast_arc_tan(vars->aim.position[0]-moby->position[0],vars->aim.position[1]-moby->position[1]);
         moby_start_effect_from_entry(moby,angle);
         enemy_aim_toward_target(moby,vars->aim.position,16,vars->turn_side,-1.0f,-1.0f);
-        if(moby->state_time>60 && vec_distance_xy(moby->position,(g_hero.motion.pos))<scale*speed) {
+        if(moby->state_time>60 && vec_distance_xy(moby->position,g_hero.motion.pos)<scale*speed) {
             moby_set_state(moby,6,-1);
             if(moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         }

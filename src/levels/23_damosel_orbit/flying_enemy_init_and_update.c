@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -157,13 +158,13 @@ void flying_enemy_init_and_update(Moby *moby)
         vars->f1B2 = -1;
         vars->f1B3 = -1;
         fps = g_enemy_effect_param;
-        vars->f15C = 0.5833334f;
+        vars->f15C = PER_SEC(35);
         vars->f188 = 3;
         vars->f174 = 4.0f;
-        vars->f160 = 0.06666667f;
-        vars->f164 = 0.041666668f;
-        vars->f168 = 0.083333336f;
-        vars->f16C = 0.016666668f;
+        vars->f160 = PER_SEC(4);
+        vars->f164 = PER_SEC(2.5f);
+        vars->f168 = PER_SEC(5);
+        vars->f16C = PER_SEC(1);
         vars->f170 = 3.0f;
         vars->f17C = 0.4f;
         vars->f19C = 150.0f / fps;
@@ -171,15 +172,15 @@ void flying_enemy_init_and_update(Moby *moby)
         vars->f139 = 6;
         vars->f198 = 40.0f / fps;
         vars->f84 = 4.0f;
-        vars->f70 = 0.0044444446f;
-        vars->f74 = 0.0044444446f;
-        vars->f78 = 0.20000002f;
+        vars->f70 = PER_SEC_SQ(16);
+        vars->f74 = PER_SEC_SQ(16);
+        vars->f78 = PER_SEC(12);
         vars->f50 = 2.5f;
         vars->f54 = 0.75f;
         vars->f60 = 2.0f;
         vars->f58 = 2.75f;
         vars->f5C = 2.75f;
-        vars->f80 = 0.78539824f;
+        vars->f80 = DEG(45);
         vars->f20 = g_enemy_effect_param;
         vars->f24 = g_enemy_effect_param;
         vars->f28 = 3;
@@ -201,7 +202,7 @@ void flying_enemy_init_and_update(Moby *moby)
     }
     if (moby->state == 13)
         return;
-    moby_set_controller_speed_limits(moby, 0.0044444446f, 0.13333334f, 0.0017453295f, 0.20943955f);
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(6), PER_SEC(DEG(720)));
     size_factor = 1.4f;
     if (moby->state == 2)
         size_factor = 0.7f;

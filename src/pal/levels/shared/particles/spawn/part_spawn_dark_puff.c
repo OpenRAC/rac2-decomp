@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "pvars/colliding_trail_projectile.h"
 #include "structs/vector.h"
@@ -32,7 +33,7 @@ unsigned char *part_spawn_dark_puff_pal(VecQuad *position, float *velocity, int 
         *(float *)(motion + 0x18) = math_random_float_range(0.125f, 0.15f) * 105000.0f;
         *(float *)(motion + 0x1C) = math_random_float_range(0.25f, 0.5f) * 210000.0f;
         motion[0x14] = FloatToInt(scale * 128.0f);
-        motion[0x15] = FloatToInt(math_random_float_range(0.9f, 1.1f) * 12.800001f);
+        motion[0x15] = FloatToInt(math_random_float_range(0.9f, 1.1f) * PAL_SPEED(PER_SEC(640)));
         motion[0x16] = FloatToInt(math_random_float_range(0.0f, 0.0125f) * 128.0f);
         motion[0x17] = 0;
         particle->color = ((unsigned)motion[0x12] << 24) | 0x103080;
@@ -72,7 +73,7 @@ unsigned char *part_spawn_accelerated_puff_pal(VecQuad *position, CollidingTrail
         motion[0xE] = lifetime;
         motion[0x1E] = FloatToInt(math_random_float_range(0.15f, 0.25f) * 128.0f);
         motion[0x1F] = FloatToInt(math_random_float_range(0.5f, 1.0f) * 128.0f);
-        motion[0x1C] = FloatToInt(math_random_float_range(0.9f, 1.1f) * 12.800001f);
+        motion[0x1C] = FloatToInt(math_random_float_range(0.9f, 1.1f) * PAL_SPEED(PER_SEC(640)));
         motion[0x1D] = FloatToInt(math_random_float_range(0.0f, 0.0125f) * 128.0f);
         motion[0xF] = FloatToInt(scale * 128.0f);
         particle->color = ((unsigned)(shade + 0x70) << 24) | 0x103080;

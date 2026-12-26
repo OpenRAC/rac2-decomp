@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -96,7 +97,7 @@ waiting:
 
     case 1:
         /* Pulse the glow between 32 and 128. */
-        vars->phase = FastAddRotations(vars->phase, 0.10471977f);    /* 6 degrees a frame */
+        vars->phase = FastAddRotations(vars->phase, PER_SEC(DEG(360)));    /* 6 degrees a frame */
         intensity = FloatToInt((FastSin(vars->phase) * 4.0f - 3.0f) * 128.0f);
         if (intensity > 128)
             intensity = 128;

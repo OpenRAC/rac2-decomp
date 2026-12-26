@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/arachnoid.h"
 #include "pvars/joba_tribesman.h"
 #include "pvars/swinging_linked.h"
@@ -204,48 +205,48 @@ void swinging_linked_moby_update(u8 *moby_arg) {
             moby_set_state(moby, 2, -1);
         }
         if (g_moby_group_flags[g_current_map_index[0]][moby->mission] & 0x80) {
-            moby->rot[0] = fast_subtract_rotations(moby->rot[0], 1.5707964897155762f);
+            moby->rot[0] = fast_subtract_rotations(moby->rot[0], DEG(90));
             moby_set_state(moby, 6, -1);
         }
         break;
     case 2:
-        math_step_value_toward_target(moby->rot, &vars->velocity, -1.5707964897155762f, 0.0005332950968295336f,
-                      174.53294372558594f, 290.8882751464844f);
-        if (moby->rot[0] <= -1.5707964897155762f) {
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(90), DEG_PER_SEC_SQ(110),
+                      DEG(10000), 290.88828f);
+        if (moby->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
             moby_set_state(moby, 3, -1);
             PlayMobySound(1, 0, moby);
         }
         break;
     case 3:
-        math_step_value_toward_target(moby->rot, &vars->velocity, -1.3089970350265503f, 0.01745329424738884f,
-                      0.0004363323678262532f, 0.872664749622345f);
-        if (moby->rot[0] >= -1.3089970350265503f) {
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(75), DEG(1),
+                      DEG_PER_SEC_SQ(90), DEG_PER_SEC(3000));
+        if (moby->rot[0] >= -DEG(75)) {
             vars->velocity = 0;
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target(moby->rot, &vars->velocity, -1.5707964897155762f, 0.0004363323678262532f,
-                      0.174532949924469f, 2.9088826179504395f);
-        if (moby->rot[0] <= -1.5707964897155762f) {
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(90), DEG_PER_SEC_SQ(90),
+                      DEG(10), PER_SEC(DEG(10000)));
+        if (moby->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
             moby_set_state(moby, 5, -1);
             PlayMobySound(1, 0, moby);
         }
         break;
     case 5:
-        math_step_value_toward_target(moby->rot, &vars->velocity, -1.483530044555664f, 0.01745329424738884f,
-                      0.0004363323678262532f, 0.872664749622345f);
-        if (moby->rot[0] >= -1.483530044555664f) {
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(85), DEG(1),
+                      DEG_PER_SEC_SQ(90), DEG_PER_SEC(3000));
+        if (moby->rot[0] >= -DEG(85)) {
             vars->velocity = 0;
             moby_set_state(moby, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target(moby->rot, &vars->velocity, -1.5707964897155762f, 0.0004363323678262532f,
-                      0.174532949924469f, 2.9088826179504395f);
-        if (moby->rot[0] <= -1.5707964897155762f) {
+        math_step_value_toward_target(moby->rot, &vars->velocity, -DEG(90), DEG_PER_SEC_SQ(90),
+                      DEG(10), PER_SEC(DEG(10000)));
+        if (moby->rot[0] <= -DEG(90)) {
             vars->velocity = 0;
             moby_set_state(moby, 7, -1);
             PlayMobySound(1, 0, moby);

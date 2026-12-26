@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -20,7 +21,7 @@ void part_spawn_spark_burst_line_pal(void *owner, void *from, void *to, int coun
     Vec4 direction;
     Vec4 position;
     Vec4 velocity;
-    float gravity = speed * 0.00040000002f;
+    float gravity = speed * PAL_ACCEL(PER_SEC_SQ(1));
     float brightness, t;
     int r, g, b, first, second, i;
     int *rgb = &g_spark_rgb;

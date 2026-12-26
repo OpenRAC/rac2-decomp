@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -44,7 +45,7 @@ void tilting_platform_update(Moby *moby)
     float saved_rotation[4] __attribute__((aligned(16)));
     UpdateState *pvars;
     float wave_degrees_per_second;
-    float degrees_to_radians_per_frame = 0.000290888245f;
+    float degrees_to_radians_per_frame = DEG_PER_SEC(1);
     wave_degrees_per_second=360.0f/g_tilt_platform_period;
     *(VecQuad *)old_position=(VecQuad)*(VecQuad *)moby->position;
     *(VecQuad *)old_rotation=(VecQuad)*(VecQuad *)moby->rot;
@@ -75,8 +76,8 @@ void tilting_platform_update(Moby *moby)
             pvars->b4=FloatToInt(g_tilt_platform_tilt_seconds*60.0f);
             moby->state=3;
         } else {
-            saved_rotation[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.75f))*0.017453294f;
-            saved_rotation[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.89f))*0.017453294f;
+            saved_rotation[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.75f))*DEG(1);
+            saved_rotation[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.89f))*DEG(1);
             if((float)pvars->b4>g_tilt_platform_hold_seconds*60.0f-30.0f) {
                 progress=IntToFloat(pvars->b0)/(g_tilt_platform_hold_seconds*60.0f-30.0f);
                 moby->rot[0]=moby->rot[0]*progress+saved_rotation[0]*(1.0f-progress);
@@ -93,12 +94,12 @@ void tilting_platform_update(Moby *moby)
         progress=IntToFloat(pvars->b4)/(g_tilt_platform_tilt_seconds*60.0f);
         radius=(1.0f-progress)*g_tilt_platform_scale_a;
         moby->rot[1]=0;
-        moby->rot[0]=(1.0f-progress)*1.57079649f;
-        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rot[2]));
+        moby->rot[0]=(1.0f-progress)*DEG(90);
+        offset_x=FastCos(FastAddRotations(DEG(90),moby->rot[2]));
         b=FastSin(moby->rot[0]);
         offset_x*=radius*b;
         moby->position[0]=offset_x;
-        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rot[2]));
+        offset_y=FastSin(FastAddRotations(DEG(90),moby->rot[2]));
         b=FastSin(moby->rot[0]);
         offset_y*=radius*b;
         moby->position[1]=offset_y;
@@ -108,7 +109,7 @@ void tilting_platform_update(Moby *moby)
         moby->position[1]=offset_y;
         radius*=FastCos(moby->rot[0]);
         moby->position[2]=pvars->origin.f[2]-radius;
-        moby->position[2]-=FastCos(progress*1.57079649f)*g_tilt_platform_drop_height;
+        moby->position[2]-=FastCos(progress*DEG(90))*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
         moby->flags&=~0x20;
@@ -124,13 +125,13 @@ void tilting_platform_update(Moby *moby)
         *(VecQuad *)saved_rotation=(VecQuad)*(VecQuad *)moby->rot;
         c=1.0f-progress;
         radius=(1.0f-c)*g_tilt_platform_scale_a;
-        moby->rot[0]=FastNormalizeAngle((saved_rotation[0]*c+c*4.71238947f)+1.57079649f);
+        moby->rot[0]=FastNormalizeAngle((saved_rotation[0]*c+c*DEG(270))+DEG(90));
         moby->rot[1]=saved_rotation[1]*c;
-        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rot[2]));
+        offset_x=FastCos(FastAddRotations(DEG(90),moby->rot[2]));
         b=FastSin(moby->rot[0]);
         offset_x*=radius*b;
         moby->position[0]=offset_x;
-        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rot[2]));
+        offset_y=FastSin(FastAddRotations(DEG(90),moby->rot[2]));
         b=FastSin(moby->rot[0]);
         offset_y*=radius*b;
         moby->position[1]=offset_y;
@@ -140,7 +141,7 @@ void tilting_platform_update(Moby *moby)
         moby->position[1]=offset_y;
         radius*=FastCos(moby->rot[0]);
         moby->position[2]=pvars->origin.f[2]-radius;
-        moby->position[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
+        moby->position[2]-=FastCos(c*DEG(90))*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
         moby->flags&=~0x20;
@@ -148,7 +149,7 @@ void tilting_platform_update(Moby *moby)
             moby->state=1;
             {
                 VecQuad home = (VecQuad)pvars->origin.q;
-                *(VecQuad *)moby->rot=*(VecQuad *)saved_rotation;
+                vec_copy(moby->rot, saved_rotation);
                 *(VecQuad *)moby->position=home;
             }
         }

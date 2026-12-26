@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -30,7 +31,7 @@ void turn_record_update_pal(unsigned char *moby_in) {
         break;
     case 1:
         moby->rot[0] = FastAddRotations(
-            moby->rot[0], vars->unk_008 * 0.0003490659f);
+            moby->rot[0], vars->unk_008 * PAL_SPEED(DEG_PER_SEC(1)));
         moby_update_attached_transforms(moby, (unsigned char *)vars + 0x30);
         break;
     }

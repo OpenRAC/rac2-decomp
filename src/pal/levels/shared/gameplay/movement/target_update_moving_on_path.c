@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -34,7 +35,7 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
     float range = (float)*path;
     float step = *(float *)(path_vars + 0x14);
     int seg = *(short *)(path_vars + 0x70);
-    float rate = g_target_spin_rate * 0.0003490659f;
+    float rate = g_target_spin_rate * PAL_SPEED(DEG_PER_SEC(1));
     unsigned short *list;
     Moby *moby;
     unsigned char *moby_vars;
@@ -91,10 +92,10 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
         if (moby->in_view != 0) {
             if ((moby->flags ^ 1) & 1) {
                 height = -fast_subtract_rotations(moby->rot[2], prev) * 50.0f;
-                if (0.78539824f < height)
-                    height = 0.78539824f;
-                if (height < -0.78539824f)
-                    height = -0.78539824f;
+                if (DEG(45) < height)
+                    height = DEG(45);
+                if (height < -DEG(45))
+                    height = -DEG(45);
                 ApproachValue(moby->rot, height, rate);
                 if (*(short *)(moby_vars + 0x72) != 0)
                     update_lamp_glow_effects_pal(moby);

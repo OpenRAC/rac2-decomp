@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -43,8 +44,8 @@ void UpdateLaunchVolume(Moby *self) {
         member = ((*list_entry & 0x7FFF) << 8) + g_moby_l14_pool;
         if (member == 0)
             break;
-        if ((member->state) != 0xFE) {
-            if ((member->state) != 0xFD) {
+        if (member->state != MOBY_FREE) {
+            if (member->state != MOBY_DELETED) {
                 FastVecSub(local_offset, member->position, self->position);
                 vec_transform_by_object_or_given(self, (char *)local_offset, (char *)local_offset, (char *)mtx);
                 local_offset[3] = 1.0f;
@@ -55,7 +56,7 @@ void UpdateLaunchVolume(Moby *self) {
                     entity_start_launch_to_target((char *)member, projected,
                                       g_platform_projection_table[state->table_index].position[2] +
                                           math_random_float_range(1.0f, 2.0f),
-                                      0.0055555557f, 0.0055555557f);
+                                      PER_SEC_SQ(20), PER_SEC_SQ(20));
                 }
             }
         }
@@ -71,10 +72,10 @@ void UpdateLaunchVolume(Moby *self) {
             transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
             top_height = g_platform_projection_table[state->table_index].position[2] + 1.5f;
             rise_height = top_height - g_hero.motion.pos[2];
-            rise_height *= 2.0f; duration = square_root(rise_height / 0.0055555557f);
-            fall_height = (top_height - projected[2]) * 2.0f; duration += square_root(fall_height / 0.0055555557f);
+            rise_height *= 2.0f; duration = square_root(rise_height / PER_SEC_SQ(20));
+            fall_height = (top_height - projected[2]) * 2.0f; duration += square_root(fall_height / PER_SEC_SQ(20));
             FastVecSub(launch_velocity, projected, g_hero.motion.pos); FastVecScale(launch_velocity, launch_velocity, 1.0f / duration);
-            launch_velocity[2] = square_root(rise_height * 0.0055555557f);
+            launch_velocity[2] = square_root(rise_height * PER_SEC_SQ(20));
             hero_l00_set_move_state(0x44, 1);
             qcopy(g_hero.motion.velocity, launch_velocity);
         }

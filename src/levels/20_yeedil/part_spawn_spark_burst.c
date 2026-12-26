@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "structs/particle.h"
@@ -30,7 +31,7 @@ void part_l20_spawn_spark_burst(float *origin)
 
     for (i = 19; i >= 0; i--) {
         rnd = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero.gravity_dir, -(rnd * 0.01666666753590107f));
+        FastVecScale((char *)dir, g_hero.gravity_dir, -(rnd * PER_SEC(1)));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         rnd = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -48,9 +49,9 @@ void part_l20_spawn_spark_burst(float *origin)
             *(unsigned char *)(smoke_ext + 0xB) = *(unsigned char *)(&smoke->timer);
         }
         scale = math_random_float_range(1.0f, 2.0f);
-        mag = math_random_float_range(0.0f, 1.396263599395752f);
-        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        vec_build_spherical_offset(dir, scale * 0.01666666753590107f, angle, mag);
+        mag = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(ang, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(dir, scale * PER_SEC(1), angle, mag);
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         out[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         out[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);

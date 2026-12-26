@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -18,7 +19,7 @@ void synthenoid_emit_exhaust(Moby *object)
     Vec4 position, velocity, temporary;
     if (object->in_view != 0) {
         temporary.q = 0;
-        temporary.f[2] = -(math_random_float_range(1.0f, 2.0f) * 0.016666668f);
+        temporary.f[2] = -(math_random_float_range(1.0f, 2.0f) * PER_SEC(1));
         velocity.q = (VecQuad)temporary.q;
         moby_transform_joint_to_world(object, 0, &position);
         part_spawn_object_relative_particle(object, &position, &velocity, &g_synthenoid_exhaust_particle_desc_a, 1);

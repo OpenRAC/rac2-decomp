@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pvars/orbiting_moby.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -35,18 +37,18 @@ extern int g_trail_effect_word_b;
 void part_submit_group_trail_effects(Moby *object) {
     u16 *groupIds;
     Moby *entity;
-    u8 *state;
+    OrbitingMobyVars *state;
 
-    for (groupIds = g_trail_group_id_lists[(object->group)];
-         (object->group) != 0xFF && (object->group) <= g_trail_group_count && groupIds != 0 &&
-         ((groupIds != 0 && (short)groupIds[-1] >= 0) || groupIds == g_trail_group_id_lists[(object->group)]);
+    for (groupIds = g_trail_group_id_lists[object->group];
+         object->group != 0xFF && object->group <= g_trail_group_count && groupIds != 0 &&
+         ((groupIds != 0 && (short)groupIds[-1] >= 0) || groupIds == g_trail_group_id_lists[object->group]);
          groupIds++) {
         entity = D_L26_001B1C1C_1[0] + ((*groupIds & 0x7FFF) << 8);
         if (entity == 0)
             break;
         state = entity->pvars;
-        part_draw_trail_ribbon(g_trail_ribbon_template, 6, state + 0x80, state + 0x100, *(int *)(state + 0x194),
-                      *(int *)(state + 0x190), g_trail_effect_word_a, g_trail_effect_word_b, *(float *)(state + 0x198));
+        part_draw_trail_ribbon(g_trail_ribbon_template, 6, (u8 *)state + 0x80, (u8 *)state + 0x100, state->trail_index,
+                      state->count, g_trail_effect_word_a, g_trail_effect_word_b, state->phase);
     }
 }
 
@@ -78,7 +80,7 @@ int flying_creature_update_state(Moby *object) {
         height = gravity_get_center_distance(object->position) - 1.5f;
         turn = g_flying_creature_turn_degrees;
         private->move.radius = 1.0f;
-        turn *= 0.017453294f;
+        turn *= DEG(1);
         private->reaction.min_height = height;
         private->move.clearance = 0.5f;
         {
@@ -95,7 +97,7 @@ int flying_creature_update_state(Moby *object) {
             private->info.max_health = 3;
             private->info.health = 3.0f;
         }
-        enemy_spawn_child_parts((char *)object, (char **)(private->wobble_270), 0, 2);
+        enemy_spawn_child_parts((char *)object, (char **)private->wobble_270, 0, 2);
         moby_set_state(object, 1, 0);
         if (object->next_seq) anim_start_blended(object, 0, 0, 0);
     }

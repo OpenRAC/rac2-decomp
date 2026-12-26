@@ -37,10 +37,10 @@ void sprite_destroy(UiSprite *obj, s32 flags) {
     ((s32)obj->base.vtable) = (s32)g_object_derived_table_a;
     attached = ((s32)obj->base.pool);
     if (attached != 0) {
-        if ((obj->unk_34_is_shared) == 0) {
+        if (obj->unk_34_is_shared == 0) {
             pool_free_cell(attached, ((s32)obj->unk_34));
         }
-        if ((obj->frame_is_shared) == 0) {
+        if (obj->frame_is_shared == 0) {
             pool_free_cell(((s32)obj->base.pool), ((s32)obj->frame));
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -37,8 +38,8 @@ void laser_bot_emit_beam_particles(Moby *entity, Vec4 *from, Vec4 *to, int enabl
         color = math_random_int_range(g_laser_beam_color_range, D_L03_001B1C58_1[1]);
         rotation = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         life = math_random_float_range(g_laser_beam_life_range, D_L03_001B1C68_1[1]) * 210000.0f;
-        vec_random_direction(&velocity, 0.0f, 0.016666668f);
-        velocity.f[2] += math_random_float_range(g_laser_beam_speed_range, D_L03_001B1C50_1[1]) * 0.016666668f;
+        vec_random_direction(&velocity, 0.0f, PER_SEC(1));
+        velocity.f[2] += math_random_float_range(g_laser_beam_speed_range, D_L03_001B1C50_1[1]) * PER_SEC(1);
         lerp_vector(&point, from, to, math_random_float_range(0, 1));
         part_spawn_cloud(&point, &velocity, color, g_laser_beam_particle_color >> 24,
                      g_laser_beam_particle_color & 0xFFFFFF, rotation, life, 500.0f, 1.0f, 0.0f, 1.0f);
@@ -46,7 +47,7 @@ void laser_bot_emit_beam_particles(Moby *entity, Vec4 *from, Vec4 *to, int enabl
     if (enabled) {
         int j;
         count = g_laser_beam_particle_count;
-        if ((entity->state) == 5) count = math_random_int_below(2);
+        if (entity->state == 5) count = math_random_int_below(2);
         step = 1.0f / (float)g_laser_beam_particle_count;
         for (j=0; j<count; j++) {
             point.q = 0;

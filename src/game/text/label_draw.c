@@ -75,7 +75,7 @@ void label_draw(UiLabel *label)
     depthPos = (char *)label->base.scale;
     fontId = *(int *)label->base.colors;
     color = GetEffectTextureDescriptor(label->style);
-    FontPrintScaled(drawX, *(float *)(position + 4), fontId, (int)label->text, textWidth, *(float *)(depthPos), color, (int)label->font);
+    FontPrintScaled(drawX, *(float *)(position + 4), fontId, (int)label->text, textWidth, *(float *)depthPos, color, (int)label->font);
 }
 
 /* Complete boot bodies from liolu PRs #72 and #75; refreshed in one combined batch. */
@@ -102,7 +102,7 @@ void bar_set_unk_38(UiBar *widget, s32 value) { widget->unk_38 = value; }
 
 /* Sets the vertical position of a widget. */
 void bar_set_height(UiWidget *widget,s32 y) {
- (widget->scale)[1]=(f32)y;
+ widget->scale[1]=(f32)y;
 }
 
 /* Sets how a text label is lined up (left, centre or right). */
@@ -445,8 +445,8 @@ void text_box_draw_frame(char *obj, unsigned int alpha, unsigned int color, floa
         saved = g_view_params.fov;
         g_view_params.fov = 0.62f;
         UpdateViewContext();
-        uv = ((bottom - top) - 26.0f) * 0.008928571827709675f;
-        uv = uv * 0.3110000193119049f + 0.03750000149011612f;
+        uv = ((bottom - top) - 26.0f) * 0.008928572f;
+        uv = uv * 0.31100002f + 0.0375f;
         if (widget_get_id() == 1)
             scale = 0.9f;
         alpha <<= 24;
@@ -454,10 +454,10 @@ void text_box_draw_frame(char *obj, unsigned int alpha, unsigned int color, floa
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x220c), left, top, alpha, -1.0f, scale, uv);
         border = 16.0f;
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x220c), right, top, alpha, 1.0f, scale, uv);
-        uv = ((right - left) - 150.0f) * 0.003267973894253373f;
+        uv = ((right - left) - 150.0f) * 0.003267974f;
         insetLeft = left + border;
         insetRight = right - border;
-        uv = uv * 0.43300002813339233f + 0.10199999809265137f;
+        uv = uv * 0.43300003f + 0.102f;
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2210), insetLeft, top, alpha, -1.0f, 1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2210), insetRight, top, alpha, 1.0f, 1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2210), insetLeft, bottom, alpha, -1.0f, -1.0f, uv);

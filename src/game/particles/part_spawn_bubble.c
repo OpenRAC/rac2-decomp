@@ -1,5 +1,6 @@
 /* KEPT: a unit of its own, built with the grouped lq/sq copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -40,12 +41,12 @@ Particle *part_spawn_bubble(void *position, f32 *velocity, float size, float sur
             bubble->surface_z = surface_z;
         }
         bubble->angle = math_random_angle();
-        bubble->turn_speed = math_random_float_range(0.029088825f /* 1.7 degrees */, 0.1163553f /* 6.7 degrees */);
-        bubble->sway = math_random_float_range(0.008333334f, 0.023333334f);
+        bubble->turn_speed = math_random_float_range(DEG_PER_SEC(100) /* 1.7 degrees */, 0.1163553f /* 6.7 degrees */);
+        bubble->sway = math_random_float_range(PER_SEC_SQ(30), PER_SEC_SQ(84));
         bubble->velocity[0] = velocity[0];
         bubble->velocity[1] = velocity[1];
         bubble->velocity[2] = velocity[2];
-        *(VecQuad *)particle->position = *(VecQuad *)position;
+        vec_copy(particle->position, position);
     }
     return particle;
 }

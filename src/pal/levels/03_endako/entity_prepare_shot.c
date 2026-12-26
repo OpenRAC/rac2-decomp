@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 
@@ -44,8 +45,8 @@ s32 entity_prepare_shot_pal(Moby *moby) {
 
     if (flag_is_third_pending_set() == 0) {
         moby->hit_slot = MOBY_NO_HIT;
-        speed_scale = g_robot_speed_scale * 0.00040000002f;
-        turn_scale = g_robot_turn_scale * 0.020000001f;
+        speed_scale = g_robot_speed_scale * PAL_ACCEL(PER_SEC_SQ(1));
+        turn_scale = g_robot_turn_scale * PAL_SPEED(PER_SEC(1));
         frame = state->unk_24;
         state->unk_98 = 0;
         state->turn_speed = turn_scale;

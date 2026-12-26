@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
@@ -45,6 +46,6 @@ void yeedil_boss_compute_shot_launch(Moby *moby, char *out_position, char *out_v
     random_value = math_random_float_range(4.0f, 6.0f);
     throw_base.f.z = random_value;
     matrix_mul_vec3((char *)&scratch, (char *)&throw_base, (char *)&transform.basis);
-    FastVecScale(out_velocity, (char *)&scratch, 0.016666668f);
+    FastVecScale(out_velocity, (char *)&scratch, PER_SEC(1));
     *aim_angle = *aim_angle * throw_base.f.y;
 }

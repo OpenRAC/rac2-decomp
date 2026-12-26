@@ -1,5 +1,6 @@
 /* UpdateHeroHeldObject_pal, the PAL copy of UpdateHeroHeldObject: the same C. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -101,10 +102,10 @@ void UpdateHeroHeldObject_pal(void) {
 
     /* Turn rate in degrees per second (FE4 while moving, FE0 otherwise) to radians per frame. */
     if (g_hero.motion.flat_speed > 0.02f)
-        turn = g_turn_rate_table[0] * 0.0003490659f;
+        turn = g_turn_rate_table[0] * PAL_SPEED(DEG_PER_SEC(1));
     else
-        turn = g_turn_rate_scale * 0.0003490659f;
-    ApproachValue(&g_hero.held_bob_speed, turn, 0.010053098f);
+        turn = g_turn_rate_scale * PAL_SPEED(DEG_PER_SEC(1));
+    ApproachValue(&g_hero.held_bob_speed, turn, PAL_ACCEL(DEG(0.4f)));
     g_hero.held_bob_phase = FastAddRotations(g_hero.held_bob_phase, g_hero.held_bob_speed);
     offset[2] += FastSin(g_hero.held_bob_phase) * 0.02f;
 
@@ -114,17 +115,17 @@ void UpdateHeroHeldObject_pal(void) {
     euler_to_matrix(rot, mount + 0x10);
     multiply_matrix3x3(obj->rot_rows, m, rot);
     mat_get_euler_angles(obj->rot_rows, obj->rot);
-    mat_build_rotation_from_angles(((float *)(g_hero.view_quat)), obj->rot);
+    mat_build_rotation_from_angles(((float *)g_hero.view_quat), obj->rot);
 
     if (g_hero.item_mode_blend < 1.0f) {
         math_step_value_toward_target(&g_hero.item_mode_blend, &g_hero.item_mode_blend_vel, 1.0f,
-                      g_hero_item_time_scale * 0.020000001f, g_hero_item_step_scale * 0.00040000002f,
-                      g_hero_item_time_scale * 0.020000001f);
-        matrix_mul_vec3(temp, ((float *)(g_hero.view_offset)), ((Hero5940 *)&g_hero));
+                      g_hero_item_time_scale * PAL_SPEED(PER_SEC(1)), g_hero_item_step_scale * PAL_ACCEL(PER_SEC_SQ(1)),
+                      g_hero_item_time_scale * PAL_SPEED(PER_SEC(1)));
+        matrix_mul_vec3(temp, ((float *)g_hero.view_offset), ((Hero5940 *)&g_hero));
         FastVecAdd(temp, temp, g_hero.motion.pos);
         lerp_vector(obj->position, temp, obj->position, g_hero.item_mode_blend);
         mat_build_rotation_from_angles(a, obj->rot);
-        quaternion_nlerp(b, ((float *)(g_hero.view_start_quat)), a, g_hero.item_mode_blend);
+        quaternion_nlerp(b, ((float *)g_hero.view_start_quat), a, g_hero.item_mode_blend);
         quaternion_to_rotation_basis(b, obj->rot_rows);
     }
 
@@ -151,7 +152,7 @@ void UpdateHeroHeldObject_pal(void) {
     }
 
     math_step_value_toward_target(&g_hero.held_offset, &g_hero.held_offset_vel, g_hero.held_offset_goal,
-                  0.006f, 0.006f, 0.10000001f);
+                  0.006f, 0.006f, PAL_SPEED(PER_SEC(5)));
     copy_matrix3x4(g_hero.basis, m);
     qcopy_nc((VecQuad *)g_hero.facing, m);
     qcopy_nc((VecQuad *)g_hero.held_pose_rot, &g_hero_saved_vector);

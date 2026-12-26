@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -40,9 +41,9 @@ int security_robot_try_start_attack_pal(Moby *object)
         return 0;
     p = state->partner;
     if (p != 0)
-        *(VecQuad *)v = *(VecQuad *)(p + 0x10);
+        vec_copy(v, p + 0x10);
     else
-        *(VecQuad *)v = *(VecQuad *)&g_hero.motion;
+        vec_copy(v, &g_hero.motion);
     if (state->active != 0) {
         FastVecSub(tmp, v, object->position);
         ang = vec_get_heading_angle(object, tmp, state->last_target);
@@ -51,7 +52,7 @@ int security_robot_try_start_attack_pal(Moby *object)
                             object->rot[2]);
     }
     if (fast_vec_dist(object->position, v) < 4.0f) {
-        if (ang < 0.26179942f) {
+        if (ang < DEG_PER_SEC(900)) {
             if (math_random_int_below(4) == 0) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)

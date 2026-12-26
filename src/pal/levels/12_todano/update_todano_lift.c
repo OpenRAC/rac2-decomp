@@ -1,10 +1,12 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 
+#include "structs/pad.h"
 #include "pvars/todano_lift.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -12,7 +14,6 @@
 #include "structs/vector.h"
 
 extern u8 *g_path_waypoint_table MACRO_ADDR;
-extern int g_pad_held_flags NOT_SDA;
 typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; u8 *owner; } LiftSound;
 extern u8 g_lift_sound_table[];
 extern u8 g_lift_sound_table_alt[];
@@ -44,7 +45,7 @@ void UpdateTodanoLift_pal(Moby *object)
             reference = *(float *)(g_path_waypoint_table + vars->cuboid_index * 128 + 0x38);
             if (g_hero.ground_moby == object && g_hero.grounded_frames) {
                 TryClaimNotice(8, 0x12EC, 1);
-                if (g_pad_held_flags & 0x10)
+                if (g_pad_state.pressed & PAD_TRIANGLE)
                     vars->direction = (vars->direction + 1) & 1;
             } else if (vars->direction) {
                 if (math_fabs(g_hero.motion.pos[2] - vars->start_position[2]) < 4.0f &&
@@ -56,17 +57,17 @@ void UpdateTodanoLift_pal(Moby *object)
                     vars->direction = 1;
             }
         }
-        rate = 0.0056000003f;
+        rate = PAL_ACCEL(PER_SEC_SQ(14));
         if (vars->direction) {
             if (g_hero.motion.pos[2] < object->position[2] - 1.0f &&
                 IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
                 target += 3.0f;
-                rate = 0.0112000005f;
+                rate = PAL_ACCEL(PER_SEC_SQ(28));
             } else {
                 target += 0.5f;
             }
         }
-        math_step_value_toward_target(&object->position[2], (float *)(&vars->rise_velocity), target, 0.0028000001f, rate, 0.6f);
+        math_step_value_toward_target(&object->position[2], (float *)(&vars->rise_velocity), target, PAL_ACCEL(PER_SEC_SQ(7)), rate, 0.6f);
         if (math_fabs(target - object->position[2]) < 0.8f) {
             index = vars->sound;
             if (index != -1) {

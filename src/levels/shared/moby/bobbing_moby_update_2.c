@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "pvars/gold_bolt4688.h"
@@ -34,7 +35,7 @@ void bobbing_l01_moby_update_2(Moby *moby)
         moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_68);
         moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_64);
         moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_60);
-        moby->rot[3] = FastAddRotations(moby->rot[3], 0.0002908882452175021f * g_spin_rate_w);
+        moby->rot[3] = FastAddRotations(moby->rot[3], DEG_PER_SEC(1) * g_spin_rate_w);
     }
 
     gfx_draw_glow_rings(moby);

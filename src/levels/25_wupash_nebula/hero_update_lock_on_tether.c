@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
@@ -134,8 +135,8 @@ void hero_l25_update_lock_on_tether(Moby *self)
             for (target = g_target_l25_list[0]; target != 0; target = g_target_l25_list[++target_index]) {
                 if (target != rope->first_target && target != rope->second_target) {
                     if (target != 0 && target->pclass != 0 && target->pclass->type == 5) {
-                        if (target->state != 0xFE) {
-                        if (target->state != 0xFD) {
+                        if (target->state != MOBY_FREE) {
+                        if (target->state != MOBY_DELETED) {
                             if (moby_get_target_info(target) != 0) {
                                 FastVecSub(aim_point_a, target->position, rope);
                                 if (g_tether_l25_disabled_flag != 0) {
@@ -161,7 +162,7 @@ void hero_l25_update_lock_on_tether(Moby *self)
                                             flat_length = FastVecLength(aim_point_b);
                                             if (flat_length == 0.0f)
                                                 continue;
-                                            facing_angle = 1.5707964f - FastArcSin(facing_dot / flat_length);
+                                            facing_angle = (PI / 2) - FastArcSin(facing_dot / flat_length);
                                         } else {
                                             facing_angle = FastDiffRots(fast_arc_tan(target->position[0] - g_hero.motion.pos[0], target->position[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
                                         }
@@ -240,7 +241,7 @@ void hero_l25_update_lock_on_tether(Moby *self)
     vec_scale_to_length(rope_dir, rope_dir, 1.0f);
     if (rope->first_target != 0 || rope->second_target != 0) {
         FastVecCross(link_offset, rope_dir, g_hero.gravity_dir);
-        math_apply_axis_rotation_to_quat(rope_dir, rope_dir, link_offset, 0.17453295f);
+        math_apply_axis_rotation_to_quat(rope_dir, rope_dir, link_offset, DEG(10));
     }
     hit_found = 0;
     FastVecScale(link_step, rope_dir, reach);
@@ -334,7 +335,7 @@ void hero_l25_update_lock_on_tether(Moby *self)
             g_tether_mirror_heights[i] = height;
             g_tether_l25_rope_points[1][i].f[2] = g_tether_l25_rope_points[1][i].f[2] + height;
             {
-                float bearing = FastAddRotations(fast_arc_tan(link_offset[0], link_offset[1]), 1.5707965f);
+                float bearing = FastAddRotations(fast_arc_tan(link_offset[0], link_offset[1]), DEG(90));
                 {
                     float radial = g_tether_l25_radial_scale * FastCos(angle);
                     sway[0] = FastCos(bearing) * radial;
@@ -475,8 +476,8 @@ void hero_l25_update_lock_on_tether(Moby *self)
         if (FastDecTimer(&g_lock_l25_on_tether_respawn_timers[k]) != 0) {
             g_lock_l25_on_tether_respawn_timers[k] = g_lock_l25_on_tether_timer_starts[k];
             g_lock_l25_on_tether_fades[k] = 0;
-            angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
-            angle1 = math_random_float_range(-1.0471977f, 0.17453295f);
+            angle0 = math_random_signed_float_range(DEG(30), DEG(60));
+            angle1 = math_random_float_range(-DEG(60), DEG(10));
             FastVecScale(temp_vec, rope_dir, spark_size);
             math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[2], angle0);
@@ -485,7 +486,7 @@ void hero_l25_update_lock_on_tether(Moby *self)
             FastVecAdd(&g_tether_l25_rope_nodes[k].points[1], hit_buf.q, temp_vec);
             for (new_point = 2; new_point < 5; new_point++) {
                 FastVecSub(hit_buf.q + 4, &g_tether_l25_hit_headers[k].points[new_point - 1], g_hero_l25_origin);
-                spark_factor = math_random_float_range(0.17453295f, 0.9599312f) * spark_sign;
+                spark_factor = math_random_float_range(DEG(10), DEG(55)) * spark_sign;
                 spark_sign = -spark_sign;
                 math_apply_axis_rotation_to_quat(temp_vec, temp_vec, hit_buf.q + 4, spark_factor);
                 FastVecAdd(g_tether_l25_rope_nodes[k].points + new_point, &g_tether_l25_hit_headers[k].points[new_point - 1], temp_vec);
@@ -518,8 +519,8 @@ void hero_l25_update_lock_on_tether(Moby *self)
         }
     }
     {
-        angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
-        angle1 = math_random_float_range(-0.52359885f, 1.0471977f);
+        angle0 = math_random_signed_float_range(DEG(30), DEG(60));
+        angle1 = math_random_float_range(-DEG(30), DEG(60));
         FastVecScale(temp_vec, rope_dir, g_tether_l25_dir_scale);
         math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[1], angle1);
         math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[2], angle0);

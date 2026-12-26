@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -228,7 +229,7 @@ int snd_compute_voice_pan(void *voice, void *position)
     angleToSource = -fast_arc_tan(buf[0], buf[1]);
     angleToSource = FastAddRotations(angleToSource, g_camera_l00_position[6]);
     if (angleToSource < 0.0f)
-        angleToSource += 6.283185307179586f;
+        angleToSource += 2 * PI;
     if (vec_length_xy(buf) < 2.0f) {
         if (state->angle >= 0.0f) {
             angleChange = fast_subtract_rotations(angleToSource, state->angle);
@@ -244,7 +245,7 @@ int snd_compute_voice_pan(void *voice, void *position)
     } else {
         state->angle = -1.0f;
     }
-    return FloatToInt(angleToSource * 57.2957763671875f);
+    return FloatToInt(angleToSource * 57.295776f);
 }
 
 extern int g_snd_status_value;
@@ -436,33 +437,33 @@ void snd_store_result(int value, long target) {
 }
 
 /* Called when a sound starts: records the result and moves the voice from starting to playing, or clears it on failure. */
-void snd_voice_started_callback(int result, long slotAddress) {
-    unsigned char *slot = (unsigned char *)(int)slotAddress;
-
-    if (slot != 0) {
-        *(int *)slot = result;
-        if (result != 0) {
-            if (slot[4] == 1) {
-                slot[4] = 2;
+/* rac1-decomp src/game/audio/sound.c: voice_start_callback() */
+void snd_voice_started_callback(int handle, long arg) {
+    SoundVoice *voice = (SoundVoice *)(int)arg;
+    if (voice != 0) {
+        voice->handle = handle;
+        if (handle != 0) {
+            if (voice->state == VOICE_STARTING) {
+                voice->state = VOICE_PLAYING;
             }
         } else {
-            *(int *)(slot + 0x18) = 0;
-            *(int *)(slot + 0x1C) = 0;
-            slot[4] = 0;
+            voice->moby = 0;
+            voice->owner_context = 0;
+            voice->state = VOICE_FREE;
         }
     }
 }
 
 /* Called when a sound ends: records the result and clears the voice when it is done. */
-void voice_update_callback(int result, long slotAddress) {
-    int *slot = (int *)(int)slotAddress;
-
-    if (slot != 0) {
-        *slot = result;
-        if (result == 0) {
-            *(int *)((char *)slot + 0x18) = 0;
-            *(int *)((char *)slot + 0x1C) = 0;
-            *(unsigned char *)((char *)slot + 4) = 0;
+/* rac1-decomp src/game/audio/sound.c: voice_update_callback() */
+void voice_update_callback(int handle, long arg) {
+    SoundVoice *voice = (SoundVoice *)(int)arg;
+    if (voice != 0) {
+        voice->handle = handle;
+        if (handle == 0) {
+            voice->moby = 0;
+            voice->owner_context = 0;
+            voice->state = VOICE_FREE;
         }
     }
 }

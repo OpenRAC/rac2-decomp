@@ -1,5 +1,6 @@
 /* Creates an owned effect with a scaled lifetime and an orientation from its velocity. */
 #include "common.h"
+#include "units.h"
 #include "pvars/homing_projectile1497.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -30,7 +31,7 @@ char *effect_spawn_owned_moby(void *position,void *velocity,void *unused,void *p
  lifetime_ticks=FloatToInt(flight_frames);
  inverse=1.0f/flight_frames;
  *(int *)&vars->preset_target=(int)preset_target; *(int *)&vars->target=0;vars->turn_speed=0; *(int *)&vars->swirl_x=0;vars->swirl_y=0;vars->swirl_z=0;
- vars->mode=5; vars->swirl_phase=3.141592741f;vars->lifetime_ticks=lifetime_ticks;vars->life_step=inverse;
+ vars->mode=5; vars->swirl_phase=PI;vars->lifetime_ticks=lifetime_ticks;vars->life_step=inverse;
  vars->random_seed=math_random_int_below(255);
  vars->trail_frames=0;vars->is_dying=0;vars->side_offset=0;vars->side_speed=0;vars->glow=0.5f;vars->sound=-1;
  get_moby_color(moby,&r,&g,&b);

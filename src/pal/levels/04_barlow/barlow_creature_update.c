@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "pvars/barlow_creature.h"
 #include "structs/moby.h"
@@ -23,7 +25,7 @@ extern float moby_turn_toward_position(void *object, void *target, void *value, 
     float limit);
 
 /* barlow_creature_update_pal, the PAL copy of barlow_creature_update: the same C at 50 Hz, where turn and move
-   rates grow by 36/25 or 6/5, timers and frame numbers become (x * 5 + 2) / 6, the math_is_value_within_step(arg0, 3.0f)
+   rates grow by 36/25 or 6/5, timers and frame numbers become PAL_FRAMES(x), the math_is_value_within_step(arg0, 3.0f)
    test is a written-out frame window, and the random timers are scaled where they are stored.
    Its own -G8 unit with -frac2-hazard-labels, as the template; see the template for how the C was reached. */
 
@@ -82,7 +84,7 @@ void barlow_creature_update_pal(Moby *moby) {
         if (link_index != -1)
             break;
         if (flag_set_second_pending(moby) != 0) {
-            moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             if (vars->target_effect_size < 0.2f)
                 barlow_creature_start_paired_anims(moby, 4, 3, 0, 0xA);
             if (vars->previous_path != link_index && vars->path == link_index) {
@@ -93,7 +95,7 @@ void barlow_creature_update_pal(Moby *moby) {
         if (vars->sees_near == 1 && g_hero.state.current != HERO_STATE_STAND_STILL) {
             if (vars->path != -1) {
                 barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
-                moby_set_controller_speed_limits(moby, 0.024f, 0.6f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, 0.024f, PAL_SPEED(0.5f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 vars->move.braking = 0.008f;
                 moby_set_state(moby, 0xD, 2);
             } else if (vars->target_moby != 0) {
@@ -106,7 +108,7 @@ void barlow_creature_update_pal(Moby *moby) {
             moby_set_state(moby, 8, 1);
             vars->was_hit = 0;
             if (vars->attack_delay < 0xFA)
-                vars->attack_delay = ((s32)math_random_int_range(0x1E0, 0x258) * 5 + 2) / 6;
+                vars->attack_delay = PAL_FRAMES(math_random_int_range(0x1E0, 0x258));
             if (vars->previous_path != -1) {
                 moby_set_state(moby, 8, 1);
                 barlow_creature_start_paired_anims(moby, 4, 3, 0, 0xA);
@@ -115,7 +117,7 @@ void barlow_creature_update_pal(Moby *moby) {
                    point_in_path_xy(vars->aim.position, (u8 *)g_route_path_table[vars->attack_area] + 0x10,
                                  *g_route_path_table[vars->attack_area]) != 0) {
             barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
-            moby_set_controller_speed_limits(moby, 0.024f, 0.6f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(moby, 0.024f, PAL_SPEED(0.5f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             vars->move.braking = 0.008f;
             moby_set_state(moby, 0xD, 2);
         }
@@ -123,7 +125,7 @@ void barlow_creature_update_pal(Moby *moby) {
     }
     case 1:
         if (flag_set_second_pending(moby) != 0)
-            moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->sees_near == 1 || vars->sees_far == 1) {
             if (vars->target_moby != 0) {
                 moby_set_state(moby, 0xA, 2);
@@ -138,7 +140,7 @@ void barlow_creature_update_pal(Moby *moby) {
         break;
     case 2:
         if (flag_set_second_pending(moby) != 0)
-            moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if ((vars->attack_area == -1 ||
              point_in_path_xy(vars->aim.position, (u8 *)g_route_path_table[vars->attack_area] + 0x10,
                            *g_route_path_table[vars->attack_area]) == 0) &&
@@ -159,7 +161,7 @@ void barlow_creature_update_pal(Moby *moby) {
                     if (vars->effect_size == 0.0f)
                         vars->effect_size = 4.0f;
                 }
-                vars->attack_delay = ((s32)math_random_int_range(0x4B0, 0x514) * 5 + 2) / 6;
+                vars->attack_delay = PAL_FRAMES(math_random_int_range(0x4B0, 0x514));
             }
         }
         break;
@@ -185,7 +187,7 @@ void barlow_creature_update_pal(Moby *moby) {
             } else {
                 moby_set_state(moby, 8, 1);
                 barlow_creature_start_paired_anims(moby, 1, 1, 0, 8);
-                vars->attack_delay = ((s32)math_random_int_range(0x244, 0x258) * 5 + 2) / 6;
+                vars->attack_delay = PAL_FRAMES(math_random_int_range(0x244, 0x258));
                 if (vars->previous_path != -1) {
                     moby_set_state(moby, 8, 1);
                     barlow_creature_start_paired_anims(moby, 4, 3, 0, 0xA);
@@ -201,9 +203,9 @@ void barlow_creature_update_pal(Moby *moby) {
         if (vars->target_effect_size > 0.2f) {
             fast_dec_word_timer(&vars->timer_2BC);
             if (vars->timer_2BC >= 0x12)
-                vars->speed = 0.080000006f;
+                vars->speed = PAL_SPEED(PER_SEC(4));
             else
-                ApproachValue(&vars->speed, 0.0f, 0.0016000001f);
+                ApproachValue(&vars->speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(4)));
             if (moby->next_seq == 5) {
                 if (vars->timer_2BC == 0) {
                     barlow_creature_start_paired_anims(moby, 1, 1, 0, 0xA);
@@ -252,12 +254,12 @@ void barlow_creature_update_pal(Moby *moby) {
         {
         f32 target_pos[4] __attribute__((aligned(16)));
 
-        *(VecQuad *)target_pos = *(VecQuad *)vars->aim_direction;
-        moby_set_controller_speed_limits(moby, 0.00064000004f, 0.032f, 0.0016755164f, 0.12566373f);
+        vec_copy(target_pos, vars->aim_direction);
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(1.6f)), 0.032f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         moby_l01_turn_toward_target_pal(moby, target_pos);
         if (vec_distance_xy(moby->position, target_pos) < 1.0f) {
             barlow_creature_start_paired_anims(moby, 1, 1, 0, 8);
-            vars->timer_300 = ((s32)math_random_int_range(0x4B0, 0xBB8) * 5 + 2) / 6;
+            vars->timer_300 = PAL_FRAMES(math_random_int_range(0x4B0, 0xBB8));
             moby_set_state(moby, 5, -1);
         }
         }
@@ -268,15 +270,15 @@ void barlow_creature_update_pal(Moby *moby) {
         f32 target_pos[4] __attribute__((aligned(16)));
         f32 max_speed;
 
-        *(VecQuad *)target_pos = *(VecQuad *)vars->aim_direction;
-        moby_set_controller_speed_limits(moby, 0.0009600001f, 0.048000004f, 0.0016755164f, 0.12566373f);
+        vec_copy(target_pos, vars->aim_direction);
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0006666667f), PAL_SPEED(PER_SEC(2.4f)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         object_move_along_anim_sparks_pal(moby, target_pos);
-        max_speed = (vars->move.gravity * 150.0f + 2.0f) * 0.16666667f;
+        max_speed = (vars->move.gravity * 150.0f + 2.0f) * PAL_TO_USA_SPEED(PER_SEC(12));
         if (max_speed < vars->move.velocity[2])
             vars->move.velocity[2] = max_speed;
         if (vec_distance_xy(moby->position, target_pos) < 1.0f || vars->move.blocked_frames >= 0x33) {
             barlow_creature_start_paired_anims(moby, 1, 1, 0, 8);
-            vars->timer_300 = ((s32)math_random_int_range(0x4B0, 0xBB8) * 5 + 2) / 6;
+            vars->timer_300 = PAL_FRAMES(math_random_int_range(0x4B0, 0xBB8));
             moby_set_state(moby, 5, -1);
         }
         }
@@ -285,9 +287,9 @@ void barlow_creature_update_pal(Moby *moby) {
     case 8:
         fast_dec_word_timer(&vars->timer_2BC);
         if (vars->timer_2BC >= 0x12)
-            ApproachValue(&vars->speed, 0.080000006f, 0.0028000001f);
+            ApproachValue(&vars->speed, PAL_SPEED(PER_SEC(4)), PAL_ACCEL(PER_SEC_SQ(7)));
         else
-            ApproachValue(&vars->speed, 0.0f, 0.0028000001f);
+            ApproachValue(&vars->speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(7)));
         if (moby->next_seq == 6) {
             if (vars->timer_2BC == 0) {
                 barlow_creature_start_paired_anims(moby, 3, 2, 0, 0xA);
@@ -325,26 +327,26 @@ void barlow_creature_update_pal(Moby *moby) {
         if (vars->target_moby != 0) {
             if (vec_distance_xy(moby->position, vars->aim.moby->position) < 20.0f &&
                 FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                                                 vars->aim.position[1] - moby->position[1])) < 0.17453295f) {
+                                                                 vars->aim.position[1] - moby->position[1])) < DEG(10)) {
                 barlow_creature_start_paired_anims(moby, 9, 6, 0, 8);
                 moby_set_state(moby, 0xE, -1);
             }
         } else {
             if (vec_distance_xy(moby->position, vars->aim.moby->position) < 2.7f &&
                 FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                                                 vars->aim.position[1] - moby->position[1])) < 0.3490659f) {
+                                                                 vars->aim.position[1] - moby->position[1])) < DEG(20)) {
                 barlow_creature_start_paired_anims(moby, 0xC, 0, 0, 4);
                 moby_set_state(moby, 0x11, -1);
             }
             if (vec_distance_xy(moby->position, vars->aim.moby->position) > 2.7f && (moby->seq == 5 || moby->seq == 0x10)) {
                 barlow_creature_start_paired_anims(moby, 6, 5, 0, 3);
-                moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             }
         }
         break;
     case 15: {
-        vars->move.braking = 0.010000001f;
-        moby_set_controller_speed_limits(moby, 0.0096f, 0.24000001f, 0.0016755164f, 0.12566373f);
+        vars->move.braking = PAL_ACCEL(PER_SEC_SQ(25));
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(0.006666667f), 0.24000001f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         moby_l01_turn_toward_target_pal(moby, vars->aim.position);
         moby_turn_toward_position(moby, (void *)vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
         vars->idle_count = vars->idle_count + 1;
@@ -384,7 +386,7 @@ void barlow_creature_update_pal(Moby *moby) {
         position = moby->position;
         {
         f32 off[4] __attribute__((aligned(16)));
-        moby_set_controller_speed_limits(moby, 0.006f, 0.040000003f, 0.0016755164f, 0.12566373f);
+        moby_set_controller_speed_limits(moby, 0.006f, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         off[0] = FastCos(moby->rot[2]) * 4.0f;
         off[1] = FastSin(moby->rot[2]) * 4.0f;
         off[2] = 0.0f;
@@ -395,7 +397,7 @@ void barlow_creature_update_pal(Moby *moby) {
             barlow_creature_start_paired_anims(moby, 2, 2, 0, 8);
             moby_set_state(moby, 0xC, -1);
             if (vec_distance_xy(position, g_hero.motion.pos) < 3.0f) {
-                moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 if (moby->next_seq != 0x11)
                     anim_start_blended_pal(moby, 0x11, 0, 8);
                 moby_set_state(moby, 0x17, -1);
@@ -424,7 +426,7 @@ void barlow_creature_update_pal(Moby *moby) {
         break;
     }
     case 23: {
-        moby_set_controller_speed_limits(moby, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         {
         f32 target_pos[4] __attribute__((aligned(16)));
 
@@ -435,11 +437,11 @@ void barlow_creature_update_pal(Moby *moby) {
         if (moby->state_time >= 0x65) {
             vars->move.braking = 0.0012f;
             if (vars->target_moby != 0) {
-                moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 barlow_creature_start_paired_anims(moby, 9, 6, 0, 8);
                 moby_set_state(moby, 0xE, -1);
             } else {
-                moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
                 moby_set_state(moby, 0xB, -1);
             }
@@ -450,22 +452,22 @@ void barlow_creature_update_pal(Moby *moby) {
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             vars->move.braking = 0.0012f;
             if (vars->target_moby != 0) {
-                moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 barlow_creature_start_paired_anims(moby, 9, 6, 0, 8);
                 moby_set_state(moby, 0xE, -1);
             } else {
-                moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
                 moby_set_state(moby, 0xB, -1);
             }
         }
         break;
     case 13:
-        moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (path_follow_nodes_pal(moby, g_route_path_table[vars->path]) != 0) {
             moby_set_state(moby, 0x14, -1);
             barlow_creature_start_paired_anims(moby, 0x10, 4, 0, 8);
-            moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+            moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             vars->path = -1;
             vars->move.braking = 0.0012f;
             vars->attack_area = -1;
@@ -508,13 +510,13 @@ void barlow_creature_update_pal(Moby *moby) {
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(moby->position, vars->aim.moby->position) < 2.7f &&
                 FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                                                 vars->aim.position[1] - moby->position[1])) < 0.3490659f) {
+                                                                 vars->aim.position[1] - moby->position[1])) < DEG(20)) {
                 barlow_creature_start_paired_anims(moby, 0xC, 0, 0, 8);
                 moby_set_state(moby, 0x11, -1);
             } else {
                 moby_set_state(moby, 0xB, -1);
                 barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
-                moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
+                moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             }
         }
         break;
@@ -527,7 +529,7 @@ void barlow_creature_update_pal(Moby *moby) {
             if (vec_distance_xy(moby->position, vars->aim.moby->position) < 25.0f && vars->target_moby != 0 &&
                 vars->frames < 3) {
                 if (FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                                                     vars->aim.position[1] - moby->position[1])) > 0.087266475f) {
+                                                                     vars->aim.position[1] - moby->position[1])) > PAL_TO_USA_SPEED(PER_SEC(DEG(360)))) {
                     moby_set_state(moby, 0x14, -1);
                     barlow_creature_start_paired_anims(moby, 0x10, 4, 0, 8);
                 } else {
@@ -555,7 +557,7 @@ void barlow_creature_update_pal(Moby *moby) {
             f32 offset_vec[4] __attribute__((aligned(16)));
 
             if (FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                                                 vars->aim.position[1] - moby->position[1])) < 0.78539824f) {
+                                                                 vars->aim.position[1] - moby->position[1])) < DEG(45)) {
                 s32 light_id;
                 PointLight *effect;
 
@@ -565,7 +567,7 @@ void barlow_creature_update_pal(Moby *moby) {
                 offset_vec[2] = 0.0f;
                 FastVecAdd(hand_pos, hand_pos, offset_vec);
                 hand_pos[2] -= 0.05f;
-                *(VecQuad *)vars->end_size = *(VecQuad *)hand_pos;
+                vec_copy(vars->end_size, hand_pos);
                 FastVecSub(vars->aim_direction, vars->aim.position, hand_pos);
                 vars->beam_length = 0.0f;
                 moby_set_flag_bit(moby, 0);
@@ -591,7 +593,7 @@ void barlow_creature_update_pal(Moby *moby) {
                 offset_vec[2] = 0.0f;
                 FastVecAdd(hand_pos, hand_pos, offset_vec);
                 hand_pos[2] -= 0.05f;
-                *(VecQuad *)vars->end_size = *(VecQuad *)hand_pos;
+                vec_copy(vars->end_size, hand_pos);
                 offset_vec[0] = FastCos(moby->rot[2]) * 25.0f;
                 offset_vec[1] = FastSin(moby->rot[2]) * 25.0f;
                 offset_vec[2] = 0.0f;
@@ -709,7 +711,7 @@ void barlow_creature_update_pal(Moby *moby) {
                         moby_set_flag_bit(moby, 1);
                     }
                 }
-                vec_scale_to_length(v30, vars->aim_direction, 2.0000002f);
+                vec_scale_to_length(v30, vars->aim_direction, PAL_SPEED(PER_SEC(100)));
                 FastVecAdd(vars->end_size, vars->end_size, v30);
                 f = math_random_float_range(1.0f, 6.0f);
                 side = math_random_int_range(0x19, 0x23);
@@ -764,7 +766,7 @@ void barlow_creature_update_pal(Moby *moby) {
     }
     case 20:
         if (FastDiffRots(moby->rot[2], fast_arc_tan(vars->aim.position[0] - moby->position[0],
-                                                             vars->aim.position[1] - moby->position[1])) <= 0.087266475f) {
+                                                             vars->aim.position[1] - moby->position[1])) <= PAL_TO_USA_SPEED(PER_SEC(DEG(360)))) {
             barlow_creature_start_paired_anims(moby, 9, 6, 0, 8);
             moby_set_state(moby, 0xE, -1);
         } else {
@@ -782,7 +784,7 @@ void barlow_creature_update_pal(Moby *moby) {
                 moby_set_state(moby, 3, -1);
             }
         } else if (moby->next_seq == 0xF) {
-            moby_set_controller_speed_limits(moby, 0.16000001f, 0.080000006f, 0.013962637f, 0.8377582f);
+            moby_set_controller_speed_limits(moby, PAL_SPEED(PER_SEC(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC_SQ(2000)), PAL_SPEED(DEG(40)));
             path_follow_nodes_pal(moby, g_route_path_table[vars->previous_path]);
         }
         break;

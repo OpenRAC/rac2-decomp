@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "units.h"
 #include "vector_math.h"
 
 #define PUFF_LIFE 30
@@ -22,7 +23,7 @@ void part_spawn_drifting_puff_pair(float *position, int unused, void *base_veloc
     }
     side = coin;
     yaw = math_random_angle();
-    pitch = math_random_float_range(0.3490659f /* 20 degrees */, 1.5358899f /* 88 degrees */);
+    pitch = math_random_float_range(DEG(20) /* 20 degrees */, 1.5358899f /* 88 degrees */);
 
     vec_build_spherical_offset(velocity, math_random_float_range(0.05f, 0.1f), yaw, pitch);
     FastVecAdd(velocity, velocity, base_velocity);

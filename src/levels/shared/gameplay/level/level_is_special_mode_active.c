@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 
 /* A -G8 unit (the profile from the file's name): a plain extern of at most eight bytes is then
@@ -17,7 +18,7 @@ int level_is_special_mode_active(void)
     int mode;
     if (level_run_mode_update_three() == 0 && g_hero.state.current == HERO_STATE_RIDE) {
         mode = g_current_map_index;
-        if (mode == 4 || mode == 11) {
+        if (mode == LEVEL_BARLOW || mode == LEVEL_JOBA) {
             is_active = 1;
         }
     }

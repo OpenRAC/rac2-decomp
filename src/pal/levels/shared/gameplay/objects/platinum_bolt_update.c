@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/save.h"
@@ -6,7 +7,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 /* platinum_bolt_update_pal, the PAL copy of platinum_bolt_update: the same C, where
-   0.0002908882452175021f becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal;
+   0.00029088825f becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal;
    part_draw_bolt_glow_rings becomes gold_bolt_glow_rings_update_pal; part_spawn_sparkle_trail_above_ground becomes
    part_spawn_sparkle_trail_above_ground_pal; 180 becomes 150; msg_box_show_short_text_id becomes value_set_entry_by_index_pal;
    teleporter_start_arrival becomes hero_enter_from_pad_pal; bobbing_l01_moby_update becomes
@@ -14,6 +15,7 @@
    set_hero_animation_pal; 30.0f becomes 25.0f; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal. */
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
+#include "enums/hero_anim.h"
 #include "structs/hero.h"
 
 extern int g_current_map_index MACRO_ADDR;
@@ -48,9 +50,9 @@ void platinum_bolt_update_pal(Moby *moby)
             moby->rot[1]=math_random_angle();
             moby->rot[2]=math_random_angle();
             ((float *)moby)[0xFC/4]=math_random_angle();
-            vars->spin_z=g_bolt_spin_speed_a*0.0003490659f;
-            vars->spin_y=g_bolt_spin_speed_b*0.0003490659f;
-            vars->spin_x=g_bolt_spin_speed_c*0.0003490659f;
+            vars->spin_z=g_bolt_spin_speed_a*PAL_SPEED(DEG_PER_SEC(1));
+            vars->spin_y=g_bolt_spin_speed_b*PAL_SPEED(DEG_PER_SEC(1));
+            vars->spin_x=g_bolt_spin_speed_c*PAL_SPEED(DEG_PER_SEC(1));
             if (moby->draw_dist<64) moby->draw_dist=64;
             moby->state=1;
             moby_init_randomized_vars_pal(moby);
@@ -62,17 +64,17 @@ void platinum_bolt_update_pal(Moby *moby)
         {
             float phase = FastSin(moby->rot[3]);
             float height = vars->base_position[2]+g_bob_base_height+g_bob_l01_amplitude*phase;
-            float step = g_bolt_spin_speed_a*0.0003490659f;
+            float step = g_bolt_spin_speed_a*PAL_SPEED(DEG_PER_SEC(1));
             float angle;
             moby->position[2]=height;
             angle=FastAddRotations(moby->rot[0],step);
-            step=g_bolt_spin_speed_b*0.0003490659f;
+            step=g_bolt_spin_speed_b*PAL_SPEED(DEG_PER_SEC(1));
             moby->rot[0]=angle;
             angle=FastAddRotations(moby->rot[1],step);
-            step=g_bolt_spin_speed_c*0.0003490659f;
+            step=g_bolt_spin_speed_c*PAL_SPEED(DEG_PER_SEC(1));
             moby->rot[1]=angle;
             angle=FastAddRotations(moby->rot[2],step);
-            step=g_bolt_bob_spin_speed*0.0003490659f;
+            step=g_bolt_bob_spin_speed*PAL_SPEED(DEG_PER_SEC(1));
             moby->rot[2]=angle;
             moby->rot[3]=FastAddRotations(moby->rot[3],step);
         }
@@ -130,7 +132,7 @@ void platinum_bolt_update_pal(Moby *moby)
         }
         {
         Hero *player = &g_hero;
-        if (player->anim_flags&2) set_hero_animation_pal(0,0,25.0f);
+        if (player->anim_flags&2) set_hero_animation_pal(HERO_ANIM_IDLE,0,25.0f);
         if (!moby->seq && fast_dec_word_timer(&vars->glint_delay)) {
             g_platinum_bolt_timer=150;
             value_set_entry_by_index_pal(0x124B,-1);

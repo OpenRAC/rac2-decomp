@@ -1,4 +1,7 @@
 #include "common.h"
+#include "core/mpeg/mpeg.h"
+#include "structs/dma_regs.h"
+
 
 /* Copied mechanically from Lombyte sdk/video/ipu/sce_ipu_sync.c; current source and actual
  * SDK-built full object/ref body pinned in donor-proof.json. Algorithm,
@@ -30,21 +33,20 @@ SOFTWARE.
 
 */
 /* Waits until the picture unit is idle, or tells whether it is busy. */
-u32 sceIpuSync(s32 mode) {
-    u32 result;
+/* rac1-decomp src/core/mpeg/ipu.c: sce_ipu_sync() */
+int sceIpuSync(int mode) {
+    int ret = 0;
 
-    result = 0;
     switch (mode) {
-    case 0:
-        while (((s32)IPU_CTRL) < 0) {
-        }
-        result = 0;
-        break;
-    case 1:
-        result = IPU_CTRL >> 31;
-        break;
-    default:
-        break;
+        case IPU_SYNC_WAITS:
+            while (*(volatile int *)IPU_CONTROL < 0) {
+            }
+            ret = 0;
+            break;
+        case IPU_SYNC_ASKS:
+            ret = HW_REG(IPU_CONTROL) >> 31;
+            break;
     }
-    return result;
+
+    return ret;
 }

@@ -43,7 +43,7 @@ void chain_creature_draw_ribbon(Moby *obj) {
     unsigned char *flags;
     unsigned int color;
     if (obj->state<2) return;
-    next=1; prev=0; flags=(unsigned char *)(vars->joints_on);
+    next=1; prev=0; flags=(unsigned char *)vars->joints_on;
     while(next<13) { int j=next-1; if(!flags[j]) break; next++; }
     while (next<12) {
         qcopy(end,((char *)vars->points)+next*16);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -29,31 +30,31 @@ void part_emit_facing_pal(Moby *moby) {
     offset[1] = FastSin(moby->rot[2]) * 1.5f;
     offset[2] = 0;
     FastVecAdd(pos, pos, offset);
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_a_max * PAL_SPEED(PER_SEC(1)));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_a_max * PAL_SPEED(PER_SEC(1)));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.020000001f, g_facing_lift_a_max * 0.020000001f);
+    velocity[2] = math_random_float_range(g_facing_lift_a_min * PAL_SPEED(PER_SEC(1)), g_facing_lift_a_max * PAL_SPEED(PER_SEC(1)));
     part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_a_max * PAL_SPEED(PER_SEC(1)));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_a_max * PAL_SPEED(PER_SEC(1)));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.020000001f, g_facing_lift_a_max * 0.020000001f);
+    velocity[2] = math_random_float_range(g_facing_lift_a_min * PAL_SPEED(PER_SEC(1)), g_facing_lift_a_max * PAL_SPEED(PER_SEC(1)));
         part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_a, 0.5f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_b_max * PAL_SPEED(PER_SEC(1)));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_b_max * PAL_SPEED(PER_SEC(1)));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.020000001f, 0.036000002f);
+    velocity[2] = math_random_float_range(g_facing_lift_b_min * PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(1.8f)));
         part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) == 1) {
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_b_max * PAL_SPEED(PER_SEC(1)));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PAL_SPEED(PER_SEC(1)), g_facing_speed_b_max * PAL_SPEED(PER_SEC(1)));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.020000001f, g_facing_lift_b_max * 0.020000001f);
+    velocity[2] = math_random_float_range(g_facing_lift_b_min * PAL_SPEED(PER_SEC(1)), g_facing_lift_b_max * PAL_SPEED(PER_SEC(1)));
         part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);
     }
 }
@@ -81,7 +82,7 @@ void breakable_l06_debris_update_pal(Moby *obj)
 
     *(VecQuad *)a = 0;
     a[2] = obj->scale * 21.5f;
-    *(VecQuad *)pos = *(VecQuad *)a;
+    vec_copy(pos, a);
     switch (state) {
     case 0:
         part_spawn_object_following_effect(pos, obj, 0x50801420, -1, 0, -1, 0, 96, 430500.0f, 0.0f);
@@ -107,14 +108,14 @@ void breakable_l06_debris_update_pal(Moby *obj)
     case 2:
         part_explode_object_into_pieces_pal(obj, g_debris_param_a, g_debris_param_b, g_debris_param_c,
                          65535, 0, g_debris_piece_color, 7, 62, 255, 0);
-        part_spawn_scaled_bolts_pal(obj, 1, pos[2] * 0.33333334f);
+        part_spawn_scaled_bolts_pal(obj, 1, pos[2] * PER_SEC(20));
         moby_compute_local_point(obj, a, pos[0], pos[1], pos[2]);
         SpawnExplosionEffects_pal(obj, g_effect_vector, a, 0, 0, 8, 3, 3, 0, 0, 9, 0.35f,
                       -1, 0, 0, 0, -1, 0, 0x810001);
         for (i = 0; i < 4; i++) {
-            b[0] = (i / 2 * 2 - 1) * 0.020000001f;
-            b[1] = (i % 2 * 2 - 1) * 0.020000001f;
-            b[2] = 0.14000002f;
+            b[0] = (i / 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));
+            b[1] = (i % 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));
+            b[2] = PAL_SPEED(PER_SEC(7));
             matrix_mul_vec3(b, b, obj->rot_rows);
             part_spawn_glow_fade_effects_pal(obj, a, 3, 0, 1, b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
         }

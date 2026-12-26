@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -27,7 +28,7 @@ void part_emit_sparkle(Moby *moby)
     do {
         count--;
         FastVecScale(start_velocity, moby_velocity, 0.5f);
-        vec_random_direction(jitter_pointer, 0.0f, 0.016666668f);
+        vec_random_direction(jitter_pointer, 0.0f, PER_SEC(1));
         FastVecAdd(start_velocity, jitter_pointer, start_velocity);
         vec_clear_128(end_pointer);
         start_velocity[3] = math_random_float_range(0.25f, 0.15f);
@@ -37,7 +38,7 @@ void part_emit_sparkle(Moby *moby)
         in_frames = FloatToInt(math_random_float_range(0.0f, 1.0f) + 1.0f);
         mid_frames = FloatToInt((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 30.0f);
         out_frames = FloatToInt((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 10.0f);
-        gravity_offset_position(moby->position, end_pointer, end_pointer, (float)mid_frames * 0.0011111111f);
+        gravity_offset_position(moby->position, end_pointer, end_pointer, (float)mid_frames * PER_SEC_SQ(4));
         part_spawn_trail(moby->position, start_velocity, end_pointer, start_color, end_color, in_frames, mid_frames,
                          out_frames, 0x10019);
     } while (count >= 0);

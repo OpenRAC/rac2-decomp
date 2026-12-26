@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -14,11 +15,11 @@ void part_update_glow_pulse_pal(char *p)
     float *q = (float *)(p + 32);
 
     if (0.0f < q[3])
-        q[1] = q[1] + q[3] * 0.008400001f;
+        q[1] = q[1] + q[3] * PAL_SPEED(0.007f);
     else if (0.03f < q[1])
-        q[1] = q[1] + q[3] * 0.008400001f;
+        q[1] = q[1] + q[3] * PAL_SPEED(0.007f);
     else {
-        q[1] = q[1] + q[3] * 0.0016800001f;
+        q[1] = q[1] + q[3] * PAL_SPEED(0.0014000001f);
         *(float *)(p + 0xC) = *(float *)(p + 0xC) + 6552.0005f;
     }
 
@@ -29,7 +30,7 @@ void part_update_glow_pulse_pal(char *p)
 
     if (q[1] >= 0.12f) {
         q[3] = -q[3];
-        q[1] = q[1] + q[3] * 0.008400001f;
+        q[1] = q[1] + q[3] * PAL_SPEED(0.007f);
     }
     *(float *)(p + 0xC) = *(float *)(p + 0xC) + 6552.0005f;
     *(int *)(p + 4) = (*(int *)(p + 4) & 0xffffff) | (Fc10c1216_FUN_00283CF0(q[1] * 255.0f) << 24);
@@ -70,10 +71,10 @@ void part_update_following_glow_pal(char *o)
     s[4] += -0.02088f;
     if (s[4] < 0.0f)
         s[4] = 0.0f;
-    s[5] += -0.017352002f;
+    s[5] += -PAL_SPEED(0.01446f);
     if (s[5] < 0.0f)
         s[5] = 0.0f;
-    s[6] += -0.0018000001f;
+    s[6] += -PAL_SPEED(0.0015f);
     if (s[6] < 0.0f)
         s[6] = 0.0f;
     *(int *)(o + 4) = gfx_pack_color_floats(s[4], s[5], s[6], s[1]);
@@ -81,5 +82,5 @@ void part_update_following_glow_pal(char *o)
     if (s[3] > 1.0f)
         s[3] -= 1.0f;
     *(char *)(o + 8) = FloatToInt(s[3] * 255.0f);
-    *(float *)(o + 0xC) = (*(float **)(o + 0x20))[0xB] * 3e+06f + 50000.0f;
+    *(float *)(o + 0xC) = (*(float **)(o + 0x20))[0xB] * 3000000.0f + 50000.0f;
 }

@@ -61,8 +61,8 @@ void aranos_gate_update_pal(Moby *moby)
     moby->state=12;
     qcopy(temp,moby->position);temp[2]+=1.0f;
     PlayMobySound(2,0,moby);
-    point_a[0]=FastCos(moby->rot[2]-1.5707964897155762f)*0.36f;
-    point_a[1]=FastSin(moby->rot[2]-1.5707964897155762f)*0.36f;point_a[2]=0;
+    point_a[0]=FastCos(moby->rot[2]-1.5707965f)*0.36f;
+    point_a[1]=FastSin(moby->rot[2]-1.5707965f)*0.36f;point_a[2]=0;
     SpawnExplosionEffects_pal(moby,g_default_vector,temp,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris_pal(moby,255,point_a,3,6,3,6,255);
 
@@ -81,15 +81,15 @@ void aranos_gate_update_pal(Moby *moby)
         if(moby->next_seq!=2)anim_start_blended_pal(moby,2,0,0);
     }
     if(moby->state==2) {
-        temp[0]=FastCos(moby->rot[2]-1.5707964897155762f)*0.36f;
-        temp[1]=FastSin(moby->rot[2]-1.5707964897155762f)*0.36f;temp[2]=0;
+        temp[0]=FastCos(moby->rot[2]-1.5707965f)*0.36f;
+        temp[1]=FastSin(moby->rot[2]-1.5707965f)*0.36f;temp[2]=0;
         FastVecAdd(moby->position,moby->position,temp);
         qcopy(point_a,moby->position);qcopy(point_b,moby->position);qcopy(point_c,moby->position);
         point_a[2]+=0.75f;point_b[2]+=0.75f;point_c[2]+=0.75f;
         temp[0]=FastCos(moby->rot[2])*0.8f;
         temp[1]=FastSin(moby->rot[2])*0.8f;temp[2]=0;
-        temp[0]=FastCos(moby->rot[2]+3.1415929794311523f)*0.8f;
-        temp[1]=FastSin(moby->rot[2]+3.1415929794311523f)*0.8f;temp[2]=0;
+        temp[0]=FastCos(moby->rot[2]+3.141593f)*0.8f;
+        temp[1]=FastSin(moby->rot[2]+3.141593f)*0.8f;temp[2]=0;
         FastVecAdd(point_b,point_b,step_b);FastVecAdd(point_c,point_c,step_c);
         if(coll_test_point(point_a,0.6f,0,moby) || coll_test_point(point_b,0.68f,0,moby) || coll_test_point(point_c,0.68f,0,moby)) {
             PlayMobySound(2,0,moby);
@@ -103,8 +103,8 @@ void aranos_gate_update_pal(Moby *moby)
     moby->state=12;
     qcopy(temp,moby->position);temp[2]+=1.0f;
     PlayMobySound(2,0,moby);
-    point_a[0]=FastCos(moby->rot[2]-1.5707964897155762f)*0.36f;
-    point_a[1]=FastSin(moby->rot[2]-1.5707964897155762f)*0.36f;point_a[2]=0;
+    point_a[0]=FastCos(moby->rot[2]-1.5707965f)*0.36f;
+    point_a[1]=FastSin(moby->rot[2]-1.5707965f)*0.36f;point_a[2]=0;
     SpawnExplosionEffects_pal(moby,g_default_vector,temp,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris_pal(moby,255,point_a,3,6,3,6,255);
     DeleteMoby(moby);return;

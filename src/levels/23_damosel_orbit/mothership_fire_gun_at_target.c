@@ -62,7 +62,7 @@ void mothership_fire_gun_at_target(Moby *moby) {
     g_gun_joint_position = *(VecQuad *)jointPos;
     moby_transform_joint_point(moby, state->joint_index + 0x1E, (char *)jointMatrix);
     FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
-    *(VecQuad *)flatPos = *(VecQuad *)jointPos;
+    vec_copy(flatPos, jointPos);
     mothership_project_point_onto_surface((char *)flatPos, 0.0f);
     p16 = obj->position;
     FastVecSub((char *)dirVec, (char *)flatPos, state->aim_start);
@@ -70,10 +70,10 @@ void mothership_fire_gun_at_target(Moby *moby) {
     FastVecAdd((char *)backOffset, (char *)backOffset, (char *)dirVec);
     FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);
     if (obj->state != 2) {
-        *(VecQuad *)obj->rot_rows = *(VecQuad *)moby->rot_rows;
-        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)moby->rot_rows[1];
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)moby->rot_rows[2];
-        *(VecQuad *)p16 = *(VecQuad *)jointPos;
+        vec_copy(obj->rot_rows, moby->rot_rows);
+        vec_copy(obj->rot_rows[1], moby->rot_rows[1]);
+        vec_copy(obj->rot_rows[2], moby->rot_rows[2]);
+        vec_copy(p16, jointPos);
     }
     FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
     FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, p16);

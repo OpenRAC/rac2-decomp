@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -99,8 +100,8 @@ void swamp_monster_init(Moby *moby)
     vars->f7c = 0.22916667f;
     vars->f80 = 0.15f;
     vars->f84 = 0.01375f;
-    vars->f88 = 0.0013194445f;
-    vars->f8c = 0.004166667f;
+    vars->f88 = PER_SEC_SQ(4.75f);
+    vars->f8c = PER_SEC_SQ(15);
     vars->f90 = 0.5f;
     vars->f94 = 0.5f;
     vars->f9c = 0.15f;
@@ -126,13 +127,13 @@ void swamp_monster_init(Moby *moby)
     vars->f134 = 0.35f;
     vars->f138 = 0.1f;
     vars->f13c = 0.1f;
-    vars->f140 = 0.3490659f;
-    vars->f160 = 0.52359885f;
-    vars->f15c = g_swamp_monster_init_param * 0.00027777778f;
-    moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * 0.00027777778f,
-                 g_swamp_monster_limit_step_a * 0.016666668f,
-                 g_swamp_monster_limit_angular_a * 0.0000048481375f,
-                 g_swamp_monster_limit_turn_a * 0.00029088825f);
+    vars->f140 = DEG(20);
+    vars->f160 = DEG(30);
+    vars->f15c = g_swamp_monster_init_param * PER_SEC_SQ(1);
+    moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PER_SEC_SQ(1),
+                 g_swamp_monster_limit_step_a * PER_SEC(1),
+                 g_swamp_monster_limit_angular_a * DEG_PER_SEC_SQ(1),
+                 g_swamp_monster_limit_turn_a * DEG_PER_SEC(1));
     vars->f28 = 3;
     moby->command = 0;
     if (vars->f2c8 != -1) {

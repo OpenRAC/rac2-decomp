@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
@@ -200,7 +201,7 @@ void hud_init_pal(char *o, UiState *font, UiPool *arg)
         ico = self + (i * 0x3C + 0x624);
         icon_init(ico, buf, arg);
         widget_set_visible(ico, 0);
-        angle = FastAddRotations((f32)i * 2.0f * 0.39269909f - 3.14159274f, 1.57079637f);
+        angle = FastAddRotations((f32)i * 2.0f * 0.3926991f - PI, (PI / 2));
         x = (s32)(FastCos(angle) * 82.14f) + 109;
         widget_set_position(ico, x, (s32)(FastSin(angle) * 76.442f) + 189, 0.0f, 0.0f);
         widget_set_scale(ico, 32.0f, 32.0f, 0.0f, 0.0f);
@@ -231,7 +232,7 @@ void hud_init_pal(char *o, UiState *font, UiPool *arg)
     keyframes_set_loop(self + 0xC0C, 0);
     keyframes_set_setter(self + 0xC0C, self + 0x1468);
     keyframes_start(self + 0xC0C, -1);
-    keyframes_set_speed(self + 0xC0C, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(self + 0xC0C, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(self + 0xC0C, 0);
 
     keyframes_init(self + 0xC94, arg);
@@ -243,7 +244,7 @@ void hud_init_pal(char *o, UiState *font, UiPool *arg)
     keyframes_set_loop(self + 0xC94, 0);
     keyframes_set_setter(self + 0xC94, self + 0x1464);
     keyframes_start(self + 0xC94, -1);
-    keyframes_set_speed(self + 0xC94, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(self + 0xC94, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(self + 0xC94, 0);
 
     keyframes_init(self + 0xE2C, arg);
@@ -257,7 +258,7 @@ void hud_init_pal(char *o, UiState *font, UiPool *arg)
     keyframes_set_loop(self + 0xE2C, 0);
     keyframes_set_setter(self + 0xE2C, self + 0x1468);
     keyframes_start(self + 0xE2C, -1);
-    keyframes_set_speed(self + 0xE2C, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(self + 0xE2C, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(self + 0xE2C, 0);
 
     keyframes_init(self + 0xD1C, arg);
@@ -270,7 +271,7 @@ void hud_init_pal(char *o, UiState *font, UiPool *arg)
     keyframes_set_loop(self + 0xD1C, 0);
     keyframes_set_setter(self + 0xD1C, self + 0x1468);
     keyframes_start(self + 0xD1C, -1);
-    keyframes_set_speed(self + 0xD1C, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(self + 0xD1C, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(self + 0xD1C, 0);
 
     keyframes_init(self + 0xDA4, arg);
@@ -282,7 +283,7 @@ void hud_init_pal(char *o, UiState *font, UiPool *arg)
     keyframes_set_loop(self + 0xDA4, 0);
     keyframes_set_setter(self + 0xDA4, self + 0x1464);
     keyframes_start(self + 0xDA4, -1);
-    keyframes_set_speed(self + 0xDA4, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(self + 0xDA4, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(self + 0xDA4, 0);
 
     keyframes_init(self + 0xEB4, arg);
@@ -294,7 +295,7 @@ void hud_init_pal(char *o, UiState *font, UiPool *arg)
     keyframes_set_loop(self + 0xEB4, 0);
     keyframes_set_setter(self + 0xEB4, self + 0x1464);
     keyframes_start(self + 0xEB4, -1);
-    keyframes_set_speed(self + 0xEB4, g_is_pal_video != 0 ? 0.14f : 0.116666675f);
+    keyframes_set_speed(self + 0xEB4, g_is_pal_video != 0 ? 0.14f : PER_SEC(7));
     keyframes_set_running(self + 0xEB4, 0);
 
     morph_init(self + 0xF3C, arg);

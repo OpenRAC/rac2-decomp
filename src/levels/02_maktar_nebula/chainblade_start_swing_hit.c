@@ -27,7 +27,7 @@ void chainblade_start_swing_hit(Moby *self, int joint) {
 
     moby_transform_joint_to_world(self, joint, origin);
     moby_transform_joint_point(self, joint, matrix);
-    *(VecQuad *)swing = *(VecQuad *)matrix;
+    vec_copy(swing, matrix);
     vec_scale_to_length((char *)swing, (char *)swing, 5.3f);
     FastVecAdd(tip, origin, swing);
     coll_project_point_on_segment((char *)closest, (char *)origin, (char *)tip, ((char *)state->target) + 0x10);

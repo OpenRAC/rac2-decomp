@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/arena_crowd.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -34,7 +35,7 @@ void arena_crowd_update(Moby *object) {
     center[1] = object->position[1];
     center[2] = object->position[2];
     center[3] = 5.0f;
-    *(VecQuad *)bounds = *(VecQuad *)center;
+    vec_copy(bounds, center);
     if (fast_bsphere_check(bounds, 255.0f) <= 0 || g_hero_l11_input_blocked) {
         object->draw_dist = 0;
         return;
@@ -66,12 +67,12 @@ void arena_crowd_update(Moby *object) {
         if (level < g_arena_crowd_level_mid && !math_random_int_below(60)) moby_set_state(object, 1, -1);
         break;
     case 3:
-        angle = ((float)(g_arena_progress_level % g_arena_crowd_slot_count) * -6.2831855f) / (float)g_arena_crowd_slot_count + 3.1415927f;
+        angle = ((float)(g_arena_progress_level % g_arena_crowd_slot_count) * -(2 * PI)) / (float)g_arena_crowd_slot_count + PI;
         delta = object->position[0] - *(float *)arena_get_center_point(target);
         target = arena_get_center_point(g_moby_l11_table + state->watched_moby * 0x100);
         heading = fast_arc_tan(delta, object->position[1] - target->bsphere[1]);
         if (FastDiffRots(heading, angle) < g_arena_crowd_facing_tolerance ||
-            FastDiffRots(heading, FastAddRotations(angle, 3.1415927f)) < g_arena_crowd_facing_tolerance) {
+            FastDiffRots(heading, FastAddRotations(angle, PI)) < g_arena_crowd_facing_tolerance) {
             if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
         } else if ((object->anim_flags & MOBY_ANIM_ENDED) && object->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);

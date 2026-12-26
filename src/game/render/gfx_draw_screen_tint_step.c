@@ -2,25 +2,31 @@
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "globals/screen_adjust_offsets.h"
+#include "structs/screen_tint.h"
+#include "structs/gs.h"
 
-extern int g_vram_zbuffer_address;
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
-
+#define GS_BLEND_BITS 0xFF000000FFL /* all that ALPHA has */
+#define HAS_ALPHA(color) ((color) & 0xFF000000)
+extern int g_vram_zbuffer_address MACRO_ADDR;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 /* The argument is a structure: a word at +4 and a double word at +8. */
 /* Draws a screen-sized fade or tint step using the values stored in the given packet. */
-void gfx_draw_screen_tint_step(char *packet)
-{
-    if (*(unsigned long long *)(packet + 8) != 0) {
-        VU1_addGSregister(GS_REG_ALPHA, *(unsigned long long *)(packet + 8) & 0xFF000000FFULL);
+/* rac1-decomp src/game/render/draw.c: draw_fogged_fullscreen_sprite() */
+void gfx_draw_screen_tint_step(char *tint_data) {
+    ScreenTint *tint = (ScreenTint *)tint_data;
+    long blend = tint->blend;
+
+    if (blend != 0) {
+        VU1_addGSregister(GS_REG_ALPHA, blend & GS_BLEND_BITS);
     }
-    if (*(int *)(packet + 4) & 0xFF000000) {
-        VU1_addGSregister(GS_REG_ZBUF, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, *(unsigned int *)(packet + 4));
+    if (HAS_ALPHA(tint->color.rgba) != 0) {
+        VU1_addGSregister(GS_REG_ZBUF, (g_vram_zbuffer_address >> 13) | GS_DEPTH_24_BITS | GS_DEPTH_NOT_WRITTEN);
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, tint->color.rgba);
         VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_address));
     }
-    if (*(unsigned long long *)(packet + 8) != 0) {
+    if (tint->blend != 0) {
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     }
 }

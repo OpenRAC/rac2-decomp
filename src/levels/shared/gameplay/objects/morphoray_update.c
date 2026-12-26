@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "structs/point_light.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -27,7 +30,6 @@ extern char g_camera_l00_state[];
 extern PointLight g_light_table[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
-extern int g_pad_pressed_flags __attribute__((nosda));
 extern int g_sheepinator_l00_light_2 MACRO_ADDR;
 extern int g_sheepinator_l00_light_timer_2 MACRO_ADDR;
 extern int g_sheepinator_l00_sound_2 MACRO_ADDR;
@@ -72,7 +74,7 @@ void MorphorayUpdate(Moby *object)
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) permitted=0; }
     else g_hero.weapon_cooldown=40;
     FastDecTimer(&state->unk_1C);
-    if ((unsigned int)g_hero.state.control_mode<2 && (g_pad_pressed_flags&g_hero.items[0].button_mask) && permitted) {
+    if ((unsigned int)g_hero.state.control_mode<2 && (g_pad_state.held&g_hero.items[0].button_mask) && permitted) {
         if (object->next_seq!=2) anim_start_blended(object,2,0,0);
         if (!state->seen) {
             state->seen=1;
@@ -95,17 +97,17 @@ void MorphorayUpdate(Moby *object)
         } else if (g_hero.item_near_wall==1) FastVecScale(&direction,object->rot_rows[1],-1.0f);
         else {
             direction.x=1.0f;
-            matrix_mul_vec3(&direction,&direction,(g_hero.basis));
+            matrix_mul_vec3(&direction,&direction,g_hero.basis);
         }
         state->aim_x=fast_arc_tan(direction.x,direction.y);
         value=vec_length_xy(&direction);
         state->aim_y=fast_arc_tan(value,direction.z);
-        *(VecQuad *)matrix=*(VecQuad *)state;
+        vec_copy(matrix, state);
         target=sheepinator_find_target(object,matrix,&state->aim_x,&state->aim_y);
         fast_dec_word_timer(&state->delay);
         if (state->owner) {
-            if (((Moby *)state->owner)->state==254) goto clear_target;
-            if (((Moby *)state->owner)->state==253) {
+            if (((Moby *)state->owner)->state==MOBY_FREE) goto clear_target;
+            if (((Moby *)state->owner)->state==MOBY_DELETED) {
 clear_target:
                 state->owner=0; state->delay=0;
             }
@@ -129,14 +131,14 @@ clear_target:
             boosted=upgrades[inventory->current].is_weapon!=0 && upgrades[inventory->current].level==3;
             }
             g_sheepinator_l00_drain_rate_2=boosted?50.0f:12.5f;
-            state->left-=g_sheepinator_l00_drain_rate_2*(rate*0.016666668f);
+            state->left-=g_sheepinator_l00_drain_rate_2*(rate*PER_SEC(1));
             if (state->left<0.0f) state->left=0.0f;
             g_sheepinator_gauge_fraction=state->left/state->total;
         } else g_sheepinator_gauge_fraction=1.0f;
         gauge_popup_show(1,0x60000000,0,g_sheepinator_gauge_fraction);
         if (state->owner && state->left<=0.0f) {
             int oclass=((Moby *)state->owner)->oclass;
-            if (g_current_map_index==12 && oclass==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
+            if (g_current_map_index==LEVEL_TODANO && oclass==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 if (++g_sheepinator_shot_counter>=16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
                     g_item_enabled_flags[ITEM_CHOPPER]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id(4659,-1); g_collection_progress_flag=1;
                 }

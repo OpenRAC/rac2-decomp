@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -60,7 +61,7 @@ void hero_queue_action_from_input(void)
     if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
     if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
     if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
-    if (g_current_map_index == 13) {
+    if (g_current_map_index == LEVEL_BOLDAN) {
         hero_l07_set_move_state(HERO_STATE_FATAL_FALL, 1);
         return;
     }

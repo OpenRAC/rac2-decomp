@@ -1,8 +1,9 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "game/math.h"
 /* trigger_subtitle_in_cuboid_pal, the PAL copy of TriggerSubtitleInCuboid: the same C, where each read of the
-   frame counter goes through the 50 Hz scale, ((s32)x * 5 + 2) / 6, 1080 becomes 900 and the
+   frame counter goes through the 50 Hz scale, PAL_FRAMES(x), 1080 becomes 900 and the
    queueing call is subtitle_request_voice_line_pal. Own unit for -frac2-gcse-unsplit-edges, like the template. */
 typedef struct {
     unsigned short count, pad;
@@ -32,22 +33,22 @@ void trigger_subtitle_in_cuboid_pal(int key, int selection, int mode, int area, 
                 subtitle_request_voice_line_pal(key, selection);
                 break;
             case 1:
-                if (((int)g_frame_counter[0] * 5 + 2) / 6 - g_subtitle_history[selection].time > 900 || g_subtitle_history[selection].time == 0)
+                if (PAL_FRAMES(g_frame_counter[0]) - g_subtitle_history[selection].time > 900 || g_subtitle_history[selection].time == 0)
                     subtitle_request_voice_line_pal(key, selection);
-                else if (g_subtitle_history[selection].time < ((int)g_frame_counter[0] * 5 + 2) / 6)
-                    g_subtitle_history[selection].time = ((int)g_frame_counter[0] * 5 + 2) / 6;
+                else if (g_subtitle_history[selection].time < PAL_FRAMES(g_frame_counter[0]))
+                    g_subtitle_history[selection].time = PAL_FRAMES(g_frame_counter[0]);
                 break;
             case 2:
                 if (g_subtitle_history[selection].count != 0) {
-                    if (((int)g_frame_counter[0] * 5 + 2) / 6 - g_subtitle_history[selection].time > 900 || g_subtitle_history[selection].time == 0)
+                    if (PAL_FRAMES(g_frame_counter[0]) - g_subtitle_history[selection].time > 900 || g_subtitle_history[selection].time == 0)
                         subtitle_request_voice_line_pal(key, selection);
-                    else if (g_subtitle_history[selection].time < ((int)g_frame_counter[0] * 5 + 2) / 6)
-                        g_subtitle_history[selection].time = ((int)g_frame_counter[0] * 5 + 2) / 6;
+                    else if (g_subtitle_history[selection].time < PAL_FRAMES(g_frame_counter[0]))
+                        g_subtitle_history[selection].time = PAL_FRAMES(g_frame_counter[0]);
                     break;
                 }
                 g_subtitle_history[selection].count++;
-                if (g_subtitle_history[selection].time < ((int)g_frame_counter[0] * 5 + 2) / 6)
-                    g_subtitle_history[selection].time = ((int)g_frame_counter[0] * 5 + 2) / 6;
+                if (g_subtitle_history[selection].time < PAL_FRAMES(g_frame_counter[0]))
+                    g_subtitle_history[selection].time = PAL_FRAMES(g_frame_counter[0]);
                 g_subtitle_history[selection].levels = (g_subtitle_history[selection].levels | (1 << g_current_map_index[0])) | 0x80000000;
                 break;
             case 3:

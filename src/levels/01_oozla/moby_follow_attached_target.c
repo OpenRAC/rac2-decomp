@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* Follows the attached target (two target kinds) and eases the object toward the computed position. */
@@ -43,7 +44,7 @@ void moby_follow_attached_target(Moby *object)
             qcopy(position, object->position);
         }
         FastVecSub(offset, position, object->position);
-        clamp_vector_length(offset, offset, 0.10000001f);
+        clamp_vector_length(offset, offset, PER_SEC(6));
         FastVecAdd(object->position, object->position, offset);
     } else {
         Moby *attached = (void *)state->move.ground_moby;

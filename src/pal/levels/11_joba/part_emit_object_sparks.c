@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -33,7 +34,7 @@ void part_emit_object_sparks_pal(char *obj, s32 count)
         vec_add_random_offset(spark.pos, g_object_spark_pos_jitter);
         spark.pos[2] += g_object_spark_height_offset;
         vec_clear_128(&spark);
-        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * 0.020000001f);
+        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * PAL_SPEED(PER_SEC(1)));
         spark.flag = 0;
         enemy_spawn_record(spark.pos, &spark, g_object_spark_record_name, math_random_int_below(2), math_random_int_range(g_object_spark_type_min, g_object_spark_type_max));
     }
@@ -42,7 +43,7 @@ void part_emit_object_sparks_pal(char *obj, s32 count)
         vec_add_random_offset(spark.pos, g_object_spark_pos_jitter);
         spark.pos[2] += g_object_spark_height_offset;
         vec_clear_128(&spark);
-        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * 0.020000001f);
+        vec_add_random_offset(&spark, math_random_float_range(g_object_spark_speed_min, g_object_spark_speed_max) * PAL_SPEED(PER_SEC(1)));
         spark.flag = 0;
         enemy_spawn_record(spark.pos, &spark, g_object_spark_record_name, math_random_int_below(2), math_random_int_range(g_object_spark_type_min, g_object_spark_type_max));
     }
@@ -137,7 +138,7 @@ void turret_enemy_update_pal(Moby *object)
         state->params = state->param_block;
         state->f48 = FloatToInt(15.0f);
         state->f4A = FloatToInt(16.0f);
-        speed = math_random_float_range(10.0f, 30.0f) * 0.01745329424738884f;
+        speed = math_random_float_range(10.0f, 30.0f) * DEG(1);
         state->turn_rate = math_random_int_below(2) ? -speed : speed;
         state->f80 = 1.3f;
         state->f84 = 1.3f;
@@ -153,10 +154,10 @@ void turret_enemy_update_pal(Moby *object)
         state->f1E8 = 2;
         state->param_block[0] = 1.3f;
         state->param_block[3] = 0.5f;
-        state->param_block[4] = 1.5707964897155762f;
-        state->f130 = 0.523598849773407f;
+        state->param_block[4] = DEG(90);
+        state->f130 = DEG(30);
         state->f134 = 0.01f;
-        state->f12C = 0.008f;
+        state->f12C = PAL_ACCEL(PER_SEC_SQ(20));
         state->f28 = 3;
         state->f29 = 1;
         state->f30 = 0.75f;

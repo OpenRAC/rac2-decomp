@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "globals/tutorial_probe_context.h"
@@ -21,7 +22,7 @@ void tutorial_probe_points_update(void) {
     Moby *found;
     char *out;
 
-    if (g_current_map_index[0] != 0)
+    if (g_current_map_index[0] != LEVEL_ARANOS_TUTORIAL)
         return;
 
     low = -1;

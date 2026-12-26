@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "pvars/rotating_trigger.h"
 #include "structs/moby.h"
@@ -29,7 +30,7 @@ void rotating_trigger_update_pal(Moby *moby)
     unsigned short id;
     u8 *counter; Hero *hero_state;
     if (!vars) return;
-    vars->spin = FastAddRotations(vars->spin, 0.12566372752189636f);
+    vars->spin = FastAddRotations(vars->spin, PAL_SPEED(PER_SEC(DEG(360))));
     if (moby->state == 0) {
         moby_transform_joint_to_world(moby, 0, &point);
         touched = 0;

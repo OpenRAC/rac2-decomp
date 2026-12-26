@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/camera.h"
 #include "game/hero.h"
 #include "vector_math.h"
@@ -91,7 +92,7 @@ void ApplyHeroMovementAndResolveDisplacement_pal(void)
     g_hero.motion.full_speed = FastVecLength((Vec4f *)g_hero.motion.resolved_velocity);
     g_hero.motion.flat_speed = cam_get_view_space_vector_length((Vec4f *)g_hero.motion.resolved_velocity);
     /* A plain value copy here; the other transfers go through qcopy. */
-    *(VecQuad *)&work = *(VecQuad *)(Vec4f *)g_hero.motion.resolved_velocity;
+    vec_copy(&work, (Vec4f *)g_hero.motion.resolved_velocity);
     g_hero.motion.forward_speed = hero_get_speed_along_forward(&work);
     g_hero.motion.vertical_speed = cam_get_view_space_height((Vec4f *)g_hero.motion.resolved_velocity);
     if (g_hero.motion.forward_speed < 0.0f)
@@ -126,8 +127,8 @@ void ApplyHeroMovementAndResolveDisplacement_pal(void)
         else if (g_hero.motion.move_slope < -0.5f)
             g_hero.motion.move_slope = -0.5f;
     }
-    if (1.0400001f < g_hero.motion.full_speed) {
-        FastVecScale((Vec4f *)g_hero.motion.displacement, (Vec4f *)g_hero.motion.displacement, 1.0400001f / g_hero.motion.full_speed);
-        g_hero.motion.full_speed = 1.0400001f;
+    if (PAL_SPEED(PER_SEC(52)) < g_hero.motion.full_speed) {
+        FastVecScale((Vec4f *)g_hero.motion.displacement, (Vec4f *)g_hero.motion.displacement, PAL_SPEED(PER_SEC(52)) / g_hero.motion.full_speed);
+        g_hero.motion.full_speed = PAL_SPEED(PER_SEC(52));
     }
 }

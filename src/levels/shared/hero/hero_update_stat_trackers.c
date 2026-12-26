@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -121,7 +122,7 @@ void hero_update_stat_trackers(void)
             unsigned char *items=g_weapon_mods_owned;
             if(items[g_hero.items[0].item_id]&32) subtitle_request_voice_line(0xa01,0x58);
         }
-        if(g_current_map_index==5) g_subtitle_history[91].count=65535;
+        if(g_current_map_index==LEVEL_FELTZIN_SYSTEM) g_subtitle_history[91].count=65535;
     }
     if(!g_hero.locked_on) g_hero.locked_on_frames=0;
     else if(g_hero.state.current) ++g_hero.locked_on_frames;

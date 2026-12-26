@@ -28,14 +28,15 @@
 
 
 /* Plays sound SOUND of BANK with a volume, pan, pitch modifier and pitch bend; CALLBACK gets the handle. */
-void snd_play_sound_vol_pan_pmpb(s32 bank, s32 sound, s32 volume, s32 pan, s32 pitch_mod, s32 pitch_bend, s32 callback, s32 data) {
-    s32 payload[6];
-
-    payload[0] = bank;
-    payload[4] = pitch_mod;
-    payload[1] = sound;
-    payload[2] = volume;
-    payload[3] = pan;
-    payload[5] = pitch_bend;
-    snd_SendIOPCommandNoWait(SND_CMD_PLAY_SOUND, 0x18, payload, callback, data);
+/* rac1-decomp src/core/sound/989snd.c: snd_play_sound_vol_pan_pmpb() */
+void snd_play_sound_vol_pan_pmpb(int bank, int sound, int volume, int pan, int pitch_mod, int pitch_bend, int callback,
+                                 int data) {
+    int local[6];
+    local[0] = bank;
+    local[1] = sound;
+    local[2] = volume;
+    local[3] = pan;
+    local[4] = pitch_mod;
+    local[5] = pitch_bend;
+    snd_SendIOPCommandNoWait(SND_CMD_PLAY_SOUND, 24, local, callback, data);
 }

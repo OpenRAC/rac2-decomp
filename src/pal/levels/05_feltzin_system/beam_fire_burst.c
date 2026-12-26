@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -36,7 +37,7 @@ void beam_fire_burst_pal(Moby *object)
     position = object->position;
     FastVecSub(delta, *(char **)(&motion->target) + 0x10, position);
     {
-        float speed = 0.70000005f;
+        float speed = PAL_SPEED(PER_SEC(35));
         qcopy_nc(pos, position);
         vec_scale_to_length(velocity, delta, speed);
     }

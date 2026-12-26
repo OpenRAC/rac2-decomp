@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/fast_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -60,7 +61,7 @@ void fast_shot_update(Moby *moby) {
                     s16 hitClass = *(s16 *)(*(u8 **)(base + 0x18) + 0xAA);
 
                     if (hitClass != 0x7E5 /* moby class 2021 */ && hitClass != MOBY_CLASS_MOTHERSHIP_BOSS_PART && hitClass != 0xF7E /* moby class 3966 */) {
-                        *(VecQuad *)vec = *(VecQuad *)vars->velocity;
+                        vec_copy(vec, vars->velocity);
                         FastVecScale(vec, vec, 1.5f);
                         vec[2] = 1.0f;
                         vec[3] = HIT_PUSH_MARK;
@@ -78,7 +79,7 @@ void fast_shot_update(Moby *moby) {
                         return;
                     }
                 } else {
-                    *(VecQuad *)vec = *(VecQuad *)vars->velocity;
+                    vec_copy(vec, vars->velocity);
                     FastVecScale(vec, vec, 3.0f);
                     vec[2] = 1.0f;
                     vec[3] = HIT_PUSH_MARK;
@@ -93,7 +94,7 @@ void fast_shot_update(Moby *moby) {
                 }
             }
             if (moby->command == 0) {
-                *(VecQuad *)moby->position = *(VecQuad *)move;
+                vec_copy(moby->position, move);
             }
             FastVecScale(vec, vars, -0.5f);
             vec_clear_128(&hit2);
@@ -104,8 +105,8 @@ void fast_shot_update(Moby *moby) {
             return;
         }
     }
-    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_fast_shot_spin_degrees * 0.017453294f);
-    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_fast_shot_spin_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_fast_shot_spin_degrees * DEG(1));
+    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_fast_shot_spin_degrees * DEG(1));
     gfx_add_draw_callback_third((void *)part_draw_sign_band_sparkles, moby);
     counter = vars->counter + 2;
     vars->counter = counter;

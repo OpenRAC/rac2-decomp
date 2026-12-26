@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -56,7 +57,7 @@ int follower_init_and_check_hits_pal(Moby *obj)
     if (hit) {
         trigger_linked_object((char *)obj);
         if (hit < 4) PlayMobySound(2, 0, (char *)obj);
-        if (old_alert_state == 1) state->attack_delay = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+        if (old_alert_state == 1) state->attack_delay = PAL_FRAMES(math_random_int_range(300, 360));
         if ((unsigned int)(hit - 4) < 2) moby_set_state((char *)obj, 8, -1);
     }
     if (state->reaction.flags & 3) obj->collision = 0;

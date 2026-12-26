@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 /* part_l00_spawn_impact_spark_burst_2_pal, the PAL copy of part_l00_spawn_impact_spark_burst_2: the same C, where rename part_spawn_spinning_particle becomes part_spawn_spinning_particle_pal. */
 #include "structs/vector.h"
@@ -16,9 +17,9 @@ void part_l00_spawn_impact_spark_burst_2_pal(float *position, void *unused, int 
     int i = 1;
     float pitch, yaw, life;
     do {
-        pitch = math_random_float_range(-0.9599312f, -1.3962636f);
+        pitch = math_random_float_range(-DEG(55), -DEG(80));
         yaw = math_random_angle();
-        vec_build_spherical_offset(&velocity, math_random_float_range(0.0f, 0.5f) * 0.020000001f, yaw, pitch);
+        vec_build_spherical_offset(&velocity, math_random_float_range(0.0f, 0.5f) * PAL_SPEED(PER_SEC(1)), yaw, pitch);
         FastVecSub(&offset, g_camera_l00_position, position);
         vec_scale_to_length(&offset, &offset, 0.15f);
         FastVecAdd(position, position, &offset);

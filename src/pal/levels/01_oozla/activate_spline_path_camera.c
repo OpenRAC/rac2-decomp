@@ -1,6 +1,7 @@
 /* ActivateSplinePathCamera_pal, the PAL copy of ActivateSplinePathCamera: the same C, where the duration is
  * scaled to 50 Hz in both places and pos, angles and scale take their stack slots in another order. */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -43,7 +44,7 @@ void ActivateSplinePathCamera_pal(void *arg) {
     motion->angleDistance=0;
     motion->c=0;
     motion->d=0;
-    motion->duration=((s32)settings->duration * 5 + 2) / 6;
+    motion->duration=PAL_FRAMES(settings->duration);
     marks=&moby->state->marks;
     for(i=0;i<8;i++) {
         marks->fov[i]=0;
@@ -67,7 +68,7 @@ void ActivateSplinePathCamera_pal(void *arg) {
         }
     }
     if(settings->duration>0)
-        settings->speed=(motion->distance/IntToFloat(((s32)settings->duration * 5 + 2) / 6))*60.0f;
+        settings->speed=(motion->distance/IntToFloat(PAL_FRAMES(settings->duration)))*60.0f;
     if(settings->rotationPath>=0) {
         s32 i; PathRecord *path;
         path=g_path_l01_table[settings->rotationPath];

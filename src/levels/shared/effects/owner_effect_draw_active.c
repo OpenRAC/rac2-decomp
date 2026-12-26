@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -225,7 +226,7 @@ int pickup_check_stock_increase(Moby *object)
             object->scale *= 1.2f;
             vec_clear_128(state);
             elapsed = g_frame_l00_counter[0] - g_pickup_sound_last_frame[0];
-            state->fade_rate = 0.13333334f;
+            state->fade_rate = PER_SEC(8);
             if (subtract_integer_with_clamp(elapsed) >= 11) {
                 PlayMobySound(0, 0, object);
                 g_pickup_sound_last_frame[0] = g_frame_l00_counter[0];

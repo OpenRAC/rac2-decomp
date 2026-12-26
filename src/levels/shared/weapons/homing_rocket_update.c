@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/homing_rocket.h"
 #include "structs/moby.h"
@@ -53,7 +54,7 @@ void homing_rocket_update(Moby *rocket) {
     int i, j, count, lifeA, lifeB;
     settings=g_homing_update_template;
     collision=0;
-    velocity.q = 0; velocity.f[2] = 0.13333334f;
+    velocity.q = 0; velocity.f[2] = PER_SEC(8);
     normal.q = 0; normal.f[2] = 1.0f;
     acceleration.q = 0;
     state = rocket->pvars;
@@ -78,9 +79,9 @@ void homing_rocket_update(Moby *rocket) {
         pitch = -fast_arc_tan(vec_distance_xy(rocket->position,&targetPos),targetPos.f[2]-rocket->position[2]);
     } else {
         if (!target) {
-            *(VecQuad *)&temp = *(VecQuad *)rocket->position;
-            *(VecQuad *)&random = *(VecQuad *)rocket->rot_rows;
-            target = bike_find_aim_target(rocket,&temp,&random,&outX,&outY,&outZ,0.3490659f,30.0f);
+            vec_copy(&temp, rocket->position);
+            vec_copy(&random, rocket->rot_rows);
+            target = bike_find_aim_target(rocket,&temp,&random,&outX,&outY,&outZ,DEG(20),30.0f);
             if (target) { state->target=target; state->target_height=outZ; }
         }
         owner = (void *)state->owner;
@@ -111,24 +112,24 @@ void homing_rocket_update(Moby *rocket) {
     }
     if (target) {
         if (target->oclass==0xBBC /* moby class 3004 */) {
-            math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,0.1f,0.28f,0.20943955f,0);
-            math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,0.1f,0.28f,0.20943955f,0);
+            math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,0.1f,0.28f,PER_SEC(DEG(720)),0);
+            math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,0.1f,0.28f,PER_SEC(DEG(720)),0);
         } else {
-            math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,2.4f,0.18f,0.17453294992446899414f,0);
-            math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,2.4f,0.18f,0.17453294992446899414f,0);
+            math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,2.4f,0.18f,DEG(10),0);
+            math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,2.4f,0.18f,DEG(10),0);
         }
     } else {
-        math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,4000.0f,0.18f,0.20943955f,0);
-        math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,10000.0f,0.18f,0.3141593f,0);
+        math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,4000.0f,0.18f,PER_SEC(DEG(720)),0);
+        math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,10000.0f,0.18f,DEG(18),0);
     }
     vec_build_spherical_offset(&direction,state->radius,rocket->rot[2],-rocket->rot[1]);
     random.q = 0;
     random.f[0]=math_random_float_range(-1.0f,1.0f);
     random.f[1]=math_random_float_range(-1.0f,1.0f);
     random.f[2]=math_random_float_range(-1.0f,1.0f);
-    *(VecQuad *)&temp = *(VecQuad *)(&random);
-    vec_scale_to_length(&temp,&temp,math_random_float_range(0.1f,0.2f)*0.016666668f);
-    vec_scale_to_length(&trailMotion,&direction,-math_random_float_range(0.00166666682343930006f,0.016666668f));
+    vec_copy(&temp, &random);
+    vec_scale_to_length(&temp,&temp,math_random_float_range(0.1f,0.2f)*PER_SEC(1));
+    vec_scale_to_length(&trailMotion,&direction,-math_random_float_range(0.0016666668f,PER_SEC(1)));
     FastVecAdd(&temp,&temp,&trailMotion);
     vec_scale_to_length(&trailMotion,&direction,math_random_float_range(0,1)*state->radius);
     FastVecAdd(&trailMotion,&trailMotion,rocket->position);
@@ -155,7 +156,7 @@ void homing_rocket_update(Moby *rocket) {
     snd_play_from_class_bank(11,0,rocket,0xBBC /* moby class 3004 */);
     if(target && target->oclass!=0xBBC /* moby class 3004 */) {
         lifeA=coll_process_hit(rocket->position, 2.0f, 16, rocket, 0);
-        *(VecQuad *)&temp = *(VecQuad *)rocket->position;
+        vec_copy(&temp, rocket->position);
         moby_queue_knockback_for_nodes(rocket,&temp,g_special_moby_list,lifeA,collision,0x30000,3,1,2,1,1);
     }
     cross[0]=0; cross[4]=-normal.f[2]; cross[8]=normal.f[1]; cross[12]=0;
@@ -171,32 +172,32 @@ void homing_rocket_update(Moby *rocket) {
         set_identity_matrix(matA);
         level_draw_helper(matC,matB,matA);
         transform_vector(&temp,&hitPos,matC);
-        vec_scale_to_length(&temp,&temp,math_random_float_range(8.5f,16.5f)*0.016666668f);
-        temp.f[2]+=0.083333336f;
+        vec_scale_to_length(&temp,&temp,math_random_float_range(8.5f,16.5f)*PER_SEC(1));
+        temp.f[2]+=PER_SEC(5);
         FastVecAdd(&temp,&temp,&velocity);
         part_spawn_spark(rocket->position, &temp, 0x4F007FFF, 0x1F00007F, 40000, math_random_int_range(60,120), 1, -1, -1, 0);
     }
     random.q = 0;
     random.f[0]=math_random_float_range(-1,1); random.f[1]=math_random_float_range(-1,1); random.f[2]=math_random_float_range(-1,1);
-    *(VecQuad *)&temp = *(VecQuad *)(&random);
+    vec_copy(&temp, &random);
     FastVecSub(&cameraMotion,g_camera_l04_position,rocket->position);
     camDist=FastVecLength(&cameraMotion);
     cameraMotion.f[2]+=camDist*0.5f;
-    vec_scale_to_length(&temp,&temp,camDist*0.00333333364687860012f);
-    vec_scale_to_length(&cameraMotion,&cameraMotion,(camDist+camDist)*0.016666668f);
+    vec_scale_to_length(&temp,&temp,camDist*0.0033333336f);
+    vec_scale_to_length(&cameraMotion,&cameraMotion,(camDist+camDist)*PER_SEC(1));
     FastVecAdd(&temp,&temp,&cameraMotion);
-    clamp_vector_length(&temp,&temp,0.16666667f);
+    clamp_vector_length(&temp,&temp,PER_SEC(10));
     part_spawn_spinning_debris(rocket->position,&temp,math_random_int_range(60,90),0,0);
     if(camDist<6) count=FloatToInt(camDist)/2;
     else count=3;
     fade=0;
     if(camDist<7) fade=7-camDist;
     for(j=0;j<count;j++) {
-        speed=math_random_float_range(8,10)*0.016666668f;
+        speed=math_random_float_range(8,10)*PER_SEC(1);
         colorsA.colors=g_homing_rocket_colors_a; colorsB=g_homing_rocket_colors_b;
-        speed-=fade*0.016666668f;
+        speed-=fade*PER_SEC(1);
         {
-            unsigned int *ca=colorsA.colors.unk_000+math_random_int_below(6), *cb=colorsB.unk_000+math_random_int_below(6);
+            unsigned int *ca=colorsA.colors.colors+math_random_int_below(6), *cb=colorsB.colors+math_random_int_below(6);
             int la=math_random_int_range(15,20), lb=math_random_int_range(25,30);
             part_spawn_firework_spark(rocket->position, &velocity, *ca, *cb, 400000, la, lb, speed, 0, 0);
         }
@@ -209,10 +210,10 @@ void homing_rocket_update(Moby *rocket) {
         colorsA.colors=g_homing_rocket_colors_a; colorsC=g_homing_rocket_colors_b;
         random.q = 0;
         random.f[0]=math_random_float_range(-1,1); random.f[1]=math_random_float_range(-1,1); random.f[2]=math_random_float_range(-1,1);
-        *(VecQuad *)&colorsB = *(VecQuad *)(&random);
-        vec_scale_to_length(&colorsB,&colorsB,math_random_float_range(0,3)*0.016666668f);
+        vec_copy(&colorsB, &random);
+        vec_scale_to_length(&colorsB,&colorsB,math_random_float_range(0,3)*PER_SEC(1));
         {
-            unsigned int *ca=colorsA.colors.unk_000+math_random_int_below(6), *cb=colorsC.unk_000+math_random_int_below(6);
+            unsigned int *ca=colorsA.colors.colors+math_random_int_below(6), *cb=colorsC.colors+math_random_int_below(6);
             part_spawn_color_blend(rocket->position,&colorsB,*ca,*cb,math_random_int_range(20,35),200000);
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -97,7 +98,7 @@ void DrawAnimatedEffectQuads(Moby *object)
     if(EffectTime(effect)<1.15f) {
         FastVecSub(g_hero.motion.platform_delta,object->position,g_hero.motion.pos);
         g_hero.motion.platform_delta[2]=0;
-        vec_clamp_length(g_hero.motion.platform_delta,0.016666668f);
+        vec_clamp_length(g_hero.motion.platform_delta,PER_SEC(1));
         time=EffectTime(effect);
         shrink=1.15f-time;
         if(shrink<0) shrink=0;
@@ -108,7 +109,7 @@ void DrawAnimatedEffectQuads(Moby *object)
         }
         spread=shrink+0.1f;
         if(time<0.65f) {
-            float scale=time*1.538461566f;
+            float scale=time*1.5384616f;
             g_hero.scale_sequence_step=1;
             g_hero.body_scale[1]=scale;
             g_hero.body_scale[0]=scale;

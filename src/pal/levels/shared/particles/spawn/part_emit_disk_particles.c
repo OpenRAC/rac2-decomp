@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -47,9 +48,9 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
     if (count > 0) {
         n = count;
         do {
-        frame.offset.f[0] = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f))
+        frame.offset.f[0] = FastCos(math_random_float_range(-PI, PI))
             * math_random_float_range(inner_radius, outer_radius);
-        component = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+        component = FastSin(math_random_float_range(-PI, PI));
         component *= math_random_float_range(inner_radius, outer_radius);
         frame.offset.f[1] = component;
         frame.offset.f[2] = 0.0f;

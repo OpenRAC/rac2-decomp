@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -42,7 +43,7 @@ void DrawPulsingGlowSphere(Moby *moby, int alpha)
     int i, j;
     int row_count = 10, column_count = 10;
 
-    t = FastSin(fast_fmod(IntToFloat(g_game_tick_counter[0]), 180.0f) * 0.0055555557f * 6.283186f);
+    t = FastSin(fast_fmod(IntToFloat(g_game_tick_counter[0]), 180.0f) * PER_SEC_SQ(20) * DEG(360));
     t = (t + 1.0f) * 0.5f;
     if (alpha == -1) {
         color = FastTweenColor(0x1fb43264, 0x1f502800, t);
@@ -52,9 +53,9 @@ void DrawPulsingGlowSphere(Moby *moby, int alpha)
         }
         color = FastTweenColor(0x1fb43264, ((unsigned int)alpha << 24) | 0x502800, t);
     }
-    u_scroll = fast_fmod(IntToFloat(g_game_tick_counter[0]), 30.0f) * 0.033333335f;
+    u_scroll = fast_fmod(IntToFloat(g_game_tick_counter[0]), 30.0f) * PER_SEC(2);
     euler_to_matrix(matrix, moby->rot);
-    *(VecQuad *)(matrix[3]) = *(VecQuad *)moby->position;
+    vec_copy(matrix[3], moby->position);
     vec_scale_to_length(matrix[0], matrix[0], 0.4f);
     vec_scale_to_length(matrix[1], matrix[1], 0.35f);
     vec_scale_to_length(matrix[2], matrix[2], 0.35f);
@@ -63,13 +64,13 @@ void DrawPulsingGlowSphere(Moby *moby, int alpha)
     quad.alpha = 0x8000000048ULL;
     quad.clamp = GS_CLAMP_REPEAT;
     for (i = 0; i < row_count; i++) {
-        lat0 = IntToFloat(i) * 3.141593f / IntToFloat(row_count) - 1.5707965f;
-        lat1 = IntToFloat(i + 1) * 3.141593f / IntToFloat(row_count) - 1.5707965f;
+        lat0 = IntToFloat(i) * DEG(180) / IntToFloat(row_count) - DEG(90);
+        lat1 = IntToFloat(i + 1) * DEG(180) / IntToFloat(row_count) - DEG(90);
         v0 = (FastSin(lat0) + 1.0f) * 0.5f;
         v1 = (FastSin(lat1) + 1.0f) * 0.5f;
         for (j = 0; j < column_count; j++) {
-            lon0 = FastNormalizeAngle(IntToFloat(j) * 6.283186f / IntToFloat(column_count));
-            lon1 = FastNormalizeAngle(IntToFloat(j + 1) * 6.283186f / IntToFloat(column_count));
+            lon0 = FastNormalizeAngle(IntToFloat(j) * DEG(360) / IntToFloat(column_count));
+            lon1 = FastNormalizeAngle(IntToFloat(j + 1) * DEG(360) / IntToFloat(column_count));
             cos0 = FastCos(lon0);
             cos1 = FastCos(lon1);
             u0 = u_scroll + (cos0 + 1.0f) * 0.5f;

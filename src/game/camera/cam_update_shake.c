@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/camera.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -36,7 +37,7 @@ void cam_update_shake(CameraShake *shake, int mode)
         case 2: {
             float value;
             cube = ratio * ratio * ratio;
-            frequency = g_camera_shake_frequency * 0.017453294f;
+            frequency = g_camera_shake_frequency * DEG(1);
             elapsed = IntToFloat(shake->longest - shake->frames) * (1.0f / 60.0f);
             ramp = elapsed * 6.0f;
             if (ramp > 1.0f) ramp = 1.0f;

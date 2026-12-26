@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -105,18 +106,18 @@ void moby_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
     while(ones||fives||twenties||fifties||hundreds||fivehundreds||thousands){
         FastVecScale(position,object,0.0009765625f);
         angle=math_random_angle();
-        x=FastCos(angle)*0.020000001f*math_random_float_range(0,3);
+        x=FastCos(angle)*PAL_SPEED(PER_SEC(1))*math_random_float_range(0,3);
         velocity[0]=x;
-        y=FastSin(angle)*0.020000001f*math_random_float_range(0,3);
+        y=FastSin(angle)*PAL_SPEED(PER_SEC(1))*math_random_float_range(0,3);
         velocity[1]=y;velocity[2]=0;
-        velocity[2]=math_random_float_range(3.700000047683716f,6)*0.020000001f;
+        velocity[2]=math_random_float_range(3.7f,6)*PAL_SPEED(PER_SEC(1));
         half[0]=velocity[0];half[1]=velocity[1];half[2]=0;
         vec_scale_to_length(half,half,0.5f);
         FastVecAdd(position,position,half);
         position[2]+=height;
         if(surface>=0){
             duration=120;
-            if((float)math_solve_quadratic(&t0,&t1,-0.0021600001f,velocity[2]-(-0.0021600001f),position[2]-*(float *)(g_path_table[surface]+24))>=1 && t0>0 && t0<duration)duration=t0;
+            if((float)math_solve_quadratic(&t0,&t1,-PAL_ACCEL(0.0015f),velocity[2]-(-PAL_ACCEL(0.0015f)),position[2]-*(float *)(g_path_table[surface]+24))>=1 && t0>0 && t0<duration)duration=t0;
             FastVecScale(end,velocity,duration);
             FastVecAdd(end,end,object->position);
             SegmentCrossPolyline(surface,object->position,end,hit);

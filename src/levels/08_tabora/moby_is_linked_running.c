@@ -47,7 +47,7 @@ s32 moby_l08_is_linked_gone(s32 mobyIndex)
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
     }
     return 1;
@@ -63,7 +63,7 @@ s32 moby_l08_is_linked_gone_2(s32 mobyIndex)
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
     }
     return 1;
@@ -79,7 +79,7 @@ s32 moby_l08_is_linked_gone_3(s32 mobyIndex)
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
     }
     return 1;
@@ -95,7 +95,7 @@ s32 moby_l08_is_linked_gone_4(s32 mobyIndex)
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
     }
     return 1;
@@ -113,7 +113,7 @@ s32 moby_l08_is_linked_running_or_gone(s32 mobyIndex)
         linked = g_moby_array + mobyIndex;
         stateByte = linked->state;
         ready = 0;
-        if (stateByte >= 3u || linked == 0 || stateByte == 0xFE || stateByte == 0xFD) ready = 1;
+        if (stateByte >= 3u || linked == 0 || stateByte == MOBY_FREE || stateByte == MOBY_DELETED) ready = 1;
         return ready;
     }
     return 1;
@@ -131,7 +131,7 @@ s32 moby_l08_is_linked_running_or_gone_2(s32 mobyIndex)
         linked = g_moby_array + mobyIndex;
         stateByte = linked->state;
         ready = 0;
-        if (stateByte >= 3u || linked == 0 || stateByte == 0xFE || stateByte == 0xFD) ready = 1;
+        if (stateByte >= 3u || linked == 0 || stateByte == MOBY_FREE || stateByte == MOBY_DELETED) ready = 1;
         return ready;
     }
     return 1;

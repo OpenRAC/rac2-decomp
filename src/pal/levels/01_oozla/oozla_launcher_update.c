@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -75,13 +76,13 @@ void oozla_launcher_update_pal(Moby *moby)
                 moby_l01_spawn_child(moby, &point, &target, *(short *)(data + 0x32) + 0xa9e, *(short *)(data + 0x30));
             }
             {
-                int duration = (*(int *)data * 5 + 2) / 6;
+                int duration = PAL_FRAMES(*(int *)data);
                 int trigger_index = *(int *)(data + 8);
                 state->timer = duration;
                 g_moby_l01_table[trigger_index * 256 + 0xbc] = 1;
             }
         }
-        if (*(int *)(data + 0x28) < (*(int *)data * 5 + 2) / 6 - 33)
+        if (*(int *)(data + 0x28) < PAL_FRAMES(*(int *)data) - 33)
             g_moby_l01_table[*(int *)(data + 8) * 256 + 0xbc] = 0;
         if (fast_dec_word_timer((int *)(data + 0x2c))) moby_set_state(moby, 3, -1);
         break;

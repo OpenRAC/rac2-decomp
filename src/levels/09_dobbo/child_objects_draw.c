@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/patrol_drone.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -19,7 +20,7 @@ extern void *track_find_farthest_entry(int index, int *table);
 void child_objects_draw(unsigned char *moby)
 {
     Moby *moby_bytes = moby;
-    unsigned char *vars = moby_bytes->pvars;
+    PatrolDroneVars *vars = moby_bytes->pvars;
     int clear_value = -1;
     int i;
     Vec4 sphere;
@@ -28,25 +29,25 @@ void child_objects_draw(unsigned char *moby)
         g_track_entry_ids[i] = clear_value;
     }
     i = 0;
-    if (*(short *)(vars + 0x424) > 0) {
+    if (vars->entry_count > 0) {
         int *table = g_track_entry_ids;
         int none_id = -1;
         int *table_slot = table;
         do {
-            Moby *child = (char *)track_find_farthest_entry((moby_bytes->group), table);
-            unsigned char *child_vars;
+            Moby *child = (char *)track_find_farthest_entry(moby_bytes->group, table);
+            PatrolDroneVars *child_vars;
             *table_slot = child->uid;
             table_slot++;
             qcopy(&sphere, child->position);
             sphere.f[3] = 4.0f;
             if (fast_bsphere_check(&sphere, IntToFloat(child->draw_dist)) != none_id) {
                 child_vars = child->pvars;
-                if (*(int *)(child_vars + 0x42C) & 8)
+                if (child_vars->drone_flags & 8)
                     gfx_draw_spinning_layered_quads(child);
-                if (*(int *)(child_vars + 0x42C) & 2)
+                if (child_vars->drone_flags & 2)
                     light_ring_draw(child);
             }
             i++;
-        } while (i < *(short *)(vars + 0x424));
+        } while (i < vars->entry_count);
     }
 }

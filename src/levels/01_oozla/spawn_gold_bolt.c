@@ -40,9 +40,9 @@ void *SpawnGoldBolt(void *position, void *owner_a, void *owner_b, void *owner_c)
         bolt->rot[3] = value;
         *(u32 *)(vars + 8) = (u32)owner_c;
         *(u32 *)(vars + 4) = (u32)owner_b;
-        *(f32 *)(vars + 0x68) = spin_x * 0.0002908882452175021f;
-        *(f32 *)(vars + 0x64) = spin_y * 0.0002908882452175021f;
-        *(f32 *)(vars + 0x60) = spin_z * 0.0002908882452175021f;
+        *(f32 *)(vars + 0x68) = spin_x * 0.00029088825f;
+        *(f32 *)(vars + 0x64) = spin_y * 0.00029088825f;
+        *(f32 *)(vars + 0x60) = spin_z * 0.00029088825f;
         bolt->state = 1;
         gold_bolt_glow_init(bolt);
     }

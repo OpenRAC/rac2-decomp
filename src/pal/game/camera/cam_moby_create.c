@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -31,7 +32,7 @@ char *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
         moby_init_child_from_parent(obj, parent);
         if (packed)
             moby_set_light_color(obj, packed);
-        *(VecQuad *)obj->position = *(VecQuad *)position;
+        vec_copy(obj->position, position);
         {
             void *orientation = (char *)obj->rot;
             qcopy(orientation, rotation);
@@ -49,7 +50,7 @@ char *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
             obj->flags |= 0x800;
         obj->collision = 0;
         *(char **)(obj->pvars + 0x54) = parent;
-        spread = FastSin(spread * 0.00017453295f);
+        spread = FastSin(spread * PAL_SPEED(DEG_PER_SEC_SQ(30)));
         vec_random_direction(vector, spread, spread);
         spread = spread * spread;
         vector[3] = square_root(1.0f - spread);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -376,7 +377,7 @@ int UpdatePlaybackScene(void)
                     factor=fast_arc_tan(*(float *)((u8 *)curve + 0x10)-*(float *)((u8 *)last + 0x10),*(float *)((u8 *)curve + 0x14)-*(float *)((u8 *)last + 0x14));
                 }
                 angle=fast_subtract_rotations(factor,angle);
-                factor=0.22689283f/maximum;
+                factor=DEG(13)/maximum;
                 {
                     char *last=curve+(*(int *)((u8 *)curve)-1)*16;
                     *(float *)((u8 *)last + 0x1C)=angle;
@@ -404,7 +405,7 @@ int UpdatePlaybackScene(void)
         }
         if (state->cameraStart>=0 && state->cameraEnd>=0) {
             float angle;
-            math_step_value_toward_target(&state->cameraBlend,&state->cameraVelocity,1.0f,0.00018500001f,0.00018500001f,0.008333334f);
+            math_step_value_toward_target(&state->cameraBlend,&state->cameraVelocity,1.0f,0.00018500001f,0.00018500001f,PER_SEC_SQ(30));
             lerp_vector(matrix,g_vec_record_table[0]+state->cameraStart*128+0x30,g_vec_record_table[0]+state->cameraEnd*128+0x30,state->cameraBlend);
             vec_clear_128(matrix+4);
             angle=fast_subtract_rotations(*(float *)((u8 *)(g_vec_record_table[0]+state->cameraEnd*128) + 0x74),*(float *)((u8 *)(g_vec_record_table[0]+state->cameraStart*128) + 0x74));
@@ -424,7 +425,7 @@ int UpdatePlaybackScene(void)
                 float angle, factor, blend;
                 angle=IntToFloat(state->frame);
                 factor=IntToFloat(90);
-                blend=(1.0f-FastCos(angle*(3.1415927f/factor)))*0.5f;
+                blend=(1.0f-FastCos(angle*(PI/factor)))*0.5f;
                 if(state->frame>=90) blend=1.0f;
                 lerp_vector(state->object->position,state->startPosition,state->endPosition,blend);
                 state->object->rot[0]=state->endRotation[0]*blend;

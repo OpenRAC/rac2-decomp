@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/linked_object_tilt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -48,12 +49,12 @@ void UpdateLinkedObjectTilt(Moby *moby) {
                 float tiltRate = FastCos(moby->rot[1]);
                 float heroDistance = vec_distance_xy(g_hero.motion.pos, moby->position);
                 float weightFactor = g_tilt_weight_factor;
-                tiltRate *= 0.000004848137450608192f;
+                tiltRate *= DEG_PER_SEC_SQ(1);
                 tiltAccel = weightFactor * tiltRate * heroDistance / g_tilt_distance_divisor;
             }
             if (g_hero.ground_moby == vars->beam_end_04) {
                 tiltScale = FastCos(moby->rot[1]);
-                tiltAccel = -(g_tilt_weight_factor * 0.000004848137450608192f) * tiltScale * vec_distance_xy(g_hero.motion.pos, moby->position) / g_tilt_distance_divisor;
+                tiltAccel = -(g_tilt_weight_factor * DEG_PER_SEC_SQ(1)) * tiltScale * vec_distance_xy(g_hero.motion.pos, moby->position) / g_tilt_distance_divisor;
             }
         }
         if (g_hero.state.control_mode == HERO_MODE_LEDGE) {
@@ -61,37 +62,37 @@ void UpdateLinkedObjectTilt(Moby *moby) {
                 float tiltRate = FastCos(moby->rot[1]);
                 float heroDistance = vec_distance_xy(g_hero.motion.pos, moby->position);
                 float weightFactor = g_tilt_weight_factor;
-                tiltRate *= 0.000004848137450608192f;
+                tiltRate *= DEG_PER_SEC_SQ(1);
                 tiltAccel = weightFactor * tiltRate * heroDistance / g_tilt_distance_divisor;
             }
             if (g_hero.ledge_moby == vars->beam_end_04) {
                 tiltScale = FastCos(moby->rot[1]);
-                tiltAccel = -(g_tilt_weight_factor * 0.000004848137450608192f) * tiltScale * vec_distance_xy(g_hero.motion.pos, moby->position) / g_tilt_distance_divisor;
+                tiltAccel = -(g_tilt_weight_factor * DEG_PER_SEC_SQ(1)) * tiltScale * vec_distance_xy(g_hero.motion.pos, moby->position) / g_tilt_distance_divisor;
             }
         }
-        if (moby->rot[1] > g_tilt_over_limit_degrees * 0.01745329424738884f)
+        if (moby->rot[1] > g_tilt_over_limit_degrees * DEG(1))
             {
-            float overTilt = moby->rot[1] - g_tilt_over_limit_degrees * 0.01745329424738884f;
-            float tiltRange = g_tilt_range_degrees * 0.01745329424738884f;
+            float overTilt = moby->rot[1] - g_tilt_over_limit_degrees * DEG(1);
+            float tiltRange = g_tilt_range_degrees * DEG(1);
             overTilt /= tiltRange;
-            tiltAccel -= g_tilt_restore_factor * (overTilt * 0.000004848137450608192f);
+            tiltAccel -= g_tilt_restore_factor * (overTilt * DEG_PER_SEC_SQ(1));
         }
-        else if (moby->rot[1] < -g_tilt_over_limit_degrees * 0.01745329424738884f)
+        else if (moby->rot[1] < -g_tilt_over_limit_degrees * DEG(1))
             {
-            float overTilt = g_tilt_over_limit_degrees * 0.01745329424738884f + moby->rot[1];
-            float tiltRange = g_tilt_range_degrees * 0.01745329424738884f;
+            float overTilt = g_tilt_over_limit_degrees * DEG(1) + moby->rot[1];
+            float tiltRange = g_tilt_range_degrees * DEG(1);
             overTilt /= tiltRange;
-            tiltAccel -= g_tilt_restore_factor * (overTilt * 0.000004848137450608192f);
+            tiltAccel -= g_tilt_restore_factor * (overTilt * DEG_PER_SEC_SQ(1));
         }
         previousTilt = vars->previous_tilt;
         vars->previous_tilt += tiltAccel;
         moby->rot[1] = FastAddRotations(moby->rot[1], vars->previous_tilt);
-        if ((math_fabs(previousTilt) < 0.0002908882452175021f && math_fabs(vars->previous_tilt) > 0.0002908882452175021f) ||
-            (math_fabs(previousTilt) < 0.0014544413425028324f && math_fabs(vars->previous_tilt) > 0.0014544413425028324f) ||
-            (math_fabs(previousTilt) < 0.002908882685005665f && math_fabs(vars->previous_tilt) > 0.002908882685005665f))
+        if ((math_fabs(previousTilt) < DEG_PER_SEC(1) && math_fabs(vars->previous_tilt) > DEG_PER_SEC(1)) ||
+            (math_fabs(previousTilt) < PER_SEC(DEG(5)) && math_fabs(vars->previous_tilt) > PER_SEC(DEG(5))) ||
+            (math_fabs(previousTilt) < PER_SEC(DEG(10)) && math_fabs(vars->previous_tilt) > PER_SEC(DEG(10))))
             PlayMobySound(0, 0, moby);
         linkedOn = seesaw_is_linked_switched_on(vars->moby_index);
-        if (math_fabs(moby->rot[1]) > g_tilt_hero_trigger_degrees * 0.01745329424738884f && linkedOn) {
+        if (math_fabs(moby->rot[1]) > g_tilt_hero_trigger_degrees * DEG(1) && linkedOn) {
             vars->previous_tilt = 0;
             moby->state = 2;
         }

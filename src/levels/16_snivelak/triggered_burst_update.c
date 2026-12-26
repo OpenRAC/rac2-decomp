@@ -30,10 +30,10 @@ void triggered_l16_burst_update(Moby *self) {
         PlayMobySound(0, 0, self);
         part_spawn_scaled_bolts(self, 1, 0.0f);
         *(VecQuad *)direction = 0;
-        *(f32 *)(direction + 8) = 0.05000000447034836f;
+        *(f32 *)(direction + 8) = 0.050000004f;
         vec_local_offset_to_world(self, position, 0.0f, 0.0f, self->scale * 20.0f);
         matrix_mul_vec3(direction, direction, self->rot_rows);
-        part_l01_spawn_spark_burst(0.006666667293f, 1.0f, 1.03f, position, direction, 10, 0x3F7FFF3F, 0);
+        part_l01_spawn_spark_burst(0.0066666673f, 1.0f, 1.03f, position, direction, 10, 0x3F7FFF3F, 0);
         DeleteMoby(self);
         break;
     }

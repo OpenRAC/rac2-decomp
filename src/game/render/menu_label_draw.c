@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/ui.h"
@@ -23,7 +24,6 @@ extern int g_label_line_height __attribute__((sda));
 extern int g_label_centered_flag __attribute__((sda));
 extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
-extern int g_pad_pressed_flags[];
 extern MenuPage *g_active_menu_object NOT_SDA;
 extern MenuPage g_page_map_missions;
 extern int text_find_pair_in_table(short, int, unsigned short *);
@@ -277,7 +277,7 @@ int menu_label_draw(MenuLabel *label) {
         win.y += m; win.top += g; win.y -= m; win.top -= g;
         DRAW(colour, text);
         if (label->flags & LABEL_SCROLLS) {
-            label->scroll_offset += (g_pad_pressed_flags[0] & 0xF) == 0xF ? 10 : 3;
+            label->scroll_offset += (g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) == 0xF ? 10 : 3;
             label->scroll_offset %= (win.text_height + g_label_line_height * 3) << 4;
         }
     }

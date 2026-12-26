@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -23,7 +24,7 @@ void snd_compute_voice_pan_us2(void *self, void *other)
     matrix_mul_vec3(buf, buf, m);
     w = -fast_arc_tan(buf[0], buf[1]);
     if (w < 0.0f)
-        w += 6.283185307179586f;
+        w += 2 * PI;
     if (vec_length_xy(buf) < 2.0f) {
         if (state->angle >= 0.0f) {
             r = fast_subtract_rotations(w, state->angle);
@@ -39,5 +40,5 @@ void snd_compute_voice_pan_us2(void *self, void *other)
     } else {
         state->angle = -1.0f;
     }
-    FloatToInt(w * 57.2957763671875f);
+    FloatToInt(w * 57.295776f);
 }

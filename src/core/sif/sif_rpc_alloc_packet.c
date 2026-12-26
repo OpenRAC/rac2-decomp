@@ -2,6 +2,7 @@
 #include "structs.h"
 #include "game/gameplay.h"
 #include <stdarg.h>
+#include "core/sif/rpc.h"
 
 
            /* DI */
@@ -128,16 +129,31 @@ void *sif_rpc_alloc_packet(void *table_ptr) {
     return 0;
 }
 
-/* rac1-decomp src/core/00119D88.c: func_0011B090 */
+
 /* Gives a packet slot back by clearing its id and its in-use flag. */
-void sif_rpc_free_packet(void *slot_ptr) {
-    char *slot = (char *)slot_ptr;
-    unsigned int flags = *(unsigned int *)(slot + 0x10);
-    *(int *)(slot + 0x18) = 0;
-    *(unsigned int *)(slot + 0x10) = flags & 0xFFFFFFFEu;
+/* rac1-decomp src/core/kernel/kprintf.c: sif_rpc_free_packet() */
+void sif_rpc_free_packet(void *packet) {
+    struct SifRpcPacket *self = packet;
+    unsigned int flags = self->flags;
+    self->request_id = 0;
+    self->flags = flags & ~1u;
 }
 
-/* rac1-decomp src/core/00119D88.c: func_0011B0B0 */
+/* The state of the RPC layer (sif_rpc_data). */
+typedef struct {
+    int pid; /* 0x00: the last request id */
+    struct SifRpcPacket *pkt_table; /* 0x04 */
+    int pkt_table_len; /* 0x08 */
+    int unk_0C; /* 0x0C: only set to 0, as the next one */
+    int unk_10; /* 0x10 */
+    struct SifRpcPacket *rdata_table; /* 0x14: the reply packets, used as a ring */
+    int rdata_table_len; /* 0x18 */
+    void *client_table; /* 0x1C */
+    int client_table_len; /* 0x20 */
+    int rdata_table_idx; /* 0x24: the next reply packet */
+    struct SifQueueData *active_queue; /* 0x28 */
+} SifRpcData;
+
 /*
  * REVERTED at 20/48 (same size). Semantics are certain:
  *
@@ -164,12 +180,13 @@ void sif_rpc_free_packet(void *slot_ptr) {
 /* The slot address is computed into a local before next = i + 1 is
    stored. */
 /* Hands out the next response packet from a ring of packets, wrapping around at the end. */
-void *sif_rpc_get_next_response_packet(void *ring_ptr) {
-    char *ring = (char *)ring_ptr;
-    int index = *(int *)(ring + 0x24) % *(int *)(ring + 0x18);
-    char *slot = *(char **)(ring + 0x14) + index * 0x40;
-    *(int *)(ring + 0x24) = index + 1;
-    return slot;
+/* rac1-decomp src/core/kernel/kprintf.c: sif_rpc_get_fpacket() */
+void *sif_rpc_get_next_response_packet(void *rpc_data) {
+    SifRpcData *p = rpc_data;
+    int i = p->rdata_table_idx % p->rdata_table_len;
+    struct SifRpcPacket *s = p->rdata_table + i;
+    p->rdata_table_idx = i + 1;
+    return s;
 }
 
 /* rac1-decomp src/core/00119D88.c: func_0011B0E0 */
@@ -257,7 +274,7 @@ void *sif_rpc_find_server_by_id(int key, void *data_table) {
    sif_rpc_find_server_by_id) and fills in the server/buf/cbuf fields (words 9-11)
    from it if found, zeroing them otherwise, then forwards to the IOP as
    isceSifSendCmd(SIF_CMD_RPC_END, ...) (isceSifSendCmd). Matches
-   ps2sdk's _request_bind field-for-field (sifrpc.c).
+   ps2sdk's _request_bind field-for-field sifrpc.c.
 
    Two shapes mattered: pkt_addr and cd need their own locals declared
    in that order (pkt_addr first) even though cd is stored first --
@@ -347,7 +364,7 @@ int sceSifBindRpc(void *client_arg, int service_id, int mode) {
    client/cd, rpc_number, size/send_size, recvbuf, rsize/recv_size,
    rmode, rid/rec_id), and finally wakes the queue's worker thread
    (iWakeupThread, r1_func_00119678) unless it is already running or has
-   none. Matches ps2sdk's _request_call field-for-field (sifrpc.c).
+   none. Matches ps2sdk's _request_call field-for-field sifrpc.c.
 
    Three shapes mattered: the empty-queue arm has to come first (retail
    tests and branches on it, not on the append case); and the first two
@@ -450,7 +467,7 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
     packet->client = (s32_1B4C8)client;
     if (!skip_cache_writeback) {
         if (send_buf == recv_buf) {
-            r1_func_0011AD70_1B4C8(send_buf, (send_size >= recv_size) ? (send_size) : (recv_size));
+            r1_func_0011AD70_1B4C8(send_buf, (send_size >= recv_size) ? send_size : recv_size);
         } else {
             if (send_size > 0) {
                 r1_func_0011AD70_1B4C8(send_buf, send_size);
@@ -494,7 +511,7 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
     }
 }
 
-/* rac1-decomp src/core/00119D88.c: func_0011B6B8 */
+
 /*
  * REVERTED: size mismatch, 56 bytes against retail's 60. Semantics are
  * certain:
@@ -521,12 +538,12 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
    form returning 1 merges the exits; early returns give bnel. */
 /* One test for the three failure cases, then return 1. */
 /* Checks that an RPC handle still points to a packet that is in use. */
-int sif_rpc_is_handle_valid(void *handle_ptr) {
-    char *handle = (char *)handle_ptr;
-    char *slot = *(char **)handle;
+/* rac1-decomp src/core/kernel/kprintf.c: sce_sif_check_stat_rpc() */
+int sif_rpc_is_handle_valid(void *client) {
+    struct SifRpcClient *p = client;
+    struct SifRpcPacket *q = (struct SifRpcPacket *)p->packet;
 
-    if (slot == 0 || *(int *)(handle + 4) != *(int *)(slot + 0x18) ||
-        !(*(int *)(slot + 0x10) & 1)) {
+    if (q == 0 || p->request_id != q->request_id || !(q->flags & 1)) {
         return 0;
     }
     return 1;

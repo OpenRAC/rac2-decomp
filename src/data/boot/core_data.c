@@ -87,13 +87,13 @@ u8 g_console_region DATA_SECTION(D_00138152) = 0;
 
 PadStateRecord g_pad_state DATA_SECTION(D_00138180) = {0};
 
-s32 g_pad_pressed_flags DATA_SECTION(D_00138320) = 0;
+s32 g_pad_state_held DATA_SECTION(D_00138320) = 0;
 
-s32 g_pad_held_flags DATA_SECTION(D_00138324) = 0;
+s32 g_pad_state_pressed DATA_SECTION(D_00138324) = 0;
 
-s32 g_pad_menu_flags DATA_SECTION(D_00138340) = 0;
+s32 g_pad_state_held_unmasked DATA_SECTION(D_00138340) = 0;
 
-s32 g_menu_input_flags DATA_SECTION(D_00138344) = 0;
+s32 g_pad_state_pressed_unmasked DATA_SECTION(D_00138344) = 0;
 
 PlayerControl g_pad_device_state DATA_SECTION(D_00138500) = {0};
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -94,7 +95,7 @@ void snivelak_draw_laser_beam(Moby *moby)
     transform_vector(start, muzzle, bone);
     object = state->unk_24C;
     if (object) {
-        qcopy(target, (object->position));
+        qcopy(target, object->position);
         target[2] = turret_get_horizontal_speed((char *)object);
     } else qcopy(target, state->unk_210);
     FastVecSub(end, moby->position, target);
@@ -143,17 +144,17 @@ void snivelak_draw_laser_beam(Moby *moby)
             seed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
             size = math_random_float_range(g_snivelak_beam_size_range_gp, g_snivelak_beam_size_range[1]) * 210000.0f;
             speed = math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]);
-            vec_scale_to_length(velocity, delta, speed * 0.016666668f);
+            vec_scale_to_length(velocity, delta, speed * PER_SEC(1));
             lerp_vector(sample, end, start, math_random_float_range(0.0f, 1.0f));
             part_spawn_cloud(sample, velocity, texture, (int)g_laser_spark_color >> shift,
                 g_laser_spark_color & 0xffffff, seed, size,
                 500.0f, 1.0f, 0.0f, 1.0f);
             size = math_random_float_range(10.0f, 20.0f);
-            part_spawn_trail_2(sample, velocity, texture, size * 0.00027777778f);
-            vec_random_direction(velocity, g_laser_spark_speed_table_gp * 0.016666668f,
-                g_laser_spark_speed_table[1] * 0.016666668f);
-            velocity[2] += math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]) * 0.016666668f;
-            part_spawn_trail_2(end, velocity, texture, 0.0040555559f);
+            part_spawn_trail_2(sample, velocity, texture, size * PER_SEC_SQ(1));
+            vec_random_direction(velocity, g_laser_spark_speed_table_gp * PER_SEC(1),
+                g_laser_spark_speed_table[1] * PER_SEC(1));
+            velocity[2] += math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]) * PER_SEC(1);
+            part_spawn_trail_2(end, velocity, texture, 0.004055556f);
         }
     }
 }

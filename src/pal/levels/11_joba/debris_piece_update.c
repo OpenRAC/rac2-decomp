@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -87,24 +89,24 @@ Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
         obj->position[0] += motion[0] * 3.0f;
         obj->position[1] += motion[1] * 3.0f;
         qcopy(vars, motion);
-        obj->rot[1] = math_random_signed_float_range(0.17453295f, 0.523598849773407f);
-        obj->rot[0] = math_random_float_range(0.17453295f, 0.7853982448577881f);
-        vars->swingRate = math_random_float_range(200.0f, 370.0f) * 0.0003490659f;
+        obj->rot[1] = math_random_signed_float_range(DEG(10), DEG(30));
+        obj->rot[0] = math_random_float_range(DEG(10), DEG(45));
+        vars->swingRate = math_random_float_range(200.0f, 370.0f) * PAL_SPEED(DEG_PER_SEC(1));
         vars->swingDir = -1;
         if (rand() & 1) {
             vars->swingDir = 1;
             obj->rot[1] = -obj->rot[1];
         }
         obj->rot[2] = math_random_angle();
-        vars->spinRate = -(math_random_float_range(200.0f, 550.0f) * 0.0003490659f);
+        vars->spinRate = -(math_random_float_range(200.0f, 550.0f) * PAL_SPEED(DEG_PER_SEC(1)));
         vars->random10 = math_random_angle();
         vars->random14 = math_random_angle();
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
-        vars->lifetime = ((s32)(math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f))) * 5 + 2) / 6;
+        vars->lifetime = PAL_FRAMES(math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f)));
         obj->scale *= g_debris_l11_scale_factor;
         if (((WeaponRow *)(g_joba_choice_table + g_sheepinator_weapon_index[0] * 0xE0))->level)
             obj->scale += obj->scale;
-        vars->minFall = math_random_float_range(-1.2f, -0.4f) * 0.020000001f;
+        vars->minFall = math_random_float_range(-1.2f, -0.4f) * PAL_SPEED(PER_SEC(1));
         refresh_moby_spatial_bounds(obj);
         moby_copy_hero_light(obj);
     }

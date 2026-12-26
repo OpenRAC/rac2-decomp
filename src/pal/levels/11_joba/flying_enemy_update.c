@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/hero.h"
@@ -64,7 +65,7 @@ void flying_l11_enemy_update_pal(Moby *moby)
     }
     node=0;
     if ((char *)moby->parent) node=arena_get_center_point((char *)moby->parent);
-    if (vars->target) (*(Quad *)(target)=*(Quad *)((char *)vars->target+0x10)); else (*(Quad *)(target)=*(Quad *)(g_hero.motion.pos));
+    if (vars->target) (*(Quad *)target=*(Quad *)((char *)vars->target+0x10)); else (*(Quad *)target=*(Quad *)g_hero.motion.pos);
     if (vars->was_hit) {
         FastVecSub(delta,target,moby->position);
         angle=0;
@@ -78,7 +79,7 @@ void flying_l11_enemy_update_pal(Moby *moby)
         if (flag_set_second_pending(moby)) {
             SetAnimation(moby,6,0,8);
             moby->command=0;
-            moby_set_controller_speed_limits(moby,0.0064000003f,0.16000001f,0.010053098f,0.25132746f);
+            moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(16)),PAL_SPEED(PER_SEC(8)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(720))));
             enemy_pick_random_home_spot(moby,node);
             moby->state_time=10000;
         }
@@ -132,7 +133,7 @@ void flying_l11_enemy_update_pal(Moby *moby)
             moby->collision=moby->pclass->collision;
             moby_set_state(moby,5,2);
         }
-        moby->position[2]+=0.16000001f;
+        moby->position[2]+=PAL_SPEED(PER_SEC(8));
         break;
     case 5: break;
     case 6:
@@ -142,18 +143,18 @@ void flying_l11_enemy_update_pal(Moby *moby)
         if (flag_set_first_pending(moby)) SetAnimation(moby,6,0,12);
         if (moby->seq==5 && distance>14.0f) {
             SetAnimation(moby,6,0,3);
-            moby_set_controller_speed_limits(moby,0.0064000003f,0.16000001f,0.010053098f,0.25132746f);
+            moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(16)),PAL_SPEED(PER_SEC(8)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(720))));
         } else if (moby->seq==6 && distance<9.0f) {
             SetAnimation(moby,5,0,3);
-            moby_set_controller_speed_limits(moby,0.0032000002f,0.080000006f,0.010053098f,0.25132746f);
+            moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(8)),PAL_SPEED(PER_SEC(4)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(720))));
         }
         if (vars->was_hit) {
-            if (distance<3.0f && turn<0.01745329425f) {
+            if (distance<3.0f && turn<DEG(1)) {
                 moby_set_state(moby,9,-1);
                 SetAnimation(moby,3,4,2);
             } else FlyByDistance(moby,target,target,distance);
         } else {
-            if (distance<3.0f && turn<0.01745329425f) {
+            if (distance<3.0f && turn<DEG(1)) {
                 moby_set_state(moby,9,-1);
                 SetAnimation(moby,3,4,2);
             } else if (distance>3.0f) {
@@ -162,14 +163,14 @@ void flying_l11_enemy_update_pal(Moby *moby)
         }
         break;
     case 8:
-        if (flag_set_first_pending(moby)) moby_set_controller_speed_limits(moby,0.2f,2.0000002f,0.005026549f,0.12566373f);
+        if (flag_set_first_pending(moby)) moby_set_controller_speed_limits(moby,0.2f,PAL_SPEED(PER_SEC(100)),PAL_ACCEL(DEG(0.2f)),PAL_SPEED(PER_SEC(DEG(360))));
         if (moby->seq==7) {
             if (moby_get_anim_value(moby)<=14.0f) {
                 if (vars->was_hit) moby_aim_at_target_offset_pal(moby,target);
                 else moby_step_controller_pal(moby,target,angle);
                 coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,vars->info.damage,1.0f);
             } else {
-                moby_set_controller_speed_limits(moby,0.080000006f,0.040000003f,0.005026549f,0.12566373f);
+                moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(200)),PAL_SPEED(PER_SEC(2)),PAL_ACCEL(DEG(0.2f)),PAL_SPEED(PER_SEC(DEG(360))));
                 vec_scale_to_length(delta,moby->rot_rows,-4.0f);
                 FastVecAdd(delta,moby->position,delta);
                 vars->move.flags|=0x10;
@@ -208,11 +209,11 @@ void flying_l11_enemy_update_pal(Moby *moby)
         if (flag_set_first_pending(moby)) {
             FastVecSub(vars->move.velocity,arena_get_center_point((char *)moby->parent),moby->position);
             vars->move.velocity[2]=0;
-            vec_scale_to_length(vars->move.velocity,vars->move.velocity,math_random_float_range(3.0f,5.0f)*0.020000001f);
+            vec_scale_to_length(vars->move.velocity,vars->move.velocity,math_random_float_range(3.0f,5.0f)*PAL_SPEED(PER_SEC(1)));
             vars->was_hit=0;
             spin=(float *)vars->spin;
             for (i=0;i<3;i++) {
-                spin[i]=math_random_float_range(240.0f,720.0f)*0.0003490659f;
+                spin[i]=math_random_float_range(240.0f,720.0f)*PAL_SPEED(DEG_PER_SEC(1));
                 qcopy(matrix[i],((char *)moby->rot_rows)+i*16);
             }
             mat_get_euler_angles(matrix,moby->rot);
@@ -224,7 +225,7 @@ void flying_l11_enemy_update_pal(Moby *moby)
         FastVecScale(vars->spin,vars->spin,0.98f);
         *(Quad *)zero=0;
         zero[2]=vars->info.aim_height;
-        (*(Quad *)(delta)=*(Quad *)(zero));
+        (*(Quad *)delta=*(Quad *)zero);
         moby_rotate_about_point(moby,delta,vars->spin[0],vars->spin[1],vars->spin[2]);
         euler_rotation_basis(moby->rot_rows,moby->rot);
         if (moby->position[2]<*(float *)((u8 *)(arena_get_center_point((char *)moby->parent)) + 8)+5.0f || !math_random_int_below(450) || moby->state_time>=301) {

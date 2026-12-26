@@ -1,30 +1,45 @@
 #include "common.h"
 
-extern unsigned char g_vis_cell_data[];
+
+/* A list of the occlusion grid: the first cell it has, how many, and one entry for each: in the first list the place of
+   the list for that z, in the second of the list for that y, both in words from the start of the grid (0 none), in the
+   third the number of the record (OCCLUSION_NONE none). */
+#define LIST_START 0
+#define LIST_COUNT 1
+#define LIST_ENTRIES 2
+#define OCCLUSION_NONE 65535
+#define OCCLUSION_RECORD_BYTES 128
+extern char *g_vis_cell_data MACRO_ADDR;
 
 /* The nested lookup table is bound independently in each program. */
 /* Finds the visibility data for a grid cell using three nested lookups. Returns 0 if the cell has none. */
-int vis_find_cell_data(int cell_x, int cell_y, int cell_z)
-{
-    unsigned char *base = *(unsigned char **)g_vis_cell_data;
-    unsigned char *end = base + *(int *)base;
-    unsigned short *node = (unsigned short *)(base + 4);
-    int z_index;
-    int y_index;
-    int x_index;
+/* rac1-decomp src/overlays/shared/debug_menu_and_text.c: OcclGrid_Lookup() */
+int vis_find_cell_data(int x, int y, int z) {
+    char *grid = g_vis_cell_data;
+    char *records = grid + *(int *)grid;
+    unsigned short *list = (unsigned short *)(grid + 4);
+    int row_z, row_y, row_x;
 
-    z_index = cell_z - node[0];
-    if (z_index < 0) return 0;
-    if (!(z_index < node[1])) return 0;
-    if (!node[z_index + 2]) return 0;
-    node = (unsigned short *)(base + node[z_index + 2] * 4);
-    y_index = cell_y - node[0];
-    if (y_index < 0) return 0;
-    if (!(y_index < node[1])) return 0;
-    if (!node[y_index + 2]) return 0;
-    node = (unsigned short *)(base + node[y_index + 2] * 4);
-    x_index = cell_x - node[0];
-    if (x_index < 0 || !(x_index < node[1])) return 0;
-    if (node[x_index + 2] == 0xFFFF) return 0;
-    return (int)(end + node[x_index + 2] * 128);
+    row_z = z - list[LIST_START];
+    if (row_z < 0)
+        return 0;
+    if (row_z >= list[LIST_COUNT])
+        return 0;
+    if (list[row_z + LIST_ENTRIES] == 0)
+        return 0;
+    list = (unsigned short *)(grid + list[row_z + LIST_ENTRIES] * 4);
+    row_y = y - list[LIST_START];
+    if (row_y < 0)
+        return 0;
+    if (row_y >= list[LIST_COUNT])
+        return 0;
+    if (list[row_y + LIST_ENTRIES] == 0)
+        return 0;
+    list = (unsigned short *)(grid + list[row_y + LIST_ENTRIES] * 4);
+    row_x = x - list[LIST_START];
+    if (row_x < 0 || row_x >= list[LIST_COUNT])
+        return 0;
+    if (list[row_x + LIST_ENTRIES] == OCCLUSION_NONE)
+        return 0;
+    return (int)(records + list[row_x + LIST_ENTRIES] * OCCLUSION_RECORD_BYTES);
 }

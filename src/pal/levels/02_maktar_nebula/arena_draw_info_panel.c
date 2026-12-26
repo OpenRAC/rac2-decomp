@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -122,12 +123,12 @@ extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
 
 /* Calls hero_l00_set_move_state_pal(0x6F, 1) unless *(s32 *)g_hero.state.current already is 0x6F.  When the input test
-   PadPressedWithin(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
+   PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_l02_table that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
-   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(0x10, 0x3C, 0) holds, arena_cancel_challenge_menu_pal
+   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu_pal
    runs; if neither test holds the callback arena_draw_info_panel_pal is registered for the object. */
 void menu_select_next_usable_pal(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
@@ -136,7 +137,7 @@ void menu_select_next_usable_pal(Moby *moby) {
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL)
         hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
-    if (PadPressedWithin(0x40, 0x32, 0) != 0) {
+    if (PadPressedWithin(PAD_CROSS, 0x32, 0) != 0) {
         moby_set_state(moby, 7, -1);
         for (i = state->selected_challenge + 1; i < 0xE; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(s32 *)(g_arena_challenge_table_2[i] + 8))] == 0)
@@ -157,7 +158,7 @@ void menu_select_next_usable_pal(Moby *moby) {
             g_game_flag_table[0x3C] = state->selected_challenge;
             return;
         }
-    } else if (PadPressedWithin(0x10, 0x32, 0) != 0) {
+    } else if (PadPressedWithin(PAD_TRIANGLE, 0x32, 0) != 0) {
         arena_cancel_challenge_menu_pal(moby);
     } else {
         gfx_add_draw_callback_first(arena_draw_info_panel_pal, moby);

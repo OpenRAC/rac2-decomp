@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
 #include "game/math.h"
@@ -29,12 +30,12 @@ void electric_orb_update_pal(Moby *orb) {
         int color, blended, rgb, alpha_bits;
 
         if (state->unk_0C != 0) {
-            phase = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * 0.0003490659f);
+            phase = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
             state->angle = phase;
             wave = FastSin(phase);
             color = FastTweenColor(wave * 0.5f + 0.5f, g_electric_orb_color_a, g_electric_orb_color_b);
         } else {
-            phase = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * 0.0003490659f);
+            phase = FastAddRotations(phase_old, (f32)g_electric_orb_spin_rate * PAL_SPEED(DEG_PER_SEC(1)));
             state->angle = phase;
             wave = FastSin(phase);
             color = FastTweenColor(wave * wave * 0.5f + 0.5f, g_electric_orb_color_c, g_electric_orb_color_d);

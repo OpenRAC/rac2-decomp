@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -46,7 +47,7 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
         sign = math_random_int_below(2);
         if (sign == 0)
             sign--;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(g_joba_spark_speed_min, g_joba_spark_speed_max) * (1.0f / 60.0f);
         vec_scale_to_length((char *)velocity, (char *)velocity, speed);
@@ -68,7 +69,7 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
             particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, g_joba_spark_ground_effect_param, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
-            particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, g_joba_spark_ground_effect_param, 0);
+            particle = part_spawn_ground_effect(point, 40, size * 1.4350001f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, g_joba_spark_ground_effect_param, 0);
         }
         if (particle)
             particle->draw_range = FloatToInt(4.0f) + 0x70;

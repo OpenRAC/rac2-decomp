@@ -25,6 +25,30 @@ short comment that says why.
   (`memcpy`, `sceSifSendCmd`).
 - A name says what the thing is. No numbers from the disc: not `moby_4966_update`.
 
+## Numbers
+
+The authors wrote round numbers: units or degrees per second. The compiler turned them into the long decimals that a
+decompiler shows. Write what they wrote, and compare the object: a factor that is one bit off shows at once.
+
+| Number | Write | Header |
+|---|---|---|
+| Speed for one frame, `0.11666667f` | `PER_SEC(7)` | `include/units.h` |
+| Angle, `1.5707964f` | `DEG(90)`, or `PI / 2` where the last bit needs it | `include/units.h` |
+| Turning speed for one frame | `PER_SEC(DEG(360))` or `DEG_PER_SEC(4)`: they differ in the last bit | `include/units.h` |
+| Acceleration for one frame | `PER_SEC_SQ(20)`, `DEG_PER_SEC_SQ(300)` | `include/units.h` |
+| The same in the PAL game (50 Hz) | `PAL_SPEED(PER_SEC(7))`, `PAL_ACCEL(PER_SEC_SQ(20))` | `include/pal_units.h` |
+| Frame count in the PAL game | `PAL_FRAMES(30)` | `include/pal_frames.h` |
+| Buttons | `g_pad_state.pressed & PAD_TRIANGLE`, `PadPressedWithin(PAD_CROSS, 7, NULL)` | `include/structs/pad.h` |
+| Level | `LEVEL_BOLDAN` | `include/enums/level.h` |
+| State and animation of the hero | `HERO_STATE_JUMP`, `HERO_ANIM_RUN` | `include/enums/hero_state.h`, `hero_anim.h` |
+| Item | `ITEM_WRENCH` | `include/enums/item_id.h` |
+| State of a moby that is gone | `MOBY_DELETED`, `MOBY_FREE` | `include/structs/moby.h` |
+
+A decimal that fits none of these stays a decimal, with as few digits as give the same float.
+
+Some addresses in the names list are a part of a larger record: `g_pad_state_pressed` is `g_pad_state.pressed`. Use the
+field of the record in code. The linked game is the same.
+
 ## Moby classes
 
 `include/moby_classes.h` names the class ids that have a label in

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -74,8 +75,8 @@ void twin_guns_update_and_fire_pal(char *owner)
         func_PAL_002A0F68(work->objects[i]);
         refresh_moby_spatial_bounds(work->objects[i]);
     }
-    scale = g_twin_guns_speed * 0.020000001f;
-    step = g_twin_guns_step_rate * 0.00040000002f;
+    scale = g_twin_guns_speed * PAL_SPEED(PER_SEC(1));
+    step = g_twin_guns_step_rate * PAL_ACCEL(PER_SEC_SQ(1));
     source = &g_twin_guns_source_vector;
     for (i = 0; i < 2; ++i) {
         if (i)
@@ -108,9 +109,9 @@ void twin_guns_update_and_fire_pal(char *owner)
         } else {
             phase = IntToFloat(g_frame_l00_counter % 50);
             period = IntToFloat(50);
-            phase *= 6.2831855f;
+            phase *= (2 * PI);
             phase /= period;
-            alpha = FloatToInt(FastSin(phase - 3.1415927f) * 10.0f) + 20;
+            alpha = FloatToInt(FastSin(phase - PI) * 10.0f) + 20;
             FIELD(unsigned char, work->objects[i], 0x23) = alpha;
         }
         if (fast_dec_word_timer(&work->timers[i])
@@ -122,7 +123,7 @@ void twin_guns_update_and_fire_pal(char *owner)
                 position.f[1] -= 0.05f;
             matrix_mul_vec3(&position, &position, work->objects[i] + 0xC0);
             FastVecAdd(&position, &position, work->objects[i] + 0x10);
-            vec_scale_to_length(&velocity, work->objects[i] + 0xC0, g_twin_guns_velocity_length * 0.020000001f);
+            vec_scale_to_length(&velocity, work->objects[i] + 0xC0, g_twin_guns_velocity_length * PAL_SPEED(PER_SEC(1)));
             sheep_board_create_child(work->objects[i], &position, &velocity, i);
             PlayMobySound(0, 0, work->objects[i]);
         }

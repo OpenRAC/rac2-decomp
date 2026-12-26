@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/tether.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -67,11 +68,11 @@ void tether_update(Moby *actor) {
             float turnStep, turnLimit;
             float angle = FastAddRotations(fast_arc_tan(
                 target->position[0] - actor->position[0],
-                target->position[1] - actor->position[1]), 3.1415927f);
-            if (FastDiffRots(angle, actor->rot[2]) > 1.5707964f)
-                angle = FastAddRotations(angle, 3.1415927f);
-            turnStep = g_tether_turn_step * 0.0000048481375f;
-            turnLimit = g_tether_turn_limit * 0.00029088825f;
+                target->position[1] - actor->position[1]), PI);
+            if (FastDiffRots(angle, actor->rot[2]) > (PI / 2))
+                angle = FastAddRotations(angle, PI);
+            turnStep = g_tether_turn_step * DEG_PER_SEC_SQ(1);
+            turnLimit = g_tether_turn_limit * DEG_PER_SEC(1);
             math_approach_target_with_direction_mode(&actor->rot[2], angle, &state->turn_speed, turnStep, turnStep * 3.0f, turnLimit, 0);
             tether_pull_entity(actor);
             separation = vec_distance_xy(actor->position, g_hero.motion.pos);
@@ -81,14 +82,14 @@ void tether_update(Moby *actor) {
                 distance = fast_vec_dist(actor->position, g_hero.motion.pos) - g_tether_distance_offset;
                 if (distance < 0.0f)
                     distance = 0.0f;
-                scaledDistance = distance * 0.016666668f;
+                scaledDistance = distance * PER_SEC(1);
                 ((Moby *)target)->flags &= 0xEFFF;
-                state->radius = g_tether_speed_base * 0.016666668f + g_tether_speed_scale * scaledDistance;
+                state->radius = g_tether_speed_base * PER_SEC(1) + g_tether_speed_scale * scaledDistance;
                 PlayMobySound(0, 0, actor);
                 moby_set_state(actor, 3, -1);
             } else {
                 g_hero.locked_on = 2;
-                follow_camera_turn_to_point_at(actor->position, 0.78539824f, 0.0f);
+                follow_camera_turn_to_point_at(actor->position, DEG(45), 0.0f);
                 follow_camera_start_slide();
                 follow_camera_set_lateral_spring(0.03f, 0.2f);
                 if (target->flags & MOBY_IS_TARGET)
@@ -114,7 +115,7 @@ void tether_update(Moby *actor) {
         }
         break;
     }
-    if (math_fabs(state->turn_speed) > 0.004363324f) {
+    if (math_fabs(state->turn_speed) > PER_SEC(DEG(15))) {
         VoicePoolRow *slot = VOICE_ROW(state->sound);
         if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
             state->sound = PlayMobySound(1, 4, actor);

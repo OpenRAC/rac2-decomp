@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -31,7 +32,7 @@ void moby_l00_turn_toward_target(char *object, void *target, float *velocity, fl
     magnitude = FastVecLength(&difference);
     if (magnitude != 0.0f) {
         angle = FastArcSin(angle / magnitude);
-        angle = 1.5707964f - angle;
+        angle = (PI / 2) - angle;
         if (FastVecDot(&difference, g_hero.moby->rot_rows[1]) < 0.0f)
             angle = -angle;
         math_approach_with_velocity((float *)(object + 0xf8), angle, velocity, acceleration, damping, limit, 0);

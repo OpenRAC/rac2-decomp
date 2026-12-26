@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
@@ -66,12 +68,12 @@ extern WeaponRow g_weapon_l02_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
 /* Calls hero_l00_set_move_state(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
-   PadPressedWithin(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
+   PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_l02_table that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
-   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(0x10, 0x3C, 0) holds, arena_cancel_challenge_menu
+   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
    runs; if neither test holds the callback arena_draw_info_panel is registered for the object. */
 extern const float g_actor_idle_message_time_limit __attribute__((sda));
 extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
@@ -163,7 +165,7 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
     }
     if (candidate_count != 0) {
         arena_start_announcer_message(moby, list[math_random_int_below(candidate_count)]);
-        state->action_delay = (((int)(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base)) * 5 + 2) / 6);
+        state->action_delay = PAL_FRAMES(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base));
     }
 }
 

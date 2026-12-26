@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/path_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,13 +31,13 @@ void path_platform_update(Moby *moby) {
     case 1: {
     float scale = moby->scale/ moby->pclass->scale;
     pushable_moby_update(moby, &vars->push, vars->offset_x*scale, vars->offset_y*scale, vars->offset_z*scale, vars->path);
-    if (g_hero.lock_moby == moby && g_current_map_index == 2) g_path_platform_id = 0xFFFF;
+    if (g_hero.lock_moby == moby && g_current_map_index == LEVEL_MAKTAR_NEBULA) g_path_platform_id = 0xFFFF;
     break;
     }
     }
     if ((unsigned char)moby->in_view) {
     float angle = IntToFloat(g_oozla_intro_stage%60);
-    angle = angle*6.2831854820251465f/IntToFloat(60)-3.1415927410125732f;
+    angle = angle*(2 * PI)/IntToFloat(60)-PI;
     moby->glow_color = PulseColor(g_platform_pulse_color_a, g_platform_pulse_color_b, angle);
     }
     FastVecSub(delta, moby->position, pos);

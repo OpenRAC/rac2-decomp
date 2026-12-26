@@ -1,5 +1,6 @@
 /* level_transition_scene_start_pal, the PAL copy of level_transition_scene_start: the same C, where rename stub_empty_8 becomes func_PAL_0026F5B8; rename stub_empty_3 becomes stub_empty_4; rename load_parts_set_from_disc becomes load_parts_set_from_disc_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; lit 6 becomes 5. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -76,7 +77,7 @@ void level_transition_scene_start_pal(int mode)
     pool_moby = g_moby_pool_end;
     object->flags |= 1;
     for (; pool_moby->state != 255; pool_moby++) {
-        if (!(pool_moby->state & 0x80) && (pool_moby->oclass == 0x4A || pool_moby->oclass == 0xCB))
+        if (!(pool_moby->state & 0x80) && (pool_moby->oclass == 0x4A || pool_moby->oclass == MOBY_CLASS_DECOY))
             pool_moby->flags |= 0x80;
     }
 

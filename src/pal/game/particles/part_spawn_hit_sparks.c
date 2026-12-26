@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -63,7 +64,7 @@ void part_spawn_hit_sparks_pal(char *pos, int count, int mode) {
                 particle = part_spawn_ground_effect(point, 33, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
                 if (particle)
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
-                particle = part_spawn_ground_effect(point, 33, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
+                particle = part_spawn_ground_effect(point, 33, size * 1.4350001f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
             }
         } else {
             if (!(rand() & 1)) {
@@ -71,7 +72,7 @@ void part_spawn_hit_sparks_pal(char *pos, int count, int mode) {
                 particle = part_spawn_ground_effect(point, 50, size * 0.3f, size, 0x7F800000, 0, sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
                 if (particle)
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
-                particle = part_spawn_ground_effect(point, 50, size * 0.21000000834465027f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
+                particle = part_spawn_ground_effect(point, 50, size * PAL_SPEED(0.175f), size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
             } else {
                 FastVecSub(extra, g_camera_eye_state, point);
                 vec_scale_to_length((char *)extra, (char *)extra, speed);

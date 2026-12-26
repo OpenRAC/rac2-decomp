@@ -5,7 +5,7 @@
 /* The record of g_message_box_primary, g_message_box_secondary: MenuBox copy. */
 typedef struct MessageBoxPrimary {
     /* 0x000 */ s16 unk_000;
-    /* 0x002 */ u16 unk_002;
+    /* 0x002 */ u16 height;
     /* 0x004 */ s16 unk_004;
     /* 0x006 */ s16 unk_006;
     /* 0x008 */ s16 unk_008;

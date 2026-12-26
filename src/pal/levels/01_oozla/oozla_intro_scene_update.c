@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -57,22 +60,22 @@ void oozla_intro_scene_update_pal(void)
         }
     }
 
-    if (g_current_map_index == 1) {
+    if (g_current_map_index == LEVEL_OOZLA) {
         if (g_ship_trail_state.mode == 1) {
             TrailCamera *camera = &g_trail_camera;
             g_hero.lock_moby = g_ship_trail_state.entries[2];
             trail = g_ship_trail_state.entries[3];
-            if (g_ship_trail_state.frame == (((int)(g_oozla_intro_frame_start) * 5 + 2) / 6)) {
+            if (g_ship_trail_state.frame == PAL_FRAMES(g_oozla_intro_frame_start)) {
                 FastMemSet(camera, 0, sizeof(TrailCamera));
                 g_oozla_intro_started = 1;
                 camera->distance = 0.8f;
             }
-            if ((((int)(g_oozla_intro_frame_start) * 5 + 2) / 6) < g_ship_trail_state.frame &&
-                g_ship_trail_state.frame < (((int)(g_oozla_intro_frame_end) * 5 + 2) / 6)) {
+            if (PAL_FRAMES(g_oozla_intro_frame_start) < g_ship_trail_state.frame &&
+                g_ship_trail_state.frame < PAL_FRAMES(g_oozla_intro_frame_end)) {
                 angle = 0;
                 ((float *)&angle)[2] = -0.13f;
                 euler_rotation_basis(g_hero.basis, &angle);
-                camera->distance += (12.0f - camera->distance) * 0.08400001f;
+                camera->distance += (12.0f - camera->distance) * PAL_SPEED(0.07f);
                 moby_transform_joint_to_world(trail, 0, (char *)camera);
                 vec_scale_to_length(camera->position, g_hero.basis,
                              camera->distance);

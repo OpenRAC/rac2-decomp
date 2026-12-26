@@ -1,14 +1,15 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "structs/moby.h"
+#include "structs/hit_info.h"
 
 extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 #include "pvars/spinning_blast_projectile.h"
-#include "structs/moby.h"
-#include "structs/hit_info.h"
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 next; HitInfo move; Quad16 direction; HitInfo area; } ProjectileWorkspace;
@@ -26,7 +27,7 @@ void UpdateSpinningBlastProjectile_pal(Moby *object)
     ProjectileWorkspace local;
     SpinningBlastProjectileVars *state = object->pvars;
     if (!object->command) {
-        (state->frames)++;
+        state->frames++;
         if (state->frames > 240 && !object->command) {
             coll_sweep_from_object(object, 0.6f, object->position, 0x10003, state->damage, 0.0f, 0, 1, 0);
             moby_set_state(object, 1, -1);
@@ -78,7 +79,7 @@ void UpdateSpinningBlastProjectile_pal(Moby *object)
             return;
         }
     }
-    math_apply_axis_rotation_to_quat(object->rot_rows[2], object->rot_rows[2], object->rot_rows[1], g_spin_rotation_degrees * 0.017453294f);
-    math_apply_axis_rotation_to_quat(object->rot_rows, object->rot_rows, object->rot_rows[1], g_spin_rotation_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(object->rot_rows[2], object->rot_rows[2], object->rot_rows[1], g_spin_rotation_degrees * DEG(1));
+    math_apply_axis_rotation_to_quat(object->rot_rows, object->rot_rows, object->rot_rows[1], g_spin_rotation_degrees * DEG(1));
     gfx_add_draw_callback_third(part_spawn_two_flare_effects, object);
 }

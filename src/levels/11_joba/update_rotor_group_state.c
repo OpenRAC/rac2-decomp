@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/chain_creature.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -110,7 +111,7 @@ void UpdateRotorGroupState(Moby *obj)
             vec_scale_to_length((char *)direction,(char *)direction,0.5f);
             qcopy(pos,vars->points);
             part_spawn_blast_burst(obj,(char *)pos);
-            vec_random_direction(random,0.03333333507180214f,0.06666667014360428f);
+            vec_random_direction(random,PER_SEC(2),PER_SEC(4));
             FastVecAdd((char *)velocity,(char *)direction,(char *)random);
                 count=0;
             part_spawn_masked_debris(obj,1,velocity,3,6,3,6,255);
@@ -118,14 +119,14 @@ void UpdateRotorGroupState(Moby *obj)
                 if (!((ChildSlots *)vars)->flags[i]) {
                     if (count>=4) {
                         qcopy(pos,((char *)vars->points)+i*16);
-                        vec_random_direction(random,0.1666666716337204f,0.3333333432674408f);
+                        vec_random_direction(random,PER_SEC(10),PER_SEC(20));
                         FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-                        part_spawn_masked_debris(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))),3,velocity,3,6,3,6,255);
+                        part_spawn_masked_debris(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),3,velocity,3,6,3,6,255);
                         part_spawn_blast_burst(obj,(char *)pos);
-                        drone_kill_with_effects(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))));
+                        drone_kill_with_effects(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))));
                     } else {
                         char *records=(char *)g_moby_l11_table;
-                        (vars->links_hit)--;
+                        vars->links_hit--;
                         count++;
                         part_spawn_blast_burst(obj,records+(((ChildSlots *)((char *)obj->pvars))->children[i]<<8)+0x10);
                         rotor_aim_at_entry(obj,i,0);
@@ -133,7 +134,7 @@ void UpdateRotorGroupState(Moby *obj)
                 }
             }
             qcopy(pos,vars->unk_1B0);
-            vec_random_direction(random,0.3333333432674408f,0.5f);
+            vec_random_direction(random,PER_SEC(20),0.5f);
             FastVecAdd((char *)velocity,(char *)direction,(char *)random);
             part_spawn_masked_debris((char *)(g_moby_l11_table+(((ChainCreatureVars *)obj->pvars)->linked_moby<<8)),7,velocity,3,6,3,6,255);
             part_spawn_blast_burst(obj,(char *)pos);

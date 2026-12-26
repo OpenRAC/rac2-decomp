@@ -28,7 +28,7 @@ void part_spawn_dust_pairs_pal(float *pos, int count) {
     for (i=0;i<count;i++) {
         scale = math_random_float_range(g_dust_pair_scale_min, g_dust_pair_scale_max);
         sign = math_random_int_below(2); if (!sign) sign--;
-        math_apply_axis_rotation_to_quat(math_random_float_range(-1.047197699546814f, 1.047197699546814f), vel, dir, axis);
+        math_apply_axis_rotation_to_quat(math_random_float_range(-1.0471977f, 1.0471977f), vel, dir, axis);
         vec_scale_to_length(vel, vel, math_random_float_range(g_dust_pair_speed_min, g_dust_pair_speed_max) * 0.020000001f);
         vel[2] = math_random_float_range(g_dust_pair_rise_min, g_dust_pair_rise_max) * 0.020000001f;
         FastVecAdd(out, pos, offset);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -16,8 +17,8 @@ void coll_clamp_movement_vector(void *unused, float *output, const VecQuad *inpu
 
     vector = *input;
     halfLength = FastVecLength(&vector) * 0.5f;
-    lowLimit = FastSin(0.013089971616864204f);
-    highLimit = FastSin(0.02617994323372841f);
+    lowLimit = FastSin(PER_SEC(DEG(45)));
+    highLimit = FastSin(PER_SEC(DEG(90)));
     if (lowLimit < halfLength)
         halfLength = lowLimit;
     vec_set_direction_with_complement((float *)&vector, (float *)&vector, halfLength);

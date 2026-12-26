@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -49,10 +50,10 @@ void climbing_enemy_update(Moby *self)
         case 1:
             if (flag_set_second_pending(self))
                 moby_set_controller_speed_limits(self,
-                    g_climbing_enemy_rate_a * 0.0002777777845f,
-                    g_climbing_enemy_rate_b * 0.0166666675359f,
-                    g_climbing_enemy_rate_c * 4.848137450608192e-06f,
-                    g_climbing_enemy_rate_d * 0.0002908882452175021f);
+                    g_climbing_enemy_rate_a * PER_SEC_SQ(1),
+                    g_climbing_enemy_rate_b * PER_SEC(1),
+                    g_climbing_enemy_rate_c * DEG_PER_SEC_SQ(1),
+                    g_climbing_enemy_rate_d * DEG_PER_SEC(1));
             if (vars->sees_target != 1) {
                 moby_set_state(self, 1, 0);
                 vars->attack_delay = math_random_int_range(580, 600);
@@ -92,17 +93,17 @@ void climbing_enemy_update(Moby *self)
             if (vars->linked_moby == -1)
                 break;
             if (vars->is_at_top && g_hero.motion.pos[2] + 2.0f < self->position[2] &&
-                vec_distance_xy(self->position, ((g_hero.motion.pos))) < 16.0f) {
+                vec_distance_xy(self->position, g_hero.motion.pos) < 16.0f) {
                 moby_set_state(self, 2, -1);
                 break;
             }
             if (!vars->is_at_top && self->position[2] < g_hero.motion.pos[2] - 2.0f &&
-                vec_distance_xy(self->position, ((g_hero.motion.pos))) < 8.0f)
+                vec_distance_xy(self->position, g_hero.motion.pos) < 8.0f)
                 moby_set_state(self, 3, -1);
         } else {
             angle = fast_arc_tan(g_hero.motion.pos[0] - self->position[0],
                                  g_hero.motion.pos[1] - self->position[1]);
-            if (FastDiffRots(self->rot[2], angle) > 0.7853982449f)
+            if (FastDiffRots(self->rot[2], angle) > DEG(45))
                 moby_set_state(self, 4, -1);
         }
         break;
@@ -112,7 +113,7 @@ void climbing_enemy_update(Moby *self)
         angle = fast_arc_tan(g_hero.motion.pos[0] - self->position[0],
                              g_hero.motion.pos[1] - self->position[1]);
         moby_start_effect_from_entry(self, angle);
-        if (FastDiffRots(self->rot[2], angle) < 0.05235988274f)
+        if (FastDiffRots(self->rot[2], angle) < DEG(3))
             moby_set_state(self, 1, -1);
         break;
     case 2:
@@ -158,7 +159,7 @@ void climbing_enemy_update(Moby *self)
         }
         break;
     case 7:
-        if (coll_point_inside_region(((g_hero.motion.pos)), vars->wake_region))
+        if (coll_point_inside_region(g_hero.motion.pos, vars->wake_region))
             moby_set_state(self, 8, -1);
         break;
     case 8:

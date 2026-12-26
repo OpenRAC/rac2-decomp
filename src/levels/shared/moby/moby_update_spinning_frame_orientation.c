@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -26,6 +27,6 @@ void moby_update_spinning_frame_orientation(Moby *moby) {
     FastVecAdd(frame, mobyPos, frame);
     FastVecAdd(vars->start, mobyPos, vars->start);
     vars->angle =
-        fast_subtract_rotations(vars->angle, g_spinning_moby_rot_rate * 0.000290888245f);
+        fast_subtract_rotations(vars->angle, g_spinning_moby_rot_rate * DEG_PER_SEC(1));
     gfx_add_draw_callback_first(gfx_draw_beam_effect_passes, moby);
 }

@@ -195,7 +195,7 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     else PlayMobySound(0,0,object);
     { CameraSystem *camera = &g_camera_l00_state;
     if (length < 20.0f) camera->shake[0].amplitude = 0.4f - length * 0.0175f;
-    else camera->shake[0].amplitude = 0.050000011920928955f;
+    else camera->shake[0].amplitude = 0.050000012f;
     }
     g_camera_l00_state.shake[0].frames=21;
     g_camera_l00_state.shake[0].frames_max=0;

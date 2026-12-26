@@ -45,7 +45,7 @@ void part_spawn_channel_beam_effects(Moby *moby)
     for (i = 0; i < 4; i++) {
         *(VecQuad *)offset = 0;
         offset[2] = state->level[i] * state->scale[i];
-        *(VecQuad *)point = *(VecQuad *)offset;
+        vec_copy(point, offset);
         matrix_mul_vec3(point, point, g_moby_l11_table[0] + (state->entity << 8) + 0xC0);
         FastVecAdd(point, point, g_moby_l11_table[0] + (state->entity << 8) + 0x10);
         angle = math_lerp_float(g_channel_beam_angle_min, g_channel_beam_angle_max[0], state->level[i]);

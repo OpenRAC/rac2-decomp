@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -62,19 +63,19 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
                     for (i = 0; i < 4; i++) {
                         float angle;
                         float speed;
-                        char *child;
+                        Moby *child;
 
-                        angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f,
+                        angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * DEG(1),
                                               g_camera_l23_state.rot[2]);
-                        speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
+                        speed = math_random_float_range(2.0f, 4.0f) * PAL_SPEED(PER_SEC(1));
                         spawn_vel[0] = FastCos(angle) * speed;
                         spawn_vel[1] = FastSin(angle) * speed;
                         spawn_vel[2] = 0.0f;
-                        spawn_vel[2] = math_random_float_range(5.0f, 8.0f) * 0.020000001f;
+                        spawn_vel[2] = math_random_float_range(5.0f, 8.0f) * PAL_SPEED(PER_SEC(1));
                         child = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position,
                                               moby->rot, spawn_vel, 90.0f, 15.0f, 0xFF);
                         if (child != 0)
-                            *(void **)(child + 0x64) = (void *)moby_fade_out_update_pal;
+                            child->update = (void *)moby_fade_out_update_pal;
                     }
                     moby->parts_left = 0;
                 }

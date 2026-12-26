@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/hovering_object.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -38,5 +39,5 @@ void moby_pick_evasive_anim_state_pal(u8 *moby) {
         if (self->next_seq != 0)
             anim_start_blended_pal(self, 0, 0, 0x19);
     }
-    effect->turn_delay = (((int)(FloatToInt(math_random_float_range(135.0f, 225.0f))) * 5 + 2) / 6);
+    effect->turn_delay = PAL_FRAMES(FloatToInt(math_random_float_range(135.0f, 225.0f)));
 }

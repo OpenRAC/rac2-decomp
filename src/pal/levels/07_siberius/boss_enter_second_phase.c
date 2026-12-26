@@ -48,7 +48,7 @@ void boss_enter_second_phase_pal(Moby *moby)
 
     *(VecQuad *)offset = 0;
     offset[2] = g_hero_reset_offset_z;
-    *(VecQuad *)offset_copy = *(VecQuad *)offset;
+    vec_copy(offset_copy, offset);
     state = moby->pvars;
     hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
     moby->flags |= 2;

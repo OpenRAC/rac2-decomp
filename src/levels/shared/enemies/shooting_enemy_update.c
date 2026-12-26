@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
@@ -71,7 +72,7 @@ void shooting_enemy_update(Moby *moby)
         if (vars->waits_for_wake != 0 && flag_is_third_pending_set(moby) == 0)
             break;
         if (flag_set_second_pending(moby) != 0)
-            moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         idle_mode = vars->aim.found;
         if (idle_mode == 1 && vars->is_alert != 0) {
             if (fast_dec_word_timer(&vars->alert_delay) != 0) {
@@ -88,7 +89,7 @@ void shooting_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_IS_ALERT:
         if (flag_set_second_pending(moby) != 0) {
-            moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             moby->anim_speed = 1.0f;
         }
         walk_mode = vars->aim.found;
@@ -104,7 +105,7 @@ void shooting_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_WAITS_HIGH:
         if (flag_set_second_pending(moby) != 0)
-            moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->aim.found == 1 && vars->is_alert != 0) {
             if (fast_dec_word_timer(&vars->alert_delay) == 0)
                 break;
@@ -119,7 +120,7 @@ void shooting_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_FIGHTS:
         if (flag_set_second_pending(moby) != 0) {
-            moby_set_controller_speed_limits(moby, 0.0033333334f, 0.10000001f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             moby->anim_speed = 1.0f;
         }
         if (vars->aim.found != 1 && moby->state != HOVER_ENEMY_DROPS && moby->state != HOVER_ENEMY_COMES_DOWN && moby->state != HOVER_ENEMY_FLIES_IN) {
@@ -174,15 +175,15 @@ void shooting_enemy_update(Moby *moby)
         }
         break;
     case HOVER_ENEMY_AIMS:
-        moby_wobble(moby, &vars->aim_pitch, &vars->aim_yaw, 0.06981318f, 0.052359886f, 0.013089972f);
+        moby_wobble(moby, &vars->aim_pitch, &vars->aim_yaw, DEG(4), PER_SEC(DEG(180)), PER_SEC(DEG(45)));
         break;
     case HOVER_ENEMY_DROPS:
         turn_target = vars->aim.moby;
         vars->air_frames += 1;
         if (turn_target != 0) {
             moby_turn_toward_position(moby, turn_target, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
-            math_spring_float_to_goal(&moby->rot[1], 0.0f, &vars->tilt_velocity, 0.016666668f, 0.0f, 0.06666667f);
-            math_spring_float_to_goal(moby->rot, 0.0f, &vars->tilt_velocity, 0.016666668f, 0.0f, 0.06666667f);
+            math_spring_float_to_goal(&moby->rot[1], 0.0f, &vars->tilt_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
+            math_spring_float_to_goal(moby->rot, 0.0f, &vars->tilt_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
             landing_ground_z = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             if (moby->position[2] - landing_ground_z > 0.05f) {
                 moby->position[2] -= landing_ground_z * 0.00025f;
@@ -217,7 +218,7 @@ void shooting_enemy_update(Moby *moby)
                 moby_set_state(moby, HOVER_ENEMY_MOVES_UP_OR_DOWN, -1);
             }
         } else if (clearance > 0.05f) {
-            math_step_value_toward_target(&moby->position[2], &vars->height_velocity, descend_goal_z, 0.016666668f, 0.16333334f, 0.16666667f);
+            math_step_value_toward_target(&moby->position[2], &vars->height_velocity, descend_goal_z, PER_SEC(1), PER_SEC(9.8f), PER_SEC(10));
         } else {
             STUB_printf(g_str_shooting_enemy_debug, vars->air_frames);
             moby_set_state(moby, HOVER_ENEMY_LANDS, -1);
@@ -227,7 +228,7 @@ void shooting_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_MOVES_UP_OR_DOWN:
         if (flag_set_first_pending(moby) != 0) {
-            *(VecQuad *)vars->hover_place = *(VecQuad *)moby->position;
+            vec_copy(vars->hover_place, moby->position);
             if (vars->takes_turns != 0)
                 vars->hover_place[2] = vars->fight_height + math_random_float_range(4.0f, 7.0f);
             else
@@ -239,7 +240,7 @@ void shooting_enemy_update(Moby *moby)
         }
         vars->air_frames += 1;
         moby_turn_toward_target(moby);
-        math_step_value_toward_target(&moby->position[2], &vars->height_velocity, vars->hover_place[2], 0.004166667f, 0.004166667f, 0.16666667f);
+        math_step_value_toward_target(&moby->position[2], &vars->height_velocity, vars->hover_place[2], PER_SEC_SQ(15), PER_SEC_SQ(15), PER_SEC(10));
         break;
     case HOVER_ENEMY_STARTS_FALL:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
@@ -250,14 +251,14 @@ void shooting_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_FALLS:
         if (vars->aim.moby != 0) {
-            math_spring_float_to_goal(&moby->rot[1], 0.0f, &vars->tilt_velocity, 0.016666668f, 0.0f, 0.06666667f);
+            math_spring_float_to_goal(&moby->rot[1], 0.0f, &vars->tilt_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
             euler_rotation_basis(moby->rot_rows, moby->rot);
             moby_turn_toward_position(moby, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
             ground_z = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             ground_clearance = moby->position[2] - ground_z;
             ground_z -= 3.0f;
             if (ground_clearance > 0.05f) {
-                math_step_value_toward_target(&moby->position[2], &vars->height_velocity, ground_z, 0.025000002f, 0.16333334f, 0.25f);
+                math_step_value_toward_target(&moby->position[2], &vars->height_velocity, ground_z, PER_SEC(1.5f), PER_SEC(9.8f), 0.25f);
             } else {
                 moby_set_state(moby, HOVER_ENEMY_LANDS, -1);
                 if (moby->next_seq != 0xE)
@@ -275,7 +276,7 @@ void shooting_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_NOTICES:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_controller_speed_limits(moby, 0.0033333334f, 0.10000001f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             moby_set_state(moby, HOVER_ENEMY_TURNS, -1);
             if (moby->next_seq != 7)
                 anim_start_blended(moby, 7, 0, 6);
@@ -323,7 +324,7 @@ void shooting_enemy_update(Moby *moby)
             } else {
                 FastVecSub(shot_velocity, aim_point, muzzle_pos);
             }
-            vec_scale_to_length(shot_velocity, shot_velocity, 0.33333334f);
+            vec_scale_to_length(shot_velocity, shot_velocity, PER_SEC(20));
             part_spawn_spinning_effect_moby(moby, shot_velocity, muzzle_pos, 0, 0, vars->info.damage);
         } else if (shot_anim_frame < 17.0f && moby->next_seq == 0x1E) {
             moby_transform_joint_to_world(moby, 4, muzzle_pos);
@@ -332,12 +333,12 @@ void shooting_enemy_update(Moby *moby)
     case HOVER_ENEMY_CLAWS:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(moby->position, g_hero.motion.pos) > 4.0f) {
-                moby_set_controller_speed_limits(moby, 0.0033333334f, 0.10000001f, 0.001163553f, 0.10471977f);
+                moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 moby_set_state(moby, HOVER_ENEMY_SHOOTS, -1);
                 if (moby->next_seq != 0x1E)
                     anim_start_blended(moby, 0x1E, 0, 6);
             } else {
-                moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+                moby_set_controller_speed_limits(moby, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 moby_set_state(moby, HOVER_ENEMY_SHOOTS, -1);
                 if (moby->next_seq != 0x1E)
                     anim_start_blended(moby, 0x1E, 0, 6);
@@ -359,7 +360,7 @@ void shooting_enemy_update(Moby *moby)
                 vars->launched = 1;
         } else {
             path = (s32 *)g_launch_path_table[vars->launch_path];
-            math_step_value_toward_target(&vars->path_position, &vars->path_velocity, (f32)(*path - 1), 0.013888889f, 0.0013888889f, 0.33333334f);
+            math_step_value_toward_target(&vars->path_position, &vars->path_velocity, (f32)(*path - 1), PER_SEC_SQ(50), PER_SEC_SQ(5), PER_SEC(20));
             path_sample_position(path, 0, moby->position, moby->rot, 0, vars->path_position);
             euler_rotation_basis(moby->rot_rows, moby->rot);
             if ((f32)(*path - 1) <= vars->path_position)
@@ -396,7 +397,7 @@ void shooting_enemy_update(Moby *moby)
                 target_pos[2] += volley_target->bsphere[3] * 0.0009765625f;
             }
             FastVecSub(shot_velocity, aim_point, muzzle_pos);
-            vec_scale_to_length(shot_velocity, shot_velocity, 0.33333334f);
+            vec_scale_to_length(shot_velocity, shot_velocity, PER_SEC(20));
             PlayMobySound(0xB, 0, moby);
             part_spawn_spinning_effect_moby(moby, shot_velocity, muzzle_pos, 0, 0, vars->info.damage);
         } else if (volley_anim_frame < 17.0f && moby->next_seq == 0x1E) {

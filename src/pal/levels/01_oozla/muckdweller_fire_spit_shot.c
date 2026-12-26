@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/muckdweller.h"
 #include "vector_math.h"
@@ -6,7 +8,7 @@
 #include "game/particles.h"
 
 /* muckdweller_fire_spit_shot_pal, the PAL copy of muckdweller_fire_spit_shot: the same C, where speeds and
-   accelerations grow by 6/5, and particle lifetimes take (x * 5 + 2) / 6 for 50 Hz. */
+   accelerations grow by 6/5, and particle lifetimes take PAL_FRAMES(x) for 50 Hz. */
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
 
@@ -24,8 +26,8 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     distance = vec_distance_xy(moby->position, state->aim.moby->position);
     height = state->aim.moby->position[2] - moby->position[2];
     angle = fast_subtract_rotations(fast_arc_tan(distance, height), moby->rot[1]);
-    if (angle > 0.3490659f) angle = 0.3490659f;
-    else if (angle < -0.3490659f) angle = -0.3490659f;
+    if (angle > DEG(20)) angle = DEG(20);
+    else if (angle < -DEG(20)) angle = -DEG(20);
     angle = FastAddRotations(angle, moby->rot[1]);
     yaw = moby->rot[2];
 
@@ -75,14 +77,14 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
             particle_pos[0] += math_random_float_range(-0.18f, 0.18f);
             particle_pos[1] += math_random_float_range(-0.18f, 0.18f);
             particle_pos[2] += math_random_float_range(-0.18f, 0.18f);
-            vec_build_spherical_offset(velocity, 0.18f, yaw, angle);
-            velocity[2] += math_random_float_range(0.009000001f, 0.011000001f);
-            vec_build_spherical_offset(acceleration, 0.010000001f,
-                          FastAddRotations(yaw, math_random_float_range(-9.0f, 9.0f) * 0.017453294f), angle);
-            acceleration[2] += math_random_float_range(-0.036000002f, -0.044000003f);
-            life = FloatToInt((math_random_float_range(2.0f, 4.0f) * 5.0f + 2.0f) * 0.16666667f);
-            size = FloatToInt((math_random_float_range(20.0f, 24.0f) * 5.0f + 2.0f) * 0.16666667f);
-            duration = FloatToInt((math_random_float_range(30.0f, 36.0f) * 5.0f + 2.0f) * 0.16666667f);
+            vec_build_spherical_offset(velocity, PAL_SPEED(0.15f), yaw, angle);
+            velocity[2] += math_random_float_range(PAL_SPEED(PER_SEC_SQ(27)), PAL_SPEED(PER_SEC_SQ(33)));
+            vec_build_spherical_offset(acceleration, PAL_SPEED(PER_SEC_SQ(30)),
+                          FastAddRotations(yaw, math_random_float_range(-9.0f, 9.0f) * DEG(1)), angle);
+            acceleration[2] += math_random_float_range(-PAL_SPEED(PER_SEC(1.8f)), -PAL_SPEED(PER_SEC(2.2f)));
+            life = FloatToInt((math_random_float_range(2.0f, 4.0f) * 5.0f + 2.0f) * PER_SEC(10));
+            size = FloatToInt((math_random_float_range(20.0f, 24.0f) * 5.0f + 2.0f) * PER_SEC(10));
+            duration = FloatToInt((math_random_float_range(30.0f, 36.0f) * 5.0f + 2.0f) * PER_SEC(10));
             spawned = part_spawn_trail(particle_pos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
             if (spawned) {
@@ -110,15 +112,15 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
             particle_pos[0] += math_random_float_range(-0.24f, 0.24f);
             particle_pos[1] += math_random_float_range(-0.24f, 0.24f);
             particle_pos[2] += math_random_float_range(-0.24f, 0.24f);
-            vec_build_spherical_offset(velocity, 0.20000002f,
-                          FastAddRotations(yaw, math_random_float_range(-18.0f, 18.0f) * 0.017453294f), angle);
-            velocity[2] += math_random_float_range(0.007f, 0.015000001f);
-            vec_build_spherical_offset(acceleration, 0.010000001f,
-                          FastAddRotations(yaw, math_random_float_range(-4.0f, 4.0f) * 0.017453294f), angle);
-            acceleration[2] += math_random_float_range(-0.016800001f, -0.036000002f);
-            life = FloatToInt((math_random_float_range(2.0f, 4.0f) * 5.0f + 2.0f) * 0.16666667f);
-            size = FloatToInt((math_random_float_range(20.0f, 24.0f) * 5.0f + 2.0f) * 0.16666667f);
-            duration = FloatToInt((math_random_float_range(100.0f, 120.00001f) * 5.0f + 2.0f) * 0.16666667f);
+            vec_build_spherical_offset(velocity, PAL_SPEED(PER_SEC(10)),
+                          FastAddRotations(yaw, math_random_float_range(-18.0f, 18.0f) * DEG(1)), angle);
+            velocity[2] += math_random_float_range(PAL_SPEED(PER_SEC_SQ(21)), 0.015000001f);
+            vec_build_spherical_offset(acceleration, PAL_SPEED(PER_SEC_SQ(30)),
+                          FastAddRotations(yaw, math_random_float_range(-4.0f, 4.0f) * DEG(1)), angle);
+            acceleration[2] += math_random_float_range(-PAL_SPEED(0.014f), -PAL_SPEED(PER_SEC(1.8f)));
+            life = FloatToInt((math_random_float_range(2.0f, 4.0f) * 5.0f + 2.0f) * PER_SEC(10));
+            size = FloatToInt((math_random_float_range(20.0f, 24.0f) * 5.0f + 2.0f) * PER_SEC(10));
+            duration = FloatToInt((math_random_float_range(100.0f, PAL_SPEED(100.0f)) * 5.0f + 2.0f) * PER_SEC(10));
             spawned = part_spawn_trail(particle_pos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
             if (spawned && variant) spawned[3] = 0x48;

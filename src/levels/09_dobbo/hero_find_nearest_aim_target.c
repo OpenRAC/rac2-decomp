@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,7 +46,7 @@ char *hero_find_nearest_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitc
     n=0; index=0;
     for (; (candidate=g_target_l09_list[index])!=0; ++index) {
         if(candidate->state==MOBY_FREE) continue;
-        if (candidate->state==MOBY_DELETED || candidate->oclass==0xE7D || candidate->oclass==0xEB0) continue;
+        if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
         definition=moby_get_target_info(candidate);
         if(!definition || definition->morph==3) continue;
@@ -65,14 +67,14 @@ char *hero_find_nearest_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitc
                 FastVecSub(&frame.ray,&frame.ray,&frame.axis);
                 dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows);
                 { float len=FastVecLength(&frame.ray);
-                if(len!=0.0f && 1.5707964f-FastArcSin(dot/len)<1.0471977f) accepted=1; }
+                if(len!=0.0f && (PI / 2)-FastArcSin(dot/len)<DEG(60)) accepted=1; }
             }
             }
         } else {
             if(distance<2.5f) {
                 Moby *pobj=g_hero.moby;
                 angle=fast_arc_tan(candidate->position[0]-g_hero.motion.pos[0],candidate->position[1]-g_hero.motion.pos[1]);
-                if(FastDiffRots(pobj->rot[2],angle)<1.0471977f && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
+                if(FastDiffRots(pobj->rot[2],angle)<DEG(60) && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
@@ -81,19 +83,19 @@ char *hero_find_nearest_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitc
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
-        if(g_aim_l09_target_max_angle*0.017453294f<angle && (definition=moby_get_target_info(candidate))!=0) {
+        if(g_aim_l09_target_max_angle*DEG(1)<angle && (definition=moby_get_target_info(candidate))!=0) {
             radius=IntToFloat((unsigned char)definition->radius)*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }
-        if(angle<g_aim_l09_target_max_angle*0.017453294f) {
+        if(angle<g_aim_l09_target_max_angle*DEG(1)) {
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,obj,0)) {
                 if(++tries>6) break;
                 hit=g_collision_l09_result.moby;
                 if(hit) {
-                    if(hit->oclass==0xE7D || hit->oclass==0xEB0) {
+                    if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[n++]=hit; hit->collision=0;
                         if(n>127) break;
                         qcopy(&frame.ray,&g_collision_l09_result.point);
@@ -103,7 +105,7 @@ char *hero_find_nearest_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitc
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return selected; }
         }
     }
     for(i=0;i<n;++i) { Moby *m=frame.disabled[i]; m->collision=m->pclass->collision; }

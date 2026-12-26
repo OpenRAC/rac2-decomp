@@ -6,6 +6,7 @@
 #include "game/hero.h"
 #include "game/save.h"
 #include "game/math.h"
+#include "enums/level.h"
 #include "globals/particle_effect_slots.h"
 /* activation_trigger_update_pal, the PAL copy of activation_trigger_update: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename load_scene_chunk becomes load_scene_chunk_pal; rename game_set_slowdown_factor becomes game_set_slowdown_factor_pal; rename snd_play_indexed becomes snd_play_indexed_pal; rename SetHeroMoveState becomes SetHeroMoveState_pal. */
 #include "pvars/activation_trigger.h"
@@ -76,7 +77,7 @@ void activation_trigger_update_pal(Moby *moby)
             if (vars->scene != -1)
                 load_scene_chunk_pal(vars->scene, 0);
             ready = 1;
-            if (g_current_map_index == 8 && vars->unk_04 == 0) {
+            if (g_current_map_index == LEVEL_TABORA && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {
                     req_push_queue(g_activation_trigger_request_queue, 9);
                     req_push_queue(g_activation_trigger_request_queue, 0x58);

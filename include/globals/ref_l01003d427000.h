@@ -5,7 +5,7 @@
 
 /* One entry of ref_L01_003D4270_00. */
 typedef struct RefL01003d427000 {
-    /* 0x000 */ VecQuad unk_000;
+    /* 0x000 */ VecQuad pos;
     /* 0x010 */ u8 pad_010[0x20];
     /* 0x030 */ VecQuad centre;
     /* 0x040 */ s8 rest[64];

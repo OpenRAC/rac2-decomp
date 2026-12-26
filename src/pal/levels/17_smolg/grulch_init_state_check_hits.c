@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -147,11 +148,11 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         vars->b71 = 9;
         vars->b76 = 12;
         vars->b77 = 15;
-        vars->f7C = 0.50000006f;
+        vars->f7C = PAL_SPEED(PER_SEC(25));
         vars->f80 = 0.060000002f;
         vars->f84 = 0.0044f;
-        vars->f88 = 0.008f;
-        vars->f8C = 0.00080000004f;
+        vars->f88 = PAL_ACCEL(PER_SEC_SQ(20));
+        vars->f8C = PAL_ACCEL(PER_SEC_SQ(2));
         vars->f90 = 0.35f;
         vars->f94 = 0.35f;
         vars->f9C = 0.4f;
@@ -192,7 +193,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         obj->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
-    if (hit && (hit->kind) == 8) {
+    if (hit && hit->kind == 8) {
         obj->state = 9;
         obj->command = 4;
     }
@@ -200,7 +201,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
     if (result) {
         if (result == 5) {
             vars->iF0 = 0;
-            vars->fF4 = 1.0053098f;
+            vars->fF4 = PAL_SPEED(PER_SEC(DEG(2880)));
         }
         moby_l17_set_group_alert_flag(obj);
     }

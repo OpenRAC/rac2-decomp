@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "enums/level.h"
 
 /* One-shot trigger: on the first update it marks the object initialised; once the level's
    counter reaches 14 while the current level (0x1A79F0) is 16, it sets the resident flag at
@@ -30,7 +31,7 @@ void one_shot_trigger_update(struct TriggerState *self) {
     }
     if (g_destroyed_target_count < 14)
         return;
-    if (g_current_map_index != 16)
+    if (g_current_map_index != LEVEL_SNIVELAK)
         return;
     if (g_one_shot_trigger_done != 0)
         return;

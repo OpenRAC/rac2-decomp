@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "pvars/spinning_trigger.h"
 #include "structs/moby.h"
@@ -24,7 +25,7 @@ void spinning_trigger_burst_update(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        mat_apply_offset_to_object(obj, 0.0f, 0.0f, -(vars->spin_speed * 0.0002908882452175021f));
+        mat_apply_offset_to_object(obj, 0.0f, 0.0f, -(vars->spin_speed * DEG_PER_SEC(1)));
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit != 0) {
             hitMoby = hit->source;
@@ -38,9 +39,9 @@ void spinning_trigger_burst_update(Moby *obj)
     case 2:
         *(VecQuad *)vec = 0;
         if (vars->state_id != 0) {
-            vec[0] = -0.16666667f;
+            vec[0] = -PER_SEC(10);
         } else {
-            vec[0] = 0.16666667f;
+            vec[0] = PER_SEC(10);
         }
         part_spawn_masked_debris(obj, 0x1FE, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(0, 0, obj);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -21,6 +23,7 @@
  * count and timer share a stack record, which keeps the timer's address out of a
  * register that would be issued ahead of the list's address. g_game_l00_mode is
  * declared plain: its macro load uses one register for the lui and the lw. */
+#include "structs/pad.h"
 #include "pvars/charging_weapon.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -49,7 +52,6 @@ extern struct {
 
 
 extern int g_game_l00_mode;
-extern int g_pad_held_flags __attribute__((nosda));
 extern int g_charging_weapon_initial_value __attribute__((sda));
 extern unsigned char g_charging_weapon_index __attribute__((nosda));
 extern float g_weapon_effect_scale __attribute__((nosda));
@@ -83,14 +85,14 @@ void charging_weapon_update_pal(Moby *moby)
     FastVecAdd(base, base, moby->position);
     fast_dec_float_timer(vars);
     if (moby->state == 1) {
-        if (g_game_l00_mode || g_hero.disabled || !(g_pad_held_flags & g_hero.mask) || g_hero.level < 19) {
+        if (g_game_l00_mode || g_hero.disabled || !(g_pad_state.pressed & g_hero.mask) || g_hero.level < 19) {
             return;
         }
         if (get_ammo(-1)) {
             start_equipped_item_animation_pal();
             vars->rumble = actuator_play_waves(g_charging_weapon_rumble_waves);
             moby->state = 2;
-            vars->charging_weapon_initial = (((int)(g_charging_weapon_initial_value) * 5 + 2) / 6);
+            vars->charging_weapon_initial = PAL_FRAMES(g_charging_weapon_initial_value);
         } else {
             PlayMobySound(4, 0, moby);
         }
@@ -136,7 +138,7 @@ void charging_weapon_update_pal(Moby *moby)
         hits.timer = (int *)&vars->charging_weapon_initial;
         FastMemZero16(list, 128);
         ReleaseDeadOrExpiredSlots(moby);
-        SelectBestTargetInCone(moby->position, v, &hits.count, list, 32, 0, 3.1415929794311523f, 1.047197699546814f, 40.0f, 0.0f,
+        SelectBestTargetInCone(moby->position, v, &hits.count, list, 32, 0, DEG(180), DEG(60), 40.0f, 0.0f,
                       0.0f, 0, 0);
         for (i = 0; i < hits.count; i++) {
             TargetInfo *target_vars;
@@ -151,7 +153,7 @@ void charging_weapon_update_pal(Moby *moby)
                     active = 0;
                 }
             }
-            if (list[i] && *(unsigned char *)((u8 *)(list[i]) + 32) != 254 && *(unsigned char *)((u8 *)(list[i]) + 32) != 253) {
+            if (list[i] && *(unsigned char *)((u8 *)list[i] + 32) != 254 && *(unsigned char *)((u8 *)list[i] + 32) != 253) {
                 if (*(short *)(list[i] + 0xaa) == 0xa8d) {
                     *(unsigned char *)((u8 *)(list[i]) + 0x95) = 9;
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/debris_piece2.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
         else debris_vars->timer = lifetime;
         debris_vars->flags = flags;
         debris_vars->bounces = 0;
-        if (debris_vars->gravity == 0.0f) debris_vars->gravity = math_random_float_range(10.0f, 15.0f) * 0.00027777778f;
+        if (debris_vars->gravity == 0.0f) debris_vars->gravity = math_random_float_range(10.0f, 15.0f) * PER_SEC_SQ(1);
         else debris_vars->gravity = gravity;
         if (width != 0.0f) {
             *(float *)((char *)debris_vars + 0x3c) = width;
@@ -37,25 +38,25 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
         }
         if (FastVecLength(velocity) == 0.0f) {
             angle = math_random_angle();
-            speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
+            speed = math_random_float_range(2.0f, 4.0f) * PER_SEC(1);
             scratch[0] = FastCos(angle) * speed;
             scratch[1] = FastSin(angle) * speed;
             scratch[2] = 0.0f;
-            scratch[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
+            scratch[2] = math_random_float_range(5.0f, 8.0f) * PER_SEC(1);
             qcopy(debris_vars, scratch);
         } else qcopy(debris_vars, velocity);
         if (FastVecLength(spin) == 0.0f) {
-            vec_random_direction(scratch, 0.052359886f, 0.10471977f);
-            qcopy((debris_vars->angles), scratch);
-        } else qcopy((debris_vars->angles), spin);
+            vec_random_direction(scratch, PER_SEC(DEG(180)), PER_SEC(DEG(360)));
+            qcopy(debris_vars->angles, scratch);
+        } else qcopy(debris_vars->angles, spin);
         if (FastVecLength(scale) == 0.0f && ((float *)scale)[3] == 0.0f) {
             float scale_factor;
-            qcopy(scratch, (debris->pclass->bsphere));
+            qcopy(scratch, debris->pclass->bsphere);
             scale_factor = debris->scale * 0.0009765625f;
             FastVecScale(scratch, scratch, scale_factor);
             scratch[3] = scratch[3] * scale_factor;
-            qcopy((debris_vars->probe_offset), scratch);
-        } else qcopy((debris_vars->probe_offset), scale);
+            qcopy(debris_vars->probe_offset, scratch);
+        } else qcopy(debris_vars->probe_offset, scale);
         refresh_moby_spatial_bounds(debris);
     }
     return debris;

@@ -35,18 +35,18 @@ void subtitle_init_state(void)
     text_draw_window_medium(metrics, 0x80FFA888LL, textId, -1);
     g_subtitle_state.half_width = ((short)metrics[6] >> 1) + 10;
     g_subtitle_state.half_height = ((short)metrics[7] >> 1) + 5;
-    g_subtitle_state.unk_010 = 0x100;
-    g_subtitle_state.unk_014 = g_subtitle_y_by_video_mode[g_is_pal_video];
+    g_subtitle_state.x = 0x100;
+    g_subtitle_state.y = g_subtitle_y_by_video_mode[g_is_pal_video];
     g_subtitle_state.box_half_width = 8;
     g_subtitle_state.box_half_height = 8;
     g_subtitle_state.duration = 0;
     if (textId != 0)
         g_subtitle_state.duration = strlen(textId) * 7;
     screenHeight = g_screen_height;
-    g_subtitle_state.unk_014 = screenHeight - 0x3C;
-    if (screenHeight - 0xC < g_subtitle_state.unk_014 + g_subtitle_state.half_height) {
+    g_subtitle_state.y = screenHeight - 0x3C;
+    if (screenHeight - 0xC < g_subtitle_state.y + g_subtitle_state.half_height) {
         int boxBottom = g_subtitle_state.half_height + 0xC;
-        g_subtitle_state.unk_014 = screenHeight - boxBottom;
+        g_subtitle_state.y = screenHeight - boxBottom;
     }
 }
 

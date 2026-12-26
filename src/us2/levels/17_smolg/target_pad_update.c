@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -95,7 +96,7 @@ void target_pad_update_us2(Moby *obj)
     u16 id;
     u8 *counter;
 
-    vars->phase = FastAddRotations(vars->phase, 0.10471977f);
+    vars->phase = FastAddRotations(vars->phase, PER_SEC(DEG(360)));
     shade = FloatToInt(FastSin(vars->phase) * 128.0f);
     if (shade > 128)
         shade = 128;

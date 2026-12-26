@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -42,7 +43,7 @@ void water_draw_ripple_surface(Moby *moby)
     {
         float delta = 360.0f / g_water_ripple_segment_count;
         ripple[0] = ripple[1];
-        ripple[1] = FastAddRotations(ripple[1], delta * 0.000290888245f);
+        ripple[1] = FastAddRotations(ripple[1], delta * DEG_PER_SEC(1));
     }
     get_moby_color(moby, &red, &green, &blue);
     {
@@ -56,7 +57,7 @@ void water_draw_ripple_surface(Moby *moby)
             float wave = FastSin(FastAddRotations(
                 FastNormalizeAngle((fast_fmod(
                     square_root(v[0] * v[0] + v[1] * v[1]),
-                    g_water_wave_segment_count) * 6.28318596f) / g_water_wave_segment_count),
+                    g_water_wave_segment_count) * DEG(360)) / g_water_wave_segment_count),
                 ripple[1]));
             float height = g_water_wave_height * wave;
             g_water_ripple_positions[group][i * 3] = v[0] + moby->position[0];

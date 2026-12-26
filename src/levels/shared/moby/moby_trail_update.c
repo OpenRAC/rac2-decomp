@@ -3,6 +3,7 @@
  * Lombyte gameplay_state_00261968.c/FUN_L00_00262608 source provenance.
  * RAC2 adds per-follower blending and optional source-basis propagation. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/ui.h"
@@ -49,7 +50,7 @@ void moby_trail_update(TransformHistory *history, int fade)
     if (!history->active)
         return;
     source = history->source;
-    if (!source || source->state == 0xFE || source->state == 0xFD) {
+    if (!source || source->state == MOBY_FREE || source->state == MOBY_DELETED) {
         moby_trail_end(history);
         return;
     }

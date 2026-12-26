@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/breakable_debris4483.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -24,7 +25,7 @@ void breakable_l06_debris_update(Moby *obj)
 
     *(VecQuad *)vec_a = 0;
     vec_a[2] = obj->scale * 21.5f;
-    *(VecQuad *)pos = *(VecQuad *)vec_a;
+    vec_copy(pos, vec_a);
     switch (state) {
     case 0:
         part_spawn_object_following_effect(pos, obj, 0x50801420, 430500.0f, -1, 0, 0.0f, -1, 0, 96);
@@ -50,14 +51,14 @@ void breakable_l06_debris_update(Moby *obj)
     case 2:
         part_explode_object_into_pieces(obj, g_debris_param_a, g_debris_param_b, g_debris_param_c,
                          65535, 0, g_debris_piece_color, 7, 62, 255, 0);
-        part_spawn_scaled_bolts(obj, 1, pos[2] * 0.33333334f);
+        part_spawn_scaled_bolts(obj, 1, pos[2] * PER_SEC(20));
         moby_compute_local_point(obj, vec_a, pos[0], pos[1], pos[2]);
         SpawnExplosionEffects(obj, g_effect_vector, vec_a, 0, 0, 8, 3, 3, 0, 0, 9, 0.35f,
                       -1, 0, 0, 0, -1, 0, 0x810001);
         for (i = 0; i < 4; i++) {
-            vec_b[0] = (i / 2 * 2 - 1) * 0.0166666675f;
-            vec_b[1] = (i % 2 * 2 - 1) * 0.0166666675f;
-            vec_b[2] = 0.1166666746f;
+            vec_b[0] = (i / 2 * 2 - 1) * PER_SEC(1);
+            vec_b[1] = (i % 2 * 2 - 1) * PER_SEC(1);
+            vec_b[2] = PER_SEC(7);
             matrix_mul_vec3(vec_b, vec_b, obj->rot_rows);
             SpawnTintedEffects(obj, vec_a, 0, 3, 1, vec_b, 5, 0.45f, 0x7FFF8080, 0.6f, 0);
         }

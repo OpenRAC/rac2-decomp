@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -37,11 +39,11 @@ void feltzin_init_scene_objects_us2(void)
             int class_id = 0xFA0;
             if (moby->oclass == class_id && g_current_map_index != 0x33) {
                 char *vars = moby->pvars;
-                if (vars) math_store_angle_update_result(moby, vars + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
+                if (vars) math_store_angle_update_result(moby, vars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }
         }
     }
-    if (g_current_map_index != 5 || g_scene_objects.mode) return;
+    if (g_current_map_index != LEVEL_FELTZIN_SYSTEM || g_scene_objects.mode) return;
     target = g_scene_objects.objects[2];
     if (g_scene_objects.timer == 0x62) {
         vec_fast_to_int_helper(target->cur_frame_data + 0x10, (char *)scratch.matrix);
@@ -62,7 +64,7 @@ void feltzin_init_scene_objects_us2(void)
         scratch.vectors.dest[1] += math_random_signed_float_range(0.5f, 1.5f);
         scratch.vectors.dest[2] += math_random_signed_float_range(0.5f, 1.5f);
         FastVecSub((char *)scratch.vectors.delta, (char *)scratch.vectors.dest, (char *)pos);
-        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, 1.1666667461395264f);
+        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, PER_SEC(70));
         moby_spawn_shot_effect(target, (char *)pos, (char *)scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
     }
 }

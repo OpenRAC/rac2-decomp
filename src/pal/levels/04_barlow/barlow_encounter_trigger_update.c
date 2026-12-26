@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/gs_packet.h"
 #include "pvars/barlow_encounter_trigger.h"
 #include "pvars/gadgetron_hound.h"
 #include "pvars/barlow_item_pickup.h"
@@ -7,21 +9,25 @@
 #include "pvars/linked_groups_toggle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
+#include "vector_math.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "globals/screen_width.h"
 
 
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
-/* barlow_item_pickup_trigger_update: the sda incomplete arrays keep retail's absolute macro loads
+/* barlow_item_pickup_trigger_update_pal: the sda incomplete arrays keep retail's absolute macro loads
    (lui into the destination register); g_inventory_have_flags is the inventory have-flag table. */
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
-extern void hero_reset_position_and_direction_pal(void *a0, void *a1, s32 a2, s32 a3);
-
 
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));

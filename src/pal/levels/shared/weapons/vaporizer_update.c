@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -30,7 +31,6 @@ extern int g_frame_l00_counter;
 extern CameraSystem g_camera_l00_position;
 extern u8 *g_hit_l00_result NOT_SDA;
 extern float g_fast_math_ratio NOT_SDA;
-extern int g_pad_pressed_flags NOT_SDA;
 extern unsigned char g_beam_weapon_index NOT_SDA;
 typedef struct { float red, green, blue, unused; UpdateVector position; } ScopeLight;
 extern ScopeLight g_light_table[];
@@ -72,7 +72,7 @@ void vaporizer_update_pal(Moby *object)
         g_zoom_fov_value_c = g_vaporizer_vertical_size;
         g_zoom_fov_value_d = g_vaporizer_depth_size;
         g_zoom_fov_value_a = g_vaporizer_blend_angle;
-        cam_set_value_target(0, 3, 1.1243411302566528f, 0.005f, 0.2f, 0.0f);
+        cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
         if (data->muzzle_light >= 0) gfx_free_point_light(data->muzzle_light);
         data->muzzle_light = -1;
         g_render_state_word = 224;
@@ -88,7 +88,7 @@ void vaporizer_update_pal(Moby *object)
         g_zoom_fov_value_c = g_vaporizer_vertical_size;
         g_zoom_fov_value_d = g_vaporizer_depth_size;
         g_zoom_fov_value_a = g_vaporizer_blend_angle;
-        cam_set_value_target(0, 3, 1.1243411302566528f, 0.005f, 0.2f, 0.0f);
+        cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
         gfx_update_frame_time_scales(1);
         return;
     }
@@ -126,12 +126,12 @@ void vaporizer_update_pal(Moby *object)
     switch ((u8)object->state) {
     case 0:
         data->scoped = 0;
-        data->cooldown = 0.36666667461395264f;
+        data->cooldown = PER_SEC(22);
         object->state = 3;
         angle = fast_arc_tan(1.0f, g_fast_math_ratio);
         angle += angle;
         data->initial_fov = angle;
-        data->zoom_fov = angle + (0.174532949924469f - angle) * 0.25f;
+        data->zoom_fov = angle + (DEG(10) - angle) * 0.25f;
         g_vaporizer_horizontal_size = g_zoom_fov_value_b;
         g_vaporizer_vertical_size = g_zoom_fov_value_c;
         g_vaporizer_depth_size = g_zoom_fov_value_d;
@@ -171,23 +171,23 @@ void vaporizer_update_pal(Moby *object)
         }
         if ((int)g_hero.lock_target) g_hero.aim_target = g_hero.lock_target;
         if (g_hero.item_mode) {
-            if (g_pad_pressed_flags & 8) data->zoom_fov -= 0.01f;
-            else if (g_pad_pressed_flags & 2) data->zoom_fov += 0.01f;
+            if (g_pad_state.held & PAD_R1) data->zoom_fov -= 0.01f;
+            else if (g_pad_state.held & PAD_R2) data->zoom_fov += 0.01f;
             if (data->zoom_fov > data->initial_fov) data->zoom_fov = data->initial_fov;
-            else if (data->zoom_fov < 0.174532949924469f) data->zoom_fov = 0.174532949924469f;
+            else if (data->zoom_fov < DEG(10)) data->zoom_fov = DEG(10);
             cam_set_value_target(0, 3, data->zoom_fov, 0.02f, 0.2f, 0.0f);
             gfx_update_frame_time_scales(0);
         } else if (data->scoped) {
-            data->zoom_fov = data->initial_fov + (0.174532949924469f - data->initial_fov) * 0.25f;
+            data->zoom_fov = data->initial_fov + (DEG(10) - data->initial_fov) * 0.25f;
             cam_set_value_target(0, 3, data->initial_fov, 0.005f, 0.2f, 0.0f);
             data->scoped = 0;
             g_render_state_word = 224;
             gfx_update_frame_time_scales(1);
         }
-        fraction = (data->zoom_fov - 0.174532949924469f) / (data->initial_fov - 0.174532949924469f);
+        fraction = (data->zoom_fov - DEG(10)) / (data->initial_fov - DEG(10));
         horizontal = (g_vaporizer_horizontal_size - 0.03f) * fraction + 0.03f;
         vertical = (g_vaporizer_vertical_size - 0.4f) * fraction + 0.4f;
-        blend = (g_vaporizer_blend_angle - 0.010471977293491364f) * fraction + 0.010471977293491364f;
+        blend = (g_vaporizer_blend_angle - DEG_PER_SEC(36)) * fraction + DEG_PER_SEC(36);
         g_zoom_fov_value_b = horizontal;
         g_zoom_fov_value_a = blend;
         g_zoom_fov_value_c = vertical;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/ramping_flyer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -42,7 +43,7 @@ void ramping_flyer_update(u8 *moby) {
     obj->scale = sub->scale
         * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * ctl->ramp);
     target = (u8 *)ctl->target;
-    if (target == 0 || target->state == 0xFE || target->state == 0xFD) {
+    if (target == 0 || target->state == MOBY_FREE || target->state == MOBY_DELETED) {
         DeleteMoby(obj);
         return;
     }
@@ -65,5 +66,5 @@ void ramping_flyer_update(u8 *moby) {
     angle = -fast_arc_tan(t, ctl->goal_z - obj->position[2]);
     scale = g_flyer_scale;
     obj->rot[1] = angle;
-    obj->rot[0] = FastAddRotations(obj->rot[0], scale * 0.00029088825f);
+    obj->rot[0] = FastAddRotations(obj->rot[0], scale * DEG_PER_SEC(1));
 }

@@ -11,7 +11,7 @@ void snivelak_launch_projectile_pal(Moby *moby, float *velocity, float gravity)
 {
     float up[4] __attribute__((aligned(16)));
     u8 *state = moby->pvars;
-    *(VecQuad *)state = *(VecQuad *)velocity;
+    vec_copy(state, velocity);
     *(float *)(state + 0x34) = gravity;
     *(VecQuad *)up = 0;
     up[2] = 1.0f;

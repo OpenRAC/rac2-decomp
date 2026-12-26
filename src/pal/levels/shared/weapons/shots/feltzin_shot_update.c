@@ -101,7 +101,7 @@ destroy:
 emit:
     qcopy(&temp,&old);
     FastVecSub(&delta,obj->position,&old);
-    FastVecScale(&delta,&delta,0.3330000042915344f);
+    FastVecScale(&delta,&delta,0.333f);
     for (i=3;i>=0;i--) {
         float a, b;
         Particle *effect;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -25,11 +26,11 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
             FastVecScale(end, state + 0xF0, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            *(VecQuad *)direction = *(VecQuad *)(state + 0x80);
+            vec_copy(direction, state + 0x80);
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x322, 0, 0)) {
-                if (cam_get_view_space_angle(g_ground_normal) <= 0.8726647f)
+                if (cam_get_view_space_angle(g_ground_normal) <= DEG(50))
                     height = *(float *)(g_ground_normal - 0x18);
             }
         }
@@ -56,7 +57,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(VecQuad *)start = *(VecQuad *)(pos);
+        vec_copy(start, (pos));
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0x322, 0, 0)) {
             half = acceleration * -0.5f;
@@ -82,7 +83,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(VecQuad *)start = *(VecQuad *)(pos);
+        vec_copy(start, (pos));
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0x322, 0, 0)) {
             half = acceleration * -0.5f;

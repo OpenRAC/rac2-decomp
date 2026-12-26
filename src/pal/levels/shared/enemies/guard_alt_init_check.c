@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -37,14 +38,14 @@ int guard_alt_init_check_pal(Moby *moby) {
         }
         vars->move.arrive_distance=0.5f;
         vars->move.clearance=0.2f; vars->move.radius=0.825f; vars->move.max_step_down=vars->move.max_step_up=0.4f;
-        vars->move.max_slope=1.5707964897155762f; vars->move.walk_angle=0.523598849773407f;
+        vars->move.max_slope=DEG(90); vars->move.walk_angle=DEG(30);
         if (vars->on_curved_ground) {
             vars->move.flags|=4; vars->move.max_step_down=vars->move.max_step_up=0.7f;
-            moby->flags|=0x100; vars->move.max_slope=12.56637191772461f;
+            moby->flags|=0x100; vars->move.max_slope=DEG(720);
             vars->move.arrive_distance=0.5f; vars->move.flags|=1;
         }
         if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
-        moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,0.010053098f,1.0053098f);
+        moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         moby_set_state(moby,1,0);
         if (moby->next_seq!=13) anim_start_blended_pal(moby,13,0,0);
         kind=vars->idle_kind;
@@ -53,7 +54,7 @@ int guard_alt_init_check_pal(Moby *moby) {
         if (vars->starts_in_behavior_4) moby_set_state(moby,1,4);
         if (vars->walk_path!=-1) {
             moby_set_state(moby,7,0); if (moby->next_seq!=2) anim_start_blended_pal(moby,2,0,0);
-            moby_set_controller_speed_limits(moby,0.0024f,0.050000004f,0.010053098f,1.0053098f);
+            moby_set_controller_speed_limits(moby,0.0024f,PAL_SPEED(PER_SEC(2.5f)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         }
         if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(moby,28,6);
         if (vars->plays_rps) { moby_set_state(moby,9,0); if (moby->next_seq!=18) anim_start_blended_pal(moby,18,0,0); }

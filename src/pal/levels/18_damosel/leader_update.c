@@ -195,5 +195,5 @@ void leader_update_pal(Moby *moby) {
         break;
     }
     if (moby->state_time <= 0xFFFE)
-        (moby->state_time)++;
+        moby->state_time++;
 }

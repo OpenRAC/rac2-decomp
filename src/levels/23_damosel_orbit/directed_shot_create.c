@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/ribbon_trail.h"
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
@@ -65,19 +66,18 @@ void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQ
     randRange = vars->life;
     angle_deg = math_random_int_range(-randRange, randRange);
     angle_deg = (((s32)obj->state_time << vars->angle_shift) + angle_deg) % 360 - 180;
-    angle = FastNormalizeAngle((float)angle_deg * 0.017453294f);
+    angle = FastNormalizeAngle((float)angle_deg * DEG(1));
     offset = FastSin(angle) * scale;
     FastVecScale((float *)&loc[5], (float *)&loc[4], offset);
     FastVecAdd(dst, (float *)loc, (float *)&loc[5]);
 }
 
-extern void boss_part_init_health(u8 *);
-extern void boss_part_count_frame(u8 *);
 
 /* Per-frame update of the boss part object: runs its main update, then counts a frame. */
-void boss_part_update(u8 *moby) {
-    boss_part_init_health(moby);
-    boss_part_count_frame(moby);
+/* rac1-decomp src/core/kernel/exit.c: Exit() */
+void boss_part_update(int status) {
+    boss_part_init_health();
+    boss_part_count_frame(status);
 }
 
 /* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
@@ -121,7 +121,8 @@ extern void cam_aim_at_hero(s32);
 
 /* prepares the shared object then hands it to the shared starter */
 /* Prepares the shared object and then starts it with the given value. */
-void shared_object_start_with_value(s32 param) {
+/* rac1-decomp src/core/kernel/exit.c: Exit() */
+void shared_object_start_with_value(int status) {
     cam_swingshot_update();
-    cam_aim_at_hero(param);
+    cam_aim_at_hero(status);
 }

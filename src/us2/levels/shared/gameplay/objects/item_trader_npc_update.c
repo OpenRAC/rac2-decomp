@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -10,6 +11,7 @@
 
 /* item_trader_npc_update_us2, the USA v2.00 copy of UpdateItemTraderNpc: the same C, where the
    five message ids change and case 4 also sets g_game_flag_table[0x1C] once the item is bought. */
+#include "structs/pad.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -61,7 +63,6 @@ extern int g_frame_l08_counter MACRO_ADDR;
 extern int g_saved_entity_count MACRO_ADDR;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern int g_pad_held_flags;
 extern int g_mystic_prices[];
 extern u8 g_request_l08_queue[];
 extern char g_str_mystic_debug[];
@@ -84,7 +85,7 @@ void item_trader_npc_update_us2(Moby *self)
     if (g_cutscene_l08_active_flag[0] == 6) {
         self->in_view = 0;
         self->flags |= 1;
-        self->rot[1] = -3.14159274f;
+        self->rot[1] = -PI;
     } else {
         self->in_view = 1;
         self->rot[1] = 0;
@@ -163,7 +164,7 @@ void item_trader_npc_update_us2(Moby *self)
         else if (hero_is_reachable_for_count(self, 10, 2.5f)) {
             text_print_localized_formatted(0x12E8, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
             level_apply_index_for_key(self);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l08_queue, 0x5A);
                 (*(s16 *)(g_player_stats + 0x1A)) -= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]);
                 g_game_flag_table[0x1C] = 1;
@@ -224,7 +225,7 @@ void item_trader_npc_update_us2(Moby *self)
                 bolt_multiplier *= 1000;
                 text_print_localized_formatted(0x12E9, (*(s16 *)(g_player_stats + 0x1A)), (*(s16 *)(g_player_stats + 0x1A)) * bolt_multiplier, -1);
                 level_apply_index_for_key(self);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_get_saved_count();
                     g_player_bolts += (*(s16 *)(g_player_stats + 0x1A)) * bolt_multiplier;
                     snd_play_from_class_bank(0, 0, self, math_random_int_range(13, 17));
@@ -261,7 +262,7 @@ void item_trader_npc_update_us2(Moby *self)
         active = 1;
         if (vec_distance_xy(self->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(self->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - self->position[0],
-                                                       g_hero.motion.body_center[1] - self->position[1])) < 1.57079649f) {
+                                                       g_hero.motion.body_center[1] - self->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 data->timer_114 = 120;
             else
@@ -272,8 +273,8 @@ void item_trader_npc_update_us2(Moby *self)
         }
         if (fast_dec_word_timer(&data->timer_118)) {
             data->timer_118 = FloatToInt(math_random_float_range(180, 300));
-            angle = FastAddRotations(self->rot[2], math_random_float_range(-90, 90) * 0.0174532942f);
-            pitch = math_random_float_range(0, 30) * 0.0174532942f;
+            angle = FastAddRotations(self->rot[2], math_random_float_range(-90, 90) * DEG(1));
+            pitch = math_random_float_range(0, 30) * DEG(1);
             vec_build_spherical_offset(data->unk_100, 6, angle, pitch);
             FastVecAdd(data->unk_100, data->unk_100, self->position);
         }
@@ -289,14 +290,14 @@ void item_trader_npc_update_us2(Moby *self)
         FastVecSub(delta, dest, pos);
         yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), self->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
-        if (yaw > 1.57079649f)
-            yaw = 1.57079649f;
-        else if (yaw < -1.57079649f)
-            yaw = -1.57079649f;
-        if (pitch > 0.52359885f)
-            pitch = 0.52359885f;
-        else if (pitch < -0.52359885f)
-            pitch = -0.52359885f;
+        if (yaw > DEG(90))
+            yaw = DEG(90);
+        else if (yaw < -DEG(90))
+            yaw = -DEG(90);
+        if (pitch > DEG(30))
+            pitch = DEG(30);
+        else if (pitch < -DEG(30))
+            pitch = -DEG(30);
         data->pitch = pitch;
         data->unk_68 = yaw * 0.6f;
         data->unk_E8 = yaw * 0.4f;

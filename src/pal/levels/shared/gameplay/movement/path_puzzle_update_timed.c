@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -27,7 +30,6 @@ typedef struct PathPuzzleUpdateTimedVars {
 } PathPuzzleUpdateTimedVars;
 
 extern int g_game_l03_mode, g_current_map_index, g_frame_counter;
-extern int g_pad_held_flags __attribute__((nosda));
 extern u8 g_subtitle_history[], g_sound_state[];
 extern u16 g_infiltrator_ball_id[];
 extern u8 *g_scene_switch_moby MACRO_ADDR;
@@ -76,14 +78,14 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         path_puzzle_init_pal(moby);
         moby->flags |= MOBY_OWN_MATRIX;
         ComputePathPuzzleTurn(moby);
-        moby_set_state(moby, g_current_map_index == 11 ? 1 : 3, -1);
+        moby_set_state(moby, g_current_map_index == LEVEL_JOBA ? 1 : 3, -1);
         break;
     case 1:
         time_record = g_subtitle_history;
-        if ((u32)(((s32)(g_frame_counter) * 5 + 2) / 6 - *(u32 *)(time_record + 0x73C)) > 900 ||
+        if ((u32)(PAL_FRAMES(g_frame_counter) - *(u32 *)(time_record + 0x73C)) > 900 ||
             !*(u32 *)(time_record + 0x73C))
             subtitle_request_voice_line_pal(0xA43, 0x9A);
-        else if (*(u32 *)(time_record + 0x73C) < (u32)(((s32)(g_frame_counter) * 5 + 2) / 6))
+        else if (*(u32 *)(time_record + 0x73C) < (u32)(PAL_FRAMES(g_frame_counter)))
             *(u32 *)(time_record + 0x73C) = ((s32)(g_frame_counter) * 5 + 2) / 6;
         moby_set_state(moby, 3, -1);
         break;
@@ -126,9 +128,9 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         }
         if (path->length > path->max_length) {
             path->max_length = vars->unk_5E;
-            path->timer += ((s32)(g_path_puzzle_limit) * 5 + 2) / 6;
-            if (path->timer > ((s32)(g_path_puzzle_timer_max) * 5 + 2) / 6)
-                path->timer = ((s32)(g_path_puzzle_timer_max) * 5 + 2) / 6;
+            path->timer += PAL_FRAMES(g_path_puzzle_limit);
+            if (path->timer > PAL_FRAMES(g_path_puzzle_timer_max))
+                path->timer = PAL_FRAMES(g_path_puzzle_timer_max);
         }
         if (path->length == g_path_puzzle_step_count) {
             PlayMobySound(5, 0, moby);
@@ -144,7 +146,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
-                path->timer = ((s32)(g_path_puzzle_duration) * 5 + 2) / 6;
+                path->timer = PAL_FRAMES(g_path_puzzle_duration);
                 path->active = 0;
                 path->max_length = 0;
                 moby_set_state(moby, 2, -1);
@@ -165,7 +167,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         }
         break;
     }
-    if (g_pad_held_flags & 16) {
+    if (g_pad_state.pressed & PAD_TRIANGLE) {
         if (moby->state == 5)
             moby_set_flag_on(g_scene_switch_moby);
     exit:

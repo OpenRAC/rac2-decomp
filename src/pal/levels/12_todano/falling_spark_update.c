@@ -180,7 +180,7 @@ void thrown_l12_shard_update_pal(Moby *moby) {
     frame.packet.source_class = (u16)moby->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         hit = g_collision_result.moby;
         if (hit) {

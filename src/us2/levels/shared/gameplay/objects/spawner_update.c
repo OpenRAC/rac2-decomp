@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -122,13 +123,13 @@ void spawner_l08_update_us2(Moby *moby)
         {float height=coll_probe_ground_height_below(&frame.target,0,0.5f);
         if(height!=0.0f) *(float *)((u8 *)(&frame.target) + 8)=height;}
         FastVecSub(&frame.direction,&frame.target,moby->position);
-        shot_speed=FastVecLength(&frame.direction)/g_spawner_speed_divisor<0.08000000566f ? FastVecLength(&frame.direction)/g_spawner_speed_divisor : 0.08000000566f;
+        shot_speed=FastVecLength(&frame.direction)/g_spawner_speed_divisor<PER_SEC(4.8f) ? FastVecLength(&frame.direction)/g_spawner_speed_divisor : PER_SEC(4.8f);
         vec_scale_to_length(&frame.direction,&frame.direction,shot_speed);
         moby_transform_joint_to_world(moby,0,&frame.velocity);
         vec_scale_to_length(&frame.step,&frame.direction,0.05f);
         vec_add_random_offset(&frame.step,0.025f);
         FastVecAdd(&frame.velocity,&frame.velocity,&frame.step);
-        *(float *)((u8 *)(&frame.direction) + 8)=weapon_compute_shot_launch_speed(&frame.velocity,&frame.target,0,shot_speed,-0.002722222358f);
+        *(float *)((u8 *)(&frame.direction) + 8)=weapon_compute_shot_launch_speed(&frame.velocity,&frame.target,0,shot_speed,-0.0027222224f);
         pool_alloc_owned_object(moby,&frame.velocity,&frame.direction);
         vars->timer=vars->start_delay;
         vars->alive_count++;
@@ -143,7 +144,7 @@ void spawner_l08_update_us2(Moby *moby)
         break;
     case 4:
         if(knockback_step(moby,&vars->knock)&0x40) {
-            vec_scale_to_length(&frame.target,g_normalize_length_vec,0.1666666716f);
+            vec_scale_to_length(&frame.target,g_normalize_length_vec,PER_SEC(10));
             SpawnExplosionEffects(moby,&frame.target,0,0.0f,0.0f,30,8,20,8.0f,4.0f,18.0f,1.0f,1,15.0f,1,1,-1,0,0x810001);
             DeleteMoby(moby);
         }

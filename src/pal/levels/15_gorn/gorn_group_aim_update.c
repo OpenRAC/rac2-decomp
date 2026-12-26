@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -66,7 +67,7 @@ void gorn_group_aim_update_pal(Moby *moby)
         state->angle = math_random_angle();
         state->wobble = FastSin(state->angle) * state->amplitude;
         moby_bob(moby, &state->angle, &state->wobble, state->amplitude,
-                      state->wobble_width * 0.0003490659f, -1.0f);
+                      state->wobble_width * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
         moby->update_dist = 0xFF;
         BuildObjectAttachmentTransforms(moby, state->record, 20, state->moby_group, state->best_group,
                           state->shrub_group, 7, 0);
@@ -89,8 +90,8 @@ void gorn_group_aim_update_pal(Moby *moby)
         state->unk_08D = 1;
         moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        state->spin_speed = math_random_signed_float_range(27.0f, 52.0f) * 0.0003490659f;
-        spin_b = math_random_signed_float_range(25.0f, 37.0f) * 0.0003490659f;
+        state->spin_speed = math_random_signed_float_range(27.0f, 52.0f) * PAL_SPEED(DEG_PER_SEC(1));
+        spin_b = math_random_signed_float_range(25.0f, 37.0f) * PAL_SPEED(DEG_PER_SEC(1));
         state->turn_b = spin_b;
         if (0.0f <= state->spin_speed * spin_b)
             state->turn_b = -spin_b;
@@ -98,7 +99,7 @@ void gorn_group_aim_update_pal(Moby *moby)
         break;
     case 1:
         moby_bob(moby, &state->angle, &state->wobble, state->amplitude,
-                      state->wobble_width * 0.0003490659f, -1.0f);
+                      state->wobble_width * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
         state->spin = FastAddRotations(state->spin, state->spin_speed);
         state->spin_2 = FastAddRotations(state->spin_2, state->turn_b);
         moby_update_attached_transforms(moby, state->record);

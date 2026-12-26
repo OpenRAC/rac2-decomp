@@ -1,16 +1,17 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-
-extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
-/* moby_apply_damage_to_object_pal, the PAL copy of moby_apply_damage_to_object: the same C, where rename gfx_update_color_fade becomes gfx_update_color_fade_pal; rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename ApplyObjectReaction becomes moby_start_hit_reaction_pal; scale timeout. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+
+extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
+/* moby_apply_damage_to_object_pal, the PAL copy of moby_apply_damage_to_object: the same C, where rename gfx_update_color_fade becomes gfx_update_color_fade_pal; rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename ApplyObjectReaction becomes moby_start_hit_reaction_pal; scale timeout. */
 extern void gfx_update_color_fade_pal(void *,void *);
 extern int FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);
@@ -56,7 +57,7 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
     kind=health->hit_kind;
     if (damage*(&g_weapon_table[g_item_slot_to_record[kind]])->shots_per_second>=health->max_health*state->small_hit) timeout=90;
     else timeout=300;
-    if (!state->ignores_small && subtract_integer_with_clamp(g_game_time.frame-state->last_time)>(((int)(timeout) * 5 + 2) / 6)) {
+    if (!state->ignores_small && subtract_integer_with_clamp(g_game_time.frame-state->last_time)>PAL_FRAMES(timeout)) {
         if (damage<health->max_health*state->small_hit) damage=health->max_health*state->small_hit;
     }
     if (health->health<=0.0f) result=4;

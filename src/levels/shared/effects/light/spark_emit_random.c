@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -41,7 +42,7 @@ void spark_emit_random(Moby *obj)
         timers->phase[i] = step;
         if (step >= 1.0f) {
             timers->phase[i] = 0.0f;
-            timers->rate[i] = math_random_float_range(g_spark_rate_min, g_spark_rate_max[0]) * 0.016666668f;
+            timers->rate[i] = math_random_float_range(g_spark_rate_min, g_spark_rate_max[0]) * PER_SEC(1);
             timers->value[i] = math_random_float_range(g_spark_value_min, g_spark_value_max[0]);
         }
         count--;
@@ -49,7 +50,7 @@ void spark_emit_random(Moby *obj)
     } while (count >= 0);
     if (math_random_int_below(g_spark_emit_chance) != 0) {
         qzero_nc(&spark);
-        spark.f[2] = math_random_float_range(g_spark_l22_speed_min, g_spark_l22_speed_max[0]) * 0.016666668f;
+        spark.f[2] = math_random_float_range(g_spark_l22_speed_min, g_spark_l22_speed_max[0]) * PER_SEC(1);
         matrix_mul_vec3(&spark, &spark, obj->rot_rows);
         angle = math_random_angle();
         radius = math_random_float_range(g_spark_radius_min, g_spark_radius_max[0]);

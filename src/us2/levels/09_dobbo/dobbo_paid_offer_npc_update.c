@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -9,16 +10,15 @@
 #include "game/text.h"
 #include "game/save.h"
 #include "globals/scene_played_bits.h"
+#include "structs/hero.h"
 
 extern MobyStates g_level_l09_state_mobys;
 
-#include "structs/hero.h"
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
 extern u8 g_dobbo_setting_flag_b[];
 extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
-extern int g_pad_held_flags;
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
 extern char g_request_l09_queue[];
 extern int g_player_bolts SDATA(D_001A79F8);
@@ -43,7 +43,7 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
     int balance;
     int remaining;
 
-    switch ((obj->state)) {
+    switch (obj->state) {
     case 0:
         if (g_item_owned_flags[0xDA]) {
             moby_set_state(obj, 9, -1);
@@ -191,7 +191,7 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             text_print_localized_formatted(0x1324, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l09_queue, 10)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l09_queue, 10)) {
                 STUB_printf(g_str_dobbo_setting_h);
                 balance = g_player_bolts;
                 if (g_item_owned_flags[0x197])
@@ -221,9 +221,9 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         snd_play_indexed_us2(10);
         moby_set_state(obj, 9, -1);
         save_moby_bytes(&obj->state, 1, obj, 1, &g_level_l09_state_mobys);
-        if ((obj->mission) != 0xff) {
-            if (!(g_moby_group_flags[(obj->mission) + (g_current_map_index << 4)] & 0x80))
-                moby_mark_table_entry_flagged((obj->mission));
+        if (obj->mission != 0xff) {
+            if (!(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80))
+                moby_mark_table_entry_flagged(obj->mission);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         } else
             MemcardSave(0, -1);

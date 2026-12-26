@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/moby4070.h"
 #include "pvars/notak_linked_rotation.h"
 #include "structs/voice.h"
@@ -74,11 +75,11 @@ void linked_rotation_follower_update(Moby *moby) {
             if (other) {
                 char *link_vars = other->pvars;
                 if (math_fabs(vars->dir_tag) > 0.0f)
-                    vars->turn = *(float *)link_vars * (vars->dir_tag * 3.1415927f);
+                    vars->turn = *(float *)link_vars * (vars->dir_tag * PI);
                 else vars->turn = 0;
                 moby->rot[2] = FastAddRotations(vars->angle, vars->turn);
                 if (*(float *)link_vars > 0.6f)
-                    moby->rot[1] = fast_subtract_rotations(vars->start_pitch, (*(float *)link_vars - 0.6f) * 0.13089971244335175f);
+                    moby->rot[1] = fast_subtract_rotations(vars->start_pitch, (*(float *)link_vars - 0.6f) * DEG_PER_SEC(450));
                 if (vars->sound == 0) {
                     if (*(float *)link_vars != vars->last_amount && *(float *)link_vars != 1.0f && *(float *)link_vars != 0.0f) {
                         if (!snd_is_voice_playing_for_owner(moby, vars->voice_index))
@@ -138,9 +139,9 @@ int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
     actor_start_size_anim(moby, vars);
     vars->timer = rand() % 120;
     if (rand() & 1)
-        vars->turn_step = 0.3490659f;
+        vars->turn_step = DEG(20);
     else
-        vars->turn_step = -0.3490659f;
+        vars->turn_step = -DEG(20);
     vars->speed_scale = 0;
     vars->info.unk_09 = 1;
     return 0;
@@ -157,31 +158,31 @@ void part_emit_facing(Moby *moby) {
     offset[1] = FastSin(moby->rot[2]) * 1.5f;
     offset[2] = 0;
     FastVecAdd(pos, pos, offset);
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PER_SEC(1), g_facing_speed_a_max * PER_SEC(1));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PER_SEC(1), g_facing_speed_a_max * PER_SEC(1));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.0166666675f, g_facing_lift_a_max * 0.0166666675f);
+    velocity[2] = math_random_float_range(g_facing_lift_a_min * PER_SEC(1), g_facing_lift_a_max * PER_SEC(1));
     part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PER_SEC(1), g_facing_speed_a_max * PER_SEC(1));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * PER_SEC(1), g_facing_speed_a_max * PER_SEC(1));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.0166666675f, g_facing_lift_a_max * 0.0166666675f);
+    velocity[2] = math_random_float_range(g_facing_lift_a_min * PER_SEC(1), g_facing_lift_a_max * PER_SEC(1));
         part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_a, 0.5f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PER_SEC(1), g_facing_speed_b_max * PER_SEC(1));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PER_SEC(1), g_facing_speed_b_max * PER_SEC(1));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.0166666675f, 0.0300000012f);
+    velocity[2] = math_random_float_range(g_facing_lift_b_min * PER_SEC(1), PER_SEC(1.8f));
         part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) == 1) {
-    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
-    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PER_SEC(1), g_facing_speed_b_max * PER_SEC(1));
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * PER_SEC(1), g_facing_speed_b_max * PER_SEC(1));
     velocity[2] = 0;
-    velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.0166666675f, g_facing_lift_b_max * 0.0166666675f);
+    velocity[2] = math_random_float_range(g_facing_lift_b_min * PER_SEC(1), g_facing_lift_b_max * PER_SEC(1));
         part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);
     }
 }

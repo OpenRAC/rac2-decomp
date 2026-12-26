@@ -26,8 +26,8 @@ void moby_replace_tracked(Moby *object)
         replacement->in_view = 1;
         ratio = numerator / denominator;
         replacement->scale = scale * ratio;
-        *(VecQuad *)replacement->rot = *(VecQuad *)source->rot;
-        *(VecQuad *)replacement->position = *(VecQuad *)source->position;
+        vec_copy(replacement->rot, source->rot);
+        vec_copy(replacement->position, source->position);
         refresh_moby_spatial_bounds(replacement);
         if (state->linked_moby != -1)
             DeleteMoby(g_moby_array + state->linked_moby * 256);

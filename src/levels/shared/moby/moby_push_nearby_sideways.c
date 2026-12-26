@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/snd_emitter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -46,9 +47,9 @@ void moby_push_nearby_sideways(Moby *self)
                     continue;
                 if (obj->in_view == 0)
                     continue;
-                if (obj->oclass == 0xA44 /* moby class 2628 */)
+                if (obj->oclass == MOBY_CLASS_B2_BRAWLER_LEGS)
                     continue;
-                if (obj->oclass == 0xA4B /* moby class 2635 */)
+                if (obj->oclass == MOBY_CLASS_B2_BRAWLER_HEAD)
                     continue;
             }
         }

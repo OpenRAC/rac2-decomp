@@ -37,7 +37,7 @@ void weapon_screen_draw_pal(UiWeaponScreen *menu)
 
   sprite_draw(&menu->back);sprite_draw(&menu->inner);sprite_draw(&menu->border);
   for(row=0;row<6;row++) {
-   short *idField=&gridEntries->unk_006;
+   short *idField=&gridEntries->item;
    short *idPtr=(short *)((row<<2)*10+(int)idField);
    for(col=0;col<4;col++,idPtr+=5) {
 
@@ -47,7 +47,7 @@ void weapon_screen_draw_pal(UiWeaponScreen *menu)
       float xb=(float)ref_PAL_00349AB8_00;
       float ys=ref_PAL_00349AB8_07;
       *color=0x60241700;
-      widget_set_position(menu->extra_sprites,(xs*(float)col+xb)+(menu->position)[0],(ys*(float)row+yb)+(menu->position)[1],0.0f,0.0f);
+      widget_set_position(menu->extra_sprites,(xs*(float)col+xb)+menu->position[0],(ys*(float)row+yb)+menu->position[1],0.0f,0.0f);
     }
     *((int *)widget_get_colors(&menu->frame))=0x30f0c070;
     *((int *)widget_get_colors((menu->extra_sprites)))=0x60241700;
@@ -57,7 +57,7 @@ void weapon_screen_draw_pal(UiWeaponScreen *menu)
      unsigned char *slots=g_item_slot_to_record;
      icon_set(&menu->icon,weapons[slots[*idPtr]].icon,0);
 
-     widget_set_position(&menu->icon,(53.5f*(float)col+(float)ref_PAL_00349AB8_02)+(menu->position)[0],(47.0f*(float)row+(float)ref_PAL_00349AB8_03)+(menu->position)[1],0.0f,0.0f);
+     widget_set_position(&menu->icon,(53.5f*(float)col+(float)ref_PAL_00349AB8_02)+menu->position[0],(47.0f*(float)row+(float)ref_PAL_00349AB8_03)+menu->position[1],0.0f,0.0f);
      if(weapons[slots[*idPtr]].icon==0xea7e) {
       *((int *)widget_get_colors((&menu->icon)))=0x80808080;
      } else {
@@ -66,7 +66,7 @@ void weapon_screen_draw_pal(UiWeaponScreen *menu)
       bar_set_max(&menu->experience,weapons[slots[*idPtr]].xp_next);
       bar_set_value(&menu->experience,g_help_entry_state[*idPtr]>>5);
 
-      widget_set_position(&menu->experience,(float)(stride.x*col+base.x)+(menu->position)[0],(float)(stride.y*row+base.y)+(menu->position)[1],0.0f,0.0f);
+      widget_set_position(&menu->experience,(float)(stride.x*col+base.x)+menu->position[0],(float)(stride.y*row+base.y)+menu->position[1],0.0f,0.0f);
       widget_set_visible(&menu->experience,1);
       barColorA=0;barColorB=0;color=0;
       shop_choose_item_colors(*idPtr,&barColorA,&barColorB,&color);bar_set_fill_colors(&menu->experience,barColorA,barColorB);
@@ -84,9 +84,9 @@ void weapon_screen_draw_pal(UiWeaponScreen *menu)
     {
      Vec2f stride=ref_PAL_00349AB8_10[0],base=ref_PAL_00349AB8_11[0];
 
-     widget_set_position(&menu->frame,(stride.x*(float)col+base.x)+(menu->position)[0],(stride.y*(float)row+base.y)+(menu->position)[0],0.0f,0.0f);
+     widget_set_position(&menu->frame,(stride.x*(float)col+base.x)+menu->position[0],(stride.y*(float)row+base.y)+menu->position[0],0.0f,0.0f);
     }
-    sprite_draw((menu->extra_sprites));icon_draw(&menu->icon);bar_draw(&menu->experience);sprite_draw(&menu->frame);
+    sprite_draw(menu->extra_sprites);icon_draw(&menu->icon);bar_draw(&menu->experience);sprite_draw(&menu->frame);
    }
   }
   sprite_draw(&menu->cursor);sprite_draw(&menu->panel);label_draw(&menu->name_label);label_draw(&menu->ammo_label);label_draw(&menu->hint_label);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "pvars/spawner1885.h"
 #include "structs/voice.h"
@@ -60,7 +61,7 @@ void falling_l06_object_update(Moby *obj) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -96,7 +97,7 @@ void falling_l06_object_update(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
                 }
             }
@@ -105,7 +106,7 @@ void falling_l06_object_update(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &g_collision_l06_result.point);
                 reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
             }
         }
@@ -260,11 +261,11 @@ int flock_count_members_find_free(int spawner_moby, char *vars_in)
 
     vars->alive_count = moby_count_group_not_in_state(vars->group, -1);
     for (i = 0; i < 20; i++) {
-        Moby *member = ((char **)(vars->members))[i];
+        Moby *member = ((char **)vars->members)[i];
 
         if (member != 0 && member->oclass == 0x75E /* moby class 1886 */
-            && member->state != 0xFE && member->state != 0xFD)
-            (vars->alive_count)++;
+            && member->state != MOBY_FREE && member->state != MOBY_DELETED)
+            vars->alive_count++;
         else
             free_slot = i;
     }
@@ -273,15 +274,15 @@ int flock_count_members_find_free(int spawner_moby, char *vars_in)
 
 
 /* clears one word of a 0x75D moby's state block when it is neither dying nor gone */
-void flock_release_member(char *moby, char *vars)
+void flock_release_member(char *moby, Spawner1885Vars *vars)
 {
-    Moby *spawner_moby = *(char **)(vars + 0x10);
+    Moby *spawner_moby = vars->unk_010;
 
     if (spawner_moby != 0 && spawner_moby->oclass == 0x75D /* moby class 1885 */
-        && spawner_moby->state != 0xFE && spawner_moby->state != 0xFD) {
+        && spawner_moby->state != MOBY_FREE && spawner_moby->state != MOBY_DELETED) {
         int *spawner_vars = spawner_moby->pvars;
 
-        spawner_vars += *(unsigned char *)(vars + 0x1C);
+        spawner_vars += vars->unk_01C;
         spawner_vars[40] = 0;
     }
     DeleteMoby(moby);
@@ -347,8 +348,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
         break;
     case 2:
         if (fast_vec_dist(moby->position, state->home) > 0.04f) {
-            movement[0] = FastCos(moby->rot[2] + 1.57079649f) * 0.05f;
-            movement[1] = FastSin(moby->rot[2] + 1.57079649f) * 0.05f;
+            movement[0] = FastCos(moby->rot[2] + DEG(90)) * 0.05f;
+            movement[1] = FastSin(moby->rot[2] + DEG(90)) * 0.05f;
             movement[2] = 0.0f;
             FastVecAdd(moby->position, moby->position, movement);
             if (state->step < 104)
@@ -376,8 +377,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
                 IsPointInCuboid(g_hero.motion.pos, state->zone) &&
                 ((PlatformPlayer *)&g_hero)->position[2] < moby->position[2])
                 break;
-            movement[0] = FastCos(moby->rot[2] - 1.57079649f) * 0.05f;
-            movement[1] = FastSin(moby->rot[2] - 1.57079649f) * 0.05f;
+            movement[0] = FastCos(moby->rot[2] - DEG(90)) * 0.05f;
+            movement[1] = FastSin(moby->rot[2] - DEG(90)) * 0.05f;
             movement[2] = 0.0f;
             FastVecAdd(moby->position, moby->position, movement);
             if (state->step >= 61)
@@ -415,15 +416,15 @@ done:
 
 
 /* clears one word of a 0xA58 moby's state block when it is neither dying nor gone */
-void flock_release_second_member(char *moby, char *vars)
+void flock_release_second_member(char *moby, Spawner1885Vars *vars)
 {
-    Moby *spawner_moby = *(char **)(vars + 0x10);
+    Moby *spawner_moby = vars->unk_010;
 
     if (spawner_moby != 0 && spawner_moby->oclass == 0xA58 /* moby class 2648 */
-        && spawner_moby->state != 0xFE && spawner_moby->state != 0xFD) {
+        && spawner_moby->state != MOBY_FREE && spawner_moby->state != MOBY_DELETED) {
         int *spawner_vars = spawner_moby->pvars;
 
-        spawner_vars += *(unsigned char *)(vars + 0x1C);
+        spawner_vars += vars->unk_01C;
         spawner_vars[40] = 0;
     }
     DeleteMoby(moby);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "enums/cheat.h"
 #include "pvars/hit_effect.h"
 #include "pvars/item_trader_npc.h"
@@ -69,7 +71,6 @@ extern int g_frame_l08_counter MACRO_ADDR;
 extern int g_saved_entity_count MACRO_ADDR;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern int g_pad_held_flags;
 extern int g_mystic_prices[];
 extern u8 g_request_l08_queue[];
 extern char g_str_mystic_debug[];
@@ -106,7 +107,7 @@ void glider_pad_update(Moby *moby)
 
     if (effect_data == 0)
         return;
-    math_store_angle_update_result(moby, effect_data, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+    math_store_angle_update_result(moby, effect_data, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
 }
 
 /* Updates an effect object (moby class 2465): when its target is hit it plays an animation and
@@ -119,7 +120,7 @@ void hit_effect_update(Moby *moby)
     float random_dir[4] __attribute__((aligned(16)));
     Moby *target = (u8 *)((HitEffectVars *)moby->pvars)->target;
     int sparks_left;
-    if (!target || (target->state) == 0xFE || (target->state) == 0xFD) {
+    if (!target || target->state == MOBY_FREE || target->state == MOBY_DELETED) {
         DeleteMoby(moby);
         return;
     }
@@ -137,13 +138,13 @@ void hit_effect_update(Moby *moby)
             random_dir[0] = math_random_float_range(-1.0f, 1.0f);
             random_dir[1] = math_random_float_range(-1.0f, 1.0f);
             random_dir[2] = math_random_float_range(-1.0f, 1.0f);
-            *(VecQuad *)velocity = *(VecQuad *)random_dir;
+            vec_copy(velocity, random_dir);
             vec_scale_to_length(velocity, velocity, FastVecLength(direction)*0.65f);
             FastVecAdd(velocity, direction, velocity);
-            vec_scale_to_length(velocity, velocity, math_random_float_range(0.050000004f, 0.10000001f));
+            vec_scale_to_length(velocity, velocity, math_random_float_range(PER_SEC(3), PER_SEC(6)));
             part_spawn_velocity_particle(position, velocity, 0x5F2F4F6F, math_random_int_range(5,10), 50000.0f);
         } while (--sparks_left >= 0);
-        vec_scale_to_length(direction, direction, 0.008333334f);
+        vec_scale_to_length(direction, direction, PER_SEC_SQ(30));
         part_spawn_velocity_particle(position, direction, 0x2F4F7F7F, math_random_int_range(4,7), 500000.0f);
     }
 }
@@ -155,9 +156,9 @@ s32 mode_get_selector(void)
     s32 mode = g_current_map_index;
     s32 result = 1;
 
-    if (mode == 8)
+    if (mode == LEVEL_TABORA)
         return 1;
-    if (mode == 0x13)
+    if (mode == LEVEL_GRELBIN)
         result = 2;
     return result;
 }
@@ -254,7 +255,7 @@ void UpdateItemTraderNpc(Moby *mystic)
     if (g_cutscene_l08_active_flag[0] == 6) {
         mystic->in_view = 0;
         mystic->flags |= 1;
-        mystic->rot[1] = -3.14159274f;
+        mystic->rot[1] = -PI;
     } else {
         mystic->in_view = 1;
         mystic->rot[1] = 0;
@@ -333,7 +334,7 @@ void UpdateItemTraderNpc(Moby *mystic)
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             text_print_localized_formatted(0x2796, PRICE, -1);
             level_apply_index_for_key(mystic);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l08_queue, 0x5A);
                 (*(s16 *)(g_player_stats + 0x1A)) -= PRICE;
                 req_launch_queued(g_request_l08_queue);
@@ -393,7 +394,7 @@ void UpdateItemTraderNpc(Moby *mystic)
                 pay_multiplier *= 1000;
                 text_print_localized_formatted(0x2797, (*(s16 *)(g_player_stats + 0x1A)), (*(s16 *)(g_player_stats + 0x1A)) * pay_multiplier, -1);
                 level_apply_index_for_key(mystic);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_get_saved_count();
                     g_player_bolts += (*(s16 *)(g_player_stats + 0x1A)) * pay_multiplier;
                     snd_play_from_class_bank(0, 0, mystic, math_random_int_range(13, 17));
@@ -430,7 +431,7 @@ void UpdateItemTraderNpc(Moby *mystic)
         watching_hero = 1;
         if (vec_distance_xy(mystic->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(mystic->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - mystic->position[0],
-                                                       g_hero.motion.body_center[1] - mystic->position[1])) < 1.57079649f) {
+                                                       g_hero.motion.body_center[1] - mystic->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 vars->timer_114 = 120;
             else
@@ -441,8 +442,8 @@ void UpdateItemTraderNpc(Moby *mystic)
         }
         if (fast_dec_word_timer(&vars->timer_118)) {
             vars->timer_118 = FloatToInt(math_random_float_range(180, 300));
-            angle = FastAddRotations(mystic->rot[2], math_random_float_range(-90, 90) * 0.0174532942f);
-            pitch = math_random_float_range(0, 30) * 0.0174532942f;
+            angle = FastAddRotations(mystic->rot[2], math_random_float_range(-90, 90) * DEG(1));
+            pitch = math_random_float_range(0, 30) * DEG(1);
             vec_build_spherical_offset(vars->look_target, 6, angle, pitch);
             FastVecAdd(vars->look_target, vars->look_target, mystic->position);
         }
@@ -458,14 +459,14 @@ void UpdateItemTraderNpc(Moby *mystic)
         FastVecSub(to_target, look_target, head_pos);
         yaw = fast_subtract_rotations(fast_arc_tan(to_target[0], to_target[1]), mystic->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(to_target), to_target[2]);
-        if (yaw > 1.57079649f)
-            yaw = 1.57079649f;
-        else if (yaw < -1.57079649f)
-            yaw = -1.57079649f;
-        if (pitch > 0.52359885f)
-            pitch = 0.52359885f;
-        else if (pitch < -0.52359885f)
-            pitch = -0.52359885f;
+        if (yaw > DEG(90))
+            yaw = DEG(90);
+        else if (yaw < -DEG(90))
+            yaw = -DEG(90);
+        if (pitch > DEG(30))
+            pitch = DEG(30);
+        else if (pitch < -DEG(30))
+            pitch = -DEG(30);
         vars->pitch = pitch;
         vars->head_yaw = yaw * 0.6f;
         vars->head_turn.goal[2] = yaw * 0.4f;

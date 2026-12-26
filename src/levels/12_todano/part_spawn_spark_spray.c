@@ -55,7 +55,7 @@ void part_l12_spawn_spark_spray(Moby *object,int positive)
     }
     particle=SpawnSpinningSparkParticle(position,0.05f,1.0f,0.97f,16,velocity,210000.0f,0xDFFFFFFFu,0);
     if(particle) {
-        struct SparkPayloadPrefix *state=(struct SparkPayloadPrefix *)(particle->data);
+        struct SparkPayloadPrefix *state=(struct SparkPayloadPrefix *)particle->data;
         int brightness=FloatToInt(4.0f);
         particle->timer=5;
         particle->draw_range=brightness+0x70;

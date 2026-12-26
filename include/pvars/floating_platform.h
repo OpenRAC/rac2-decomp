@@ -13,7 +13,9 @@ typedef struct FloatingPlatformVars {
     /* 0x50 */ MobyRide ride;
     /* 0x90 */ f32 rotation_b[4];
     /* 0xA0 */ f32 tilt_velocity[2];
-    /* 0xA8 */ u8 pad_A8[0x8];
+    /* 0xA8 */ u8 pad_A8[0x2];
+    /* 0xAA */ s16 unk_AA;
+    /* 0xAC */ u8 pad_AC[0x4];
     /* 0xB0 */ f32 start_position[4];
     /* 0xC0 */ s32 linked_moby;
     /* 0xC4 */ s32 sink_delay;

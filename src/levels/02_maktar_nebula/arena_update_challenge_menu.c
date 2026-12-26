@@ -83,7 +83,7 @@ void arena_update_challenge_menu(Moby *object)
         }
     } else FastDecTimer((short *)&state->timer_11A);
     input = (PadState *)&g_pad_state;
-    if (input->pressed_unmasked&0x40) {
+    if (input->pressed_unmasked&PAD_CROSS) {
         if (state->selected_challenge==0) {
             state->challenge=(unsigned short)state->selected_challenge;
             state->wave=0;
@@ -109,10 +109,10 @@ void arena_update_challenge_menu(Moby *object)
         snd_play_from_global_bank(4,0,0);
         input->pressed_unmasked=0;
         goto clear_buttons;
-    } else if (input->pressed_unmasked&0x80) {
+    } else if (input->pressed_unmasked&PAD_SQUARE) {
         game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,0,0,0);
         return;
-    } else if (input->pressed_unmasked&0x10) {
+    } else if (input->pressed_unmasked&PAD_TRIANGLE) {
         arena_cancel_challenge_menu(object);
         input->pressed_unmasked=0;
 clear_buttons:
@@ -122,8 +122,8 @@ clear_buttons:
         pad_clear_port_state();
         return;
     } else if (g_challenge_pad_flags[0] &&
-               PadPressedWithin(1,60,0) && PadPressedWithin(2,60,0) &&
-               PadPressedWithin(4,60,0) && PadPressedWithin(8,60,0)) {
+               PadPressedWithin(PAD_L2,60,0) && PadPressedWithin(PAD_R2,60,0) &&
+               PadPressedWithin(PAD_L1,60,0) && PadPressedWithin(PAD_R1,60,0)) {
         state->challenge=(unsigned short)state->selected_challenge;
         moby_set_state(object,5,-1);
         return;

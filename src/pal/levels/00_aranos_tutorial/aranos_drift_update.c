@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -69,9 +70,9 @@ void aranos_drift_update_pal(AranosMoby *obj) {
     if (obj->state != 1)
         return;
     angle = obj->rotation.f[2];
-    point[0] = FastCos(angle) * 0.50000006f;
+    point[0] = FastCos(angle) * PAL_SPEED(PER_SEC(25));
     angle = obj->rotation.f[2];
-    point[1] = FastSin(angle) * 0.50000006f;
+    point[1] = FastSin(angle) * PAL_SPEED(PER_SEC(25));
     point[2] = 0.0f;
     FastVecAdd(&obj->position, &obj->position, point);
     ctx->frames += 1;
@@ -90,7 +91,7 @@ void random_turner_update_pal(Moby *obj) {
         ctx->turn_limit = math_random_signed_float_range(5.0f, 15.0f);
         obj->state = 1;
         ctx->timer = math_random_int_range(0x3C, 0x78);
-        limit = ctx->turn_limit * 0.017453294f;
+        limit = ctx->turn_limit * DEG(1);
         if (obj->rot[0] < limit) {
             PlayMobySound(0, 0, obj);
         } else {
@@ -98,13 +99,13 @@ void random_turner_update_pal(Moby *obj) {
         }
     }
     if (obj->state != 1) return;
-    limit = ctx->turn_limit * 0.017453294f;
+    limit = ctx->turn_limit * DEG(1);
     math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
-        0.0010471977f, 0.0010471977f, 0.0052359886f);
+        PAL_SPEED(DEG_PER_SEC(3)), PAL_SPEED(DEG_PER_SEC(3)), 0.0052359886f);
     euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(&ctx->timer) != 0) {
         obj->state = 0;
-    } else if (obj->rot[0] == ctx->turn_limit * 0.017453294f) {
+    } else if (obj->rot[0] == ctx->turn_limit * DEG(1)) {
         obj->state = 0;
     }
 }
@@ -136,7 +137,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         for (i = 15; i >= 0; i--)
             ctx->sparks[i] = 0;
         if (obj->classId == 0xAC9) {
-            obj->rotation.f[1] += 0.78539824f;
+            obj->rotation.f[1] += DEG(45);
             euler_rotation_basis(obj->matrix, &obj->rotation);
         }
         moby_set_state(obj, 1, -1);
@@ -156,17 +157,17 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
             vec_random_direction(&frame.offset, 0.85f, 1.95f);
             coll_scatter_points_in_shapes(obj, 1, &frame.position, 0xFFFF, 1000.0f);
             FastVecAdd(&frame.offset, &frame.offset, &frame.position);
-            frame.velocity.f[2] = math_random_float_range(0.0f, 5.0f) * 0.020000001f;
-            frame.velocity.f[1] = math_random_float_range(-6.0f, 6.0f) * 0.020000001f;
+            frame.velocity.f[2] = math_random_float_range(0.0f, 5.0f) * PAL_SPEED(PER_SEC(1));
+            frame.velocity.f[1] = math_random_float_range(-6.0f, 6.0f) * PAL_SPEED(PER_SEC(1));
             if (math_random_int_below(4)) {
                 type = 1;
-                ctx->decay[n] = math_random_float_range(20.0f, 40.0f) * 0.00040000002f;
-                frame.velocity.f[0] = math_random_float_range(-8.0f, -4.0f) * 0.020000001f;
+                ctx->decay[n] = math_random_float_range(20.0f, 40.0f) * PAL_ACCEL(PER_SEC_SQ(1));
+                frame.velocity.f[0] = math_random_float_range(-8.0f, -4.0f) * PAL_SPEED(PER_SEC(1));
                 life = math_random_float_range(5.0f, 10.0f);
             } else {
                 type = 2;
                 ctx->decay[n] = 0.0f;
-                frame.velocity.f[0] = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
+                frame.velocity.f[0] = math_random_float_range(2.0f, 4.0f) * PAL_SPEED(PER_SEC(1));
                 life = math_random_float_range(15.0f, 20.0f);
             }
             child = cam_moby_create_pal(obj, type, 0x43E, math_random_int_below(4), &frame.offset, &obj->rotation, &frame.velocity,

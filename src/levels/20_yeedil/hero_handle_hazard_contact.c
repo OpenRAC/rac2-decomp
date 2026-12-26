@@ -1,5 +1,7 @@
 /* Contact response (the level-20 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "units.h"
+#include "enums/hero_state.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -47,7 +49,7 @@ s32 hero_handle_hazard_contact(s32 apply_push) {
     if (contact->target != moby) {
         return 0;
     }
-    if (g_hero.vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         if (g_hero_hazard_flag != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             return 0;
         }
@@ -70,7 +72,7 @@ s32 hero_handle_hazard_contact(s32 apply_push) {
         g_hero.grind_hit = 1;
         return 0;
     }
-    if (g_hero.vehicle_mode == 4 && g_hero_hazard_flag == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero_hazard_flag == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
         u8 *pvars = g_hero.moby->pvars;
         *(s16 *)(pvars + 0x3BC) -= 0xB4;
         if (*(s16 *)(pvars + 0x3BC) < 0) {
@@ -128,7 +130,7 @@ s32 hero_handle_hazard_contact(s32 apply_push) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&push);
         } else {
-            hero_flatten_push_vector(&push, flag, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
+            hero_flatten_push_vector(&push, flag, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
             if (flag != 0 && contact->kind == 4) {
                 cam_scale_view_space_height(&push, &push, 2.0f);
             }
@@ -136,11 +138,11 @@ s32 hero_handle_hazard_contact(s32 apply_push) {
         break;
     case HERO_AS_CLANK:
         hero_l20_set_move_state(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector(&push, flag, 0.083333336f, 0.050000004f);
+        hero_flatten_push_vector(&push, flag, PER_SEC(5), PER_SEC(3));
         break;
-    case 4:
-        hero_l20_set_move_state(0x90, 1);
-        hero_flatten_push_vector(&push, flag, 0.083333336f, 0.050000004f);
+    case HERO_AS_RECEIVER_BOT:
+        hero_l20_set_move_state(HERO_STATE_RECEIVER_BOT_HURT, 1);
+        hero_flatten_push_vector(&push, flag, PER_SEC(5), PER_SEC(3));
         break;
     }
     FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &push);

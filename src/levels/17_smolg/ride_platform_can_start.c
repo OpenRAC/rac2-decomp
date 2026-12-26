@@ -47,7 +47,7 @@ s32 ride_platform_can_start(Moby *moby) {
     if (g_controller_active.w0 == 0) {
         return 0;
     }
-    class_id = (moby->oclass);
+    class_id = moby->oclass;
     if (class_id == 0x920) {
 success:
         return 1;
@@ -55,14 +55,14 @@ success:
     if (class_id != 0x929) {
         goto fail;
     }
-    vars = (moby->pvars);
-    carried = (*(void **)((char *)(vars) + (0x9C)));
+    vars = moby->pvars;
+    carried = (*(void **)((char *)vars + 0x9C));
     if (carried != NULL) {
-        carried_class = (*(u16 *)((char *)(carried) + (0xAA)));
+        carried_class = (*(u16 *)((char *)carried + 0xAA));
         if ((u32) (carried_class - 0x920) < 2U || (s16) carried_class == class_id) goto fail;
     }
-    if ((*(f32 *)((char *)(vars) + (0x98))) == 0.0f) {
-        trigger_index = (*(s32 *)((char *)(vars) + (0xA0)));
+    if ((*(f32 *)((char *)vars + 0x98)) == 0.0f) {
+        trigger_index = (*(s32 *)((char *)vars + 0xA0));
         if (trigger_index == -1) {
             return 1;
         }
@@ -70,7 +70,7 @@ success:
         if (trigger == NULL) {
             return 1;
         }
-        trigger_state = (*(u8 *)((char *)(trigger) + (0x20)));
+        trigger_state = (*(u8 *)((char *)trigger + 0x20));
         if (trigger_state == 0xFE) {
             goto success;
         }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/collision.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -7,7 +9,7 @@
 #include "game/audio.h"
 #include "game/collision.h"
 /* fireball_update_pal, the PAL copy of fireball_update: the same C at 50 Hz. The particle lifetime
-   120 becomes 100, written in its arm; the tuning counts go through ((radius) * 5 + 2) / 6; the speed step
+   120 becomes 100, written in its arm; the tuning counts go through PAL_FRAMES(radius); the speed step
    g_fireball_speed_scale is scaled by 1.2f; 0.016666668f becomes 0.020000001f and the spin clamp follows.
    SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal, part_l18_spawn_ring_of_sparks becomes part_l18_spawn_ring_of_sparks_pal and
    SpawnExplosionEffects becomes SpawnExplosionEffects_pal. */
@@ -75,12 +77,12 @@ void fireball_update_pal(u8 *obj) {
             for(i=0;i<g_fireball_spark_count;i++) {
                 float ratio, denominator, random, fraction;
                 Particle *spark;
-                *(VecQuad *)temp=*(VecQuad *)(obj+0x10);
+                vec_copy(temp, obj+0x10);
                 fraction=(float)i; fraction*=0.3333f;
                 LerpVector4(pos,temp,delta,fraction);
                 amount=math_random_int_below(6);
                 if(math_random_int_below(2)) amount=-amount;
-                denominator=IntToFloat((g_fireball_lifetime_frames*5+2)/6);
+                denominator=IntToFloat(PAL_FRAMES(g_fireball_lifetime_frames));
                 ratio=(float)st->life; ratio/=denominator;
                 random=math_random_float_range(0.9f,1.0f);
                 spark=part_spawn_spinning_spark_pal(pos,g_fireball_spark_size,1,1,random*(g_fireball_spark_speed_min+(g_fireball_spark_speed_max-g_fireball_spark_speed_min)*ratio),amount,&g_default_quad,g_fireball_spark_lifetime,0);
@@ -99,12 +101,12 @@ void fireball_update_pal(u8 *obj) {
                 if (obj[0x20] == 0) {
                     moby_set_state(obj,1,-1);
                     if(++st->bounces==1) {
-                        vec_set_length_xy(st->velocity,st->velocity,g_fireball_normalize_speed*0.020000001f);
+                        vec_set_length_xy(st->velocity,st->velocity,g_fireball_normalize_speed*PAL_SPEED(PER_SEC(1)));
                         st->velocity[2]*=g_fireball_damping;
                     } else {
                         FastVecScale(temp,st->velocity,g_fireball_damping);
-                        if(vec_length_xy(temp)<g_fireball_min_speed*0.020000001f) {
-                            vec_set_length_xy(st->velocity,st->velocity,g_fireball_min_speed*0.020000001f);
+                        if(vec_length_xy(temp)<g_fireball_min_speed*PAL_SPEED(PER_SEC(1))) {
+                            vec_set_length_xy(st->velocity,st->velocity,g_fireball_min_speed*PAL_SPEED(PER_SEC(1)));
                             st->velocity[2]*=g_fireball_damping;
                         } else qcopy(st->velocity,temp);
                     }
@@ -113,7 +115,7 @@ void fireball_update_pal(u8 *obj) {
                     moby_set_state(obj,2,-1); st->velocity[2]=0;
                     st->velocity[3]=vec_length_xy(st->velocity);
                     st->velocity[3]*=g_fireball_damping;
-                    minimum=g_fireball_min_speed*0.020000001f;
+                    minimum=g_fireball_min_speed*PAL_SPEED(PER_SEC(1));
                     if(st->velocity[3]<minimum) st->velocity[3]=minimum;
                     vec_scale_to_length(st->velocity,st->velocity,st->velocity[3]);
                     st->life_step=1.0f/IntToFloat(st->frames_left);
@@ -128,7 +130,7 @@ void fireball_update_pal(u8 *obj) {
         g=FloatToInt(delta[1]*color_scale); b=FloatToInt(delta[2]*color_scale);
         {u32 color=(u32)b<<16; color|=0xff000000; color|=g<<8; color|=r; OBJ->i[0x1e]=color;}
         {float speed=st->velocity[3]*((g_fireball_speed_scale-1.0f)*1.2f+1.0f);
-        minimum=g_fireball_min_speed*0.020000001f;
+        minimum=g_fireball_min_speed*PAL_SPEED(PER_SEC(1));
         st->velocity[3]=speed;
         if(speed<minimum) st->velocity[3]=minimum;}
         vec_scale_to_length(st->velocity,st->velocity,st->velocity[3]);
@@ -142,9 +144,9 @@ void fireball_update_pal(u8 *obj) {
             PlayMobySound(0,0,obj);
         }
         else {
-        if(((g_fireball_grow_frames+g_fireball_fade_frames)*5+2)/6<OBJ->u[0x4b]) {DeleteMoby(obj);return;}
+        if(PAL_FRAMES(g_fireball_grow_frames+g_fireball_fade_frames)<OBJ->u[0x4b]) {DeleteMoby(obj);return;}
         radius=g_fireball_radius;
-        if(OBJ->u[0x4b]<(g_fireball_grow_frames*5+2)/6) radius=radius*(float)OBJ->u[0x4b]/(float)((g_fireball_grow_frames*5+2)/6);
+        if(OBJ->u[0x4b]<PAL_FRAMES(g_fireball_grow_frames)) radius=radius*(float)OBJ->u[0x4b]/(float)(PAL_FRAMES(g_fireball_grow_frames));
         hit_count=coll_process_hit(obj+0x10,0,obj,0,radius);
         if(!hit_count) break;
         if(hit_count>0) {
@@ -175,7 +177,7 @@ void fireball_update_pal(u8 *obj) {
         angle=speed/angle;
         angle*=7.0f;
         angle+=1.0f;
-        angle*=0.017453294f;
+        angle*=DEG(1);
         OBJ->f[0x3d]=FastAddRotations(angle,OBJ->f[0x3d]);
     }
     if(OBJ->f[0x4]<2 || OBJ->f[0x4]>1021 || OBJ->f[0x5]<2 || OBJ->f[0x5]>1021 || OBJ->f[0x6]<2 || OBJ->f[0x6]>1021)DeleteMoby(obj);

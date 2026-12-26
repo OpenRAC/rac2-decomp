@@ -1,0 +1,126 @@
+#ifndef ENUMS_HERO_ANIM_H
+#define ENUMS_HERO_ANIM_H
+
+/* Animations of Ratchet's class (the sequence that set_hero_animation starts). The names are rac1-decomp's
+ * (include/enums/hero_anim.h, GPL-3.0). Up to 69 most numbers are the same. RAC2 dropped some of RAC1's animations and
+ * moved the ones after them down: RAC1's 84 is 81 here and its 95 is 88. Each one was compared with the state that
+ * starts it, the first frame and the blend. */
+enum HeroAnim {
+    HERO_ANIM_IDLE = 0,
+    HERO_ANIM_WALK = 3, /* HeroState.step 0 */
+    HERO_ANIM_RUN = 4, /* step 1 */
+    HERO_ANIM_STOP_FROM_STEP = 5,
+    HERO_ANIM_STOP = 6,
+    HERO_ANIM_JUMP = 7,
+    HERO_ANIM_RUN_JUMP = 8,
+    HERO_ANIM_FALL_LOW = 10,
+    HERO_ANIM_FALL = 11,
+    HERO_ANIM_LAND = 12,
+    HERO_ANIM_CROUCH = 13,
+    HERO_ANIM_TURN = 14, /* on the spot; + 1 the other way */
+    HERO_ANIM_HURT = 16,
+    HERO_ANIM_THRUSTER_JUMP = 17,
+    HERO_ANIM_PACK_JUMP = 18,
+    HERO_ANIM_PACK_GLIDE = 19,
+    HERO_ANIM_HELI_JUMP = 21,
+    HERO_ANIM_DOUBLE_JUMP = 22,
+    HERO_ANIM_WRENCH_COMBO = 23, /* three in a row */
+    HERO_ANIM_WRENCH_THROW = 26,
+    HERO_ANIM_HIGH_JUMP = 28, /* four in a row, by Hero.high_jump_dir */
+    HERO_ANIM_RAIL_TRANSFER = 30,
+    HERO_ANIM_RAIL_TRANSFER_BACK = 31, /* also the high jump backwards */
+    HERO_ANIM_LEDGE_HANG_ENTRY = 32,
+    HERO_ANIM_LEDGE_HANG = 33,
+    HERO_ANIM_LEDGE_JUMP = 34,
+    HERO_ANIM_WALL_JUMP = 35,
+    HERO_ANIM_LEDGE_SHIMMY_POSITIVE_YAW = 36,
+    HERO_ANIM_LEDGE_SHIMMY_NEGATIVE_YAW = 37,
+    HERO_ANIM_PACK_LONG_JUMP = 38,
+    HERO_ANIM_ATTACK_BOUNCE = 39, /* three in a row */
+    HERO_ANIM_WALL_BONK = 41, /* also the third bounce */
+    HERO_ANIM_THRUSTER_SLAM = 42,
+    HERO_ANIM_WRENCH_SLAM = 43,
+    HERO_ANIM_GLOVE_THROW = 44,
+    HERO_ANIM_GRAPPLE_ENTRY = 47,
+    HERO_ANIM_GRAPPLE = 48,
+    HERO_ANIM_GRIND = 49,
+    HERO_ANIM_SWING = 52,
+    HERO_ANIM_SWING_ON = 53,
+    HERO_ANIM_ITEM_RELEASE = 54,
+    HERO_ANIM_ICE_RUN = 55,
+    HERO_ANIM_WATER_SURFACE_ENTRY = 58,
+    HERO_ANIM_SWIM = 59,
+    HERO_ANIM_SWIM_IDLE = 60,
+    HERO_ANIM_HYDRO_PACK_DASH = 61,
+    HERO_ANIM_CRANK_WAIT = 63, /* hands on the bolt crank */
+    HERO_ANIM_CRANK_PUSH = 64,
+    HERO_ANIM_CRANK_PUSH_FAST = 65,
+    HERO_ANIM_BURN_JUMP = 67,
+    HERO_ANIM_CRANK = 68,
+    HERO_ANIM_DYING = 69,
+    HERO_ANIM_GRIND_ATTACK = 75, /* two in a row */
+    HERO_ANIM_GRIND_JUMP = 77,
+    HERO_ANIM_BIKE_RIDE = 79,
+    HERO_ANIM_IDLE_HURT = 81, /* one health left */
+    HERO_ANIM_INFILTRATOR_START = 84, /* at a lock */
+    HERO_ANIM_INFILTRATOR_LOOP = 85,
+    HERO_ANIM_DROWN = 88,
+    HERO_ANIM_WADE = 89,
+    HERO_ANIM_SLIDE = 93, /* carried along (HERO_MODE_SLIDE) */
+    HERO_ANIM_WATER_SURFACE_MOVE = 94,
+    HERO_ANIM_ZIPLINE = 95,
+    HERO_ANIM_WALLOPER_ATTACK = 96,
+    HERO_ANIM_ICE_STOP = 102,
+    HERO_ANIM_IDLE_ICE = 103,
+    HERO_ANIM_SWIM_HURT = 104,
+    HERO_ANIM_WATER_SURFACE_HURT = 105,
+    HERO_ANIM_QUICKSAND = 106,
+    HERO_ANIM_WATER_JUMP = 107,
+    HERO_ANIM_ZIPLINE_START = 108,
+    HERO_ANIM_FREEZE_IN_WATER = 109,
+    HERO_ANIM_ELECTRIC_DEATH = 117,
+    HERO_ANIM_DYING_UNDERWATER = 121,
+    HERO_ANIM_GLIDER_FLY = 129,
+    HERO_ANIM_GLIDER_BOOST = 130,
+    HERO_ANIM_GLIDER_GET_ON = 135,
+    HERO_ANIM_CHARGE_BOOTS = 139,
+    HERO_ANIM_SURFACE_HURT = 150,
+    HERO_ANIM_SURFACE_HURT_LOOP = 151
+};
+
+/* The same for Clank, when the player is Clank. */
+enum ClankAnim {
+    CLANK_ANIM_IDLE = 0,
+    CLANK_ANIM_IDLE_FIDGET = 1,
+    CLANK_ANIM_WALK = 2,
+    CLANK_ANIM_RUN = 3,
+    CLANK_ANIM_FALL = 4,
+    CLANK_ANIM_DYING = 5,
+    CLANK_ANIM_HURT = 6,
+    CLANK_ANIM_JUMP = 7,
+    CLANK_ANIM_LEDGE_HANG_ENTRY = 8,
+    CLANK_ANIM_LEDGE_JUMP = 9,
+    CLANK_ANIM_LEDGE_HANG = 10,
+    CLANK_ANIM_LEDGE_SHIMMY_YAW_PLUS_90 = 11,
+    CLANK_ANIM_LEDGE_SHIMMY_YAW_MINUS_90 = 12,
+    CLANK_ANIM_GLIDE = 14,
+    CLANK_ANIM_ATTACK = 15, /* two in a row */
+    CLANK_ANIM_BURN_DEATH = 17,
+    CLANK_ANIM_ANTENNA_FLASH = 18
+};
+
+/* The same for Giant Clank. */
+enum GiantClankAnim {
+    GIANT_CLANK_ANIM_IDLE = 0,
+    GIANT_CLANK_ANIM_IDLE_FIDGET_1 = 1,
+    GIANT_CLANK_ANIM_IDLE_FIDGET_2 = 2,
+    GIANT_CLANK_ANIM_RUN = 3,
+    GIANT_CLANK_ANIM_JUMP = 4,
+    GIANT_CLANK_ANIM_HURT = 6,
+    GIANT_CLANK_ANIM_DYING = 7,
+    GIANT_CLANK_ANIM_PUNCH = 9, /* three in a row */
+    GIANT_CLANK_ANIM_FALL = 14,
+    GIANT_CLANK_ANIM_TRIANGLE_ATTACK = 16
+};
+
+#endif /* ENUMS_HERO_ANIM_H */

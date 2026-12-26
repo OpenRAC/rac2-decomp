@@ -110,7 +110,7 @@ void update_snivelak_contact_sparks_pal(Moby *object)
                 if (index == 0)
                     index--;
                 first_angle = math_random_angle();
-                second_angle = math_random_float_range(0.3490658998f, 1.535889864f);
+                second_angle = math_random_float_range(0.3490659f, 1.5358899f);
                 magnitude = math_random_float_range(0.05f, 0.1f);
                 vec_build_spherical_offset((float *)&local.velocity, magnitude, first_angle, second_angle);
                 qcopy(&local.previous, &local.point);

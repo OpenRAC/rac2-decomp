@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -132,7 +134,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
             if (object->next_seq != 9)
                 anim_start_blended_pal(object, 9, 0, 8);
             object->command = 0;
-            turn(object, 0.0064000003f, 0.16000001f);
+            turn(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)));
             flamethrower_robot_pick_wander_point(object, arena_get_center_point(object->parent));
             object->state_time = 10000;
         }
@@ -151,7 +153,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
                 if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 8);
             } else if (object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 8);
         }
-        if (angle > 2.7925272f)
+        if (angle > DEG(160))
             flamethrower_robot_start_turn_around(object);
         goal = ((u8 *)state->flame_goal);
         if (!object->command && vec_distance_xy(pos, goal) < 0.5f)
@@ -184,7 +186,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
     case 6:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != 8) anim_start_blended_pal(object, 8, 0, 8);
-            moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.005026549f, 0.5026549f);
+            moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
         }
         moby_step_at_own_position_factor_pal(object, heading);
         if (object->anim_flags & 2)
@@ -196,10 +198,10 @@ void flamethrower_l11_robot_update_pal(Moby *object)
             state->timer = 0;
         }
         if (g_flamethrower_min_range < range)
-            turn(object, 0.0064000003f, 0.16000001f);
+            turn(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)));
         else if (range < g_flamethrower_near_range)
-            turn(object, 0.0016000001f, 0.040000003f);
-        if (object->seq != 12 && range < g_flamethrower_attack_range && angle < 1.5707965f) {
+            turn(object, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)));
+        if (object->seq != 12 && range < g_flamethrower_attack_range && angle < DEG(90)) {
             if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
         } else if (object->seq == 12 && g_flamethrower_far_range < range) {
             if (object->next_seq != 9) anim_start_blended_pal(object, 9, 0, 12);
@@ -211,7 +213,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
                     ((other = g_hit_l11_result[0]) != 0 && (id = other->oclass) != 0xD98 && id != 0xDCF &&
                      id != 0xDF4 && id != 0xDF7 && id != 0xDF9 && id != 0xD37)) {
                     moby_set_state(object, 9, -1);
-                    state->timer = (g_flamethrower_timer * 5 + 2) / 6;
+                    state->timer = PAL_FRAMES(g_flamethrower_timer);
                 }
             }
         } else if (range > 2.8f) {
@@ -224,7 +226,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
             coll_update_controller_pal(object, pos, work);
         } else
             moby_step_controller_pal(object, pos, heading);
-        if (angle > 2.7925272f)
+        if (angle > DEG(160))
             flamethrower_robot_start_turn_around(object);
         if (object->seq == 12) {
             work[1].q = 0;
@@ -241,7 +243,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
                 moby_transform_joint_to_world(object, 4, &effect);
                 vec_scale_to_length(&near_point, work + 1, 0.85f);
                 vec_scale_to_length(&far_point, work + 1, 1.6f);
-                vec_scale_to_length(&velocity, work + 3, 0.3f);
+                vec_scale_to_length(&velocity, work + 3, PAL_SPEED(0.25f));
                 vec_scale_to_length(work + 1, work + 1, 3.0f);
                 FastVecAdd(&near_point, &near_point, &effect);
                 FastVecAdd(&far_point, &far_point, &effect);
@@ -296,7 +298,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
             if (object->next_seq != 7) anim_start_blended_pal(object, 7, 0, 8);
             state->unk_2DA = 0;
         }
-        if (!object->command && angle < g_flamethrower_cone_deg * 0.017453294f) {
+        if (!object->command && angle < g_flamethrower_cone_deg * DEG(1)) {
             object->command = 1;
             if (object->next_seq != 17) anim_start_blended_pal(object, 17, 0, 8);
         } else if (state->active)
@@ -316,7 +318,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
                     matrix_mul_vec3(&work[2], &work[2], g_hero.moby->rot_rows);
                 FastVecAdd(&work[2], &work[2], &target);
                 FastVecSub(&work[1], &work[2], work);
-                vec_scale_to_length(&work[1], &work[1], 0.40000004f);
+                vec_scale_to_length(&work[1], &work[1], PAL_SPEED(PER_SEC(20)));
                 part_spawn_spinning_effect_moby_pal((float)state->info.attack_damage[0], object, &work[1], work, 0, 0);
             } else if (dist < 17.0f && object->next_seq == 17) {
                 float first;
@@ -363,11 +365,11 @@ void flamethrower_l11_robot_update_pal(Moby *object)
             float *spin;
             FastVecSub(launch, arena_get_center_point(object->parent), pos);
             state->move.velocity[2] = 0.0f;
-            vec_scale_to_length(launch, launch, math_random_float_range(3.0f, 5.0f) * 0.020000001f);
+            vec_scale_to_length(launch, launch, math_random_float_range(3.0f, 5.0f) * PAL_SPEED(PER_SEC(1)));
             state->active = 0;
             spin = state->pivot;
             for (k = 0; k < 3; k++) {
-                spin[k] = math_random_float_range(240.0f, 720.0f) * 0.0003490659f;
+                spin[k] = math_random_float_range(240.0f, 720.0f) * PAL_SPEED(DEG_PER_SEC(1));
                 qcopy(&work[k], &((Vec4 *)object->rot_rows)[k]);
             }
             mat_get_euler_angles(work, object->rot);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -116,9 +117,9 @@ void launch_platform_update(Moby *self) {
             self->rot[1] = 0;
             zero = self->rot[0];
             self->position[2] = s->restHeight;
-            s->verticalSpeed += math_random_float_range(zero, g_launch_platform_lift_max * 0.016666668f);
-            s->spinX = math_random_float_range(zero, g_launch_platform_spin_x_max * 0.00029088825f);
-            s->spinY = math_random_float_range(zero, g_launch_platform_spin_y_max * 0.00029088825f);
+            s->verticalSpeed += math_random_float_range(zero, g_launch_platform_lift_max * PER_SEC(1));
+            s->spinX = math_random_float_range(zero, g_launch_platform_spin_x_max * DEG_PER_SEC(1));
+            s->spinY = math_random_float_range(zero, g_launch_platform_spin_y_max * DEG_PER_SEC(1));
             self->position[2] = s->restHeight;
         }
         {
@@ -130,7 +131,7 @@ void launch_platform_update(Moby *self) {
         }
         if (self->position[2] >= s->restHeight) {
             self->position[2] += s->verticalSpeed;
-            s->verticalSpeed -= g_launch_platform_gravity * 0.00027777778f;
+            s->verticalSpeed -= g_launch_platform_gravity * PER_SEC_SQ(1);
             if (s->verticalSpeed > 0.0f) {
                 self->rot[0] = FastAddRotations(s->spinX, self->rot[0]);
                 self->rot[1] = FastAddRotations(s->spinY, self->rot[1]);
@@ -145,9 +146,9 @@ void launch_platform_update(Moby *self) {
     case 3:
         count = 0;
         for (p = protopet_count_group(s->group, &count); p != 0; p = protopet_count_group(s->group, &count)) {
-            vec_scale_to_length(velocity, g_launch_platform_direction, g_launch_platform_speed * 0.016666668f);
+            vec_scale_to_length(velocity, g_launch_platform_direction, g_launch_platform_speed * PER_SEC(1));
             matrix_mul_vec3(velocity, velocity, self->rot_rows);
-            vec_add_random_offset(velocity, g_launch_platform_jitter * 0.016666668f);
+            vec_add_random_offset(velocity, g_launch_platform_jitter * PER_SEC(1));
             matrix_mul_vec3(position, g_launch_platform_spawn_offset, self->rot_rows);
             FastVecAdd(position, position, self->position);
             vec_scale_to_length(offset, velocity, 0.3f);

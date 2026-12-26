@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -36,7 +37,7 @@ void part_spawn_blast_burst_pal(char *obj, char *pos)
     Particle *spark;
 
     *(VecQuad *)velocity = 0;
-    velocity[2] = 0.16000001f;
+    velocity[2] = PAL_SPEED(PER_SEC(8));
     damage = 4.0f;
     size = 5.0f;
     scale = 2.0f;

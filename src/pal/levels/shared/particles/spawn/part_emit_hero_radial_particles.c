@@ -1,7 +1,9 @@
 #include "common.h"
+#include "units.h"
 #include "game/particles.h"
 #include "vector_math.h"
 
+#include "enums/level.h"
 #include "structs/hero.h"
 typedef struct {
     u8 pad000[0x264];
@@ -24,14 +26,14 @@ void part_emit_hero_radial_particles_pal(void)
     i = 9;
     do {
         life = FloatToInt(math_random_float_range(4200.0f, 7350.0f) * 0.001f);
-        fade = FloatToInt(math_random_float_range(21000.0f, 31500.001953125f) * 0.001f);
+        fade = FloatToInt(math_random_float_range(21000.0f, 31500.002f) * 0.001f);
         speed = math_random_float_range(0.0030000003f, 0.014f);
         qcopy(pos, origin);
-        if (g_current_map_index != 6)
+        if (g_current_map_index != LEVEL_NOTAK)
             pos[2] = state->f334;
         i--;
         angle = math_random_angle();
-        elevation = math_random_float_range(0.349065899848938f, 1.396263599395752f);
+        elevation = math_random_float_range(DEG(20), 1.3962636f);
         radius = math_random_float_range(0.05f, state->f264 + 0.2f);
         vec_build_spherical_offset((char *)vec, speed, angle, elevation);
         pos[0] += FastCos(angle) * radius;

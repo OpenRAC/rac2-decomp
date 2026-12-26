@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -39,7 +40,7 @@ void part_emit_hero_radial_particles(void)
         }
         i--;
         yaw = math_random_angle();
-        pitch = math_random_float_range(0.3490659f /* 20 degrees */, 1.3962636f /* 80 degrees */);
+        pitch = math_random_float_range(DEG(20) /* 20 degrees */, 1.3962636f /* 80 degrees */);
         radius = math_random_float_range(0.05f, hero->capsule_radius + 0.2f);
         vec_build_spherical_offset((char *)velocity, speed, yaw, pitch);
         position[0] += FastCos(yaw) * radius;

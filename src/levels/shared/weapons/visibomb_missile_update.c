@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -68,7 +69,7 @@ void visibomb_missile_update(Moby *actor) {
     Vec4 *fin;
     int timer, playerHit = 0, i, hits;
     blast.q = 0; blastNormal.q = 0;
-    blast.f[2] = 0.13333334f; blastNormal.f[2] = 1;
+    blast.f[2] = PER_SEC(8); blastNormal.f[2] = 1;
     g_visibomb_phase_flag = 1; g_visibomb_missile_active = 1;
     level_start_timed_object_once(); g_cinematic_phase_flag = 1; ForceClaimNotice(6, 0, 1);
     timer = --state->timer;
@@ -84,14 +85,14 @@ void visibomb_missile_update(Moby *actor) {
         if (state->attached) cam_follow_update_target(state->attached, actor);
         level_restore_lighting(actor, 0); visibomb_place_flame(actor, state); return;
     }
-    desiredSpeed = g_visibomb_min_speed * 0.016666668f;
-    if (g_pad_state.held & PAD_CROSS) desiredSpeed = g_visibomb_max_speed * 0.016666668f;
+    desiredSpeed = g_visibomb_min_speed * PER_SEC(1);
+    if (g_pad_state.held & PAD_CROSS) desiredSpeed = g_visibomb_max_speed * PER_SEC(1);
     state->targetSpeed += (desiredSpeed - state->targetSpeed) * g_visibomb_target_speed_blend;
     state->speed += (state->targetSpeed - state->speed) * g_visibomb_speed_blend;
-    if (state->speed > g_visibomb_max_speed * 0.016666668f) state->speed = g_visibomb_max_speed * 0.016666668f;
+    if (state->speed > g_visibomb_max_speed * PER_SEC(1)) state->speed = g_visibomb_max_speed * PER_SEC(1);
     /* BUG: brackets are missing: the lowest speed is divided before it is taken off. */
-    snd_set_voice_pitch_bend(state->sound, FloatToInt((state->targetSpeed - (g_visibomb_min_speed * 0.016666668f) /
-                      (g_visibomb_max_speed * 0.016666668f - g_visibomb_min_speed * 0.016666668f)) * g_visibomb_pitch_scale));
+    snd_set_voice_pitch_bend(state->sound, FloatToInt((state->targetSpeed - (g_visibomb_min_speed * PER_SEC(1)) /
+                      (g_visibomb_max_speed * PER_SEC(1) - g_visibomb_min_speed * PER_SEC(1))) * g_visibomb_pitch_scale));
     if ((u32)(state->timer - 1) < 0xBB2) {
         float stickX = g_hero.stick_x, stickY = g_hero.stick_y;
         state->inputX += (stickX - state->inputX) * 0.1f;
@@ -117,8 +118,8 @@ void visibomb_missile_update(Moby *actor) {
             actor->rot[0] += (state->inputX - actor->rot[0]) * 0.06f;
             angle = fast_subtract_rotations(actor->rot[1], state->inputY * 0.012271847f);
             actor->rot[1] = angle;
-            if (angle >= 1.5707964f) actor->rot[1] = 1.5697963f;
-            else if (angle <= -1.5707964f) actor->rot[1] = -1.5697963f;
+            if (angle >= PI / 2) actor->rot[1] = 1.5697963f;
+            else if (angle <= -(PI / 2)) actor->rot[1] = -1.5697963f;
             actor->rot[2] = fast_subtract_rotations(actor->rot[2], state->inputX * 0.012271847f);
             part_queue_ground_shadow(actor, 0.2f);
         }
@@ -131,8 +132,8 @@ void visibomb_missile_update(Moby *actor) {
         height = coll_probe_ground_height_below(actor->position, 0, 0.5f) + state->hover;
         if (actor->position[2] < height && (!g_collision_result.hit ||
             (g_collision_result.hit->pclass && *(s16 *)((char *)g_collision_result.hit->pclass + 0x46) == 5))) {
-            turn = fast_arc_tan(state->speed, ApproachValue(&actor->position[2], height, 0.10000001f));
-            if (turn > 0.026179943f) turn = 0.026179943f;
+            turn = fast_arc_tan(state->speed, ApproachValue(&actor->position[2], height, PER_SEC(6)));
+            if (turn > PER_SEC(DEG(90))) turn = PER_SEC(DEG(90));
             actor->rot[1] -= turn;
         }
     }
@@ -142,9 +143,9 @@ void visibomb_missile_update(Moby *actor) {
     }
     visibomb_place_flame(actor, state);
     build_axis_rotation_quaternion(state->leftFin->position, 1,
-                  -(state->inputY * 0.5f + math_fabs(state->inputX * 0.33333334f) + (state->inputX - actor->rot[0]) * 1.1f) * 0.7f);
+                  -(state->inputY * 0.5f + math_fabs(state->inputX * PER_SEC(20)) + (state->inputX - actor->rot[0]) * 1.1f) * 0.7f);
     fin = state->rightFin->position;
-    roll = (state->inputY * 0.5f + math_fabs(state->inputX * 0.33333334f));
+    roll = (state->inputY * 0.5f + math_fabs(state->inputX * PER_SEC(20)));
     build_axis_rotation_quaternion(fin, 1, ((state->inputX - actor->rot[0]) * 1.1f - roll) * 0.7f);
     damage.flags = 0x830000; damage.direction.q = (VecQuad)velocity.q; damage.owner = actor;
     damage.mode = 1; damage.power = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_VISIBOMB]])->damage;
@@ -157,7 +158,7 @@ void visibomb_missile_update(Moby *actor) {
         actor->command = 2;
         qcopy(&contactEdge, &g_cam_follow_matrix);
         scratch.q = 0; scratch.f[2] = 1; scratch.f[3] = 1;
-        reflect_vector(&blast, &velocity, &scratch); vec_scale_to_length(&blast, &blast, 0.033333335f);
+        reflect_vector(&blast, &velocity, &scratch); vec_scale_to_length(&blast, &blast, PER_SEC(2));
         vec_scale_to_length(&blastNormal, &scratch, 1);
         if (state->sound != -1) {
             sound = VOICE_ROW(state->sound);
@@ -172,7 +173,7 @@ void visibomb_missile_update(Moby *actor) {
             qcopy(actor->position, &g_collision_result.position);
             FastVecSub(&contactEdge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
             vec_scale_to_length(&contactEdge, &contactEdge, 1);
-            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
+            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, PER_SEC(2));
             vec_scale_to_length(&blastNormal, &g_collision_result.normal, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);
@@ -183,7 +184,7 @@ void visibomb_missile_update(Moby *actor) {
             actor->command = 1; qcopy(actor->position, &g_collision_result.position);
             FastVecSub(&contactEdge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
             vec_scale_to_length(&contactEdge, &contactEdge, 1);
-            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
+            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, PER_SEC(2));
             vec_scale_to_length(&blastNormal, &g_collision_result.normal, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);

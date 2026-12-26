@@ -30,7 +30,7 @@ void race_reset_controller(Moby *controller,int hidden)
     hoverbike_init_race_course(controller);
     hero_reset_position_and_direction(point,rotation,0x31,1);
     controller->state=2;
-    *(VecQuad *)controller->position=*(VecQuad *)point;*(VecQuad *)controller->rot=*(VecQuad *)rotation;
+    vec_copy(controller->position, point);vec_copy(controller->rot, rotation);
     controller->flags=(controller->flags&0xffbe)|0x400;
     F(vars,int,0x394)=150;
     controller->update_dist=255;
@@ -64,7 +64,7 @@ void race_reset_controller(Moby *controller,int hidden)
         { char *base=g_moby_l04_pool[0];
         int noChild=-1;
         int i, *slot;
-        for(slot=(int *)(vars->slots_1E4),i=20;i>=0;i--,slot++) {
+        for(slot=(int *)vars->slots_1E4,i=20;i>=0;i--,slot++) {
             if(*slot!=noChild) {
                 char *child;
                 hiddenObj=base+(*slot<<8);

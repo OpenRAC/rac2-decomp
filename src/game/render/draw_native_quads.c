@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -125,10 +126,10 @@ void DrawNativeQuads(char *object, float x, float y, int flags, float frame, flo
         }
     }
     gfx_begin_packet_chain();
-    FastVecScale(transform+12,transform+12,166.66600036621094f);
+    FastVecScale(transform+12,transform+12,166.666f);
     nativeProjection[0]=g_native_draw_view.scale[0]/g_native_draw_view.size[0];
     g_native_projection_matrix[9]=-(g_native_draw_view.scale[1]/g_native_draw_view.size[1]);
-    if (g_display_mode_flag) g_native_projection_matrix[9]*=0.7500000596046448f;
+    if (g_display_mode_flag) g_native_projection_matrix[9]*=PER_SEC(45);
     multiply_matrix(matrix,nativeProjection,transform);
     matrix[12]+=(float)g_screen_offset_x[0]+x*16.0f;
     matrix[13]+=(float)g_screen_offset_x[1]+y*16.0f;

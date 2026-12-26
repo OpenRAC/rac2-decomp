@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 
+#include "enums/level.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
@@ -48,7 +49,7 @@ void ResolveLinkedMobyMovementCollisions_pal(char *obj, void *target)
     int count, i;
 
     fast_dec_word_timer(record + 0x58);
-    if (g_current_map_index == 10 && coll_test_point(moby->position, 16, moby, 0.5f) &&
+    if (g_current_map_index == LEVEL_HRUGIS_CLOUD && coll_test_point(moby->position, 16, moby, 0.5f) &&
         (char *)g_collision_l05_result.moby &&
         *(short *)((char *)g_collision_l05_result.moby + 0xAA) == 0xF86) {
         hero_apply_damage_pal(1000);
@@ -88,7 +89,7 @@ void ResolveLinkedMobyMovementCollisions_pal(char *obj, void *target)
                     goto impact;
                 }
             }
-            if ((char *)g_collision_l05_result.moby && g_current_map_index == 10 &&
+            if ((char *)g_collision_l05_result.moby && g_current_map_index == LEVEL_HRUGIS_CLOUD &&
                 *(short *)((char *)g_collision_l05_result.moby + 0xAA) == 0x1315)
                 return;
             {

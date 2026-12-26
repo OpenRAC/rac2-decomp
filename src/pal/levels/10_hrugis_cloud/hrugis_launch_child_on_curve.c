@@ -32,7 +32,7 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     vars->childpos = p;
     distance = g_child_curve_distance;
     best = 0;
-    for (index = (s32 *)(vars->shots), i = 3; i >= 0; i--, index++) {
+    for (index = (s32 *)vars->shots, i = 3; i >= 0; i--, index++) {
         p = g_curve_point_records + *index * 128;
         d = fast_vec_dist(p + 0x30, obj->position);
         if (d < distance) {
@@ -56,7 +56,7 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     qcopy_nc(vars->segment_start, ((u8 *)vars->childpos) + 0x10);
     qcopy_nc(vars->segment_end, obj->position);
     d = fast_vec_dist(vars->segment_start, vars->segment_end);
-    scale = math_ease_out_quad(d * 0.001953129889f) * 160.0f;
+    scale = math_ease_out_quad(d * 0.00195313f) * 160.0f;
     vec_scale_to_length(scaled, delta, scale);
     FastVecAdd(vars->previous, scaled, vars->segment_start);
     math_closest_point_on_segment(closest, vars->segment_start, vars->segment_end, vars->previous);

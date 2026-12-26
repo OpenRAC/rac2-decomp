@@ -150,7 +150,7 @@ int mine_fall_pal(Moby *moby, char *fall) {
     qcopy(new_pos, (((char *)moby->position)));
     new_pos[2] = new_pos[2] + *(float *)(fall + 0x28);
     FastVecAdd(target_pos, new_pos, fall);
-    hit_count = coll_process_hit(IntToFloat(*(int *)(fall + 0x20)) * 0.0010742187732830644f, target_pos, 16, moby, 0);
+    hit_count = coll_process_hit(IntToFloat(*(int *)(fall + 0x20)) * 0.0010742188f, target_pos, 16, moby, 0);
     if (i < hit_count) {
         int **pp = g_candidate_list;
         int k = hit_count;
@@ -174,7 +174,7 @@ int mine_fall_pal(Moby *moby, char *fall) {
         unit_len = 1.0f;
         moby->position[2] = moby->position[2] - *(float *)(fall + 0x28);
         vec_scale_to_length(hit_normal, (char *)&g_trace_hit_info + 0x10, unit_len);
-        if (0.7070000171661377f <= hit_normal[2]) {
+        if (0.707f <= hit_normal[2]) {
             float e = FastVecDot(fall, hit_normal);
             if (e < 0.0f) {
                 hit_prev = (char *)&g_trace_hit_info - 0x30;

@@ -1,6 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "globals/tutorial_probe_context.h"
 #include "globals/pulsing_glow_record_alt.h"
 #include "structs/moby.h"
@@ -30,7 +33,7 @@ void update_moby_pulsing_glow_effects_pal(Moby *object) {
     float wave, denominator, pulse;
     object->flags |= 0x10;
     denominator = IntToFloat(83);
-    wave = FastSin((((float)(g_frame_l00_counter[0] % period) / denominator) * 2.0f) * 3.1415927410125732f + -3.1415927410125732f);
+    wave = FastSin((((float)(g_frame_l00_counter[0] % period) / denominator) * 2.0f) * PI + -PI);
     red = FloatToInt(wave * 24.0f);
     green = FloatToInt(wave * 52.0f);
     blue = FloatToInt(wave * 24.0f);
@@ -44,23 +47,23 @@ void update_moby_pulsing_glow_effects_pal(Moby *object) {
         moby_transform_joint_to_world((char *)object, 6, (char *)&position);
         if (math_fabs(object->position[2] - position.f[2]) > 2.0f)
             hero_queue_glow_point(&position, 0x200000C0U, 0.25f, 0.15f);
-    } else if (object->oclass == 0x57) {
+    } else if (object->oclass == MOBY_CLASS_CLANK) {
         emit = 1;
-        if (g_current_map_index == 3 && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)
+        if (g_current_map_index == LEVEL_ENDAKO && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)
             emit = 0;
-        else if (g_current_map_index == 3 && g_tutorial_probe_context.state == 0)
+        else if (g_current_map_index == LEVEL_ENDAKO && g_tutorial_probe_context.state == 0)
             emit = 0;
         if (emit) {
             moby_transform_joint_to_world((char *)object, 7, (char *)&position);
-            g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.08028516f);
+            g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(DEG_PER_SEC(230)));
             pulse = FastSin(g_hero.glow_phase);
             alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
             alpha <<= 24;
             hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);
         } else object->glow_color = 0x80505050U;
-    } else if (!(g_current_map_index == 3 && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)) {
+    } else if (!(g_current_map_index == LEVEL_ENDAKO && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)) {
         moby_transform_joint_to_world((char *)object, 1, (char *)&position);
-        g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.08028516f);
+        g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(DEG_PER_SEC(230)));
         pulse = FastSin(g_hero.glow_phase);
         alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
         alpha <<= 24;
@@ -76,7 +79,7 @@ void update_moby_pulsing_glow_effects_pal(Moby *object) {
                 AttachManipulator(object, 1, record);
                 scale = g_big_head_clank_scale;
             } else {
-                AttachManipulator(object, kind == 0x57 ? 5 : 2, record);
+                AttachManipulator(object, kind == MOBY_CLASS_CLANK ? 5 : 2, record);
                 scale = g_big_head_clank_scale_gp;
             }
             record->scale[0] = scale;

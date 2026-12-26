@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -36,7 +37,7 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     F(2, 0) = 4.0f;
     loc[0] = loc[1];
     random_index = math_random_int_below(8);
-    F(2, 1) = (float)random_index * 0.4285714626f + -1.5f;
+    F(2, 1) = (float)random_index * 0.42857146f + -1.5f;
     F(2, 2) = vars->move.clearance + vars->move.radius;
     loc[1] = loc[2];
     FastVecScale(loc, moby->rot_rows[2], F(0, 2));
@@ -68,7 +69,7 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     qcopy(target_ptr, dest_ptr);
     random_index = g_enemy_timer_base;
     vars->has_side = 1;
-    vars->timer_26E = ((s32)(g_enemy_timer_base + math_random_int_range(-random_index / 2, random_index / 2)) * 5 + 2) / 6;
+    vars->timer_26E = PAL_FRAMES(g_enemy_timer_base + math_random_int_range(-random_index / 2, random_index / 2));
     vec_scale_to_length(normal_ptr, normal_ptr, 10.0f);
     FastVecAdd(normal_ptr, normal_ptr, hit_ptr);
     return 1;
@@ -109,14 +110,14 @@ void child_update_orientation_pal(Moby *moby) {
         refresh_moby_spatial_bounds(vars->target_moby);
         FastVecScale(back_dir, vars->up, -1.0f);
         mat_align_to_dir(((char *)vars->target_moby) + 0xC0, back_dir, 0);
-        vars->timer_2A6 = ((s32)(g_child_orientation_timer) * 5 + 2) / 6;
+        vars->timer_2A6 = PAL_FRAMES(g_child_orientation_timer);
         return;
     }
     {
         short v = vars->timer_2A6;
 
         if (v != 0) {
-            if (v == ((s32)(g_child_orientation_timer) * 5 + 2) / 6)
+            if (v == PAL_FRAMES(g_child_orientation_timer))
                 vars->brake = 0;
             *hero_dir = 0;
             ((float *)hero_dir)[0] = 1.0f;

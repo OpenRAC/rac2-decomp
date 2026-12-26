@@ -1,6 +1,7 @@
 /* InitializeHero_pal, the PAL copy of InitializeHero: the same C, where hero_update_collection_progress
    becomes hero_update_collection_progress_pal; 180 becomes 150; 300 becomes 250. */
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -70,7 +71,7 @@ void InitializeHero_pal(void)
             break;
         }
     }
-    if (g_current_map_index_word[0] == 1 || g_current_map_index_word[0] == 8)
+    if (g_current_map_index_word[0] == LEVEL_OOZLA || g_current_map_index_word[0] == LEVEL_TABORA)
         (*(unsigned char *)((char *)((Moby *)g_hero.moby) + 0x7E)) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_menu_choice_table[0] == 0)

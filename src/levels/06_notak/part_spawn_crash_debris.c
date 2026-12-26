@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -25,8 +26,8 @@ void part_spawn_crash_debris(Moby *self)
     g_debris_spawn_height = pos[2];
     moby_spawn_scaled_effect(pos, 11.25f);
     for (i = 0x59; i >= 0; i--) {
-        math_random_planar_offset(vel, n * 0.03333333507180214f);
-        vel[2] = n * 0.01666666753590107f * math_random_float_range(2.0f, 3.5f);
+        math_random_planar_offset(vel, n * PER_SEC(2));
+        vel[2] = n * PER_SEC(1) * math_random_float_range(2.0f, 3.5f);
         spawn[0] = self->position[0] + vel[0] * 8.0f;
         spawn[1] = self->position[1] + vel[1] * 8.0f;
         spawn[2] = g_debris_spawn_height - math_random_float_range(0.0f, 0.2f);

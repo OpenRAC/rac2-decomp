@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -28,7 +29,7 @@ void part_spawn_moving_bubbles(Moby *moby)
         u8 *velocity_vec = (u8 *)state->reaction.velocity;
         i = 0;
         while (i >= 0) {
-            *(VecQuad *)bubble_pos = *(VecQuad *)obj_pos;
+            vec_copy(bubble_pos, obj_pos);
             vec_add_random_offset(bubble_pos, 0.1f);
             bubble_pos[2] = level_get_water_height();
             size = math_random_float_range(0.2f, 2.0f);
@@ -36,7 +37,7 @@ void part_spawn_moving_bubbles(Moby *moby)
                           (int)((((u32)math_random_int_below(6) + 0x14) << 24) | 0x5060), size, 10000.0f);
             i--;
         }
-        if (0.0333333333f < FastVecLength(velocity_vec))
+        if (PER_SEC(2) < FastVecLength(velocity_vec))
             part_spawn_water_splash_bubbles(moby, 3, 10, 1);
     }
 }

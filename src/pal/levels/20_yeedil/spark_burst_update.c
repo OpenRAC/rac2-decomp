@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "globals/yeedil_state_prefix.h"
@@ -33,7 +34,7 @@ void spark_l20_burst_update_pal(unsigned char *object)
             position[2] += 0.03f;
             speed = math_random_float_range(0.034f, 0.060000002f);
             heading = math_random_angle();
-            tilt = math_random_float_range(0.523598849773407f, 2.6179940700531006f);
+            tilt = math_random_float_range(DEG(30), DEG(150));
             vec_build_spherical_offset(velocity, speed, heading, tilt);
             if (math_random_int_below(2))
                 part_spawn_white_flash_pal(position, velocity, 0, math_random_float_range(1470.0f, 7350.0f));

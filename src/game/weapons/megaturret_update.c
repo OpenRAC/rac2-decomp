@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -77,7 +78,7 @@ void megaturret_update(Moby *self)
         qcopy(&old_pos, (Vec4f *)self->position);
         FastVecAdd((Vec4f *)self->position, (Vec4f *)self->position, vars);
         part_steer_effect_direction(vars->flightEffect, vars, 0);
-        vec_add_object_direction_scaled((Vec4f *)self->position, vars, g_megaturret_speed * 0.00027777778f);
+        vec_add_object_direction_scaled((Vec4f *)self->position, vars, g_megaturret_speed * PER_SEC_SQ(1));
         vec_transform_or_copy((Vec4f *)self->position, (Vec4f *)self->position);
         filter[0] = 0;
         filter[1] = 0xc5a;
@@ -89,7 +90,7 @@ void megaturret_update(Moby *self)
         sweep.mode = 2;
         sweep.radius = 0.13f;
         sweep.step = g_megaturret_sweep_step;
-        sweep.scale = 0.5555556f;
+        sweep.scale = PER_SEC_SQ(2000);
         sweep.zero48 = 0;
         sweep.zero4c = 0;
         sweep.flag = 1;
@@ -111,7 +112,7 @@ void megaturret_update(Moby *self)
             }
             hit_result = weapon_get_group(sweep.surface);
             if (hit_result == 2) {
-                vars->velocity.z = -0.025000002f;
+                vars->velocity.z = -PER_SEC(1.5f);
                 self->state = 7;
                 if (!sweep.surface) {
                     RippleDisturb(g_surface_height_tiles, g_surface_box_count, 1, self->position[0], self->position[1], 0.5f, -0.35f);
@@ -169,8 +170,8 @@ void megaturret_update(Moby *self)
         Moby *attached = vars->attachment;
 
         if (attached) {
-            if (attached->state != 254) {
-                if (attached->state != 253)
+            if (attached->state != MOBY_FREE) {
+                if (attached->state != MOBY_DELETED)
                     break;
             }
             self->collision = 0;

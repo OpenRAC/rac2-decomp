@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
 #include "structs/usage_stat.h"
@@ -55,7 +56,6 @@ int controls_page_draw(void)
     return 0;
 }
 
-extern unsigned int g_menu_input_flags;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern MenuSystem g_menu_system;
@@ -73,7 +73,7 @@ extern int resident_update_camera_screen_input(int);
 int camera_page_update(void)
 {
     int result = 0;
-    unsigned int flags = g_menu_input_flags;
+    unsigned int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
         if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;

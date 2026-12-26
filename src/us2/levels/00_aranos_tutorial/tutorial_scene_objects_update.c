@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
@@ -24,11 +27,11 @@ void tutorial_scene_objects_update_us2(void) {
             Moby *obj=*(char **)((char *)&g_tutorial_probe_context+offset);
             if (obj && obj->oclass==0xE29) obj->flags|=0x800;
             if (obj->oclass==0xD54) UpdateEquipmentPieces_us2(obj);
-            if (obj && obj->oclass==4000 && g_current_map_index[0]!=0x33 && obj->pvars) {
-                math_store_angle_update_result(obj,obj->pvars+12,0x80AAAAD2,0x80396464,0.061086535f);
+            if (obj && obj->oclass==MOBY_CLASS_TV_SCREENS && g_current_map_index[0]!=0x33 && obj->pvars) {
+                math_store_angle_update_result(obj,obj->pvars+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }
     }
-    if(g_current_map_index[0]==0) {
+    if(g_current_map_index[0]==LEVEL_ARANOS_TUTORIAL) {
         if(g_tutorial_probe_context.state==0) {
             if(g_tutorial_probe_context.timer<2) part_init_effect_table(*(char **)((char *)&g_tutorial_probe_context+0x70)+0x24000);
             vec_clear_128(g_scene_vector);

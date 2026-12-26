@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/usage_stat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,16 +45,16 @@ void todano_subtitle_triggers_update_pal(Moby *moby) {
             subtitle_request_voice_line_pal(0xA22, 121);
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_04) && !g_item_owned_flags[ITEM_INFILTRATOR]) {
             if (g_subtitle_history[92].count) {
-                if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[92].last_time > 0x384
+                if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[92].last_time > 0x384
                     || g_subtitle_history[92].last_time == 0)
                     subtitle_request_voice_line_pal(0xA05, 92);
-                else if (g_subtitle_history[92].last_time < ((s32)g_frame_counter * 5 + 2) / 6)
-                    g_subtitle_history[92].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                else if (g_subtitle_history[92].last_time < PAL_FRAMES(g_frame_counter))
+                    g_subtitle_history[92].last_time = PAL_FRAMES(g_frame_counter);
             } else {
                 if (g_subtitle_history[92].count < 65535)
                     g_subtitle_history[92].count++;
-                if (g_subtitle_history[92].last_time < ((s32)g_frame_counter * 5 + 2) / 6)
-                    g_subtitle_history[92].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+                if (g_subtitle_history[92].last_time < PAL_FRAMES(g_frame_counter))
+                    g_subtitle_history[92].last_time = PAL_FRAMES(g_frame_counter);
                 g_subtitle_history[92].level_mask = (g_subtitle_history[92].level_mask | (1u << g_current_map_index[0])) | 0x80000000u;
             }
         }

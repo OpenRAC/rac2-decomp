@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/joba_beam_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,17 +25,17 @@ u8 *joba_spark_create_pal(u8 *position, int owner, u8 *direction, float strength
     if (spark != 0) {
         spark->state = 0;
         spark->update_dist = 0xFF;
-        frame_time = g_spark_frame_time_scale * 0.020000001f;
+        frame_time = g_spark_frame_time_scale * PAL_SPEED(PER_SEC(1));
         vars = spark->pvars;
         vars->speed = strength;
         vec_scale_to_length(vars->direction, direction, frame_time);
-        *(VecQuad *)spark->position = *(VecQuad *)position;
-        *(VecQuad *)spark->rot_rows = *(VecQuad *)vars->direction;
+        vec_copy(spark->position, position);
+        vec_copy(spark->rot_rows, vars->direction);
         FastVecCross(spark->rot_rows[1], spark->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(spark->rot_rows[1], spark->rot_rows[1], -1.0f);
         FastVecCross(spark->rot_rows[2], spark->rot_rows[1], spark->rot_rows);
-        frame_time = g_spark_frame_time_scale * 0.020000001f;
-        frame_count = (((int)(FloatToInt(g_spark_duration / frame_time)) * 5 + 2) / 6);
+        frame_time = g_spark_frame_time_scale * PAL_SPEED(PER_SEC(1));
+        frame_count = PAL_FRAMES(FloatToInt(g_spark_duration / frame_time));
         vars->timer = frame_count;
         vars->step = 1.0f / IntToFloat(frame_count);
         *(int *)&vars->owner = owner;

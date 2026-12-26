@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -131,7 +132,7 @@ int hero_check_surface_contact_pal(int update) {
         if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 0x8C) {
             qzero(&push);
         } else {
-            push_scale = 0.06600001f;
+            push_scale = PAL_SPEED(PER_SEC(3.3f));
             if ((*(GroundHero *)((D00189E20 *)&g_hero)).b[0x1497]) push_scale = 0.0f;
             hero_flatten_push_vector(&push, is_special, push_scale, 0.034f);
             if (is_special && surface_entry->kind == 4)

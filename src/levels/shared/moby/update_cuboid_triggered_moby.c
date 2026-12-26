@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -54,7 +55,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         }
         if (vars->unk_B0 != -1) {
             char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-            if (other && ((Moby *)other)->state != 254 && ((Moby *)other)->state != 253 &&
+            if (other && ((Moby *)other)->state != MOBY_FREE && ((Moby *)other)->state != MOBY_DELETED &&
                 IsPointInCuboid(other + 0x10, vars->cuboid_index)) {
                 if (!vars->unk_B8) PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
@@ -68,7 +69,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         vars->unk_AC += 1.0f / vars->unk_A4;
         if (vars->unk_AC > 1.0f) vars->unk_AC = 1.0f;
         else if (vars->unk_AC < 0.0f) vars->unk_AC = 0.0f;
-        t = 1.0f - FastCos(vars->unk_AC * 3.1415927410125732f);
+        t = 1.0f - FastCos(vars->unk_AC * PI);
         t *= 0.5f;
         FastVecScale(offset, vars->unk_80, t);
         euler_rotation_basis(rotationMatrix, vars->unk_70);
@@ -85,7 +86,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         if (!vars->unk_A8 && !IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             if (vars->unk_B0 != -1) {
                 char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-                if (!other || ((Moby *)other)->state == 254 || ((Moby *)other)->state == 253 ||
+                if (!other || ((Moby *)other)->state == MOBY_FREE || ((Moby *)other)->state == MOBY_DELETED ||
                     IsPointInCuboid(other + 0x10, vars->cuboid_index))
                     break;
             }
@@ -99,7 +100,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         vars->unk_AC -= 1.0f / vars->unk_A4;
         if (vars->unk_AC > 1.0f) vars->unk_AC = 1.0f;
         else if (vars->unk_AC < 0.0f) vars->unk_AC = 0.0f;
-        t = 1.0f - FastCos(vars->unk_AC * 3.1415927410125732f);
+        t = 1.0f - FastCos(vars->unk_AC * PI);
         t *= 0.5f;
         FastVecScale(offset, vars->unk_80, t);
         euler_rotation_basis(rotationMatrix, vars->unk_70);
@@ -116,7 +117,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         }
         if (vars->unk_B0 != -1) {
             char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-            if (other && ((Moby *)other)->state != 254 && ((Moby *)other)->state != 253 &&
+            if (other && ((Moby *)other)->state != MOBY_FREE && ((Moby *)other)->state != MOBY_DELETED &&
                 IsPointInCuboid(other + 0x10, vars->cuboid_index)) {
                 if (!vars->unk_B8) PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
@@ -131,7 +132,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
     moby->command = 0;
     if (vars->unk_B0 != -1) {
         char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-        if (!other || ((Moby *)other)->state == 254 || ((Moby *)other)->state == 253) vars->unk_B0 = -1;
+        if (!other || ((Moby *)other)->state == MOBY_FREE || ((Moby *)other)->state == MOBY_DELETED) vars->unk_B0 = -1;
     }
     if (moby->state < 5) {
         FastVecSub(offset, moby->position, oldPosition);

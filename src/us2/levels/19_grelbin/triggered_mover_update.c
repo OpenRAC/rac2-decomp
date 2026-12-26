@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -57,8 +58,8 @@ void triggered_l19_mover_update_us2(Moby *obj)
     float offset[4] __attribute__((aligned(16)));
     TriggeredL19MoverUpdateVars *state = obj->pvars;
     float ease_t;
-    *(VecQuad *)old_position = *(VecQuad *)obj->position;
-    *(VecQuad *)old_rotation = *(VecQuad *)obj->rot;
+    vec_copy(old_position, obj->position);
+    vec_copy(old_rotation, obj->rot);
     switch (B(obj,0x20)) {
     case 0:
         if (state->unk_80==-1) {
@@ -68,8 +69,8 @@ void triggered_l19_mover_update_us2(Moby *obj)
         }
         state->unk_88=0;
         state->unk_5C|=1;
-        *(VecQuad *)state->unk_60 = *(VecQuad *)obj->position;
-        *(VecQuad *)&state->angle_70 = *(VecQuad *)obj->rot;
+        vec_copy(state->unk_60, obj->position);
+        vec_copy(&state->angle_70, obj->rot);
         if (g_level_l18_checkpoint.mobys.gone[state->unk_8C] ||
             (B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->unk_98!=-1 && coll_point_inside_region(g_hero.motion.pos,state->unk_98))) {
@@ -110,7 +111,7 @@ void triggered_l19_mover_update_us2(Moby *obj)
         if (flag_set_first_pending(obj) && (obj->oclass==0xEDB || obj->oclass==0x1146)) PlayMobySound(0,0,obj);
         state->unk_88+=1.0f/ state->unk_84;
         if (state->unk_88>1) state->unk_88=1;
-        ease_t=1.0f-FastCos(state->unk_88*3.1415927f);
+        ease_t=1.0f-FastCos(state->unk_88*PI);
         ease_t*=0.5f;
         FastVecSub(delta,g_waypoint_table[state->unk_80].position,state->unk_60);
         FastVecScale(delta,delta,ease_t);

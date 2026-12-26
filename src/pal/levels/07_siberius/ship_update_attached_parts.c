@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -86,7 +87,7 @@ void ship_update_attached_parts_pal(Moby *moby)
   attachment->position[2]+=vars->tilt;
   transform_vector(attachment->position,attachment->position,matrix);
   *(VecQuad *)old_position=0;
-  old_position[2]=1.5707964f;
+  old_position[2]=(PI / 2);
   euler_rotation_basis(attachment->rot_rows,old_position);
   multiply_matrix3x3(attachment->rot_rows,matrix,attachment->rot_rows);
   refresh_moby_spatial_bounds(attachment);

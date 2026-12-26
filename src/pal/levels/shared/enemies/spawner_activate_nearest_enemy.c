@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
@@ -42,7 +43,7 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
             found_path_point = 1;
         }
     } else {
-        *(VecQuad *)target_pos = *(VecQuad *)(g_path_pointer_table[*(s32 *)vars->path_index] + 0x10);
+        vec_copy(target_pos, g_path_pointer_table[*(s32 *)vars->path_index] + 0x10);
     }
 
     group_list = (u16 *)g_condition_target_lists[moby->group];
@@ -73,7 +74,7 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
         *(int *)((char *)best_vars + 0x378) = *(s32 *)vars->path_index;
         best_vars->sight_area = vars->sight_area;
         best_vars->alert_sight_area = vars->alert_sight_area;
-        best_vars->alert_timer = ((s32)(timer_max) * 5 + 2) / 6;
+        best_vars->alert_timer = PAL_FRAMES(timer_max);
         best_vars->path = *(s32 *)vars->path_index;
         best_vars->was_hit = 1;
         best_vars->wake_flags = 2;

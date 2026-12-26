@@ -50,7 +50,7 @@ void sliding_l02_platform_update_pal(Moby *self) {
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
-            VecQuad *out = (VecQuad *)(state->child->rot_rows);
+            VecQuad *out = (VecQuad *)state->child->rot_rows;
             int count = 0;
             do {
                 qcopy(out, row);

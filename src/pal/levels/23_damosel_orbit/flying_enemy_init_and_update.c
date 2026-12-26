@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -136,12 +137,12 @@ void flying_enemy_init_and_update_pal(Moby *moby)
         vars->f1B2 = -1;
         vars->f1B3 = -1;
         fps = g_enemy_effect_param;
-        vars->f15C = 0.70000005f;
+        vars->f15C = PAL_SPEED(PER_SEC(35));
         vars->f188 = 3;
         vars->f174 = 4.0f;
-        vars->f160 = 0.080000006f;
-        vars->f164 = 0.060000002f;
-        vars->f168 = 0.120000005f;
+        vars->f160 = PAL_SPEED(PER_SEC(4));
+        vars->f164 = PAL_ACCEL(PER_SEC(2.5f));
+        vars->f168 = PAL_ACCEL(PER_SEC(5));
         vars->f16C = 0.024f;
         vars->f170 = 3.0f;
         vars->f17C = 0.4f;
@@ -150,15 +151,15 @@ void flying_enemy_init_and_update_pal(Moby *moby)
         vars->f139 = 6;
         vars->f198 = 40.0f / fps;
         vars->f84 = 4.0f;
-        vars->f70 = 0.0064000003f;
-        vars->f74 = 0.0064000003f;
+        vars->f70 = PAL_ACCEL(PER_SEC_SQ(16));
+        vars->f74 = PAL_ACCEL(PER_SEC_SQ(16));
         vars->f78 = 0.24000001f;
         vars->f50 = 2.5f;
         vars->f54 = 0.75f;
         vars->f60 = 2.0f;
         vars->f58 = 2.75f;
         vars->f5C = 2.75f;
-        vars->f80 = 0.78539824f;
+        vars->f80 = DEG(45);
         vars->f20 = g_enemy_effect_param;
         vars->f24 = g_enemy_effect_param;
         vars->f28 = 3;
@@ -180,7 +181,7 @@ void flying_enemy_init_and_update_pal(Moby *moby)
     }
     if (moby->state == 13)
         return;
-    moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f, 0.0025132746f, 0.25132746f);
+    moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(720))));
     scale_factor = 1.4f;
     if (moby->state == 2)
         scale_factor = 0.7f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
@@ -41,10 +42,10 @@ void chainblade_handle_hits_pal(Moby *self) {
         state->move.radius = state->reaction.radius = 3.0f;
         state->move.clearance = 2.0f;
         state->move.max_step_down = state->move.max_step_up = state->move.max_anim_speed = 0.5f;
-        state->move.max_slope = 1.1344641f;
-        state->move.walk_angle = 0.52359885f;
+        state->move.max_slope = DEG(65);
+        state->move.walk_angle = DEG(30);
         state->move.arrive_distance = 0.01f;
-        state->move.gravity = 0.008f;
+        state->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
         chainblade_reset_to_idle(self);
     }
     if (self->in_view) {
@@ -87,8 +88,8 @@ void chainblade_handle_hits_pal(Moby *self) {
         }
         if (self->state != 0 && state->info.morph == 2) {
             Moby *source = (void *)state->boss;
-            if (source && source->state != 0xFE &&
-                source->state != 0xFD && source->state >= 3) {
+            if (source && source->state != MOBY_FREE &&
+                source->state != MOBY_DELETED && source->state >= 3) {
                 brawler_advance_damage_stage(source);
                 arena_set_current_boss(self->parent, (void *)state->boss);
             }

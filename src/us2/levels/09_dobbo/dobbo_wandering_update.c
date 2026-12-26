@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -36,12 +37,12 @@ void dobbo_wandering_update_us2(Moby *obj)
     if (g_dobbo_wander_disabled) return;
     data = obj->pvars;
     dobbo_update_release_record(obj);
-    if (!obj || obj->state == 0xFE || obj->state == 0xFD) return;
+    if (!obj || obj->state == MOBY_FREE || obj->state == MOBY_DELETED) return;
     switch (obj->behavior) {
     case 0:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.001111111138f,0.033333335f,0.006981317885f,0.4188790917f);
-            data->move.braking=0.006666666828f;
+            moby_set_controller_speed_limits(obj,PER_SEC_SQ(4),PER_SEC(2),DEG(0.4f),PER_SEC(DEG(1440)));
+            data->move.braking=0.006666667f;
             data->move.arrive_distance=0.5f;
         }
         if (data->sees_target==1 && fast_dec_word_timer(&data->timer)) {
@@ -56,8 +57,8 @@ void dobbo_wandering_update_us2(Moby *obj)
         break;
     case 1:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.002222222276f,0.083333336f,0.006981317885f,0.4188790917f);
-            data->move.anim_base_speed=g_dobbo_slow_move_speed*0.0166666675f;
+            moby_set_controller_speed_limits(obj,PER_SEC_SQ(8),PER_SEC(5),DEG(0.4f),PER_SEC(DEG(1440)));
+            data->move.anim_base_speed=g_dobbo_slow_move_speed*PER_SEC(1);
             data->move.arrive_distance=0.05f;
         }
         if (data->sees_target==1) moby_set_state(obj,9,2);
@@ -65,9 +66,9 @@ void dobbo_wandering_update_us2(Moby *obj)
         break;
     case 2:
         if (flag_set_second_pending(obj)) {
-            moby_set_controller_speed_limits(obj,0.003333333414f,0.083333336f,0.006981317885f,0.4188790917f);
-            data->move.anim_base_speed=g_dobbo_slow_move_speed*0.0166666675f;
-            data->move.braking=0.006666666828f;
+            moby_set_controller_speed_limits(obj,0.0033333334f,PER_SEC(5),DEG(0.4f),PER_SEC(DEG(1440)));
+            data->move.anim_base_speed=g_dobbo_slow_move_speed*PER_SEC(1);
+            data->move.braking=0.006666667f;
             data->move.arrive_distance=0.05f;
             data->timer=math_random_int_range(0,30);
         }
@@ -171,8 +172,8 @@ void dobbo_wandering_update_us2(Moby *obj)
         break;
     case 8:
         if (flag_set_first_pending(obj)) {
-            data->move.turn_accel=0.01774418354f;
-            data->move.max_turn_speed=1.0646510124f;
+            data->move.turn_accel=DEG_PER_SEC(61);
+            data->move.max_turn_speed=DEG_PER_SEC(3660);
             if (obj->next_seq!=math_random_int_below(2)+2) anim_start_blended(obj,math_random_int_below(2)+2,0,10);
         }
         target=(char *)data->aim.moby;
@@ -180,14 +181,14 @@ void dobbo_wandering_update_us2(Moby *obj)
         flags = obj->anim_flags;
         flags &= 2;
         if (flags) {
-            data->move.turn_accel=0.006981317885f;
-            data->move.max_turn_speed=0.4188790917f;
+            data->move.turn_accel=DEG(0.4f);
+            data->move.max_turn_speed=PER_SEC(DEG(1440));
             moby_set_state(obj,9,-1);
         }
         break;
     case 9:
         if (flag_set_first_pending(obj)) dobbo_start_slow_move_anim(obj,5);
-        if (!(obj->state_time&3)) data->turn_speed=moby_count_group_side_from_object(obj,(void *)data->aim.moby,-1)*0.08726647496f;
+        if (!(obj->state_time&3)) data->turn_speed=moby_count_group_side_from_object(obj,(void *)data->aim.moby,-1)*DEG(5);
         dobbo_move_toward_point(obj,data->aim.position,1);
         moby_turn_toward_target_limited(obj);
         if (data->move.target_distance<=1.25f) moby_set_state(obj,10,-1);

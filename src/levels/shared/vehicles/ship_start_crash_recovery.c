@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -41,7 +42,7 @@ void ship_start_crash_recovery(char *obj)
         }
         qcopy(g_ship_record_position, obj + 0x30);
         scale = 1.0f;
-        if (g_current_map_index == 20) scale = 2.0f;
+        if (g_current_map_index == LEVEL_YEEDIL) scale = 2.0f;
         ship_update_record_transform(obj, scale);
         g_ship_transition_timer = g_ship_crash_recovery_time;
         qcopy(matrix, obj);

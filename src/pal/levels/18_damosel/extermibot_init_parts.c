@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -33,9 +34,9 @@ void extermibot_init_parts_pal(Moby *moby) {
     s->info.morph = 1;
     s->move.clearance = 0.4f;
     s->move.radius = 1.25f;
-    s->move.gravity = 0.004f;
+    s->move.gravity = PAL_ACCEL(PER_SEC_SQ(10));
     s->move.max_step_down = s->move.max_step_up = 0.375f;
-    s->move.max_slope = 1.5707965f;
+    s->move.max_slope = DEG(90);
     if (s->area != -1) s->move.area_path = s->area;
 
     s->target_7C0 = CreateMoby(MOBY_CLASS_EXTERMIBOT_TORSO);
@@ -52,7 +53,7 @@ void extermibot_init_parts_pal(Moby *moby) {
         {
             float *v;
             i = 0;
-            v = values.unk_000;
+            v = values.values;
             for (; i < 15; i++) {
                 float divisor = IntToFloat(s->info.max_health);
                 float n = *v++;
@@ -81,8 +82,8 @@ void extermibot_init_parts_pal(Moby *moby) {
                 p2 = (u8 *)s + 0x660;
                 p1 = (u8 *)s + 0x650;
                 for (j = 1; j >= 0; j--) {
-                    vec_random_direction(p1, -3.1415927f, 3.1415927f); p1 += 0xA0;
-                    vec_random_direction(p2, -3.1415927f, 3.1415927f); p2 += 0xA0;
+                    vec_random_direction(p1, -PI, PI); p1 += 0xA0;
+                    vec_random_direction(p2, -PI, PI); p2 += 0xA0;
                     vec_random_direction(p3, 0.2792527f, 0.34906593f); p3 += 0xA0;
                     vec_random_direction(p4, 0.2792527f, 0.34906593f); p4 += 0xA0;
                     vec_random_direction(p5, 1, 1.7f); p5 += 0xA0;

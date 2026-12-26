@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/collision.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -63,7 +64,7 @@ void bouncing_explosive_update_pal(Moby *object)
     int red, green, blue;
     float speed, fade, damage, dot, minimum;
 
-    if (coll_test_point((Vec4 *)object->position, 0, object, 0.64999998f) != 0 &&
+    if (coll_test_point((Vec4 *)object->position, 0, object, 0.65f) != 0 &&
         g_hit_l00_result != 0 && g_hit_l00_result != state->owner)
         object->state = 3;
     if (fast_dec_word_timer(&state->timer) != 0)
@@ -93,7 +94,7 @@ void bouncing_explosive_update_pal(Moby *object)
                 LerpVector4(&point, &temporary, &scratch.motion.end, (float)i * third);
                 spin = math_random_int_below(6);
                 if (math_random_int_below(2) != 0) spin = -spin;
-                fade = IntToFloat(((s32)(g_bouncing_explosive_timer) * 5 + 2) / 6);
+                fade = IntToFloat(PAL_FRAMES(g_bouncing_explosive_timer));
                 life = (float)state->particle_timer / fade * 45000.0f + 5000.0f;
                 particle = part_spawn_spinning_spark_pal(&point, 0.025f, one, one, spin, &g_default_vector,
                                         life, (int)0x80808080, 1);

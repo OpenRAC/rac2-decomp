@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -82,7 +83,7 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
                 FastVecSub(&dir, effect->position, g_camera_l23_state + 0x140);
                 vec_scale_to_length(&dir, &dir, 1.0f);
                 angle = FastArcSin(FastVecDot(&dir, g_camera_l23_state + 0x370));
-                if (1.5707964f - angle < 0.45378566f) {
+                if ((PI / 2) - angle < DEG(26)) {
                     vars->aim_check = 1;
                 } else {
                     vars->aim_check = 0;

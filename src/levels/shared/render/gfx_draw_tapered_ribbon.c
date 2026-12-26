@@ -17,7 +17,7 @@ void gfx_draw_tapered_ribbon(float tex, float width, float step, void *start, ch
     int core_color, outer_color;
     char *basis = origin;
     float tex_end, tex_start, last_start, last_end;
-    *(VecQuad *)origin = *(VecQuad *)start;
+    vec_copy(origin, start);
     gfx_init_quad_packet_state(core_packet,43,1,128);
     gfx_init_quad_packet_state(outer_packet,43,1,128);
     offsets[0].q=0; offsets[1].q=0;

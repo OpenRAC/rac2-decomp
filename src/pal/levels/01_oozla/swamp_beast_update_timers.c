@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -16,7 +17,7 @@ void swamp_beast_update_timers_pal(Moby *moby) {
     if (state->glow_effect != 0) {
         state->glow_effect = 0;
         if (state->timer < 167) {
-            state->timer = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(math_random_int_range(300, 360));
         }
     }
     if ((u32)state->aim.found != 1)

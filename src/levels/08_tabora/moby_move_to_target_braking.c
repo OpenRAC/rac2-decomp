@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,9 +18,9 @@ int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,fl
     DesertDuneMonsterVars *vars=moby->pvars;
     float distance, velocity, limit, timer;
     int braking=0;
-    *(VecQuad *)old=*(VecQuad *)moby->position;
-    speed *= 0.016666668f;
-    accel *= 0.00027777778f;
+    vec_copy(old, moby->position);
+    speed *= PER_SEC(1);
+    accel *= PER_SEC_SQ(1);
     FastVecSub(dir,vars->wander_point,moby->position);
     distance=FastVecLength(dir);
     velocity=FastVecLength(vars->movement);
@@ -37,11 +38,11 @@ int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,fl
     moby_move_and_collide(moby,vars->movement,0,0.0f,limit,0.0f);
     moby->position[2]-=2.0f;
     FastVecSub(vars->movement,vars->movement,vars->push);
-    vars->speed_208=math_turn_angle_toward_target(&vars->turn_velocity, vars->speed_208, turn, 0.0005817764904350042f, 0.0017453294713050127f, 0.03490659222006798f);
-    moby->rot[1]=math_turn_angle_toward_target(&vars->pitch_velocity, moby->rot[1], angle, 0.0004848137323278934f, 0.0017453294713050127f, 0.03490659222006798f);
+    vars->speed_208=math_turn_angle_toward_target(&vars->turn_velocity, vars->speed_208, turn, DEG_PER_SEC(2), DEG_PER_SEC(6), PER_SEC(DEG(120)));
+    moby->rot[1]=math_turn_angle_toward_target(&vars->pitch_velocity, moby->rot[1], angle, DEG_PER_SEC_SQ(100), DEG_PER_SEC(6), PER_SEC(DEG(120)));
     FastVecScale(vars->push,vars->push,0.95f);
     FastVecSub(dir,moby->position,old);
-    clamp_vector_length(dir,dir,0.13333334f);
+    clamp_vector_length(dir,dir,PER_SEC(8));
     FastVecAdd(moby->position,old,dir);
     return braking;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 /* weapon_reset_view_state_pal, the PAL copy of weapon_reset_view_state: the same C, where g_camera_default_angle_short
    is read as a word and takes the 50 Hz scale, and the aim values are read and stored in the
@@ -165,7 +166,7 @@ void weapon_reset_view_state_pal(StateOwner *object)
     view->fE4 = view_default_y;
     view->fE0 = 0.2f;
     view->fE8 = 0.2f;
-    view->hEC = (g_camera_default_angle_short * 5 + 2) / 6;
+    view->hEC = PAL_FRAMES(g_camera_default_angle_short);
 
     aim = &object->state->aim;
     aim0 = g_camera_default_aim_a;

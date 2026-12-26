@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -50,25 +51,25 @@ void hovering_object_update_motion_pal(Moby *moby)
         input_vec[1] += hero_delta[0] * 1.5f;
     }
     for (i = 0; i < 2; i++) {
-        base_speed[i] = g_hover_base_speed_scale[i] * ((math_fabs(input_vec[i]) + 1.0f) * 0.00040000002f);
+        base_speed[i] = g_hover_base_speed_scale[i] * ((math_fabs(input_vec[i]) + 1.0f) * PAL_ACCEL(PER_SEC_SQ(1)));
         step_rate[i] = base_speed[i] * speed_scale;
         target_speed[i] = active ? g_hover_input_speed_scale[i] * input_vec[i] : 0;
         math_step_value_toward_target(((char *)&state->roll) + i * 4, ((char *)&state->roll_speed) + i * 4, target_speed[i], step_rate[i], base_speed[i], 0.1f);
     }
-    base_speed[2] = g_hover_base_z_speed[0] * 0.00040000002f;
+    base_speed[2] = g_hover_base_z_speed[0] * PAL_ACCEL(PER_SEC_SQ(1));
     step_rate[2] = base_speed[2] * speed_scale;
     target_speed[2] = active ? g_hover_desired_z_speed[0] : 0;
     math_step_value_toward_target(&state->height, &state->height_speed, target_speed[2], step_rate[2], base_speed[2], 0.1f);
     moby->rot[0] = state->roll;
     moby->rot[1] = state->pitch;
     *(float *)((char *)moby + 0x18) += state->height;
-    angle = FastAddRotations(state->angle_1A8, g_hover_phase_rate_a * 0.0003490659f);
+    angle = FastAddRotations(state->angle_1A8, g_hover_phase_rate_a * PAL_SPEED(DEG_PER_SEC(1)));
     state->angle_1A8 = angle;
-    moby->rot[0] += g_hover_sway_amp_x * (FastSin(angle) * 0.017453294f);
-    angle = FastAddRotations(state->angle_1AC, g_hover_phase_rate_b[0] * 0.0003490659f);
+    moby->rot[0] += g_hover_sway_amp_x * (FastSin(angle) * DEG(1));
+    angle = FastAddRotations(state->angle_1AC, g_hover_phase_rate_b[0] * PAL_SPEED(DEG_PER_SEC(1)));
     state->angle_1AC = angle;
-    moby->rot[1] += g_hover_sway_amp_y[0] * (FastSin(angle) * 0.017453294f);
-    angle = FastAddRotations(state->angle_1C0, g_hover_phase_rate_c[0] * 0.0003490659f);
+    moby->rot[1] += g_hover_sway_amp_y[0] * (FastSin(angle) * DEG(1));
+    angle = FastAddRotations(state->angle_1C0, g_hover_phase_rate_c[0] * PAL_SPEED(DEG_PER_SEC(1)));
     state->angle_1C0 = angle;
     moby->position[2] += g_hover_bob_amp_z[0] * FastSin(angle);
 }

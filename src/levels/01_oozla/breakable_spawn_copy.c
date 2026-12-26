@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ Moby *breakable_spawn_copy(Moby *owner, const VecQuad *position)
         *(VecQuad *)object->position = *position;
         object->rot[0] = owner->rot[0];
         object->rot[1] = owner->rot[1];
-        object->rot[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+        object->rot[2] = math_random_float_range(-PI, PI);
         object->light = owner->light;
         refresh_moby_spatial_bounds(object);
     }

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "moby_classes.h"
 #include "globals/moby_definition_entry.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
@@ -68,7 +70,7 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     lerp_vector(motion, motion, &delta, smoothing);
     velocity.q = (VecQuad)motion->q;
     if (g_cam_boost_timer > 0) {
-        if (g_cam_boost_timer >= 63) ApproachValue(&g_cam_boost_zoom, 1.0f, 0.050000004f);
+        if (g_cam_boost_timer >= 63) ApproachValue(&g_cam_boost_zoom, 1.0f, PAL_SPEED(PER_SEC(2.5f)));
         else ApproachValue(&g_cam_boost_zoom, 0.0f, 0.015000001f);
         if (g_cam_boost_zoom > 0) {
             scale = vec_length_xy(&velocity);
@@ -81,7 +83,7 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     FastVecAdd(obj->pos, g_hero.motion.pos, &velocity);
     if (CollLine(&old, obj->pos, 4, 0, 0)) {
         hit = g_probe_hit.moby;
-        if (!hit || (hit->oclass != 0xB2D && hit->oclass != 0xBBC && hit->oclass != 0xA1F)) {
+        if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC && hit->oclass != 0xA1F)) {
             FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, &old);
             FastVecScale(&velocity, &rotated, 0.95f);
             FastVecAdd(obj->pos, &old, &velocity);
@@ -89,7 +91,7 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     }
     if (CollLine(g_hero.motion.pos, obj->pos, 2, 0, 0)) {
         hit = g_probe_hit.moby;
-        if (!hit || (hit->oclass != 0xB2D && hit->oclass != 0xBBC && hit->oclass != 0xA1F)) {
+        if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC && hit->oclass != 0xA1F)) {
             FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, g_hero.motion.pos);
             FastVecScale(&velocity, &rotated, 0.95f);
             FastVecAdd(obj->pos, g_hero.motion.pos, &velocity);
@@ -97,6 +99,6 @@ void UpdatePlayerRelativeCameraPosition_pal(Camera *obj) {
     }
     if (coll_test_point(obj->pos, 4, 0, 0.15f)) {
         hit = g_probe_hit.moby;
-        if (!hit || (hit->oclass != 0xB2D && hit->oclass != 0xBBC)) *(VecQuad *)obj->pos = (VecQuad)g_probe_hit.pushed.q;
+        if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC)) *(VecQuad *)obj->pos = (VecQuad)g_probe_hit.pushed.q;
     }
 }

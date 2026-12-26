@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -65,13 +67,13 @@ void region_scan_objects_pal(Moby *moby)
     if (g_release_busy_flag[0] && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
         for (i = 0; i < 40; i++) {
             scan_moby = &g_moby_record_table[vars->scan];
-            if (scan_moby->oclass == 0xd0f || scan_moby->oclass == 0xd57 || scan_moby->oclass == 0xd30 ||
-                scan_moby->oclass == 0xcbc || scan_moby->oclass == 0xd90) {
+            if (scan_moby->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || scan_moby->oclass == 0xd57 || scan_moby->oclass == 0xd30 ||
+                scan_moby->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || scan_moby->oclass == 0xd90) {
                 if (scan_moby->oclass == 0xd30 && ((ScanVars *)scan_moby->pvars)->busy) {
                     vars->scan++;
                     continue;
                 }
-                if (scan_moby->oclass == 0xd0f) {
+                if (scan_moby->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
                     int state = scan_moby->state;
                     if (state == 5) {
                         vars->scan++;
@@ -127,7 +129,7 @@ void region_scan_objects_pal(Moby *moby)
         }
     }
     if (IsPointInCuboid(g_hero.motion.pos, vars->region[3])) {
-        if ((!g_progress_statistics[37].count || (((int)(g_frame_counter) * 5 + 2) / 6) - g_progress_statistics[37].last_time > 360000) &&
+        if ((!g_progress_statistics[37].count || PAL_FRAMES(g_frame_counter) - g_progress_statistics[37].last_time > 360000) &&
             g_game_flag_table[0x7d] < 3 && !vars->hint14) {
             if ((s32)g_subtitle_history[58].level_mask >= 0)
                 subtitle_request_voice_line_pal(0x9e3, 0x3a);

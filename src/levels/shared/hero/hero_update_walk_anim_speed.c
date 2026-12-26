@@ -1,5 +1,7 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
+#include "enums/hero_anim.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -31,23 +33,23 @@ void hero_update_walk_anim_speed(void)
         return;
     }
     if (g_hero.moby->next_seq == 20) {
-        set_hero_animation(g_hero.state.step + 3, 0, 7.0f);
+        set_hero_animation(g_hero.state.step + HERO_ANIM_WALK, 0, 7.0f);
     } else if (g_hero.step_frames > 4 && g_hero.run_start_blending == 0) {
         float time = g_hero.ground_speed;
         float start;
         int before_range;
         old = g_hero.state.step;
-        start = animation_ranges[old].x * 0.01666666753590107f;
+        start = animation_ranges[old].x * PER_SEC(1);
         before_range = time < start;
-        if (before_range || g_hero_anim_range_table[old][0] * 0.01666666753590107f < time) {
+        if (before_range || g_hero_anim_range_table[old][0] * PER_SEC(1) < time) {
             if (before_range) {
                 if (time < start) {
                     do {
                         --g_hero.state.step;
-                    } while (time < animation_ranges[g_hero.state.step].x * 0.01666666753590107f);
+                    } while (time < animation_ranges[g_hero.state.step].x * PER_SEC(1));
                 }
             } else {
-                while (g_hero_anim_range_table[g_hero.state.step][0] * 0.01666666753590107f < time) g_hero.state.step++;
+                while (g_hero_anim_range_table[g_hero.state.step][0] * PER_SEC(1) < time) g_hero.state.step++;
             }
             if (g_hero.state.step < 0) g_hero.state.step = 0;
             if (g_hero.state.step > 1) g_hero.state.step = 1;
@@ -57,7 +59,7 @@ void hero_update_walk_anim_speed(void)
                 int before = frames->entry[old + 3][0x10];
                 int after = frames->entry[g_hero.state.step + 3][0x10];
                 int offset = g_hero_anim_offset_table[old][g_hero.state.step];
-                set_hero_animation(g_hero.state.step + 3, ((unsigned char)(s8)object->next_frame * after / before + offset) % after, 8.0f);
+                set_hero_animation(g_hero.state.step + HERO_ANIM_WALK, ((unsigned char)(s8)object->next_frame * after / before + offset) % after, 8.0f);
             }
         }
     }

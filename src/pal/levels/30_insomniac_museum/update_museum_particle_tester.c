@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "structs/particle.h"
 #include "pvars/museum_particle_tester.h"
 #include "structs/moby.h"
@@ -12,7 +14,6 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern long g_pad_pressed_flags;
 extern unsigned char *g_particle_l30_texture_table[];
 extern char g_str_effect_pos_x[];
 extern char g_str_effect_pos_y[];
@@ -53,7 +54,7 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
     case 1:
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             ForceClaimNotice(1, 0x1338, 1);
-            if ((g_pad_pressed_flags & 3) == 3) moby_set_state(obj, 2, -1);
+            if ((((PadDwords *)&g_pad_state)->held_pressed.l & (PAD_L2 | PAD_R2)) == 3) moby_set_state(obj, 2, -1);
         }
         break;
     case 2:
@@ -87,12 +88,12 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
         break;
     }
 
-    if ((vars->unk_0C)-- == 0.0f) {
+    if (vars->unk_0C-- == 0.0f) {
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
         vars->unk_0C = math_random_int_range(bounds->minimum, bounds->maximum);
         color = (vars->unk_1C << 16) | (vars->unk_18 << 8) | vars->unk_14;
-        particle = part_spawn_gravity_fade(obj->position, vars, (vars->start_size * 5 + 2) / 6,
+        particle = part_spawn_gravity_fade(obj->position, vars, PAL_FRAMES(vars->start_size),
                                  color,
                                  vars->unk_20, vars->life, vars->color,
                                  vars->unk_2C * 210000.0f, vars->unk_30 * 210000.0f,

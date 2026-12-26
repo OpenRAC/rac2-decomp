@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/text.h"
@@ -15,7 +16,7 @@ extern u16 *g_moby_l12_group_lists[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
-extern u32 g_object_state_flags_f, g_pad_held_flags;
+extern u32 g_object_state_flags_f;
 extern u8 g_requirement_queue[];
 extern s32 *g_path_zone_table[];
 
@@ -25,8 +26,8 @@ void joint_pair_advance_counter_pal(Moby *moby) {
     u16 counter;
 
     gfx_update_color_fade_pal(moby, (u8 *)vars + 0x50);
-    joint_turn_update(moby, &vars->joint1_turn, 1, 0.0432f, 0.43200004f);
-    joint_turn_update(moby, &vars->joint0_turn, 0, 0.0432f, 0.43200004f);
+    joint_turn_update(moby, &vars->joint1_turn, 1, 0.0432f, PAL_ACCEL(0.3f));
+    joint_turn_update(moby, &vars->joint0_turn, 0, 0.0432f, PAL_ACCEL(0.3f));
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;

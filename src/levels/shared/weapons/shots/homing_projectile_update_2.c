@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 
@@ -96,7 +97,7 @@ void homing_l22_projectile_update(ProjectileObject *obj)
     s32 color;
     obj->flags &= 0xffbe;
     ref_L22_0039D198_0(&obj->position, &local.offset, 0);
-    ref_L22_0039D198_1(&data->turn, 2.3333335f, 0.055555556f);
+    ref_L22_0039D198_1(&data->turn, PER_SEC(140), PER_SEC_SQ(200));
     ref_L22_0039D198_2(&local.velocity, basis, data->turn);
     ref_L22_0039D198_2(&local.turn, &local.offset, 1.0f);
     ref_L22_0039D198_3(&local.rotation, &obj->basis[2], &local.turn);

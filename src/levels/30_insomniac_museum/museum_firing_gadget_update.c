@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
@@ -39,10 +40,10 @@ void museum_firing_gadget_update(Moby *obj) {
         break;
     case 1:
         if(moby_get_hit(obj,0x10000,0)) {
-            float frameTime=0.016666668f;
+            float frameTime=PER_SEC(1);
             float angleScale;
             FastVecSub(f.v,obj->position,g_hero.motion.pos);
-            angleScale=0.00029088825f;
+            angleScale=DEG_PER_SEC(1);
             vec_set_length_xy(f.v,f.v,g_museum_gadget_move_scale*frameTime);
             f.v[2]=g_museum_gadget_lift_speed*frameTime;
             set_vector_unit_z(f.up);

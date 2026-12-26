@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "structs/pad.h"
@@ -71,7 +72,7 @@ void update_paired_actor_movement_pal(Moby *object)
 
         /* Turn by the stick (degrees per second to radians per frame). */
         ApproachValue(&context->steering[i], g_pair_game_turn_rate * (axes[i] * 0.0003490659f),
-                      g_pair_game_turn_accel * 6.981318e-06f);
+                      g_pair_game_turn_accel * 6.981318e-6f);
         actor->rot[2] = FastAddRotations(actor->rot[2], context->steering[i]);
 
         /* Thrust along the actor's forward axis while cross is held. */
@@ -100,7 +101,7 @@ void update_paired_actor_movement_pal(Moby *object)
             matrix_mul_vec3(&local, &local, g_cam_follow_matrix);
             FastVecAdd(&impulse, &impulse, &local);
             pair_game_spawn_shot(actor, &muzzle, &impulse, (void *)i);
-            context->timers[i] = ((s32)(g_pair_game_shot_interval) * 5 + 2) / 6;
+            context->timers[i] = PAL_FRAMES(g_pair_game_shot_interval);
         }
 
         /* Pull toward the centre, cap the speed and move. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -30,8 +31,8 @@ void rotating_object_update_pal(Moby *object) {
     old_rotation.q = *(VecQuad *)object->rot;
     switch (object->state) {
     case 0: {
-        float speed = state->speed * 0.017453294f;
-        float range = 6.2831854820251465f;
+        float speed = state->speed * DEG(1);
+        float range = (2 * PI);
         float one = 1.0f;
         unsigned int original;
         state->ride.flags |= 1;
@@ -106,7 +107,7 @@ clone_failed:
             DeleteMoby(child);
             state->child = 0;
         } else {
-            *(VecQuad *)child->rot = *(VecQuad *)object->rot;
+            vec_copy(child->rot, object->rot);
             FastVecSub(&offset, &g_camera_l20_position, object->position);
             FastVecScale(&offset, &offset, 0.01f);
             FastVecAdd(state->child->position, &offset, object->position);

@@ -38,29 +38,29 @@ void anim_start_immediate(s8 *moby, s32 animation, s32 frame) {
     f32 rate;
 
     anim_offset = animation * 4;
-    anim_entry = (*(s8 **)((s8 *)(moby) + (0x24)));
+    anim_entry = (*(s8 **)((s8 *)moby + 0x24));
     anim_entry = anim_entry + 0x48;
     anim_entry = anim_entry + anim_offset;
-    frame_count = (*(u8 *)((s8 *)(*(s8 **)anim_entry) + (0x10)));
-    (*(s8 *)((s8 *)(moby) + (0x42))) = animation;
+    frame_count = (*(u8 *)((s8 *)(*(s8 **)anim_entry) + 0x10));
+    (*(s8 *)((s8 *)moby + 0x42)) = animation;
     start_frame = (frame < (s32) frame_count) ? frame : (frame_count - 1);
     next_frame = start_frame + 1;
-    (*(s8 *)((s8 *)(moby) + (0x40))) = start_frame;
-    (*(s8 *)((s8 *)(moby) + (0x41))) = next_frame;
+    (*(s8 *)((s8 *)moby + 0x40)) = start_frame;
+    (*(s8 *)((s8 *)moby + 0x41)) = next_frame;
     anim_ptr = *(s8 **)anim_entry;
-    last_frame = (*(u8 *)((s8 *)(anim_ptr) + (0x10))) - 1;
-    if (last_frame < (s32) (u8) (*(s8 *)((s8 *)(moby) + (0x41)))) {
-        (*(s8 *)((s8 *)(moby) + (0x41))) = last_frame;
+    last_frame = (*(u8 *)((s8 *)anim_ptr + 0x10)) - 1;
+    if (last_frame < (s32) (u8) (*(s8 *)((s8 *)moby + 0x41))) {
+        (*(s8 *)((s8 *)moby + 0x41)) = last_frame;
     }
-    (*(s8 *)((s8 *)(moby) + (0x43))) = animation;
-    anim_data = *(s8 **)((*(s8 **)((s8 *)(moby) + (0x24))) + anim_offset + 0x48);
-    frame_count = (*(u8 *)((s8 *)(anim_data) + (0x10)));
-    if ((u8) (*(u8 *)((s8 *)(moby) + (0x41))) >= frame_count) {
-        (*(s8 *)((s8 *)(moby) + (0x41))) = 0;
+    (*(s8 *)((s8 *)moby + 0x43)) = animation;
+    anim_data = *(s8 **)((*(s8 **)((s8 *)moby + 0x24)) + anim_offset + 0x48);
+    frame_count = (*(u8 *)((s8 *)anim_data + 0x10));
+    if ((u8) (*(u8 *)((s8 *)moby + 0x41)) >= frame_count) {
+        (*(s8 *)((s8 *)moby + 0x41)) = 0;
     }
     update_moby_animation_state(moby);
-    rate = *(*(f32 **)((s8 *)(moby) + (0x58)));
-    (*(f32 *)((s8 *)(moby) + (0x4C))) = rate;
-    (*(u8 *)((s8 *)(moby) + (0x60))) = (*(u8 *)((s8 *)(moby) + (0x60))) & 0xFD;
-    (*(s8 *)((s8 *)(moby) + (0x6C))) = (*(u8 *)((s8 *)(*(s8 **)((*(s8 **)((s8 *)(moby) + (0x24))) + anim_offset + 0x48)) + (0x11)));
+    rate = *(*(f32 **)((s8 *)moby + 0x58));
+    (*(f32 *)((s8 *)moby + 0x4C)) = rate;
+    (*(u8 *)((s8 *)moby + 0x60)) = (*(u8 *)((s8 *)moby + 0x60)) & 0xFD;
+    (*(s8 *)((s8 *)moby + 0x6C)) = (*(u8 *)((s8 *)(*(s8 **)((*(s8 **)((s8 *)moby + 0x24)) + anim_offset + 0x48)) + 0x11));
 }

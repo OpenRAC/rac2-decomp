@@ -23,8 +23,8 @@ char *SpawnCB2Moby(Moby *owner, VecQuad *position)
     i = 0;
     do {
         Moby *slot_moby = g_synthenoid_slots[i];
-        if (slot_moby == 0 || slot_moby->oclass != MOBY_CLASS_SYNTHENOID || (unsigned char)slot_moby->state == 0xFE
-            || (unsigned char)slot_moby->state == 0xFD) {
+        if (slot_moby == 0 || slot_moby->oclass != MOBY_CLASS_SYNTHENOID || (unsigned char)slot_moby->state == MOBY_FREE
+            || (unsigned char)slot_moby->state == MOBY_DELETED) {
             slot = i;
             break;
         }

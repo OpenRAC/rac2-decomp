@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/camera.h"
 #include "structs/particle.h"
@@ -167,20 +168,20 @@ void robot_init(Moby *object) {
     ((u8 *)vars)[0x28] = 3;
     vars->move.arrive_distance = 0.25f;
     vars->move.radius = 0.8f;
-    vars->move.gravity = 0.0055555556900799274f;
+    vars->move.gravity = PER_SEC_SQ(20);
     vars->move.clearance = 0.5f;
     vars->move.max_step_up = 0.5f;
     vars->move.max_step_down = 2.0f;
-    vars->move.max_slope = 1.5707964897155762f;
-    moby_set_controller_speed_limits(object, 0.0033333334140479565f, 0.10000000894069672f,
-                  0.0034906589426100254f, 0.20943954586982727f);
+    vars->move.max_slope = DEG(90);
+    moby_set_controller_speed_limits(object, 0.0033333334f, PER_SEC(6),
+                  DEG(0.2f), PER_SEC(DEG(720)));
     vars->move.body_turns[0] = &vars->first_turn;
     vars->move.body_turns[1] = &vars->second_turn;
     turn_degrees = math_random_float_range(5.0f, 20.0f);
     if (math_random_int_below(2) != 0)
-        turn_speed = turn_degrees * -0.01745329424738884f;
+        turn_speed = turn_degrees * -DEG(1);
     else
-        turn_speed = turn_degrees * 0.01745329424738884f;
+        turn_speed = turn_degrees * DEG(1);
     vars->turn_speed = turn_speed;
     vars->move.area_path = vars->area_path;
     if (vars->route_path != -1)
@@ -227,7 +228,7 @@ void robot_handle_hits(Moby *moby)
     }
     *(VecQuad *)offset = 0;
     offset[2] = vars->move.clearance + vars->move.radius;
-    *(VecQuad *)offset_temp = *(VecQuad *)offset;
+    vec_copy(offset_temp, offset);
     FastVecAdd(world_pos, moby->position, offset_temp);
     coll_sweep_from_object(moby, world_pos, vars->move.radius + 0.2f, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);

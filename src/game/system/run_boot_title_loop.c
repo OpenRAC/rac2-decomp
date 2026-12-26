@@ -57,7 +57,6 @@ extern SubtitleState g_subtitle_state;
 extern LoaderMovie g_loader_movie;
 extern HeroMobyDefault g_hero_moby_default;
 extern char g_loader_buffer[], g_splash_screen_buffer_a[], g_splash_screen_buffer_b[];
-extern int g_pad_pressed_flags[];
 extern char *g_texture_data_base __attribute__((sda));
 extern SubtitleEntry *g_subtitle_entries __attribute__((sda));
 extern LoaderArchives g_loader_archives __attribute__((sda));
@@ -287,7 +286,7 @@ void RunBootTitleLoop(void)
         case GAME_MODE_MENU:
             frames++;
             pad_poll_ports();
-            if (g_pad_pressed_flags[0])
+            if (g_pad_state.held)
                 frames = 0;
             menu_update_pause();
             gfx_call_frame_helper_zero();
@@ -318,7 +317,7 @@ void RunBootTitleLoop(void)
         map_update_state_machine();
         VU1_syncChain(CHAIN_END);
         ticks = IntToFloat(T1_COUNT);
-        g_frame_time_scale = ticks * (g_is_pal_video[0] ? 0.0000868055578f : 0.000104166669f);
+        g_frame_time_scale = ticks * (g_is_pal_video[0] ? 0.00008680556f : 0.00010416667f);
         ResetGsRegistersPr();
         game_mode_apply_request();
         g_frame_counter_3[0]++;

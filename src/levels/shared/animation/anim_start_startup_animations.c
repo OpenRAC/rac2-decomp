@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "globals/tutorial_probe_context.h"
@@ -46,7 +47,7 @@ void anim_start_startup_animations(void)
                 }
             }
         }
-        if (g_current_map_index == 6 && g_tutorial_probe_context.state == 1)
+        if (g_current_map_index == LEVEL_NOTAK && g_tutorial_probe_context.state == 1)
             g_startup_anim_param = -0.25f;
     }
 }

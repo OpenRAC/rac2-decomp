@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/homing_pickup.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -27,26 +29,26 @@ void UpdateHomingPickup(Moby *object)
     if (g_homing_pickup_target != 0) {
         distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
 
-        if (g_current_map_index[0] == 0x14) {
+        if (g_current_map_index[0] == LEVEL_YEEDIL) {
             vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
-                         0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
+                         PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (distance < 60.0f) {
             float *class_data = object->pclass;
-            float new_scale = class_data[9] * 0.02222222276031971f * distance;
+            float new_scale = class_data[9] * PER_SEC_SQ(80) * distance;
 
             object->scale = new_scale;
             {
-                float min_scale = class_data[9] * 0.30000001192092896f;
+                float min_scale = class_data[9] * 0.3f;
 
                 if (new_scale < min_scale)
                     object->scale = min_scale;
             }
             vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
-                         0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
+                         PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (distance < 0.5f) {
             if (g_player_bolts.counter == 0) {
-                if (g_map_flag_word == 0 && g_current_map_index[0] == 0x19)
+                if (g_map_flag_word == 0 && g_current_map_index[0] == LEVEL_WUPASH_NEBULA)
                     subtitle_request_voice_line(0xA3B, 0x92);
             } else {
                 level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x1282), -1);

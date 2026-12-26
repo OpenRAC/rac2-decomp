@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -21,7 +22,6 @@ extern int g_gorn_challenge_active_flag __attribute__((sda)), g_challenge_menu_l
 extern int g_gorn_selected_challenge __attribute__((sda)), g_gorn_cutscene_started_flag __attribute__((sda));
 extern int g_gorn_finished_stage_num, g_player_bolts;
 extern unsigned char g_extras_unlocked_flag;
-extern int g_pad_held_flags NOT_SDA;
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void level_store_value_pair_pal(int, void *);
 extern s32 gorn_reward_panel_draw_pal(void);
@@ -65,7 +65,7 @@ void gorn_finish_challenge_stage_pal(Moby *self, int stage)
     }
     hero_set_state_value_c(1);
     if (!fast_dec_word_timer(&state->timer_50)) {
-        if (g_pad_held_flags & 0x40) {
+        if (g_pad_state.pressed & PAD_CROSS) {
             g_gorn_stage_finished_flag = 0;
             state->timer_50 = 4500;
             FadeToBlack(25);
@@ -84,7 +84,7 @@ void gorn_finish_challenge_stage_pal(Moby *self, int stage)
             }
             g_gorn_cutscene_started_flag = 0;
             ResetGornStageCounters(self);
-        } else if (g_pad_held_flags & 0x10) {
+        } else if (g_pad_state.pressed & PAD_TRIANGLE) {
             game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
         }
     } else {

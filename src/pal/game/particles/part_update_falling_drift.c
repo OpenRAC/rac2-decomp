@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -21,7 +22,7 @@ void part_update_falling_drift_pal(Moby *self)
     FastVecAdd(pos, pos, *(char **)(state + 0x1C));
     ((char *)self)[8] = (unsigned char)((char *)self)[8] + *(unsigned char *)(state + 0x14);
     if ((unsigned char)((char *)self)[2] == g_part_tex_falling_drift_table[0][0])
-        self->bsphere[3] += g_falling_spin_param * 4200.0005f;
+        self->bsphere[3] += g_falling_spin_param * PAL_SPEED(3500.0002f);
     if (self->position[2] < *(float *)(state + 0x10))
         part_kill(self);
 }

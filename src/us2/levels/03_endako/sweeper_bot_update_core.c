@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -51,15 +52,15 @@ void sweeper_bot_update_core_us2(Moby *moby) {
         { s32 initial_mode = 3;
         vars->has_noticed=0; vars->reaction.behavior=initial_mode;
         vars->reaction.height=vars->reaction.radius=0.5f;
-        vars->reaction.bounce=0.4f; vars->move.turn_accel=0.20943955f; vars->move.max_step_up=0.4f;
+        vars->reaction.bounce=0.4f; vars->move.turn_accel=PER_SEC(DEG(720)); vars->move.max_step_up=0.4f;
         vars->reaction.state=7; vars->info.weight=initial_mode;
-        vars->move.turn_braking=0.20943955f;
+        vars->move.turn_braking=PER_SEC(DEG(720));
         vars->move.arrive_distance=scale*0.05f;
         vars->move.clearance=scale*0.25f;
         vars->move.radius=scale*0.5f;
         vars->move.max_step_down=0.4f;
-        vars->move.max_slope=0.78539824f;
-        vars->move.walk_angle=0.52359885f;
+        vars->move.max_slope=DEG(45);
+        vars->move.walk_angle=DEG(30);
         vars->move.area_path=vars->path;
         qcopy(vars->home,moby->position); }
         if(*(u64 *)&vars->home_cuboid!=0xffffffffULL) {
@@ -71,12 +72,12 @@ void sweeper_bot_update_core_us2(Moby *moby) {
             if(moby->next_seq) anim_start_blended(moby,0,0,0);
         }
         {
-            float accel_unit = scale*0.00027777778f;
-            float speed_unit = scale*0.016666668f;
+            float accel_unit = scale*PER_SEC_SQ(1);
+            float speed_unit = scale*PER_SEC(1);
             float acceleration = g_sweeper_bot_rate_a*accel_unit;
             float max_speed = g_sweeper_bot_rate_b*speed_unit;
-            float turn_acceleration = g_sweeper_bot_slow_rate*0.000004848137343f;
-            float max_turn_speed = g_sweeper_bot_fast_rate*0.00029088825f;
+            float turn_acceleration = g_sweeper_bot_slow_rate*DEG_PER_SEC_SQ(1);
+            float max_turn_speed = g_sweeper_bot_fast_rate*DEG_PER_SEC(1);
             vars->move.accel=acceleration;
             vars->move.braking=acceleration;
             vars->move.max_speed=max_speed;
@@ -92,7 +93,7 @@ void sweeper_bot_update_core_us2(Moby *moby) {
         part_spawn_explosion_with_sparks(moby,&hit_point,-1,0.333f,0);
         FastVecSub(&push_direction,moby->position,g_hero.motion.pos);
         push_direction.f[2]=0;
-        vec_scale_to_length(&push_direction,&push_direction,0.10000001f);
+        vec_scale_to_length(&push_direction,&push_direction,PER_SEC(6));
         part_spawn_masked_debris(moby,31,g_effect_descriptor_default,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count++;

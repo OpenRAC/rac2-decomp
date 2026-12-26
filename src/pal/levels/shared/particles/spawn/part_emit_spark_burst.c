@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 
@@ -25,10 +26,10 @@ void part_l22_emit_spark_burst_pal(float *position, float *direction, int count)
         sign = math_random_int_below(2);
         if (sign == 0) sign--;
         yaw = math_random_angle();
-        tilt = math_random_float_range(0.6981318f, 1.5358899f);
-        speed = math_random_float_range(g_spinning_spark_min_speed * 0.020000001f, g_spinning_spark_max_speed * 0.020000001f);
+        tilt = math_random_float_range(DEG(40), DEG(88));
+        speed = math_random_float_range(g_spinning_spark_min_speed * PAL_SPEED(PER_SEC(1)), g_spinning_spark_max_speed * PAL_SPEED(PER_SEC(1)));
         vec_build_spherical_offset(velocity, speed, yaw, tilt);
-        *(VecQuad *)scaled = *(VecQuad *)direction;
+        vec_copy(scaled, direction);
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         add_vectors(difference, velocity, scaled);
         qcopy(point, position);

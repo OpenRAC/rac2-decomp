@@ -1,9 +1,11 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-/* part_update_grow_fade_glow_pal, the PAL copy of part_update_grow_fade_glow: the same C, where rename part_spawn_particle_burst becomes part_spawn_particle_burst_pal; scale (f32)g_glow_grow_frames; scale g_glow_grow_frames; scale (f32)g_glow_fade_frames; wrap FastTweenColor(g_glow_colors[1], g_glow_colors[2], fad; wrap g_glow_fade_frames (((int)({e}) * 5 + 2) / 6); rewrap (*(u16 *)(obj + 0x96)  becomes  (((int)(g_glow_fade_frames) * 5 +; rewrap g_glow_fade_frames; rewrap g_glow_grow_frames. */
+/* part_update_grow_fade_glow_pal, the PAL copy of part_update_grow_fade_glow: the same C, where rename part_spawn_particle_burst becomes part_spawn_particle_burst_pal; scale (f32)g_glow_grow_frames; scale g_glow_grow_frames; scale (f32)g_glow_fade_frames; wrap FastTweenColor(g_glow_colors[1], g_glow_colors[2], fad; wrap g_glow_fade_frames PAL_FRAMES({e}); rewrap (obj->state_time  becomes  (((int)(g_glow_fade_frames) * 5 +; rewrap g_glow_fade_frames; rewrap g_glow_grow_frames. */
 #include "structs/moby.h"
 
 extern void part_spawn_particle_burst_pal(void *moby);
@@ -53,7 +55,7 @@ void part_update_grow_fade_glow_pal(Moby *obj) {
         break;
     case 1:
         if (flag_set_first_pending(obj)) {
-            vec_scale_to_length(ctx, ctx->target->rot_rows[ctx->point], ctx->speed * 0.020000001f);
+            vec_scale_to_length(ctx, ctx->target->rot_rows[ctx->point], ctx->speed * PAL_SPEED(PER_SEC(1)));
             {
                 f32 delta = g_glow_end_scale - g_glow_start_scale;
                 f32 step = delta / (f32)g_glow_grow_frames;
@@ -66,11 +68,11 @@ void part_update_grow_fade_glow_pal(Moby *obj) {
         FastVecAdd(ctx->target->position, ctx->target->position, ctx);
         vec_scale_to_length(ctx->target->rot_rows[ctx->point], ctx->target->rot_rows[ctx->point], ctx->scale);
         ctx->scale += ctx->scaleStep;
-        t = IntToFloat(obj->state_time) / (f32)(((int)(g_glow_grow_frames) * 5 + 2) / 6);
+        t = IntToFloat(obj->state_time) / (f32)(PAL_FRAMES(g_glow_grow_frames));
         ctx->target->alpha = FloatToInt(t * 128.0f);
         ctx->curExtent = ctx->extent * t;
         ctx->color = FastTweenColor(g_glow_colors[0], g_glow_colors[1], t);
-        if (obj->state_time > (((int)(g_glow_grow_frames) * 5 + 2) / 6))
+        if (obj->state_time > PAL_FRAMES(g_glow_grow_frames))
             moby_set_state(obj, 2, -1);
         break;
     case 2: {
@@ -82,10 +84,10 @@ void part_update_grow_fade_glow_pal(Moby *obj) {
         }
         vec_scale_to_length(ctx->target->rot_rows[ctx->point], ctx->target->rot_rows[ctx->point], ctx->scale);
         ctx->scale += ctx->scaleStep;
-        fade = IntToFloat(obj->state_time) / (f32)(((int)(g_glow_fade_frames) * 5 + 2) / 6);
+        fade = IntToFloat(obj->state_time) / (f32)(PAL_FRAMES(g_glow_fade_frames));
         ctx->curExtent = ctx->extent + -ctx->extent * fade;
         ctx->color = FastTweenColor(g_glow_colors[1], g_glow_colors[2], fade);
-        if (((int)((obj->state_time > (((int)(g_glow_fade_frames) * 5 + 2) / 6))) * 5 + 2) / 6) {
+        if (PAL_FRAMES(obj->state_time > PAL_FRAMES(g_glow_fade_frames))) {
             ctx->target->flags = ctx->savedModeBits;
             ctx->target->flags &= 0xFFFE;
             ctx->target->in_view = 1;

@@ -38,16 +38,16 @@ void trigger_wait_update(Moby *moby) {
     void *vars;
     s32 trigger_id;
 
-    vars = (moby->pvars);
-    if ((moby->state) == 0) {
+    vars = moby->pvars;
+    if (moby->state == 0) {
         ref_L04_00407F80_05(moby, g_barlow_trigger_color_r, g_barlow_trigger_color_g, g_barlow_trigger_color_b);
-        (moby->update_dist) = 0xC4;
-        (moby->state) = 1;
-        (moby->flags) = (u16) ((moby->flags) | 1);
-        (moby->draw_dist) = 0;
+        moby->update_dist = 0xC4;
+        moby->state = 1;
+        moby->flags = (u16) (moby->flags | 1);
+        moby->draw_dist = 0;
         return;
     }
-    trigger_id = (*(s32 *)((s8 *)(vars) + (8)));
+    trigger_id = (*(s32 *)((s8 *)vars + 8));
     if ((trigger_id == -1) || (ref_L04_00407F80_06(g_barlow_trigger_camera_position, trigger_id) != 0)) {
         ref_L04_00407F80_05(moby, g_barlow_trigger_color_r, g_barlow_trigger_color_g, g_barlow_trigger_color_b);
         ref_L04_00407F80_07(ref_L04_00407F80_01, moby);

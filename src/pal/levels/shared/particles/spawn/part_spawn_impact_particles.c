@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -33,11 +34,11 @@ void part_spawn_impact_particles_pal(void *origin,int count,int inner)
         size=math_random_float_range(g_impact_size_min,g_impact_size_max);
         sign=math_random_int_below(2);
         if (!sign) sign--;
-        angle=math_random_float_range(-1.0471977f,1.0471977f);
+        angle=math_random_float_range(-DEG(60),DEG(60));
         math_apply_axis_rotation_to_quat(velocity,base,axis,angle);
-        speed=math_random_float_range(g_impact_particle_speed_min,g_impact_particle_speed_max)*0.020000001f;
+        speed=math_random_float_range(g_impact_particle_speed_min,g_impact_particle_speed_max)*PAL_SPEED(PER_SEC(1));
         vec_scale_to_length(velocity,velocity,speed);
-        velocity[2]=math_random_float_range(g_impact_particle_rise_min,g_impact_particle_rise_max)*0.020000001f;
+        velocity[2]=math_random_float_range(g_impact_particle_rise_min,g_impact_particle_rise_max)*PAL_SPEED(PER_SEC(1));
         qcopy(position,origin);
         position[0]+=math_random_signed_float_range(0,0.15f);
         position[1]+=math_random_signed_float_range(0,0.15f);
@@ -61,7 +62,7 @@ void part_spawn_impact_particles_pal(void *origin,int count,int inner)
                 FastVecScale(velocity,velocity,1.5f);
                 particle=part_spawn_ground_effect(position,50,g_ground_effect_color_a,size*0.3f,size,0,sign,velocity,0,g_ground_effect_gravity*1.44f);
                 if(particle) particle->draw_range=(u8)(FloatToInt(4.0f)+0x70);
-                particle=part_spawn_ground_effect(position,50,g_ground_effect_color_b,size*0.21000001f,size*0.7f,1,-sign,velocity,0,g_ground_effect_gravity*1.44f);
+                particle=part_spawn_ground_effect(position,50,g_ground_effect_color_b,size*PAL_SPEED(0.175f),size*0.7f,1,-sign,velocity,0,g_ground_effect_gravity*1.44f);
             } else {
                 FastVecSub(toward,g_camera_l02_state.pos,position);
                 vec_scale_to_length(toward,toward,speed);

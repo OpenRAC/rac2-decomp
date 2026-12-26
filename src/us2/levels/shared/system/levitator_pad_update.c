@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -50,7 +51,7 @@ void levitator_l11_pad_update_us2(Moby *moby)
         break;
     }
     if (moby->in_view != 0) {
-        pulse = FastAddRotations(vars->pulse, 0.10471977f);
+        pulse = FastAddRotations(vars->pulse, PER_SEC(DEG(360)));
         vars->pulse = pulse;
         glow_alpha = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow_alpha > 0x80)

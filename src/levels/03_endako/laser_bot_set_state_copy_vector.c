@@ -15,5 +15,5 @@ void laser_bot_set_state_copy_vector(Moby *moby, char *vector) {
     char *state = moby->pvars;
 
     moby_set_state(moby, 7, 2);
-    *(VecQuad *)(state + 0x1B0) = *(VecQuad *)vector;
+    vec_copy(state + 0x1B0, vector);
 }

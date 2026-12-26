@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "structs/pad.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -97,7 +100,7 @@ void actor_advance_cycle_timer(void) {
     float *timerPtr = (float *)((char *)actorBase + 0x74);
     float newValue;
 
-    newValue = timerPtr[0] + g_actor_cycle_timer_rate * 1.6666667535901069641113281250e-02f;
+    newValue = timerPtr[0] + g_actor_cycle_timer_rate * PER_SEC(1);
     timerPtr[0] = newValue;
     if (newValue > 1.0f)
         timerPtr[0] = newValue - 1.0f;
@@ -223,8 +226,8 @@ extern void teleporter_bind_captured_object(char *, char *, f32, f32);
                             break; \
                         if (moby_is_state_one_cleared_vars(e) != 0 && math_random_int_below(6) == 0) { \
                             n--; \
-                            teleporter_bind_captured_object(e, buf[n], g_cutscene_camera_time * 0.016666668f, \
-                                              g_cutscene_camera_angle * 2.908882452175021e-4f); \
+                            teleporter_bind_captured_object(e, buf[n], g_cutscene_camera_time * PER_SEC(1), \
+                                              g_cutscene_camera_angle * DEG_PER_SEC(1)); \
                             m++; \
                             break; \
                         } \
@@ -280,19 +283,19 @@ void actor_pick_watched_entity(Moby *moby) {
     }
     if (go == 0)
         return;
-    if (*(s32 *)(state->pad_044) == 0xFF)
+    if (*(s32 *)state->pad_044 == 0xFF)
         return;
-    idList = (u16 *)g_entity_group_lists[*(s32 *)(state->pad_044)];
+    idList = (u16 *)g_entity_group_lists[*(s32 *)state->pad_044];
     if (idList == 0)
         return;
-    for (idPtr = idList; (*(s32 *)(state->pad_044) & 0xFF) != 0xFF && *(s32 *)(state->pad_044) <= g_group_max_index[0] && idPtr != 0 &&
-                ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_entity_group_lists[*(s32 *)(state->pad_044)]);
+    for (idPtr = idList; (*(s32 *)state->pad_044 & 0xFF) != 0xFF && *(s32 *)state->pad_044 <= g_group_max_index[0] && idPtr != 0 &&
+                ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_entity_group_lists[*(s32 *)state->pad_044]);
          idPtr++) {
         entity = (char *)g_moby_l02_pool[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             break;
         if (arena_is_entity_far_from_hero(entity) != 0 && moby_has_free_child_slot_state2(entity) != 0) {
-            char **list = (char **)(state->slots);
+            char **list = (char **)state->slots;
             char **cur = list + state->spawn_slot;
 
             *cur = entity;
@@ -300,21 +303,21 @@ void actor_pick_watched_entity(Moby *moby) {
         }
     }
     {
-        char **list = (char **)(state->slots);
+        char **list = (char **)state->slots;
         char **cur = list + state->spawn_slot;
 
         if (*cur != 0)
             return;
     }
-    for (idPtr = (u16 *)g_entity_group_lists[*(s32 *)(state->pad_044)];
-         (*(s32 *)(state->pad_044) & 0xFF) != 0xFF && *(s32 *)(state->pad_044) <= g_group_max_index[0] && idPtr != 0 &&
-         ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_entity_group_lists[*(s32 *)(state->pad_044)]);
+    for (idPtr = (u16 *)g_entity_group_lists[*(s32 *)state->pad_044];
+         (*(s32 *)state->pad_044 & 0xFF) != 0xFF && *(s32 *)state->pad_044 <= g_group_max_index[0] && idPtr != 0 &&
+         ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == (u16 *)g_entity_group_lists[*(s32 *)state->pad_044]);
          idPtr++) {
         entity = (char *)g_moby_l02_pool[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             break;
         if (moby_has_free_child_slot_state2(entity) != 0 && vec_distance_xy(entity->position, g_hero.motion.pos) > 30.0f) {
-            char **list = (char **)(state->slots);
+            char **list = (char **)state->slots;
             char **cur = list + state->spawn_slot;
 
             *cur = entity;
@@ -417,8 +420,8 @@ void part_spawn_spark_bursts(Moby *moby, char *offsetVec) {
         FastVecAdd(worldPos, worldPos, moby->position);
         *(VecQuad *)tempVec = 0;
         speed = math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max);
-        tempVec[2] = -(speed * 0.016666668f);
-        *(VecQuad *)sparkVelocity = *(VecQuad *)tempVec;
+        tempVec[2] = -(speed * PER_SEC(1));
+        vec_copy(sparkVelocity, tempVec);
         FastVecAdd(sparkVelocity, sparkVelocity, offsetVec);
         if (g_frame_l02_counter & 1) {
             part_spawn_scaling(worldPos, velocityPtr, g_spark_burst_a_word0, g_spark_burst_a_word1, math_random_int_range(0x12, 0x16), g_spark_burst_a_color, -10, 1);
@@ -451,7 +454,7 @@ void actor_pick_watched_message(Moby *moby) {
         return;
     msg = -1;
     switch (target->oclass) {
-    case 0x9F8: /* Chainblade */
+    case MOBY_CLASS_CHAINBLADE: /* Chainblade */
         chainbladeVars = target->pvars;
         if ((float)g_hero.health.hp <= 0.0f) {
             msg = math_random_int_below(2) + 0x10;
@@ -468,7 +471,7 @@ void actor_pick_watched_message(Moby *moby) {
                 msg = 0x13;
         }
         break;
-    case 0xA44: /* B2 Brawler Legs */
+    case MOBY_CLASS_B2_BRAWLER_LEGS: /* B2 Brawler Legs */
         brawlerVars = target->pvars;
         if ((float)g_hero.health.hp <= 0.0f) {
             msg = math_random_int_below(2) + 0x16;
@@ -500,12 +503,12 @@ extern void arena_cancel_challenge_menu(char *);
 extern void arena_draw_info_panel(char *);
 
 /* Calls hero_l00_set_move_state(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
-   PadPressedWithin(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
+   PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_l02_table that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
-   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(0x10, 0x3C, 0) holds, arena_cancel_challenge_menu
+   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
    runs; if neither test holds the callback arena_draw_info_panel is registered for the object. */
 /* Handles the menu input that picks the next usable entry, or hands off to other actions. */
 void menu_select_next_usable(Moby *moby) {
@@ -515,7 +518,7 @@ void menu_select_next_usable(Moby *moby) {
 
     if (g_hero.state.current != HERO_STATE_STAND_STILL)
         hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
-    if (PadPressedWithin(0x40, 0x3C, 0) != 0) {
+    if (PadPressedWithin(PAD_CROSS, 0x3C, 0) != 0) {
         moby_set_state(moby, 7, -1);
         for (i = state->selected_challenge + 1; i < 0xE; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(s32 *)(g_arena_challenge_table_2[i] + 8))] == 0)
@@ -536,7 +539,7 @@ void menu_select_next_usable(Moby *moby) {
             g_game_flag_table[0x3C] = state->selected_challenge;
             return;
         }
-    } else if (PadPressedWithin(0x10, 0x3C, 0) != 0) {
+    } else if (PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) != 0) {
         arena_cancel_challenge_menu(moby);
     } else {
         gfx_add_draw_callback_first(arena_draw_info_panel, moby);

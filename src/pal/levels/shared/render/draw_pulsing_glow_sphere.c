@@ -56,7 +56,7 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
     }
     offset = fast_fmod(IntToFloat(g_game_tick_counter[0]), 25.333334f) * 0.039473683f;
     euler_to_matrix(matrix, moby->rot);
-    *(VecQuad *)(matrix[3]) = *(VecQuad *)moby->position;
+    vec_copy(matrix[3], moby->position);
     vec_scale_to_length(matrix[0], matrix[0], 0.4f);
     vec_scale_to_length(matrix[1], matrix[1], 0.35f);
     vec_scale_to_length(matrix[2], matrix[2], 0.35f);

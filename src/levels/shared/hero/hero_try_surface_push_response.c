@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/camera.h"
@@ -68,7 +69,7 @@ void hero_try_surface_push_response(float amount, float minimum)
     enabled = 1.0f;
     if (CollLine(push, probe, 4, hero->i2290, 0)) {
         if (g_collision_result.surface > 0 &&
-            cam_get_view_space_angle(g_collision_result.normal.f) <= 0.8726646900177002f)
+            cam_get_view_space_angle(g_collision_result.normal.f) <= DEG(50))
             enabled = 0.0f;
     }
     if (enabled != 0.0f)

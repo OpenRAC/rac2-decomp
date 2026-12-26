@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -130,11 +131,11 @@ void barlow_enemy_update_common(Moby *obj)
         vars->b72 = 9;
         vars->b76 = 10;
         vars->b77 = 11;
-        vars->f7C = 0.10000001f;
-        vars->f80 = 0.050000004f;
-        vars->f84 = 0.0030555557f;
-        vars->f88 = 0.0030555557f;
-        vars->f8C = 0.00055555557f;
+        vars->f7C = PER_SEC(6);
+        vars->f80 = PER_SEC(3);
+        vars->f84 = PER_SEC_SQ(11);
+        vars->f88 = PER_SEC_SQ(11);
+        vars->f8C = PER_SEC_SQ(2);
         vars->f90 = 0.35f;
         vars->f94 = 0.35f;
         vars->f9C = 0.4f;
@@ -174,7 +175,7 @@ void barlow_enemy_update_common(Moby *obj)
         obj->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
-    if (hit && (hit->kind) == 8) {
+    if (hit && hit->kind == 8) {
         obj->state = 8;
         obj->command = 4;
     }
@@ -182,7 +183,7 @@ void barlow_enemy_update_common(Moby *obj)
     if (result) {
         if (result == 5) {
             vars->iF0 = 0;
-            vars->fF4 = 0.8377582f;
+            vars->fF4 = PER_SEC(DEG(2880));
         }
         gadgetron_hound_flag_group(obj);
     }

@@ -4,6 +4,7 @@
    to the member before it is scaled: that store is deleted after allocation, but until then it
    keeps the call result alive past the multiplication, which ties the product to the scale. */
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -60,7 +61,7 @@ void UpdateBouncingExplosive(Moby *object)
     int red, green, blue;
     float speed, fade, damage, dot, minimum;
 
-    if (coll_test_point((Vec4 *)object->position, 0, object, 0.64999998f) != 0 &&
+    if (coll_test_point((Vec4 *)object->position, 0, object, 0.65f) != 0 &&
         g_hit_l00_result != 0 && g_hit_l00_result != state->owner)
         object->state = 3;
     if (fast_dec_word_timer(&state->unk_20) != 0)
@@ -129,7 +130,7 @@ void UpdateBouncingExplosive(Moby *object)
             object->state = 3;
             ++state->bounces;
             if (state->bounces == 1) {
-                vec_set_length_xy(&state->velocity, &state->velocity, g_bouncing_explosive_friction * 0.016666668f);
+                vec_set_length_xy(&state->velocity, &state->velocity, g_bouncing_explosive_friction * PER_SEC(1));
                 if (g_hero_locked_flag != 0) {
                     dot = FastVecDot(&state->velocity, &scratch.motion.normal);
                     FastVecScale(&temporary, &scratch.motion.normal, -dot);
@@ -143,7 +144,7 @@ void UpdateBouncingExplosive(Moby *object)
             } else {
                 FastVecScale(&temporary, &state->velocity, g_bouncing_explosive_bounce_damping);
                 speed = vec_length_xy(&temporary);
-                minimum = g_bouncing_explosive_min_time * 0.016666668f;
+                minimum = g_bouncing_explosive_min_time * PER_SEC(1);
                 if (speed < minimum) {
                     vec_set_length_xy(&state->velocity, &state->velocity, minimum);
                     if (g_hero_locked_flag != 0) {
@@ -172,7 +173,7 @@ void UpdateBouncingExplosive(Moby *object)
                 float min;
                 state->velocity[3] = vec_length_xy(&state->velocity);
                 state->velocity[3] *= g_bouncing_explosive_bounce_damping;
-                min = g_bouncing_explosive_min_time * 0.016666668f;
+                min = g_bouncing_explosive_min_time * PER_SEC(1);
                 if (state->velocity[3] < min)
                     state->velocity[3] = min;
             }
@@ -189,7 +190,7 @@ void UpdateBouncingExplosive(Moby *object)
         blue = FloatToInt(scratch.color.b * fade);
         {
             float slowdown = (g_bouncing_explosive_slowdown - 1.0f) + 1.0f;
-            float min = g_bouncing_explosive_min_time * 0.016666668f;
+            float min = g_bouncing_explosive_min_time * PER_SEC(1);
             unsigned int packed = blue << 16;
             packed |= 0xff000000;
             packed |= green << 8;
@@ -229,13 +230,13 @@ void UpdateBouncingExplosive(Moby *object)
     else return;
     {
         float lo = 0.0033333336f;
-        float hi = 0.10000001f;
+        float hi = PER_SEC(6);
         float ratio;
         if (speed < lo) speed = lo;
         if (speed > hi) speed = hi;
         speed -= lo;
         ratio = speed / (hi - lo);
-        object->rot[1] = FastAddRotations((ratio * 7.0f + 1.0f) * 0.017453294f,
+        object->rot[1] = FastAddRotations((ratio * 7.0f + 1.0f) * DEG(1),
                                                object->rot[1]);
     }
 }

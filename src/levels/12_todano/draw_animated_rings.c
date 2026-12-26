@@ -1,5 +1,6 @@
 /* Three animated ring packets, rendered in twelve rotated copies. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -37,7 +38,7 @@ void DrawAnimatedRings(Moby *moby)
     int i, j, copy;
     int color;
     step_angles.q = 0;
-    step_angles.f[2] = 0.52359885f;
+    step_angles.f[2] = DEG(30);
     copy_matrix_rotation(&ring_matrix, moby->rot_rows);
     qcopy(&ring_matrix.column[3], moby->position);
     ring_matrix.column[3].f[3] = 1.0f;
@@ -52,8 +53,8 @@ void DrawAnimatedRings(Moby *moby)
         packets[i].tag[0] = 5;
         packets[i].tag[3] = ((u64)g_ring_gs_state_a << 2) | ((u64)g_ring_gs_state_b << 6) | 0x8000000000UL;
         radius = pvars->radius - (float)i * 0.05f;
-        start_angle = (float)i * 0.17453295f;
-        end_angle = FastAddRotations(start_angle, 0.52359885f);
+        start_angle = (float)i * DEG(10);
+        end_angle = FastAddRotations(start_angle, DEG(30));
         start_point.f[0] = FastCos(start_angle) * radius;
         start_point.f[1] = FastSin(start_angle) * radius;
         start_point.f[2] = 0.0f; start_point.f[3] = 1.0f;

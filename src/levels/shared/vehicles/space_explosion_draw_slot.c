@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/space_explosion.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -45,7 +46,7 @@ void space_explosion_draw_slot(Moby *moby)
    scale=g_effect_scale_base*8.0f;
    qcopy(&point,g_emitter_group_positions+pvars->slot*64+i*16);
    point.f[0]+=0.1f;
-   vec_scale_to_length(small_ptr,g_unit_dir_vec,0.20000002f);
+   vec_scale_to_length(small_ptr,g_unit_dir_vec,PER_SEC(12));
    vec_scale_to_length(&offset,g_unit_dir_vec,0.5f);
    FastVecAdd(&point,&point,&offset);
    scale*=3.0f;
@@ -86,8 +87,8 @@ void space_explosion_draw_slot(Moby *moby)
    for(k=0;k<10;k++) {
     char *particle;
     angle_a=math_random_angle();angle_b=math_random_angle();
-    vec_build_spherical_offset(&point,math_random_float_range(7,10.5f)*(pvars->detail_step*0.016666668f),angle_b,angle_a);
-    point.f[2]+=0.050000004f;
+    vec_build_spherical_offset(&point,math_random_float_range(7,10.5f)*(pvars->detail_step*PER_SEC(1)),angle_b,angle_a);
+    point.f[2]+=PER_SEC(3);
     color1=gfx_swap_packed_color_channels(0x4F007FFF,0);color2=gfx_swap_packed_color_channels(0x1F00007F,0);
     duration=math_random_int_range(60,120);
     particle=part_spawn_spark(moby->position, &point, color1, color2, 40000.0f, duration, 1, -1, -1, 0);

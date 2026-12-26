@@ -1,53 +1,24 @@
 #include "common.h"
-#include "game/particles.h"
 #include "game/hero.h"
+#include "game/particles.h"
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-/* game_update_frame_pal, the PAL copy of game_update_frame: the same C, where hero_update_subsystems
-   becomes hero_update_subsystems_pal; UpdateHeroInputAndHistory becomes UpdateHeroInputAndHistory_pal;
-   ProbeLedgeGrab becomes ProbeLedgeGrab_pal; hero_l01_update_state_transitions becomes
-   hero_l01_update_state_transitions_pal; UpdateHeroEasingTargetsAndPointEffects becomes UpdateHeroEasingTargetsAndPointEffects_pal; cam_update_blend_angles
-   becomes cam_update_blend_angles_pal; UpdateHeroPitchAndYawEasingTargets becomes UpdateHeroPitchAndYawEasingTargets_pal;
-   UpdateHeroAutoAimAngles becomes UpdateHeroAutoAimAngles_pal; UpdateHeroIdleRandomRotationTargets becomes
-   UpdateHeroIdleRandomRotationTargets_pal; ClampHeroControlAndUpdateEffects becomes ClampHeroControlAndUpdateEffects_pal; UpdateHeroGlowAndExtraManipulators
-   becomes UpdateHeroGlowAndExtraManipulators_pal; UpdateHeroTiltPoseTargets becomes UpdateHeroTiltPoseTargets_pal;
-   hero_update_items_and_flags becomes hero_update_items_and_flags_pal; hero_update_lock_on_weapon_fire becomes
-   hero_update_lock_on_weapon_fire_pal; hero_play_voice_line_for_progress becomes hero_play_voice_line_for_progress_pal; hero_update_stat_trackers
-   becomes hero_update_stat_trackers_pal; hero_update_collection_progress becomes hero_update_collection_progress_pal;
-   hero_check_targeting_triggers becomes hero_check_targeting_triggers_pal; UpdateHeroAimAndTransitions becomes
-   UpdateHeroAimAndTransitions_pal. */
+#include "game/camera.h"
+/* Per-frame level update: the resident block through a pointer, the tail through fresh
+   pointers (retail re-derives them from the kept %hi), the mode word as a macro load. */
 
 #include "structs/hero.h"
 
 extern int g_hero_l01_control_mode MACRO_ADDR;
 
 extern void hero_update_subsystems_pal(void);
-extern void AdvanceHeroAnimation_pal(void);
-extern void UpdateHeroInputAndHistory_pal(void);
 extern void hero_read_input_command_flags(void);
-extern int ProbeLedgeGrab_pal(char *a0, char *a1, char *a2);
 extern void hero_l01_update_state_transitions_pal(void);
-extern void UpdateDelayedSounds_pal(void);
-extern void UpdateHeroEasingTargetsAndPointEffects_pal(void);
-extern void cam_update_blend_angles_pal(void);
-extern void UpdateHeroPitchAndYawEasingTargets_pal(void);
-extern void UpdateHeroAutoAimAngles_pal(void);
-extern void UpdateHeroIdleRandomRotationTargets_pal(void);
-extern void ClampHeroControlAndUpdateEffects_pal(void);
-extern void UpdateHeroGlowAndExtraManipulators_pal(void);
-extern void UpdateHeroTiltPoseTargets_pal(void);
-extern void hero_update_items_and_flags_pal(void);
-extern void hero_update_lock_on_weapon_fire_pal(void);
-extern void hero_play_voice_line_for_progress_pal(void);
-extern void hero_update_stat_trackers_pal(void);
-extern void hero_update_collection_progress_pal(void);
-extern void hero_check_targeting_triggers_pal(void);
-extern void UpdateHeroAimAndTransitions_pal(void);
 extern void weapon_update_equipped_effect(void);
 
-/* Runs one frame of hero and game updates: input, ledge probe, easing targets, items, collision and weapon effects (PAL). */
+/* Runs one frame of the main game update: reads input, moves the hero and camera, and updates effects and menus. A shorter path is used when the game is in a special mode. */
 void game_update_frame_pal(void) {
 
     g_hero.glow_draw_queued = 0;

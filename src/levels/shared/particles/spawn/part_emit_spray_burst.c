@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -33,7 +34,7 @@ void part_emit_spray_burst(f32 *position, f32 *direction, int count)
     int spin_side;
 
     if (count > 0) {
-        f32 per_second = 0.016666668f;
+        f32 per_second = PER_SEC(1);
         f32 offset_min = 0.0f;
         f32 offset_max = 0.0375f;
         int left = count;
@@ -47,11 +48,11 @@ void part_emit_spray_burst(f32 *position, f32 *direction, int count)
                 spin_side--;
             }
             yaw = math_random_angle();
-            pitch = math_random_float_range(0.6981318f, 1.5358899f);
+            pitch = math_random_float_range(DEG(40), DEG(88));
             vec_build_spherical_offset(velocity,
                                        math_random_float_range(g_spray_burst_dist_min * per_second,
                                                                g_spray_burst_dist_max * per_second), yaw, pitch);
-            *(VecQuad *)scaled = *(VecQuad *)direction;
+            vec_copy(scaled, direction);
             FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
             /* BUG: nothing uses this sum, so direction has no effect. */
             add_vectors(total, velocity, scaled);

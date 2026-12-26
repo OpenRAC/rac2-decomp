@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/weapon_row.h"
@@ -61,7 +62,7 @@ void shell_update_thrown(Moby *shell) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -84,7 +85,7 @@ void shell_update_thrown(Moby *shell) {
     frame.packet.source_class = (u16)shell->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (pvars->unk_14)++;
+    pvars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, shell, &frame.packet)) {
         hit = g_last_ray_hit.moby;
         if (hit) {
@@ -99,7 +100,7 @@ void shell_update_thrown(Moby *shell) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, pvars, &g_last_ray_hit.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
                 }
             }
@@ -108,7 +109,7 @@ void shell_update_thrown(Moby *shell) {
                 shell->command = 1;
                 qcopy(position, &g_last_ray_hit.point);
                 reflect_vector(&frame.velocity, pvars, &g_last_ray_hit.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
             }
         }

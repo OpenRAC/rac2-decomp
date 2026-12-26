@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -10,8 +11,8 @@
 #define BOLTS_KEEP_AMOUNT 32 /* do not scale the amount by how fast the player earns */
 
 #define NO_DROP_INDEX 255
-#define PER_FRAME 0.01666666753590107f /* 1 / 60: the speeds are in units a second */
-#define GRAVITY (-0.001500000013038516f)
+#define PER_FRAME PER_SEC(1) /* 1 / 60: the speeds are in units a second */
+#define GRAVITY (-0.0015f)
 
 extern int g_current_map_index __attribute__((sda));
 /* KEPT: the sections decide how retail reaches these. */

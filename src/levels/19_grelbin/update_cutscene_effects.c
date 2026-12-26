@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "pvars/linked_object_watcher.h"
@@ -97,9 +99,9 @@ void UpdateCutsceneEffects(void)
         if (actor->oclass == 0xd54 /* moby class 3412 */)
             UpdateEquipmentPieces(actor);
         if (actor && actor->oclass == MOBY_CLASS_TV_SCREENS && actor->pvars)
-            math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, 0.061086535f);
+            math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == 19) {
+    if (g_current_map_index == LEVEL_GRELBIN) {
         if (g_cutscene_l19_state.state == 4) {
             int frame = g_cutscene_l19_state.frame;
             if (frame == 1) {
@@ -132,7 +134,7 @@ void UpdateCutsceneEffects(void)
                         position.f[1] = g_cutscene_offset_y * math_random_float_range(0.9f, 1.1f);
                         position.f[2] = 0.0f;
                         position.f[3] = 1.0f;
-                        angle = math_random_float_range(0.0f, 6.2831855f);
+                        angle = math_random_float_range(0.0f, 2 * PI);
                         math_apply_axis_rotation_to_quat(&position, &position, &direction, angle);
                         FastVecAdd((char *)&position, (char *)&position, (char *)&g_cutscene_offset_vec);
                         vec_scale_to_length(&direction, &direction, math_random_float_range(1.5f, 2.5f));
@@ -172,8 +174,8 @@ void UpdateCutsceneEffects(void)
                         axis.f[1] = 0.0f;
                         axis.f[2] = 1.0f;
                         axis.f[3] = 1.0f;
-                        math_apply_axis_rotation_to_quat(&direction, &direction, &axis, math_random_float_range(0.0f, 6.2831855f));
-                        angle = math_random_float_range(0.0f, 1.5707964f);
+                        math_apply_axis_rotation_to_quat(&direction, &direction, &axis, math_random_float_range(0.0f, 2 * PI));
+                        angle = math_random_float_range(0.0f, PI / 2);
                         math_apply_axis_rotation_to_quat(&position, &position, &direction, angle);
                         FastVecAdd((char *)&position, (char *)&position, (char *)&g_cutscene_offset_vec);
                         life = math_random_int_range(22, 55);
@@ -186,7 +188,7 @@ void UpdateCutsceneEffects(void)
                 }
             }
         }
-        if (g_current_map_index == 19 && g_cutscene_l19_state.state == 5 && g_cutscene_l19_state.frame == 1375) {
+        if (g_current_map_index == LEVEL_GRELBIN && g_cutscene_l19_state.state == 5 && g_cutscene_l19_state.frame == 1375) {
             char *burstActor = g_cutscene_l19_state.items[4];
             int n;
             for (n = 0; n < 47; n++) {
@@ -197,7 +199,7 @@ void UpdateCutsceneEffects(void)
                 pitch = math_random_angle();
                 vec_build_spherical_offset(direction.f, radius, angle, pitch);
                 FastVecAdd((char *)&direction, (char *)&direction, burstActor + 0x10);
-                radius = math_random_float_range(0.006166667f, 0.023333333f);
+                radius = math_random_float_range(PER_SEC(0.37f), PER_SEC_SQ(84));
                 angle = math_random_angle();
                 pitch = math_random_angle();
                 vec_build_spherical_offset(position.f, radius, angle, pitch);
@@ -290,7 +292,7 @@ void falling_fragment_update_splash(Moby *fragment) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -298,7 +300,7 @@ void falling_fragment_update_splash(Moby *fragment) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     part_emit_sparkle(fragment);
     frame.packet.source = fragment;
     frame.packet.flags = 0x830000;
@@ -322,7 +324,7 @@ void falling_fragment_update_splash(Moby *fragment) {
                 fragment->position[0], fragment->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = fragment->position[0];
             frame.position.f[1] = fragment->position[1];
             frame.position.f[2] = g_ground_hit_info.point.f[2];
@@ -334,10 +336,10 @@ void falling_fragment_update_splash(Moby *fragment) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -355,7 +357,7 @@ void falling_fragment_update_splash(Moby *fragment) {
                         fragment->command = 1;
                         qcopy(fragment->position, &g_ground_hit_info.point);
                         reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
                     }
                 }
@@ -364,7 +366,7 @@ void falling_fragment_update_splash(Moby *fragment) {
                     fragment->command = 1;
                     qcopy(fragment->position, &g_ground_hit_info.point);
                     reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
                 }
             }
@@ -390,7 +392,7 @@ void falling_fragment_update(Moby *fragment) {
     Moby *hit;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -411,7 +413,7 @@ void falling_fragment_update(Moby *fragment) {
     frame.packet.source_class = (u16)fragment->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, fragment, &frame.packet)) {
         hit = g_ground_hit_info.moby;
         if (hit) {
@@ -426,7 +428,7 @@ void falling_fragment_update(Moby *fragment) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
                 }
             }
@@ -435,7 +437,7 @@ void falling_fragment_update(Moby *fragment) {
                 fragment->command = 1;
                 qcopy(position, &g_ground_hit_info.point);
                 reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
             }
         }

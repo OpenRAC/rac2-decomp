@@ -2,6 +2,7 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "structs/movie.h"
 
 
 extern void mem_store_two_floats_through_cell(float x, float y, char *p);
@@ -302,28 +303,24 @@ int stub_l00_return_one_2(void) {
 }
 
 
-extern void mpeg_vibuf_get_free_regions(char *p);
-
 /* Asks a sub-object for a value and passes it back. */
-void sub_object_get_value_a(char *p)
-{
-    mpeg_vibuf_get_free_regions(p + 0x48);
+/* rac1-decomp src/game/movie/videodec.c: videoDecBeginPut() */
+void sub_object_get_value_a(VideoDec *dec, unsigned char **first, int *first_size, unsigned char **second, int *second_size) {
+    mpeg_vibuf_get_free_regions(&dec->input, first, first_size, second, second_size);
 }
 
-extern void mpeg_vibuf_add_pending_bytes(char *p);
 
 /* Asks the same sub-object for another value and passes it back. */
-void sub_object_get_value_b(char *p)
-{
-    mpeg_vibuf_add_pending_bytes(p + 0x48);
+/* rac1-decomp src/game/movie/videodec.c: videoDecBeginPut() */
+void sub_object_get_value_b(VideoDec *dec, unsigned char **first, int *first_size, unsigned char **second, int *second_size) {
+    mpeg_vibuf_add_pending_bytes(&dec->input, first, first_size, second, second_size);
 }
 
-extern int mpeg_vibuf_get_queued_bytes(char *p);
 
 /* Asks the same sub-object for yet another value and passes it back. */
-int sub_object_get_value_c(char *p)
-{
-    return mpeg_vibuf_get_queued_bytes(p + 0x48);
+/* rac1-decomp src/game/movie/videodec.c: videoDecBeginPut() */
+void sub_object_get_value_c(VideoDec *dec, unsigned char **first, int *first_size, unsigned char **second, int *second_size) {
+    mpeg_vibuf_get_queued_bytes(&dec->input, first, first_size, second, second_size);
 }
 
 

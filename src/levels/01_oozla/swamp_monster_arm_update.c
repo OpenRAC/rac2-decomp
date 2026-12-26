@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -262,22 +263,22 @@ void swamp_monster_arm_update(Moby *moby)
         track_position = moby->position;
         FastVecSub(vec_b, goal_point, track_position);
         FastVecScale(vec_b, vec_b, 0.05f);
-        clamp_vector_length(vec_b, vec_b, 0.050000004f);
+        clamp_vector_length(vec_b, vec_b, PER_SEC(3));
         vec_b[2] = 0.0f;
         FastVecAdd(track_position, track_position, vec_b);
-        turn_bias = 0.09599312f;
+        turn_bias = DEG(5.5f);
         if (pvars->is_turned_right != 0)
-            turn_bias = -0.09599312f;
+            turn_bias = -DEG(5.5f);
         biased_yaw = FastAddRotations(moby->rot[2], turn_bias);
         moby->rot[2] = biased_yaw;
         target_heading = fast_arc_tan(vec_a[0] - moby->position[0], vec_a[1] - moby->position[1]);
-        MobySpringTurn(moby, target_heading, pvars->turn, 0.002327106f, 0.1f, 0.13962637f);
+        MobySpringTurn(moby, target_heading, pvars->turn, DEG_PER_SEC(8), 0.1f, PER_SEC(DEG(480)));
         if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby->anim_speed = math_random_float_range(0.8f, 1.2f);
         if (g_hero_l01_control_mode != 2 && g_hero.state.current != HERO_STATE_STAND_STILL && pvars->timer_C4 == 0 &&
             (moby->group == MOBY_NO_GROUP || **(s32 **)(&pvars->shared_delay) <= 0) && vec_distance_xy(track_position, pvars->aim.position) < 35.0f &&
             (target_heading = fast_arc_tan(vec_a[0] - moby->position[0], vec_a[1] - moby->position[1]),
-             FastDiffRots(moby->rot[2], target_heading) < 0.034906588f)) {
+             FastDiffRots(moby->rot[2], target_heading) < DEG(2))) {
             pvars->is_first_frame = 1;
             if (moby->group != MOBY_NO_GROUP)
                 **(s32 **)(&pvars->shared_delay) += 1;
@@ -291,9 +292,9 @@ void swamp_monster_arm_update(Moby *moby)
             moby->flags &= ~MOBY_IS_TARGET;
             moby_set_state(moby, 0, 2);
         }
-        turn_unbias = 0.09599312f;
+        turn_unbias = DEG(5.5f);
         if (pvars->is_turned_right != 0)
-            turn_unbias = -0.09599312f;
+            turn_unbias = -DEG(5.5f);
         unbiased_yaw = fast_subtract_rotations(moby->rot[2], turn_unbias);
         moby->rot[2] = unbiased_yaw;
         break;
@@ -302,7 +303,7 @@ void swamp_monster_arm_update(Moby *moby)
         anim_frame = moby_get_anim_value(moby);
         FastVecSub(vec_a, pvars->goal, swing_position);
         FastVecScale(vec_a, vec_a, 0.05f);
-        clamp_vector_length(vec_a, vec_a, 0.050000004f);
+        clamp_vector_length(vec_a, vec_a, PER_SEC(3));
         vec_a[2] = 0.0f;
         FastVecAdd(swing_position, swing_position, vec_a);
         if (anim_frame > 46.0f && anim_frame < 56.0f) {
@@ -336,9 +337,9 @@ void swamp_monster_arm_update(Moby *moby)
         if (anim_frame < (f32)g_swamp_arm_anim_frame_limit &&
             (anim_frame < 20.0f || (g_hero.grounded_frames != 0 && g_hero.air_frames == 0 &&
                            g_hero.state.control_mode != HERO_MODE_JUMP))) {
-            swing_bias = 0.09599312f;
+            swing_bias = DEG(5.5f);
             if (pvars->is_turned_right != 0)
-                swing_bias = -0.09599312f;
+                swing_bias = -DEG(5.5f);
             swing_biased_yaw = FastAddRotations(moby->rot[2], swing_bias);
             moby->rot[2] = swing_biased_yaw;
             swing_hero_moby = g_hero.moby;
@@ -349,10 +350,10 @@ void swamp_monster_arm_update(Moby *moby)
                 qcopy(vec_b, *(u8 **)(&pvars->aim.moby) + 0x10);
             }
             swing_heading = fast_arc_tan(vec_b[0] - moby->position[0], vec_b[1] - moby->position[1]);
-            MobySpringTurn(moby, swing_heading, pvars->turn, 0.002327106f, 0.1f, 0.13962637f);
-            swing_unbias = 0.09599312f;
+            MobySpringTurn(moby, swing_heading, pvars->turn, DEG_PER_SEC(8), 0.1f, PER_SEC(DEG(480)));
+            swing_unbias = DEG(5.5f);
             if (pvars->is_turned_right != 0)
-                swing_unbias = -0.09599312f;
+                swing_unbias = -DEG(5.5f);
             swing_unbiased_yaw = fast_subtract_rotations(moby->rot[2], swing_unbias);
             moby->rot[2] = swing_unbiased_yaw;
         }
@@ -381,12 +382,12 @@ void swamp_monster_arm_update(Moby *moby)
                 FastVecScale(vec_d, vec_c, along_arm);
                 vec_add_random_offset(vec_d, 0.1f);
                 FastVecAdd(vec_d, vec_d, vec_b);
-                side_speed = math_random_float_range(-(g_swamp_arm_spin_x_speed * 0.016666668f), g_swamp_arm_spin_x_speed * 0.016666668f);
+                side_speed = math_random_float_range(-(g_swamp_arm_spin_x_speed * PER_SEC(1)), g_swamp_arm_spin_x_speed * PER_SEC(1));
                 vec_scale_to_length(vec_f, moby->rot_rows[1], side_speed);
-                forward_speed = math_random_float_range(-(g_swamp_arm_spin_y_speed * 0.016666668f), g_swamp_arm_spin_y_speed * 0.016666668f);
+                forward_speed = math_random_float_range(-(g_swamp_arm_spin_y_speed * PER_SEC(1)), g_swamp_arm_spin_y_speed * PER_SEC(1));
                 vec_scale_to_length(vec_g, moby->rot_rows, forward_speed);
                 FastVecAdd(vec_e, vec_f, vec_g);
-                upward_speed = math_random_float_range(0.0f, g_swamp_arm_rise_speed * 0.016666668f);
+                upward_speed = math_random_float_range(0.0f, g_swamp_arm_rise_speed * PER_SEC(1));
                 vec_e[2] = upward_speed;
                 vec_e[3] = g_swamp_arm_vec_e_w;
                 color_a_value = math_random_float_range(g_swamp_arm_random_min_a, g_swamp_arm_random_max_a);
@@ -422,17 +423,17 @@ void swamp_monster_arm_update(Moby *moby)
             fallback_path = g_path_l01_table[pvars->path_index];
             math_closest_point_on_polygon_edge(knockback_position, vec_a, fallback_path + 0x10, *(s32 *)fallback_path);
             FastVecSub(vec_b, pvars->home, knockback_position);
-            vec_scale_to_length(vec_b, vec_b, 0.033333335f);
+            vec_scale_to_length(vec_b, vec_b, PER_SEC(2));
             FastVecAdd(knockback_position, knockback_position, vec_b);
         }
-        knockback_speed = FastVecLength((pvars->push)) - 0.0030555557f;
+        knockback_speed = FastVecLength(pvars->push) - PER_SEC_SQ(11);
         if (knockback_speed < 0.0f) {
             knockback_speed = 0.0f;
         }
-        vec_scale_to_length((pvars->push), (pvars->push), knockback_speed);
+        vec_scale_to_length(pvars->push, pvars->push, knockback_speed);
         if (!(moby->anim_flags & MOBY_ANIM_ENDED))
             break;
-        qzero_nc((pvars->push));
+        qzero_nc(pvars->push);
         if (pvars->info.health <= 0.0f) {
             if (moby->seq == 3) {
                 if (moby->next_seq != 4)

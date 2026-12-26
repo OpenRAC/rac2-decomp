@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -90,16 +92,16 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
         if (flag_set_first_pending(self)) {
             self->command=0; SetAnimation(self,9,0,8);
             vec_clear_128(state->velocity);
-            if (self->behavior == 2) state->velocity[2]=g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
-            else state->velocity[2]=-g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
-            state->roll=3.1415927410125732f / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
+            if (self->behavior == 2) state->velocity[2]=g_joba_move_distance / (f32)(PAL_FRAMES(g_joba_move_frame_count));
+            else state->velocity[2]=-g_joba_move_distance / (f32)(PAL_FRAMES(g_joba_move_frame_count));
+            state->roll=PI / (f32)(PAL_FRAMES(g_joba_move_frame_count));
             state->move_frames=0;
         } else if (self->command == 0) {
             if (self->anim_flags&MOBY_ANIM_ENDED) { self->command=1; SetAnimation(self,10,0,0); }
         } else if (self->command == 1) {
-            if (self->state_time > ((g_joba_move_frame_count >> 1) * 5 + 2) / 6) self->command=2;
+            if (self->state_time > PAL_FRAMES(g_joba_move_frame_count >> 1)) self->command=2;
         } else if (self->command == 2) {
-            if (self->state_time > ((g_joba_move_frame_count - 10) * 5 + 2) / 6) {
+            if (self->state_time > PAL_FRAMES(g_joba_move_frame_count - 10)) {
                 self->command=3; SetAnimation(self,9,4,0); self->anim_speed=-1;
             }
         } else if (self->command == 3) {
@@ -134,10 +136,10 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
         if (flag_set_first_pending(self)) { SetAnimation(self,4,0,8); self->command=0; joba_enemy_set_counters_one(self); }
         switch (self->command) {
         case 0:
-            if (self->anim_flags&MOBY_ANIM_ENDED) { SetAnimation(self,5,0,8); self->command=1; self->state_time=(g_joba_slam_frame_period * 5 + 2) / 6 - 1; }
+            if (self->anim_flags&MOBY_ANIM_ENDED) { SetAnimation(self,5,0,8); self->command=1; self->state_time=PAL_FRAMES(g_joba_slam_frame_period) - 1; }
             break;
         case 1:
-            if (self->state_time % ((g_joba_slam_frame_period * 5 + 2) / 6) == 0) {
+            if (self->state_time % PAL_FRAMES(g_joba_slam_frame_period) == 0) {
                 u8 *v=vector;
                 u8 *position=self->position;
                 pos=arena_get_center_point(((s32)self->parent));
@@ -150,7 +152,7 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
                 else if (self->behavior==1) *(f32 *)((u8 *)vector + 8)=self->position[2]-g_joba_height_offset;
                 arena_launch_fighter_toward_target_pal(((s32)self->parent),vector);
             }
-            if (arena_get_fighter_count(((s32)self->parent)) >= g_joba_max_fighter_count || self->state_time>(g_joba_charge_frame_limit * 5 + 2) / 6) {
+            if (arena_get_fighter_count(((s32)self->parent)) >= g_joba_max_fighter_count || self->state_time>PAL_FRAMES(g_joba_charge_frame_limit)) {
                 SetAnimation(self,6,0,8); self->command=2;
             }
             if (math_fabs(*(f32 *)((u8 *)g_hero_l11_position + 8)-self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
@@ -181,7 +183,7 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
             pos=arena_get_center_point(((s32)self->parent));
             FastVecSub(state->velocity,pos,self->position);
             state->velocity[2]=0;
-            vec_scale_to_length(state->velocity,state->velocity,0.20000002f);
+            vec_scale_to_length(state->velocity,state->velocity,PAL_SPEED(PER_SEC(10)));
             self->anim_speed=g_joba_state_value_a;
             joba_enemy_clear_counters(self);
             self->flags&=0xEFFF;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -30,25 +31,25 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
         return;
     if (g_hero_state_base.item_anim_active || (int)g_hero_state_base.aim_target) {
         hero_clear_slot_records();
-        cam_set_limits_fourth(0.0432f, 0.28800002f);
-        cam_set_limits_second(0.0432f, 0.28800002f);
+        cam_set_limits_fourth(PAL_ACCEL(0.03f), PAL_ACCEL(0.2f));
+        cam_set_limits_second(PAL_ACCEL(0.03f), PAL_ACCEL(0.2f));
         g_hero_state_base.idle_look_timer = math_random_int_range(75, 100);
         g_hero_state_base.fidget_cooldown = math_random_int_range(75, 100);
         return;
     }
     if (g_hero_state_base.edge_ahead && g_hero_state_base.edge_drop_depth > 1.4f &&
         g_hero_state_base.wall_probe_distance > 1.0f) {
-        cam_set_limits_fourth(0.0216f, 0.43200004f);
-        x = g_hero_state_base.edge_drop_depth * (1.5f * 0.017453294f) + 0.19198623f;
-        if (x > 0.47123894f)
-            x = 0.47123894f;
+        cam_set_limits_fourth(PAL_ACCEL(0.015f), PAL_ACCEL(0.3f));
+        x = g_hero_state_base.edge_drop_depth * (1.5f * DEG(1)) + DEG(11);
+        if (x > DEG(27))
+            x = DEG(27);
         {
-            float r = (1.0f - g_hero_state_base.edge_probe_offset) * (35.0f * 0.017453294f);
+            float r = (1.0f - g_hero_state_base.edge_probe_offset) * (35.0f * DEG(1));
             if (r < x)
                 x = r;
         }
         g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = x;
-        cam_set_limits_second(0.011520001f, 0.43200004f);
+        cam_set_limits_second(PAL_ACCEL(0.008f), PAL_ACCEL(0.3f));
         g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] * 0.7f;
         return;
     }
@@ -67,14 +68,14 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
     if ((unsigned)(kind - 1) < 2)
         g_hero_state_base.idle_look_timer = math_random_int_range(33, 58);
     if (fast_dec_word_timer(&g_hero_state_base.idle_look_timer)) {
-        g_hero_state_base.idle_look_pitch = -math_random_float_range((-9.0f * 0.017453294f),
-                                         (25.0f * 0.017453294f));
+        g_hero_state_base.idle_look_pitch = -math_random_float_range((-9.0f * DEG(1)),
+                                         (25.0f * DEG(1)));
         if (g_hero_state_base.wall_probe_distance < 1.5f)
-            g_hero_state_base.idle_look_yaw = math_random_signed_float_range((50.0f * 0.017453294f),
-                                             (70.0f * 0.017453294f));
+            g_hero_state_base.idle_look_yaw = math_random_signed_float_range((50.0f * DEG(1)),
+                                             (70.0f * DEG(1)));
         else
-            g_hero_state_base.idle_look_yaw = math_random_signed_float_range((20.0f * 0.017453294f),
-                                             (57.0f * 0.017453294f));
+            g_hero_state_base.idle_look_yaw = math_random_signed_float_range((20.0f * DEG(1)),
+                                             (57.0f * DEG(1)));
         {
             float r = math_random_float_range(0.0f, 1.0f);
             g_hero_state_base.idle_look_ease_rate = math_lerp_float(0.015f, 0.007f, r);
@@ -84,12 +85,12 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
         }
     }
     if ((unsigned)(((unsigned char *)g_hero_state_base.moby)[0x43] - 1) < 2) {
-        if (g_hero_state_base.idle_look_yaw > (20.0f * 0.017453294f))
-            g_hero_state_base.idle_look_yaw = (20.0f * 0.017453294f);
-        else if (g_hero_state_base.idle_look_yaw < -(20.0f * 0.017453294f))
-            g_hero_state_base.idle_look_yaw = -(20.0f * 0.017453294f);
-        if (g_hero_state_base.idle_look_pitch > (15.0f * 0.017453294f))
-            g_hero_state_base.idle_look_pitch = (15.0f * 0.017453294f);
+        if (g_hero_state_base.idle_look_yaw > (20.0f * DEG(1)))
+            g_hero_state_base.idle_look_yaw = (20.0f * DEG(1));
+        else if (g_hero_state_base.idle_look_yaw < -(20.0f * DEG(1)))
+            g_hero_state_base.idle_look_yaw = -(20.0f * DEG(1));
+        if (g_hero_state_base.idle_look_pitch > (15.0f * DEG(1)))
+            g_hero_state_base.idle_look_pitch = (15.0f * DEG(1));
         if (g_hero_state_base.idle_look_pitch < 0.0f)
             g_hero_state_base.idle_look_pitch = 0.0f;
     }
@@ -97,7 +98,7 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
     g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = g_hero_state_base.idle_look_yaw;
     g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = g_hero_state_base.idle_look_pitch;
     if (flag) {
-        cam_set_limits_second(0.011520001f, 0.43200004f);
+        cam_set_limits_second(PAL_ACCEL(0.008f), PAL_ACCEL(0.3f));
         g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] * 0.52f;
         g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] * 0.55f;
     }

@@ -44,7 +44,7 @@ void falling_l01_object_update(Moby *obj) {
         coll_cast_object_line((s32)g_hero.moby, obj->position, bottom, 1, 0.0001f, 1.0f, 0, 1, 0);
         DeleteMoby(obj);
     } else {
-        *(f32 *)&state->velocity_z -= g_falling_object_spin_rate * 0.00027777778450399637f;
+        *(f32 *)&state->velocity_z -= g_falling_object_spin_rate * 0.00027777778f;
         if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
             obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
             obj->position[2] < 2.0f || obj->position[2] > 1021.0f) { DeleteMoby(obj); return; }

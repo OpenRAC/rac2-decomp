@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -42,7 +44,7 @@ void start_vendor_beam_pulse(Moby *object)
     Beam *beam = object->pvars;
     Vec4A positions[32], velocities[32], scratch, jitter;
     Vec4A transform[4];
-    const float frameTime = 0.01666666753590107f;
+    const float frameTime = PER_SEC(1);
     float half;
     float timeStep;
     float spread;
@@ -51,7 +53,7 @@ void start_vendor_beam_pulse(Moby *object)
     object->position[3] = 1.0f;
     beam->lifetime = math_random_int_range(g_beam_lifetime_min, g_vendor_beam_lifetime_max);
     beam->duration = beam->lifetime;
-    if (g_current_map_index == 0xd5 || g_current_map_index == 16)
+    if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
         spread = math_random_float_range(40.0f, 45.0f);
     else spread = math_random_float_range(4.0f, 8.0f);
     half = 0.5f;
@@ -66,8 +68,8 @@ void start_vendor_beam_pulse(Moby *object)
             vec_clear_128(&velocities[i]);
         } else {
             vec_random_direction(&positions[i], 0.0f, g_beam_spark_spread_angle);
-            if (g_current_map_index == 16 || g_current_map_index == 0xd5)
-                vec_random_direction(&velocities[i], 0.0f, 0.20000001788139343f);
+            if (g_current_map_index == LEVEL_SNIVELAK || g_current_map_index == 0xd5)
+                vec_random_direction(&velocities[i], 0.0f, PER_SEC(12));
             else vec_random_direction(&velocities[i], 0.0f, g_beam_velocity_spread * timeStep);
         }
         {
@@ -90,7 +92,7 @@ void start_vendor_beam_pulse(Moby *object)
         }
     }
     for (branchIndex = 0; branchIndex < 4; branchIndex++) {
-        if (g_current_map_index == 0xd5 || g_current_map_index == 16)
+        if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
             vec_random_direction(&scratch, 1.0f, 1.0f);
         else vec_random_direction(&scratch, g_beam_spark_spread_angle, g_beam_spark_spread_angle);
         selected = FloatToInt(math_random_float_range((float)branchIndex * 6.0f, (float)(branchIndex + 1) * 6.0f)) + 4;
@@ -104,8 +106,8 @@ void start_vendor_beam_pulse(Moby *object)
                 Beam *column = (Beam *)(branchIndex * 16);
                 column = (Beam *)((int)column + (int)beam);
                 vec_random_direction(&jitter, 0.1f, 0.1f);
-                if (g_current_map_index == 0xd5 || g_current_map_index == 16)
-                    vec_random_direction(((Row *)((char *)beam + velOffset))[j], 0.0f, 0.20000001788139343f);
+                if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
+                    vec_random_direction(((Row *)((char *)beam + velOffset))[j], 0.0f, PER_SEC(12));
                 else vec_random_direction(((Row *)((char *)beam + velOffset))[j], 0.0f, g_beam_velocity_spread * frameTime);
                 FastVecAdd(((Row *)((char *)beam + curOffset))[j], column->branches[j-1], &scratch);
                 FastVecAdd(((Row *)((char *)beam + curOffset))[j], ((Row *)((char *)beam + curOffset))[j], &jitter);

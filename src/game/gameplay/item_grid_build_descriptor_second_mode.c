@@ -274,7 +274,7 @@ void choice_list_draw(UiChoiceList *rawMenu)
             rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)startY;
             sprite_draw(&rawMenu->row_frame);
-            slot = (char *)&((ListSlot *)(rawMenu->labels))[i];
+            slot = (char *)&((ListSlot *)rawMenu->labels)[i];
             rect = (ListRect *)((float *)widget_get_position(slot));
             rect->x = g_centered_rows_alt_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_alt_y_base[0] + (float)i * g_centered_rows_alt_y_step) + (float)startY;

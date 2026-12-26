@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -101,7 +102,7 @@ void ClipHeroVelocityAtWall_pal(s32 force)
         if ((u32)(hero->state.control_mode - 17) < 2) {
             height = 0.0f;
             reach = 0.7f;
-        } else if (hero->vehicle_mode == 4) height = 0.35f;
+        } else if (hero->vehicle_mode == HERO_AS_RECEIVER_BOT) height = 0.35f;
     }
     hero_build_relative_point(start, 0.0f, 0.0f, height, 1);
     hero_build_relative_point(lower_start, 0.0f, 0.0f, height * 0.3f, 1);
@@ -125,7 +126,7 @@ void ClipHeroVelocityAtWall_pal(s32 force)
         Hero *hero = &g_hero;
         if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) angle = cam_get_view_space_angle(g_hero_ground_hit.normal.f);
     }
-    if (angle >= 0.8726647f || material == 8 || material == 12) {
+    if (angle >= DEG(50) || material == 8 || material == 12) {
         Hero *hero = &g_hero;
         *(s32 *)&hero->moby_ahead = g_hero_ground_hit.moby;
         cam_set_view_space_height(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 0.0f);

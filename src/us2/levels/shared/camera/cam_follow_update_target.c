@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/camera.h"
 #include "pvars/visibomb_missile172.h"
 #include "structs/moby.h"
@@ -48,7 +49,7 @@ int cam_follow_update_target_us2(Camera *camera_moby, Moby *target)
                                   g_camera_l00_state.rot[2]);
             distance = vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00_state.pos);
             if (distance < 0.77f) {
-                if (angle < 1.5707965f) {
+                if (angle < DEG(90)) {
                     *(float *)(camera + 0x1C) -= 0.7f - distance;
                     follow_info->camera_shake = 0;
                 } else {

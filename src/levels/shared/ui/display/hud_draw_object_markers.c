@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -91,7 +92,7 @@ void hud_draw_object_markers(void)
                     radius = g_marker_default_radius;
                     radius *= 0.0078125f;
                     *(VecQuad *)rotation = 0;
-                    rotation[2] = 1.5707964f;
+                    rotation[2] = PI / 2;
                     scale = distance*radius;
                     euler_rotation_basis(rotate,rotation);
                     FastVecSub(offset,object->position,g_camera_l05_position.to_view[0]);
@@ -114,7 +115,7 @@ void hud_draw_object_markers(void)
                     AppendSubpixelTexturedScreenQuad(x,y,distance,distance,0,0,g_hud_marker_u,g_marker_quad_v_end,color,texture);
                 } else if (state->has_big_marker) {
                     *(VecQuad *)rotation = 0;
-                    rotation[2] = 1.5707964f;
+                    rotation[2] = PI / 2;
                     y = g_marker_default_radius;
                     euler_rotation_basis(rotate,rotation);
                     FastVecSub(offset,object->position,g_camera_l05_position.to_view[0]);

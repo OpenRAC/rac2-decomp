@@ -1,6 +1,8 @@
 /* cam_follow_update_us2, the USA v2.00 copy of cam_follow_update: the same C, where the state test reads
    g_camera_move_state (+0x264) through value temp and the second-mode branch also clears +0x98 of the object at +0xC4. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -119,16 +121,16 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         camera_moby->vars->offsets.distance=0.75f;
         ref_L00_004224D0_00(0.04f,0.2f);
     }
-    if (g_current_map_index==1 && g_hero.state.current==HERO_STATE_SLIDE && g_hero.motion.pos[2]>75.0f && g_hero.motion.pos[2]<105.0f) {
-        follow_camera_set_auto_pitch(0.8726646900177002f);
+    if (g_current_map_index==LEVEL_OOZLA && g_hero.state.current==HERO_STATE_SLIDE && g_hero.motion.pos[2]>75.0f && g_hero.motion.pos[2]<105.0f) {
+        follow_camera_set_auto_pitch(DEG(50));
         follow_camera_lock_stick();
     }
     if (g_hero.camera_id==HERO_CAMERA_LEDGE && g_hero.ledge_camera_timer) {
-        value=FastAddRotations(g_hero.ledge_normal_yaw,3.1415929794311523f);
+        value=FastAddRotations(g_hero.ledge_normal_yaw,DEG(180));
         temp[0]=FastCos(value);
         temp[1]=FastSin(value);
         temp[2]=0;
-        follow_camera_turn_to_direction_at((char *)temp,0.20943953f,temp[2]);
+        follow_camera_turn_to_direction_at((char *)temp,DEG(12),temp[2]);
         follow_camera_start_slide();
     }
     if (g_hero.state.control_mode==HERO_MODE_SWIM) {
@@ -163,7 +165,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
             if (cam->state<2) {
                 CameraVars *base=camera_moby->vars;
                 FollowParameters *follow=&base->follow;
-                float *pos=camera_moby->position,*dir=(g_hero.motion.pos),*aim=cam_offsets->vector50;
+                float *pos=camera_moby->position,*dir=g_hero.motion.pos,*aim=cam_offsets->vector50;
                 follow->distance=g_cam_follow_distance_target;
                 follow->height=g_cam_follow_height_target;
                 cam_offsets->distance=g_cam_follow_aim_distance;
@@ -172,11 +174,11 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
                 CameraRates *rates=&camera_moby->vars->rates;
                 CameraVars *vars=camera_moby->vars;
                 CameraParams *params=&vars->params;
-                FastVecScale(temp,(g_hero.gravity_dir),-follow->height);
+                FastVecScale(temp,g_hero.gravity_dir,-follow->height);
                 FastVecAdd(aim,dir,temp);
                 FastVecSub(follow,pos,aim);
                 qcopy(base->follow.copy,follow->vector);
-                FastVecScale(temp,(g_hero.gravity_dir),-cam_offsets->distance);
+                FastVecScale(temp,g_hero.gravity_dir,-cam_offsets->distance);
                 FastVecAdd(cam_offsets->vector40,dir,temp);
                 qcopy(cam_offsets->vector90,cam_offsets->vector40);
                 qcopy(cam_offsets->position,dir);
@@ -224,7 +226,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
                 g_camera_l00_state.follow.look_frames++;
                 if (g_camera_l00_state.follow.look_frames>400) g_camera_l00_state.follow.look_frames=400;
                 value=IntToFloat(g_camera_l00_state.follow.look_frames);value/=IntToFloat(400);
-                follow_camera_turn_to_point_at((char *)g_camera_l00_state.follow.look_moby+0x10,value*1.5707964897155762f,0.0f);
+                follow_camera_turn_to_point_at((char *)g_camera_l00_state.follow.look_moby+0x10,value*DEG(90),0.0f);
                 follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
             }
         }
@@ -234,7 +236,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         g_camera_l00_state.follow.look_frames++;
         if (g_camera_l00_state.follow.look_frames>400) g_camera_l00_state.follow.look_frames=400;
         value=IntToFloat(g_camera_l00_state.follow.look_frames);value/=IntToFloat(400);
-        follow_camera_turn_to_point_at(g_hero.lock_target->position,value*1.5707964897155762f,0.0f);
+        follow_camera_turn_to_point_at(g_hero.lock_target->position,value*DEG(90),0.0f);
         follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
     }
     if (!g_camera_l00_state.follow.look_moby && !g_hero.lock_target) g_camera_l00_state.follow.look_frames=0;
@@ -244,7 +246,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
     }
     if (g_hero.state.current==HERO_STATE_CHARGE_BOOTS) {
         follow_camera_set_lateral_spring(0.04f,0.2f);
-        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows,0.7853982448577881f,0);
+        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows,DEG(45),0);
         follow_camera_set_distance(0,3,0.003f);follow_camera_no_pull_back();
     }
     if (state[4]<2 && g_hero.state.current!=HERO_STATE_BOUNCE_JUMP &&

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby_trail.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -142,7 +143,7 @@ float math_blend_scalar_toward_target(float from, float to, float phase)
     float wave;
 
     diff = fast_subtract_rotations(to, from);
-    wave = FastCos(phase * 3.1415927f);
+    wave = FastCos(phase * PI);
     diff = diff * 0.5f;
     return FastAddRotations(from, diff * (1.0f - wave));
 }
@@ -159,7 +160,7 @@ void math_blend_vector_sine_ease(VecQuad *result, VecQuad *from, VecQuad *to, fl
     } else if (phase == 1.0f) {
         *(volatile VecQuad *)result = *(VecQuad *)to;
     } else {
-        weight = (1.0f - FastCos(phase * 3.1415927f)) * 0.5f;
+        weight = (1.0f - FastCos(phase * PI)) * 0.5f;
         FastVecSub(delta, to, from);
         FastVecScale(delta, delta, weight);
         FastVecAdd(result, from, delta);
@@ -171,7 +172,7 @@ void math_blend_vec3_sine_ease(float *result, float *from, float *to, float phas
 {
     float weight;
 
-    weight = (1.0f - FastCos(phase * 3.1415927f)) * 0.5f;
+    weight = (1.0f - FastCos(phase * PI)) * 0.5f;
     result[0] = FastAddRotations(from[0], fast_subtract_rotations(to[0], from[0]) * weight);
     result[1] = FastAddRotations(from[1], fast_subtract_rotations(to[1], from[1]) * weight);
     result[2] = FastAddRotations(from[2], fast_subtract_rotations(to[2], from[2]) * weight);
@@ -220,7 +221,7 @@ void coll_push_vector_from_negative_axes(VecQuad *basis, VecQuad *vec)
     float *pushComp = (float *)&push;
     int axis;
 
-    *(VecQuad *)&saved = *(VecQuad *)basis;
+    vec_copy(&saved, basis);
     for (axis = 0; axis < 3; axis++) {
         if (*vecComp < 0.0f) {
             FastVecSub(pushPtr, vecPtr, savedPtr);
@@ -264,9 +265,9 @@ void mat_apply_offset_to_object(Moby *object, f32 x, f32 y, f32 z) {
     offset.y = y;
     offset.z = z;
     euler_to_matrix(&offsetMatrix, &offset);
-    euler_to_matrix(&objectMatrix, (Vec4f *)(object->rot));
+    euler_to_matrix(&objectMatrix, (Vec4f *)object->rot);
     multiply_matrix(&objectMatrix, &objectMatrix, &offsetMatrix);
-    mat_get_euler_angles(&objectMatrix, (Vec4f *)(object->rot));
+    mat_get_euler_angles(&objectMatrix, (Vec4f *)object->rot);
 }
 
 /* A06-inline-init-40 freshly exact-verified under family reservation */

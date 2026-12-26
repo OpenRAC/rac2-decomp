@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -26,7 +28,7 @@ void feltzin_init_scene_objects_pal(void)
         struct { float dest[4], delta[4]; } vectors;
     } scratch __attribute__((aligned(16)));
     int i;
-    char *moby;
+    Moby *moby;
     anim_start_startup_animations();
     for (i = 0; i < g_scene_objects.count; i++) {
         Moby *current = g_scene_objects.objects[i];
@@ -41,11 +43,11 @@ void feltzin_init_scene_objects_pal(void)
             }
         }
     }
-    if (g_current_map_index != 5 || g_scene_objects.mode) return;
+    if (g_current_map_index != LEVEL_FELTZIN_SYSTEM || g_scene_objects.mode) return;
     moby = g_scene_objects.objects[2];
     if (g_scene_objects.timer == 0x52) {
-        vec_fast_to_int_helper(*(char **)(moby + 0x58) + 0x10, (char *)scratch.matrix);
-        quaternion_to_rotation_basis((char *)scratch.matrix, moby + 0xC0);
+        vec_fast_to_int_helper(moby->cur_frame_data + 0x10, (char *)scratch.matrix);
+        quaternion_to_rotation_basis((char *)scratch.matrix, moby->rot_rows[0]);
         moby_compute_local_point(moby, (char *)pos, 4.0f, 3.0f, 5.0f);
         moby_spawn_large_explosion_pal((char *)pos, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
         moby_compute_local_point(moby, (char *)pos, 9.0f, 4.0f, 4.0f);
@@ -62,7 +64,7 @@ void feltzin_init_scene_objects_pal(void)
         scratch.vectors.dest[1] += math_random_signed_float_range(0.5f, 1.5f);
         scratch.vectors.dest[2] += math_random_signed_float_range(0.5f, 1.5f);
         FastVecSub((char *)scratch.vectors.delta, (char *)scratch.vectors.dest, (char *)pos);
-        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, 1.4000001f);
+        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, PAL_SPEED(PER_SEC(70)));
         moby_spawn_shot_effect_pal(moby, (char *)pos, (char *)scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
     }
 }

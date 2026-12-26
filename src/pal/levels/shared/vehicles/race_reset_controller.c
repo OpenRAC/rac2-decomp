@@ -28,7 +28,7 @@ void race_reset_controller_pal(Moby *controller,int hidden)
     hoverbike_init_race_course(controller);
     hero_reset_position_and_direction_pal(point,rotation,0x31,1);
     controller->state=2;
-    *(VecQuad *)controller->position=*(VecQuad *)point;*(VecQuad *)controller->rot=*(VecQuad *)rotation;
+    vec_copy(controller->position, point);vec_copy(controller->rot, rotation);
     controller->flags=(controller->flags&0xffbe)|0x400;
     F(vars,int,0x394)=125;
     controller->update_dist=255;

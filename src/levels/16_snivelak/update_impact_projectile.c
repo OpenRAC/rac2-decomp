@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/impact_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -42,7 +43,7 @@ void UpdateImpactProjectile(Moby *object)
             moby_set_state(object, 1, -1);
             return;
         }
-        *(VecQuad *)object->position = *(VecQuad *)position;
+        vec_copy(object->position, position);
         FastVecScale(velocity, state, -0.5f);
         vec_clear_128(direction);
         break;
@@ -53,7 +54,7 @@ void UpdateImpactProjectile(Moby *object)
         DeleteMoby(object);
         return;
     }
-    math_apply_axis_rotation_to_quat(object->rot_rows[2], object->rot_rows[2], object->rot_rows[1], g_rotation_step_degrees * 0.017453294f);
-    math_apply_axis_rotation_to_quat(object->rot_rows, object->rot_rows, object->rot_rows[1], g_rotation_step_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(object->rot_rows[2], object->rot_rows[2], object->rot_rows[1], g_rotation_step_degrees * DEG(1));
+    math_apply_axis_rotation_to_quat(object->rot_rows, object->rot_rows, object->rot_rows[1], g_rotation_step_degrees * DEG(1));
     gfx_add_draw_callback_third(gfx_draw_two_layered_sprites, object);
 }

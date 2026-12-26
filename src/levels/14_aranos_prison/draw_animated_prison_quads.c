@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/world_quad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,8 +35,8 @@ void DrawAnimatedPrisonQuads(Moby *self)
             color = (color & 0xffffff) + (((int)(t / *(float *)(state+0x14)*80.0f)+48)<<24);
         }
         scale = *(float *)(state+0x80) * *(float *)(state+0x18);
-        angle = math_wrap_angle_full_turn(t * (((PrisonVisualState *)state)->angle[i] * 6.2831855f));
-        gfx_draw_rotated_billboard(self->position, *(int *)(state+0x1c), color, 1, scale, *(float *)(state+0x80)*0.5f, angle + -3.1415927f);
+        angle = math_wrap_angle_full_turn(t * (((PrisonVisualState *)state)->angle[i] * (2 * PI)));
+        gfx_draw_rotated_billboard(self->position, *(int *)(state+0x1c), color, 1, scale, *(float *)(state+0x80)*0.5f, angle + -PI);
     }
     *(float *)state = FastAddRotations(*(float *)state, 0.007f);
     gfx_draw_rotated_billboard(self->position, *(int *)(state+4), *(int *)(state+0xC), 1,
@@ -55,7 +56,7 @@ void part_draw_spark_quads(void *owner)
     float scale;
     for (i = 0; i < 32; i++) {
         g_spark_quad_progress[i]+=1.0f/ *(int *)(state+0xa8);
-        if (g_spark_quad_progress[i]>1.0f) { g_spark_quad_progress[i]=0; g_spark_quad_angles[i]=math_random_float_range(-1.57079637f,1.57079637f); }
+        if (g_spark_quad_progress[i]>1.0f) { g_spark_quad_progress[i]=0; g_spark_quad_angles[i]=math_random_float_range(-(PI / 2),(PI / 2)); }
     }
     gfx_init_quad_packet_state(&q,*(int *)(state+0xb0),1,alpha);
     q.clamp=mode;

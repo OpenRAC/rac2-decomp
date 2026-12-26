@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -14,10 +15,10 @@ void ship_update_aim_point(char *obj, Moby *moby)
     char scratch[16];
 
     *(float *)((char *)state + 0x0) = (*(float *)(input + 0x68)
-                            / (*(float *)(input + 0x78) * 0.017453294f))
+                            / (*(float *)(input + 0x78) * DEG(1)))
                            * state->follow.side_dist;
     state->to_view[0][1] = (-*(float *)(input + 0x64)
-                            / (*(float *)(input + 0x74) * 0.017453294f))
+                            / (*(float *)(input + 0x74) * DEG(1)))
                            * state->follow.up_dist;
     FastVecScale(blend, obj_alias, state->follow.hero_dist);
     FastVecAdd(blend, obj_alias + 0x30, blend);

@@ -1,6 +1,7 @@
 /* blast_update_pal, the PAL copy of blast_update: the same C, where the 60, 120, 10 and 40 frame
  * counts become 50, 100, 8 and 33 and the 0.0523599 spin step becomes 0.0628319 (x6/5). */
 #include "common.h"
+#include "units.h"
 #include "structs/point_light.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -144,8 +145,8 @@ void blast_update_pal(Blast *self)
     phase = IntToFloat(state->timer);
     phase /= IntToFloat(100);
     phase = 1.0f - phase;
-    phase *= 6.2831855f;
-    t = (FastCos(phase - 3.1415927f) + 1.0f) * 0.5f;
+    phase *= (2 * PI);
+    t = (FastCos(phase - PI) + 1.0f) * 0.5f;
     if (state->first) {
         i = FloatToInt(t * 32.0f);
         **(int **)(state->first + 0x68) = i;

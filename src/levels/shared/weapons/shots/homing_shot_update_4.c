@@ -58,8 +58,8 @@ void homing_l00_shot_update_4(Moby *obj)
     gravity_get_up_direction(obj->position, scratch, 1);
     target = (void *)state->target;
     if (target) {
-        if (target->state == 0xFE) goto clear_target;
-        if (target->state == 0xFD || moby_is_target_dead(target)) goto clear_target;
+        if (target->state == MOBY_FREE) goto clear_target;
+        if (target->state == MOBY_DELETED || moby_is_target_dead(target)) goto clear_target;
         {
             { float *t = delta;
             FastVecSub(t, state->target->position, obj->position);

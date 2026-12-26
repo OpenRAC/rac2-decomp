@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/point_light.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -52,7 +53,7 @@ void tractor_beam_update_pal(Moby *actor) {
         qcopy(&beam->start, actor->position);
         beam->start.f[2] += 0.7f;
         qcopy(&beam->end, &beam->start);
-        beam->length += (12.0f - beam->length) * 0.08400001f;
+        beam->length += (12.0f - beam->length) * PAL_SPEED(0.07f);
         if (g_hero.state.current == HERO_STATE_LOOK) {
             offset.f[0] = 1.2f; offset.f[1] = 0; offset.f[2] = 0;
             matrix_mul_vec3(&offset, &offset, g_camera_basis_vectors);

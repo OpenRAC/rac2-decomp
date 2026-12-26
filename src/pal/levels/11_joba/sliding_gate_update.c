@@ -1,9 +1,10 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-/* sliding_l11_gate_update_pal, the PAL copy of sliding_l11_gate_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename joba_place_child_mobys becomes joba_place_child_mobys_pal; scale g_l11_gate_slide_frame_count; scale g_l11_gate_slide_frame_count; scale g_l11_gate_slide_frame_count; scale g_l11_gate_open_timer_init; wrap g_l11_gate_slide_frame_count (((int)({e}) * 5 + 2) / 6). */
+/* sliding_l11_gate_update_pal, the PAL copy of sliding_l11_gate_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename joba_place_child_mobys becomes joba_place_child_mobys_pal; scale g_l11_gate_slide_frame_count; scale g_l11_gate_slide_frame_count; scale g_l11_gate_slide_frame_count; scale g_l11_gate_open_timer_init; wrap g_l11_gate_slide_frame_count PAL_FRAMES({e}). */
 #include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -55,7 +56,7 @@ void sliding_l11_gate_update_pal(Moby *self) {
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
-            VecQuad *out = (VecQuad *)(state->child_1C->rot_rows);
+            VecQuad *out = (VecQuad *)state->child_1C->rot_rows;
             int count = 0;
             do {
                 qcopy(out, row);
@@ -69,9 +70,9 @@ void sliding_l11_gate_update_pal(Moby *self) {
         state->child_1C->flags |= 6;
         break;
     case 1:
-        if (flag_set_first_pending(self)) state->timer_22 = (((int)(g_l11_gate_slide_frame_count) * 5 + 2) / 6);
+        if (flag_set_first_pending(self)) state->timer_22 = PAL_FRAMES(g_l11_gate_slide_frame_count);
         if (!FastDecTimer(&state->timer_22)) {
-            vec_scale_to_length(updated, self->rot_rows[1], g_l11_gate_slide_distance / (float)(((int)(g_l11_gate_slide_frame_count) * 5 + 2) / 6));
+            vec_scale_to_length(updated, self->rot_rows[1], g_l11_gate_slide_distance / (float)(PAL_FRAMES(g_l11_gate_slide_frame_count)));
             FastVecAdd(self->position, self->position, updated);
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
@@ -81,9 +82,9 @@ void sliding_l11_gate_update_pal(Moby *self) {
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) state->timer_22 = (((int)(g_l11_gate_slide_frame_count) * 5 + 2) / 6);
+        if (flag_set_first_pending(self)) state->timer_22 = PAL_FRAMES(g_l11_gate_slide_frame_count);
         if (!FastDecTimer(&state->timer_22)) {
-            vec_scale_to_length(updated, self->rot_rows[1], -g_l11_gate_slide_distance / (float)(((int)(g_l11_gate_slide_frame_count) * 5 + 2) / 6));
+            vec_scale_to_length(updated, self->rot_rows[1], -g_l11_gate_slide_distance / (float)(PAL_FRAMES(g_l11_gate_slide_frame_count)));
             FastVecAdd(self->position, self->position, updated);
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
@@ -99,7 +100,7 @@ void sliding_l11_gate_update_pal(Moby *self) {
         break;
     case 5:
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            state->timer_20 = (((int)(g_l11_gate_open_timer_init) * 5 + 2) / 6);
+            state->timer_20 = PAL_FRAMES(g_l11_gate_open_timer_init);
             ((Moby *)self)->anim_speed = 0.0f;
             moby_set_state(self, 6, -1);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 extern float g_actor_cycle_timer_rate __attribute__((sda));
 extern int g_actor_shared_state;
@@ -9,7 +10,7 @@ void actor_advance_cycle_timer_pal(void) {
     float *timer_ptr = (float *)((char *)shared_state + 0x74);
     float timer_value;
 
-    timer_value = timer_ptr[0] + g_actor_cycle_timer_rate * 0.020000001f;
+    timer_value = timer_ptr[0] + g_actor_cycle_timer_rate * PAL_SPEED(PER_SEC(1));
     timer_ptr[0] = timer_value;
     if (timer_value > 1.0f)
         timer_ptr[0] = timer_value - 1.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui_pal.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -31,7 +32,7 @@ void small_list_menu_init_pal(UiSmallListMenu *object, UiPool *parent)
         allocation[0] = 0;
     }
     *object->position = 250.0f;
-    (object->position)[1] = 120.0f;
+    object->position[1] = 120.0f;
     first = &object->back;
     second = &object->frame;
     widget = &object->list;
@@ -52,7 +53,6 @@ extern void widget_set_position(void *, float, float, float, float);
 extern int option_list_get_count_pal(void *);
 extern float g_small_list_row_spacing __attribute__((sda));
 extern float g_small_list_text_x_offset __attribute__((sda));
-extern int g_menu_input_flags[];
 extern int small_list_menu_get_selected_pal(void *);
 extern void option_list_draw_rows_pal(void *);
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
@@ -64,14 +64,14 @@ void small_list_menu_draw_rows_pal(UiSmallListMenu *self)
     int i;
     int *slot;
 
-    if (g_menu_input_flags[0] & 0x5000)
+    if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
         math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
     for (i = 0; i < count; i++) {
         float step = (float)i;
-        widget_set_position(&self->back, (self->position)[0] + g_small_list_text_x_offset,
-                      (self->position)[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
-        widget_set_position(&self->frame, (self->position)[0] + g_small_list_text_x_offset,
-                      (self->position)[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
+        widget_set_position(&self->back, self->position[0] + g_small_list_text_x_offset,
+                      self->position[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
+        widget_set_position(&self->frame, self->position[0] + g_small_list_text_x_offset,
+                      self->position[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
         slot = widget_get_colors(&self->frame);
         *slot = small_list_menu_get_selected_pal(self) == i ? math_ping_pong_blend_values_pal(0x20FFFEED, 0x70FFFEED, 0x14, 0, 0) : 0x55F0C070;
         sprite_draw(&self->back);

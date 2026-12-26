@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -33,7 +34,7 @@ void path_hand_state_to_nearest_pal(Moby *moby)
     f32 dist;
 
     if (state->woken_path != -1) {
-        *(VecQuad *)vec = *(VecQuad *)(g_path_zone_table[state->woken_path] + 0x10);
+        vec_copy(vec, g_path_zone_table[state->woken_path] + 0x10);
         nearest = 0;
         nearest_dist = 100000.0f;
         for (list_entry = g_moby_l12_group_lists[moby->group];
@@ -62,11 +63,11 @@ void path_hand_state_to_nearest_pal(Moby *moby)
             dest_state->woken_path = state->woken_path;
             dest_state->sleep_area = state->sleep_area;
             dest_state->awake_area = state->awake_area;
-            dest_state->alert_timer = ((s32)g_guard_cooldown_max * 5 + 2) / 6;
+            dest_state->alert_timer = PAL_FRAMES(g_guard_cooldown_max);
             dest_state->path = state->woken_path;
             dest_state->was_woken = 1;
             dest_state->wake_flags = 2;
-            dest_state->keeps_moving = (state->keeps_moving);
+            dest_state->keeps_moving = state->keeps_moving;
         }
     }
 }

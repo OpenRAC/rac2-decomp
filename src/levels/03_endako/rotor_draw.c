@@ -68,7 +68,7 @@ void rotor_draw(Moby *obj)
         }
     }
     *(VecQuad *)angle = 0;
-    angle[0] = 0.19634954631328583f;
+    angle[0] = 0.19634955f;
     euler_rotation_basis(rotation, angle);
     matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
     matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);
@@ -83,7 +83,7 @@ void rotor_draw(Moby *obj)
         }
     }
     quad.tex = GetEffectTextureDescriptor(g_rotor_texture_b);
-    angle[0] = 0.5235987901687622f;
+    angle[0] = 0.5235988f;
     euler_rotation_basis(rotation, angle);
     {
         int i, color, side;
@@ -99,7 +99,7 @@ void rotor_draw(Moby *obj)
             matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
         }
     }
-    angle[0] = -0.06544984877109528f;
+    angle[0] = -0.06544985f;
     euler_rotation_basis(rotation, angle);
     matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
     matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);
@@ -142,7 +142,7 @@ void rotor_draw(Moby *obj)
             matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
         }
     }
-    angle[0] = 0.15707963705062866f;
+    angle[0] = 0.15707964f;
     euler_rotation_basis(rotation, angle);
     matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
     matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);
@@ -166,7 +166,7 @@ void rotor_draw(Moby *obj)
             matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
         }
     }
-    angle[0] = 0.15707963705062866f;
+    angle[0] = 0.15707964f;
     euler_rotation_basis(rotation, angle);
     matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
     matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);

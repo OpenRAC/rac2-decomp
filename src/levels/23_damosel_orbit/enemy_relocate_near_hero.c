@@ -96,7 +96,7 @@ void enemy_relocate_near_hero(Moby *moby) {
     FastVecAdd((char *)vec, (char *)vec, (char *)&vec[1]);
     boss_find_nearest_path_point(moby->position, (char *)vec, 1);
     mothership_project_point_onto_surface(moby->position, 0.0f);
-    *(VecQuad *)pvars->start_position = *(VecQuad *)moby->position;
+    vec_copy(pvars->start_position, moby->position);
     enemy_reset_calm(moby);
     moby_set_state(moby, 5, 0);
     moby_play_anim_and_link(moby, 3, 0, 0x14, 3, 1.0f);

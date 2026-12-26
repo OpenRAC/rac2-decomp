@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -155,15 +157,15 @@ int race_draw_results_panel(void)
     one = 1;
     input = (unsigned char *)&g_pad_state;
     tint = 0x80f0f0f0;
-    if (!(input->held & 0x2000)) tint = count;
+    if (!(input->held & PAD_RIGHT)) tint = count;
     icon = image_table_find(g_popup_resource_table+0x8710,0x4a);
     gfx_draw_scaled_object_two_axes(icon,259.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
     tint = 0x80f0f0f0;
-    if (!(input->held & 0x8000)) tint = count;
+    if (!(input->held & PAD_LEFT)) tint = count;
     icon = image_table_find(g_popup_resource_table+0x8710,0x4b);
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
     if (controller->state != 3) {
-        float projection_angle = *(float *)(vars+0x28c)*0.008726647f;
+        float projection_angle = *(float *)(vars+0x28c)*DEG_PER_SEC(30);
         float sine = FastSin(projection_angle);
         g_water_camera.tangent = sine / FastCos(projection_angle);
         UpdateViewContext();
@@ -174,19 +176,19 @@ int race_draw_results_panel(void)
     ROW(181,0x2f3f);
     ROW(279,0x2f42);
     TEXT(center,110,GetLocalizedString(g_race_challenge_table[g_selected_race_index].name));
-    shift = g_current_map_index == 11 ? 10 : 5;
+    shift = g_current_map_index == LEVEL_JOBA ? 10 : 5;
     count = race_get_course_win_count(g_selected_race_index);
     if ((g_race_challenge_table[g_selected_race_index].flags & 0x10000000) ||
         (g_selected_race_index > 0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
         int first, second, lang;
         if (g_race_challenge_table[g_selected_race_index].flags & 4) { lang = g_current_map_index_word; first=0x2f7a; second=0x2f9a; }
         else { lang = g_current_map_index_word; second=0x2f99; first=0x2f79; }
-        if (lang != 11) second = first;
+        if (lang != LEVEL_JOBA) second = first;
         TEXT(center,150-shift,GetLocalizedString(second));
         { char *label; if (g_race_challenge_table[g_selected_race_index].flags&1) label=GetLocalizedString(0x2f7c);
         else label=GetLocalizedString(0x2f7b);
         TEXT(center,170-shift,label);
-        if (g_current_map_index==11) {
+        if (g_current_map_index==LEVEL_JOBA) {
             if (g_race_challenge_table[g_selected_race_index].flags&16) label=GetLocalizedString(0x2f9b);
             else label=GetLocalizedString(0x2f9c);
             TEXT(center,190-shift,label);
@@ -202,7 +204,7 @@ int race_draw_results_panel(void)
             sprintf(buffer,fmt,str,reward,GetLocalizedString(0x2f5e));
         } else { char *fmt = g_str_race_time_format_b; sprintf(buffer,fmt,GetLocalizedString(0x2f7d)); }
         TEXT(center,shift+210,buffer);
-        { int *times; if (g_current_map_index==4) { times = g_race_best_times_primary; time = times[g_selected_race_index]; } else { times = g_race_best_times_other; time = times[g_selected_race_index]; } }
+        { int *times; if (g_current_map_index==LEVEL_BARLOW) { times = g_race_best_times_primary; time = times[g_selected_race_index]; } else { times = g_race_best_times_other; time = times[g_selected_race_index]; } }
         x = 0;
         if(time) {
             x = 110;

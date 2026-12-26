@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -67,13 +68,13 @@ static inline signed char moby_state(Moby *moby)
 /* Returns a moby's class number. */
 static inline short moby_class(Moby *moby)
 {
-    return (moby->oclass);
+    return moby->oclass;
 }
 
 /* Returns a moby's pvars, its private data block. */
 static inline char *moby_vars(Moby *moby)
 {
-    return (moby->pvars);
+    return moby->pvars;
 }
 
 /* Returns the role word in a tribesman's pvars: 1, 2 or 3 pick its part in the group's idle
@@ -96,23 +97,23 @@ void tribesman_l11_update(Moby *moby)
     int action_flags;
 
     if (g_enemy_freeze_flag != 0) return;
-    if (g_hero.state.current == HERO_STATE_STAND_STILL && (moby->behavior) != 4) return;
-    previous_z = (moby->position[2]);
-    pvars = (moby->pvars);
+    if (g_hero.state.current == HERO_STATE_STAND_STILL && moby->behavior != 4) return;
+    previous_z = moby->position[2];
+    pvars = moby->pvars;
     if (joba_rider_update(moby) != 0) {
         DeleteMoby(moby);
         return;
     }
-    switch ((moby->behavior)) {
+    switch (moby->behavior) {
     case 10:
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 6.0f) {
-            limit = 1.5707965f;
-            angle = fast_arc_tan((g_hero.moby->position[0]) - (moby->position[0]), (g_hero.moby->position[1]) - (moby->position[1]));
-            angle = fast_subtract_rotations(angle, (moby->rot[2]));
+            limit = DEG(90);
+            angle = fast_arc_tan(g_hero.moby->position[0] - moby->position[0], g_hero.moby->position[1] - moby->position[1]);
+            angle = fast_subtract_rotations(angle, moby->rot[2]);
             if (flag_is_third_pending_set(moby) != 0) angle = -angle;
             if (angle > limit) angle = limit;
             else if (angle < -limit) angle = -limit;
-            (pvars->joint4_turn.goal[2]) = angle;
+            pvars->joint4_turn.goal[2] = angle;
         }
         if (g_hero.items[0].item_id != 0x41) moby->behavior = 0;
         break;
@@ -120,104 +121,104 @@ void tribesman_l11_update(Moby *moby)
         char *linked;
 
         if (flag_set_second_pending(moby) != 0)
-            moby_set_controller_speed_limits(moby, 0.001527777873f, 0.04583333433f, 0.001163552981f, 0.1047197729f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((*(short *)&pvars->zone) == 2) {
-            if ((pvars->escape_path) != -1) {
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (pvars->escape_path != -1) {
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1e, 2);
             }
-            if ((pvars->linked_moby_3) != -1) {
-                linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-                if ((unsigned int)((*(unsigned char *)((char *)(linked) + 0x20)) - 5) > 1) {
-                    ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (pvars->linked_moby_3 != -1) {
+                linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+                if ((unsigned int)((*(unsigned char *)((char *)linked + 0x20)) - 5) > 1) {
+                    if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                     moby_set_state(moby, 0x1d, 2);
-                    (*(unsigned char *)((char *)(linked) + 0x20)) = 6;
+                    (*(unsigned char *)((char *)linked + 0x20)) = 6;
                     moby->command = 1;
                     break;
                 }
-                if ((pvars->mood) == 1) {
-                    if ((moby->next_seq) != 0x22)
+                if (pvars->mood == 1) {
+                    if (moby->next_seq != 0x22)
                         anim_start_blended(moby, 0x22, 0, math_random_int_range(7, 20));
                     moby_set_state(moby, 0x18, 2);
                 } else {
-                    if ((pvars->is_walking_route) != 0) {
-                        ((moby->next_seq) != 0x21 ? anim_start_blended(moby, 0x21, 0, 10) : (void)0);
+                    if (pvars->is_walking_route != 0) {
+                        if (moby->next_seq != 0x21) anim_start_blended(moby, 0x21, 0, 10);
                         moby_set_state(moby, 0x18, 3);
                     } else {
                         pvars->damage_taken = 1;
-                        ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 5) : (void)0);
+                        if (moby->next_seq != 14) anim_start_blended(moby, 14, 0, 5);
                         moby_set_state(moby, 0x18, 3);
                     }
                 }
             } else {
-                if ((pvars->mount_index) != -1) {
-                    ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                if (pvars->mount_index != -1) {
+                    if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                     moby_set_state(moby, 0x20, 2);
                 } else {
-                    if ((pvars->mood) == 1) {
-                        if ((moby->next_seq) != 0x22)
+                    if (pvars->mood == 1) {
+                        if (moby->next_seq != 0x22)
                             anim_start_blended(moby, 0x22, 0, math_random_int_range(7, 20));
                         moby_set_state(moby, 0x18, 2);
                     } else {
-                        if ((pvars->is_walking_route) != 0) {
-                            ((moby->next_seq) != 0x21 ? anim_start_blended(moby, 0x21, 0, 10) : (void)0);
+                        if (pvars->is_walking_route != 0) {
+                            if (moby->next_seq != 0x21) anim_start_blended(moby, 0x21, 0, 10);
                             moby_set_state(moby, 0x18, 3);
                         } else {
                             pvars->damage_taken = 1;
-                            ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 5) : (void)0);
+                            if (moby->next_seq != 14) anim_start_blended(moby, 14, 0, 5);
                             moby_set_state(moby, 0x18, 3);
                         }
                     }
-                    if ((pvars->linked_moby) == -1) break;
-                    ((int)pvars->mount) = g_moby_l11_table + (pvars->linked_moby) * 0x100;
-                    moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.003393696155f, 0.2617994249f);
-                    ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                    if (pvars->linked_moby == -1) break;
+                    ((int)pvars->mount) = g_moby_l11_table + pvars->linked_moby * 0x100;
+                    moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC_SQ(700), DEG_PER_SEC(900));
+                    if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                     moby_set_state(moby, 0x1f, 2);
                 }
             }
             break;
         } else {
-            if ((pvars->was_hit) == 0) break;
-            if ((pvars->start_path) != -1 && (pvars->start_path_count) == 1) {
-                if ((moby->next_seq) != 0x18)
+            if (pvars->was_hit == 0) break;
+            if (pvars->start_path != -1 && pvars->start_path_count == 1) {
+                if (moby->next_seq != 0x18)
                     anim_start_blended(moby, 0x18, 0, math_random_int_range(5, 15));
                 moby_set_state(moby, 6, -1);
-            } else if ((pvars->start_path) != -1 && (pvars->start_path_count) > 1) {
-                if ((moby->next_seq) != 15)
+            } else if (pvars->start_path != -1 && pvars->start_path_count > 1) {
+                if (moby->next_seq != 15)
                     anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
                 moby_set_state(moby, 7, -1);
-                moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.003393696155f, 0.2617994249f);
+                moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC_SQ(700), DEG_PER_SEC(900));
             } else {
                 moby->behavior = 1;
-                ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 20) : (void)0);
+                if (moby->next_seq != 0x18) anim_start_blended(moby, 0x18, 0, 20);
             }
             if ((unsigned int)((pvars->zone) - 1) < 2) {
-                if ((pvars->escape_path) != -1) {
-                    ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                if (pvars->escape_path != -1) {
+                    if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                     moby_set_state(moby, 0x1e, 2);
-                } else if ((pvars->mount_index) != -1) {
-                    ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                } else if (pvars->mount_index != -1) {
+                    if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                     moby_set_state(moby, 0x20, 2);
-                } else if ((pvars->mood) == 1) {
-                    if ((moby->next_seq) != 0x22)
+                } else if (pvars->mood == 1) {
+                    if (moby->next_seq != 0x22)
                         anim_start_blended(moby, 0x22, 0, math_random_int_range(7, 20));
                     moby_set_state(moby, 0x18, 2);
-                } else if ((pvars->is_walking_route) != 0) {
-                    ((moby->next_seq) != 0x21 ? anim_start_blended(moby, 0x21, 0, 5) : (void)0);
+                } else if (pvars->is_walking_route != 0) {
+                    if (moby->next_seq != 0x21) anim_start_blended(moby, 0x21, 0, 5);
                     moby_set_state(moby, 0x18, 3);
                 } else {
                     pvars->damage_taken = 1;
-                    ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
+                    if (moby->next_seq != 14) anim_start_blended(moby, 14, 0, 10);
                     moby_set_state(moby, 0x18, 3);
                 }
             }
             pvars->was_hit = 0;
-            if ((pvars->linked_moby_3) != -1) {
-                linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-                if ((unsigned int)((*(unsigned char *)((char *)(linked) + 0x20)) - 5) > 1) {
-                    ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (pvars->linked_moby_3 != -1) {
+                linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+                if ((unsigned int)((*(unsigned char *)((char *)linked + 0x20)) - 5) > 1) {
+                    if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                     moby_set_state(moby, 0x1d, 2);
-                    (*(unsigned char *)((char *)(linked) + 0x20)) = 6;
+                    (*(unsigned char *)((char *)linked + 0x20)) = 6;
                     moby->command = 1;
                 }
                 pvars->was_hit = 1;
@@ -229,67 +230,67 @@ void tribesman_l11_update(Moby *moby)
         char *linked;
 
         if (flag_set_second_pending(moby) != 0) pvars->effect_size = 6.0f;
-        if ((pvars->linked_moby_3) != -1) {
-            linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-            if ((unsigned int)((*(unsigned char *)((char *)(linked) + 0x20)) - 5) > 1) {
-                (pvars->move.flags) &= ~0x10;
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+        if (pvars->linked_moby_3 != -1) {
+            linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+            if ((unsigned int)((*(unsigned char *)((char *)linked + 0x20)) - 5) > 1) {
+                pvars->move.flags &= ~0x10;
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1d, 2);
-                (*(unsigned char *)((char *)(linked) + 0x20)) = 6;
+                (*(unsigned char *)((char *)linked + 0x20)) = 6;
                 moby->command = 1;
             }
         }
         if ((unsigned int)((pvars->zone) - 1) > 1) break;
-        (pvars->move.flags) &= ~0x10;
-        if ((pvars->escape_path) != -1) {
+        pvars->move.flags &= ~0x10;
+        if (pvars->escape_path != -1) {
             float nearest_distance;
             int node, nearest;
 
-            ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
             nearest_distance = 100.0f;
             moby_set_state(moby, 0x1e, 2);
             node = 0;
             nearest = 0;
-            for (; node < (*(int *)((char *)(g_path_l11_table[(pvars->escape_path)]))); ++node) {
-                float d = vec_distance_xy((((char *)moby->position)), g_path_l11_table[(pvars->escape_path)] + 0x10 + node * 0x10);
+            for (; node < (*(int *)((char *)(g_path_l11_table[pvars->escape_path]))); ++node) {
+                float d = vec_distance_xy((((char *)moby->position)), g_path_l11_table[pvars->escape_path] + 0x10 + node * 0x10);
                 if (d < nearest_distance) {
                     nearest_distance = d;
                     nearest = node;
                 }
             }
-            path_set_follower_nodes(moby, g_path_l11_table[(pvars->escape_path)], -1, nearest);
+            path_set_follower_nodes(moby, g_path_l11_table[pvars->escape_path], -1, nearest);
         }
-        if ((pvars->linked_moby_3) != -1) {
-            linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-            if ((unsigned int)((*(unsigned char *)((char *)(linked) + 0x20)) - 5) > 1) {
-                (pvars->move.flags) &= ~0x10;
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+        if (pvars->linked_moby_3 != -1) {
+            linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+            if ((unsigned int)((*(unsigned char *)((char *)linked + 0x20)) - 5) > 1) {
+                pvars->move.flags &= ~0x10;
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1d, 2);
-                (*(unsigned char *)((char *)(linked) + 0x20)) = 6;
+                (*(unsigned char *)((char *)linked + 0x20)) = 6;
                 moby->command = 1;
                 break;
             }
-            if ((pvars->mood) == 1) {
-                if ((moby->next_seq) != 0x19) {
+            if (pvars->mood == 1) {
+                if (moby->next_seq != 0x19) {
                     start_frame = math_random_int_below(4);
                     anim_start_blended(moby, 0x19, start_frame, math_random_int_range(7, 20));
                 }
                 moby_set_state(moby, 0x18, 2);
             } else {
                 pvars->damage_taken = 1;
-                ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 40) : (void)0);
+                if (moby->next_seq != 14) anim_start_blended(moby, 14, 0, 40);
                 moby_set_state(moby, 0x18, 3);
             }
         } else {
-            if ((pvars->mood) == 1) {
-                if ((moby->next_seq) != 0x22) {
+            if (pvars->mood == 1) {
+                if (moby->next_seq != 0x22) {
                     start_frame = math_random_int_below(4);
                     anim_start_blended(moby, 0x22, start_frame, math_random_int_range(7, 20));
                 }
                 moby_set_state(moby, 0x18, 2);
             } else {
                 pvars->damage_taken = 1;
-                ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 40) : (void)0);
+                if (moby->next_seq != 14) anim_start_blended(moby, 14, 0, 40);
                 moby_set_state(moby, 0x18, 3);
             }
         }
@@ -299,24 +300,24 @@ void tribesman_l11_update(Moby *moby)
         char *linked;
 
         if (flag_set_second_pending(moby) != 0)
-            moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.003781547071f, 0.2967060208f);
-        if ((unsigned int)((pvars->zone) - 1) > 1 && (moby->state) != 0x1d &&
-            (moby->state) != 0x22 && (moby->state) != 0x20 && math_random_int_below(4) == 1) {
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020));
+        if ((unsigned int)((pvars->zone) - 1) > 1 && moby->state != 0x1d &&
+            moby->state != 0x22 && moby->state != 0x20 && math_random_int_below(4) == 1) {
             moby->anim_speed = 1.0f;
             kind = math_random_int_below(4);
-            if (kind == 0) ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
-            else if (kind == 2) ((moby->next_seq) != 0x1e ? anim_start_blended(moby, 0x1e, 0, 20) : (void)0);
-            else ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 20) : (void)0);
+            if (kind == 0) (moby->next_seq != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
+            else if (kind == 2) (moby->next_seq != 0x1e ? anim_start_blended(moby, 0x1e, 0, 20) : (void)0);
+            else (moby->next_seq != 0x18 ? anim_start_blended(moby, 0x18, 0, 20) : (void)0);
             moby_set_state(moby, 0x13, 1);
             pvars->start_path_count = 0;
             pvars->attack_delay = math_random_int_range(580, 600);
         }
-        if ((pvars->linked_moby_3) != -1) {
-            linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-            if ((unsigned int)((*(unsigned char *)((char *)(linked) + 0x20)) - 5) > 1) {
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+        if (pvars->linked_moby_3 != -1) {
+            linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+            if ((unsigned int)((*(unsigned char *)((char *)linked + 0x20)) - 5) > 1) {
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1d, 2);
-                (*(unsigned char *)((char *)(linked) + 0x20)) = 6;
+                (*(unsigned char *)((char *)linked + 0x20)) = 6;
                 moby->command = 1;
             }
         }
@@ -326,26 +327,26 @@ void tribesman_l11_update(Moby *moby)
         char *linked;
 
         if (g_hero.state.current != HERO_STATE_RIDE) {
-            if ((pvars->linked_moby_3) != -1) {
-                linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (pvars->linked_moby_3 != -1) {
+                linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1d, 2);
-                (*(unsigned char *)((char *)(linked) + 0x20)) = 6;
+                (*(unsigned char *)((char *)linked + 0x20)) = 6;
                 moby->command = 1;
-            } else if ((pvars->mood) != 0) {
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            } else if (pvars->mood != 0) {
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1c, 2);
             } else {
-                ((moby->next_seq) != 0x19 ? anim_start_blended(moby, 0x19, 0, 10) : (void)0);
+                if (moby->next_seq != 0x19) anim_start_blended(moby, 0x19, 0, 10);
                 moby_set_state(moby, 0x18, 2);
             }
         }
         break;
     }
     case 4:
-        if ((pvars->info.health) > 0.0f) {
+        if (pvars->info.health > 0.0f) {
             moby_step_controller(moby, (((char *)moby->position)),
-                          fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1])));
+                          fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
         }
         action_flags = moby_dispatch_action_by_kind(moby, &pvars->reaction.fade.timer);
         if ((action_flags & 1) != 0) {
@@ -355,73 +356,73 @@ void tribesman_l11_update(Moby *moby)
             return;
         }
         if ((action_flags & 2) == 0) break;
-        (pvars->info.hit_timer) = 0;
+        pvars->info.hit_timer = 0;
         if ((unsigned int)((pvars->zone) - 1) < 2) {
-            ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
             moby_set_state(moby, 0x1c, 2);
             if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-                angle = fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1]));
-                if (FastDiffRots((moby->rot[2]), angle) < 0.6108653f) {
-                    ((moby->next_seq) != 0x11 ? anim_start_blended(moby, 0x11, 9, 4) : (void)0);
-                    moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
+                angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
+                if (FastDiffRots(moby->rot[2], angle) < DEG(35)) {
+                    if (moby->next_seq != 0x11) anim_start_blended(moby, 0x11, 9, 4);
+                    moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                     moby_set_state(moby, 0x22, 2);
                 }
             }
-            if ((pvars->info.hit_kind) == 10) {
-                ((moby->next_seq) != 0x11 ? anim_start_blended(moby, 0x11, 9, 4) : (void)0);
-                moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
+            if (pvars->info.hit_kind == 10) {
+                if (moby->next_seq != 0x11) anim_start_blended(moby, 0x11, 9, 4);
+                moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 moby_set_state(moby, 0x22, 2);
             }
-            if (g_hero.state.current == HERO_STATE_RIDE && (pvars->goal_path) != -1) {
-                if ((moby->next_seq) != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
+            if (g_hero.state.current == HERO_STATE_RIDE && pvars->goal_path != -1) {
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
                 moby_set_state(moby, 8, 8);
             }
-        } else if ((pvars->start_path) != -1) {
-            (pvars->move.flags) &= ~0x10;
-            if ((moby->next_seq) != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
+        } else if (pvars->start_path != -1) {
+            pvars->move.flags &= ~0x10;
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
             moby_set_state(moby, 7, 1);
-            moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.003393696155f, 0.2617994249f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC_SQ(700), DEG_PER_SEC(900));
         } else {
-            ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 10) : (void)0);
+            if (moby->next_seq != 0x18) anim_start_blended(moby, 0x18, 0, 10);
             moby_set_state(moby, 0x13, 1);
             pvars->attack_delay = math_random_int_range(580, 600);
         }
         break;
     case 3:
         if (flag_set_second_pending(moby) != 0)
-            moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
-        if ((pvars->mood) == 1) {
-            ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+        if (pvars->mood == 1) {
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
             moby_set_state(moby, 0x1c, 2);
         }
         if ((unsigned int)((pvars->zone) - 1) > 1) {
-            ((moby->next_seq) != 0x1a ? anim_start_blended(moby, 0x1a, 0, 30) : (void)0);
+            if (moby->next_seq != 0x1a) anim_start_blended(moby, 0x1a, 0, 30);
             moby_set_state(moby, 0x13, 1);
             pvars->attack_delay = math_random_int_range(580, 600);
             pvars->start_path_count = 0;
         }
     check_route:
-        if (g_hero.state.current == HERO_STATE_RIDE && (pvars->goal_path) != -1) {
-            if ((moby->next_seq) != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
+        if (g_hero.state.current == HERO_STATE_RIDE && pvars->goal_path != -1) {
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
             moby_set_state(moby, 9, 8);
-            moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.003393696155f, 0.2617994249f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC_SQ(700), DEG_PER_SEC(900));
         }
         break;
     case 5: {
         char *linked;
 
         if (((char *)pvars->child_278) != 0) moby_copy_joint_transform_to_object(moby, ((char *)pvars->child_278), 1, 0);
-        linked = (pvars->mount);
-        (*(QuadWord *)moby->position) = (*(QuadWord *)((char *)(linked) + 0x10));
-        (*(QuadWord *)moby->rot) = (*(QuadWord *)((char *)(linked) + 0xf0));
+        linked = pvars->mount;
+        (*(QuadWord *)moby->position) = (*(QuadWord *)((char *)linked + 0x10));
+        (*(QuadWord *)moby->rot) = (*(QuadWord *)((char *)linked + 0xf0));
         {
             char *carrier = ((char *)pvars->child_280);
-            (*(QuadWord *)((char *)(carrier) + 0x10)) = (*(QuadWord *)moby->position);
-            (*(QuadWord *)((char *)(carrier) + 0xf0)) = (*(QuadWord *)moby->rot);
-            (*(QuadWord *)((char *)(carrier) + 0x10)) = (*(QuadWord *)moby->position);
-            (*(float *)((char *)(carrier) + 0x18)) += 0.65f;
+            (*(QuadWord *)((char *)carrier + 0x10)) = (*(QuadWord *)moby->position);
+            (*(QuadWord *)((char *)carrier + 0xf0)) = (*(QuadWord *)moby->rot);
+            (*(QuadWord *)((char *)carrier + 0x10)) = (*(QuadWord *)moby->position);
+            (*(float *)((char *)carrier + 0x18)) += 0.65f;
         }
-        if ((pvars->can_attack) == 0 || (pvars->mount) == 0 ||
+        if (pvars->can_attack == 0 || pvars->mount == 0 ||
             (*(unsigned char *)((char *)((pvars->mount)) + 0x20)) == 0xfe || (*(unsigned char *)((char *)((pvars->mount)) + 0x20)) == 0xfd) {
             part_spawn_explosion_with_sparks(moby, pvars->child_278->position, -1, 0.5f, 3.0f);
             DeleteMoby(((char *)pvars->child_278));
@@ -436,7 +437,7 @@ void tribesman_l11_update(Moby *moby)
             ((char *)pvars->child_278) = 0;
             DeleteMoby(((char *)pvars->child_280));
             (*(int *)((char *)((*(char **)((char *)((pvars->mount)) + 0x68))) + 0x27c)) = 0;
-            ((moby->next_seq) != 9 ? anim_start_blended(moby, 9, 0, 0) : (void)0);
+            if (moby->next_seq != 9) anim_start_blended(moby, 9, 0, 0);
             moby_set_state(moby, 3, 6);
         }
         break;
@@ -445,16 +446,16 @@ void tribesman_l11_update(Moby *moby)
         if (flag_set_second_pending(moby) != 0 && ((char *)pvars->child_29C) == 0) {
             ((char *)pvars->child_29C) = CreateMoby(0x9ac /* moby class 2476 */);
             if (((char *)pvars->child_29C) != 0) {
-                (pvars->child_29C->update_dist) = (moby->update_dist);
-                (pvars->child_29C->draw_dist) = ((unsigned short)moby->draw_dist);
-                (pvars->child_29C->in_view) = 1;
+                pvars->child_29C->update_dist = moby->update_dist;
+                pvars->child_29C->draw_dist = ((unsigned short)moby->draw_dist);
+                pvars->child_29C->in_view = 1;
                 *(long *)(((char *)pvars->child_29C) + 0x38) = moby->light;
                 refresh_moby_spatial_bounds(((char *)pvars->child_29C));
-                (pvars->child_29C->collision) = 0;
+                pvars->child_29C->collision = 0;
                 moby_copy_joint_transform_to_object(moby, ((char *)pvars->child_29C), 3, 0);
                 pvars->damage_taken = 1;
-                (moby->rot[0]) = 0.0f;
-                (moby->rot[1]) = 0.0f;
+                moby->rot[0] = 0.0f;
+                moby->rot[1] = 0.0f;
                 euler_rotation_basis(moby->rot_rows, moby->rot);
             } else {
                 DeleteMoby(moby);
@@ -466,38 +467,38 @@ void tribesman_l11_update(Moby *moby)
         JobaTribesmanVars *other_pvars;
         char *linked;
 
-        linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
+        linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
         pvars->damage_taken = 0;
-        other_pvars = (*(char **)((char *)(linked) + 0x68));
-        if ((*(unsigned char *)((char *)(linked) + 0x43)) == 1) {
-            (*(float *)((char *)(linked) + 0x48)) = 0.65f;
+        other_pvars = (*(char **)((char *)linked + 0x68));
+        if ((*(unsigned char *)((char *)linked + 0x43)) == 1) {
+            (*(float *)((char *)linked + 0x48)) = 0.65f;
             moby->anim_speed = 0.65f;
-            if ((pvars->has_left) != 0) {
-                (*(float *)((char *)(linked) + 0x48)) = 0.35f;
+            if (pvars->has_left != 0) {
+                (*(float *)((char *)linked + 0x48)) = 0.35f;
                 moby->anim_speed = 0.35f;
             }
-        } else { (*(float *)((char *)(linked) + 0x48)) = 1.0f; moby->anim_speed = 1.0f; }
-        if ((moby->state) != 0x28) {
-            moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1])));
+        } else { (*(float *)((char *)linked + 0x48)) = 1.0f; moby->anim_speed = 1.0f; }
+        if (moby->state != 0x28) {
+            moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             distance = vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.near_ground_point);
-            pitch = fast_arc_tan(distance, g_hero.motion.near_ground_point[2] - (moby->position[2]));
-            if (pitch < -0.52359885f) pitch = -0.52359885f;
-            else if (pitch > 0.52359885f) pitch = 0.52359885f;
-            (other_pvars->reaction.top_anim_time) = -pitch;
+            pitch = fast_arc_tan(distance, g_hero.motion.near_ground_point[2] - moby->position[2]);
+            if (pitch < -DEG(30)) pitch = -DEG(30);
+            else if (pitch > DEG(30)) pitch = DEG(30);
+            other_pvars->reaction.top_anim_time = -pitch;
             joint_turn_update(linked, &other_pvars->reaction.state, 2, 0.03f, 0.3f);
         }
-        (moby->position[0]) = (*(float *)((char *)(linked) + 0x10));
-        (moby->position[1]) = (*(float *)((char *)(linked) + 0x14));
-        (moby->position[2]) = (*(float *)((char *)(linked) + 0x18)) + 1.5f;
+        moby->position[0] = (*(float *)((char *)linked + 0x10));
+        moby->position[1] = (*(float *)((char *)linked + 0x14));
+        moby->position[2] = (*(float *)((char *)linked + 0x18)) + 1.5f;
         euler_rotation_basis(linked + 0xc0, moby->rot);
-        if ((unsigned int)((pvars->zone) - 1) > 1 && (moby->state) != 0x26 && (moby->state) != 0x28) {
-            ((moby->next_seq) != 0x1f ? anim_start_blended(moby, 0x1f, 0, 10) : (void)0);
+        if ((unsigned int)((pvars->zone) - 1) > 1 && moby->state != 0x26 && moby->state != 0x28) {
+            if (moby->next_seq != 0x1f) anim_start_blended(moby, 0x1f, 0, 10);
             anim_start_blended(linked, 0, 0, 10);
             moby_set_state(moby, 0x28, -1);
         }
-        if ((moby->state) == 0x28 && (*(short *)&pvars->zone) == 2) {
-            moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
-            ((moby->next_seq) != 0x20 ? anim_start_blended(moby, 0x20, 0, 10) : (void)0);
+        if (moby->state == 0x28 && (*(short *)&pvars->zone) == 2) {
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+            if (moby->next_seq != 0x20) anim_start_blended(moby, 0x20, 0, 10);
             moby_set_state(moby, 0x27, -1);
             anim_start_blended(linked, 1, 0, 10);
         }
@@ -506,37 +507,37 @@ void tribesman_l11_update(Moby *moby)
     case 9:
         distance = coll_probe_ground_height_below((((char *)moby->position)), 0, 0.5f);
         math_spring_float_to_goal((float *)&moby->position[2], (float *)(&pvars->mount_velocity), distance,
-                     0.000555555569f, 0.0002777777845f, 0.3133333325f);
+                     PER_SEC_SQ(2), PER_SEC_SQ(1), 0.31333333f);
         break;
     default:
         break;
     }
-    switch ((moby->state)) {
+    switch (moby->state) {
     case 2:
     case 3: {
         float range;
 
-        if (((moby->anim_flags) & 2) != 0) {
-            (moby->flags) |= 0x5000;
-            ((int)moby->collision) = (moby->pclass->collision);
+        if ((moby->anim_flags & 2) != 0) {
+            moby->flags |= 0x5000;
+            ((int)moby->collision) = moby->pclass->collision;
             moby_set_state(moby, 0x13, 1);
-            if ((pvars->attack_delay) < 300) pvars->attack_delay = math_random_int_range(480, 600);
-            ((moby->next_seq) != 13 ? anim_start_blended(moby, 13, 0, 10) : (void)0);
-            if ((pvars->info.health) <= 0.0f) (pvars->info.health) = 0.1f;
+            if (pvars->attack_delay < 300) pvars->attack_delay = math_random_int_range(480, 600);
+            if (moby->next_seq != 13) anim_start_blended(moby, 13, 0, 10);
+            if (pvars->info.health <= 0.0f) pvars->info.health = 0.1f;
         }
         range = moby_get_anim_value((char *)moby);
-        if (range >= 10.0f) (moby->position[2]) = coll_probe_ground_height_below((((char *)moby->position)), 0, 0.5f);
+        if (range >= 10.0f) moby->position[2] = coll_probe_ground_height_below((((char *)moby->position)), 0, 0.5f);
         if (range >= 1.5f && range <= 17.0f) {
-            offset.v[0] = FastCos((moby->rot[2]) + 3.141593f) * 0.15f;
-            offset.v[1] = FastSin((moby->rot[2]) + 3.141593f) * 0.15f;
+            offset.v[0] = FastCos(moby->rot[2] + DEG(180)) * 0.15f;
+            offset.v[1] = FastSin(moby->rot[2] + DEG(180)) * 0.15f;
             offset.v[2] = 0.0f;
-            side.v[0] = FastCos((moby->rot[2]) + 1.5707965f) * 0.05f;
-            side.v[1] = FastSin((moby->rot[2]) + 1.5707965f) * 0.05f;
+            side.v[0] = FastCos(moby->rot[2] + DEG(90)) * 0.05f;
+            side.v[1] = FastSin(moby->rot[2] + DEG(90)) * 0.05f;
             side.v[2] = 0.0f;
             point.word = (*(QuadWord *)moby->position);
             FastVecAdd(&point, (((char *)moby->position)), &side);
             FastVecAdd(&point, (((char *)moby->position)), &offset);
-            moby_move_over_ground(moby, (((char *)moby->position)), &point, 0.5f, 0.55f, 0.5f, 0.52359885f, 0);
+            moby_move_over_ground(moby, (((char *)moby->position)), &point, 0.5f, 0.55f, 0.5f, DEG(30), 0);
         }
         break;
     }
@@ -544,35 +545,35 @@ void tribesman_l11_update(Moby *moby)
         Moby *target = ((char *)pvars->target);
 
         if (target == 0) break;
-        if ((pvars->seat) == 3 && (moby->behavior) != 10) {
-            limit = 1.5707965f;
-            angle = fast_arc_tan((target->position[0]) - (moby->position[0]), (target->position[1]) - (moby->position[1]));
-            angle = fast_subtract_rotations(angle, (moby->rot[2]));
+        if (pvars->seat == 3 && moby->behavior != 10) {
+            limit = DEG(90);
+            angle = fast_arc_tan(target->position[0] - moby->position[0], target->position[1] - moby->position[1]);
+            angle = fast_subtract_rotations(angle, moby->rot[2]);
             if (flag_is_third_pending_set(moby) != 0) angle = -angle;
             if (angle > limit) angle = limit;
             else if (angle < -limit) angle = -limit;
-            (pvars->joint4_turn.goal[2]) = angle;
+            pvars->joint4_turn.goal[2] = angle;
         }
     }
-        if ((pvars->seat) == 1 && (moby->seq) == 0x1c && math_random_int_below(200) == 1) {
-            ((moby->next_seq) != 0x1b ? anim_start_blended(moby, 0x1b, 0, 30) : (void)0);
-            if (math_random_int_below(3) == 1) ((moby->next_seq) != 0x1a ? anim_start_blended(moby, 0x1a, 0, 30) : (void)0);
+        if (pvars->seat == 1 && moby->seq == 0x1c && math_random_int_below(200) == 1) {
+            if (moby->next_seq != 0x1b) anim_start_blended(moby, 0x1b, 0, 30);
+            if (math_random_int_below(3) == 1) (moby->next_seq != 0x1a ? anim_start_blended(moby, 0x1a, 0, 30) : (void)0);
         }
-        if ((unsigned int)((moby->seq) - 0x1a) < 2 && ((moby->anim_flags) & 2) != 0) {
-            ((moby->next_seq) != 0x1d ? anim_start_blended(moby, 0x1d, 0, 30) : (void)0);
-            if ((pvars->target->oclass) == MOBY_CLASS_JOBA_TRIBESMAN) {
+        if ((unsigned int)((moby->seq) - 0x1a) < 2 && (moby->anim_flags & 2) != 0) {
+            if (moby->next_seq != 0x1d) anim_start_blended(moby, 0x1d, 0, 30);
+            if (pvars->target->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
                 (*(int *)((char *)((pvars->target->pvars)) + 0x540)) = 1;
                 pvars->seat = 2;
             }
         }
-        if ((moby->seq) == 0x1d && ((moby->anim_flags) & 2) != 0) {
-            ((moby->next_seq) != 0x1e ? anim_start_blended(moby, 0x1e, 0, 30) : (void)0);
-            if ((pvars->seat) == 1) ((moby->next_seq) != 0x1c ? anim_start_blended(moby, 0x1c, 0, 30) : (void)0);
-            if ((pvars->seat) == 3) {
+        if (moby->seq == 0x1d && (moby->anim_flags & 2) != 0) {
+            if (moby->next_seq != 0x1e) anim_start_blended(moby, 0x1e, 0, 30);
+            if (pvars->seat == 1) (moby->next_seq != 0x1c ? anim_start_blended(moby, 0x1c, 0, 30) : (void)0);
+            if (pvars->seat == 3) {
                 unsigned short *ids;
                 char *linked;
 
-                ids = g_group_id_lists[(moby->group)];
+                ids = g_group_id_lists[moby->group];
                 for (;;) {
                     linked = moby_at(group_entry_id(ids));
                     if (moby_state(linked) >= 0 && moby_class(linked) == MOBY_CLASS_JOBA_TRIBESMAN &&
@@ -584,57 +585,57 @@ void tribesman_l11_update(Moby *moby)
             partner_done:;
             }
         }
-        if ((pvars->seat) == 1 && (moby->seq) == 0x1e) ((moby->next_seq) != 0x1d ? anim_start_blended(moby, 0x1d, 0, 20) : (void)0);
-        if ((pvars->seat) == 3 && (pvars->target->seq) == 0x1d) ((moby->next_seq) != 0x1d ? anim_start_blended(moby, 0x1d, 0, 35) : (void)0);
+        if (pvars->seat == 1 && moby->seq == 0x1e) (moby->next_seq != 0x1d ? anim_start_blended(moby, 0x1d, 0, 20) : (void)0);
+        if (pvars->seat == 3 && pvars->target->seq == 0x1d) (moby->next_seq != 0x1d ? anim_start_blended(moby, 0x1d, 0, 35) : (void)0);
         break;
     case 6:
         pvars->damage_taken = 1;
-        if (((moby->anim_flags) & 2) != 0) {
+        if ((moby->anim_flags & 2) != 0) {
             moby_set_state(moby, 7, -1);
-            ((moby->next_seq) != 0x10 ? anim_start_blended(moby, 0x10, 0, 30) : (void)0);
+            if (moby->next_seq != 0x10) anim_start_blended(moby, 0x10, 0, 30);
             pvars->damage_taken = 0;
         }
         break;
     case 7:
-        if (path_follow_nodes((char *)moby, g_path_l11_table[(pvars->start_path)]) == 0) break;
+        if (path_follow_nodes((char *)moby, g_path_l11_table[pvars->start_path]) == 0) break;
         moby_set_state(moby, 11, -1);
-        ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 20) : (void)0);
-        if ((moby->behavior) == 1 && (pvars->exit_path) != -1) moby_set_state(moby, 0x17, -1);
+        if (moby->next_seq != 0x18) anim_start_blended(moby, 0x18, 0, 20);
+        if (moby->behavior == 1 && pvars->exit_path != -1) moby_set_state(moby, 0x17, -1);
         break;
     case 8:
-        if (path_follow_nodes((char *)moby, g_path_l11_table[(pvars->goal_path)]) != 0) {
+        if (path_follow_nodes((char *)moby, g_path_l11_table[pvars->goal_path]) != 0) {
             moby_set_state(moby, 11, -1);
-            ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 20) : (void)0);
+            if (moby->next_seq != 0x18) anim_start_blended(moby, 0x18, 0, 20);
         }
         break;
     case 9:
-        moby_l01_turn_toward_target((char *)moby, g_path_l11_table[(pvars->goal_path)] + 0x10);
-        if (vec_distance_xy((((char *)moby->position)), g_path_l11_table[(pvars->goal_path)] + 0x10) < 0.5f) {
-            ((moby->next_seq) != 0x25 ? anim_start_blended(moby, 0x25, 0, 10) : (void)0);
+        moby_l01_turn_toward_target((char *)moby, g_path_l11_table[pvars->goal_path] + 0x10);
+        if (vec_distance_xy((((char *)moby->position)), g_path_l11_table[pvars->goal_path] + 0x10) < 0.5f) {
+            if (moby->next_seq != 0x25) anim_start_blended(moby, 0x25, 0, 10);
             moby_set_state(moby, 10, -1);
         }
-        if ((pvars->is_leaving) != 0) {
-            if ((moby->next_seq) != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
+        if (pvars->is_leaving != 0) {
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
             moby_set_state(moby, 8, 8);
         }
         break;
     case 10:
-        if (((moby->anim_flags) & 2) != 0) {
-            if ((moby->next_seq) != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
+        if ((moby->anim_flags & 2) != 0) {
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, math_random_int_range(5, 15));
             moby_set_state(moby, 8, 8);
             pvars->is_leaving = 1;
         }
         break;
     case 11:
-        if (((moby->anim_flags) & 2) != 0) {
-            moby_set_controller_speed_limits(moby, 0.001527777873f, 0.04583333433f, 0.001163552981f, 0.1047197729f);
-            if (moby_count_group_not_in_state((moby->group), -1) > 1) {
+        if ((moby->anim_flags & 2) != 0) {
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+            if (moby_count_group_not_in_state(moby->group, -1) > 1) {
                 ((char *)pvars->target) = (char *)moby_find_linked_object(moby);
                 moby_set_state(moby, 13, -1);
-                ((moby->next_seq) != 0x1c ? anim_start_blended(moby, 0x1c, 0, 30) : (void)0);
+                if (moby->next_seq != 0x1c) anim_start_blended(moby, 0x1c, 0, 30);
                 pvars->seat = 1;
-                if ((pvars->target->seq) == 0x1c) {
-                    ((moby->next_seq) != 0x1e ? anim_start_blended(moby, 0x1e, 0, 30) : (void)0);
+                if (pvars->target->seq == 0x1c) {
+                    if (moby->next_seq != 0x1e) anim_start_blended(moby, 0x1e, 0, 30);
                     pvars->seat = 2;
                 }
             }
@@ -642,148 +643,148 @@ void tribesman_l11_update(Moby *moby)
         break;
     case 13:
         moby_step_controller(moby, (((char *)moby->position)),
-                      fast_arc_tan((pvars->target->position[0]) - (moby->position[0]), (pvars->target->position[1]) - (moby->position[1])));
-        angle = fast_arc_tan((pvars->target->position[0]) - (moby->position[0]), (pvars->target->position[1]) - (moby->position[1]));
-        if (FastDiffRots((moby->rot[2]), angle) < 0.087266475f) moby_set_state(moby, 5, -1);
+                      fast_arc_tan(pvars->target->position[0] - moby->position[0], pvars->target->position[1] - moby->position[1]));
+        angle = fast_arc_tan(pvars->target->position[0] - moby->position[0], pvars->target->position[1] - moby->position[1]);
+        if (FastDiffRots(moby->rot[2], angle) < DEG(5)) moby_set_state(moby, 5, -1);
         break;
     case 14:
-        moby_set_controller_speed_limits(moby, 0.001527777873f, 0.04583333433f, 0.003781547071f, 0.2967060208f);
-        if (path_follow_nodes((char *)moby, g_path_l11_table[(pvars->enter_path)]) != 0) {
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020));
+        if (path_follow_nodes((char *)moby, g_path_l11_table[pvars->enter_path]) != 0) {
             moby_set_state(moby, 0x11, -1);
-            ((moby->next_seq) != 13 ? anim_start_blended(moby, 13, 0, 20) : (void)0);
+            if (moby->next_seq != 13) anim_start_blended(moby, 13, 0, 20);
         }
         break;
     case 15: {
         float turn_scale = 1.0f;
         float turned;
 
-        moby_set_controller_speed_limits(moby, 0.001527777873f, 0.04583333433f, 0.007563094143f, 0.5934120417f);
-        if (path_follow_nodes((char *)moby, g_path_l11_table[(pvars->enter_path)]) != 0) {
-            path = g_path_l11_table[(pvars->enter_path)];
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f), PER_SEC_SQ(DEG(1560)), DEG_PER_SEC(2040));
+        if (path_follow_nodes((char *)moby, g_path_l11_table[pvars->enter_path]) != 0) {
+            path = g_path_l11_table[pvars->enter_path];
             distance = vec_distance_xy((((char *)moby->position)), path + 0x10);
-            other_distance = vec_distance_xy((((char *)moby->position)), path + (*(int *)((char *)(path))) * 0x10);
-            if (other_distance < distance) path_set_follower_nodes(moby, g_path_l11_table[(pvars->enter_path)], 0, (*(int *)((char *)(path))) - 1);
-            else path_set_follower_nodes(moby, g_path_l11_table[(pvars->enter_path)], (*(int *)((char *)(path))) - 1, 0);
+            other_distance = vec_distance_xy((((char *)moby->position)), path + (*(int *)((char *)path)) * 0x10);
+            if (other_distance < distance) path_set_follower_nodes(moby, g_path_l11_table[pvars->enter_path], 0, (*(int *)((char *)path)) - 1);
+            else path_set_follower_nodes(moby, g_path_l11_table[pvars->enter_path], (*(int *)((char *)path)) - 1, 0);
             if (math_random_int_below(5) == 1) {
-                ((moby->next_seq) != 0x19 ? anim_start_blended(moby, 0x19, 0, 15) : (void)0);
+                if (moby->next_seq != 0x19) anim_start_blended(moby, 0x19, 0, 15);
                 moby_set_state(moby, 0x10, -1);
             }
         }
-        limit = 1.5707965f;
-        angle = fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1]));
-        angle = fast_subtract_rotations(angle, (moby->rot[2]));
-        if (flag_is_third_pending_set(moby) != 0) angle = FastAddRotations(angle, 3.141593f);
+        limit = DEG(90);
+        angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
+        angle = fast_subtract_rotations(angle, moby->rot[2]);
+        if (flag_is_third_pending_set(moby) != 0) angle = FastAddRotations(angle, DEG(180));
         if (angle > limit) angle = limit;
         else if (angle < -limit) angle = -limit;
-        turned = FastAddRotations(angle * turn_scale, (pvars->joint4_turn.goal[2]));
-        (pvars->joint4_turn.goal[2]) = turned;
-        if (turned > limit) (pvars->joint4_turn.goal[2]) = limit;
-        else if (turned < -limit) (pvars->joint4_turn.goal[2]) = -limit;
+        turned = FastAddRotations(angle * turn_scale, pvars->joint4_turn.goal[2]);
+        pvars->joint4_turn.goal[2] = turned;
+        if (turned > limit) pvars->joint4_turn.goal[2] = limit;
+        else if (turned < -limit) pvars->joint4_turn.goal[2] = -limit;
         break;
     }
     case 16:
-        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1])));
-        if (((moby->anim_flags) & 2) != 0) {
+        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
+        if ((moby->anim_flags & 2) != 0) {
             moby_set_state(moby, 15, -1);
-            ((moby->next_seq) != 0x10 ? anim_start_blended(moby, 0x10, 0, 20) : (void)0);
+            if (moby->next_seq != 0x10) anim_start_blended(moby, 0x10, 0, 20);
         }
         break;
     case 17:
-        if (((moby->anim_flags) & 2) != 0) {
-            path = g_path_l11_table[(pvars->enter_path)];
+        if ((moby->anim_flags & 2) != 0) {
+            path = g_path_l11_table[pvars->enter_path];
             distance = vec_distance_xy((((char *)moby->position)), path + 0x10);
-            other_distance = vec_distance_xy((((char *)moby->position)), path + (*(int *)((char *)(path))) * 0x10);
-            if (other_distance < distance) path_set_follower_nodes(moby, g_path_l11_table[(pvars->enter_path)], 0, (*(int *)((char *)(path))) - 1);
-            else path_set_follower_nodes(moby, g_path_l11_table[(pvars->enter_path)], (*(int *)((char *)(path))) - 1, 0);
+            other_distance = vec_distance_xy((((char *)moby->position)), path + (*(int *)((char *)path)) * 0x10);
+            if (other_distance < distance) path_set_follower_nodes(moby, g_path_l11_table[pvars->enter_path], 0, (*(int *)((char *)path)) - 1);
+            else path_set_follower_nodes(moby, g_path_l11_table[pvars->enter_path], (*(int *)((char *)path)) - 1, 0);
             moby_set_state(moby, 14, -1);
-            ((moby->next_seq) != 0x10 ? anim_start_blended(moby, 0x10, 0, 20) : (void)0);
+            if (moby->next_seq != 0x10) anim_start_blended(moby, 0x10, 0, 20);
         }
         break;
     case 19:
         moby_turn_toward_position((struct family_27f9_object *)moby, g_hero.moby, (float *)&pvars->brake,
                      0.001f, 0.01f, 0.1f);
-        if (((moby->anim_flags) & 2) != 0) {
-            ((moby->next_seq) != 0x17 ? anim_start_blended(moby, 0x17, 0, 20) : (void)0);
+        if ((moby->anim_flags & 2) != 0) {
+            if (moby->next_seq != 0x17) anim_start_blended(moby, 0x17, 0, 20);
             moby_set_state(moby, 0x14, -1);
-            (pvars->move.flags) |= 0x10;
-            if ((pvars->exit_path) != -1) (*(QuadWord *)pvars->goal) = (*(QuadWord *)((char *)(g_path_l11_table[(pvars->exit_path)]) + 0x10));
+            pvars->move.flags |= 0x10;
+            if (pvars->exit_path != -1) (*(QuadWord *)pvars->goal) = (*(QuadWord *)((char *)(g_path_l11_table[pvars->exit_path]) + 0x10));
         }
         break;
     case 20:
         pvars->damage_taken = 1;
         moby_turn_toward_position((struct family_27f9_object *)moby, g_hero.moby, (float *)&pvars->brake,
                      0.001f, 0.01f, 0.1f);
-        moby_set_controller_speed_limits(moby, 0.000555555569f, 0.01666666754f, 0.001163552981f, 0.1047197729f);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(2), PER_SEC(1), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         moby_l01_turn_toward_target((char *)moby, pvars->goal);
         if (vec_distance_xy((((char *)moby->position)), pvars->goal) < 2.0f) {
-            (pvars->move.flags) &= ~0x10;
+            pvars->move.flags &= ~0x10;
             moby_set_state(moby, 0x15, -1);
-            ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 20) : (void)0);
-            if ((pvars->exit_path) != -1) moby_set_state(moby, 0x17, -1);
+            if (moby->next_seq != 0x18) anim_start_blended(moby, 0x18, 0, 20);
+            if (pvars->exit_path != -1) moby_set_state(moby, 0x17, -1);
         }
         break;
     case 22:
-        moby_set_controller_speed_limits(moby, 0.001527777873f, 0.04583333433f, 0.003781547071f, 0.2967060208f);
-        if (path_follow_nodes((char *)moby, g_path_l11_table[(pvars->exit_path)]) != 0) {
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020));
+        if (path_follow_nodes((char *)moby, g_path_l11_table[pvars->exit_path]) != 0) {
             moby_set_state(moby, 0x17, -1);
-            ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 20) : (void)0);
+            if (moby->next_seq != 0x18) anim_start_blended(moby, 0x18, 0, 20);
         }
         break;
     case 23:
-        if (((moby->anim_flags) & 2) != 0) {
-            path = g_path_l11_table[(pvars->exit_path)];
+        if ((moby->anim_flags & 2) != 0) {
+            path = g_path_l11_table[pvars->exit_path];
             distance = vec_distance_xy((((char *)moby->position)), path + 0x10);
-            other_distance = vec_distance_xy((((char *)moby->position)), path + (*(int *)((char *)(path))) * 0x10);
-            if (other_distance < distance) path_set_follower_nodes(moby, g_path_l11_table[(pvars->exit_path)], 0, (*(int *)((char *)(path))) - 1);
-            else path_set_follower_nodes(moby, g_path_l11_table[(pvars->exit_path)], (*(int *)((char *)(path))) - 1, 0);
+            other_distance = vec_distance_xy((((char *)moby->position)), path + (*(int *)((char *)path)) * 0x10);
+            if (other_distance < distance) path_set_follower_nodes(moby, g_path_l11_table[pvars->exit_path], 0, (*(int *)((char *)path)) - 1);
+            else path_set_follower_nodes(moby, g_path_l11_table[pvars->exit_path], (*(int *)((char *)path)) - 1, 0);
             moby_set_state(moby, 22, -1);
-            ((moby->next_seq) != 0x10 ? anim_start_blended(moby, 0x10, 0, 20) : (void)0);
+            if (moby->next_seq != 0x10) anim_start_blended(moby, 0x10, 0, 20);
         }
         break;
     case 28: {
         JobaTribesmanVars *other_pvars;
 
-        if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 3.5f && (pvars->info.health) > 1.0f) {
+        if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 3.5f && pvars->info.health > 1.0f) {
             pvars->damage_taken = 1;
-            moby_set_controller_speed_limits(moby, 0.000555555569f, 0.01666666754f, 0.001163552981f, 0.1047197729f);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(2), PER_SEC(1), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             moby_set_state(moby, 0x1b, -1);
-            ((moby->next_seq) != 0x17 ? anim_start_blended(moby, 0x17, 0, 10) : (void)0);
+            if (moby->next_seq != 0x17) anim_start_blended(moby, 0x17, 0, 10);
             break;
         }
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-            angle = fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1]));
-            if (FastDiffRots((moby->rot[2]), angle) < 0.3490659f) {
-                ((moby->next_seq) != 0x11 ? anim_start_blended(moby, 0x11, 0, 10) : (void)0);
-                moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
+            angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
+            if (FastDiffRots(moby->rot[2], angle) < DEG(20)) {
+                if (moby->next_seq != 0x11) anim_start_blended(moby, 0x11, 0, 10);
+                moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 moby_set_state(moby, 0x22, 2);
                 break;
             }
         }
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-            moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1])));
+            moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             break;
         }
-        if ((pvars->has_route) == 0) {
-            moby_turn_toward_target_and_step((char *)moby, g_hero.motion.pos, (pvars->angle_298));
-        } else if (tribesman_turn_toward_point((char *)moby, (char *)(Vector *)g_hero.motion.pos, (moby->rot[2]), 7.0f, 0.25f, (pvars->angle_298)) != 0 &&
-                   (moby->group) <= g_tribe_group_limit && moby_count_group_not_in_state((moby->group), -1) > 1) {
+        if (pvars->has_route == 0) {
+            moby_turn_toward_target_and_step((char *)moby, g_hero.motion.pos, pvars->angle_298);
+        } else if (tribesman_turn_toward_point((char *)moby, (char *)(Vector *)g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, pvars->angle_298) != 0 &&
+                   moby->group <= g_tribe_group_limit && moby_count_group_not_in_state(moby->group, -1) > 1) {
             unsigned short *ids;
             unsigned int id;
 
-            ids = g_group_id_lists[(moby->group)];
+            ids = g_group_id_lists[moby->group];
             do {
                 Moby *partner;
 
                 id = *ids;
                 partner = (char *)(g_moby_l11_table + (id & 0x7fff) * 0x100);
-                other_pvars = (partner->pvars);
-                if ((other_pvars->mood) == 0) {
+                other_pvars = partner->pvars;
+                if (other_pvars->mood == 0) {
                     distance = vec_distance_xy(partner->position, (Vector *)g_hero.motion.pos);
                     other_distance = vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos);
-                    if (distance < other_distance && (other_pvars->info.health) > 0.0f) {
-                        (other_pvars->mood) = 1;
+                    if (distance < other_distance && other_pvars->info.health > 0.0f) {
+                        other_pvars->mood = 1;
                         pvars->mood = 0;
-                        ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
+                        if (moby->next_seq != 14) anim_start_blended(moby, 14, 0, 10);
                         moby_set_state(moby, 0x18, 3);
                     }
                     break;
@@ -797,21 +798,21 @@ void tribesman_l11_update(Moby *moby)
         JobaTribesmanVars *other_pvars;
         char *linked;
 
-        linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-        other_pvars = (*(char **)((char *)(linked) + 0x68));
-        if ((*(unsigned char *)((char *)(linked) + 0x20)) != 5) {
-            vec_spring_to_target(linked + 0xf0, moby->rot, &pvars->mount_velocity, 0.001163552981f, 0.002327105962f, 0.1047197729f);
+        linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+        other_pvars = (*(char **)((char *)linked + 0x68));
+        if ((*(unsigned char *)((char *)linked + 0x20)) != 5) {
+            vec_spring_to_target(linked + 0xf0, moby->rot, &pvars->mount_velocity, DEG_PER_SEC(4), DEG_PER_SEC(8), PER_SEC(DEG(360)));
             euler_rotation_basis(linked + 0xc0, linked + 0xf0);
-            (*(float *)((char *)(linked) + 0x18)) += (((*(float *)((char *)(other_pvars) + 0x5c)) - 1.2f) - (*(float *)((char *)(linked) + 0x18))) * 0.11f;
+            (*(float *)((char *)linked + 0x18)) += (((*(float *)((char *)other_pvars + 0x5c)) - 1.2f) - (*(float *)((char *)linked + 0x18))) * 0.11f;
         }
         moby_l01_turn_toward_target((char *)moby, linked + 0x10);
-        if (vec_distance_xy((((char *)moby->position)), linked + 0x10) < 1.5f && (*(unsigned char *)((char *)(linked) + 0x20)) != 5) {
-            (*(unsigned char *)((char *)(linked) + 0x20)) = 6;
-            (moby->position[0]) = (*(float *)((char *)(linked) + 0x10));
-            (moby->position[1]) = (*(float *)((char *)(linked) + 0x14));
-            (moby->position[2]) = (*(float *)((char *)(linked) + 0x18)) + 1.5f;
-            pvars->ride_height = (*(float *)((char *)(linked) + 0x18)) + 0.75f;
-            ((moby->next_seq) != 0x1f ? anim_start_blended(moby, 0x1f, 0, 25) : (void)0);
+        if (vec_distance_xy((((char *)moby->position)), linked + 0x10) < 1.5f && (*(unsigned char *)((char *)linked + 0x20)) != 5) {
+            (*(unsigned char *)((char *)linked + 0x20)) = 6;
+            moby->position[0] = (*(float *)((char *)linked + 0x10));
+            moby->position[1] = (*(float *)((char *)linked + 0x14));
+            moby->position[2] = (*(float *)((char *)linked + 0x18)) + 1.5f;
+            pvars->ride_height = (*(float *)((char *)linked + 0x18)) + 0.75f;
+            if (moby->next_seq != 0x1f) anim_start_blended(moby, 0x1f, 0, 25);
             moby_set_state(moby, 0x26, 7);
             pvars->is_mounted = 0;
             moby->command = 1;
@@ -821,20 +822,20 @@ void tribesman_l11_update(Moby *moby)
     case 32: {
         char *linked;
 
-        linked = (char *)(g_moby_l11_table + (pvars->mount_index) * 0x100);
+        linked = (char *)(g_moby_l11_table + pvars->mount_index * 0x100);
         moby_l01_turn_toward_target((char *)moby, linked + 0x10);
         if (vec_distance_xy((((char *)moby->position)), linked + 0x10) < 0.25f) {
             if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 8.0f) {
                 pvars->damage_taken = 1;
-                ((moby->next_seq) != 0x15 ? anim_start_blended(moby, 0x15, 0, 10) : (void)0);
+                if (moby->next_seq != 0x15) anim_start_blended(moby, 0x15, 0, 10);
                 moby_set_state(moby, 0x19, -1);
             } else {
                 pvars->damage_taken = 1;
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1a, 3);
             }
-            if ((pvars->mood) != 0) {
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (pvars->mood != 0) {
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1c, 2);
             }
             moby_set_flag_bit((unsigned char *)linked, 5);
@@ -844,33 +845,33 @@ void tribesman_l11_update(Moby *moby)
     case 38: {
         char *linked;
 
-        linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-        math_spring_float_to_goal((float *)(linked + 0x18), (float *)(&pvars->mount_velocity), (pvars->ride_height),
-                     0.0002777777845f, 0.001666666707f, 0.03333333507f);
-        (moby->position[2]) = (*(float *)((char *)(linked) + 0x18)) + 1.5f;
-        if (math_fabs((*(float *)((char *)(linked) + 0x18)) - (pvars->ride_height)) < 0.1f) {
-            ((moby->next_seq) != 0x20 ? anim_start_blended(moby, 0x20, 0, 5) : (void)0);
+        linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+        math_spring_float_to_goal((float *)(linked + 0x18), (float *)(&pvars->mount_velocity), pvars->ride_height,
+                     PER_SEC_SQ(1), PER_SEC_SQ(6), PER_SEC(2));
+        moby->position[2] = (*(float *)((char *)linked + 0x18)) + 1.5f;
+        if (math_fabs((*(float *)((char *)linked + 0x18)) - pvars->ride_height) < 0.1f) {
+            if (moby->next_seq != 0x20) anim_start_blended(moby, 0x20, 0, 5);
             moby_set_state(moby, 0x27, -1);
-            ((*(unsigned char *)((char *)(linked) + 0x43)) != 1 ? anim_start_blended(linked, 1, 0, 5) : (void)0);
+            if ((*(unsigned char *)((char *)linked + 0x43)) != 1) anim_start_blended(linked, 1, 0, 5);
         }
-        angle = fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1]));
-        if (FastDiffRots((moby->rot[2]), angle) < 0.26179942f && (*(unsigned char *)((char *)(linked) + 0x43)) != 1) {
+        angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
+        if (FastDiffRots(moby->rot[2], angle) < DEG_PER_SEC(900) && (*(unsigned char *)((char *)linked + 0x43)) != 1) {
             anim_start_blended(linked, 1, 0, 5);
-            ((moby->next_seq) != 0x20 ? anim_start_blended(moby, 0x20, 0, 5) : (void)0);
+            if (moby->next_seq != 0x20) anim_start_blended(moby, 0x20, 0, 5);
             break;
         }
-        if ((*(unsigned char *)((char *)(linked) + 0x42)) != 1) break;
+        if ((*(unsigned char *)((char *)linked + 0x42)) != 1) break;
         if (math_is_value_within_step(linked, 6.0f) != 0 || math_is_value_within_step(linked, 12.0f) != 0 || math_is_value_within_step(linked, 0.0f) != 0) {
             moby_transform_joint_to_world(linked, 1, (char *)&offset);
             FastVecSub(&side, (Vector *)g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
-            robot_spawn_debris(linked, &side, &offset, 0, (float)(pvars->info.attack_damage[1]));
+            robot_spawn_debris(linked, &side, &offset, 0, (float)pvars->info.attack_damage[1]);
             break;
         } else if (math_is_value_within_step(linked, 3.0f) != 0 || math_is_value_within_step(linked, 9.0f) != 0 || math_is_value_within_step(linked, 15.0f) != 0) {
             moby_transform_joint_to_world(linked, 0, (char *)&offset);
             FastVecSub(&side, (Vector *)g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
-            robot_spawn_debris(linked, &side, &offset, 0, (float)(pvars->info.attack_damage[1]));
+            robot_spawn_debris(linked, &side, &offset, 0, (float)pvars->info.attack_damage[1]);
             break;
         }
         break;
@@ -878,18 +879,18 @@ void tribesman_l11_update(Moby *moby)
     case 39: {
         char *linked;
 
-        linked = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
+        linked = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
         if (math_is_value_within_step(linked, 6.0f) != 0 || math_is_value_within_step(linked, 12.0f) != 0 || math_is_value_within_step(linked, 0.0f) != 0) {
             moby_transform_joint_to_world(linked, 1, (char *)&offset);
             FastVecSub(&side, (Vector *)g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
-            robot_spawn_debris(linked, &side, &offset, 0, (float)(pvars->info.attack_damage[1]));
+            robot_spawn_debris(linked, &side, &offset, 0, (float)pvars->info.attack_damage[1]);
             break;
         } else if (math_is_value_within_step(linked, 3.0f) != 0 || math_is_value_within_step(linked, 9.0f) != 0 || math_is_value_within_step(linked, 15.0f) != 0) {
             moby_transform_joint_to_world(linked, 0, (char *)&offset);
             FastVecSub(&side, (Vector *)g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
-            robot_spawn_debris(linked, &side, &offset, 0, (float)(pvars->info.attack_damage[1]));
+            robot_spawn_debris(linked, &side, &offset, 0, (float)pvars->info.attack_damage[1]);
             break;
         }
         break;
@@ -898,102 +899,102 @@ void tribesman_l11_update(Moby *moby)
         char *node, *next;
         Moby *mount;
 
-        if ((pvars->route_path) == -1) break;
-        moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001939254929f, 0.005817765370f);
-        node = g_path_l11_table[(pvars->route_path)] + (pvars->route_point) * 0x10;
-        mount = (char *)(g_moby_l11_table + (pvars->linked_moby_3) * 0x100);
-        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan((*(float *)((char *)(node) + 0x10)) - (moby->position[0]), (*(float *)((char *)(node) + 0x14)) - (moby->position[1])));
-        (moby->position[0]) = (mount->position[0]);
-        (moby->position[1]) = (mount->position[1]);
-        (moby->position[2]) = (mount->position[2]) + 1.5f;
+        if (pvars->route_path == -1) break;
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC_SQ(400), PER_SEC(DEG(20)));
+        node = g_path_l11_table[pvars->route_path] + pvars->route_point * 0x10;
+        mount = (char *)(g_moby_l11_table + pvars->linked_moby_3 * 0x100);
+        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan((*(float *)((char *)node + 0x10)) - moby->position[0], (*(float *)((char *)node + 0x14)) - moby->position[1]));
+        moby->position[0] = mount->position[0];
+        moby->position[1] = mount->position[1];
+        moby->position[2] = mount->position[2] + 1.5f;
         euler_rotation_basis(mount->rot_rows, moby->rot);
-        next = g_path_l11_table[(pvars->route_path)] + (pvars->route_point) * 0x10;
-        angle = fast_arc_tan((*(float *)((char *)(next) + 0x10)) - (moby->position[0]), (*(float *)((char *)(next) + 0x14)) - (moby->position[1]));
-        if (FastDiffRots((moby->rot[2]), angle) <= 0.087266475f) {
-            ++(pvars->route_point);
-            if ((pvars->route_point) > 1) pvars->route_point = 0;
-            if ((moby->seq) == 0x20 && (moby->state_time) > 120) {
-                ((moby->next_seq) != 0x1f ? anim_start_blended(moby, 0x1f, 0, 10) : (void)0);
+        next = g_path_l11_table[pvars->route_path] + pvars->route_point * 0x10;
+        angle = fast_arc_tan((*(float *)((char *)next + 0x10)) - moby->position[0], (*(float *)((char *)next + 0x14)) - moby->position[1]);
+        if (FastDiffRots(moby->rot[2], angle) <= DEG(5)) {
+            ++pvars->route_point;
+            if (pvars->route_point > 1) pvars->route_point = 0;
+            if (moby->seq == 0x20 && moby->state_time > 120) {
+                if (moby->next_seq != 0x1f) anim_start_blended(moby, 0x1f, 0, 10);
                 anim_start_blended(mount, 0, 0, 10);
             }
         }
-        if ((pvars->is_mounted) != 0) {
+        if (pvars->is_mounted != 0) {
             STUB_printf(g_str_tribesman_debug);
-            ((moby->next_seq) != 0x20 ? anim_start_blended(moby, 0x20, 0, 5) : (void)0);
+            if (moby->next_seq != 0x20) anim_start_blended(moby, 0x20, 0, 5);
             anim_start_blended(mount, 1, 0, 5);
             pvars->is_mounted = 0;
             moby->state_time = 0;
         }
-        if ((moby->seq) != 0x20) break;
+        if (moby->seq != 0x20) break;
         if (math_is_value_within_step(mount, 6.0f) != 0 || math_is_value_within_step(mount, 12.0f) != 0 || math_is_value_within_step(mount, 0.0f) != 0) {
             moby_transform_joint_to_world(mount, 1, (char *)&offset);
-            vec_build_spherical_offset(side.v, 0.5f, (moby->rot[2]),
+            vec_build_spherical_offset(side.v, 0.5f, moby->rot[2],
                           fast_arc_tan(vec_distance_xy(&offset, (Vector *)g_hero.motion.near_ground_point), g_hero.motion.near_ground_point[2] - offset.v[2]));
-            robot_spawn_debris(mount, &side, &offset, 0, (float)(pvars->info.attack_damage[1]));
+            robot_spawn_debris(mount, &side, &offset, 0, (float)pvars->info.attack_damage[1]);
         } else if (math_is_value_within_step(mount, 3.0f) != 0 || math_is_value_within_step(mount, 9.0f) != 0 || math_is_value_within_step(mount, 15.0f) != 0) {
             moby_transform_joint_to_world(mount, 0, (char *)&offset);
-            vec_build_spherical_offset(side.v, 0.5f, (moby->rot[2]),
+            vec_build_spherical_offset(side.v, 0.5f, moby->rot[2],
                           fast_arc_tan(vec_distance_xy(&offset, (Vector *)g_hero.motion.near_ground_point), g_hero.motion.near_ground_point[2] - offset.v[2]));
-            robot_spawn_debris(mount, &side, &offset, 0, (float)(pvars->info.attack_damage[1]));
+            robot_spawn_debris(mount, &side, &offset, 0, (float)pvars->info.attack_damage[1]);
         }
         break;
     }
     case 24:
         pvars->damage_taken = 0;
-        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1])));
-        if (((moby->anim_flags) & 2) == 0 && (pvars->is_jumping) == 0 && (moby->seq) != 15) break;
+        moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
+        if ((moby->anim_flags & 2) == 0 && pvars->is_jumping == 0 && moby->seq != 15) break;
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 8.0f) {
             pvars->damage_taken = 1;
-            ((moby->next_seq) != 0x15 ? anim_start_blended(moby, 0x15, 0, 10) : (void)0);
+            if (moby->next_seq != 0x15) anim_start_blended(moby, 0x15, 0, 10);
             moby_set_state(moby, 0x19, -1);
         } else {
             pvars->damage_taken = 1;
-            ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
             moby_set_state(moby, 0x1a, 3);
         }
-        if ((pvars->mood) != 0) {
-            ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+        if (pvars->mood != 0) {
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
             moby_set_state(moby, 0x1c, 2);
         }
         break;
     case 31:
-        moby_l01_turn_toward_target((char *)moby, (pvars->mount) + 0x10);
-        if (vec_distance_xy((((char *)moby->position)), (pvars->mount) + 0x10) < 2.1f) {
-            ((moby->next_seq) != 0 ? anim_start_blended(moby, 0, 0, 20) : (void)0);
+        moby_l01_turn_toward_target((char *)moby, pvars->mount + 0x10);
+        if (vec_distance_xy((((char *)moby->position)), pvars->mount + 0x10) < 2.1f) {
+            if (moby->next_seq != 0) anim_start_blended(moby, 0, 0, 20);
             moby_set_state(moby, 0x21, -1);
         }
         break;
     case 33:
-        MobySpringTurn((struct family_27f9_object *)moby, (*(float *)((char *)((pvars->mount)) + 0xf8)), (float *)&pvars->brake, 0.003f, 0.03f, 0.1047197729f);
-        FastVecSub(&offset, (pvars->mount) + 0x10, (((char *)moby->position)));
-        vec_scale_to_length(&offset, &offset, 0.1000000089f);
+        MobySpringTurn((struct family_27f9_object *)moby, (*(float *)((char *)((pvars->mount)) + 0xf8)), (float *)&pvars->brake, 0.003f, 0.03f, PER_SEC(DEG(360)));
+        FastVecSub(&offset, pvars->mount + 0x10, (((char *)moby->position)));
+        vec_scale_to_length(&offset, &offset, PER_SEC(6));
         FastVecAdd((((char *)moby->position)), (((char *)moby->position)), &offset);
-        if (vec_distance_xy((((char *)moby->position)), (pvars->mount) + 0x10) < 0.05f) {
+        if (vec_distance_xy((((char *)moby->position)), pvars->mount + 0x10) < 0.05f) {
             moby_set_state(moby, 1, 5);
             {
-                char *dock = (pvars->mount);
+                char *dock = pvars->mount;
 
-                (*(QuadWord *)moby->position) = (*(QuadWord *)((char *)(dock) + 0x10));
-                (*(QuadWord *)moby->rot) = (*(QuadWord *)((char *)(dock) + 0xf0));
+                (*(QuadWord *)moby->position) = (*(QuadWord *)((char *)dock + 0x10));
+                (*(QuadWord *)moby->rot) = (*(QuadWord *)((char *)dock + 0xf0));
             }
             ((int)moby->collision) = 0;
-            (moby->flags) &= 0xafff;
+            moby->flags &= 0xafff;
             {
                 char *dock_state = (*(char **)((char *)((pvars->mount)) + 0x68));
 
-                (*(char **)((char *)(dock_state) + 0x27c)) = (char *)moby;
-                (*(int *)((char *)(dock_state) + 0x2c8)) = 0;
+                (*(char **)((char *)dock_state + 0x27c)) = (char *)moby;
+                (*(int *)((char *)dock_state + 0x2c8)) = 0;
             }
             ((char *)pvars->child_280) = CreateMoby(0x911 /* moby class 2321 */);
             if (((char *)pvars->child_280) != 0) {
-                (pvars->child_280->update_dist) = (moby->update_dist);
-                (pvars->child_280->in_view) = 0;
+                pvars->child_280->update_dist = moby->update_dist;
+                pvars->child_280->in_view = 0;
                 refresh_moby_spatial_bounds(((char *)pvars->child_280));
                 {
                     char *carrier = ((char *)pvars->child_280);
 
-                    (*(QuadWord *)((char *)(carrier) + 0x10)) = (*(QuadWord *)moby->position);
-                    (*(float *)((char *)(carrier) + 0x18)) += 0.75f;
+                    (*(QuadWord *)((char *)carrier + 0x10)) = (*(QuadWord *)moby->position);
+                    (*(float *)((char *)carrier + 0x18)) += 0.75f;
                 }
             }
             pvars->can_attack = 1;
@@ -1002,75 +1003,75 @@ void tribesman_l11_update(Moby *moby)
     case 25:
         moby_turn_toward_position((struct family_27f9_object *)moby, g_hero.moby, (float *)&pvars->brake, 0.001f, 0.01f, 0.1f);
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) > 12.0f) {
-            ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
             moby_set_state(moby, 0x1a, -1);
         }
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-            ((moby->next_seq) != 0x11 ? anim_start_blended(moby, 0x11, 0, 10) : (void)0);
+            if (moby->next_seq != 0x11) anim_start_blended(moby, 0x11, 0, 10);
             moby_set_state(moby, 0x22, -1);
         }
-        if (math_random_int_below(3) == 1 && ((moby->anim_flags) & 2) != 0) {
-            ((moby->next_seq) != 0x19 ? anim_start_blended(moby, 0x19, 0, 10) : (void)0);
-            if (math_random_int_below(3) == 1) ((moby->next_seq) != 0x18 ? anim_start_blended(moby, 0x18, 0, 10) : (void)0);
+        if (math_random_int_below(3) == 1 && (moby->anim_flags & 2) != 0) {
+            if (moby->next_seq != 0x19) anim_start_blended(moby, 0x19, 0, 10);
+            if (math_random_int_below(3) == 1) (moby->next_seq != 0x18 ? anim_start_blended(moby, 0x18, 0, 10) : (void)0);
             moby_set_state(moby, 0x18, 3);
         }
         break;
     case 26:
-        if ((pvars->has_route) != 0) {
-            if (tribesman_turn_toward_point((char *)moby, (char *)(Vector *)g_hero.motion.pos, (moby->rot[2]), 7.0f, 0.25f, (pvars->angle_298)) != 0) {
-                ((moby->next_seq) != 0x15 ? anim_start_blended(moby, 0x15, 0, 10) : (void)0);
+        if (pvars->has_route != 0) {
+            if (tribesman_turn_toward_point((char *)moby, (char *)(Vector *)g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, pvars->angle_298) != 0) {
+                if (moby->next_seq != 0x15) anim_start_blended(moby, 0x15, 0, 10);
                 moby_set_state(moby, 0x19, -1);
             }
         } else {
-            moby_turn_toward_target_and_step((char *)moby, g_hero.motion.pos, (pvars->angle_298));
+            moby_turn_toward_target_and_step((char *)moby, g_hero.motion.pos, pvars->angle_298);
         }
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 8.0f) {
-            ((moby->next_seq) != 0x15 ? anim_start_blended(moby, 0x15, 0, 10) : (void)0);
+            if (moby->next_seq != 0x15) anim_start_blended(moby, 0x15, 0, 10);
             moby_set_state(moby, 0x19, -1);
         }
         break;
     case 27:
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-            angle = fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1]));
-            if (FastDiffRots((moby->rot[2]), angle) < 0.3490659f) {
-                ((moby->next_seq) != 0x11 ? anim_start_blended(moby, 0x11, 0, 6) : (void)0);
-                moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
+            angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
+            if (FastDiffRots(moby->rot[2], angle) < DEG(20)) {
+                if (moby->next_seq != 0x11) anim_start_blended(moby, 0x11, 0, 6);
+                moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 moby_set_state(moby, 0x22, 2);
                 break;
             }
         }
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-            moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - (moby->position[0]), g_hero.motion.pos[1] - (moby->position[1])));
+            moby_step_controller(moby, (((char *)moby->position)), fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             break;
         }
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) > 5.0f) {
-            moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
-            ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+            if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
             moby_set_state(moby, 0x1c, -1);
         } else {
-            moby_set_controller_speed_limits(moby, 0.000555555569f, 0.01666666754f, 0.001163552981f, 0.1047197729f);
-            moby_turn_toward_target_and_step((char *)moby, g_hero.motion.pos, (pvars->angle_298));
+            moby_set_controller_speed_limits(moby, PER_SEC_SQ(2), PER_SEC(1), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+            moby_turn_toward_target_and_step((char *)moby, g_hero.motion.pos, pvars->angle_298);
         }
         break;
     case 30:
         if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-            ((moby->next_seq) != 0x11 ? anim_start_blended(moby, 0x11, 0, 2) : (void)0);
+            if (moby->next_seq != 0x11) anim_start_blended(moby, 0x11, 0, 2);
             moby_set_state(moby, 0x22, -1);
             pvars->escape_path = -1;
-            (pvars->move.braking) = 0.0008333333535f;
+            pvars->move.braking = PER_SEC_SQ(3);
         } else {
-            (pvars->move.braking) = 0.004166666884f;
-            if (path_follow_nodes((char *)moby, g_path_l11_table[(pvars->escape_path)]) != 0) {
-                if ((pvars->mood) == 1) {
-                    ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+            pvars->move.braking = PER_SEC_SQ(15);
+            if (path_follow_nodes((char *)moby, g_path_l11_table[pvars->escape_path]) != 0) {
+                if (pvars->mood == 1) {
+                    if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                     moby_set_state(moby, 0x1c, 2);
                 } else {
                     pvars->damage_taken = 1;
                     if (math_random_int_below(3) == 1) {
-                        ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
+                        if (moby->next_seq != 14) anim_start_blended(moby, 14, 0, 10);
                         moby_set_state(moby, 0x18, 3);
                     } else {
-                        ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                        if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                         moby_set_state(moby, 0x1a, 3);
                     }
                 }
@@ -1083,42 +1084,42 @@ void tribesman_l11_update(Moby *moby)
 
         pvars->damage_taken = 0;
         range = moby_get_anim_value((char *)moby);
-        if ((moby->seq) == 0x11 && range >= 10.0f && range <= 15.0f) {
+        if (moby->seq == 0x11 && range >= 10.0f && range <= 15.0f) {
             moby_transform_joint_to_world((char *)moby, 2, (char *)&offset);
-            side.v[0] = FastCos((moby->rot[2])) * 0.5f;
-            side.v[1] = FastSin((moby->rot[2])) * 0.5f;
+            side.v[0] = FastCos(moby->rot[2]) * 0.5f;
+            side.v[1] = FastSin(moby->rot[2]) * 0.5f;
             side.v[2] = 0.0f;
             FastVecAdd(&offset, &offset, &side);
-            coll_sweep_from_object(moby, &offset, 0.4f, 1, (pvars->touch_damage), 1.0f, 0, 1, 0);
-            side.v[0] = FastCos((moby->rot[2]));
-            side.v[1] = FastSin((moby->rot[2]));
+            coll_sweep_from_object(moby, &offset, 0.4f, 1, pvars->touch_damage, 1.0f, 0, 1, 0);
+            side.v[0] = FastCos(moby->rot[2]);
+            side.v[1] = FastSin(moby->rot[2]);
             side.v[2] = 0.0f;
             FastVecAdd(&offset, &offset, &side);
-            coll_sweep_from_object(moby, &offset, 0.4f, 1, (pvars->touch_damage), 1.0f, 0, 1, 0);
+            coll_sweep_from_object(moby, &offset, 0.4f, 1, pvars->touch_damage, 1.0f, 0, 1, 0);
         } else moby->anim_speed = 1.0f;
-        if (((moby->anim_flags) & 2) == 0) break;
-        if ((pvars->info.health) > 1.0f) {
-            ((moby->next_seq) != 0x22 ? anim_start_blended(moby, 0x22, 0, 10) : (void)0);
-            if (math_random_int_below(2) == 1) ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
+        if ((moby->anim_flags & 2) == 0) break;
+        if (pvars->info.health > 1.0f) {
+            if (moby->next_seq != 0x22) anim_start_blended(moby, 0x22, 0, 10);
+            if (math_random_int_below(2) == 1) (moby->next_seq != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
             moby_set_state(moby, 0x23, -1);
         } else {
-            ((moby->next_seq) != 0x22 ? anim_start_blended(moby, 0x22, 0, 10) : (void)0);
-            if (math_random_int_below(2) == 1) ((moby->next_seq) != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
+            if (moby->next_seq != 0x22) anim_start_blended(moby, 0x22, 0, 10);
+            if (math_random_int_below(2) == 1) (moby->next_seq != 14 ? anim_start_blended(moby, 14, 0, 10) : (void)0);
             moby_set_state(moby, 0x23, -1);
         }
-        if ((moby->behavior) != 2) {
+        if (moby->behavior != 2) {
             moby_set_state(moby, 0x19, -1);
-            ((moby->next_seq) != 0x15 ? anim_start_blended(moby, 0x15, 0, 10) : (void)0);
+            if (moby->next_seq != 0x15) anim_start_blended(moby, 0x15, 0, 10);
         }
         break;
     }
     case 35:
-        if (((moby->anim_flags) & 2) != 0) {
+        if ((moby->anim_flags & 2) != 0) {
             if (vec_distance_xy((((char *)moby->position)), (Vector *)g_hero.motion.pos) < 2.5f) {
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1c, -1);
             } else {
-                ((moby->next_seq) != 15 ? anim_start_blended(moby, 15, 0, 10) : (void)0);
+                if (moby->next_seq != 15) anim_start_blended(moby, 15, 0, 10);
                 moby_set_state(moby, 0x1c, -1);
             }
         }
@@ -1128,5 +1129,5 @@ void tribesman_l11_update(Moby *moby)
         break;
     }
     tribesman_rearm_guard_nodes((char *)moby);
-    if (math_fabs((moby->position[2]) - previous_z) < 0.005f) (moby->position[2]) = previous_z;
+    if (math_fabs(moby->position[2] - previous_z) < 0.005f) moby->position[2] = previous_z;
 }

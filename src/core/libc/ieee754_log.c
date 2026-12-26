@@ -45,7 +45,7 @@ f64 __ieee754_log(f64 x) {
 
 	do {
 	    log_ieee_double_shape_type ew_u;
-	    ew_u.value = (x);
+	    ew_u.value = x;
 	    (high_word) = ew_u.parts.msw;
 	    (low_word) = ew_u.parts.lsw;
 	} while (0);
@@ -58,7 +58,7 @@ f64 __ieee754_log(f64 x) {
 	    exponent -= 54; x *= two54; /* subnormal number, scale up x */
 	    do {
 		log_ieee_double_shape_type gh_u;
-		gh_u.value = (x);
+		gh_u.value = x;
 		(high_word) = gh_u.parts.msw;
 	    } while (0);
 	}
@@ -68,7 +68,7 @@ f64 __ieee754_log(f64 x) {
 	i = (high_word+0x95f64)&0x100000;
 	do {	/* normalize x or x/2 */
 	    log_ieee_double_shape_type sh_u;
-	    sh_u.value = (x);
+	    sh_u.value = x;
 	    sh_u.parts.msw = (high_word|(i^0x3ff00000));
 	    (x) = sh_u.value;
 	} while (0);

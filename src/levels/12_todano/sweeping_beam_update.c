@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -133,7 +134,7 @@ Destroy:
     default:
         return;
     }
-    state->phase += 0.00833333377f;
+    state->phase += PER_SEC_SQ(30);
     if (state->phase > 1.0f)
         state->phase -= 1.0f;
     {

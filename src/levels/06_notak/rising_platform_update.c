@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/rising_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -83,11 +84,11 @@ void rising_l06_platform_update(Moby *moby)
         state->handle = PlayMobySound(0, 4, moby);
     }
     math_step_value_toward_target(&moby->position[2], &state->velocity, state->goal[2],
-                  0.001944444492f, 0.001666666707f, 0.1000000089f);
+                  PER_SEC_SQ(7), PER_SEC_SQ(6), PER_SEC(6));
     break;
     case 3:
     math_step_value_toward_target(&moby->position[2], &state->velocity, state->home[2],
-                  0.001944444492f, 0.001666666707f, 0.1000000089f);
+                  PER_SEC_SQ(7), PER_SEC_SQ(6), PER_SEC(6));
     if (moby->position[2] >= state->home[2]) {
     handle = state->handle;
     if (handle != -1) {
@@ -98,7 +99,7 @@ void rising_l06_platform_update(Moby *moby)
     state->handle = -1;
         if (!hero_is_current_selected_id(moby)) {
             state->wait_frames = state->start_wait;
-            (state->start_hold)--;
+            state->start_hold--;
             moby->state = 1;
         }
     } else {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/big_burst_spark_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -42,11 +43,11 @@ void big_burst_spark_emitter_update(Moby *self) {
     case 2:
         if (fast_dec_word_timer((s32 *)&st->burst_delay) || st->burst_delay >= 91) {
             *(VecQuad *)vec = 0;
-            vec[1] = -0.0166666675f;
-            vec[2] = 0.0500000045f;
+            vec[1] = -PER_SEC(1);
+            vec[2] = PER_SEC(3);
             matrix_mul_vec3(vec, vec, self->rot_rows);
-            part_l00_spawn_spark_burst(self, &g_big_burst_spark_offset_gp, 0.0f, vec, 0.0333333351f, math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
-            part_l00_spawn_spark_burst(self, &g_big_burst_spark_offset_gp, 0.0f, vec, 0.0333333351f, math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
+            part_l00_spawn_spark_burst(self, &g_big_burst_spark_offset_gp, 0.0f, vec, PER_SEC(2), math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
+            part_l00_spawn_spark_burst(self, &g_big_burst_spark_offset_gp, 0.0f, vec, PER_SEC(2), math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
             st->burst_delay = math_random_int_range(45, 90);
         }
         break;

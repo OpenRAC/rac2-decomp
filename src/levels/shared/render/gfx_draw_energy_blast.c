@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -163,8 +164,8 @@ void gfx_draw_energy_blast(Moby *object)
     FastVecCross(basis[1],basis[0],uv.f);vec_scale_to_length(basis[1],basis[1],1.0f);FastVecCross(basis[2],basis[1],basis[0]);
     radius=effect->radius;
     math_apply_axis_rotation_to_quat(basis[1],basis[1],basis[0],radius);math_apply_axis_rotation_to_quat(basis[2],basis[2],basis[0],radius);
-    effect->radius=FastAddRotations(effect->radius,effect->speed*0.017453294f*g_energy_blast_spin_scale);
-    math_build_axis_angle_quat(rotation,basis[0],1.5707965f);
+    effect->radius=FastAddRotations(effect->radius,effect->speed*DEG(1)*g_energy_blast_spin_scale);
+    math_build_axis_angle_quat(rotation,basis[0],DEG(90));
     for(j=0;j<4;j++) {
         {
             int i;

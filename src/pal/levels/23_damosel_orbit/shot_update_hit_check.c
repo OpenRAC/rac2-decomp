@@ -49,7 +49,7 @@ void shot_update_hit_check_pal(Moby *shot, void *ray_start) {
         }
         part_start_random_scale_effect(shot->position, 0xA, 1);
     } else {
-        *(VecQuad *)&dir = *(VecQuad *)shot->position;
+        vec_copy(&dir, shot->position);
         part_start_random_scale_effect(&dir, 0xF, 0);
     }
     shot->state = 2;

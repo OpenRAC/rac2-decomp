@@ -40,7 +40,7 @@ typedef struct {
 
 #define POSITION(node, step, base, col, row) \
     widget_set_position(node, ((step)[0] * (float)(col) + (base)[0]) + grid->origin[0], \
-                        ((step)[1] * (float)(row) + (base)[1]) + grid->origin[1], 0.0f, 0.0f)
+                        ((step)[1] * (float)row + (base)[1]) + grid->origin[1], 0.0f, 0.0f)
 typedef struct {
     int reserved[2];
     short adjustment, pad;

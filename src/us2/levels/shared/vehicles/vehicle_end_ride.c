@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -41,7 +42,7 @@ void vehicle_end_ride_us2(Moby *moby)
     g_hero.move_lock_timer = 10;
     g_hero.ship_moby = 0;
     pad_clear_port_state();
-    g_hero.motion.platform_delta[2] = 0.16666667f;
+    g_hero.motion.platform_delta[2] = PER_SEC(10);
     g_hero.ship_class = -1;
     if (vars->unk_074 != 0)
         DeleteMoby((void *)vars->unk_074);

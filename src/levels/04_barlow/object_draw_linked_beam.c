@@ -42,12 +42,12 @@ extern char *g_linked_record_table __attribute__((sda));
 void object_draw_linked_beam(char *mobyArg)
 {
     Moby *moby = mobyArg;
-    char *vars = moby->pvars;
-    char *linked = *(char **)(vars + 0x2AC);
+    BarlowCreatureVars *vars = moby->pvars;
+    Moby *linked = vars->target_moby;
     Buffer start;
 
     if (linked != 0) {
-        char *linkedVars = *(char **)(linked + 0x68);
+        char *linkedVars = linked->pvars;
 
         moby_transform_joint_to_world(*(char **)(linkedVars + 0x288), 0, &start);
         start.f[4] = FastCos(moby->rot[2]) * 0.1f;

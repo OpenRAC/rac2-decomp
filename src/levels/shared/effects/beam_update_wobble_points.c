@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/lancer.h"
 #include "pvars/minirocket_tube.h"
@@ -153,7 +154,7 @@ void EmitLayeredSparks(Moby *moby)
     FastVecAdd(position, position, moby->position);
     FastVecScale(offset, moby->rot_rows, 0.275f);
     FastVecAdd(position, position, offset);
-    FastVecScale(velocity, moby->rot_rows[1], 0.1000000089f);
+    FastVecScale(velocity, moby->rot_rows[1], PER_SEC(6));
     for (count = 3; count >= 0; count--) {
         Particle *particle;
         rotation = math_random_int_below(16);
@@ -172,7 +173,7 @@ void EmitLayeredSparks(Moby *moby)
     }
     rotation = 16;
     style = 2;
-    size = 15750.0009765625f;
+    size = 15750.001f;
     secondKind = 2;
     secondAlpha = 127;
     for (count = 2; count >= 0; count--) {
@@ -226,7 +227,7 @@ void EmitParticleTrailLayers(Moby *moby)
     FastVecAdd(point, point, offset);
     FastVecScale(step, moby->rot_rows[2], 0.15f);
     FastVecAdd(point, point, step);
-    FastVecScale(step, moby->rot_rows[2], -0.03333333507f);
+    FastVecScale(step, moby->rot_rows[2], -PER_SEC(2));
     for (i = 8; i >= 0; i--) {
         Particle *particle;
         int rotation;

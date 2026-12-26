@@ -33,7 +33,7 @@ void vec_store_transformed_entry(Moby *self, int idx, void *p, float x, float y)
         FastVecSub(vec, p, self->position);
         transform_vector(vec, vec, matrix);
         FastVecScale(vec, vec, scale);
-        *(VecQuad *)((Ent *)cursor)->v10 = *(VecQuad *)vec;
+        vec_copy(((Ent *)cursor)->v10, vec);
         ((Ent *)cursor)->f4 = y * scale;
         ((Ent *)cursor)->v10[3] = x * scale;
     }

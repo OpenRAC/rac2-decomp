@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "vector_math.h"
@@ -31,7 +32,7 @@ void moby_init_launched_object_pal(Moby *moby, struct LaunchState *launch, int a
     launch->direction[2] = launch->height;
     launch->direction[3] = 1.0f;
     {
-        float heading = FastAddRotations(angle, 3.141593f);
+        float heading = FastAddRotations(angle, DEG(180));
         short lifetime = 250;
         active = 1;
         launch->age = 0;

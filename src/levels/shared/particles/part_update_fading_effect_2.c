@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/pad.h"
 /*
  * Three particle updates of level 0, the nearest point on a path, and the small functions that the pages of the pause
  * menu call. The functions stay together because they are one compiled object.
@@ -128,18 +129,18 @@ typedef struct {
 #define VERY_FAR 1000000000.0f
 
 /* Moves an index of a list by delta. With wrap it goes round, else it stops at the ends. */
-s32 path_advance_index(const s32 *count, s32 index, s32 delta, s32 wrap)
-{
-    if (wrap != 0) {
-        index = (index + delta + *count) % *count;
-    } else {
-        index += delta;
-        if (delta < 0) {
-            if (index < 0) {
+/* rac1-decomp src/overlays/shared/moby_ground_collision.c: offset_path_index() */
+int path_advance_index(int *count, int index, int step, int loops) {
+    if (loops)
+        index = (index + step + *count) % *count;
+    else {
+        index += step;
+        if (step < 0) {
+            if (index < 0)
                 index = 0;
-            }
-        } else if (index > *count - 1) {
-            index = *count - 1;
+        } else {
+            if (index > *count - 1)
+                index = *count - 1;
         }
     }
     return index;
@@ -299,15 +300,6 @@ typedef struct {
     /* 0x134 */ s32 close_locked; /* not 0: the buttons do not close the menu */
 } PauseMenu;
 
-typedef struct {
-    u8 unk_00[0x1C4];
-    /* 0x1C4 */ s32 pressed;
-} PadState;
-
-#define PAD_TRIANGLE 0x0010
-#define PAD_CROSS 0x0040
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x34];
@@ -335,8 +327,6 @@ typedef struct {
 #define MENU_LIST_PAGE 0x3EDB8
 
 extern PauseMenu g_pause_input_state;
-extern PadState g_pad_state[];
-extern int g_menu_input_flags; /* the pressed buttons */
 extern int g_level_reset_value;
 extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
 
@@ -500,7 +490,7 @@ int return_l00_zero_9(void)
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
 int pad_run_input_update_return_zero(void)
 {
-    module_l00_call_handler_with_arg_15(g_menu_input_flags);
+    module_l00_call_handler_with_arg_15(g_pad_state.pressed_unmasked);
     return 0;
 }
 
@@ -517,7 +507,7 @@ int level_l00_run_setup_return_zero_3(void)
 int pad_l00_update_input_callback(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -545,8 +535,8 @@ done:
 int pad_update_input_callback_with_request(void)
 {
     int result = 0;
-    PadState *pad = g_pad_state;
-    int pressed = pad->pressed;
+    PadState *pad = &g_pad_state;
+    int pressed = pad->pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -566,7 +556,7 @@ done:
         result = 1;
     } else {
         module_l00_call_handler_with_arg_12(pressed);
-        if ((pad->pressed & PAD_CROSS) && D_L00_001A904C_3) {
+        if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
             MenuEntry *entry = tab_screen_get_selected_entry(D_L00_001A904C_3 + MENU_TABS);
             MenuAction request;
 
@@ -600,7 +590,7 @@ unsigned long long level_l00_run_setup_return_zero_long_3(void)
 int pad_l00_update_input_callback_2(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -637,7 +627,7 @@ unsigned long long level_l00_run_setup_return_zero_long_4(void)
 int pad_l00_update_input_callback_3(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -674,7 +664,7 @@ int level_l00_run_setup_return_zero_5(void)
 int pad_l00_update_input_callback_4(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -711,7 +701,7 @@ int level_l00_run_setup_return_zero_6(void)
 int pad_l00_update_input_callback_5(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -757,7 +747,7 @@ int level_l00_run_setup_return_zero_8(void)
 int pad_l00_update_input_callback_6(void)
 {
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -794,8 +784,8 @@ long setup_l00_run_three_return_zero(void)
 int input_l00_callback_send_request(void)
 {
     int result = 0;
-    PadState *pad = g_pad_state;
-    int pressed = pad->pressed;
+    PadState *pad = &g_pad_state;
+    int pressed = pad->pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -815,7 +805,7 @@ done:
         result = 1;
     } else {
         level_l00_call_module_handler_with_arg_2(pressed);
-        if ((pad->pressed & PAD_CROSS) && D_L00_001A904C_3) {
+        if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
             MenuEntry *entry = (MenuEntry *)list_page_get_selected_record(D_L00_001A904C_3 + MENU_LIST_PAGE);
             MenuAction request;
 
@@ -857,14 +847,14 @@ int table_store_entry_in_object(MenuWidget *widget)
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
 int input_l00_update_return_zero(void)
 {
-    level_l00_call_module_handler_with_arg_11(g_menu_input_flags);
+    level_l00_call_module_handler_with_arg_11(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
 int input_l00_update_return_zero_2(void)
 {
-    level_l00_call_module_handler_with_arg_11(g_menu_input_flags);
+    level_l00_call_module_handler_with_arg_11(g_pad_state.pressed_unmasked);
     return 0;
 }
 
@@ -896,8 +886,8 @@ int setup_l00_run_three_return_zero_5(void)
 int input_l00_callback_send_request_2(void)
 {
     int result = 0;
-    PadState *pad = g_pad_state;
-    int pressed = pad->pressed;
+    PadState *pad = &g_pad_state;
+    int pressed = pad->pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         MenuPage *back = g_pause_input_state.current->back;
@@ -917,7 +907,7 @@ done:
         result = 1;
     } else {
         level_l00_call_module_handler_with_arg_5(pressed);
-        if ((pad->pressed & PAD_CROSS) && D_L00_001A904C_3) {
+        if ((pad->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
             MenuEntry *entry = (MenuEntry *)list_menu_get_selected_record(D_L00_001A904C_3 + MENU_LIST);
             MenuAction request;
 
@@ -941,7 +931,7 @@ int setup_l00_run_three_return_zero_6(void)
 /* Gives the pressed buttons to a part of the menu. Returns 0. */
 int input_l00_update_return_zero_3(void)
 {
-    module_l00_call_handler_with_arg_9(g_menu_input_flags);
+    module_l00_call_handler_with_arg_9(g_pad_state.pressed_unmasked);
     return 0;
 }
 

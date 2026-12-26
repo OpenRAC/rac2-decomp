@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -119,7 +120,7 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
     if (moby->next_seq == 0) {
         look = 1;
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
-            FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
+            FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 vars->timer_114 = 120;
             else
@@ -130,8 +131,8 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
         }
         if (fast_dec_word_timer((int *)&vars->timer_118)) {
             vars->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
-            heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
-            pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
+            heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * DEG(1));
+            pitch = math_random_float_range(0.0f, 30.0f) * DEG(1);
             vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch);
             FastVecAdd(vars->look_target, vars->look_target, moby->position);
         }
@@ -148,15 +149,15 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
         FastVecSub(&delta, &target, &origin);
         yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
-        if (yaw > 1.5707964897155762f)
-            yaw = 1.5707964897155762f;
-        else if (yaw < -1.5707964897155762f)
-            yaw = -1.5707964897155762f;
+        if (yaw > DEG(90))
+            yaw = DEG(90);
+        else if (yaw < -DEG(90))
+            yaw = -DEG(90);
         /* This moby's update computes pitch but only applies yaw. */
-        if (pitch > 0.523598849773407f)
-            pitch = 0.523598849773407f;
-        else if (pitch < -0.523598849773407f)
-            pitch = -0.523598849773407f;
+        if (pitch > DEG(30))
+            pitch = DEG(30);
+        else if (pitch < -DEG(30))
+            pitch = -DEG(30);
         vars->head_yaw = yaw * 0.6f;
         vars->head_turn.goal[2] = yaw * 0.4f;
     }

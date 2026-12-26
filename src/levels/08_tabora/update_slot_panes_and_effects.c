@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -61,14 +62,14 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             g_slot_pane_points[second][j][3]=1;
         }
     }
-    g_beam_wave_angles[index]=FastAddRotations(g_beam_wave_angles[index],0.17453295f);
-    g_beam_twist_angles[index]=fast_subtract_rotations(g_beam_twist_angles[index],0.80285156f);
+    g_beam_wave_angles[index]=FastAddRotations(g_beam_wave_angles[index],DEG(10));
+    g_beam_twist_angles[index]=fast_subtract_rotations(g_beam_twist_angles[index],DEG(46));
     g_beam_sway_angles[index]=FastAddRotations(g_beam_sway_angles[index],0.05236f);
-    *(VecQuad *)(point)=*(VecQuad *)(g_slot_pane_matrices[index][3]);
+    vec_copy((point), g_slot_pane_matrices[index][3]);
     vec_scale_to_length(step,delta,spacing);
     previous=0;
     advance=0;
-    angleStep=(360.0f/(IntToFloat(20)*0.5f))*0.017453294f;
+    angleStep=(360.0f/(IntToFloat(20)*0.5f))*DEG(1);
     for(i=0;i<19;i++){
         half=(advance+spacing)*0.5f;
         height=0;
@@ -96,16 +97,16 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     qcopy_nc(basis[3],g_slot_pane_matrices[index][3]);
     FastVecSub(enddelta,g_beam_targets[index],basis[3]);
     vec_scale_to_length(basis[0],enddelta,1.0f);
-    FastVecCross(basis[1],basis[0],(g_hero.gravity_dir));
+    FastVecCross(basis[1],basis[0],g_hero.gravity_dir);
     vec_scale_to_length(basis[1],basis[1],-1.0f);
     FastVecCross(basis[2],basis[1],basis[0]);
     transform_vector(end,g_slot_pane_points[first][18],basis);
-    *(VecQuad *)(g_beam_end_positions[index])=*(VecQuad *)(end);
+    vec_copy(g_beam_end_positions[index], (end));
     strip2Row=g_slot_pane_points[second];
     for(k=0;k<19;k++){
         k_f=(f32)k;
         (*strip2Row)[2]=0;
-        twist=math_wrap_angle_to_pi(g_beam_twist_angles[index]+k_f*0.99483776f);
+        twist=math_wrap_angle_to_pi(g_beam_twist_angles[index]+k_f*DEG(57));
         sway=math_wrap_angle_to_pi(g_beam_sway_angles[index]+k_f*0.20944f);
         sway_amount=FastSin(sway)*0.5f;
         twist_cos=FastSin(twist);
@@ -155,13 +156,13 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     }
     if(g_beam_light_masks[index]){
         if(g_beam_light_masks[index]&1){
-            *(VecQuad *)(temp)=*(VecQuad *)(g_slot_pane_matrices[index][3]);
+            vec_copy((temp), g_slot_pane_matrices[index][3]);
             temp[2]-=0.25f;
             if(g_beam_start_light_ids[index]==-1) g_beam_start_light_ids[index]=part_l00_alloc_effect_slot_2(temp,g_beam_light_radius,0,2,1,2);
             light=g_beam_start_light_ids[index];
             if(light>=0){
                 light_data=g_effect_l08_light_table+light*32;
-                *(VecQuad *)(light_data+0x10)=*(VecQuad *)(temp);
+                vec_copy(light_data+0x10, (temp));
                 *(f32 *)(light_data+0x1C)=g_beam_light_radius;
             }
         }
@@ -171,7 +172,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             light=g_beam_end_light_ids[index];
             if(light>=0){
                 light_data2=g_effect_l08_light_table+light*32;
-                *(VecQuad *)(light_data2+0x10)=*(VecQuad *)(end);
+                vec_copy(light_data2+0x10, (end));
                 *(f32 *)(light_data2+0x1C)=g_beam_light_radius;
             }
         }

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
 
 extern CheckpointState g_level_l12_checkpoint;
-/* three_child_break_controller_update_pal, the PAL copy of three_child_break_controller_update: the same C, where rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename SpawnExplosion becomes SpawnExplosion_pal; scale g_break_controller_duration / 2; wrap g_break_controller_duration (((int)({e}) * 5 + 2) / 6). */
+/* three_child_break_controller_update_pal, the PAL copy of three_child_break_controller_update: the same C, where rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename SpawnExplosion becomes SpawnExplosion_pal; scale g_break_controller_duration / 2; wrap g_break_controller_duration PAL_FRAMES({e}). */
 #include "structs/moby.h"
 
 extern int g_current_map_index __attribute__((sda));
@@ -89,7 +90,7 @@ Destroy0:
     case 3: {
         int i;
         int *links;
-        u8 *child;
+        Moby *child;
         u16 object_id;
 
         if (fast_dec_word_timer(state + 0x14)) {
@@ -102,7 +103,7 @@ Destroy0:
                 if (*links != -1) {
                     child = g_moby_list_start_gp + (*links << 8);
                     linked_moby_trigger_burst_pal(child);
-                    SpawnExplosion_pal(child + 0x10, 1, 14, 10, 15, 10, 20, 1,
+                    SpawnExplosion_pal(child->position, 1, 14, 10, 15, 10, 20, 1,
                                   1, 1, 0, 0, 2.0f, 20.0f);
                     DeleteMoby(g_moby_list_start + (*links << 8));
                 }
@@ -124,7 +125,7 @@ Destroy0:
             DeleteMoby(self);
             break;
         }
-        if (*(int *)(state + 0x14) == (((int)(g_break_controller_duration / 2) * 5 + 2) / 6)) {
+        if (*(int *)(state + 0x14) == PAL_FRAMES(g_break_controller_duration / 2)) {
             int *links2 = (int *)state;
             int j;
 
@@ -137,7 +138,7 @@ Destroy0:
     }
     case 5: {
         int i;
-        u8 *child;
+        Moby *child;
         u16 object_id;
 
         for (i = 0; i < 3; i++, state += 4) {
@@ -145,7 +146,7 @@ Destroy0:
                 u8 *base = g_moby_list_start_gp;
 
                 child = (u8 *)((*(int *)state << 8) + (u32)base);
-                *(u16 *)(child + 0x34) &= 0xEFFF;
+                child->flags &= 0xEFFF;
                 DeleteMoby(base + (*(int *)state << 8));
             }
         }

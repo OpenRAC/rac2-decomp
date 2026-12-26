@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -25,10 +26,10 @@ void projectile_steer_around_walls_pal(char *object, float *heading, float *pitc
         FastVecSub(vector, object + 0x10, hit->point);
         distance = FastVecLength(vector);
         FastVecCross(probe, vector, hit->normal);
-        weight = (distance - 2.0f) * 0.06666667014360428f;
+        weight = (distance - 2.0f) * PER_SEC(4);
         if (weight < 0.0f) weight = 0.0f;
-        if (probe[2] > 0.0f) *heading = FastAddRotations(*heading, (1.0f - weight) * 0.04537857f);
-        else *heading = fast_subtract_rotations(*heading, (1.0f - weight) * 0.04537857f);
+        if (probe[2] > 0.0f) *heading = FastAddRotations(*heading, (1.0f - weight) * PAL_SPEED(PER_SEC(DEG(130))));
+        else *heading = fast_subtract_rotations(*heading, (1.0f - weight) * PAL_SPEED(PER_SEC(DEG(130))));
     }
     FastVecScale(vector, object + 0xe0, -3.0f);
     FastVecAdd(probe, vector, object + 0x10);
@@ -37,7 +38,7 @@ void projectile_steer_around_walls_pal(char *object, float *heading, float *pitc
         distance = FastVecLength(vector);
         if (distance <= 1.0f) {
             if (*pitch > 0.0f) *pitch = 0.0f;
-            *pitch = (1.0f - distance) * -1.5707963705062866f;
+            *pitch = (1.0f - distance) * -1.5707964f;
         } else {
             weight = distance - 1.0f;
             weight *= 0.5f;

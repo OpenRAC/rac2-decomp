@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/ui.h"
@@ -30,7 +31,6 @@ extern int g_label_centered_flag __attribute__((sda));
 extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
 extern int g_last_window_value __attribute__((sda));
-extern int g_pad_pressed_flags[];
 extern char *g_active_menu_object NOT_SDA;
 extern char g_page_map_missions[];
 extern int text_find_pair_in_table(short, int, unsigned short *);
@@ -287,7 +287,7 @@ int menu_label_draw_us2(LabelSO *label) {
         if (*(int *)((u8 *)label + 0x30) & 0x400) {
             /* FAKEMATCH: volatile store keeps the sum's store, which the constant gap no longer
                protects from flow's dead-store deletion */
-            int so = label->so + ((g_pad_pressed_flags[0] & 0xF) == 0xF ? 10 : 3);
+            int so = label->so + ((g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) == 0xF ? 10 : 3);
             ((volatile LabelSO *)label)->so = so;
             label->so = so % ((win.s[7] + 48) << 4);
         }

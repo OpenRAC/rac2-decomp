@@ -19,7 +19,7 @@ void effect_ring_update(Moby *moby) {
     DamoselEffectRingVars *vars;
     Moby *hero = g_hero.ship_moby;
     int effect_args[13], count;
-    if (hero && hero->oclass == 0x45 /* moby class 69 */ && hero->state != 0xFE && hero->state != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (hero && hero->oclass == 0x45 /* moby class 69 */ && hero->state != MOBY_FREE && hero->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18_position, vars->region)) return;

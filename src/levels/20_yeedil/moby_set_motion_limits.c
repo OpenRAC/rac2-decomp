@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeedil_boss.h"
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
@@ -31,20 +32,20 @@ extern float g_motion_range_small_angle __attribute__((sda));
 
 /* Sets the motion limits of a moby from four stored settings, converting them to game units. */
 void moby_set_motion_limits(char *moby) {
-    moby_set_controller_speed_limits(moby, g_motion_limit_accel * 0.000277777785f,
-                  g_motion_limit_speed * 0.0166666675f,
-                  g_motion_limit_small_angle * 4.84813745e-06f,
-                  g_motion_limit_angle * 0.000290888245f);
+    moby_set_controller_speed_limits(moby, g_motion_limit_accel * PER_SEC_SQ(1),
+                  g_motion_limit_speed * PER_SEC(1),
+                  g_motion_limit_small_angle * DEG_PER_SEC_SQ(1),
+                  g_motion_limit_angle * DEG_PER_SEC(1));
 }
 
 /* Sets the motion limits of a moby like the function above, and also stores an extra range value. */
 void moby_set_motion_limits_range(Moby *moby, float range) {
     YeedilBossVars *state = moby->pvars;
 
-    moby_set_controller_speed_limits(moby, g_motion_range_accel * 0.000277777785f,
-                  g_motion_range_speed * 0.0166666675f,
-                  g_motion_range_small_angle * 4.84813745e-06f,
-                  g_motion_range_angle * 0.000290888245f);
+    moby_set_controller_speed_limits(moby, g_motion_range_accel * PER_SEC_SQ(1),
+                  g_motion_range_speed * PER_SEC(1),
+                  g_motion_range_small_angle * DEG_PER_SEC_SQ(1),
+                  g_motion_range_angle * DEG_PER_SEC(1));
     state->move.arrive_distance = range;
 }
 

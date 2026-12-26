@@ -1,5 +1,7 @@
-/* SpawnObjectParticle_pal, the PAL copy of SpawnObjectParticle: the same C, where wrap *(int *)(state + 0x50) (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_range(50, 60). */
+/* SpawnObjectParticle_pal, the PAL copy of SpawnObjectParticle: the same C, where wrap *(int *)(state + 0x50) PAL_FRAMES({e}); rewrap math_random_int_range(50, 60). */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/effect_record.h"
 #include "pvars/thrown_burst.h"
 #include "structs/moby.h"
@@ -30,9 +32,9 @@ void SpawnObjectParticle_pal(Moby *self, float size, float *pos)
         grey = math_random_int_range(96, 128);
         p->color = p->start_color = grey + ((grey << 7) & 0xFF00) + ((grey << 14) & 0xFF0000);
         p->flags = state->burst_index % 2 + 1;
-        p->timer = p->life = (((int)(math_random_int_range(50, 60)) * 5 + 2) / 6);
+        p->timer = p->life = PAL_FRAMES(math_random_int_range(50, 60));
         p->size = size;
-        p->turn = math_random_signed_float_range(180.0f, 720.0f) * 0.0003490659f;
+        p->turn = math_random_signed_float_range(180.0f, 720.0f) * PAL_SPEED(DEG_PER_SEC(1));
         p->angle = math_random_angle();
         p->owner = self;
         ++state->frames;

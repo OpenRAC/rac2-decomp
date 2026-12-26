@@ -9,7 +9,7 @@ extern void BuildFrameDmaChain(void *, int);
 extern int sceDmaGetChan(int);
 /* The catalogue retains the legacy name; its measured entry is 00127220. */
 extern void dma_reset_channel_state(int *, int) __asm__("func_00127220");
-extern int mpeg_get_ring_buffer_position(volatile int *);
+extern char *mpeg_get_ring_buffer_position(volatile int *);
 /* Movie-frame state: written by the movie decoder's interrupt-time callback while this runs. */
 extern volatile int g_mpeg_field_wait_flag[] __attribute__((sda));
 extern volatile int g_mpeg_vblank_count[] __attribute__((sda));

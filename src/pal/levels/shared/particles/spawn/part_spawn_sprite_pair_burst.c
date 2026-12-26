@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 /* part_spawn_sprite_pair_burst_pal, the PAL copy of part_spawn_sprite_pair_burst: the same C, where the speed scale becomes 0.02, the sprite lifetime 50 and the sprite gravity is scaled by 1.44. */
@@ -43,7 +44,7 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *ow
         sign = math_random_int_below(2);
         if (!sign)
             sign = sign - 1;
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(dir, toward, up, angle);
         vec_scale_to_length(dir, dir, math_random_float_range(g_sprite_burst_speed_min, g_sprite_burst_speed_max) * 0.020000001f);
         dir[2] = math_random_float_range(g_sprite_burst_lift_min, g_sprite_burst_lift_max) * 0.020000001f;

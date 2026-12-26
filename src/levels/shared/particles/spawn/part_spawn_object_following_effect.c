@@ -40,7 +40,7 @@ Particle *part_spawn_object_following_effect(VecQuad *offset, Moby *moby, int co
             }
         }
         if (moby != 0) {
-            *(VecQuad *)particle->position = *(VecQuad *)moby->position;
+            vec_copy(particle->position, moby->position);
             FastVecAdd(particle->position, particle->position, ((Attachment *)particle->data)->offset);
             if (draw_dist > 0) {
                 particle->draw_range = ((draw_dist >> 5) << 4) + FloatToInt(near);

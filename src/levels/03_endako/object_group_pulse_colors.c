@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_object_group.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -36,8 +37,8 @@ void object_group_pulse_colors(Moby *moby)
         if ((*(s32 *)((u8 *)state + 0x0)) >= g_object_group_count[0] || g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))] == 0 || (*(s32 *)((u8 *)state + 0x0)) == -1) {
             DeleteMoby(moby);
         } else {
-            state->phase_speed = -0.052359886f;
-            state->phase_step = state->phase_step * 0.017453294f;
+            state->phase_speed = -PER_SEC(DEG(180));
+            state->phase_step = state->phase_step * DEG(1);
             moby->update_dist = 0xFF;
             for (p = g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))];
                  ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_object_group_count[0] && p != 0 &&

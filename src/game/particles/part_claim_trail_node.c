@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "common.h"
+#include "units.h"
 #include "pvars/hero_lightning_burst.h"
 #include "structs/trail_node.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ void part_claim_trail_node(Moby *owner, void *position, int max_alpha)
         if (node->owner == 0) {
             node->owner = owner;
             node->max_alpha = max_alpha;
-            *(VecQuad *)node->position = *(VecQuad *)position;
+            vec_copy(node->position, position);
             vec_clear_128(velocity);
             node->second_color = second_color;
             node->size = math_random_float_range(0.1f, 0.3f);
@@ -33,7 +34,7 @@ void part_claim_trail_node(Moby *owner, void *position, int max_alpha)
             node->life = life;
             node->angle = math_random_angle();
             turn = math_random_signed_float_range(180.0f, 360.0f);
-            node->turn_speed = turn * 0.00029088824f; /* 1/60 of a degree */
+            node->turn_speed = turn * DEG_PER_SEC(1); /* 1/60 of a degree */
             node_count->frames += 1;
             break;
         }

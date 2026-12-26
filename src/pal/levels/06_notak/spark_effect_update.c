@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -44,7 +45,7 @@ void spark_l06_effect_update_pal(Moby *moby) {
         for (i = 0; i < 4; i++) {
             vel[0] = (i / 2 * 2 - 1) * 0.060000002f;
             vel[1] = (i % 2 * 2 - 1) * 0.060000002f;
-            vel[2] = 0.14000002f;
+            vel[2] = PAL_SPEED(PER_SEC(7));
             matrix_mul_vec3(vel, vel, moby->rot_rows);
             part_spawn_glow_fade_effects_pal(moby, pos, 3, 0.2f, 1, vel, 5.0f, 0x7F40FFFF, 1.45f, 2.2f, 0);
         }

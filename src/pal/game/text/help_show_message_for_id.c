@@ -29,7 +29,7 @@ void help_show_message_for_id_pal(int message_id)
         WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[message_id]].is_weapon;
         int *pairs = 0;
         if (entry->level < 6) {
-            pairs = (int *)table.unk_000[((u8 *)entry)[4]];
+            pairs = (int *)table.lists[((u8 *)entry)[4]];
         }
         if (pairs) {
             for (i = 0; pairs[i] != -1; i += 2) {

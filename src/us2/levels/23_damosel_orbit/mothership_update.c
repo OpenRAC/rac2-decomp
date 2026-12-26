@@ -5,6 +5,7 @@
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -225,7 +226,7 @@ void mothership_update_us2(Moby *moby) {
         i = 0;
         g_mothership_reset_flag_b = 0;
         g_mothership_reset_flag_a = 0;
-        state->f57C = 0.098174773f;
+        state->f57C = 0.09817477f;
         state->i578 = 0;
         g_enemy_relocate_count = 0;
         crowd_count = 0;
@@ -288,7 +289,7 @@ void mothership_update_us2(Moby *moby) {
         g_mothership_max_health = health * state->f328;
         {
             float share = health * state->f320 * 0.2f;
-            g_mothership_hit_damage_floor = share * 0.083333336f;
+            g_mothership_hit_damage_floor = share * PER_SEC(5);
             g_mothership_hit_damage_scale = share;
         }
         state->f32C = 1.0f - (state->f324 + state->f320 + state->f328);
@@ -298,9 +299,9 @@ void mothership_update_us2(Moby *moby) {
         state->f50 = 7.0f;
         state->f5C = 0.4f;
         state->flags88 |= 5;
-        state->f60 = 1.57079649f;
-        state->f80 = 1.55334318f;
-        moby_set_controller_speed_limits(moby, 0.019444445f, 0.6333334f, 0.0017453295f, 0.20943955f);
+        state->f60 = DEG(90);
+        state->f80 = DEG(89);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(70), PER_SEC(38), DEG_PER_SEC(6), PER_SEC(DEG(720)));
         moby_set_state(moby, 2, 0);
         memset((unsigned char *)g_path_end_masks, 0, 0xFE0);
         state->h390 = 0;
@@ -362,7 +363,7 @@ void mothership_update_us2(Moby *moby) {
         g_boss_part_age_counter++;
         g_hero.move_lock_timer = 10;
         state->h390 = 0;
-        if (pad->pressed & 0x50) {
+        if (pad->pressed & (PAD_TRIANGLE | PAD_CROSS)) {
             g_boss_part_age_counter = 0;
             moby_set_state(moby, 1, 0);
             g_hero.move_lock_timer = 20;

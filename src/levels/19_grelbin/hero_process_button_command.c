@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -53,7 +54,7 @@ void hero_process_button_command(void)
         if (g_hero.on_burning_ground && active &&
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
             if (g_hero.health.hp) { hero_l19_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
-            if (g_current_map_index == 2 && g_hero_l19_special_state_flag) { hero_l19_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_hero_l19_special_state_flag) { hero_l19_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
             if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l19_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
             hero_l19_set_move_state(HERO_STATE_DYING,1); return;
         }

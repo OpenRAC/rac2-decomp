@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -59,12 +60,12 @@ void mutant_firefly_init_pal(Moby *moby)
     qcopy(state->goal, moby->position);
     state->radius = 0.0f;
     state->bob_height = math_random_float_range(0.0f, 1.0f);
-    state->sway_phase_x = math_random_float_range(-3.1415927f, 3.1415927f);
-    state->sway_phase_y = math_random_float_range(-3.1415927f, 3.1415927f);
-    state->bob_phase = math_random_float_range(-3.1415927f, 3.1415927f);
-    state->sway_speed_x = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0003490659f;
-    state->sway_speed_y = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0003490659f;
-    state->sway_size = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0003490659f;
+    state->sway_phase_x = math_random_float_range(-PI, PI);
+    state->sway_phase_y = math_random_float_range(-PI, PI);
+    state->bob_phase = math_random_float_range(-PI, PI);
+    state->sway_speed_x = math_random_float_range(-PI, PI) * PAL_SPEED(DEG_PER_SEC(1));
+    state->sway_speed_y = math_random_float_range(-PI, PI) * PAL_SPEED(DEG_PER_SEC(1));
+    state->sway_size = math_random_float_range(-PI, PI) * PAL_SPEED(DEG_PER_SEC(1));
     state->unk_190 = g_str_firefly_default;
     state->scale = moby->pclass->scale;
     state->aim_height = state->info.aim_height;

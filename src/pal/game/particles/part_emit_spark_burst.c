@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -26,7 +27,7 @@ void part_emit_spark_burst_pal(char *self)
         speed = math_random_float_range(0.0f, 0.060000002f);
         velocity[0] = FastCos(angle) * speed;
         velocity[1] = FastSin(angle) * speed;
-        velocity[2] = math_random_float_range(0.060000002f, 0.13000001f);
+        velocity[2] = math_random_float_range(0.060000002f, PAL_SPEED(PER_SEC(6.5f)));
         life = math_random_int_range(90, 120);
         kind = math_random_int_below(2);
         part_spawn_water_drop_pal(self + 16, velocity, kind, life);

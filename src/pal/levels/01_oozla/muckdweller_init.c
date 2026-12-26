@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -26,10 +27,10 @@ void muckdweller_init_pal(Moby *obj) {
     p->info.look_height = FloatToInt(9.6f);
     p->reaction.behavior = 5;
     p->reaction.tumble_anim = 11;
-    p->reaction.speed = 0.24000001f;
-    p->reaction.rise_speed = 0.120000005f;
+    p->reaction.speed = PAL_SPEED(0.2f);
+    p->reaction.rise_speed = PAL_SPEED(0.1f);
     p->reaction.gravity = 0.0088f;
-    p->reaction.fall_gravity = 0.014800001f;
+    p->reaction.fall_gravity = PAL_ACCEL(PER_SEC_SQ(37));
     p->reaction.drag = 0.016f;
     p->reaction.bounce = 0.4f;
     p->reaction.state = 0;
@@ -48,7 +49,7 @@ void muckdweller_init_pal(Moby *obj) {
     p->reaction.death_land_time = 10;
     p->info.unk_09 = 1;
     p->info.aim_height = 0.5f;
-    *(VecQuad *)p->home = *(VecQuad *)obj->position;
+    vec_copy(p->home, obj->position);
     p->timer_3D8 = 0;
     if (p->chase_path != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[p->chase_path]);
@@ -65,14 +66,14 @@ void muckdweller_init_pal(Moby *obj) {
     p->unk_2D0 = 5.0f;
     p->move.radius = 0.3f;
     p->move.max_step_down = 0.2f;
-    p->move.max_slope = 0.8726646900177002f;
-    p->move.walk_angle = 0.523598849773407f;
+    p->move.max_slope = DEG(50);
+    p->move.walk_angle = DEG(30);
     p->move.gravity = 0.008f;
     p->move.area_path = p->start_path;
-    p->move.weave_angle = math_random_signed_float_range(25.0f, 35.0f) * 0.01745329424738884f;
+    p->move.weave_angle = math_random_signed_float_range(25.0f, 35.0f) * DEG(1);
     p->move.weave_min_frames = 100;
     p->move.weave_max_frames = 150;
-    moby_set_controller_speed_limits(obj, 0.0032000002f, 0.080000006f, 0.00307178f, 0.2303835f);
+    moby_set_controller_speed_limits(obj, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), 0.00307178f, PAL_SPEED(DEG_PER_SEC(660)));
     p->scale = obj->scale;
     p->aim_height = p->info.aim_height;
     p->unk_0C0 = g_muckdweller_init_data;

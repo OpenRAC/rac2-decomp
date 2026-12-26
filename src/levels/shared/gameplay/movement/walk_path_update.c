@@ -76,7 +76,7 @@ void WalkPathUpdate(Moby *moby) {
         }
     } else if (ship->state == 4) {
         if (path_clear) { ship->avoiding = 0; avoid_active = 0; }
-    } else if (ship->target == (g_hero.motion.pos) && ship->target_hit) {
+    } else if (ship->target == g_hero.motion.pos && ship->target_hit) {
         ship->avoiding = 0; avoid_active = 0;
     } else if (!ship->state && path_clear) {
         ship->avoiding = 0; avoid_active = 0;
@@ -110,7 +110,7 @@ void WalkPathUpdate(Moby *moby) {
                 ship->direction = 1;
                 coll_project_point_on_segment(ship->waypoint, point, lane_path + (ship->point + 2), moby->position);
             } else {
-                *(VecQuad *)ship->waypoint = *(VecQuad *)point;
+                vec_copy(ship->waypoint, point);
                 ship->direction = -1;
             }
         } else if (ship->point == lane_path->count - 1) {
@@ -118,7 +118,7 @@ void WalkPathUpdate(Moby *moby) {
                 ship->direction = -1;
                 coll_project_point_on_segment(ship->waypoint, point, lane_path + ship->point, moby->position);
             } else {
-                *(VecQuad *)ship->waypoint = *(VecQuad *)point;
+                vec_copy(ship->waypoint, point);
                 ship->direction = 1;
             }
         } else {

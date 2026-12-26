@@ -27,7 +27,7 @@ int moby_get_parent_transformed_point(void *unused, Moby *object, void *input, v
     char *target = (char *)moby_get_ride((unsigned char *)object);
 
     if (target == 0) {
-        *(VecQuad *)output = *(VecQuad *)input;
+        vec_copy(output, input);
         return 0;
     }
     euler_to_matrix((char *)&targetMatrix, target);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -90,9 +91,9 @@ void joba_rail_reset_pal(Moby *moby) {
     center = arena_get_center_point(m->slot);
     orbit_y = g_joba_orbit_radius * trig_value + center[1];
     m->z = g_orbit_enemy_start_z;
-    m->rotX = -1.5707965f;
+    m->rotX = -DEG(90);
     m->rotW = 0;
     m->y = orbit_y;
-    m->rotZ = FastAddRotations(3.1415927f, vars->unk_250);
+    m->rotZ = FastAddRotations(PI, vars->unk_250);
     euler_rotation_basis(m->mtx, &m->rotW);
 }

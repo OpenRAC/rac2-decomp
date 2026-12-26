@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -57,7 +58,7 @@ void target_l08_follower_update_pal(Moby *moby)
     moby->rot[2] = fast_arc_tan(vars->goal_x-moby->position[0],vars->goal_y-moby->position[1]);
     distance = vec_distance_xy(moby->position,vars);
     distance = fast_arc_tan(distance,vars->goal_z-moby->position[2]);
-    scale = g_follower_angle_degrees*0.0003490659f;
+    scale = g_follower_angle_degrees*PAL_SPEED(DEG_PER_SEC(1));
     moby->rot[1] = -distance;
     moby->rot[0] = FastAddRotations(moby->rot[0],scale);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -53,11 +54,11 @@ void debris_burst_update(Moby *moby) {
     case 2:
         if (fast_dec_word_timer(&state->burst_delay) != 0 || state->burst_delay >= 0x5B) {
             *(VecQuad *)effect_pos = 0;
-            effect_pos[1] = -0.016666668f;
-            effect_pos[2] = 0.050000004f;
+            effect_pos[1] = -PER_SEC(1);
+            effect_pos[2] = PER_SEC(3);
             matrix_mul_vec3(effect_pos, effect_pos, moby->rot_rows);
-            part_l00_spawn_spark_burst(moby,zero_vec,0.0f,effect_pos,0.033333335f,math_random_int_range(3,6),0,0.5f,15.0f,2.0f);
-            part_l00_spawn_spark_burst(moby,zero_vec,0.0f,effect_pos,0.033333335f,math_random_int_range(3,6),1,0.5f,15.0f,2.0f);
+            part_l00_spawn_spark_burst(moby,zero_vec,0.0f,effect_pos,PER_SEC(2),math_random_int_range(3,6),0,0.5f,15.0f,2.0f);
+            part_l00_spawn_spark_burst(moby,zero_vec,0.0f,effect_pos,PER_SEC(2),math_random_int_range(3,6),1,0.5f,15.0f,2.0f);
             state->burst_delay = math_random_int_range(0x2D, 0x5A);
         }
         break;

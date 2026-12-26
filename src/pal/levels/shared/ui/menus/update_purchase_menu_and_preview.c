@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
@@ -118,7 +119,7 @@ void update_purchase_menu_and_preview_pal(void)
                 matrix_mul_vec3(m->position, ((char *)((VendorState *)&g_level_vendor_state)) + 0xC0, (char *)g_level_vendor_state.moby + 0xC0);
                 FastVecAdd(m->position, m->position, (char *)g_level_vendor_state.moby + 16);
                 m->scale = m->pclass->scale * g_level_vendor_state.model_scale;
-                if (m->oclass == 0x10E3)
+                if (m->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_15)
                     m->alpha = g_level_vendor_state.unk_094 / 2;
                 else
                     m->alpha = g_level_vendor_state.unk_094;

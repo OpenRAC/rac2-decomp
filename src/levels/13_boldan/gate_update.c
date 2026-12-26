@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -39,9 +40,9 @@ void gate_l13_update(Moby *moby) {
         break;
     case 2:
         if (moby->state_time<91) {
-            math_apply_axis_rotation_to_quat(moby->rot_rows,moby->rot_rows,moby->rot_rows[1],0.017453294f);
-            math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],0.017453294f);
-            (moby->state_time)++;
+            math_apply_axis_rotation_to_quat(moby->rot_rows,moby->rot_rows,moby->rot_rows[1],DEG(1));
+            math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],DEG(1));
+            moby->state_time++;
         } else {
             hero_l13_set_move_state(HERO_STATE_IDLE,1);
             moby->state=7;
@@ -49,8 +50,8 @@ void gate_l13_update(Moby *moby) {
         break;
     case 3:
         if (moby->state_time<91 && vars->is_silent==0) {
-            math_apply_axis_rotation_to_quat(moby->rot_rows,moby->rot_rows,moby->rot_rows[1],-0.034906588f);
-            math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],-0.034906588f);
+            math_apply_axis_rotation_to_quat(moby->rot_rows,moby->rot_rows,moby->rot_rows[1],-DEG(2));
+            math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],-DEG(2));
             moby->state_time+=2;
         }
         if (moby->state_time>=91 || vars->is_silent) {
@@ -60,8 +61,8 @@ void gate_l13_update(Moby *moby) {
         }
         break;
     case 5:
-        math_apply_axis_rotation_to_quat(moby->rot_rows,moby->rot_rows,moby->rot_rows[1],-0.017453294f);
-        math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],-0.017453294f);
+        math_apply_axis_rotation_to_quat(moby->rot_rows,moby->rot_rows,moby->rot_rows[1],-DEG(1));
+        math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],-DEG(1));
         if (--moby->state_time==0) {
             moby->state_time=0;
             moby->state=1;

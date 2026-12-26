@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/camera.h"
 #include "vector_math.h"
@@ -57,7 +58,7 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     if (target_moby == 0) {
         return;
     }
-    pi = 3.14159274f;
+    pi = PI;
     world_state = *(u8 **)(world + 0x70);
     vars = moby->pvars;
     cam_pos = (f32 *)(world_state + 0x160);
@@ -65,8 +66,8 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     cam_state = world_state + 0x1C0;
     current_yaw = fast_arc_tan(cam_pos[0], cam_pos[1]);
     yaw_error = fast_subtract_rotations(target_yaw, current_yaw);
-    turn_accel = g_aim_yaw_turn_accel * 6.981318e-06f;
-    max_turn_speed = g_aim_yaw_max_turn_speed * 0.0003490659f;
+    turn_accel = g_aim_yaw_turn_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+    max_turn_speed = g_aim_yaw_max_turn_speed * PAL_SPEED(DEG_PER_SEC(1));
     if (g_aim_yaw_init_flag == 0) {
         yaw_error = FastAddRotations(yaw_error, pi);
     }

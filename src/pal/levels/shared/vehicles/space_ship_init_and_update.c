@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
@@ -242,17 +243,17 @@ health_done:
         vars->fCC=9; vars->fCD=18; vars->fCE=9; vars->fCF=18; vars->fD2=-1; vars->fD3=-1;
         health=(float)g_space_ship_max_health;
         range_scale=900.0f/health; damage_scale=9.0f/health;
-        vars->f7C=0.70000005f; vars->f80=0.080000006f;
+        vars->f7C=PAL_SPEED(PER_SEC(35)); vars->f80=0.080000006f;
         vars->f84=0.060000002f; vars->f88=0.120000005f;
         vars->f8C=0.024f; vars->f90=3; vars->f94=4;
         vars->f9C=0.4f; vars->fA8=eight;
         vars->fBC=range_scale; vars->fB8=damage_scale;
-        vars->f130=0.0064000003f; vars->f134=0.0064000003f;
+        vars->f130=PAL_ACCEL(PER_SEC_SQ(16)); vars->f134=PAL_ACCEL(PER_SEC_SQ(16));
         vars->f138=0.24000001f; vars->f110=2.5f; vars->f114=0.75f;
         vars->f120=2; vars->f118=2.75f; vars->f144=0; vars->f380=random_roll;
         vars->f11C=2.75f; vars->f1F8=12; vars->f1F9=11;
         { float health=(float)g_space_ship_max_health;
-        vars->f148|=1; vars->f140=0.7853982448577881f;
+        vars->f148|=1; vars->f140=DEG(45);
         vars->f28=3; vars->f26=50;
         vars->f20=health;
         vars->f24=(int)health; }

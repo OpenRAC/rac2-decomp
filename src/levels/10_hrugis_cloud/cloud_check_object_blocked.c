@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/cloud_body.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -57,25 +58,25 @@ void cloud_body_update(Moby *object)
         object->position[2] = 512.0f;
         object->position[3] = 0;
         object->scale = object->pclass->scale * 4.0f;
-        (state->shadow) = CreateMoby(0x11CD /* moby class 4557 */);
-        (state->shadow)[0x30] = 0xFF;
+        state->shadow = CreateMoby(0x11CD /* moby class 4557 */);
+        state->shadow[0x30] = 0xFF;
         *(u16 *)((state->shadow) + 0x32) = 0x1FF;
         *(f32 *)((state->shadow) + 0x2C) =
             ((Moby *)state->shadow)->pclass->scale * 4.0f;
         if (state->unk_00 != 0) {
             object->position[2] += 6.0f;
-            object->rot[0] = 3.1415927f;
+            object->rot[0] = PI;
         } else {
             object->position[2] -= 6.0f;
         }
     case 1:
         if (state->unk_00 != 0)
-            object->rot[2] = FastAddRotations(object->rot[2], 0.0049087391f);
+            object->rot[2] = FastAddRotations(object->rot[2], 0.004908739f);
         else
-            object->rot[2] = fast_subtract_rotations(object->rot[2], 0.0049087391f);
+            object->rot[2] = fast_subtract_rotations(object->rot[2], 0.004908739f);
         *(f32 *)((state->shadow) + 0xF0) = object->rot[0];
         *(f32 *)((state->shadow) + 0xF8) = object->rot[2];
-        qcopy((state->shadow) + 0x10, object->position);
+        qcopy(state->shadow + 0x10, object->position);
         break;
     }
 }

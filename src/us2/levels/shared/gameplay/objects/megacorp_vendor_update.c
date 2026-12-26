@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -11,7 +13,6 @@
 #include "structs/hero.h"
 extern int g_frame_counter_4;
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern unsigned char g_pad_held_flags[];
 extern float g_vendor_glow_phase __attribute__((sda));
 extern float g_vendor_rotation_a __attribute__((sda));
 extern float g_vendor_rotation_b __attribute__((sda));
@@ -100,7 +101,7 @@ case 2:
         if(g_hero.state.current==HERO_STATE_VISIBOMB || g_hero.state.current==HERO_STATE_RIDE) {can_use=0;show=0;}
         if(g_hero.vehicle_mode) {can_use=0;show=0;}
         if(distance>4.0f || height>2.0f) {can_use=0;show=0;}
-        if(FastDiffRots(g_hero.motion.rot[2],fast_arc_tan(moby->position[0]-g_hero.motion.pos[0],moby->position[1]-g_hero.motion.pos[1]))>1.5707964f) {can_use=0;show=0;}
+        if(FastDiffRots(g_hero.motion.rot[2],fast_arc_tan(moby->position[0]-g_hero.motion.pos[0],moby->position[1]-g_hero.motion.pos[1]))>(PI / 2)) {can_use=0;show=0;}
         accepted=0;
         if(show) {
             int text=0x12EB;
@@ -108,7 +109,7 @@ case 2:
             else if(vars->bit==4) text=0x1351;
             accepted=TryClaimNotice(1,text,1)!=0;
         }
-        if((*(int *)g_pad_held_flags&16) && can_use && accepted) moby->state=4;
+        if((g_pad_state.pressed&PAD_TRIANGLE) && can_use && accepted) moby->state=4;
         break;
 case 3:
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -22,16 +23,16 @@ void glow_l05_ring_update_pal(Moby *object)
     if (g_target_object != 0) {
         scale = fast_vec_dist((void *)(g_target_object + 0x10), object->position);
 
-        if (g_current_map_index == 0x14) {
+        if (g_current_map_index == LEVEL_YEEDIL) {
             vec_spring_to_target(object->position, (void *)(g_target_object + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
         } else if (scale < 60.0f) {
             float *params = object->pclass;
-            float value = params[9] * 0.02222222276031971f * scale;
+            float value = params[9] * 0.022222223f * scale;
 
             object->scale = value;
             {
-                float cap = params[9] * 0.30000001192092896f;
+                float cap = params[9] * 0.3f;
 
                 if (value < cap)
                     object->scale = cap;

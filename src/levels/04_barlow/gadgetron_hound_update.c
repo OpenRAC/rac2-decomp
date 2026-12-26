@@ -4,6 +4,8 @@
  * order within each EE register bank.
  */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -121,7 +123,7 @@ void gadgetron_hound_update(Moby *object)
         vars->reaction.flags=0; qzero(object->rot);
         SetDeathBits(object,0,3); DeleteMoby(object); return;
     }
-    if(object->position[2]<75.0f && g_current_map_index==11) {
+    if(object->position[2]<75.0f && g_current_map_index==LEVEL_JOBA) {
         vars->reaction.flags=0; qzero(object->rot);
         SetDeathBits(object,0,3); DeleteMoby(object); return;
     }
@@ -131,9 +133,9 @@ void gadgetron_hound_update(Moby *object)
         FastDecTimer((short *)&vars->jump_delay);
         if(object->next_seq==0 && vars->jump_delay) anim_start_blended(object,7,0,14);
         if (vars->jump_delay>=21)
-            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*0.01666666753590107f,0.0019444444915279746f);
+            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*PER_SEC(1),PER_SEC_SQ(7));
         else
-            ApproachValue((float *)(&vars->wander.speed),0.0f,0.0019444444915279746f);
+            ApproachValue((float *)(&vars->wander.speed),0.0f,PER_SEC_SQ(7));
         if(object->next_seq==7) {
             object->anim_speed=0.8f;
             if(vars->jump_delay==0) {
@@ -152,9 +154,9 @@ void gadgetron_hound_update(Moby *object)
         FastDecTimer((short *)&vars->jump_delay);
         if(object->next_seq==0 && vars->jump_delay) anim_start_blended(object,7,0,14);
         if (vars->jump_delay>=21)
-            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*0.01666666753590107f,0.0019444444915279746f);
+            ApproachValue((float *)(&vars->wander.speed),g_hound_move_speed*PER_SEC(1),PER_SEC_SQ(7));
         else
-            ApproachValue((float *)(&vars->wander.speed),0.0f,0.0019444444915279746f);
+            ApproachValue((float *)(&vars->wander.speed),0.0f,PER_SEC_SQ(7));
         if(object->next_seq==7) {
             object->anim_speed=0.8f;
             if(vars->jump_delay==0) {
@@ -177,7 +179,7 @@ void gadgetron_hound_update(Moby *object)
             if(object->next_seq!=8) anim_start_blended(object,8,2,6);
             vars->delay=0.0f;
         } else if(fast_dec_word_timer((int *)&vars->look_delay)) {
-            delay=math_random_float_range(0.2617994248867035f,0.523598849773407f);
+            delay=math_random_float_range(DEG_PER_SEC(900),DEG(30));
             if(math_random_int_below(2)==0) delay=-delay;
             vars->delay=delay;
             vars->look_delay=math_random_int_range(45,60);
@@ -198,8 +200,8 @@ void gadgetron_hound_update(Moby *object)
         }
         break;
     case 7:
-        movement.f[0]=FastCos(object->rot[2])*0.01666666753590107f*(vars->speed_bonus+vars->speed_bonus);
-        movement.f[1]=FastSin(object->rot[2])*0.01666666753590107f*(vars->speed_bonus+vars->speed_bonus);
+        movement.f[0]=FastCos(object->rot[2])*PER_SEC(1)*(vars->speed_bonus+vars->speed_bonus);
+        movement.f[1]=FastSin(object->rot[2])*PER_SEC(1)*(vars->speed_bonus+vars->speed_bonus);
         movement.f[2]=0.0f;
         add_vectors(&position,object->position,&movement);
         if(vec_distance_xy(object->position,vars->hero_position)>6.0f) moby_set_state(object,4,2);
@@ -207,7 +209,7 @@ void gadgetron_hound_update(Moby *object)
     case 3:
         delay=fast_arc_tan(vars->aim.position[0]-object->position[0],vars->aim.position[1]-object->position[1]);
         delay=FastAddRotations(delay,vars->delay);
-        MobySpringTurn(object,delay,(float *)(&vars->turn_velocity),0.05f,0.3f,0.10471977293491364f);
+        MobySpringTurn(object,delay,(float *)(&vars->turn_velocity),0.05f,0.3f,PER_SEC(DEG(360)));
         if(object->anim_flags&2) {
             moby_set_state(object,4,-1);
             if(object->next_seq!=7) anim_start_blended(object,7,0,15);

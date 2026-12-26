@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -220,7 +221,7 @@ void debris_l16_piece_update_pal(Moby *moby)
             coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 4.0f, 20.0f, 2.0f);
             mat_get_euler_angles(basis, angles);
             for (i = 0; i < 6; i++) {
-                vec_random_direction(velocity, 0.0f, 0.40000004f);
+                vec_random_direction(velocity, 0.0f, PAL_SPEED(PER_SEC(20)));
                 FastVecAdd(velocity, velocity, state);
                 kind = moby->oclass;
                 speed = math_random_float_range(180.0f, 720.0f);

@@ -1,6 +1,7 @@
 /* tutorial_scene_objects_update_pal, the PAL copy of tutorial_scene_objects_update: the same C, where the angle becomes
    0.07330384f (6/5 of USA's) and the 4000 moby is skipped when g_current_map_index[0] is 0x33. */
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
@@ -29,7 +30,7 @@ void tutorial_scene_objects_update_pal(void) {
                 math_store_angle_update_result(moby,moby->pvars+12,0x80AAAAD2,0x80396464,0.07330384f);
             }
     }
-    if(g_current_map_index[0]==0) {
+    if(g_current_map_index[0]==LEVEL_ARANOS_TUTORIAL) {
         if(g_tutorial_probe_context.state==0) {
             if(g_tutorial_probe_context.timer<2) part_init_effect_table(*(char **)((char *)&g_tutorial_probe_context+0x70)+0x24000);
             vec_clear_128(g_scene_vector);

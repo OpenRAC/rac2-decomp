@@ -13,7 +13,7 @@ void moby_turn_toward_target(Moby *object)
     Moby *other = (void *)data->aim.moby;
     if (other != 0) {
         float vector[4];
-        FastVecSub(vector, (float *)(other->position), object->position);
+        FastVecSub(vector, (float *)other->position, object->position);
         moby_turn_toward_direction(object, moby_get_motion_params((unsigned int)object), vector, 0);
     }
 }

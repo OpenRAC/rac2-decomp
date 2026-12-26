@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spawner1885.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -80,8 +81,8 @@ void SpawnerMobyUpdate(Moby *moby)
                              state->radius);
         } else {
             target = (void *)state->target;
-            if (target && target->state != 0xFE &&
-                target->state != 0xFD) {
+            if (target && target->state != MOBY_FREE &&
+                target->state != MOBY_DELETED) {
                 qcopy(state->target_position, (((char *)target->position)));
             } else {
                 state->target = 0;
@@ -98,7 +99,7 @@ void SpawnerMobyUpdate(Moby *moby)
             int i;
             float nearest = 100000.0f;
             for (i = 0; i < 4; i++) {
-                int index = ((int *)(state->member_ids))[i];
+                int index = ((int *)state->member_ids)[i];
                 if (index != -1) {
                     char *candidate = g_region_table + index * 0x80;
                     float current = fast_vec_dist((*(Vector *)g_hero.motion.pos), candidate + 0x30);
@@ -155,19 +156,19 @@ void SpawnerMobyUpdate(Moby *moby)
         }
         FastVecSub(delta, point, moby->position);
         {
-            float distance = FastVecLength(delta) * 0.01000000071f;
+            float distance = FastVecLength(delta) * PER_SEC(0.6f);
             vec_scale_to_length(delta, delta, distance);
             moby_transform_joint_to_world(moby, 0, origin);
             vec_scale_to_length(step, delta, 0.05f);
             vec_add_random_offset(step, 0.025f);
             FastVecAdd(origin, origin, step);
-            delta[2] = weapon_compute_shot_launch_speed(origin, point, 0, distance, -0.002722222358f);
+            delta[2] = weapon_compute_shot_launch_speed(origin, point, 0, distance, -PER_SEC_SQ(9.8f));
         }
         ((SpawnerSlots *)state)->children[slot] = flock_create_member(moby, origin, delta,
                                            state->child_state, (unsigned char)slot);
         PlayMobySound(0, 0, moby);
         state->timer = state->start_delay;
-        (state->alive_count)++;
+        state->alive_count++;
         break;
     }
     case 2:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/cheat.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -40,10 +41,10 @@ void UpdateHeroLeanAndSwayParameters(void)
     else if (x < -1.4f)
         x = -1.4f;
     y = -x * 1.2f;
-    if (75.0f * 3.14159274f / 180.0f < y)
-        y = 75.0f * 3.14159274f / 180.0f;
-    else if (y < -(75.0f * 3.14159274f / 180.0f))
-        y = -(75.0f * 3.14159274f / 180.0f);
+    if (75.0f * PI / 180.0f < y)
+        y = 75.0f * PI / 180.0f;
+    else if (y < -(75.0f * PI / 180.0f))
+        y = -(75.0f * PI / 180.0f);
     g_hero_joint_eases[HERO_JOINT_PACK].rot_target.f[2] = y;
 
     share = 0.1f;

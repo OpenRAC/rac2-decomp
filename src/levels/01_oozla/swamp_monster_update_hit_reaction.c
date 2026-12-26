@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -71,7 +72,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
                      moby->position, g_hero.motion.pos);
         (*(char **)((char *)vars + 0x2e4))[0x1f] = 1;
         *(float *)(*(char **)((char *)vars + 0x2e4) + 0x10) =
-            g_swamp_monster_hit_angle * 0.017453294f;
+            g_swamp_monster_hit_angle * DEG(1);
         if (vars->f2f4 || (moby->behavior == 3 && moby->state == 2)) {
             *(float *)*(char **)((char *)vars + 0x2e4) = g_swamp_monster_hit_value_b;
             *(int *)(*(char **)((char *)vars + 0x2e4) + 0x34) = 6;

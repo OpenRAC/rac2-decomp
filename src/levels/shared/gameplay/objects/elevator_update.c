@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/cuboid.h"
@@ -59,7 +60,7 @@ void elevator_l02_update(Moby *moby) {
                     }
             }
         }
-        speed=0.003888889f;
+        speed=PER_SEC_SQ(14);
         delta_out=delta;
         if (data->direction) {
             if (g_hero.motion.pos[2]<moby->position[2]-1.0f || *(float *)((u8 *)g_camera_l02_position + 8)<moby->position[2]) {
@@ -71,7 +72,7 @@ void elevator_l02_update(Moby *moby) {
                 speed+=speed;
             } else target_z+=0.15f;
         }
-        ref_L02_003EB8F8_09(&moby->position[2],&data->velocity,target_z,0.0019444445f,speed,0.5f);
+        ref_L02_003EB8F8_09(&moby->position[2],&data->velocity,target_z,PER_SEC_SQ(7),speed,0.5f);
         if (ref_L02_003EB8F8_04(moby->position[2]-target_z)<=data->velocity) {
             moby->position[2]=target_z;
             if (data->velocity!=0.0f) data->velocity=0.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
@@ -136,7 +137,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
         if (i == segment && level_is_resident_flag_clear()) {
             owner = &((char **)g_beam_slot_key)[entry];
             randomRadius = math_random_float_range(0.03f, 0.15f);
-            randomAngle = math_random_signed_float_range(0.3490659f, 0.6981318f);
+            randomAngle = math_random_signed_float_range(DEG(20), DEG(40));
             *(VecQuad *)particle = 0;
             particle[3] = particle[0] = 1;
             particle[0] = randomRadius * FastCos(randomAngle);

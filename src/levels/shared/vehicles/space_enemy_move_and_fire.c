@@ -73,7 +73,7 @@ void space_enemy_move_and_fire(Moby *moby)
             if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
             fast_dec_word_timer(pvars->block1B8);
             qcopy(bounds, moby->position);
-            bounds[3] = moby->bsphere[3] * 0.0009765599970705807f;
+            bounds[3] = moby->bsphere[3] * 0.00097656f;
             if (fast_bsphere_check(bounds, 100.0f) != -1) space_draw_tail_trails(moby);
         }
         break;

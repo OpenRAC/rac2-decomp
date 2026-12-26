@@ -18,5 +18,5 @@ void mothership_project_point_onto_surface(char *pos, float heightOffset) {
     FastVecSub(local, pos, g_hero.motion.gravity_point);
     vec_scale_to_length(local, local, heightOffset + g_mothership_surface_radius);
     FastVecAdd(local, local, g_hero.motion.gravity_point);
-    *(VecQuad *)pos = *(VecQuad *)local;
+    vec_copy(pos, local);
 }

@@ -24,8 +24,8 @@ void megaturret_aim_at_target(Moby *object)
         FastVecAdd(vec, vec, &vec[12]);
     }
     if ((void *)vars->target == 0
-            || vars->target->state == 0xFE
-            || vars->target->state == 0xFD
+            || vars->target->state == MOBY_FREE
+            || vars->target->state == MOBY_DELETED
             || !(vars->target->flags & 0x1000)) {
         object->state = 3;
         vars->target = 0;

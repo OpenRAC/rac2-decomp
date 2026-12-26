@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/barlow_tribesman.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,26 +39,26 @@ int tribesman_update_common(Moby *object) {
             data->collision = path_build_route_nodes(object,data->route,data->route_nodes,16);
             STUB_printf(g_str_tribesman_debug_format,data->collision);
         }
-        if (data->margin==0.0f) data->margin=0.01745329424738884f*math_random_signed_float_range(15.0f,25.0f);
-        else data->margin*=0.01745329424738884f;
-        if (data->unk_2B4) data->margin=math_random_signed_float_range(5.0f,30.0f)*0.01745329424738884f;
+        if (data->margin==0.0f) data->margin=DEG(1)*math_random_signed_float_range(15.0f,25.0f);
+        else data->margin*=DEG(1);
+        if (data->unk_2B4) data->margin=math_random_signed_float_range(5.0f,30.0f)*DEG(1);
         if (math_random_int_below(2)==1) { object->flags|=0x8000; moby_set_flag_bit(object,1); }
         data->info.look_range=FloatToInt(20.0f);
         data->info.look_height=FloatToInt(14.0f);
         data->reaction.state=25; data->reaction.behavior=4;
         data->reaction.small_anim=21; data->reaction.big_anim=16; data->reaction.death_anim=18; data->reaction.tumble_anim=19;
-        data->reaction.speed=0.20000001788139343f; data->reaction.rise_speed=0.125f;
-        data->reaction.gravity=0.0055555556900799274f; data->reaction.fall_gravity=0.009722222574055195f; data->reaction.drag=0.004166666883975267f;
+        data->reaction.speed=PER_SEC(12); data->reaction.rise_speed=0.125f;
+        data->reaction.gravity=PER_SEC_SQ(20); data->reaction.fall_gravity=PER_SEC_SQ(35); data->reaction.drag=PER_SEC_SQ(15);
         data->reaction.small_top_time=5; data->reaction.small_land_time=10; data->reaction.big_top_time=8; data->reaction.big_land_time=15; data->reaction.death_top_time=6; data->reaction.death_land_time=11;
-        data->reaction.special_damage=1.0f; data->reaction.small_hit=0.18000000715255737f; data->move.body_turns[0]=&data->joint_turn;
+        data->reaction.special_damage=1.0f; data->reaction.small_hit=0.18f; data->move.body_turns[0]=&data->joint_turn;
         data->reaction.radius=0.75f; data->reaction.height=0.75f; data->reaction.bounce=0.4f;
         data->move.radius=0.75f; data->move.clearance=0.75f; data->move.max_step_up=0.4f; data->move.max_step_down=0.4f;
         if (data->unk_2B4) { data->move.max_step_up=0.6f; data->move.max_step_down=0.6f; }
         if (data->area!=-1) data->move.area_path=data->area;
-        data->move.max_slope=0.9599311947822571f; data->move.walk_angle=1.4835299849510193f;
-        data->move.gravity=0.0013888889225199819f; data->move.arrive_distance=1.5f;
-        moby_set_controller_speed_limits(object,0.0016666667060926557f,0.05000000447034836f,0.0011635529808693528f,0.10471977293491364f);
-        if (data->is_rider) { data->move.max_step_up=0.7f; data->move.max_slope=1.3089970350265503f; data->move.max_step_down=0.7f; }
+        data->move.max_slope=DEG(55); data->move.walk_angle=DEG(85);
+        data->move.gravity=PER_SEC_SQ(5); data->move.arrive_distance=1.5f;
+        moby_set_controller_speed_limits(object,PER_SEC_SQ(6),PER_SEC(3),DEG_PER_SEC(4),PER_SEC(DEG(360)));
+        if (data->is_rider) { data->move.max_step_up=0.7f; data->move.max_slope=DEG(75); data->move.max_step_down=0.7f; }
         data->info.weight=3; data->info.unk_09=1; data->info.aim_height=0.75f; data->touch_damage=data->info.damage; data->info.morph=1;
         if (data->can_attack) {
             moby_set_state(object,1,5);
@@ -116,7 +117,7 @@ int tribesman_update_common(Moby *object) {
         data->damage_taken=0;
     }
     if (data->move.blocked_frames>=16 && object->behavior==2) {
-        data->margin=math_random_signed_float_range(15.0f,25.0f)*0.01745329424738884f; data->move.blocked_frames=0;
+        data->margin=math_random_signed_float_range(15.0f,25.0f)*DEG(1); data->move.blocked_frames=0;
         if (object->next_seq!=11) anim_start_blended(object,11,0,10);
         moby_set_state(object,17,-1);
     }
@@ -141,12 +142,12 @@ int tribesman_update_common(Moby *object) {
         oldTarget=(u8 *)data->aim.moby;
         data->sees_far=weapon_select_aim_target(object,data->far_target,data->far_distance,10.0f,0,0);
         if (oldTarget!=g_hero.moby && (u8 *)data->aim.moby==g_hero.moby) {
-            data->aim.moby=oldTarget; *(VecQuad *)data->aim.position=*(VecQuad *)oldTarget->position;
+            data->aim.moby=oldTarget; vec_copy(data->aim.position, oldTarget->position);
         }
     }
     if (object->behavior!=4) {
         float floor=coll_probe_ground_height_below(object->position,0,0.5f);
-        object->position[2]-=0.31333333253860474f;
+        object->position[2]-=0.31333333f;
         if (object->position[2]<floor) object->position[2]=floor;
     }
     if (object->position[2]<40.0f) {

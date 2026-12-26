@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -85,17 +88,17 @@ void UpdateYeedilParticleEmitter(Moby *moby)
     if (vec_distance_xy((void *)moby->position,
                       (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
-        ApproachValue((float *)vars, 0.0f, 0.016666667f);
+        ApproachValue((float *)vars, 0.0f, PER_SEC(1));
         if (vars->start_z == 0.0f) {
             DeleteMoby(moby);
             return;
         }
     } else {
-        ApproachValue((float *)vars, 1.0f, 0.016666667f);
+        ApproachValue((float *)vars, 1.0f, PER_SEC(1));
     }
     drift = g_glow_trail_drift;
     {
-        float v = vars->spread + drift * 0.016666667f;
+        float v = vars->spread + drift * PER_SEC(1);
         vars->spread = v;
         if (v > 1.0f) {
             vars->spread = v - 1.0f;
@@ -110,7 +113,7 @@ skip:
     lifetime = math_random_int_range(30, 60);
     vel.q = 0;
     speed_rand = math_random_float_range(0.5f, 2.0f);
-    vel.f[2] = -speed_rand * 0.016666667f;
+    vel.f[2] = -speed_rand * PER_SEC(1);
     pos.q = (VecQuad)vel.q;
     radius_rand = math_random_float_range(0.0f, 1.0f);
     angle = math_random_angle();
@@ -155,10 +158,10 @@ void level_script_update(void *incoming)
                 UpdateEquipmentPieces(object);
             if (object && object->oclass == MOBY_CLASS_TV_SCREENS && object->pvars)
                 math_store_angle_update_result((char *)object,(float *)(((u8 *)object->pvars)+0xC),
-                                  0x80AAAAD2,0x80396464,0.06108653545f);
+                                  0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }
-    if (g_current_map_index != 20) return;
+    if (g_current_map_index != LEVEL_YEEDIL) return;
     if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
         {
             Hero *hero = ((Hero *)&g_hero);
@@ -218,7 +221,7 @@ void level_script_update(void *incoming)
                 object = g_yeedil_state_prefix.refs.objects[i];
                 word = (u16)object->oclass;
                 if ((u32)(word-0xD0E /* Megacorp Trooper Torso, Legs */) < 2) {
-                    object->parts_left = word = (s16)word == 0xD0F ? 15 : 0x3FF;
+                    object->parts_left = word = (s16)word == MOBY_CLASS_MEGACORP_TROOPER_LEGS ? 15 : 0x3FF;
                 }
                 if (object->oclass == 0xCE0 /* moby class 3296 */ && (g_yeedil_state_prefix.mode != 3 || g_yeedil_state_prefix.state < g_level_script_state_limit))
                     EmitScaledObjectParticles(object);
@@ -333,7 +336,7 @@ void part_draw_glow_trail(void *arg)
         }
     }
     *(VecQuad *)(rotated + 0xC) = 0;
-    rotated[14] = 0.19634954631328583f;
+    rotated[14] = 0.19634955f;
     euler_rotation_basis(rotated, rotated + 12);
     gfx_transform_and_draw_entries(&packet, 1, rotated, 32, matrix);
     FastVecSub(&direction, g_camera_l20_position, object->position);

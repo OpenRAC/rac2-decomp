@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/sliding_door.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -50,8 +51,8 @@ void sliding_l09_door_update_pal(Moby *obj) {
             data->sound = PlayMobySound(0,4,obj);
         }
         next = (data->unk_14+1)&1;
-        speed = g_door_slide_speed * 0.00040000002f;
-        accel = g_door_slide_accel * 0.00040000002f;
+        speed = g_door_slide_speed * PAL_ACCEL(PER_SEC_SQ(1));
+        accel = g_door_slide_accel * PAL_ACCEL(PER_SEC_SQ(1));
         if (((DobboDoorMotion *)data)->value[data->unk_14] < 1.0f)
             math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+data->unk_14,1.0f,speed,accel,1.0f);
         if (((DobboDoorMotion *)data)->value[data->unk_14] > 0.6f)
@@ -74,8 +75,8 @@ void sliding_l09_door_update_pal(Moby *obj) {
         break;
     case 4:
         next4 = (data->unk_14+1)&1;
-        speed4 = g_door_slide_speed * 0.00040000002f;
-        accel4 = g_door_slide_accel * 0.00040000002f;
+        speed4 = g_door_slide_speed * PAL_ACCEL(PER_SEC_SQ(1));
+        accel4 = g_door_slide_accel * PAL_ACCEL(PER_SEC_SQ(1));
         if (((DobboDoorMotion *)data)->value[next4] > 0.2f)
             math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next4],(float *)&data->unk_08+data->unk_14,0.2f,speed4,accel4,1.0f);
         if (((DobboDoorMotion *)data)->value[next4] < 0.6f)

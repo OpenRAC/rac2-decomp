@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_tribesman.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -88,9 +89,9 @@ int joba_rider_update(Moby *moby)
         }
         angle = pvars->angle_298;
         if (angle == 0.0f) {
-            pvars->angle_298 = 0.017453294f * math_random_signed_float_range(15.0f, 25.0f);
+            pvars->angle_298 = DEG(1) * math_random_signed_float_range(15.0f, 25.0f);
         } else {
-            pvars->angle_298 = angle * 0.017453294f;
+            pvars->angle_298 = angle * DEG(1);
         }
         if (math_random_int_below(2) == 1) {
             moby->flags |= 0x8000;
@@ -101,11 +102,11 @@ int joba_rider_update(Moby *moby)
         pvars->reaction.small_anim = 0x16;
         pvars->reaction.big_anim = 0x13;
         pvars->reaction.death_anim = 0x14;
-        pvars->reaction.speed = 0.20000001788139343262f;
+        pvars->reaction.speed = PER_SEC(12);
         pvars->reaction.rise_speed = 0.125f;
-        pvars->reaction.gravity = 0.0055555556900799274445f;
-        pvars->reaction.fall_gravity = 0.0097222225740551948547f;
-        pvars->reaction.drag = 0.0041666668839752674103f;
+        pvars->reaction.gravity = PER_SEC_SQ(20);
+        pvars->reaction.fall_gravity = PER_SEC_SQ(35);
+        pvars->reaction.drag = PER_SEC_SQ(15);
         pvars->reaction.small_top_time = 5;
         pvars->reaction.small_land_time = 10;
         pvars->reaction.big_top_time = 8;
@@ -113,7 +114,7 @@ int joba_rider_update(Moby *moby)
         pvars->reaction.death_top_time = 6;
         pvars->reaction.death_land_time = 11;
         pvars->reaction.special_damage = 0.5f;
-        pvars->reaction.small_hit = 0.18000000715255737305f;
+        pvars->reaction.small_hit = 0.18f;
         pvars->reaction.radius = 0.75f;
         pvars->reaction.height = 0.75f;
         pvars->reaction.bounce = 0.0f;
@@ -122,14 +123,14 @@ int joba_rider_update(Moby *moby)
         pvars->move.arrive_distance = 0.25f;
         pvars->move.radius = 0.75f;
         pvars->move.clearance = 0.75f;
-        pvars->move.max_step_up = 0.60000002384185791016f;
-        pvars->move.max_step_down = 0.60000002384185791016f;
+        pvars->move.max_step_up = 0.6f;
+        pvars->move.max_step_down = 0.6f;
         if (pvars->area != -1) pvars->move.area_path = pvars->area;
-        pvars->move.max_slope = 1.5533431768417358398f;
-        pvars->move.walk_angle = 1.4835300445556640625f;
-        pvars->move.gravity = 0.0013888889225199818611f;
-        moby_set_controller_speed_limits(moby, 0.0015277778729796409607f, 0.04583333432674407959f,
-                     0.0011635529808700084686f, 0.10471977293491363525f);
+        pvars->move.max_slope = DEG(89);
+        pvars->move.walk_angle = DEG(85);
+        pvars->move.gravity = PER_SEC_SQ(5);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f),
+                     DEG_PER_SEC(4), PER_SEC(DEG(360)));
         pvars->touch_damage = (float)pvars->info.damage;
         pvars->info.weight = 3;
         pvars->info.unk_09 = 1;
@@ -293,7 +294,7 @@ int joba_rider_update(Moby *moby)
             part_l04_spawn_spinning_pairs(&hit_position, 8);
         }
         if (hit_result == 5) {
-            pvars->reaction.spin[1] = 0.83775818347930908203f;
+            pvars->reaction.spin[1] = PER_SEC(DEG(2880));
             pvars->reaction.spin[0] = 0.0f;
             if ((void *)pvars->child_29C != 0) {
                 part_spawn_explosion_with_sparks(moby, pvars->child_29C->position, -1, 0.5f, 3.0f);
@@ -328,7 +329,7 @@ int joba_rider_update(Moby *moby)
                                     pvars->zone_distance_2, 0, pvars->near_distance, pvars->far_distance);
     if (moby->behavior != 4 && moby->state != 0x25) {
         float ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-        float drop = 0.31333333253860473633f;
+        float drop = 0.31333333f;
         float height = moby->position[2] - drop;
         moby->position[2] = height;
         if (height < ground) moby->position[2] = ground;

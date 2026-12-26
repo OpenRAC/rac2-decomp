@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
@@ -91,7 +92,7 @@ void start_equipped_item_animation(void)
     definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
     primary = definition->fire_anim;
     held = definition->fire_anim_arms;
-    if (g_hero.state.control_mode == 12)
+    if (g_hero.state.control_mode == HERO_MODE_CROUCH)
         held = definition->fire_anim_arms_crouch;
     g_hero.item_anim_active = 1;
     { int flags = definition->firing_held; g_hero.item_anim_held = flags; }
@@ -109,7 +110,7 @@ void start_equipped_item_animation(void)
         blendDuration = 11;
     hero_clear_slot_records();
     g_hero.idle_look_timer = math_random_int_range(90, 120);
-    if (g_hero.state.control_mode == 0 && g_hero.item_near_wall == 0) {
+    if (g_hero.state.control_mode == HERO_MODE_IDLE && g_hero.item_near_wall == 0) {
         g_hero.item_hold_anim = primary;
         set_hero_animation((void *)primary, 0, (float)duration);
         return;
@@ -206,7 +207,7 @@ void update_hero_held_items_and_orientation(void)
             }
         }
     }
-    if (g_hero.state.control_mode == 15) {
+    if (g_hero.state.control_mode == HERO_MODE_GRIND) {
         float *target = g_hero.grind_look_moby;
         if (target != 0) {
             ((HeldAnimationHero *)&g_hero)->pose.q = (VecQuad)((HeldAnimationHero *)&g_hero)->rotation.q;

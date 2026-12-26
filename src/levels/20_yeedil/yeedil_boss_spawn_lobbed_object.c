@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -31,8 +32,8 @@ char *yeedil_boss_spawn_lobbed_object(Moby *owner, int class_id, char *aim_targe
         flags |= 0x100;
         flags &= 0xEFDF;
         state = obj->pvars;
-        speed = g_yeedil_lobbed_speed * 0.0166666675f;
-        acceleration = g_yeedil_lobbed_accel * 0.000277777785f;
+        speed = g_yeedil_lobbed_speed * PER_SEC(1);
+        acceleration = g_yeedil_lobbed_accel * PER_SEC_SQ(1);
         velocity = state + 0x10;
         obj->flags = flags;
         flight_time = 0.0f;
@@ -40,7 +41,7 @@ char *yeedil_boss_spawn_lobbed_object(Moby *owner, int class_id, char *aim_targe
         *(float *)(state + 8) = 0.0f;
         vec_scale_to_length(state, state, speed);
         FastVecCross(velocity, state, obj->rot_rows[2]);
-        vec_set_direction_with_complement((float *)velocity, (float *)velocity, FastSin(g_yeedil_lobbed_angle * 0.000290888245f));
+        vec_set_direction_with_complement((float *)velocity, (float *)velocity, FastSin(g_yeedil_lobbed_angle * DEG_PER_SEC(1)));
         *(float *)(state + 8) = weapon_compute_shot_launch_speed(obj->position, aim_target, &flight_time, speed, -acceleration);
         *(float *)(state + 0x20) = acceleration;
         *(int *)(state + 0x24) = FloatToInt(flight_time);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -16,8 +17,8 @@ void coll_clamp_movement_vector_pal(void *unused, float *output, const VecQuad *
 
     vector = *input;
     half_length = FastVecLength(&vector) * 0.5f;
-    low_limit = FastSin(0.015707966f);
-    high_limit = FastSin(0.031415932f);
+    low_limit = FastSin(PAL_SPEED(PER_SEC(DEG(45))));
+    high_limit = FastSin(PAL_SPEED(PER_SEC(DEG(90))));
     if (low_limit < half_length)
         half_length = low_limit;
     vec_set_direction_with_complement((float *)&vector, (float *)&vector, half_length);

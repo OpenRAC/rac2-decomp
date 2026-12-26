@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -41,15 +43,15 @@ int shooter_entity_base_update_pal(Moby *moby)
         vars->reaction.radius=1.0f;
         vars->reaction.height=1.0f;
         turn=g_shooter_turn_rate;
-        turn*=0.017453294f;
+        turn*=DEG(1);
         vars->reaction.min_height=moby->position[2]-3.0f;
         vars->move.clearance=0.3f;
         vars->move.radius=1.0f;
-        vars->move.max_slope=3.1415927f;
+        vars->move.max_slope=PI;
         if (math_random_int_below(2)) turn=-turn;
         *(float *)((unsigned char *)vars + 0x12C)=turn;
-        vars->move.weave_min_frames=((s32)(g_shooter_timer_init) * 5 + 2) / 6;
-        vars->move.weave_max_frames=((s32)(g_shooter_timer_table[0]) * 5 + 2) / 6;
+        vars->move.weave_min_frames=PAL_FRAMES(g_shooter_timer_init);
+        vars->move.weave_max_frames=PAL_FRAMES(g_shooter_timer_table[0]);
         vars->info.morph=1;
         enemy_spawn_child_parts(moby,&vars->first_blade,0,2);
         if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {

@@ -33,8 +33,8 @@ void list_menu_init_pal(UiListMenu *object, UiPool *parent)
         allocation[0] = 0;
     }
     object->enabled = 1;
-    (object->position)[0] = 253.0f;
-    (object->position)[1] = 200.0f;
+    object->position[0] = 253.0f;
+    object->position[1] = 200.0f;
     sprite_init(&object->back, g_menu_widget_desc_first, parent);
     sprite_init(&object->frame, g_menu_widget_desc_third, parent);
     sprite_init(&object->cursor, g_menu_frame_desc, parent);

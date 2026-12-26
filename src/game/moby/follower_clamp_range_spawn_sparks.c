@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -46,7 +47,7 @@ void follower_clamp_range_spawn_sparks(Moby *owner)
             for (i = 0x13; i >= 0; i--) {
                 float randA = math_random_angle();
                 float randB = math_random_angle();
-                vec_build_spherical_offset(sparkVel, 0.16666667f, randA, randB);
+                vec_build_spherical_offset(sparkVel, PER_SEC(10), randA, randB);
                 part_spawn_ground_effect(owner->position, 0x3C, 0.2f, 1.25f, 0x4000FF7F, 0, 2, sparkVel, 0.0f, 0);
             }
         }

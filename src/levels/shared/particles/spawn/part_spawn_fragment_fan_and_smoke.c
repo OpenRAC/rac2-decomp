@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -51,14 +52,14 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
     matrix_mul_vec3(base, base, moby->rot_rows[0]);
     FastVecAdd(origin, moby->position, base);
     moby->command = 6;
-    math_apply_axis_rotation_to_quat(base, g_hero.basis[0], g_hero.basis[1], 0.3490659f /* 20 degrees */);
+    math_apply_axis_rotation_to_quat(base, g_hero.basis[0], g_hero.basis[1], DEG(20) /* 20 degrees */);
     qcopy(direction, base);
     for (i = 0; i < STREAK_COUNT; i++) {
         Particle *particle;
 
-        angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186f /* 36 degrees */));
-        /* KEPT: 0.1000000089f is one step above 0.1f. */
-        FastVecScale(velocity, direction, math_random_float_range(0.1000000089f, 0.3f));
+        angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36) /* 36 degrees */));
+        /* KEPT: 0.10000001f is one step above 0.1f. */
+        FastVecScale(velocity, direction, math_random_float_range(PER_SEC(6), 0.3f));
         particle = part_spawn_streak_effect(origin, velocity);
         if (particle) {
             /* A longer, grey streak; velocity[0] to [2] stay as they were. */
@@ -83,7 +84,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
     }
     angle = 0.0f;
     math_apply_axis_rotation_to_quat(base, g_hero.basis[0], g_hero.basis[1],
-                                     g_fragment_fan_angle * 0.017453294f);
+                                     g_fragment_fan_angle * DEG(1));
     qcopy(direction, base);
     qzero_nc(hero_velocity);
     if (g_hero.grounded_frames) {
@@ -94,7 +95,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
         int spin_speed;
         float size;
 
-        angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186f));
+        angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
         FastVecScale(velocity, direction,
                      math_random_float_range(g_fragment_speed_min * (1.0f / 60.0f),
                                              g_fragment_speed_max * (1.0f / 60.0f)));

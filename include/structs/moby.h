@@ -9,6 +9,24 @@
  * CreateMoby; many differ from RAC1 (docs/research/shared-with-rac1.md). A field that no RAC2
  * function has confirmed keeps its offset as its name.
  */
+/* A frame of an animation, as far as C code reads it. The rotations of the joints come after it. RAC1's names. */
+typedef struct AnimFrame {
+    /* 0x00 */ f32 rate; /* Moby.blend_rate from here to the next frame */
+    /* 0x04 */ s16 number; /* its place in the sequence, in sixteenths of a frame */
+} AnimFrame;
+
+/* An animation of a class. RAC1's names. */
+typedef struct AnimSeq {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ u8 nframes;
+    /* 0x11 */ u8 loop_sound; /* 255: none */
+    /* 0x12 */ u8 trigger_count;
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ s32 triggers; /* an offset until the class is registered */
+    /* 0x18 */ s32 pad_18;
+    /* 0x1C */ AnimFrame *frames[1];
+} AnimSeq;
+
 /*
  * What the mobys of one class share: its model, its animations and what a new moby starts with. rac1-decomp's names;
  * the offsets are those that RAC2's code reads.
@@ -37,7 +55,7 @@ typedef struct MobyClass {
     /* 0x40 */ s32 glow_color;
     /* 0x44 */ u16 flags; /* goes to Moby.flags */
     /* 0x46 */ s16 type; /* MOBY_TYPE_* */
-    /* 0x48 */ void *seqs[1]; /* animations, by Moby.seq */
+    /* 0x48 */ AnimSeq *seqs[1]; /* animations, by Moby.seq */
 } MobyClass;
 
 #define MOBY_TYPE_CREATURE 5 /* MobyClass.type of what lives and fights */

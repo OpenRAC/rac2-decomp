@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/teleporter.h"
 #include "structs/vector.h"
@@ -20,9 +21,9 @@ void teleporter_update_orbiting_children(Moby *object)
         Moby *child=*slot;
         float height;
         float yaw;
-        *(VecQuad *)child->position=*(VecQuad *)object->position;
+        vec_copy(child->position, object->position);
         height=child->position[2]+g_teleporter_child_height_offset;
-        yaw=g_teleporter_child_yaw_degrees*0.017453294f;
+        yaw=g_teleporter_child_yaw_degrees*DEG(1);
         child->position[2]=height;
         *(float *)(*slot+0xF4)=yaw;
         distance=state->distance*2.4f-1.2f;

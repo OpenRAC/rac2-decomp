@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -105,15 +106,15 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         vars->counter24 = 0;
         vars->counter28 = 0;
         vars->counter2C = 12;
-        vars->spinX = math_random_signed_float_range(0.00087266473565f, 0.00436332356185f);
-        vars->spinY = math_random_signed_float_range(0.00174532947131f, 0.00872664712369f);
-        vars->spinZ = math_random_signed_float_range(0.00698131788522f, 0.0349065884948f);
+        vars->spinX = math_random_signed_float_range(DEG_PER_SEC(3), DEG_PER_SEC_SQ(900));
+        vars->spinY = math_random_signed_float_range(DEG_PER_SEC(6), DEG_PER_SEC(30));
+        vars->spinZ = math_random_signed_float_range(DEG(0.4f), DEG(2));
         vars->target = -1;
         refresh_moby_spatial_bounds(moby);
 
         *(VecQuad *)step = 0;
-        step[2] = 0.1333333333f;
-        *(VecQuad *)near = *(VecQuad *)g_hero.moby->position;
+        step[2] = PER_SEC(8);
+        vec_copy(near, g_hero.moby->position);
         near[2] = *(float *)((char *)position + 8);
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
@@ -121,7 +122,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
                 || (hit->oclass != 0xC87 && hit->oclass != 0xECC)) {
                 qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
-                vec_scale_to_length(step, step, 0.0333333333f);
+                vec_scale_to_length(step, step, PER_SEC(2));
                 SpawnExplosionEffects(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
                 projectile_damage_nearby_on_hit(moby, vars, moby->position, 0);
@@ -148,8 +149,8 @@ void vec_steer_toward_target(char *position, char *direction, Moby *target)
     if (target != 0) {
         unsigned char kind = target->state;
 
-        if (kind != 0xFE)
-            if (kind != 0xFD) {
+        if (kind != MOBY_FREE)
+            if (kind != MOBY_DELETED) {
                 char forward[16];
                 char offset[16];
                 char aimed[16];
@@ -228,7 +229,7 @@ void DrawMobyLinkQuads(Moby *moby)
     while (n < 9 && (other = g_moby_link_lists[vars->unk_4A][n++]) != 0) {
         if (other->state == 6 && other != moby && other
             && other->oclass == moby->oclass) {
-            *(VecQuad *)pos = *(VecQuad *)moby->position;
+            vec_copy(pos, moby->position);
             FastVecSub(diff, pos, other->position);
             FastVecSub(left, pos, ref_L00_003ADA30_1);
             FastVecSub(right, other->position, ref_L00_003ADA30_1);
@@ -249,13 +250,13 @@ void DrawMobyLinkQuads(Moby *moby)
                 q.uv[i][1] = g_moby_link_quad_uvs[i][1];
             }
             FastVecSub(tmp, pos, left);
-            *(VecQuad *)q.corners[0] = *(VecQuad *)tmp;
+            vec_copy(q.corners[0], tmp);
             FastVecAdd(tmp, pos, left);
-            *(VecQuad *)q.corners[1] = *(VecQuad *)tmp;
+            vec_copy(q.corners[1], tmp);
             FastVecSub(tmp, other->position, right);
-            *(VecQuad *)q.corners[2] = *(VecQuad *)tmp;
+            vec_copy(q.corners[2], tmp);
             FastVecAdd(tmp, other->position, right);
-            *(VecQuad *)q.corners[3] = *(VecQuad *)tmp;
+            vec_copy(q.corners[3], tmp);
             draw_world_quad(&q, 0, 0);
         }
     }
@@ -285,8 +286,8 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
         return 0;
     qcopy(previous, object->position);
     if (object->state == 1) {
-        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
-        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.361968f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.361968f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
         position[2] = 0;
         FastVecAdd(position, position, g_hero.motion.pos);
         position[2] = position[2] + 0.49082f;
@@ -311,7 +312,7 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
     {
         Moby *moby = g_hero.moby;
 
-        *(VecQuad *)probe = *(VecQuad *)moby->position;
+        vec_copy(probe, moby->position);
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
             if (GetCollHitMaterial() != 0 && g_collision_result.surface > 0) {
@@ -324,7 +325,7 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
         i = 9;
         do {
             FastVecAdd(position, position, velocity);
-            velocity[2] = velocity[2] - 0.0027222224f;
+            velocity[2] = velocity[2] - PER_SEC_SQ(9.8f);
         } while (--i >= 0);
         if (CollLine(previous, position, 0x12, object, 0) == 0)
             continue;
@@ -349,7 +350,7 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
             float *camera = g_camera_l00_position;
             char *impact = motion + 0x10;
 
-            *(VecQuad *)(motion + 0x20) = *(VecQuad *)g_collision_result.normal.f;
+            vec_copy(motion + 0x20, g_collision_result.normal.f);
             FastVecSub(previous, impact, camera);
             FastVecScale(previous, previous, 0.95f);
             FastVecAdd(impact, previous, camera);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/banner.h"
 #include "structs/vector.h"
@@ -39,7 +40,7 @@ void banner_update_pal(Moby *moby) {
 
     if (moby->state == 0) {
         vars->phase = math_random_angle();
-        *(VecQuad *)vars->position = *(VecQuad *)moby->position;
+        vec_copy(vars->position, moby->position);
         ribbon_init_emitters_pal(moby);
         moby_set_state(moby, 1, -1);
     }
@@ -47,9 +48,9 @@ void banner_update_pal(Moby *moby) {
         period = 50;
         phase = IntToFloat(g_frame_l18_counter % period);
         rise = IntToFloat(50);
-        phase = phase * 6.2831855f;
+        phase = phase * (2 * PI);
         phase = phase / rise;
-        phase = phase - 3.1415927f;
+        phase = phase - PI;
         rise = FastCos(phase);
         banner_x = g_banner_x;
         banner_y = g_banner_y;
@@ -67,5 +68,5 @@ void banner_update_pal(Moby *moby) {
         gfx_add_draw_callback_first(probe_place_at_height, moby);
         gfx_add_draw_callback_first(part_emit_fade_burst, moby);
     }
-    moby_bob(moby, &vars->phase, (f32 *)(&vars->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->position[2]);
+    moby_bob(moby, &vars->phase, (f32 *)(&vars->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * PAL_SPEED(DEG_PER_SEC(1)), vars->position[2]);
 }

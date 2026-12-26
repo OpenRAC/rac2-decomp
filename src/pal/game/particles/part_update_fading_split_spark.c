@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
@@ -25,7 +26,7 @@ void part_update_fading_split_spark_pal(FadeSplitParticle *m) {
 
     if (m->hA != 0 && FastDecTimer(&m->hA)) {
         e->b18 |= 0x88;
-        r = m->fC * 0.0000011111111462014378f;
+        r = m->fC * PER_SEC_SQ(0.004f);
         m->fC *= 0.8f;
         nr = -r;
         FastVecScale((char *)&v, (char *)e, math_random_float_range(0.5f, 0.7f));
@@ -89,9 +90,9 @@ void part_update_fading_split_spark_pal(FadeSplitParticle *m) {
     a = s * 0.0004266667f + 0.08f;
     if (a < 0.0f) a = 0.0f;
     if (0.08f < a) a = 0.08f;
-    if (e->b18 & 8) a /= (f32)e->h16 * 0.142857149243355f + 1.0f;
+    if (e->b18 & 8) a /= (f32)e->h16 * 0.14285715f + 1.0f;
     m->x4 = (m->x4 & 0xFFFFFF) | (FloatToInt(a * 256.0f) << 24);
-    e->v.f[2] += 0.011520001f;
+    e->v.f[2] += PAL_ACCEL(0.008f);
     if (e->h14 > 21 || (e->b18 & 8)) {
         e->v.f[0] *= 0.95f;
         e->v.f[1] *= 0.95f;
@@ -100,7 +101,7 @@ void part_update_fading_split_spark_pal(FadeSplitParticle *m) {
     s = -1.0f;
     if (f2 & 1) s = 1.0f;
     if (f2 & 8) {
-        e->v.f[2] += 0.011520001f;
+        e->v.f[2] += PAL_ACCEL(0.008f);
         e->x10 += s * (-0.012f) / IntToFloat(e->h16);
     } else {
         e->x10 += s * (-0.012f);

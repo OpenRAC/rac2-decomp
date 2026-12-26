@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/snapper.h"
 #include "pvars/fan.h"
@@ -31,10 +32,10 @@ extern s32 g_aim_hit_result;
 void color_pulse_update(Moby *moby)
 {
     f32 t = (f32)(g_flash_frame_counter % 150) * (1.0f / 150.0f);
-    f32 ang = (t + t) * 3.1415927f;
+    f32 ang = (t + t) * PI;
 
-    if (ang > 3.1415927f)
-        ang = ang - 6.2831855f;
+    if (ang > PI)
+        ang = ang - (2 * PI);
     moby->glow_color = FastTweenColor(0x80464646u, 0x80828282u,
                                       (FastSin(ang) + 1.0f) * 0.5f);
 }
@@ -99,7 +100,7 @@ void fan_l17_update(Moby *moby)
         }
         if (!(FastDiffRots(moby->rot[2],
                           fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
-                                      g_hero.motion.pos[1] - moby->position[1])) < 1.5707965f)) {
+                                      g_hero.motion.pos[1] - moby->position[1])) < DEG(90))) {
             break;
         }
         if (g_hero.grounded_frames != 0) {
@@ -115,9 +116,9 @@ void fan_l17_update(Moby *moby)
         }
         here = *(TI128 *)&g_hero.motion;
         if (coll_is_point_inside_bounds(moby, &here, 60.0f, 2.5f)) {
-            ApproachValue(&vars->speed, vars->full_speed * (1.0f / 60.0f), vars->full_speed * 0.0011111112544313073f);
+            ApproachValue(&vars->speed, vars->full_speed * (1.0f / 60.0f), vars->full_speed * 0.0011111113f);
         } else {
-            ApproachValue(&vars->speed, 0.0f, vars->full_speed * 0.0005555556272156537f);
+            ApproachValue(&vars->speed, 0.0f, vars->full_speed * 0.0005555556f);
         }
         dir[0] = FastCos(moby->rot[2]) * vars->speed;
         dir[1] = FastSin(moby->rot[2]) * vars->speed;
@@ -208,7 +209,7 @@ int ClaimNearestObjectSlot(Moby *object)
         return 1;
     other = *((int *)state->group_leader);
     if (other == -1 || (target = base + (other << 8)) == 0
-        || target->state == 0xFE || target->state == 0xFD) {
+        || target->state == MOBY_FREE || target->state == MOBY_DELETED) {
         *(s32 *)state->group_leader = index;
         *(s32 *)state->group_state = 1;
         nearest = state->nearest;
@@ -300,13 +301,13 @@ void UpdateProximityPickup(Moby *moby)
             if (!bits) {
                 position=moby->position;
                 {
-                    moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
+                    moby->rot[2]=FastAddRotations(moby->rot[2],DEG(5));
                     pass=1;
                     do {
                         size=math_random_float_range(2.0f,5.0f);
                         sign=math_random_int_below(2); if(sign==0)--sign;
                         ang=math_random_angle();
-                        speed=math_random_float_range(0.3490659f,1.5358899f);
+                        speed=math_random_float_range(DEG(20),DEG(88));
                         scale=math_random_float_range(0.05f,0.1f);
                         vec_build_spherical_offset(vel,scale,ang,speed);
                         qcopy(pos,position);

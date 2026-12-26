@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -152,12 +153,12 @@ void herd_animal_init_pal(Moby *object)
     qcopy_nc((char *)state + 0x3E0, object->position);
     moby_store_ground_height(object);
     state->unk_408 = object->update_dist;
-    *(VecQuad *)position = *(VecQuad *)object->position;
+    vec_copy(position, object->position);
     value = coll_point_depth_in_volumes(position, state->unk_410, state->unk_418, state->unk_414, -1);
     if (value > 0)
         object->update_dist = FloatToInt(value + 2.0f);
     state->unk_408 = state->unk_40A = object->update_dist;
-    *(VecQuad *)position = *(VecQuad *)object->position;
+    vec_copy(position, object->position);
     value = coll_point_depth_in_volumes(position, state->unk_41C, state->unk_424, state->unk_420, -1);
     if (value > 0)
         state->unk_408 = FloatToInt(value + 2.0f);
@@ -172,7 +173,7 @@ void herd_animal_init_pal(Moby *object)
     state->unk_66 = 13;
     state->unk_67 = 10;
     state->unk_6C = 0.3f;
-    state->unk_70 = 0.14000001f;
+    state->unk_70 = PAL_SPEED(PER_SEC(7));
     state->unk_78 = 0.012f;
     state->unk_7C = state->unk_74 = 0.006f;
     state->unk_84 = state->unk_80 = 0.8f;
@@ -193,9 +194,9 @@ void herd_animal_init_pal(Moby *object)
         state->unk_15C = state->unk_42C;
     else
         state->unk_15C = state->unk_428;
-    state->unk_150 = 0.0872664749622345f;
+    state->unk_150 = DEG(5);
     state->unk_120 = 0.7f;
-    state->unk_130 = 0.7853982448577881f;
+    state->unk_130 = DEG(45);
     qcopy((char *)state + 0x3F0, object->position);
     state->unk_450 = 0;
     switch (state->unk_40C) {

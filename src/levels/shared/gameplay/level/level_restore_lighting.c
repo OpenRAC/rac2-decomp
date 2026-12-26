@@ -49,5 +49,5 @@ void level_restore_lighting(Moby *object, int full)
         g_light_scale_first = 0x3C0;
         g_light_distance_param = 0x1F4000;
     }
-    SetBackgroundColor(g_hud_float_params.i23_c, g_hud_float_params.unk_240, g_hud_float_params.unk_244);
+    SetBackgroundColor(g_hud_float_params.background_r, g_hud_float_params.background_g, g_hud_float_params.background_b);
 }

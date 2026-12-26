@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/animation.h"
@@ -58,7 +59,7 @@ void cutscene_l19_update_effects_pal(void)
                 math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, 0.07330384f);
         }
     }
-    if (g_current_map_index == 19) {
+    if (g_current_map_index == LEVEL_GRELBIN) {
         if (g_cutscene_l19_state.state == 4) {
             int frame = g_cutscene_l19_state.frame;
             if (frame == 1) {
@@ -145,7 +146,7 @@ void cutscene_l19_update_effects_pal(void)
                 }
             }
         }
-        if (g_current_map_index == 19 && g_cutscene_l19_state.state == 5 && g_cutscene_l19_state.frame == 1146) {
+        if (g_current_map_index == LEVEL_GRELBIN && g_cutscene_l19_state.state == 5 && g_cutscene_l19_state.frame == 1146) {
             char *burst_actor = g_cutscene_l19_state.items[4];
             int burst_index;
             for (burst_index = 0; burst_index < 47; burst_index++) {

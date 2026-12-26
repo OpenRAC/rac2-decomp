@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -32,8 +33,8 @@ void object_group_pulse_colors_pal(Moby *moby)
         if ((*(s32 *)((u8 *)state + 0x0)) >= g_object_group_count[0] || g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))] == 0 || (*(s32 *)((u8 *)state + 0x0)) == -1) {
             DeleteMoby(moby);
         } else {
-            state->phase_speed = -0.062831864f;
-            state->phase_step = state->phase_step * 0.017453294f;
+            state->phase_speed = -PAL_SPEED(PER_SEC(DEG(180)));
+            state->phase_step = state->phase_step * DEG(1);
             moby->update_dist = 0xFF;
             for (cursor = g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))];
                  ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_object_group_count[0] && cursor != 0 &&

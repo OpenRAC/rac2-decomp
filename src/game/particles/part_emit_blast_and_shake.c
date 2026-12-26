@@ -1,5 +1,6 @@
 /* KEPT: built with -G8 for the settings below and with -g, which gives retail's order of the loops. */
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,10 +10,10 @@
 #include "game/moby.h"
 #include "structs/camera.h"
 
-#define PER_FRAME 0.016666668f /* 1/60: from a speed in a second to one in a frame */
-#define PER_FRAME_TWICE 0.00027777778f /* 1/3600: the same for a gravity */
-#define MAX_PITCH 1.3962636f /* 80 degrees */
-#define QUARTER_TURN 1.5707964897155762f
+#define PER_FRAME PER_SEC(1) /* 1/60: from a speed in a second to one in a frame */
+#define PER_FRAME_TWICE PER_SEC_SQ(1) /* 1/3600: the same for a gravity */
+#define MAX_PITCH DEG(80) /* 80 degrees */
+#define QUARTER_TURN DEG(90)
 #define SMOKE_TEXTURE_OFFSET 0xD4 /* entry 53 of the texture tables */
 
 extern CameraSystem g_active_camera;
@@ -87,7 +88,7 @@ void part_emit_blast_and_shake(Moby *moby)
         position[0] = center[0] + math_random_signed_float_range(0, g_blast_spark_spread);
         position[1] = center[1] + math_random_signed_float_range(0, g_blast_spark_spread);
         position[2] = center[2] + math_random_signed_float_range(0, g_blast_spark_spread);
-        speed = math_random_float_range(0.016666668f, 0.033333335f);
+        speed = math_random_float_range(PER_SEC(1), PER_SEC(2));
         pitch = math_random_signed_float_range(0, MAX_PITCH);
         yaw = math_random_signed_float_range(0, QUARTER_TURN);
         vec_build_spherical_offset(velocity, speed, FastAddRotations(angle, yaw), pitch);

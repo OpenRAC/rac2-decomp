@@ -41,10 +41,10 @@ void water_fill_grid_points(void *origin) {
 
     out_ptr = (f32 *)0x70002000;
     row = 0;
-    y_pos = (*(f32 *)((s8 *)(origin) + (4))) + g_water_grid_start_y_offset;
+    y_pos = (*(f32 *)((s8 *)origin + 4)) + g_water_grid_start_y_offset;
     do {
         next_row = row + 1;
-        x_pos = (*(f32 *)((s8 *)(origin) + (0))) + g_water_grid_start_x_offset;
+        x_pos = (*(f32 *)((s8 *)origin + 0)) + g_water_grid_start_x_offset;
         src_ptr = (f32 *)((s8 *)0x70000010 + next_row * 0x60);
         col = 0x10;
         do {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "pvars/museum_exhibit_selector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +11,6 @@
 
 extern int g_museum_selector_flag __attribute__((sda));
 extern struct { char pad[0x24]; int pending; char gap[0x40]; int busy; short timer; char gap2[4]; unsigned short mode; } g_music_state;
-extern int g_pad_held_flags NOT_SDA;
 extern int museum_find_active_exhibit_entry(void *),museum_start_exhibit_entry_timer(void *),museum_schedule_next_exhibit_entry(void *);
 extern void gfx_queue_draw_callback(void *,void *),museum_draw_selected_exhibit_entry(char *);
 /* Updates the museum exhibit selector (moby class 4878). It finds an active entry, shows it, and steps through the show and wait states. */
@@ -24,7 +24,7 @@ void museum_exhibit_selector_update(Moby *obj) {
     case 1: if(museum_find_active_exhibit_entry(obj)!=-1) moby_set_state(obj,2,-1); break;
     case 2:
         if(!IsPointInCuboid(g_hero.motion.pos,st->cuboid_index)) moby_set_state(obj,1,-1);
-        else if(g_pad_held_flags&0x10) moby_set_state(obj,3,-1);
+        else if(g_pad_state.pressed&PAD_TRIANGLE) moby_set_state(obj,3,-1);
         else ForceClaimNotice(12,0x2801,1);
         break;
     case 3: if(museum_schedule_next_exhibit_entry(obj)) moby_set_state(obj,4,-1);
@@ -44,7 +44,7 @@ void museum_exhibit_selector_update(Moby *obj) {
     }
     if(obj->state>=3) {
         ForceClaimNotice(1,0,1);
-        if((g_pad_held_flags&0x10) && (g_music_state.busy!=0 || g_music_state.pending!=-1)) {
+        if((g_pad_state.pressed&PAD_TRIANGLE) && (g_music_state.busy!=0 || g_music_state.pending!=-1)) {
             if((unsigned)(g_music_state.mode-6)>=2) g_music_state.mode=5;
             moby_set_state(obj,2,-1);
         }

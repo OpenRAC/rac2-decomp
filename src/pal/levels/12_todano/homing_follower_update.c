@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/homing_follower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -29,24 +30,24 @@ void homing_follower_update_pal(Moby *moby) {
     case 1:
         if (vars->parent_index == -1 ||
             moby_is_state_two(g_homing_follower_check_moby_base + (vars->parent_index << 8)) == 0) {
-            vec_scale_to_length(vars->ride.step, moby->rot_rows[1], -(g_homing_follower_free_speed * 0.020000001f));
+            vec_scale_to_length(vars->ride.step, moby->rot_rows[1], -(g_homing_follower_free_speed * PAL_SPEED(PER_SEC(1))));
             moby->anim_speed = g_homing_follower_free_side_speed;
         } else {
             moby_transform_point_and_rotation_by_parent(moby, g_homing_follower_parent_moby_base + (vars->parent_index << 8), moby->position,
                           moby->rot, to_target, forward);
             to_target[2] = 0.0f;
             FastVecSub(side_vel, to_target, moby->position);
-            *(VecQuad *)to_target = *(VecQuad *)side_vel;
+            vec_copy(to_target, side_vel);
             to_target[2] = 0.0f;
-            forward[0] = FastCos(moby->rot[2] + 4.7123895f);
-            forward[1] = FastSin(moby->rot[2] + 4.7123895f);
+            forward[0] = FastCos(moby->rot[2] + DEG(270));
+            forward[1] = FastSin(moby->rot[2] + DEG(270));
             forward[2] = 0.0f;
             dot = FastVecDot(to_target, forward);
             side_vel[0] = FastCos(moby->rot[2]) * dot * 0.1f;
             side_vel[1] = FastSin(moby->rot[2]) * dot * 0.1f;
             side_vel[2] = 0.0f;
             moby_ride_from_poses(&vars->ride, side_vel, moby->rot, moby->rot);
-            moby->anim_speed = dot * 49.999996f;
+            moby->anim_speed = dot * PAL_TO_USA_SPEED(59.999996f);
         }
         i = 6;
         while (--i >= 0)

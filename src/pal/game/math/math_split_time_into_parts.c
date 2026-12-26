@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 /* math_split_time_into_parts_pal, the PAL copy of math_split_time_into_parts: the same C, where expr 0.00027777778f becomes 0.00033333333f; lit 5.0f becomes 6.0f; rename func_00283CE0_6 becomes IntToFloat; rename func_00283CF0_9 becomes FloatToInt. */
@@ -21,13 +22,13 @@ int math_split_time_into_parts_pal(int value, int *out_hours, int *out_minutes, 
     remaining = IntToFloat(value);
     hours = FloatToInt(remaining * (0.00033333333f));
     *out_hours = hours;
-    hour_seconds = FloatToInt((float)hours * 3e+03f);
+    hour_seconds = FloatToInt((float)hours * 3000.0f);
     remaining = remaining - (float)hour_seconds;
     minutes = FloatToInt(remaining * 0.02f);
     *out_minutes = minutes;
-    minute_seconds = FloatToInt((float)minutes * 5e+01f);
+    minute_seconds = FloatToInt((float)minutes * 50.0f);
     remaining = remaining - (float)minute_seconds;
-    hundredths = FloatToInt(remaining * (6.0f / 3.0f));
+    hundredths = FloatToInt(remaining * (PAL_SPEED(5.0f) / 3.0f));
     hundredths = hundredths > 99 ? 0 : hundredths;
     *out_hundredths = hundredths;
     return hundredths;

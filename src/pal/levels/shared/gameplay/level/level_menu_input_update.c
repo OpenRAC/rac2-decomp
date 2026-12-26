@@ -3,15 +3,13 @@
 #include "structs/pad.h"
 #include "game/gameplay.h"
 
-extern int g_menu_input_flags;
-extern int g_menu_input_flags;
 extern int module_l00_call_handler_with_arg_20_pal(int);
 extern void ref_PAL_L00_0034EC80_00(int);
 
 /* Handles menu input: reports the pause-menu value when the pending bit is set, otherwise reports 1 for a confirm or cancel button, or passes the flags on to a level module handler. */
 int level_l00_menu_input_update_pal(void) {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -46,8 +48,8 @@ void Hero_ProbeGround(void)
     unsigned char *flags;
 
     g_hero.ground_normal[2] = 1.0f;
-    (g_hero.air_frames)++;
-    (g_hero.frames_off_ground)++;
+    g_hero.air_frames++;
+    g_hero.frames_off_ground++;
     g_hero.ground_normal[0] = 0;
     g_hero.ground_normal[1] = 0;
     g_hero.ground_slope = 0;
@@ -61,7 +63,7 @@ void Hero_ProbeGround(void)
      * retail's registers (local-alloc's three-qty sort). */
     scale = 2.2f;
     if (g_hero.in_water_frames) {
-        (g_hero.in_water_frames)++;
+        g_hero.in_water_frames++;
     }
     distance = g_hero.capsule_radius * scale;
     if (HERO_MODE_FALL == g_hero.state.control_mode) {
@@ -78,7 +80,7 @@ void Hero_ProbeGround(void)
     if (hit->moby) {
         g_hero.ground_sound_class = 0;
     }
-    if (g_current_map_index == 7 && hit->moby) {
+    if (g_current_map_index == LEVEL_SIBERIUS && hit->moby) {
         g_hero.ground_sound_class = 1;
     }
     g_hero.ground_type = GetCollHitMaterial();
@@ -129,7 +131,7 @@ void Hero_ProbeGround(void)
         }
         if (g_hero.ground_distance < 0.02f) {
             g_hero.frames_off_ground = 0;
-            if (g_hero.ground_slope <= 0.87266469f || g_hero.gravity_mode) {
+            if (g_hero.ground_slope <= DEG(50) || g_hero.gravity_mode) {
                 g_hero.air_frames = 0;
                 g_hero.last_landed_moby = hit->moby;
             }
@@ -142,7 +144,7 @@ tail:
     if (g_hero.air_frames) {
         g_hero.grounded_frames = 0;
     } else {
-        (g_hero.grounded_frames)++;
+        g_hero.grounded_frames++;
         qcopy(g_hero.last_ground_point, g_hero.ground_point);
     }
     vec_clear_128(g_hero.gravity_dir);
@@ -187,14 +189,14 @@ tail:
         return;
     }
     hero_compute_angles_to_local_dir(g_hero.ground_normal, geom);
-    if (-0.78539824f < geom[1] && geom[1] < 0.78539824f) {
+    if (-DEG(45) < geom[1] && geom[1] < DEG(45)) {
         g_hero.ground_pitch = geom[1];
     }
-    if (-0.78539824f < geom[0] && geom[0] < 0.78539824f) {
+    if (-DEG(45) < geom[0] && geom[0] < DEG(45)) {
         g_hero.ground_roll = geom[0];
     }
     for (i = 0; i < 2; i++) {
-        angle = 1.57079649f;
+        angle = DEG(90);
         if (i == 1) {
             angle = -angle;
         }
@@ -211,10 +213,10 @@ tail:
             }
             sceVu0Normalize(normal, hit->normal);
             hero_compute_angles_to_local_dir(normal, angles);
-            if (-0.78539824f < angles[1] && angles[1] < 0.78539824f) {
+            if (-DEG(45) < angles[1] && angles[1] < DEG(45)) {
                 g_hero.foot_pitch[i] = angles[1];
             }
-            if (-0.78539824f < angles[0] && angles[0] < 0.78539824f) {
+            if (-DEG(45) < angles[0] && angles[0] < DEG(45)) {
                 g_hero.foot_roll[i] = angles[0];
             }
         } else {

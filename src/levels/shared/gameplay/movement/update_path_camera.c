@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -174,7 +176,7 @@ void UpdatePathCamera(CameraSettings *settings) {
     if (*(int *)((u8 *)settings + 0x24) < 0) {
         look_path = g_guard_path_table[*(int *)((u8 *)settings + 0x20)];
         find_nearest_path_point(look_path, g_hero.motion.pos, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
-        if (g_current_map_index == 14 && *(int *)((u8 *)settings + 0x30) == 0)
+        if (g_current_map_index == LEVEL_ARANOS_PRISON && *(int *)((u8 *)settings + 0x30) == 0)
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 0, look_ahead);
         else
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 1, look_ahead);
@@ -192,7 +194,7 @@ void UpdatePathCamera(CameraSettings *settings) {
         direction_length = FastVecLength(&direction);
         if (direction_length != 0.0f) {
             FastVecScale(&direction, &direction, 1.0f / direction_length);
-            angle = 1.5707964f - FastArcSin(FastVecDot(&direction, camera));
+            angle = (PI / 2) - FastArcSin(FastVecDot(&direction, camera));
         } else {
             angle = 0.0f;
         }

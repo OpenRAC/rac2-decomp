@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/sandfly.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -27,11 +28,11 @@ void sandfly_init(Moby *object)
     object->position[2]=state->lowest_z;
     qcopy((char *)state+0x150,object->position);
     state->update_distance=object->update_dist;
-    *(VecQuad *)position=*(VecQuad *)object->position;
+    vec_copy(position, object->position);
     radius=coll_point_depth_in_volumes(position,state->face_box_index_190,state->edge_box_index_198,state->zone,-1);
     if(radius>0) object->update_dist=FloatToInt(radius+2.0f);
     state->update_distance=state->unk_189=object->update_dist;
-    *(VecQuad *)position=*(VecQuad *)object->position;
+    vec_copy(position, object->position);
     radius=coll_point_depth_in_volumes(position,state->face_box_index_19C,state->edge_box_index_1A4,state->fly_zone,-1);
     if(radius>0) state->update_distance=FloatToInt(radius+2.0f);
     if(state->unk_1A8!=-1) path_l01_compute_segment_lengths(g_path_list_table[state->unk_1A8]);
@@ -39,9 +40,9 @@ void sandfly_init(Moby *object)
     state->reaction.state=9; state->reaction.behavior=-1;
     state->reaction.flags=0; state->reaction.phase=0;
     state->reaction.big_anim=state->reaction.small_anim=255; state->reaction.tumble_anim=state->reaction.death_anim=5;
-    state->reaction.speed=0.25f; state->reaction.rise_speed=0.13333334028720856f;
-    state->reaction.gravity=0.004166666883975267f; state->reaction.fall_gravity=0.008333333767950535f;
-    state->reaction.drag=0.0027777778450399637f; state->reaction.radius=0.3f;
+    state->reaction.speed=0.25f; state->reaction.rise_speed=PER_SEC(8);
+    state->reaction.gravity=PER_SEC_SQ(15); state->reaction.fall_gravity=PER_SEC_SQ(30);
+    state->reaction.drag=PER_SEC_SQ(10); state->reaction.radius=0.3f;
     state->reaction.bounce=0.4f;
     state->reaction.height=0;
     state->reaction.small_top_time=1; state->reaction.small_land_time=3; state->reaction.big_top_time=1; state->reaction.big_land_time=3; state->reaction.death_top_time=1; state->reaction.death_land_time=3; state->reaction.no_motion=1; state->reaction.unk_74=0;

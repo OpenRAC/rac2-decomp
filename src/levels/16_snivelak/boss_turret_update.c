@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
@@ -25,11 +26,11 @@ void boss_turret_update(Moby *arg)
     snivelak_sync_child(arg);
     if (!state->joint7_part.attached) AttachManipulator(arg, 7, &state->joint7_part);
     build_axis_rotation_quaternion(state->joint7_part.quat.f, 2, state->part_heading);
-    state->part_heading = fast_subtract_rotations(state->part_heading, 0.41597017645835876f);
+    state->part_heading = fast_subtract_rotations(state->part_heading, DEG_PER_SEC(1430));
     if (state->third_part_lost) {
         make_hit_descriptor(query, arg, 1, arg->rot_rows[2], 10.0f);
         *(u16 *)(query + 0x1A) = (u16)arg->oclass;
-        *(VecQuad *)pos = *(VecQuad *)arg->position;
+        vec_copy(pos, arg->position);
         pos[2] += 3.5f;
         vec_scale_to_length(delta, arg->rot_rows, -1.3f);
         FastVecAdd(pos, delta, pos);

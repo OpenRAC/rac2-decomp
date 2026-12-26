@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -16,8 +17,8 @@ void hero_approach_velocity(float rate) {
     switch(g_hero.gravity_mode) {
     case HERO_GRAVITY_WORLD_DOWN:
         angle=g_hero.motion.move_yaw;speed=g_hero.target_speed;
-        if(g_hero.state.control_mode==HERO_MODE_JUMP && g_hero.jump_blocked_ahead && g_hero.wall_hit) speed=0.0833333358f;
-        if(g_hero.on_no_walk_moby && g_hero.state.current==HERO_STATE_DOUBLE_JUMP && speed>0.0166666675f) speed=0.0166666675f;
+        if(g_hero.state.control_mode==HERO_MODE_JUMP && g_hero.jump_blocked_ahead && g_hero.wall_hit) speed=PER_SEC(5);
+        if(g_hero.on_no_walk_moby && g_hero.state.current==HERO_STATE_DOUBLE_JUMP && speed>PER_SEC(1)) speed=PER_SEC(1);
         target_velocity[0]=FastCos(angle)*speed;
         target_velocity[1]=FastSin(angle)*speed;
         target_velocity[2]=g_hero.motion.velocity[2];
@@ -36,12 +37,12 @@ void hero_approach_velocity(float rate) {
         FastVecSub(target_velocity,target_velocity,g_hero.motion.velocity);
         if(vec_length_xy(target_velocity)>rate) vec_set_length_xy(target_velocity,target_velocity,rate);
         FastVecAdd(g_hero.motion.velocity,g_hero.motion.velocity,target_velocity);
-        *(VecQuad *)source_vec=*(VecQuad *)g_hero.move_impulse;
+        vec_copy(source_vec, g_hero.move_impulse);
         g_hero.ground_speed=g_hero.motion.forward_speed-hero_get_speed_along_forward(source_vec);
         if(g_hero.locked_on) g_hero.ground_speed=g_hero.motion.flat_speed;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
-        *(VecQuad *)source_vec=*(VecQuad *)g_hero.motion.move_dir;speed=g_hero.target_speed;
+        vec_copy(source_vec, g_hero.motion.move_dir);speed=g_hero.target_speed;
         cam_set_view_space_height(target_velocity,source_vec,0.0f);
         vec_scale_to_length(target_velocity,target_velocity,speed);
         cam_set_view_space_height(current_dir,g_hero.motion.velocity,0.0f);

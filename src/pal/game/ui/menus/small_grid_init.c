@@ -35,7 +35,7 @@ void small_grid_init_pal(UiSmallGrid *self, UiPool *parent)
     }
     self->enabled=1;
     *self->position=0.0f;
-    (self->position)[1]=0.0f;
+    self->position[1]=0.0f;
     panel=&self->cursor; label=&self->name_label; icon=&self->icon; bar=&self->bar;
     sprite_init(&self->frame,g_menu_frame_desc,parent);
     sprite_init(panel,g_menu_panel_desc,parent);

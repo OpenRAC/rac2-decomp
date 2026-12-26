@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
@@ -39,7 +40,7 @@ void part_update_particle_trail_pal(char *self) {
         vec_scale_to_length(&motion,&motion,speed*math_random_float_range(0.15f,0.25f));
         FastVecAdd(&motion,&motion,p);
         FastVecScale(&motion,&motion,math_random_float_range(0.75f,0.95f));
-        life = (((int)(math_random_int_range(15,30)) * 5 + 2) / 6);
+        life = PAL_FRAMES(math_random_int_range(15,30));
         part_spawn_spark_pal(self+0x10,&motion,*(int *)(self+4),*(int *)(p+0x14),life,0,*(unsigned char *)(self+2),*(unsigned char *)(self+3),FloatToInt(*(float *)(self+0x1C)),*(float *)(self+0xC));
     } else {
         FastVecScale(p,p,0.96f);

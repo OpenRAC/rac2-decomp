@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/impact.h"
 #include "structs/particle.h"
 #include "pvars/activation_trigger.h"
@@ -80,18 +82,18 @@ void part_spawn_radial_dust_puffs(Moby *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-PI, PI));
             offset[0] = x * math_random_float_range(minRadius, maxRadius);
-            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-PI, PI));
             y *= math_random_float_range(minRadius, maxRadius);
             offset[1] = y;
             offset[2] = 0;
             matrix_mul_vec3(offset, offset, moby->rot_rows);
             {
-                float range = speed * ((maxRadius - FastVecLength(offset)) * 0.01666666753590107f) / maxRadius;
+                float range = speed * ((maxRadius - FastVecLength(offset)) * PER_SEC(1)) / maxRadius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range * 0.25f, range));
             }
-            velocity[2] += math_random_float_range(rise * 0.25f, rise) * 0.01666666753590107f;
+            velocity[2] += math_random_float_range(rise * 0.25f, rise) * PER_SEC(1);
             qzero_nc(accel);
             FastVecAdd(offset, offset, position);
             velocity[3] = size;
@@ -117,7 +119,7 @@ void part_l01_spawn_ring_of_sparks(Moby *object, int count, float low, float hig
     position.q = 0;
     velocity.q = 0;
     for (i = 0; i < count; i++) {
-        angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
+        angle = math_random_float_range(-PI, PI);
         position.f[0] = radius * FastCos(angle);
         position.f[1] = radius * FastSin(angle);
         position.f[2] = math_random_float_range(0.0f, 1.0f);
@@ -203,7 +205,7 @@ void activation_trigger_update(Moby *moby)
             if (vars->scene != -1)
                 load_scene_chunk(vars->scene, 0);
             ready = 1;
-            if (g_current_map_index == 8 && vars->unk_04 == 0) {
+            if (g_current_map_index == LEVEL_TABORA && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {
                     req_push_queue(g_activation_trigger_request_queue, 9);
                     req_push_queue(g_activation_trigger_request_queue, 0x58);
@@ -264,9 +266,9 @@ void tv_l01_screens_update(Moby *moby)
         if (vars == 0)
             break;
         if (g_hero_l01_control_mode == 2)
-            math_store_angle_update_result(moby, vars + 0xC, (int)0x80AABED2u, (int)0x80466464u, 0.055268768f);
+            math_store_angle_update_result(moby, vars + 0xC, (int)0x80AABED2u, (int)0x80466464u, DEG_PER_SEC(190));
         else
-            math_store_angle_update_result(moby, vars + 0xC, (int)0x8096AAAAu, (int)0x80466464u, 0.037815473f);
+            math_store_angle_update_result(moby, vars + 0xC, (int)0x8096AAAAu, (int)0x80466464u, PER_SEC(DEG(130)));
         break;
     }
 }
@@ -297,7 +299,7 @@ void part_update_attached_glow_effects(Moby *moby) {
         if (!g_particle_l01_effect_slots[i].target)
             continue;
         slot = (char *)&g_particle_l01_effect_slots[i];
-        *(float *)(slot + 0xC) = FastAddRotations(*(float *)(slot + 0xC), 0.20943954586982727f);
+        *(float *)(slot + 0xC) = FastAddRotations(*(float *)(slot + 0xC), 0.20943955f);
         dead = 0;
         if (*(signed char *)(*(char **)(slot + 0x18) + 0x20) < 0)
             dead = 1;
@@ -324,7 +326,7 @@ void part_update_attached_glow_effects(Moby *moby) {
             int j, count;
 
             {
-                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009764999849721789f;
+                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
                 float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
@@ -332,7 +334,7 @@ void part_update_attached_glow_effects(Moby *moby) {
                 vec_build_spherical_offset(spark_a, x, y, z);
             }
             {
-                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009764999849721789f;
+                float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
                 float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();

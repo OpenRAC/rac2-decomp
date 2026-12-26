@@ -86,13 +86,13 @@ int mission_screen_place_parts(UiMissionScreen *screen)
     Vec2f text1_offset = g_mission_screen_second_text_offset;
     Vec2f text2_offset = g_mission_screen_third_text_offset;
 
-    widget_set_position(screen->sprites, picture0_offset.x + (screen->position)[0], picture0_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[1], picture1_offset.x + (screen->position)[0], picture1_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[2], picture2_offset.x + (screen->position)[0], picture2_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[3], picture3_offset.x + (screen->position)[0], picture3_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(screen->labels, text0_offset.x + (screen->position)[0], text0_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->labels[1], text1_offset.x + (screen->position)[0], text1_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->labels[2], text2_offset.x + (screen->position)[0], text2_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(screen->sprites, picture0_offset.x + screen->position[0], picture0_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[1], picture1_offset.x + screen->position[0], picture1_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[2], picture2_offset.x + screen->position[0], picture2_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[3], picture3_offset.x + screen->position[0], picture3_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(screen->labels, text0_offset.x + screen->position[0], text0_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[1], text1_offset.x + screen->position[0], text1_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[2], text2_offset.x + screen->position[0], text2_offset.y + screen->position[1], 0.0f, 0.0f);
     text_format_location_name(screen->name, g_selected_map_index);
     if (g_game_time >= 11) {
         if (g_progress_statistics[38].count < 0xffff) g_progress_statistics[38].count++;

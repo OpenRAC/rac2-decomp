@@ -9,6 +9,8 @@
  */
 
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "structs/font_window.h"
 #include "structs/hero.h"
@@ -433,7 +435,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                                 sprite_height = draw_scale * 256.0f;
                                 sprite_width = sprite_height;
                                 if (g_map_overlay_state.icons[i].flags & 0x400) {
-                                    angle = FastAddRotations(angle, 1.5707964f);
+                                    angle = FastAddRotations(angle, PI / 2);
                                     texture_width = 0x40;
                                     sprite_width = draw_scale * g_map_sprite_width_scale_b;
                                     sprite_height = draw_scale * g_map_sprite_height_scale_b;
@@ -442,7 +444,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                                     }
                                 }
                                 if (g_map_overlay_state.icons[i].flags & 0x800) {
-                                    angle = FastAddRotations(angle, 1.5707964f);
+                                    angle = FastAddRotations(angle, PI / 2);
                                     texture_width = 0x40;
                                     sprite_width = draw_scale * g_map_sprite_width_scale_a;
                                     sprite_height = draw_scale * g_map_sprite_height_scale_a;
@@ -451,7 +453,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                                     }
                                 }
                                 if (g_map_overlay_state.icons[i].flags & 0x1000) {
-                                    angle = FastAddRotations(angle, 1.5707964f);
+                                    angle = FastAddRotations(angle, PI / 2);
                                     sprite_width = draw_scale * g_map_sprite_width_scale_c;
                                     sprite_height = draw_scale * g_map_sprite_height_scale_c;
                                 }
@@ -551,11 +553,11 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
         angle = g_hero.motion.rot[2];
         flip = g_hero.state.control_mode == HERO_MODE_GRIND;
         if (flip) {
-            angle = FastAddRotations(angle, 1.5707964f);
+            angle = FastAddRotations(angle, PI / 2);
         }
-        if (g_current_map_index == 20 && g_map_mode == 2)
-            angle = 3.1415927f;
-        else if (moby_get_current_variant_index() >= 0 && g_current_map_index == 7)
+        if (g_current_map_index == LEVEL_YEEDIL && g_map_mode == 2)
+            angle = PI;
+        else if (moby_get_current_variant_index() >= 0 && g_current_map_index == LEVEL_SIBERIUS)
             angle = g_map_variant_angles[moby_get_current_variant_index()];
         if (!GetSpecialMapCoordinates(g_hero.motion.pos[0], g_hero.motion.pos[1],
                            &label_buffer.f[0], &label_buffer.f[1], g_current_map_index))

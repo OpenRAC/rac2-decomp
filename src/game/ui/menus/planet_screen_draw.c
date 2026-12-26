@@ -202,7 +202,7 @@ extern void quick_select_screen_add_item(UiQuickSelectScreen *, D001fce0 *, int)
    where the assembler makes it $gp-relative; its other reads are absolute macro loads. */
 void quick_select_screen_add_item(UiQuickSelectScreen *self, D001fce0 *table, int columns)
 {
-    int item = table[self->column + self->row * columns].unk_006;
+    int item = table[self->column + self->row * columns].item;
 
     if (item && g_item_owned_flags[item] && g_weapon_table[g_item_slot_to_record[item]].icon != 0xEA7E) {
         int next = self->next_slot == 7 ? 0 : self->next_slot + 1;
@@ -265,7 +265,7 @@ void quick_select_screen_move_gadget(UiQuickSelectScreen *state, unsigned int bu
     } else if (buttons & 0x40) {
         quick_select_screen_add_item(state, D_001FCE0, 3);
     }
-    state->in_ring = D_001FCE0[state->column + 3 * state->row].unk_006;
+    state->in_ring = D_001FCE0[state->column + 3 * state->row].item;
 }
 
 /* Sets up the six parts of a small menu and returns it. */
@@ -319,7 +319,7 @@ int small_grid_update(UiSmallGrid *self, unsigned int buttons, D001fce0 *table)
             n = self->column + 1;
             self->column = n < self->column_count ? n : 0;
         }
-        self->selected = table[self->column + self->row * self->column_count].unk_006;
+        self->selected = table[self->column + self->row * self->column_count].item;
     }
     return 0;
 }

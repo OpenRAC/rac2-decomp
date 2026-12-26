@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/trigger_hint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -86,7 +87,7 @@ void trigger_hint_update_pal(Moby *self)
     if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_00) == 0)
         return;
     timers = g_progress_statistics;
-    if (*(u16 *)(timers + 0x1BC) != 0 && !((((int)(g_frame_counter[0]) * 5 + 2) / 6) - *(u32 *)(timers + 0x1C0) > 0x57E40))
+    if (*(u16 *)(timers + 0x1BC) != 0 && !(PAL_FRAMES(g_frame_counter[0]) - *(u32 *)(timers + 0x1C0) > 0x57E40))
         return;
     counters = g_game_flag_table;
     if (counters[0x7E] < 2 && state->delay == 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -44,7 +45,7 @@ void follower_update(Moby *owner)
             vars->state_timer=900;
             spin_dir = (rand()&1) ? -1.0f : 1.0f;
             vars->circle_direction=spin_dir;
-            vars->circle_angle=spin_dir < 0.0f ? 1.5707964f : -1.5707964f;
+            vars->circle_angle=spin_dir < 0.0f ? (PI / 2) : -(PI / 2);
             vars->circle_radius=math_random_float_range(5.0f,15.0f);
         }
         break;
@@ -53,7 +54,7 @@ void follower_update(Moby *owner)
         move_vec.f[0]=FastSin(vars->circle_angle)*vars->circle_radius;
         move_vec.f[1]=-FastCos(vars->circle_angle)*vars->circle_radius;
         move_vec.f[3]=0.0f;
-        vars->circle_angle=FastAddRotations(vars->circle_angle,vars->circle_direction*0.013089972f);
+        vars->circle_angle=FastAddRotations(vars->circle_angle,vars->circle_direction*PER_SEC(DEG(45)));
         qcopy(&basis[2],cam+0x20);
         FastVecCross(&basis[1],&up,&basis[2]);
         vec_scale_to_length(&basis[1],&basis[1],1.0f);

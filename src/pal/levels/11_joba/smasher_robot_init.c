@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -55,8 +56,8 @@ void smasher_robot_init_pal(Moby *object, int mode, int active) {
     state->unk_2E = 1;
     state->unk_20 = state->unk_24;
     state->active = active;
-    moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f,
-                  0.0016755164f, 0.12566373f);
+    moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+                  PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     object->unk_7F = 0;
     object->flags = (object->flags | MOBY_IS_TARGET) & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     object->collision = object->pclass->collision;
@@ -120,11 +121,11 @@ void smasher_robot_deactivate_pal(Moby *object) {
         SpawnExplosion_pal(object->position, 0, 0x1E, 5, 5, 5, 0x2D, 1,
                      0.5f, 0.0f, 1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
-        vec_random_direction(direction, 0.040000003f, 0.10000001f);
+        vec_random_direction(direction, PAL_SPEED(PER_SEC(2)), PAL_SPEED(PER_SEC(5)));
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris_pal(object, 0x7F0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    slot = (char **)(state->child_parts);
+    slot = (char **)state->child_parts;
     for (i = 1; i >= 0; i--) {
         if (*slot != 0) {
             *(u16 *)(*slot + 0x34) |= 1;

@@ -1,22 +1,32 @@
 #include "common.h"
-#include "structs/moby.h"
+#include "units.h"
+#include "pvars/crawler.h"
+#include "structs/gs_packet.h"
+#include "structs/particle.h"
 #include "pvars/glider.h"
 #include "pvars/thrown_object.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/particles.h"
+#include "game/animation.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 #include "game/hero.h"
-#include "game/ui.h"
+#include "game/render.h"
 #include "game/save.h"
+#include "game/ui.h"
+#include "structs/level_floors.h"
+#include "globals/screen_width.h"
+#include "structs/collision.h"
+#include "structs/moby.h"
+
+
+/* the 16-byte block at Ent+0x10 the driver works on */
 
 
 /* the entry's sound handle and both of the moby's own handles are released */
-
 /* the countdown runs while the entry is flagged, then the timer field saturates */
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
 
@@ -29,32 +39,31 @@ extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 extern u8 *g_collision_box_table[] __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings(u8 *);
-extern void value_set_entry_by_index_us2(s32, s32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
 void glider_update_us2(Moby *self) {
     GliderVars *vars = self->pvars;
     u8 *entry;
 
-    switch ((self->state)) {
+    switch (self->state) {
     case 0:
         if (g_inventory_have_flags[13] != 0) {
             DeleteMoby(self);
             break;
         }
         self->position[2] = self->position[2] + 0.75f;
-        self->scale = *(float *)(*(u8 **)((char *)self + 0x24) + 0x24) * 1.5f;
+        self->scale = self->pclass->scale * 1.5f;
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        self->rot[2] = FastAddRotations(self->rot[2], 0.07853982597589493f);
+        self->rot[2] = FastAddRotations(self->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
                 self->state = 2;
             }
         }
-        if ((self->in_view) != 0)
+        if (self->in_view != 0)
             part_spawn_sparkles_and_glow_rings(self);
         break;
     case 2:
@@ -78,11 +87,3 @@ void glider_update_us2(Moby *self) {
         break;
     }
 }
-
-
-/* five rounds: each picks a direction, two spreads and a life time */
-/* the entry's own two handles and its sound handle are released */
-/* the queued sound of the entry is released and the flag cleared */
-
-/* the swing angle is folded into the moby's frame and the subobject is ticked */
-/* the driver is primed, the entry follows its mount and then its own update runs */

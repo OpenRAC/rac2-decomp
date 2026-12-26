@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -35,7 +36,7 @@ void quad_flicker_update(char *moby) {
                 float value;
 
                 next = i + 1;
-                value = vars->f[i] + g_flicker_rate * 0.016666667f;
+                value = vars->f[i] + g_flicker_rate * PER_SEC(1);
                 vars->f[i] = value;
                 if (1.0f < value) {
                     value = value - 1.0f;

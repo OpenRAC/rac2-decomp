@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/collision.h"
 #include "pvars/homing_helper.h"
 #include "pvars/feltzin_enemy_a.h"
@@ -117,10 +119,10 @@ void feltzin_init_scene_objects(void)
         if (current->oclass == 0xD54 /* moby class 3412 */) UpdateEquipmentPieces(current);
         if (current && current->oclass == MOBY_CLASS_TV_SCREENS) {
             char *state = current->pvars;
-            if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
+            if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
         }
     }
-    if (g_current_map_index != 5 || g_scene_objects.mode) return;
+    if (g_current_map_index != LEVEL_FELTZIN_SYSTEM || g_scene_objects.mode) return;
     obj = g_scene_objects.objects[2];
     if (g_scene_objects.timer == 0x62) {
         vec_fast_to_int_helper(obj->cur_frame_data + 0x10, (char *)scratch.matrix);
@@ -141,7 +143,7 @@ void feltzin_init_scene_objects(void)
         scratch.vectors.dest[1] += math_random_signed_float_range(0.5f, 1.5f);
         scratch.vectors.dest[2] += math_random_signed_float_range(0.5f, 1.5f);
         FastVecSub((char *)scratch.vectors.delta, (char *)scratch.vectors.dest, (char *)pos);
-        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, 1.1666667461395264f);
+        vec_scale_to_length((char *)scratch.vectors.delta, (char *)scratch.vectors.delta, PER_SEC(70));
         moby_spawn_shot_effect(obj, (char *)pos, (char *)scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
     }
 }
@@ -159,7 +161,7 @@ void bouncing_l05_shot_update(Moby *obj) {
     float angle, speed;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -167,7 +169,7 @@ void bouncing_l05_shot_update(Moby *obj) {
     part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0030555557f);
+    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
     part_emit_sparkle(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
@@ -191,7 +193,7 @@ void bouncing_l05_shot_update(Moby *obj) {
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
-            vars->unk_08 = -0.025000002f;
+            vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = ((CollisionHit *)g_collision_l05_result)->point.f[2];
@@ -203,10 +205,10 @@ void bouncing_l05_shot_update(Moby *obj) {
             do {
                 --i;
                 angle = math_random_angle();
-                speed = math_random_float_range(0.0f, 0.050000004f);
+                speed = math_random_float_range(0.0f, PER_SEC(3));
                 frame.spread.f[0] = FastCos(angle) * speed;
                 frame.spread.f[1] = FastSin(angle) * speed;
-                frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
+                frame.spread.f[2] = math_random_float_range(PER_SEC(3), PER_SEC(6.5f));
                 lifetime = math_random_int_range(90, 120);
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
@@ -227,7 +229,7 @@ void bouncing_l05_shot_update(Moby *obj) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, vars, &reread->normal);
-                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                         vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
                     }
                 }
@@ -236,7 +238,7 @@ void bouncing_l05_shot_update(Moby *obj) {
                     obj->command = 1;
                     qcopy(obj->position, &collision->point);
                     reflect_vector(&frame.velocity, vars, &collision->normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
                 }
             }
@@ -263,7 +265,7 @@ void bouncing_shot_update_with_limit(Moby *obj) {
     CollisionHit *collision;
 
     frame.velocity.q = 0;
-    frame.velocity.f[2] = 0.033333335f;
+    frame.velocity.f[2] = PER_SEC(2);
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
@@ -284,7 +286,7 @@ void bouncing_shot_update_with_limit(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = ((CollisionHit *)g_collision_l05_result);
         hit = collision->moby;
@@ -302,7 +304,7 @@ void bouncing_shot_update_with_limit(Moby *obj) {
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, vars, &reread->normal);
-                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
                 }
             }
@@ -312,7 +314,7 @@ void bouncing_shot_update_with_limit(Moby *obj) {
                 obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }

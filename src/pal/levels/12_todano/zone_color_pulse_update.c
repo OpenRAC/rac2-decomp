@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ void zone_color_pulse_update_pal(Moby *moby)
         if (linked[0x31] != 0) {
             phase = IntToFloat(g_frame_l12_counter % 50);
             period = IntToFloat(50);
-            phase *= 6.2831855f;
+            phase *= (2 * PI);
             phase /= period;
             *(s32 *)(linked + 0x78) = PulseColor(0x802020A0, 0x80202050, phase - 3.1415927f);
         }

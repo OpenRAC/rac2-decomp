@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -24,6 +25,6 @@ void joba_effect_prepare_offsets_pal(Moby *p)
     FastVecAdd(q->beam_start, p->position, q->beam_start);
     FastVecAdd(q->beam_end, p->position, q->beam_end);
     q->angle = fast_subtract_rotations(q->angle,
-                                         g_effect_offset_angle * 0.0003490659f);
+                                         g_effect_offset_angle * PAL_SPEED(DEG_PER_SEC(1)));
     gfx_add_draw_callback_first(joba_effect_update_particles, p);
 }

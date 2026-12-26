@@ -1,5 +1,6 @@
 /* gravity_bomb_projectile_update in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/gravity_bomb.h"
 #include "structs/vector.h"
@@ -58,7 +59,7 @@ void gravity_bomb_projectile_update(Moby *object) {
         vec_transform_or_copy(object->position, object->position);
         shop_trigger_current_state_effect((int)state, (int)state);
         part_steer_effect_direction(state->effect_slot, state, 0);
-        vec_add_object_direction_scaled(object->position, (float *)state, g_gravity_bomb_speed * 0.00027777778f);
+        vec_add_object_direction_scaled(object->position, (float *)state, g_gravity_bomb_speed * PER_SEC_SQ(1));
         work.excluded[0] = 0;
         work.excluded[1] = MOBY_CLASS_GRAVITY_BOMB;
         qcopy(&work.query.previous, &work.previous);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/collision.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -39,7 +40,7 @@ expired:
 update:
     motion.f[0] = 0.0f;
     motion.f[1] = 0.0f;
-    motion.f[2] = -0.00020000001f;
+    motion.f[2] = -PAL_ACCEL(PER_SEC_SQ(0.5f));
     motion.f[3] = 0.0f;
     FastVecAdd(velocity, motion.f, velocity);
     velocity[3] = floor + g_particle_floor_offset;

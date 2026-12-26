@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/hover_tank.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,7 +39,7 @@ void enemy_face_hero_sway(Moby *object)
     if ((unsigned)(object->state - 3) < 3) {
         moby_transform_joint_to_world(object, 0, frame.point);
         distance = fast_vec_dist(frame.point, state->aim.position) - 1.0f;
-        distance /= g_enemy_sway_speed * 0.016666668f;
+        distance /= g_enemy_sway_speed * PER_SEC(1);
         distance *= math_random_float_range(g_enemy_sway_random_min, g_enemy_sway_random_max);
         FastVecScale(frame.direction, g_hero.motion.displacement, distance);
         vec_add_random_offset(frame.direction, g_enemy_sway_random_offset);
@@ -51,8 +52,8 @@ void enemy_face_hero_sway(Moby *object)
         FastVecSub(frame.point, frame.direction, frame.point);
         angle = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(frame.point), frame.point[2]),
                               object->rot[1]);
-        if (angle > 0.349065899848938f) angle = 0.349065899848938f;
-        else if (angle < -0.349065899848938f) angle = -0.349065899848938f;
+        if (angle > DEG(20)) angle = DEG(20);
+        else if (angle < -DEG(20)) angle = -DEG(20);
         state->joint1_turn.goal[1] = angle;
     }
     if (object->state == 4) {
@@ -63,7 +64,7 @@ void enemy_face_hero_sway(Moby *object)
             if (distance < 1.0f) distance = g_enemy_sway_min_distance;
             moby_transform_joint_to_world(object, 2, frame.point);
             moby_transform_joint_point(object, 2, frame.joint);
-            vec_scale_to_length(frame.direction, frame.joint, g_enemy_sway_speed * 0.016666668f);
+            vec_scale_to_length(frame.direction, frame.joint, g_enemy_sway_speed * PER_SEC(1));
             projectile_l09_spawn(frame.point, object, frame.direction, 1, 1,
                               (float)state->info.damage, distance, 1.0f, 1.0f);
             state->alert_level++;
@@ -83,9 +84,9 @@ void enemy_face_hero_sway(Moby *object)
         if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
         blend = 0.1f;
         state->joint1_turn.goal[1] = FastSin(math_wrap_angle_to_pi(
-            IntToFloat(g_frame_l09_counter_gp) * 0.016666668f)) * 0.2617994248867035f;
+            IntToFloat(g_frame_l09_counter_gp) * PER_SEC(1))) * DEG_PER_SEC(900);
         state->joint0_turn.goal[2] = FastSin(math_wrap_angle_to_pi(
-            IntToFloat(g_frame_l09_counter) * 0.014285714365541935f)) * 0.349065899848938f;
+            IntToFloat(g_frame_l09_counter) * 0.014285714f)) * DEG(20);
     }
     joint_turn_update(object, &state->joint0_turn, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
     joint_turn_update(object, &state->joint1_turn, 1, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);

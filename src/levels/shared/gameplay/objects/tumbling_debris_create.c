@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/bouncing_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -31,7 +32,7 @@ char *tumbling_debris_create(VecQuad *position,VecQuad *velocity,int extra_life,
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();
         euler_rotation_basis(object->rot_rows,object->rot);
-        spin_angle=math_random_float_range(0.05235988646745682f,0.10471977293491364f);
+        spin_angle=math_random_float_range(PER_SEC(DEG(180)),PER_SEC(DEG(360)));
         math_build_axis_angle_quat(state->quaternion,object->rot_rows[1],spin_angle);
         base_life=g_tumbling_debris_duration;
         state->range=mode;

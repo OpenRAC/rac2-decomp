@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -26,10 +28,10 @@ void hero_play_footstep_sound_dust(int kind, int side, int play_sound, int durat
         ticks = FloatToInt((float)((duration << 10) / 30));
         snd_start_from_weights(kind, side, special, 0, (int)g_hero.moby, ticks);
     }
-    if (g_current_map_index == 7) {
+    if (g_current_map_index == LEVEL_SIBERIUS) {
         if (g_hero.ground_sound_class == 0) goto effect;
     }
-    if (g_current_map_index != 19) return;
+    if (g_current_map_index != LEVEL_GRELBIN) return;
     if (g_hero.ground_sound_class != 2) return;
 effect:
     moby_transform_joint_to_world(g_hero.moby, side + 22, (char *)point);
@@ -39,11 +41,11 @@ effect:
     heading = g_hero.motion.rot[2];
     if (g_hero.state.current == HERO_STATE_IDLE || g_hero.state.control_mode == HERO_MODE_JUMP) {
         if (side == 0) {
-            heading = FastAddRotations(heading, 0.436332345f);
+            heading = FastAddRotations(heading, DEG(25));
             vec_scale_to_length(offset, &g_hero.rot_matrix[4], 0.037f);
             FastVecAdd(point, point, offset);
         } else {
-            heading = FastAddRotations(heading, -0.436332345f);
+            heading = FastAddRotations(heading, -DEG(25));
             vec_scale_to_length(offset, &g_hero.rot_matrix[4], -0.037f);
             FastVecAdd(point, point, offset);
         }

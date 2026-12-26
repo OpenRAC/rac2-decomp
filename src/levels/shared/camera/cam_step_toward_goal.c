@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -72,7 +73,7 @@ void cam_step_toward_goal(char *object)
         qcopy(object, owner + 0xC0);
         qcopy(object + 0x10, owner + 0xD0);
         qcopy(object + 0x20, owner + 0xE0);
-        math_build_axis_angle_quat(rotation, object + 0x10, g_cam_step_rotation_degrees * 0.01745329424738884f);
+        math_build_axis_angle_quat(rotation, object + 0x10, g_cam_step_rotation_degrees * DEG(1));
         vec_rotate_by_quaternion(object, object, rotation);
         vec_rotate_by_quaternion(object + 0x20, object + 0x20, rotation);
     } else {

@@ -61,8 +61,8 @@ void UpdateHomingMissile_pal(Moby *missile)
     qcopy(previous, missile->position);
     target = (void *)state->target;
     if (target) {
-        if (target->state == 0xFE) goto clear_target;
-        if (target->state == 0xFD || moby_is_health_empty(target)) goto clear_target;
+        if (target->state == MOBY_FREE) goto clear_target;
+        if (target->state == MOBY_DELETED || moby_is_health_empty(target)) goto clear_target;
         {
             { float *t = delta;
             FastVecSub(t, state->target->position, missile->position);

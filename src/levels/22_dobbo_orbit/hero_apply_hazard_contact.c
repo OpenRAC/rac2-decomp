@@ -1,5 +1,6 @@
 /* Contact response (the level-22 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
@@ -125,7 +126,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&push);
         } else {
-            hero_flatten_push_vector(&push, flag, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
+            hero_flatten_push_vector(&push, flag, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
             if (flag != 0 && entry->kind == 4) {
                 cam_scale_view_space_height(&push, &push, 2.0f);
             }
@@ -133,7 +134,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
         break;
     case HERO_AS_CLANK:
         hero_l22_set_move_state(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector(&push, flag, 0.083333336f, 0.050000004f);
+        hero_flatten_push_vector(&push, flag, PER_SEC(5), PER_SEC(3));
         break;
     case HERO_AS_GIANT_CLANK:
         if ((entry->flags & 4) || g_hero.vehicle_hud_time <= 0) {

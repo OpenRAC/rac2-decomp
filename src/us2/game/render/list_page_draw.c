@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -42,7 +43,7 @@ void help_log_screen_init_us2(UiHelpLogScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 208.0f;
+    object->position[1] = 208.0f;
     child = &object->prompts;
     prompt_bar_init_us2(child, argument, g_simple_page_prompt_ids);
     text = GetLocalizedString(0x2CB7);
@@ -75,7 +76,7 @@ void list_page_init_us2(UiListPage *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     widget = &object->list;
     prompt_bar_init_us2(child, argument, g_list_page_prompt_ids);
@@ -112,7 +113,7 @@ void controls_screen_init_us2(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_us2(child, argument, g_child_param_pair_a);
     text = GetLocalizedString(0x2BF7);
@@ -145,7 +146,7 @@ void vibration_screen_init_us2(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_us2(child, argument, g_child_param_pair_b);
     text = GetLocalizedString(0x2BF7);
@@ -178,7 +179,7 @@ void single_toggle_d_init_us2(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_us2(child, argument, g_child_param_pair_c);
     text = GetLocalizedString(0x2BF7);
@@ -211,7 +212,7 @@ void single_toggle_e_init_us2(UiToggleScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     prompt_bar_init_us2(child, argument, g_child_param_pair_d);
     text = GetLocalizedString(0x2BF7);
@@ -226,7 +227,6 @@ void single_toggle_e_init_us2(UiToggleScreen *object, UiPool *argument)
 
 extern void prompt_bar_update_us2(void *);
 extern unsigned char g_subtitles_option[] __attribute__((sda));
-extern struct { int w0, w1, w2; } g_pad_menu_flags;
 extern float g_sound_screen_offset_a __attribute__((sda));
 extern float g_sound_screen_offset_c __attribute__((sda));
 extern float g_sound_screen_offset_b, g_sound_screen_offset_d;
@@ -252,7 +252,7 @@ int sound_screen_update_us2(UiSoundScreen *object, int flags)
     } else if (flags & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
         object->selected = (object->selected + 1) % 3;
-    } else if (g_pad_menu_flags.w0 & 0x8000) {
+    } else if (g_pad_state.held_unmasked & PAD_LEFT) {
         switch (object->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 0xC) - 6;
@@ -265,7 +265,7 @@ int sound_screen_update_us2(UiSoundScreen *object, int flags)
             break;
         }
         }
-    } else if (g_pad_menu_flags.w0 & 0x2000) {
+    } else if (g_pad_state.held_unmasked & PAD_RIGHT) {
         switch (object->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 0xC) + 6;

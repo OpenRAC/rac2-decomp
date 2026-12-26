@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/hrugis_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -45,7 +46,7 @@ void hrugis_beam_update(Moby *moby) {
         forward = moby->rot_rows;
         right = moby->rot_rows[1];
         *(int *)(moby_get_motion_data(moby) + 0x14C) = 0;
-        angle = FastAddRotations(vars->angle, 0.011635531f);
+        angle = FastAddRotations(vars->angle, PER_SEC(DEG(40)));
         target = g_moby_pool_base[0] + (vars->linked_moby << 8);
         vars->angle = angle;
         moby_transform_joint_point(target, vars->joint_index, joint_matrix);

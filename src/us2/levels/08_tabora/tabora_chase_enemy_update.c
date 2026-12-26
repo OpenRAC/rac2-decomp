@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -42,7 +44,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
     switch(object->state) {
     case 0:
         herd_animal_init(object);
-        if(!object || object->state==0xFE || object->state==0xFD) return;
+        if(!object || object->state==MOBY_FREE || object->state==MOBY_DELETED) return;
         break;
     case 1: {
         int trigger;
@@ -96,14 +98,14 @@ void tabora_chase_enemy_update_us2(Moby *object)
         }
         break;
     case 4: {
-        u8 *collision_moby;
+        Moby *collision_moby;
         Moby *ground=(Moby *)object;
         qcopy_nc(old,object->position);FastVecAdd(object->position,object->position,state+0xD0);
-        *(float *)((u8 *)state + 0xD8)-=0.0027222223579883575f;object->position[2]+=1.5f;
+        *(float *)((u8 *)state + 0xD8)-=0.0027222224f;object->position[2]+=1.5f;
         if(CollLine(old,object->position,0,object,0)) {
             Moby *hit_moby=(u8 *)g_collision_l08_result.moby;
             if(hit_moby) {
-                if(hit_moby->oclass==0x945 || hit_moby->oclass==0x9C6) goto no_ray_response;
+                if(hit_moby->oclass==0x945 || hit_moby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_ray_response;
             }
             FastVecSub(delta,old,g_collision_l08_result.point.f);
             vec_scale_to_length(delta,delta,1.5f);FastVecAdd(object->position,object->position,delta);
@@ -112,7 +114,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
         if(coll_test_point(object->position,0,object,1.5f)) {
             collision_moby=(u8 *)g_collision_l08_result.moby;
             if(collision_moby) {
-                if(*(s16 *)((u8 *)collision_moby + 0xAA)==0x945 || *(s16 *)((u8 *)collision_moby + 0xAA)==0x9C6) goto no_overlap_response;
+                if(collision_moby->oclass==0x945 || collision_moby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_overlap_response;
             } else {
                 if(object->position[2]<=*(float *)((u8 *)state + 0x434)+1.5f+0.1f && *(float *)((u8 *)state + 0xD8)<0) {
                     ground->flags|=0x1000;
@@ -128,7 +130,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
             FastVecScale(state+0xD0,state+0xD0,0.8f);
         }
         no_overlap_response:
-        object->position[2]-=1.5f; *(float *)((u8 *)state + 0xD8)-=0.0027222223579883575f;
+        object->position[2]-=1.5f; *(float *)((u8 *)state + 0xD8)-=PER_SEC_SQ(9.8f);
         if(object->position[2]<*(float *)((u8 *)state + 0x434)) object->position[2]=*(float *)((u8 *)state + 0x434);
         break;
     }
@@ -235,13 +237,13 @@ void tabora_chase_enemy_update_us2(Moby *object)
         case 0:
             if(crawler_move_toward_goal(object,360,180,180,16,0.2f,4,0.5f))(*(int *)((u8 *)state + 0x480))++;
             if(*(int *)((u8 *)state + 0x480)>60) {
-                if(vec_distance_xy(object->position,state+0x230)<6 && FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<1.5707964897155762f) {
+                if(vec_distance_xy(object->position,state+0x230)<6 && FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<DEG(90)) {
                     if(object->next_seq!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 } else { *(int *)((u8 *)state + 0x480)=0; blocked=1; }
             }
             if(vec_distance_xy(object->position,state+0x230)<4.2f) {
-                if(FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<1.5707964897155762f) {
+                if(FastDiffRots(object->rot[2],fast_arc_tan(*(float *)((u8 *)state + 0x230)-object->position[0],*(float *)((u8 *)state + 0x234)-object->position[1]))<DEG(90)) {
                     if(object->next_seq!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 }

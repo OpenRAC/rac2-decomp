@@ -1,5 +1,7 @@
 /* SpawnProjectile_pal, the PAL copy of SpawnProjectile: the same C, where rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename projectile_damage_nearby_on_hit becomes projectile_damage_nearby_on_hit_pal. */
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -68,7 +70,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
     ProjectilePoint step;
     ProjectilePoint forward;
     ProjectilePoint projected;
-    Moby *moby = CreateMoby(0x5D8);
+    Moby *moby = CreateMoby(MOBY_CLASS_HOVERBOMB_PROJECTILE);
     Moby *hit;
     ProjectileVars *vars;
     float along;
@@ -97,15 +99,15 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         vars->counter24 = 0;
         vars->counter28 = 0;
         vars->counter2C = 10;
-        vars->spinX = math_random_signed_float_range(0.00087266473565f, 0.00436332356185f);
-        vars->spinY = math_random_signed_float_range(0.00174532947131f, 0.00872664712369f);
-        vars->spinZ = math_random_signed_float_range(0.00698131788522f, 0.0349065884948f);
+        vars->spinX = math_random_signed_float_range(DEG_PER_SEC(3), DEG_PER_SEC_SQ(900));
+        vars->spinY = math_random_signed_float_range(DEG_PER_SEC(6), DEG_PER_SEC(30));
+        vars->spinZ = math_random_signed_float_range(DEG(0.4f), DEG(2));
         vars->target = -1;
         refresh_moby_spatial_bounds(moby);
 
         *(VecQuad *)step = 0;
-        step[2] = 0.16000001f;
-        *(VecQuad *)near = *(VecQuad *)g_hero.moby->position;
+        step[2] = PAL_SPEED(PER_SEC(8));
+        vec_copy(near, g_hero.moby->position);
         near[2] = *(float *)((char *)position + 8);
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
@@ -113,7 +115,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
                 || (hit->oclass != 0xC87 && hit->oclass != 0xECC)) {
                 qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
-                vec_scale_to_length(step, step, 0.040000003f);
+                vec_scale_to_length(step, step, PAL_SPEED(PER_SEC(2)));
                 SpawnExplosionEffects_pal(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
                 projectile_damage_nearby_on_hit_pal(moby, vars, moby->position, 0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -44,12 +45,12 @@ void part_spawn_impact_particles(void *origin, int count, int is_small)
         if (!spin_side) {
             spin_side--;
         }
-        angle = math_random_float_range(-1.0471977f, 1.0471977f);
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, base, axis, angle);
-        speed = math_random_float_range(g_impact_particle_speed_min, g_impact_particle_speed_max) * 0.016666668f;
+        speed = math_random_float_range(g_impact_particle_speed_min, g_impact_particle_speed_max) * PER_SEC(1);
         vec_scale_to_length(velocity, velocity, speed);
         velocity[2] = math_random_float_range(g_impact_particle_rise_min,
-                                              g_impact_particle_rise_max) * 0.016666668f;
+                                              g_impact_particle_rise_max) * PER_SEC(1);
         qcopy(position, origin);
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);

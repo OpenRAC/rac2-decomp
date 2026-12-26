@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
@@ -132,8 +133,8 @@ void hero_l00_tether_beam_update_pal(Moby *self)
             for (candidate = g_target_l00_list[0]; candidate != 0; candidate = g_target_l00_list[++scan_index]) {
                 if (candidate != st->first_target && candidate != st->second_target) {
                     if (candidate != 0 && candidate->pclass != 0 && candidate->pclass->type == 5) {
-                        if (candidate->state != 0xFE) {
-                        if (candidate->state != 0xFD) {
+                        if (candidate->state != MOBY_FREE) {
+                        if (candidate->state != MOBY_DELETED) {
                             if (moby_get_target_info(candidate) != 0) {
                                 FastVecSub(delta_vec, candidate->position, st);
                                 if (g_hero_locked_flag != 0) {
@@ -428,7 +429,7 @@ void hero_l00_tether_beam_update_pal(Moby *self)
                 an = 1;
         }
         {
-            short result = ((s32)(an) * 5 + 2) / 6;
+            short result = PAL_FRAMES(an);
             st->u.s.unk_44 = result;
         }
     }
@@ -455,7 +456,7 @@ void hero_l00_tether_beam_update_pal(Moby *self)
                 bn = 1;
         }
         {
-            short result = ((s32)(bn) * 5 + 2) / 6;
+            short result = PAL_FRAMES(bn);
             st->u.s.unk_46 = result;
         }
     }
@@ -471,7 +472,7 @@ void hero_l00_tether_beam_update_pal(Moby *self)
             ksize = 0.5f;
         }
         if (FastDecTimer(&g_tether_beam_timers[k]) != 0) {
-            g_tether_beam_timers[k] = ((s32)g_tether_beam_timer_resets[k] * 5 + 2) / 6;
+            g_tether_beam_timers[k] = PAL_FRAMES(g_tether_beam_timer_resets[k]);
             g_tether_beam_fades[k] = 0;
             angle0 = math_random_signed_float_range(0.52359885f, 1.0471977f);
             angle1 = math_random_float_range(-1.0471977f, 0.17453295f);

@@ -1,5 +1,6 @@
 /* FollowWaypointPath_pal, the PAL copy of FollowWaypointPath: the same C. */
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -58,29 +59,29 @@ void FollowWaypointPath_pal(Moby *object, float height) {
             distance = fast_vec_dist((char *)list + (index * 16 + 16), (char *)&local.raised);
             if (state->path_point == 0) {
                 if (fast_vec_dist((char *)list + 0x20, (char *)&local.raised) < distance) {
-                    (state->path_step) = 1;
+                    state->path_step = 1;
                     coll_project_point_on_segment(state->path_goal, (float *)&local.point,
                         (float *)((char *)list + (state->path_point * 16 + 32)), object->position);
                 } else {
                     *(VecQuad *)state->path_goal = local.point;
-                    (state->path_step) = -1;
+                    state->path_step = -1;
                 }
             } else if (state->path_point == *list - 1) {
                 if (fast_vec_dist((char *)list + (*list * 16 - 16), (char *)&local.raised) < distance) {
-                    (state->path_step) = -1;
+                    state->path_step = -1;
                     coll_project_point_on_segment(state->path_goal, (float *)&local.point,
                         (float *)((char *)list + (state->path_point * 16)), object->position);
                 } else {
                     *(VecQuad *)state->path_goal = local.point;
-                    (state->path_step) = 1;
+                    state->path_step = 1;
                 }
             } else {
                 local.before = fast_vec_dist((char *)list + (state->path_point * 16), (char *)&local.raised);
                 local.after = fast_vec_dist((char *)list + (state->path_point * 16 + 32), (char *)&local.raised);
-                if (local.before < local.after) (state->path_step) = -1;
-                else (state->path_step) = 1;
+                if (local.before < local.after) state->path_step = -1;
+                else state->path_step = 1;
                 coll_project_point_on_segment(state->path_goal, (float *)&local.point,
-                    (float *)((char *)list + ((state->path_step) * 16 + 16)), object->position);
+                    (float *)((char *)list + (state->path_step * 16 + 16)), object->position);
             }
             mothership_project_point_onto_surface(state->path_goal, height);
             break;
@@ -90,20 +91,20 @@ void FollowWaypointPath_pal(Moby *object, float height) {
             break;
         case 3:
             if (fast_vec_dist(object->position, state->path_goal) < 2.0f) {
-                next = state->path_point + (state->path_step);
+                next = state->path_point + state->path_step;
                 if (next < 0) {
-                    PathSlots *slots = (PathSlots *)(state->path_ids);
+                    PathSlots *slots = (PathSlots *)state->path_ids;
                     int slot = slots->id[state->path_slot];
                     SelectMaskedEncounterTarget(object, g_path_end_masks[slot][0], 1, 1);
                 } else {
-                    PathSlots *slots = (PathSlots *)(state->path_ids);
+                    PathSlots *slots = (PathSlots *)state->path_ids;
                     int slot = slots->id[state->path_slot];
                     if (next >= *g_path_lists[slot])
                         SelectMaskedEncounterTarget(object, g_path_end_masks[slot][1], 1, 1);
                     else state->path_point = next;
                 }
                 {
-                    PathSlots *slots = (PathSlots *)(state->path_ids);
+                    PathSlots *slots = (PathSlots *)state->path_ids;
                     int slot = slots->id[state->path_slot];
                     char *target = (char *)(state->path_point * 16 + (int)g_path_lists[slot] + 16);
                     qcopy(state->path_goal, target);
@@ -118,7 +119,7 @@ void FollowWaypointPath_pal(Moby *object, float height) {
         }
     }
     FastVecSub((char *)&local.point, (char *)&local.target, object->position);
-    vec_scale_to_length((char *)&local.point, (char *)&local.point, state->speed_now * 0.020000001f);
+    vec_scale_to_length((char *)&local.point, (char *)&local.point, state->speed_now * PAL_SPEED(PER_SEC(1)));
     mothership_disable_part_flags(object);
     moby_copy_vector_to_child(object, &local.point);
     mothership_restore_part_flags(object);

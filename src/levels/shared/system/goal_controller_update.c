@@ -3,6 +3,7 @@
  * symbol+offset load, and the NOT_SDA pad words split into %hi/%lo.
  */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -14,6 +15,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/collision.h"
+#include "structs/pad.h"
 typedef struct { Vec4f rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
 typedef struct {
     Vec4f goals[2];
@@ -35,7 +37,6 @@ extern int g_goal_limit_a __attribute__((sda)),g_goal_limit_b __attribute__((sda
 extern float g_goal_local_z_max __attribute__((sda));
 extern int g_cinematic_phase_flag MACRO_ADDR;
 extern float g_level_white_fade,g_level_black_fade;
-extern int g_pad_held_flags NOT_SDA,g_pad_held_flags_alt NOT_SDA;
 extern char *g_goal_object_list;
 extern char g_default_vector[] MACRO_ADDR;
 extern CollisionHit g_collision_result;
@@ -85,7 +86,7 @@ void goal_controller_update(Moby *object)
             float step;
             g_cinematic_phase_flag=phase;
             gfx_add_draw_callback_first(DrawThreeObjectCounters,object);
-            step=0.13333334028720856f;
+            step=PER_SEC(8);
             ApproachValue(&g_level_white_fade,zero,step);
             ApproachValue(&g_level_black_fade,zero,step);
             twin_guns_update_and_fire(object);
@@ -96,7 +97,7 @@ void goal_controller_update(Moby *object)
                 sheep_board_destroy_objects(object);
                 goto destroy;
             }
-            if ((g_pad_held_flags&0x810) || (g_pad_held_flags_alt&0x810) ||
+            if ((g_pad_state.pressed & (PAD_START | PAD_TRIANGLE)) || (g_pad_device_state.pressed & (PAD_START | PAD_TRIANGLE)) ||
                 (g_goal_trail_flags_gp[0] && g_goal_trail_flags[1]))
                 game_mode_end(0,0);
         }
@@ -137,7 +138,7 @@ destroy:
             char *vector=object->position;
             char *goal;
             owner=*(ControllerOwnerState **)(g_goal_object_list+0x68);
-            object->rot[0]=FastAddRotations(object->rot[0],-0.05235988646745682f);
+            object->rot[0]=FastAddRotations(object->rot[0],-PER_SEC(DEG(180)));
             FastVecAdd(vector,vector,motion);
             matrix_from_basis_rows(&workspace.inverse,&g_camera_l00_position.basis);
             FastVecSub(&workspace.local,vector,&g_camera_l00_position.position);

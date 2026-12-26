@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -81,7 +82,7 @@ void todano_creature_update_pal(Moby *moby) {
         vars->reaction.death_anim = 9;
         vars->reaction.tumble_anim = 10;
         vars->reaction.speed = 0.120000005f;
-        vars->reaction.rise_speed = 0.080000006f;
+        vars->reaction.rise_speed = PAL_SPEED(PER_SEC(4));
         vars->reaction.gravity = 0.006f;
         vars->reaction.fall_gravity = 0.012f;
         vars->reaction.drag = 0.006f;
@@ -100,12 +101,12 @@ void todano_creature_update_pal(Moby *moby) {
         vars->move.radius = 0.3f;
         vars->move.max_step_up = 1;
         vars->move.max_step_down = 1;
-        vars->move.walk_angle = 0.261799425f;
-        vars->move.gravity = 0.008f;
+        vars->move.walk_angle = DEG_PER_SEC(900);
+        vars->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
         vars->move.area_path = -1;
-        vars->move.max_slope = 3.14159012f;
+        vars->move.max_slope = 3.14159f;
         vars->move.flags |= 1;
-        moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.005026549f, 0.25132746f);
+        moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
         qcopy(vars->pad_760, moby->position);
         FastVecSub(vars->seat_offset, moby->position, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x30);
         matrix_mul_vec3(vars->seat_offset, vars->seat_offset, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x40);

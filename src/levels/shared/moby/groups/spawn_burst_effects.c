@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "structs/camera.h"
@@ -88,17 +89,17 @@ void SpawnBurstEffects(Moby *object, void *up)
             position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * settings->scale;
             size = math_random_float_range(0.6f, 1.0f) * settings->scale;
             speed = math_random_float_range(9.0f, 12.0f) * settings->scale * 2.0f;
-            angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
-            velocity[0] = FastCos(angle) * 0.016666668f * speed;
-            velocity[1] = FastSin(angle) * 0.016666668f * speed;
+            angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, DEG(80)));
+            velocity[0] = FastCos(angle) * PER_SEC(1) * speed;
+            velocity[1] = FastSin(angle) * PER_SEC(1) * speed;
             velocity[2] = 0.0f;
             speed = math_random_float_range(3.0f, 12.0f) * settings->scale * 2.0f;
-            velocity[2] = speed * 0.016666668f;
+            velocity[2] = speed * PER_SEC(1);
             part_spawn_fading_drift(position, velocity, lifetime, 0x148EF7, phase, 127, 127, size * 210000.0f,
-                settings->scale * 2100.0f, 0.00405555591f, 1);
+                settings->scale * 2100.0f, 0.004055556f, 1);
             phase *= 2;
             effect = part_spawn_fading_drift(position, velocity, lifetime, 0x1E1EF7, -phase, 48, 48, size * 1260000.0f,
-                settings->scale * 4200.0f, 0.00405555591f, 0);
+                settings->scale * 4200.0f, 0.004055556f, 0);
             if (effect) effect[2] = g_part_tex_l00_by_type.spark_colors[0];
         }
     }
@@ -116,14 +117,14 @@ void SpawnBurstEffects(Moby *object, void *up)
             position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * settings->scale;
             size = math_random_float_range(0.75f, 1.5f) * settings->scale;
             speed = math_random_float_range(9.0f, 12.0f) * settings->scale * 2.0f;
-            angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
-            velocity[0] = FastCos(angle) * 0.016666668f * speed;
-            velocity[1] = FastSin(angle) * 0.016666668f * speed;
+            angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, DEG(80)));
+            velocity[0] = FastCos(angle) * PER_SEC(1) * speed;
+            velocity[1] = FastSin(angle) * PER_SEC(1) * speed;
             velocity[2] = 0.0f;
             speed = math_random_float_range(3.0f, 12.0f) * settings->scale * 2.0f;
-            velocity[2] = speed * 0.016666668f;
+            velocity[2] = speed * PER_SEC(1);
             part_spawn_fading_drift(position, velocity, lifetime, 0x328EF7, phase, 127, 127, size * 210000.0f,
-                settings->scale * 2100.0f, 0.00405555591f, 5);
+                settings->scale * 2100.0f, 0.004055556f, 5);
         }
     }
     {
@@ -140,20 +141,20 @@ void SpawnBurstEffects(Moby *object, void *up)
             position[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * settings->scale;
             size = math_random_float_range(0.6f, 1.0f) * settings->scale;
             speed = math_random_float_range(9.0f, 12.0f) * settings->scale;
-            angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
-            velocity[0] = FastCos(angle) * 0.016666668f * speed;
-            velocity[1] = FastSin(angle) * 0.016666668f * speed;
+            angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, DEG(80)));
+            velocity[0] = FastCos(angle) * PER_SEC(1) * speed;
+            velocity[1] = FastSin(angle) * PER_SEC(1) * speed;
             velocity[2] = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * settings->scale;
-            velocity[2] = speed * 0.016666668f;
+            velocity[2] = speed * PER_SEC(1);
             part_spawn_fading_drift(position, velocity, lifetime, 0x1EF7, phase, 127, 127, size * 210000.0f,
-                settings->scale * 2100.0f, 0.00405555591f, 3);
+                settings->scale * 2100.0f, 0.004055556f, 3);
         }
     }
     if (settings->enabled34) {
         *(VecQuad *)velocity = 0;
-        velocity[2] = settings->scale * 0.13333334f;
-        *(VecQuad *)position = *(VecQuad *)velocity;
+        velocity[2] = settings->scale * PER_SEC(8);
+        vec_copy(position, velocity);
         part_spawn_shockwave_ring(object, object->position, position, 16, 0, 0, 255, 40, settings->scale * 3.5f);
     }
     {
@@ -168,9 +169,9 @@ void SpawnBurstEffects(Moby *object, void *up)
             sign = -sign;
             position[1] = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * settings->scale;
             position[2] = object->position[2] + math_random_signed_float_range(0.0f, 1.0f) * settings->scale;
-            radius = math_random_float_range(0.016666668f, 0.033333335f) * settings->scale;
-            roll = math_random_signed_float_range(0.0f, 1.3962636f);
-            turn = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707965f));
+            radius = math_random_float_range(PER_SEC(1), PER_SEC(2)) * settings->scale;
+            roll = math_random_signed_float_range(0.0f, DEG(80));
+            turn = FastAddRotations(angle, math_random_signed_float_range(0.0f, DEG(90)));
             vec_build_spherical_offset(velocity, radius, turn, roll);
             effect = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.01f, sign, velocity, settings->scale * 315000.0f, 0x323232, 0);
             if (effect) {

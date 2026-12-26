@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spin_shrink.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -52,14 +53,14 @@ void spin_shrink_update(Moby *obj) {
     } else ctl->dist = 2000.0f;
     if (obj->state == 0) {
         qzero_nc(rot);
-        rot[2] = 0.018907737f;
+        rot[2] = PER_SEC(DEG(65));
         euler_rotation_basis(scratch.transform.mat, rot);
         multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
         gravity_get_up_direction(obj->position, ctl->direction, 0);
         vec_negate_and_forward(obj->rot_rows, ctl->direction, 0);
     } else {
         qzero_nc(rot);
-        rot[2] = ((45.0f - (f32)obj->state_time) * 22.0f + 155.0f) * 0.00029088825f;
+        rot[2] = ((45.0f - (f32)obj->state_time) * 22.0f + 155.0f) * DEG_PER_SEC(1);
         euler_rotation_basis(scratch.transform.mat, rot);
         if (flag_set_first_pending(obj)) { obj->alpha = 127; obj->scale *= 1.2f; }
         if (obj->alpha >= 3) obj->alpha--;
@@ -89,7 +90,7 @@ void spin_shrink_update(Moby *obj) {
             part_emit_spray_burst(scratch.transform.start, scratch.transform.end, g_spin_shrink_spray_count, 0);
         }
         set_identity_rotation_rows(scratch.transform.scale);
-        scratch.transform.scale[0] = scratch.transform.scale[5] = scratch.transform.scale[10] = (45.0f - (f32)obj->state_time * 0.022222223f) * (g_spin_shrink_scale_rate * 0.022222223f);
+        scratch.transform.scale[0] = scratch.transform.scale[5] = scratch.transform.scale[10] = (45.0f - (f32)obj->state_time * PER_SEC_SQ(80)) * (g_spin_shrink_scale_rate * PER_SEC_SQ(80));
         multiply_matrix3x3(scratch.transform.mat, scratch.transform.scale, scratch.transform.mat);
         multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
         
@@ -101,17 +102,17 @@ void spin_shrink_update(Moby *obj) {
             qcopy(obj->position, g_hero.motion.pos);
             gravity_get_up_direction(obj->position, ctl->direction, 0);
             vec_negate_and_forward(obj->rot_rows, ctl->direction, 0);
-            vec_scale_to_length(scratch.transform.start, ctl->direction, -((f32)obj->state_time * 0.022222223f) * 7.5f);
+            vec_scale_to_length(scratch.transform.start, ctl->direction, -((f32)obj->state_time * PER_SEC_SQ(80)) * 7.5f);
             FastVecAdd(obj->position, obj->position, scratch.transform.start);
         } else {
             qcopy(obj->position, g_spin_shrink_target_moby + 0x10);
             gravity_get_up_direction(obj->position, ctl->direction, 0);
             vec_negate_and_forward(obj->rot_rows, ctl->direction, 0);
-            vec_scale_to_length(scratch.transform.start, ctl->direction, -((f32)obj->state_time * 0.022222223f) * 7.5f);
+            vec_scale_to_length(scratch.transform.start, ctl->direction, -((f32)obj->state_time * PER_SEC_SQ(80)) * 7.5f);
             FastVecAdd(obj->position, obj->position, scratch.transform.start);
         }
     }
-    if (obj->state_time < 65535) (obj->state_time)++;
+    if (obj->state_time < 65535) obj->state_time++;
     else obj->state_time = 0;
     if (ctl->staggered != 0 && (obj->state_time & 31) == 0) {
         FastVecScale(rot, ctl->direction, 6.0f);

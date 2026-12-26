@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
@@ -37,7 +38,7 @@ void endako_boss_draw_target_markers(Moby *moby) {
         packet.uv[j][0] = g_endako_marker_quad_uvs[j * 2];
         packet.uv[j][1] = g_endako_marker_quad_uv_v[j * 2];
     }
-    scale = g_endako_marker_scale * 0.01666666753590107f;
+    scale = g_endako_marker_scale * PER_SEC(1);
     for (k = 0; k < vars->shot_count; k++) {
         Moby *target = *(u8 **)((u8 *)vars + 0x340 + k * 4);
         u8 *target_vars = target->pvars;

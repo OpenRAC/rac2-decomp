@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -42,18 +44,18 @@ void UpdateYeedilParticleEmitter_pal(Moby *moby)
     if (vec_distance_xy((void *)moby->position,
                       (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
-        ApproachValue((float *)vars, 0.0f, 0.020000001f);
+        ApproachValue((float *)vars, 0.0f, PAL_SPEED(PER_SEC(1)));
         if (vars->start_z == 0.0f) {
             DeleteMoby(moby);
             return;
         }
     } else {
-        ApproachValue((float *)vars, 1.0f, 0.020000001f);
+        ApproachValue((float *)vars, 1.0f, PAL_SPEED(PER_SEC(1)));
     }
 
     drift = g_glow_trail_drift;
     {
-        float v = vars->spread + drift * 0.020000001f;
+        float v = vars->spread + drift * PAL_SPEED(PER_SEC(1));
         vars->spread = v;
         if (v > 1.0f) {
             vars->spread = v - 1.0f;
@@ -65,10 +67,10 @@ pathA:
     }
 skip:
     size = math_random_float_range(0.1f, 0.3f);
-    count_scaled = ((s32)(math_random_int_range(30, 60)) * 5 + 2) / 6;
+    count_scaled = PAL_FRAMES(math_random_int_range(30, 60));
     vel.q = 0;
     fall_speed = math_random_float_range(0.5f, 2.0f);
-    vel.f[2] = -fall_speed * 0.020000001f;
+    vel.f[2] = -fall_speed * PAL_SPEED(PER_SEC(1));
     pos.q = (VecQuad)vel.q;
     radius = math_random_float_range(0.0f, 1.0f);
     angle = math_random_angle();

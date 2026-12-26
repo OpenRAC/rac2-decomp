@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -100,7 +101,7 @@ void explosive_crate_update(Moby *moby)
         vars->displacement[2]+=offset;
         pull_length=FastVecLength((char *)&vars->displacement);
         if (pull_length!=0.0f) {
-            math_approach_target_with_braking(&vars->damping,pull_length,0.00027777778f,0.00027777778f,0.016666668f);
+            math_approach_target_with_braking(&vars->damping,pull_length,PER_SEC_SQ(1),PER_SEC_SQ(1),PER_SEC(1));
             pull_length-=vars->damping;
             if (pull_length<0.0f) pull_length=0.0f;
             vec_scale_to_length((char *)&vars->displacement,(char *)&vars->displacement,pull_length);
@@ -111,7 +112,7 @@ void explosive_crate_update(Moby *moby)
         break;
     }
     case 3: {
-        vars->velocity[2]-=0.008333334f;
+        vars->velocity[2]-=PER_SEC_SQ(30);
         FastVecAdd((char *)actor->position,(char *)actor->position,(char *)&vars->velocity);
         path_push_point_away(vars->effect,(char *)actor->position,(char *)actor->position,1.25f);
         vars->ground=coll_probe_ground_height_below((char *)actor->position,0,0.5f);

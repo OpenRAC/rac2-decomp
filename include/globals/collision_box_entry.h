@@ -4,7 +4,7 @@
 
 /* One entry of g_collision_box_table: entries of 128 bytes. */
 typedef struct CollisionBoxEntry {
-    /* 0x000 */ u8 unk_000[128];
+    /* 0x000 */ u8 bytes[128];
 } CollisionBoxEntry;
 
 #endif

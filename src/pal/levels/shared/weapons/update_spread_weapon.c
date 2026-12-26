@@ -1,6 +1,8 @@
 /* UpdateSpreadWeapon_pal, the PAL copy of UpdateSpreadWeapon: the same C, with the 50 Hz scale on the
  * tuning delays and timers, whose globals are read as whole words. */
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -146,7 +148,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
         if (self->state == 1 && g_hero.item_use_locked == 0 && turret_state->timer == 0.0f && g_hero.items[0].ready_frames >= 0x13 && ready) {
             if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
                 if (g_hero.moby->next_seq == (&g_weapon_l00_table[g_hero_weapon_id_index])->fire_anim || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
-                    turret_state->t6 = ((s32)g_effect_state_param_a * 5 + 2) / 6;
+                    turret_state->t6 = PAL_FRAMES(g_effect_state_param_a);
                     turret_state->t40 = 1;
                 } else {
                     turret_state->t6 = 2;
@@ -155,17 +157,17 @@ void UpdateSpreadWeapon_pal(Moby *self)
                 start_equipped_item_animation_pal();
                 turret_state->handle = actuator_play_waves(g_spread_weapon_rumble_waves);
                 anim_start_blended_with_flags(self, 2, 0, 2, 0);
-                turret_state->t4C = ((s32)g_effect_state_param * 5 + 2) / 6;
+                turret_state->t4C = PAL_FRAMES(g_effect_state_param);
                 self->state = 2;
                 turret_state->fC = math_random_angle();
-                turret_state->t8 = ((s32)g_effect_state_param_b * 5 + 2) / 6;
+                turret_state->t8 = PAL_FRAMES(g_effect_state_param_b);
                 turret_state->f20 = 1.0f / IntToFloat(turret_state->t8);
                 turret_state->t8 += 2;
-                turret_state->tA = ((s32)g_effect_state_param_c * 5 + 2) / 6;
+                turret_state->tA = PAL_FRAMES(g_effect_state_param_c);
                 turret_state->f24 = 1.0f / IntToFloat(turret_state->tA);
-                turret_state->t28 = ((s32)g_effect_timer_limit_a * 5 + 2) / 6;
+                turret_state->t28 = PAL_FRAMES(g_effect_timer_limit_a);
                 turret_state->f2C = 1.0f / IntToFloat(turret_state->t28);
-                turret_state->t44 = ((s32)g_effect_timer_limit_b * 5 + 2) / 6;
+                turret_state->t44 = PAL_FRAMES(g_effect_timer_limit_b);
                 turret_state->f48 = 1.0f / IntToFloat(turret_state->t44);
                 turret_state->t44 += 2;
             } else if (g_pad_state.pressed & g_hero.items[0].button_mask) {
@@ -191,7 +193,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
             Moby *turret = moby;
             TurretState *shot = state;
             if (FastDecTimer(&shot->t6)) {
-                if ((turret->state) == 2) {
+                if (turret->state == 2) {
                     turret->state = 3;
                     qcopy(shot->q30, g_hero.facing);
                     local_vec[0] = g_effect_local_pos_x;
@@ -300,7 +302,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
                         multiply_matrix3x3(basis, &g_hero.facing[0] - 12, inv);
                     }
                     qcopy(shot->q30, up);
-                    spread = 1.0471977f;
+                    spread = DEG(60);
                     count = 0;
                     angle = 0.0f;
                     for (k = 0; k < 20; k++) {
@@ -308,7 +310,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
                         saved[k] = 0;
                     }
                     for (i = 0; i < 20; i++) {
-                        math_build_axis_angle_quat(rot, side, math_random_float_range(0.01f, 0.52359885f));
+                        math_build_axis_angle_quat(rot, side, math_random_float_range(0.01f, DEG(30)));
                         vec_rotate_by_quaternion(dir, up, rot);
                         vec_rotate_by_quaternion(offs, fwd, rot);
                         angle = FastAddRotations(math_random_float_range(spread * 0.5f, spread * 1.5f), angle);

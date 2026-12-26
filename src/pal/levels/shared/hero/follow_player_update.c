@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/level.h"
+#include "structs/pad.h"
 #include "pvars/spinning_object.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -66,7 +68,7 @@ void follow_player_update_pal(u8 *object)
                 }
                 if (g_hero.items[0].item_id == ITEM_WRENCH) {
                     if ((int)g_hero.items[0].moby) {
-                        if (PadPressedWithin(0x80,6,0) && g_hero.ground_distance<0.2f && moby_is_spot_free_of_blockers((char *)object)) {
+                        if (PadPressedWithin(PAD_SQUARE,6,0) && g_hero.ground_distance<0.2f && moby_is_spot_free_of_blockers((char *)object)) {
                             if (vars->roll<1.0f) {
                                 vec_transform_by_object_or_given((char *)object,(char *)forward,(&g_hero),0);
                                 FastVecSub(direction,g_hero.motion.pos,object+0x10);
@@ -94,7 +96,7 @@ void follow_player_update_pal(u8 *object)
     else vars->swing_speed=0.0f;
         return;
     case 2:
-        if (PadPressedWithin(0x80,6,0) && g_hero.state_timer>=18) goto leaveActive;
+        if (PadPressedWithin(PAD_SQUARE,6,0) && g_hero.state_timer>=18) goto leaveActive;
         if (!(vars->roll>=1.0f)) {
             if (g_hero.state.current==HERO_STATE_CRANK) goto active;
         }
@@ -102,10 +104,10 @@ leaveActive:
         if (g_hero.state.current==HERO_STATE_CRANK) hero_l16_set_move_state(HERO_STATE_IDLE,1);
         cam_set_mode_state(1);
         vars->hop_delay=20;
-        (vars->line_kind)++;
+        vars->line_kind++;
         if (vars->line_kind==3 || vars->line_kind==6) subtitle_request_voice_line(0x9C7,30);
         if (vars->roll>=1.0f) {
-            if (g_current_map_index==26) g_subtitle_history[30].count=-1;
+            if (g_current_map_index==LEVEL_JAMMING_ARRAY) g_subtitle_history[30].count=-1;
             vars->roll=1.0f;
             moby_set_state(object,4,-1);
         } else {

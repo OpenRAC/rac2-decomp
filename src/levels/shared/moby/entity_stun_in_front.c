@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/bot.h"
 #include "pvars/falling_debris.h"
 #include "pvars/infiltrator_lock.h"
@@ -144,13 +145,13 @@ void moby_update_attached_child(Moby *obj) {
 /* updates the registered countdown state and clears its original completion flags */
 void timer_tick_countdown(void) {
     CallbackTimer *timer = &g_callback_timer;
-    u32 mode = timer->unk_004;
+    u32 mode = timer->keep;
     timer->unk_008 = 10000.0f;
     if (mode == 0) {
         timer->field0_c -= g_timer_tick_step;
         if (timer->field0_c < 0.0f) timer->field0_c = 0.0f;
     } else {
-        timer->unk_004 = 0;
+        timer->keep = 0;
     }
     timer->unk_000 = 0;
 }
@@ -182,7 +183,7 @@ void entity_age_and_blend(Moby *obj) {
     MobyClass *owner = obj->pclass;
 
     obj->scale = owner->scale * g_moby_hit_radius_scale;
-    vars->velocity_z = vars->velocity_z - 0.0041666669f;
+    vars->velocity_z = vars->velocity_z - PER_SEC_SQ(15);
     FastVecAdd(obj->position, obj->position, vars);
     FastVecAdd(obj->rot, obj->rot, vars->spin);
     obj->rot[0] = FastAddRotations(obj->rot[0], vars->spin[0]);

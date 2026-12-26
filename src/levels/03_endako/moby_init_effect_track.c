@@ -38,7 +38,7 @@ extern Vec4f g_effect_track_vectors[];
 void moby_init_effect_track(Moby *moby)
 {
     Body b;
-    VecQuad *aim = (VecQuad *)(moby->position);
+    VecQuad *aim = (VecQuad *)moby->position;
     Vec4f *p;
     int i;
 

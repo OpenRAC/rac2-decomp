@@ -1,6 +1,7 @@
 /* prison_energy_field_update_pal, the PAL copy of UpdatePrisonEnergyField: the same C, where each timer scales 5/6, written before
    the emit timer, and the closing state clears flags ahead of requested. */
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
@@ -95,16 +96,16 @@ void prison_energy_field_update_pal(FieldMob *self) {
             state->flags = 0;
             state->requested = 0;
             self->color = 0x80000080;
-            state->timer = ((s32)(state->closeTime) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(state->closeTime);
             state->requested = 0;
-            state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
+            state->emitTimer = PAL_FRAMES(g_emitter_emit_timer);
         }
         if (fast_dec_word_timer(&state->timer)) {
             moby_set_state(self, 1, -1);
         }
         if (fast_dec_word_timer(&state->emitTimer)) {
             part_l14_spawn_flash(self);
-            state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
+            state->emitTimer = PAL_FRAMES(g_emitter_emit_timer);
         }
         blended_color = (long long)(int)(0xFF000000 | (g_emitter_color_red << 16) | (g_emitter_color_green << 8)) | g_emitter_color_blue;
         blended_color = FastTweenColor(blended_color, state->color, moby_get_state_progress_pal(self));
@@ -129,15 +130,15 @@ void prison_energy_field_update_pal(FieldMob *self) {
             self->active = 1;
             self->flags = (self->flags | 0x100) & 0xFFFE;
             self->animation = *(int *)(self->model + 0x10);
-            state->timer = ((s32)(state->openTime) * 5 + 2) / 6;
-            state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(state->openTime);
+            state->emitTimer = PAL_FRAMES(g_emitter_emit_timer);
         }
         if (fast_dec_word_timer(&state->timer)) {
             moby_set_state(self, 3, -1);
         }
         if (fast_dec_word_timer(&state->emitTimer)) {
             part_l14_spawn_flash(self);
-            state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
+            state->emitTimer = PAL_FRAMES(g_emitter_emit_timer);
         }
         blended_color = (long long)(int)(0xFF000000 | (g_emitter_color_red << 16) | (g_emitter_color_green << 8)) | g_emitter_color_blue;
         blended_color = FastTweenColor(blended_color, state->color, moby_get_state_progress_pal(self));
@@ -155,7 +156,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
             } else {
                 state->flags |= 1;
             }
-            state->timer = ((s32)(state->activeTime) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(state->activeTime);
             self->color = 0x80008000;
         }
         if ((hero_is_current_selected_id(self) && !state->contact) || (g_hero.wall_moby == self && state->contact)) {
@@ -165,7 +166,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
             }
         }
         if (state->proximity && self->position[2] > g_hero.motion.pos[2]) {
-            state->timer = ((s32)(state->activeTime) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(state->activeTime);
         }
         if (fast_dec_word_timer(&state->timer)) {
             moby_set_state(self, 4, -1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -9,6 +10,7 @@
 /* Endako's copy of the hero's ground probe. Adapted from OpenRAC/rac1-decomp
  * src/overlays/l05_rilgar/hero_collision.c, HeroL05_GroundProbe (GPL-3.0), and retail.
  * Field names follow the matched copy in L04_002D38E8-probe.c. */
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
@@ -135,7 +137,7 @@ void UpdateEndakoHeroGroundContacts(void)
         g_hero.ground_sound_class = get_coll_hit_surface_kind();
         if ((unsigned char *)g_hero_ground_collision.moby)
             g_hero.ground_sound_class = 0;
-        if (g_current_map_index == 7 && (unsigned char *)g_hero_ground_collision.moby)
+        if (g_current_map_index == LEVEL_SIBERIUS && (unsigned char *)g_hero_ground_collision.moby)
             g_hero.ground_sound_class = 1;
         g_hero.ground_type = GetCollHitMaterial();
         if (!g_hero.ground_type) {
@@ -173,7 +175,7 @@ void UpdateEndakoHeroGroundContacts(void)
                     g_hero.ground_distance = -g_hero.ground_distance;
                 if (g_hero.ground_distance < 0.02f) {
                     g_hero.frames_off_ground = 0;
-                    if (g_hero.ground_slope <= 0.8726646900177002f || g_hero.gravity_mode) {
+                    if (g_hero.ground_slope <= DEG(50) || g_hero.gravity_mode) {
                         g_hero.air_frames = 0;
                         g_hero.last_landed_moby = (int)g_hero_ground_collision.moby;
                     }
@@ -230,16 +232,16 @@ contacts_done:
         (g_hero.state.control_mode == HERO_MODE_IDLE || g_hero.state.control_mode == HERO_MODE_CROUCH || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_HURT ||
          (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing) || g_hero.state.control_mode == HERO_MODE_RUN)) {
         hero_compute_angles_to_local_dir(g_hero.ground_normal, difference);
-        if (difference[1] > -0.7853982448577881f && difference[1] < 0.7853982448577881f)
+        if (difference[1] > -DEG(45) && difference[1] < DEG(45))
             g_hero.ground_pitch = difference[1];
-        if (difference[0] > -0.7853982448577881f && difference[0] < 0.7853982448577881f)
+        if (difference[0] > -DEG(45) && difference[0] < DEG(45))
             g_hero.ground_roll = difference[0];
         for (side = 0; side < 2; ++side) {
-            float angle = 1.5707964897155762f;
+            float angle = DEG(90);
             if (side == 1)
                 angle = -angle;
-            hero_build_relative_offset(left, 0.2f, angle, 0.44999998807907104f, 1);
-            hero_build_relative_offset(right, 0.2f, angle, -0.44999998807907104f, 1);
+            hero_build_relative_offset(left, 0.2f, angle, 0.45f, 1);
+            hero_build_relative_offset(right, 0.2f, angle, -0.45f, 1);
             if (CollLine(left, right, 0x22, g_hero.moby, 0)) {
                 if (g_hero_l03_block_flag) {
                     float firstHeight = gravity_get_center_distance((char *)g_hero_ground_collision.point.f);
@@ -251,9 +253,9 @@ contacts_done:
                     g_hero.foot_height[side] = 0.0f;
                 sceVu0Normalize(normal, g_hero_ground_collision.normal.f);
                 hero_compute_angles_to_local_dir(normal, angles);
-                if (angles[1] > -0.7853982448577881f && angles[1] < 0.7853982448577881f)
+                if (angles[1] > -DEG(45) && angles[1] < DEG(45))
                     g_hero.foot_pitch[side] = angles[1];
-                if (angles[0] > -0.7853982448577881f && angles[0] < 0.7853982448577881f)
+                if (angles[0] > -DEG(45) && angles[0] < DEG(45))
                     g_hero.foot_roll[side] = angles[0];
             } else {
                 g_hero.foot_height[side] = 0.0f;

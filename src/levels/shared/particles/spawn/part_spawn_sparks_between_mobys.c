@@ -36,12 +36,12 @@ void part_spawn_sparks_between_mobys(Moby *from, Moby *to)
                     swap16(&from, &to);
                 }
                 i++;
-                *(VecQuad *)position = *(VecQuad *)from->position;
+                vec_copy(position, from->position);
                 life = FloatToInt(math_random_float_range(g_moby_link_spark_max_life * 0.5f,
                                                           g_moby_link_spark_max_life));
                 life_byte = life;
                 FastVecSub(to_other, to->position, position);
-                *(VecQuad *)along = *(VecQuad *)to_other;
+                vec_copy(along, to_other);
                 distance = FastVecLength(along);
                 FastVecScale(along, along, math_random_float_range(0, 0.9f));
                 /* BUG: this place on the line is not used, so every spark starts at the moby (assumed). */

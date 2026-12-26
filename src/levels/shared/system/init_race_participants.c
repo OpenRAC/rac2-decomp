@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "pvars/hoverbike_racer.h"
@@ -93,8 +94,8 @@ void InitRaceParticipants(Moby *controller)
             racer_vars->group = j + 1;
             start_delay = g_race_start_delays[g_current_race_index].delay;
             racer_vars->f2d0 = 0;
-            if (g_is_pal_video.unk_000) {
-                start_delay = (int)((float)start_delay * 0.8333334f + 0.01f);
+            if (g_is_pal_video.is_pal) {
+                start_delay = (int)((float)start_delay * PER_SEC(50) + 0.01f);
                 if (g_current_race_index == 0)
                     start_delay += race_get_course_finish_count(0) * 100;
                 racer_vars->delay = (float)start_delay * 0.006666667f;

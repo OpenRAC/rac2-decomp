@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* moby_steer_heading_to_target: moby_steer_heading_to_target with the turn state in the record (+0x34 flag, +0x38 slack). */
@@ -46,7 +47,7 @@ void moby_steer_heading_to_target(Moby *moby)
         pvars->turn_step = 1.0f - cosine;
         if (cosine > 0.75f)
             pvars->can_move = 1;
-        cosine = 1.5707964f - FastArcSin(cosine);
+        cosine = (PI / 2) - FastArcSin(cosine);
         cosine = cosine * 0.1f;
         FastVecScale(turn_quat, turn_axis, FastSin(cosine));
         turn_quat[3] = FastCos(cosine);

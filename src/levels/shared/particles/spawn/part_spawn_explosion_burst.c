@@ -3,6 +3,7 @@
  * argument widths, palette locations and flash-template fields are verified
  * independently; no donor assembler aliases or false void returns retained. */
 #include "pvars/animated_point_light.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -39,7 +40,7 @@ void part_l00_spawn_explosion_burst(Moby *parent, void *position, float scale, f
     for (i = 2; i >= 0; i--) {
         int color, end_color, life, style;
 
-        speed = math_random_float_range(8.0f, 10.0f) * 0.016666668f;
+        speed = math_random_float_range(8.0f, 10.0f) * PER_SEC(1);
         size = scale * 500000.0f;
         start_palette = g_burst_palette_a[0];
         end_palette = g_burst_palette_b[0];

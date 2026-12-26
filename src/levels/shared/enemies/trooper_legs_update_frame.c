@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -49,7 +50,7 @@ void trooper_legs_update_frame(Moby *object)
     }
     before = object->state;
     result = moby_apply_damage_to_object(object, &state->reaction, 0);
-    if (g_current_map_index == 9 && state->reaction.attacker_slot != -1) {
+    if (g_current_map_index == LEVEL_DOBBO && state->reaction.attacker_slot != -1) {
         if (!moby_is_hero_or_special(g_moby_record_table + (state->reaction.attacker_slot << 8))) g_release_busy_flag = 0;
         state->reaction.attacker_slot = -1;
     }

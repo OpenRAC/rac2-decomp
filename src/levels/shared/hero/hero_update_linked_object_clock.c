@@ -229,7 +229,7 @@ float hero_compute_aim_angle(void)
     heroState = &g_hero;
 
     if (*(float *)(heroState + 0x2A0) != 0.0f || *(float *)(heroState + 0x2A4) != 0.0f) {
-        *(VecQuad *)aimCopy = *(VecQuad *)(heroState + 0x2A0);
+        vec_copy(aimCopy, heroState + 0x2A0);
         vec_clear_128(rollRot);
         vec_clear_128(yawRot);
         angle = fast_arc_tan(*(float *)(heroState + 0x2A0), *(float *)(heroState + 0x2A4));

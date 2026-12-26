@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* Spawns a projectile child: copies the launch direction and position, aims it, and
@@ -43,7 +44,7 @@ u8 *flying_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position
         payload->radius = radius;
         payload->size = 0.15f;
         obj->flags |= 0x208;
-        obj->rot[2] = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), 1.5707965f);
+        obj->rot[2] = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), DEG(90));
         obj->rot[0] = -fast_arc_tan(vec_length_xy(direction), ((float *)direction)[2]);
         rotationRandom = math_random_angle();
         math_apply_axis_rotation_to_quat(obj->rot_rows[2], obj->rot_rows[2], obj->rot_rows[1], rotationRandom);

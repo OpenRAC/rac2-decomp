@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -18,13 +19,13 @@ void part_spawn_two_colored_sparkles_pal(Moby *object, void *position)
 {
     float velocity[4];
     void *first = object->pvars;
-    unsigned char kind = (((int)(math_random_int_range(g_two_color_sparkle_kind_min, g_two_color_sparkle_kind_ranges[0])) * 5 + 2) / 6);
+    unsigned char kind = PAL_FRAMES(math_random_int_range(g_two_color_sparkle_kind_min, g_two_color_sparkle_kind_ranges[0]));
     int *color = &g_two_color_sparkle_colors[(unsigned char)(s8)object->command][0];
     int *color2;
     unsigned char random = math_random_int_below(255);
     part_spawn_hero_relative(position, first, *color, kind, random, 0, g_two_color_sparkle_param_a);
     vec_random_direction(velocity, g_two_color_sparkle_speed_min * (0.020000001f), g_two_color_sparkle_speed_max * (0.020000001f));
-    kind = (((int)(math_random_int_range(g_two_color_sparkle_kind_ranges[1], g_two_color_sparkle_kind_ranges[2])) * 5 + 2) / 6);
+    kind = PAL_FRAMES(math_random_int_range(g_two_color_sparkle_kind_ranges[1], g_two_color_sparkle_kind_ranges[2]));
     color2 = (int *)((char *)g_two_color_sparkle_colors + (((unsigned char)(s8)object->command << 3) | 4));
     random = math_random_int_below(255);
     part_spawn_hero_relative(position, velocity, *color2, kind, random, 0, g_two_color_sparkle_param_b);

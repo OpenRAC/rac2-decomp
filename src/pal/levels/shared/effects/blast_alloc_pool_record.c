@@ -9,6 +9,7 @@
  * needs -frac2-qcopy with its barrier.
  */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -79,12 +80,12 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
             scale = math_random_float_range(0.5f, 1.8f);
             slot->b = slot->a = 75;
             slot->scale = scale * 0.7f;
-            slot->strength = 0.09f;
+            slot->strength = PAL_SPEED(0.075f);
             vec_scale_to_length(&direction, slot->owner, 0.1f);
             FastVecAdd(&slot->position, slot->owner + 0x20, &direction);
             vec_scale_to_length(&offset, &slot->velocity, 0.75f);
             FastVecAdd(&slot->position, &offset, &slot->position);
-            slot->angularSpeed = math_random_signed_float_range(0.062831864f, 0.12566373f);
+            slot->angularSpeed = math_random_signed_float_range(PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360))));
             slot->mode = 2;
             slot->kind = 2;
         } else if (kind == secondKind) {
@@ -98,7 +99,7 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
             scale = math_random_float_range(0.25f, 0.5f);
             slot->height = slot->width = scale;
             slot->scale = math_random_float_range(1.0f, 1.5f);
-            slot->strength = math_random_float_range(0.080000006f, 0.10000001f);
+            slot->strength = math_random_float_range(PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(5)));
             random = math_random_int_range(83, 100);
             slot->b = slot->a = random;
             qcopy(&slot->position, position);
@@ -117,17 +118,17 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
             scale = math_random_float_range(0.5f, 1.8f);
             slot->b = slot->a = 75;
             slot->scale = scale * 0.7f;
-            slot->strength = 0.25000003f;
+            slot->strength = PAL_SPEED(PER_SEC(12.5f));
             vec_scale_to_length(&direction, slot->owner, 0.1f);
             FastVecAdd(&slot->position, slot->owner + 0x20, &direction);
             vec_scale_to_length(&offset, &slot->velocity, 0.75f);
             FastVecAdd(&slot->position, &offset, &slot->position);
-            slot->angularSpeed = math_random_signed_float_range(0.062831864f, 0.12566373f);
+            slot->angularSpeed = math_random_signed_float_range(PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360))));
             slot->mode = 2;
         }
         slot->colorB = slot->colorA = 0x103080;
-        slot->gravity = 0.00080000004f;
-        scale = math_random_signed_float_range(0.37699118f, 0.42760575f);
+        slot->gravity = PAL_ACCEL(PER_SEC_SQ(2));
+        scale = math_random_signed_float_range(PAL_SPEED(DEG(18)), PAL_SPEED(0.3563381f));
         slot->randomB = slot->randomA = scale;
         slot->phase = math_random_angle();
         slot->reserved = 0;

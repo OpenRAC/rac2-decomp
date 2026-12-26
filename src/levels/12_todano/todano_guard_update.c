@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -116,7 +117,7 @@ void todano_guard_update(Moby *moby)
         }
         vars->command = TROOPER_SHOW;
         guard_handle_hit_handover(moby);
-        *(VecQuad *)moby->position = *(VecQuad *)(g_path_zone_table[vars->woken_path] + 0x10);
+        vec_copy(moby->position, g_path_zone_table[vars->woken_path] + 0x10);
         helper_count = 0;
         if (vars->torso != 0) {
             list[0] = vars->torso;
@@ -292,7 +293,7 @@ void todano_guard_update(Moby *moby)
         break;
     case TROOPER_IS_BLIND:
         vars->torso_yaw = FastAddRotations(vars->torso_yaw,
-            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l12_counter) * 0.02f)) + 2.0f) * 0.023271061f);
+            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l12_counter) * 0.02f)) + 2.0f) * PER_SEC(DEG(80)));
         break;
     case TROOPER_IS_HIT: {
         s32 hit;
@@ -383,7 +384,7 @@ void todano_guard_update(Moby *moby)
         f32 yaw = fast_arc_tan(vars->aim.position[0] - moby->position[0], vars->aim.position[1] - moby->position[1]);
 
         moby_step_at_own_position_factor(moby, yaw);
-        if (FastDiffRots(yaw, moby->rot[2]) < 0.17453295f) {
+        if (FastDiffRots(yaw, moby->rot[2]) < DEG(10)) {
             guard_switch_animation(moby, 5, 0, math_random_int_range(7, 0xC));
             vars->checks_other_arm = 0;
             vars->shoots_up = 0;

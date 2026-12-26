@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -286,7 +288,7 @@ s32 hud_draw_race_ruler_pal(void)
         fast_dec_word_timer(&g_race_banner_timer);
         if (g_race_banner_timer == 0x90)
             PlayMobySound(0xD, 0, h);
-    } else if (math_fabs(*(float *)(p + 0x4A4)) > 1.5707964f) {
+    } else if (math_fabs(*(float *)(p + 0x4A4)) > (PI / 2)) {
         if (g_pal_region_mode[0] == 3) {
             gfx_draw_rounded_box(HC(112.0f), HC(142.0f), 0x8F, 0x16E, 0x60, 0x60442D00);
             hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HC(142.0f), 143.0f, 366.0f);
@@ -315,7 +317,7 @@ s32 hud_draw_race_ruler_pal(void)
             snd_resume_music_stream();
         }
     }
-    if (math_fabs(*(float *)(p + 0x4A4)) < 1.5707964f && *(s32 *)(p + 0x76C) != 0) {
+    if (math_fabs(*(float *)(p + 0x4A4)) < (PI / 2) && *(s32 *)(p + 0x76C) != 0) {
         MusicStreamState *context = &g_music_state;
         *(s32 *)(p + 0x76C) = 0;
         if ((u16)((u16)context->secondary.state - 6) >= 2)
@@ -342,7 +344,7 @@ s32 hud_draw_race_ruler_pal(void)
             case 3: idx = 2; break;
             }
             hud_draw_sprite_gradient(GetIconFrame(0x7568, idx), 0x3E, HC(17.0f), 0x28, HC(35.0f), &vec_F0);
-            fr = (float)*(s32 *)(p + 0x364) / (float)C.unk_000[*(s32 *)(p + 0x360)];
+            fr = (float)*(s32 *)(p + 0x364) / (float)C.values[*(s32 *)(p + 0x360)];
             if (fr > 1.0f) fr = 1.0f;
             if (fr < 0.0f) fr = 0.0f;
             gfx_draw_screen_rectangle(0x6F, HC(28.0f), (int)(fr * 91.0f) + 0x6F, HC(41.0f), 0xFFFFF0, &vec_F0);
@@ -381,11 +383,11 @@ s32 hud_draw_race_ruler_pal(void)
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x3F); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60442D00, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x40); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x41); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
-        if (g_current_map_index == 4)
+        if (g_current_map_index == LEVEL_BARLOW)
             { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x42); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         else
             { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x30); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
-        if (g_current_map_index == 4 && (g_race_challenge_table[g_current_race_index].flags & 4))
+        if (g_current_map_index == LEVEL_BARLOW && (g_race_challenge_table[g_current_race_index].flags & 4))
             { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x43); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60FFDE8D, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         n20 = *(s32 *)(p + 0x320);
         if ((u32)(n20 - 1) >= 0x14)
@@ -446,9 +448,9 @@ s32 hud_draw_race_ruler_pal(void)
             g_race_ruler_slots[i].y = g_race_ruler_slots[i].y + g_race_ruler_scroll_offset;
             sy = (int)g_race_ruler_slots[i].y;
             if (sy < 0x173)
-                fr = ((float)sy - 355.0f) * 0.06666667f;
+                fr = ((float)sy - 355.0f) * PER_SEC(4);
             else if (sy >= 0x195)
-                fr = (420.0f - (float)sy) * 0.06666667f;
+                fr = (420.0f - (float)sy) * PER_SEC(4);
             else
                 fr = 1.0f;
             if (fr > 1.0f) fr = 1.0f;
@@ -508,7 +510,7 @@ s32 hud_draw_race_ruler_pal(void)
                         if (cur == -1.0f)
                             OM(o)->unk_1D4 = t;
                         else
-                            math_approach_target_with_direction_mode(o + 0x1D4, t, 0.0033510327f, 0.0033510327f, 4.712389f,
+                            math_approach_target_with_direction_mode(o + 0x1D4, t, PAL_ACCEL(DEG_PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(8)), 4.712389f,
                                           o + 0x1E0, 0);
                         }
                         v = OM(o)->unk_1CC;
@@ -517,7 +519,7 @@ s32 hud_draw_race_ruler_pal(void)
                         } else {
                             step_value = (float)v;
                             math_step_value_toward_target(&step_value, o + 0x1D8, (float)sy, 0.2f, 0.2f,
-                                          7.0000005f);
+                                          PAL_SPEED(PER_SEC(350)));
                             OM(o)->unk_1CC = (int)step_value;
                         }
                         v = OM(o)->unk_1D0;
@@ -526,7 +528,7 @@ s32 hud_draw_race_ruler_pal(void)
                         } else {
                             step_value = (float)v;
                             math_step_value_toward_target(&step_value, o + 0x1DC, (float)sy2, 0.2f, 0.2f,
-                                          7.0000005f);
+                                          PAL_SPEED(PER_SEC(350)));
                             OM(o)->unk_1D0 = (int)step_value;
                         }
                         vec_D0.f[1] = OM(o)->unk_1D4;
@@ -557,14 +559,14 @@ s32 hud_draw_race_ruler_pal(void)
         if (*(float *)(p + 0x4A4) == -1.0f)
             *(float *)(p + 0x4A4) = fa;
         else
-            math_approach_target_with_direction_mode(p + 0x4A4, fa, 0.0033510327f, 0.0033510327f, 4.712389f, p + 0x4B0, 0);
+            math_approach_target_with_direction_mode(p + 0x4A4, fa, PAL_ACCEL(DEG_PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(8)), 4.712389f, p + 0x4B0, 0);
         *(s32 *)(p + 0x49C) = 0x183;
         v3 = *(s32 *)(p + 0x4A0);
         if (v3 == -1) {
             *(s32 *)(p + 0x4A0) = sy3;
         } else {
             step_value = (float)v3;
-            math_step_value_toward_target(&step_value, p + 0x4AC, (float)sy3, 0.2f, 0.2f, 7.0000005f);
+            math_step_value_toward_target(&step_value, p + 0x4AC, (float)sy3, 0.2f, 0.2f, PAL_SPEED(PER_SEC(350)));
             *(s32 *)(p + 0x4A0) = (int)step_value;
         }
         vec_D0.f[1] = *(float *)(p + 0x4A4);
@@ -578,7 +580,7 @@ s32 hud_draw_race_ruler_pal(void)
         AppendScreenRectPacket(sy, HC((float)sy2), sy + 4, HC((float)(sy2 + 4)), 0x8000A6E4, 0);
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
         if (h->state != 3) {
-            fe = *(float *)(p + 0x28C) * 0.008726647f;
+            fe = *(float *)(p + 0x28C) * DEG_PER_SEC(30);
             { float q = FastSin(fe) / FastCos(fe); u8 *cam = g_water_camera; *(float *)(cam + 0xB0) = q; }
             UpdateViewContext();
         }

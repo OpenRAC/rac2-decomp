@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -60,8 +61,8 @@ void homing_l00_shot_update_4_pal(Moby *obj)
     gravity_get_up_direction(obj->position, scratch, 1);
     target = (void *)state->target;
     if (target) {
-        if (target->state == 0xFE) goto clear_target;
-        if (target->state == 0xFD || moby_is_target_dead(target)) goto clear_target;
+        if (target->state == MOBY_FREE) goto clear_target;
+        if (target->state == MOBY_DELETED || moby_is_target_dead(target)) goto clear_target;
         {
             { float *t = delta;
             FastVecSub(t, state->target->position, obj->position);
@@ -126,7 +127,7 @@ target_done:
         work = (work + 128) % 255;
         part = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x205080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
         if (part) part->texture = *g_effect_param_pointer_b;
-        part = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0xFFFFFF, (work + 64) % 255, 48, 16, 252000.02f, 252000.02f, 0.0f, 1);
+        part = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0xFFFFFF, (work + 64) % 255, 48, 16, PAL_SPEED(210000.0f), PAL_SPEED(210000.0f), 0.0f, 1);
         if (part) part->texture = *g_effect_param_pointer_b;
         work = (int)delta;
         FastVecSub((void *)work, obj->position, previous);

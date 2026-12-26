@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
@@ -31,7 +33,7 @@ int flying_creature_update_state_pal(Moby *object) {
         height = gravity_get_center_distance(object->position) - 1.5f;
         turn = g_flying_creature_turn_degrees;
         private->move.radius = 1.0f;
-        turn *= 0.017453294f;
+        turn *= DEG(1);
         private->reaction.min_height = height;
         private->move.clearance = 0.5f;
         {
@@ -41,14 +43,14 @@ int flying_creature_update_state_pal(Moby *object) {
             *(float *)((char *)((u8 *)private) + 0x1DC) = angle;
         }
         *(unsigned short *)((char *)((u8 *)private) + 0x1E2) = ((s32)(g_flying_creature_value_a) * 5 + 2) / 6;
-        private->move.weave_max_frames = ((s32)(g_flying_creature_value_b) * 5 + 2) / 6;
+        private->move.weave_max_frames = PAL_FRAMES(g_flying_creature_value_b);
         ((char *)private)[0x2E] = 1;
         object->flags |= MOBY_OWN_MATRIX;
         if (private->info.health == 0.0f) {
             private->info.max_health = 3;
             private->info.health = 3.0f;
         }
-        enemy_spawn_child_parts((char *)object, (char **)(private->wobble_270), 0, 2);
+        enemy_spawn_child_parts((char *)object, (char **)private->wobble_270, 0, 2);
         moby_set_state(object, 1, 0);
         if (object->next_seq) anim_start_blended_pal(object, 0, 0, 0);
     }

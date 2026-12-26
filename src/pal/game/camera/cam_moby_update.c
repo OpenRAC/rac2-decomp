@@ -17,23 +17,23 @@ s32 cam_moby_update_pal(Moby *moby) {
     u32 sel;
     f32 coord;
 
-    vars = (moby->pvars);
+    vars = moby->pvars;
     result = 0;
-    sel = (*(u8 *)((s8 *)(vars) + (0x5D)));
+    sel = (*(u8 *)((s8 *)vars + 0x5D));
     switch (sel) {
     case 0:
     case 2:
-        if ((*(u8 *)((s8 *)(vars) + (0x5D))) == 0) {
-            (*(s8 *)((s8 *)(vars) + (0x58))) = coll_convert_packed_points_to_vectors(moby, loc, 0x20);
+        if ((*(u8 *)((s8 *)vars + 0x5D)) == 0) {
+            (*(s8 *)((s8 *)vars + 0x58)) = coll_convert_packed_points_to_vectors(moby, loc, 0x20);
         } else {
-            moby_get_joint_matrix(moby, loc + 0x200, loc, (*(s16 *)((s8 *)(vars) + (0x36))));
+            moby_get_joint_matrix(moby, loc + 0x200, loc, (*(s16 *)((s8 *)vars + 0x36)));
         }
-        (*(s8 **)((s8 *)(vars) + (0x30))) = loc;
+        (*(s8 **)((s8 *)vars + 0x30)) = loc;
         result = target_seeker_update_pal(moby);
-        if (!((*(u8 *)((s8 *)(vars) + (0x5C))) == 0 && (g_game_time & 3) != 0)) {
+        if (!((*(u8 *)((s8 *)vars + 0x5C)) == 0 && (g_game_time & 3) != 0)) {
             result = (FastDecTimer(vars + 0x34) != 0) ? 1 : result;
         }
-        (*(s8 **)((s8 *)(vars) + (0x30))) = 0;
+        (*(s8 **)((s8 *)vars + 0x30)) = 0;
         break;
 
     case 4:
@@ -50,15 +50,15 @@ s32 cam_moby_update_pal(Moby *moby) {
         result = (FastDecTimer(vars + 0x34) != 0) ? 1 : result;
         break;
     }
-    coord = (moby->position[0]);
+    coord = moby->position[0];
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }
-    coord = (moby->position[1]);
+    coord = moby->position[1];
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }
-    coord = (moby->position[2]);
+    coord = moby->position[2];
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -20,7 +21,7 @@ void snivelak_fire_body_shots_pal(Moby *moby)
     SnivelakVars *state;
     float angle;
     float radius;
-    float scale = 0.020000001f;
+    float scale = PAL_SPEED(PER_SEC(1));
     state = moby->pvars;
     moby_transform_joint_point(state->body, 2, matrix);
     transform_vector(origin, g_snivelak_muzzle_offset, matrix);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -103,8 +105,8 @@ void dobbo_init_enemy_vars_pal(Moby *obj) {
     data->field_294 = value;
     if (value < data->field_264) data->field_294 = data->field_264;
     data->field_274 = -1;
-    if (data->field_260 == -1.0f) data->field_260 = 0.0174532942f * math_random_signed_float_range(25.0f, 100.0f);
-    else data->field_260 *= 0.0174532942f;
+    if (data->field_260 == -1.0f) data->field_260 = DEG(1) * math_random_signed_float_range(25.0f, 100.0f);
+    else data->field_260 *= DEG(1);
     data->field_48 = FloatToInt(15.0f);
     data->field_4A = FloatToInt(2.4f);
     data->field_60 = 9;
@@ -114,7 +116,7 @@ void dobbo_init_enemy_vars_pal(Moby *obj) {
     data->field_67 = 0;
     one = 1;
     data->field_6C = 0.120000005f;
-    data->field_70 = 0.080000006f;
+    data->field_70 = PAL_SPEED(PER_SEC(4));
     data->field_98 = one;
     data->field_78 = 0.012f;
     data->field_7C = data->field_74 = 0.006f;
@@ -126,16 +128,16 @@ void dobbo_init_enemy_vars_pal(Moby *obj) {
     data->field_100 = 1.0f;
     data->field_104 = 1.1f;
     data->field_10C = data->field_108 = 2.8f;
-    data->field_110 = 3.14159274f;
-    data->field_130 = 25.1327438f;
+    data->field_110 = PI;
+    data->field_130 = DEG(1440);
     data->field_12C = 0.00112f;
     if (data->field_258 != -1) data->field_13C = data->field_258;
     else data->field_13C = data->field_254;
     data->field_1E4 = 200;
     data->field_138 |= 0x10;
-    data->field_1DC = data->field_260 * 0.017453294f;
+    data->field_1DC = data->field_260 * DEG(1);
     data->field_1E2 = 100;
-    moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
+    moby_set_controller_speed_limits(obj, PAL_ACCEL(0.006666667f), PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(2880))), PAL_SPEED(PER_SEC(DEG(2880))));
     qcopy((char *)data+0x1F0, obj->position);
     data->field_200 = 1.0f;
     data->field_20C = 5.0f;
@@ -182,21 +184,21 @@ void dobbo_fire_shots_at_hero_pal(Moby *moby) {
                 } else {
                     FastVecSub(aim_vec, vars->point, matrix + 12);
                 }
-                vec_scale_to_length(g_dobbo_shot_speed * 0.020000001f, aim_vec, aim_vec);
+                vec_scale_to_length(g_dobbo_shot_speed * PAL_SPEED(PER_SEC(1)), aim_vec, aim_vec);
                 projectile_l09_spawn(matrix + 12, moby, aim_vec, 1, 1, (float)vars->info.damage, g_dobbo_projectile_size, 1.0f, 0.5f);
                 if (vars->timer_42A % g_dobbo_shot_interval == 0)
                     PlayMobySound(g_dobbo_shot_sound, 0, moby);
                 vars->gun_side ^= 1;
                 vars->timer_42A += 1;
-                vars->shot_delay = (g_dobbo_shot_cooldown * 5 + 2) / 6;
+                vars->shot_delay = PAL_FRAMES(g_dobbo_shot_cooldown);
                 if (g_dobbo_burst_count < vars->timer_42A) {
                     vars->timer_42A = 0;
-                    vars->attack_delay = (g_dobbo_shot_delay * 5 + 2) / 6;
+                    vars->attack_delay = PAL_FRAMES(g_dobbo_shot_delay);
                 }
             }
         } else if (vars->shot_delay == 0) {
             if (fast_dec_byte_timer(&vars->timer_42A) == 0)
-                vars->shot_delay = (g_dobbo_shot_cooldown * 5 + 2) / 6;
+                vars->shot_delay = PAL_FRAMES(g_dobbo_shot_cooldown);
         }
     }
 }

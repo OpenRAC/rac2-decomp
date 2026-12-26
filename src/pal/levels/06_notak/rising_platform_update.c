@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -34,7 +36,7 @@ void rising_l06_platform_update_pal(Moby *moby)
     qcopy(state->home, moby->position);
     qcopy(state->goal, state->home);
     state->goal[2] = state->home[2] - state->rise_height;
-    state->wait_frames = (((int)(state->start_wait) * 5 + 2) / 6);
+    state->wait_frames = PAL_FRAMES(state->start_wait);
     moby->state = 1;
     state->handle = -1;
     state->velocity = 0;
@@ -83,11 +85,11 @@ void rising_l06_platform_update_pal(Moby *moby)
         state->handle = PlayMobySound(0, 4, moby);
     }
     math_step_value_toward_target(&moby->position[2], &state->velocity, state->goal[2],
-                  0.0028000001f, 0.0024f, 0.120000005f);
+                  PAL_ACCEL(PER_SEC_SQ(7)), PAL_ACCEL(PER_SEC_SQ(6)), 0.120000005f);
     break;
     case 3:
     math_step_value_toward_target(&moby->position[2], &state->velocity, state->home[2],
-                  0.0028000001f, 0.0024f, 0.120000005f);
+                  PAL_ACCEL(PER_SEC_SQ(7)), PAL_ACCEL(PER_SEC_SQ(6)), 0.120000005f);
     if (moby->position[2] >= state->home[2]) {
     handle = state->handle;
     if (handle != -1) {
@@ -97,8 +99,8 @@ void rising_l06_platform_update_pal(Moby *moby)
     }
     state->handle = -1;
         if (!hero_is_current_selected_id(moby)) {
-            state->wait_frames = (((int)(state->start_wait) * 5 + 2) / 6);
-            (state->start_hold)--;
+            state->wait_frames = PAL_FRAMES(state->start_wait);
+            state->start_hold--;
             moby->state = 1;
         }
     } else {

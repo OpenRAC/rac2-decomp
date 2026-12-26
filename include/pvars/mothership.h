@@ -63,12 +63,17 @@ typedef struct MothershipVars {
     /* 0x430 */ Manipulator joint22_part;
     /* 0x470 */ Manipulator joint26_part;
     /* 0x4B0 */ Manipulator joint27_part;
-    /* 0x4F0 */ u8 pad_4F0[0x80];
+    /* 0x4F0 */ u8 pad_4F0[0x1];
+    /* 0x4F1 */ u8 unk_4F1;
+    /* 0x4F2 */ u8 pad_4F2[0x3F];
+    /* 0x531 */ u8 unk_531;
+    /* 0x532 */ u8 pad_532[0x3E];
     /* 0x570 */ f32 gun_turn;
     /* 0x574 */ u8 pad_574[0x4];
     /* 0x578 */ f32 body_turn;
     /* 0x57C */ f32 speed;
-    /* 0x580 */ u8 pad_580[0x8];
+    /* 0x580 */ f32 unk_580;
+    /* 0x584 */ f32 unk_584;
     /* 0x588 */ f32 height_offset;
     /* 0x58C */ s32 height_speed;
     /* 0x590 */ s32 unk_590;
@@ -98,7 +103,10 @@ typedef struct MothershipVars {
     /* 0x60C */ s32 hatch_index;
     /* 0x610 */ struct Moby *held;
     /* 0x614 */ struct Moby *held_child;
-    /* 0x618 */ u8 pad_618[0x18];
+    /* 0x618 */ u8 pad_618[0x8];
+    /* 0x620 */ void *unk_620;
+    /* 0x624 */ void *unk_624;
+    /* 0x628 */ u8 pad_628[0x8];
 } MothershipVars;
 
 typedef char MothershipVarsSizeCheck[(sizeof(MothershipVars) == 0x630) ? 1 : -1];

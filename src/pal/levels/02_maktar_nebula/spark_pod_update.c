@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/spark_pod.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -75,7 +76,7 @@ void spark_pod_update_pal(Moby *moby) {
         flare_dir[2] = 0.030000001f;
         matrix_mul_vec3(flare_dir, flare_dir, moby->rot_rows);
         part_spawn_glow_fade_effects_pal(moby,flare_pos,4,1,flare_dir,0x50404040,0,0.25f,5.0f,0.5f,1.0f);
-        part_throw_spark_fan_pal(moby, 0.020000001f, 0.28000003f);
+        part_throw_spark_fan_pal(moby, PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(14)));
         DeleteMoby(moby);
         break;
     }

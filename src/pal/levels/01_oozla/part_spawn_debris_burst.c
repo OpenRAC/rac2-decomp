@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -58,11 +59,11 @@ void part_spawn_debris_burst_pal(Moby *moby) {
         pos[0]+=math_random_float_range(-0.065f,0.065f);
         pos[1]+=math_random_float_range(-0.065f,0.065f);
         pos[2]+=math_random_float_range(-0.065f,0.065f);
-        vec_build_spherical_offset(vel,g_debris_burst_speed*0.020000001f,yaw,pitch);
-        vel[2]=math_random_float_range(g_debris_rise_speed*0.018000001f,g_debris_rise_speed*0.022000001f);
-        angle=math_random_float_range(-g_debris_angle_spread,g_debris_angle_spread)*0.01745329424738884f;
+        vec_build_spherical_offset(vel,g_debris_burst_speed*PAL_SPEED(PER_SEC(1)),yaw,pitch);
+        vel[2]=math_random_float_range(g_debris_rise_speed*PAL_SPEED(PER_SEC(0.9f)),g_debris_rise_speed*PAL_SPEED(PER_SEC_SQ(66)));
+        angle=math_random_float_range(-g_debris_angle_spread,g_debris_angle_spread)*DEG(1);
         speed=g_debris_speed_a;
-        speed*=0.020000001f;
+        speed*=PAL_SPEED(PER_SEC(1));
         angle=FastAddRotations(yaw,angle);
         vec_build_spherical_offset(accel,speed,angle,pitch);
         life_a=FloatToInt((math_random_float_range(g_debris_color_a_base,g_debris_color_a_base*2)*5.0f+2.0f)*0.16666667f);
@@ -78,14 +79,14 @@ void part_spawn_debris_burst_pal(Moby *moby) {
         pos[0]+=math_random_float_range(-0.2f,0.2f);
         pos[1]+=math_random_float_range(-0.2f,0.2f);
         pos[2]+=math_random_float_range(-0.2f,0.2f);
-        angle=math_random_float_range(-g_debris_second_angle_spread_b,g_debris_second_angle_spread_b)*0.01745329424738884f;
+        angle=math_random_float_range(-g_debris_second_angle_spread_b,g_debris_second_angle_spread_b)*DEG(1);
         speed=g_debris_second_speed_a;
-        speed*=0.020000001f;
+        speed*=PAL_SPEED(PER_SEC(1));
         angle=FastAddRotations(yaw,angle);
         vec_build_spherical_offset(vel,speed,angle,pitch);
-        angle=math_random_float_range(-g_debris_second_angle_spread_a,g_debris_second_angle_spread_a)*0.01745329424738884f;
+        angle=math_random_float_range(-g_debris_second_angle_spread_a,g_debris_second_angle_spread_a)*DEG(1);
         speed=g_debris_second_speed_b;
-        speed*=0.020000001f;
+        speed*=PAL_SPEED(PER_SEC(1));
         angle=FastAddRotations(yaw,angle);
         vec_build_spherical_offset(accel,speed,angle,pitch);
         life_a=FloatToInt((math_random_float_range(g_debris_second_color_a_base,g_debris_second_color_a_base*2)*5.0f+2.0f)*0.16666667f);

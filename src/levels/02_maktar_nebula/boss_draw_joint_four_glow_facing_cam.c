@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -27,19 +28,19 @@ void boss_draw_joint_four_glow_facing_cam(Moby *moby) {
     float axisCopy[4];
     float alignment;
     unsigned int color;
-    char *vars = moby->parent->pvars;
+    BrawlerLegsVars *vars = moby->parent->pvars;
 
     moby_transform_joint_to_world(moby, 4, jointPos);
-    *(VecQuad *)jointPosCopy = *(VecQuad *)jointPos;
+    vec_copy(jointPosCopy, jointPos);
     moby_transform_joint_point(moby, 4, jointMatrix);
     transform_vector(localOffset, &g_boss_four_glow_cam_offset, jointMatrix);
     FastVecAdd(jointPos, jointPos, localOffset);
     FastVecSub(toCamera, g_camera_l02_position, jointPos);
     vec_scale_to_length(toCamera, toCamera, 1.0f);
-    *(VecQuad *)axisCopy = *(VecQuad *)jointMatrix;
+    vec_copy(axisCopy, jointMatrix);
     alignment = FastVecDot(toCamera, axisCopy);
     if (g_boss_four_glow_cam_threshold < alignment) {
-        color = *(unsigned int *)(vars + 0x250);
+        color = vars->glow_color;
         alignment = alignment * alignment;
         gfx_l00_draw_billboard_quad(jointPos, (color & 0xFFFFFF) | ((int)(alignment * (float)(int)(color >> 24)) << 24),
                           g_boss_four_glow_cam_size_b, g_boss_four_glow_cam_size_a);

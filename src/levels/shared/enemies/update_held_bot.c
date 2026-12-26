@@ -1,6 +1,8 @@
 /* Per-frame update of the hero-steered bot (class 0x81E): flight, collision, attachment,
    idle effects and self-destruct burst. Own unit: it reaches the level's globals through $gp. */
 #include "common.h"
+#include "units.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -22,9 +24,9 @@
 #include "globals/part_tex_by_type.h"
 
 /* One frame at 60 Hz, and degrees to radians, as the retail constants fold. */
-#define FRAME_AE900 0.016666668f
-#define DEG_AE900 0.017453294f
-#define PI_AE900 3.1415927f
+#define FRAME_AE900 PER_SEC(1)
+#define DEG_AE900 DEG(1)
+#define PI_AE900 PI
 
 struct VarsAE900;
 
@@ -215,7 +217,7 @@ void UpdateHeldBot(MobyAE900 *moby)
             return;
         }
     }
-    if (g_hero.vehicle_mode != 0) {
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
@@ -224,8 +226,8 @@ void UpdateHeldBot(MobyAE900 *moby)
 
     owner = vars->owner;
     if (owner != 0)
-        if (owner->state != 0xFE)
-            if (owner->state != 0xFD)
+        if (owner->state != MOBY_FREE)
+            if (owner->state != MOBY_DELETED)
                 if (owner->oClass == 0x81E && vars->s36 == 0 && FastVecLength(vars) > 0.0f) {
                     if (g_hero.ground_moby == 0 || moby_get_ride(g_hero.ground_moby) == 0) {
                         PredictMineImpact(vars, moby, 1);
@@ -376,9 +378,9 @@ void UpdateHeldBot(MobyAE900 *moby)
                             float ph;
 
                             vars->amp = math_fabs(old_velocity.f[2]) * 2.0f;
-                            ph = -2.3561947f;
+                            ph = -DEG_PER_SEC(8100);
                             if (0.0f < old_velocity.f[2]) {
-                                ph = 0.78539824f;
+                                ph = DEG(45);
                             }
                             vars->frame = g_frame_l00_counter;
                             vars->phase = ph;
@@ -416,8 +418,8 @@ void UpdateHeldBot(MobyAE900 *moby)
             float floor = coll_probe_ground_height_below(&moby->pos, 0, 0.5f);
 
             if (vars->ground) {
-                if (vars->ground->state != 0xFE)
-                    if (vars->ground->state != 0xFD)
+                if (vars->ground->state != MOBY_FREE)
+                    if (vars->ground->state != MOBY_DELETED)
                         goto alive;
                 moby->bBC = 1;
                 vars->ground = 0;
@@ -444,8 +446,8 @@ void UpdateHeldBot(MobyAE900 *moby)
                 }
             }
             target = vars->target;
-            if (target != 0 && target->state != 0xFE) {
-                if (target->state != 0xFD) {
+            if (target != 0 && target->state != MOBY_FREE) {
+                if (target->state != MOBY_DELETED) {
                     if (target->flags & 0x1000)
                         goto kept;
                 }

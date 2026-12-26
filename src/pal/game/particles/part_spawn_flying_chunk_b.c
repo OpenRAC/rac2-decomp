@@ -17,8 +17,8 @@ char *part_spawn_flying_chunk_b_pal(int id, void *data, void *source)
     if (self != 0) {
         state = self->pvars;
         state->owner = id;
-        *(VecQuad *)self->position = *(VecQuad *)data;
-        *(VecQuad *)state->velocity = *(VecQuad *)source;
+        vec_copy(self->position, data);
+        vec_copy(state->velocity, source);
         state->unk_10 = 0;
         state->pitch_speed = math_random_float_range(180.0f, 360.0f) * 0.0003490659f;
         state->yaw_speed = math_random_float_range(180.0f, 360.0f) * 0.0003490659f;

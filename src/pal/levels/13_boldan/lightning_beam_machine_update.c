@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/render.h"
 /*
@@ -38,7 +39,7 @@ void lightning_beam_machine_update_pal(Moby *self)
     switch (self->state) {
     case 0:
         lightning_beam_build_pal(self);
-        state->timer = (*(s32 *)&state->off_frames * 5 + 2) / 6;
+        state->timer = PAL_FRAMES(*(s32 *)&state->off_frames);
         self->state = 2;
         state->radius = 2.5f;
         state->unk_008 = 1;
@@ -53,7 +54,7 @@ void lightning_beam_machine_update_pal(Moby *self)
     case 2:
         if (FastDecTimer(&state->timer) != 0) {
             self->state = 3;
-            state->timer = ((int)(*(s16 *)&state->on_frames) * 5 + 2) / 6;
+            state->timer = PAL_FRAMES(*(s16 *)&state->on_frames);
             lightning_beam_build_pal(self);
         }
         break;

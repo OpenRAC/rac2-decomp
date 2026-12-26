@@ -83,7 +83,7 @@ void sweep_moby_arc_probe_pal(Moby *object)
             span = IntToFloat(last);
             ratio = step / span;
             vec_scale_to_length(axis, self->rot_rows[1], g_ridden_vehicle_probe_radius);
-            quarter = 1.57079637f;
+            quarter = 1.5707964f;
             angle = ratio * quarter;
             sine = FastSin(angle);
             if (!negative) sine = -sine;

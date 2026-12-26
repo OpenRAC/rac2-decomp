@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/particles.h"
 #include "vector_math.h"
 
@@ -15,9 +16,9 @@ void ship_spawn_exhaust_puffs_pal(char *object)
     matrix_mul_vec3(position, g_exhaust_puff_offset, object + 0xC0);
     FastVecAdd(position, position, object + 0x10);
     for (i = 0; i < 2; i++) {
-        from[0] = math_random_float_range(-0.010000001f, 0.010000001f);
-        from[1] = math_random_float_range(-0.010000001f, 0.010000001f);
-        from[2] = math_random_float_range(-0.010000001f, 0.010000001f);
+        from[0] = math_random_float_range(-PAL_SPEED(PER_SEC_SQ(30)), PAL_SPEED(PER_SEC_SQ(30)));
+        from[1] = math_random_float_range(-PAL_SPEED(PER_SEC_SQ(30)), PAL_SPEED(PER_SEC_SQ(30)));
+        from[2] = math_random_float_range(-PAL_SPEED(PER_SEC_SQ(30)), PAL_SPEED(PER_SEC_SQ(30)));
         from[3] = math_random_float_range(0.6f, 0.8f);
         qcopy(to, from);
         to[3] = from[3] + math_random_float_range(0.1f, 0.2f);

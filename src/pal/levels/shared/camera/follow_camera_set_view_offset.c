@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 
 #include "structs/moby.h"
 #include "structs/camera.h"
@@ -15,7 +16,7 @@ void follow_camera_set_view_offset_pal(float value, float low, float high)
         FollowCameraView *limits = &vars->view;
 
         limits->side_offset = value;
-        limits->yaw_limit = low * 6.981318e-06f;
-        limits->pitch_limit = high * 6.981318e-06f;
+        limits->yaw_limit = low * PAL_ACCEL(DEG_PER_SEC_SQ(1));
+        limits->pitch_limit = high * PAL_ACCEL(DEG_PER_SEC_SQ(1));
     }
 }

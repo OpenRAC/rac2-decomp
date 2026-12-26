@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/hero.h"
 
@@ -27,12 +28,12 @@ void snivelak_fire_lobbed_shot_pal(Moby *moby)
     FastVecScale(target, rand_dir, 3.0f);
     target[2] = 0.0f;
     FastVecAdd(target, target, state->target->position);
-    rate = g_snivelak_lobbed_launch_rate * 0.020000001f;
-    angle = math_random_float_range(g_snivelak_lobbed_angle_min, g_snivelak_lobbed_angle_max[0]) * 0.00040000002f;
+    rate = g_snivelak_lobbed_launch_rate * PAL_SPEED(PER_SEC(1));
+    angle = math_random_float_range(g_snivelak_lobbed_angle_min, g_snivelak_lobbed_angle_max[0]) * PAL_ACCEL(PER_SEC_SQ(1));
     FastVecSub(velocity, target, muzzle);
     velocity[2] = 0.0f;
     vec_scale_to_length(velocity, velocity, rate);
-    velocity[2] = weapon_compute_shot_launch_speed(muzzle, target, 0, g_snivelak_lobbed_launch_rate * 0.020000001f, -angle);
+    velocity[2] = weapon_compute_shot_launch_speed(muzzle, target, 0, g_snivelak_lobbed_launch_rate * PAL_SPEED(PER_SEC(1)), -angle);
     SpawnExplosion_pal(muzzle, 0, 0x19, 0x14, 1.0f, 20.0f, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0);
     part_spawn_spinning_fragment((s32)state->body, muzzle, velocity, 0, angle, (float)state->info.attack_damage[1]);
 }

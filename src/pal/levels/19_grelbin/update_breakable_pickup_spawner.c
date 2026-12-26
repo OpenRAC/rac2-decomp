@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -64,7 +65,7 @@ void UpdateBreakablePickupSpawner_pal(Moby *moby)
  if(*health<=0) {
   qzero(scratch_a); scratch_a[2]=0.20000002f;
   if(hit_info)qcopy(scratch_b,hit_info);else {qcopy(scratch_b,moby->position); scratch_b[2]+=2;}
-  qzero(scratch_a);scratch_a[2]=0.18f;
+  qzero(scratch_a);scratch_a[2]=PAL_SPEED(0.15f);
   part_spawn_masked_debris_pal(moby,15,scratch_a,3,6,3,6,255);
   drop_moby=CreateMoby(0x1266);
   if(drop_moby) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "game/ui.h"
 
@@ -40,11 +41,11 @@ void map_draw_class_markers_us2(float x0, float x1, float y0, float y1, float sc
     Moby *m;
 
     switch (g_current_map_index) {
-    case 8:
+    case LEVEL_TABORA:
         table = g_screen_line_table_a;
         color = g_screen_line_color_a;
         break;
-    case 19:
+    case LEVEL_GRELBIN:
         table = g_screen_line_table_b;
         color = g_screen_line_color_b;
         break;
@@ -65,15 +66,15 @@ void map_draw_class_markers_us2(float x0, float x1, float y0, float y1, float sc
 
     for (i = 0; table[i] != 0 && i < 10; i++) {
         for (m = g_moby_context_first; m < g_moby_context_second; m++) {
-            if (m == 0 || m->oclass != table[i] || m->state == 0xFE || m->state == 0xFD) {
+            if (m == 0 || m->oclass != table[i] || m->state == MOBY_FREE || m->state == MOBY_DELETED) {
                 continue;
             }
-            if (GetSpecialMapCoordinates(m->position[0], m->position[1], &u, &v, g_current_map_index) == 0) {
+            if (GetSpecialMapCoordinates(m->position[0], m->position[1], &u, &v, g_current_map_index) == LEVEL_ARANOS_TUTORIAL) {
                 map_convert_world_to_map_position(m->position[0], m->position[1], &u, &v, g_current_map_index);
             }
             u = x0 + u * (x1 - x0);
             v = y0 + v * (y1 - y0);
-            if (g_current_map_index == 8) {
+            if (g_current_map_index == LEVEL_TABORA) {
                 px = (int)u >> 4;
                 y = ((int)v >> 4) - 8;
                 for (j = 0; j < 3; j++, y++) {

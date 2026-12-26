@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -35,7 +36,7 @@ void prison_scrolling_surface_update_pal(Moby *object)
             if (state[16] != -1 && (void *)g_sound_state.voices[state[16]].moby == object && g_sound_state.voices[state[16]].state)
                 snd_stop_voice(state[16]);
             state[16] = -1;
-            state[3] = ((s32)(math_random_int_range(state[0], state[1])) * 5 + 2) / 6;
+            state[3] = PAL_FRAMES(math_random_int_range(state[0], state[1]));
         }
         if ((void *)g_sound_state.voices[state[16]].moby != object || !g_sound_state.voices[state[16]].state)
             state[16] = prisonStartSound(0, 4, object);
@@ -47,7 +48,7 @@ void prison_scrolling_surface_update_pal(Moby *object)
             if (state[16] != -1 && (void *)g_sound_state.voices[state[16]].moby == object && g_sound_state.voices[state[16]].state)
                 snd_stop_voice(state[16]);
             state[16] = -1;
-            state[3] = ((s32)(math_random_int_range(state[0], state[1])) * 5 + 2) / 6;
+            state[3] = PAL_FRAMES(math_random_int_range(state[0], state[1]));
         }
         if ((void *)g_sound_state.voices[state[16]].moby != object || !g_sound_state.voices[state[16]].state)
             state[16] = prisonStartSound(1, 4, object);

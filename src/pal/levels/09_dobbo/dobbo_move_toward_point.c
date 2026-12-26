@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -31,6 +32,6 @@ void dobbo_tick_timers_effects_pal(Moby *moby) {
     if (ticks < 0xFFFF) {
         moby->state_time = ticks + 1;
     }
-    joint_turn_update(moby, (char *)vars + 0x280, 0, 0.0432f, 0.43200004f);
+    joint_turn_update(moby, (char *)vars + 0x280, 0, 0.0432f, PAL_ACCEL(0.3f));
     value_set_and_smooth_pal(moby, (char *)vars + 0x360, 0, 1, 1.5f);
 }

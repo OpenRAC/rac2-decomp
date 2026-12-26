@@ -1,5 +1,6 @@
 /* Updates an ammo pickup: tests collection, awards ammo, then homes in and fades out. */
 #include "common.h"
+#include "units.h"
 #include "pvars/ammo_pickup2784.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -96,7 +97,7 @@ check_enabled:
                 part_reset_effects(sound,delta,-1);
             }
             moby_set_state(moby,2,-1);
-            vars->pull_speed=0.13333334f;
+            vars->pull_speed=PER_SEC(8);
             vec_clear_128(vars);
             if(subtract_integer_with_clamp(g_frame_l00_counter[0]-g_sound_last_frame[0])>10) {
                 PlayMobySound(0,0,moby);g_sound_last_frame[0]=g_frame_l00_counter[0];
@@ -108,21 +109,21 @@ check_enabled:
         matrix_mul_vec3(work,work,g_hero.inv_rot_matrix);
         target_speed=8.0f;
         if(work[2]>0.0f)target_speed=0.0f;
-        ApproachValue(&vars->pull_speed,target_speed,0.0066666668f);
+        ApproachValue(&vars->pull_speed,target_speed,0.006666667f);
         vec_scale_to_length(push,&g_hero.rot_matrix[8],vars->pull_speed);
         FastVecAdd(moby->position,moby->position,push);
         FastVecAdd(moby->position,moby->position,g_hero.motion.platform_carry);
         speed=FastVecLength(vars);
-        ApproachValue(&speed,1.0666667f,0.0066666668f);
+        ApproachValue(&speed,PER_SEC(64),0.006666667f);
         FastVecSub(to_target,g_hero.motion.body_center,moby->position);
         time_left=FastVecLength(to_target)/speed;
-        if(time_left<30.0f)ApproachValue(&moby->scale,0.0f,moby->pclass->scale*0.033333335f);
+        if(time_left<30.0f)ApproachValue(&moby->scale,0.0f,moby->pclass->scale*PER_SEC(2));
         if(moby->scale==0.0f) {DeleteMoby(moby);return;}
         if(time_left<=1.0f) {DeleteMoby(moby);return;}
         vec_scale_to_length(vars,to_target,speed);
         FastVecAdd(moby->position,moby->position,vars);
         FastVecCross(axis_cross,&g_hero.rot_matrix[8],vars);
-        vec_set_direction_with_complement(axis_cross,axis_cross,0.087266475f);
+        vec_set_direction_with_complement(axis_cross,axis_cross,DEG(5));
         *(VecQuad *)up=0;up[2]=0.3f;
         matrix_mul_vec3(before,up,moby->rot_rows);
         quaternion_to_rotation_basis(axis_cross,matrix);

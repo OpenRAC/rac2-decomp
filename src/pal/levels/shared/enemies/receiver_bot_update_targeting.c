@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
@@ -93,15 +94,15 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
             cam_set_state_rotation(g_camera_l18_position.b+0x10);
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
                 hero_l18_set_move_state_pal(HERO_STATE_IDLE, 1);
-            g_hero.move_lock_timer = ((s32)(20) * 5 + 2) / 6;
-            vars->camera_speed = (vec_distance_xy(moby->position,&g_camera_l18_position)-g_receiver_targeting_distance) / (((s32)(g_receiver_targeting_frames) * 5 + 2) / 6);
+            g_hero.move_lock_timer = PAL_FRAMES(20);
+            vars->camera_speed = (vec_distance_xy(moby->position,&g_camera_l18_position)-g_receiver_targeting_distance) / PAL_FRAMES(g_receiver_targeting_frames);
             if (g_statistics_table.uh[0x294/2] < 65535)
                 ++g_statistics_table.uh[0x294/2];
-            if (((s32)(g_frame_counter[0]) * 5 + 2) / 6 > g_statistics_table.ui[0x298/4])
-                g_statistics_table.ui[0x298/4] = ((s32)(g_frame_counter[0]) * 5 + 2) / 6;
+            if (PAL_FRAMES(g_frame_counter[0]) > g_statistics_table.ui[0x298/4])
+                g_statistics_table.ui[0x298/4] = PAL_FRAMES(g_frame_counter[0]);
             g_statistics_table.ui[0x29C/4] = (g_statistics_table.ui[0x29C/4] | (1 << g_current_map_index[0])) | 0x80000000;
             moby_set_flag_bit(moby,0);
-            vars->take_over_timer = ((s32)(g_receiver_targeting_frames) * 5 + 2) / 6;
+            vars->take_over_timer = PAL_FRAMES(g_receiver_targeting_frames);
             moby_start_or_forward_anim_pal(moby,16,0,10.0f);
             g_hero_frozen_flag = 1;
             TryClaimNotice(6,0,20);

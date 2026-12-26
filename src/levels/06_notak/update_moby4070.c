@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -60,7 +61,7 @@ void UpdateMoby4070(Moby *self) {
     float float_a, float_b, float_c;
 
     if (self != NULL && (vars = self->pvars) != NULL) {
-        part_update_attached_scale(self, 0, vars->node, 2.20000005f);
+        part_update_attached_scale(self, 0, vars->node, 2.2f);
         if (self->state == 0) {
             if (spawn_record_resolve_links(self, vars) != 0) {
                 STUB_printf(g_str_actor_debug_a, self->uid);
@@ -110,7 +111,7 @@ void UpdateMoby4070(Moby *self) {
             next_anim = g_next_anim_table[table_idx];
         }
         moby_transform_joint_to_world(self, 0, vec_head.f);
-        if (coll_test_point(vec_head.f, 1, self, 0.800000012f) != 0 && GetCollHitMaterial() == 0) {
+        if (coll_test_point(vec_head.f, 1, self, 0.8f) != 0 && GetCollHitMaterial() == 0) {
             float_a = *((float *)vars->ceiling);
             float_a -= vars->height;
             float_a *= 0.5f;
@@ -135,15 +136,15 @@ void UpdateMoby4070(Moby *self) {
                 RippleDisturb(g_ripple_l06_disturb_x, g_ripple_l06_disturb_y[0], 1, self->position[0], self->position[1], float_b, float_a);
             }
             if (g_game_l06_frame_counter[0] % ((rand() & 7) + 0x14) == 0) {
-                float_c = math_random_float_range(1.5f, 2.4000001f);
-                vec_head.f[0] += math_random_float_range(-0.150000006f, 0.150000006f);
-                vec_head.f[1] += math_random_float_range(-0.150000006f, 0.150000006f);
+                float_c = math_random_float_range(1.5f, 2.4f);
+                vec_head.f[0] += math_random_float_range(-0.15f, 0.15f);
+                vec_head.f[1] += math_random_float_range(-0.15f, 0.15f);
                 vec_head.f[2] = coll_get_ground_height_at_position(g_trace_start_pos, NULL);
                 part_spawn_ripple(vec_head.f, NULL, -1, float_c, 5250.0f);
             }
         }
         if (vars->speed_scale >= 1.0f) {
-            *(VecQuad *)g_hero_position = *(VecQuad *)self->position;
+            vec_copy(g_hero_position, self->position);
         }
         cur_index = vars->anchor_idx;
         if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_l06_table + (cur_index << 8) + 0x68) + 0x14) != 0) {
@@ -170,7 +171,7 @@ void UpdateMoby4070(Moby *self) {
                 self->state_time = 0;
                 self->state = 1;
             } else {
-                actor_apply_fall_move(self, vars, 0.00416666688f, 0.013888889f, 0.13333334f);
+                actor_apply_fall_move(self, vars, PER_SEC_SQ(15), PER_SEC_SQ(50), PER_SEC(8));
                 self->state_time = self->state_time + 1;
             }
             break;
@@ -198,8 +199,8 @@ void UpdateMoby4070(Moby *self) {
                 vars->target_heading = math_random_angle();
                 self->state = 2;
             }
-            FastVecScale(vars->drift, vars->drift, 0.949999988f);
-            actor_apply_fall_move(self, vars, 0.00416666688f, 0.013888889f, 0.13333334f);
+            FastVecScale(vars->drift, vars->drift, 0.95f);
+            actor_apply_fall_move(self, vars, PER_SEC_SQ(15), PER_SEC_SQ(50), PER_SEC(8));
             if (next_state != 0xFF) {
                 if (self->next_seq != next_anim) {
                     anim_start_blended(self, next_anim, 0, 6);
@@ -219,8 +220,8 @@ void UpdateMoby4070(Moby *self) {
                     self->state = 4;
                 }
             } else {
-                MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, 0.000484813732f, 0.00126051577f, 0.029088825f);
-                self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, 0.000484813732f, 0.00126051577f, 0.029088825f);
+                MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, DEG_PER_SEC_SQ(100), DEG_PER_SEC_SQ(260), DEG_PER_SEC(100));
+                self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, DEG_PER_SEC_SQ(100), DEG_PER_SEC_SQ(260), DEG_PER_SEC(100));
                 if (timer_expired != 0 && IsPointInCuboid(self->position, vars->cuboid_index) != 0) {
                     if (self->next_seq != 0) {
                         anim_start_blended(self, 0, 0, 0xA);
@@ -230,7 +231,7 @@ void UpdateMoby4070(Moby *self) {
                 }
             }
             actor_choose_free_heading(self, vars);
-            if (actor_adjust_speed_facing(self, vars, vars->target_heading, 0.209439531f, 0.00166666671f, 0.52359885f, 0.00111111114f, 0.116666675f, 0.0500000045f) != 0 && timer_expired != 0) {
+            if (actor_adjust_speed_facing(self, vars, vars->target_heading, DEG(12), PER_SEC_SQ(6), DEG(30), PER_SEC_SQ(4), PER_SEC(7), PER_SEC(3)) != 0 && timer_expired != 0) {
                 if (self->next_seq != 0) {
                     anim_start_blended(self, 0, 0, 0xA);
                 }
@@ -244,7 +245,7 @@ void UpdateMoby4070(Moby *self) {
                 PlayMobySound(1, 0, self);
                 self->state = 5;
             }
-            actor_apply_fall_move(self, vars, 0.00416666688f, 0.013888889f, 0.13333334f);
+            actor_apply_fall_move(self, vars, PER_SEC_SQ(15), PER_SEC_SQ(50), PER_SEC(8));
             if (next_state != 0xFF) {
                 if (self->next_seq != next_anim) {
                     anim_start_blended(self, next_anim, 0, 6);
@@ -256,17 +257,17 @@ void UpdateMoby4070(Moby *self) {
             self_pos_b = self->position;
             close_enough = 1;
             float_c = fast_arc_tan(hit.pos.f[0] - self->position[0], hit.pos.f[1] - self->position[1]);
-            MobySpringTurn(self, float_c, &vars->turn_velocity, 0.00349065894f, 0.0f, 0.209439546f);
+            MobySpringTurn(self, float_c, &vars->turn_velocity, DEG(0.2f), 0.0f, PER_SEC(DEG(720)));
             { float t = -fast_arc_tan(vec_distance_xy(self_pos_b, &hit), hit.pos.f[2] - self->position[2]);
-            self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], t, 0.00349065894f, 0.0f, 0.209439546f); }
+            self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], t, DEG(0.2f), 0.0f, PER_SEC(DEG(720))); }
             if (vec_distance_xy(self_pos_b, g_hero_position) < 3.0f) {
             } else {
                 close_enough = 0;
             }
             if (close_enough != 0) {
-                FastVecScale(vars->drift, vars->drift, 0.899999976f);
+                FastVecScale(vars->drift, vars->drift, 0.9f);
             }
-            if (actor_adjust_speed_facing(self, vars, float_c, 0.209439531f, 0.00555555569f, 0.52359885f, 0.000833333354f, 0.333333343f, 0.0833333358f) != 0 && close_enough != 0 && (u32)(*(int *)((u8 *)g_hero_position + 0x221C) - 0x11) < 2) {
+            if (actor_adjust_speed_facing(self, vars, float_c, DEG(12), PER_SEC_SQ(20), DEG(30), PER_SEC_SQ(3), PER_SEC(20), PER_SEC(5)) != 0 && close_enough != 0 && (u32)(*(int *)((u8 *)g_hero_position + 0x221C) - 0x11) < 2) {
                 if (self->next_seq != 2) {
                     anim_start_blended(self, 2, 0, 2);
                 }
@@ -277,7 +278,7 @@ void UpdateMoby4070(Moby *self) {
                 qcopy(vars->target_position, self_pos_b);
             }
             vars->hover_z = hit.pos.f[2] - 0.25f;
-            actor_apply_fall_move(self, vars, 0.010555556f, 0.0f, 0.633333385f);
+            actor_apply_fall_move(self, vars, PER_SEC_SQ(38), 0.0f, PER_SEC(38));
             if (ray_hit == 0 || g_hero.frames_off_ground == 0) {
                 if (self->next_seq != 1) {
                     anim_start_blended(self, 1, 0, 0xA);
@@ -296,15 +297,15 @@ void UpdateMoby4070(Moby *self) {
             moby_transform_joint_to_world(self, 0, vec_head.f);
             FastVecSub(&vec_delta, vec_head.f, self_pos_c);
             float_b = fast_arc_tan(hit.pos.f[0] - vec_head.f[0], hit.pos.f[1] - vec_head.f[1]);
-            MobySpringTurn(self, float_b, &vars->turn_velocity, 0.00349065894f, 0.0f, 0.209439546f);
-            self->rot[1] = self->rot[1] * 0.699999988f;
-            vars->speed_scale = vars->speed_scale + 0.0280000009f;
+            MobySpringTurn(self, float_b, &vars->turn_velocity, DEG(0.2f), 0.0f, PER_SEC(DEG(720)));
+            self->rot[1] = self->rot[1] * 0.7f;
+            vars->speed_scale = vars->speed_scale + 0.028f;
             qcopy(&vec_prev_pos, self_pos_c);
             FastVecSub(&vec_tmp1, &hit, &vec_delta);
             FastVecSub(&vec_tmp2, &vec_tmp1, vars->target_position);
             FastVecScale(&vec_tmp2, &vec_tmp2, vars->speed_scale < 1.0f ? vars->speed_scale : 1.0f);
             FastVecAdd(&vec_target, &vec_tmp2, vars->target_position);
-            moby_move_over_ground(self, self_pos_c, &vec_target, 0.75f, 0.75f, 40.0f, 6.28318596f, 3);
+            moby_move_over_ground(self, self_pos_c, &vec_target, 0.75f, 0.75f, 40.0f, DEG(360), 3);
             FastVecSub(vars->drift, self_pos_c, &vec_prev_pos);
             if (vars->speed_scale >= 1.0f) {
                 g_hero.health.hp = 0;
@@ -318,10 +319,10 @@ void UpdateMoby4070(Moby *self) {
             break;
         case 6:
             actor_choose_free_heading(self, vars);
-            actor_adjust_speed_facing(self, vars, vars->target_heading, 0.209439531f, 0.00166666671f, 0.52359885f, 0.00111111114f, 0.116666675f, 0.0500000045f);
-            actor_apply_fall_move(self, vars, 0.00333333341f, 0.013888889f, 0.116666675f);
-            MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, 0.000436332368f, 0.000872664736f, 0.0523598865f);
-            self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, 0.000436332368f, 0.000872664736f, 0.0523598865f);
+            actor_adjust_speed_facing(self, vars, vars->target_heading, DEG(12), PER_SEC_SQ(6), DEG(30), PER_SEC_SQ(4), PER_SEC(7), PER_SEC(3));
+            actor_apply_fall_move(self, vars, 0.0033333334f, PER_SEC_SQ(50), PER_SEC(7));
+            MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, DEG_PER_SEC_SQ(90), DEG_PER_SEC(3), PER_SEC(DEG(180)));
+            self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, DEG_PER_SEC_SQ(90), DEG_PER_SEC(3), PER_SEC(DEG(180)));
             if ((self->anim_flags & 2) && self->next_seq != 1) {
                 anim_start_blended(self, 1, 0, 0xA);
             }
@@ -347,8 +348,8 @@ void UpdateMoby4070(Moby *self) {
                 self->state = 8;
             }
             vel_a = vars->drift;
-            FastVecScale(vel_a, vel_a, 0.949999988f);
-            vars->drift[2] = vars->drift[2] - 0.163333341f;
+            FastVecScale(vel_a, vel_a, 0.95f);
+            vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
             if (math_blend_scaled_count(self, vel_a, 0x400, 0x10, 1.0f, 0.0f) != 0) {
                 FastVecScale(vel_a, vel_a, 0.5f);
             }
@@ -366,8 +367,8 @@ void UpdateMoby4070(Moby *self) {
                 }
                 self->state = 9;
             } else {
-                MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, 0.000218166184f, 0.000436332368f, 0.0130899716f);
-                self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, 0.000218166184f, 0.000436332368f, 0.0130899716f);
+                MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+                self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
                 if (timer_expired != 0 && IsPointInCuboid(self->position, vars->cuboid_index) != 0) {
                     if (self->next_seq != 3) {
                         anim_start_blended(self, 3, 0, 0xA);
@@ -377,7 +378,7 @@ void UpdateMoby4070(Moby *self) {
                 }
             }
             actor_choose_free_heading(self, vars);
-            if (actor_adjust_speed_facing(self, vars, vars->target_heading, 0.3490659f, 0.000833333354f, 1.0471977f, 0.00249999994f, 0.0166666675f, 0.0166666675f) != 0 && timer_expired != 0) {
+            if (actor_adjust_speed_facing(self, vars, vars->target_heading, DEG(20), PER_SEC_SQ(3), DEG(60), 0.0025f, PER_SEC(1), PER_SEC(1)) != 0 && timer_expired != 0) {
                 if (self->next_seq != 3) {
                     anim_start_blended(self, 3, 0, 0xA);
                 }
@@ -385,7 +386,7 @@ void UpdateMoby4070(Moby *self) {
                 self->state = 7;
             }
             vel_b = vars->drift;
-            vars->drift[2] = vars->drift[2] - 0.163333341f;
+            vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
             if (math_blend_scaled_count(self, vel_b, 0x400, 0x10, 1.0f, 0.0f) != 0) {
                 FastVecScale(vel_b, vel_b, 0.5f);
             }
@@ -399,20 +400,20 @@ void UpdateMoby4070(Moby *self) {
         case 9:
         case 10:
             float_a = fast_arc_tan(hit.pos.f[0] - self->position[0], hit.pos.f[1] - self->position[1]);
-            MobySpringTurn(self, float_a, &vars->turn_velocity, 0.000218166184f, 0.000436332368f, 0.0130899716f);
-            if (actor_adjust_speed_facing(self, vars, float_a, 0.52359885f, 0.00111111114f, 1.57079649f, 0.00249999994f, 0.0250000022f, 0.0166666675f) != 0 && vec_distance_xy(self->position, &hit) < 1.89999998f && self->state != 0xA) {
+            MobySpringTurn(self, float_a, &vars->turn_velocity, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+            if (actor_adjust_speed_facing(self, vars, float_a, DEG(30), PER_SEC_SQ(4), DEG(90), 0.0025f, PER_SEC(1.5f), PER_SEC(1)) != 0 && vec_distance_xy(self->position, &hit) < 1.9f && self->state != 0xA) {
                 if (self->next_seq != 5) {
                     anim_start_blended(self, 5, 0, 2);
                 }
                 self->state = 0xA;
             }
             vel_c = vars->drift;
-            vars->drift[2] = vars->drift[2] - 0.163333341f;
+            vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
             if (math_blend_scaled_count(self, vel_c, 0x400, 0x10, 1.0f, 0.0f) != 0) {
                 FastVecScale(vel_c, vel_c, 0.5f);
             }
             vars->info.look_range = FloatToInt(8.0f);
-            vars->info.look_height = FloatToInt(9.60000038f);
+            vars->info.look_height = FloatToInt(9.6f);
             if (ray_hit == 0) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
@@ -458,8 +459,8 @@ void UpdateMoby4070(Moby *self) {
             break;
         case 16:
             vel_d = vars->drift;
-            FastVecScale(vel_d, vel_d, 0.949999988f);
-            vars->drift[2] = vars->drift[2] - 0.163333341f;
+            FastVecScale(vel_d, vel_d, 0.95f);
+            vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
             math_blend_scaled_count(self, vel_d, 0x400, 0x10, 1.0f, 0.0f);
             if (self->anim_flags & 2) {
                 actor_start_size_anim(self, vars);
@@ -467,8 +468,8 @@ void UpdateMoby4070(Moby *self) {
             break;
         case 15:
             vel_e = vars->drift;
-            FastVecScale(vel_e, vel_e, 0.949999988f);
-            vars->drift[2] = vars->drift[2] - 0.163333341f;
+            FastVecScale(vel_e, vel_e, 0.95f);
+            vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
             math_blend_scaled_count(self, vel_e, 0x400, 0x10, 1.0f, 0.0f);
             if (next_state != 0xFF) {
                 if (self->next_seq != next_anim) {
@@ -478,7 +479,7 @@ void UpdateMoby4070(Moby *self) {
             }
             break;
         case 17:
-            FastVecScale(vars->drift, vars->drift, 0.949999988f);
+            FastVecScale(vars->drift, vars->drift, 0.95f);
             if (self->anim_flags & 2) {
                 actor_start_size_anim(self, vars);
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -28,15 +29,15 @@ void sweeper_bot_update_warning_light(Moby *entity)
     switch (entity->behavior) {
     case 2:
         colour = PulseColor(0x502020D0, 0x50202070, state->phase);
-        state->phase = FastAddRotations(state->phase, 0.14835301041603088f);
+        state->phase = FastAddRotations(state->phase, DEG_PER_SEC(510));
         break;
     case 1:
         colour = PulseColor(0x5020D0D0, 0x50207070, state->phase);
-        state->phase = FastAddRotations(state->phase, 0.14835301041603088f);
+        state->phase = FastAddRotations(state->phase, DEG_PER_SEC(510));
         break;
     default:
         colour = PulseColor(0x5020D020, 0x50207020, state->phase);
-        state->phase = FastAddRotations(state->phase, 0.06690429896116257f);
+        state->phase = FastAddRotations(state->phase, DEG_PER_SEC(230));
         break;
     }
     if (g_frame_l03_counter < 2) entity->glow_color = colour;

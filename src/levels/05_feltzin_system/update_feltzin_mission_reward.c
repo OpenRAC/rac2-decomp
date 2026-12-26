@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "pvars/feltzin_challenge.h"
 #include "structs/voice.h"
@@ -24,7 +25,6 @@ extern int g_feltzin_mission;
 extern u8 g_extras_unlocked_flag;
 extern int g_player_bolts;
 extern int g_player_bolts_gp SDATA(D_001A79F8);
-extern unsigned int g_pad_held_flags;
 extern int hud_draw_feltzin_mission_reward(void);
 extern void feltzin_mission_clamp_save_counts(void);
 /* Independent sibling retail callers pass the same actor to this reset. */
@@ -74,7 +74,7 @@ void UpdateFeltzinMissionReward(Moby *actor, int mission)
     }
     hero_set_state_value_c(1);
     if (fast_dec_word_timer(&state->warmup) == 0) {
-        unsigned int buttons = g_pad_held_flags;
+        unsigned int buttons = g_pad_state.pressed;
         int completed = buttons & 0x40;
         if (completed) {
             g_feltzin_menu_started = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -20,7 +21,7 @@ void three_part_turret_update_parts_pal(Moby *object)
         object->state != 3 &&
         object->behavior != 5 &&
         state->open == 0) {
-        state->angle = FastAddRotations(state->angle, 0.3141593039035797f);
+        state->angle = FastAddRotations(state->angle, DEG(18));
         if (0.00001f <= math_fabs(state->angle)) {
             char *target;
             target = (void *)state->target_270;

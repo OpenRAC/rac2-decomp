@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -57,7 +59,7 @@ void cam_follow_move_eye_pal(char *camera_moby)
     {
         float yaw_difference;
         if(len<0.0001f) yaw_difference=0.0f;
-        else yaw_difference=1.5707963705062866f-FastArcSin(wanted_up/len);
+        else yaw_difference=(PI / 2)-FastArcSin(wanted_up/len);
         yaw_step=math_step_spring_damper_stored(&rates->yaw_vel,0.0f,yaw_difference,g_cam_eye_spring_stiffness,g_cam_eye_spring_damping,0.0f);
     }
     FastVecCross(side,current_flat,view->up);
@@ -73,7 +75,7 @@ void cam_follow_move_eye_pal(char *camera_moby)
     FastVecAdd(camera_moby+48,pivot,rates->eased_offset);
     qcopy(unpushed_position,camera_moby+48);
     pushed=0;
-    if(g_current_map_index==13 && g_hero.moby->position[2]<120.0f) {
+    if(g_current_map_index==LEVEL_BOLDAN && g_hero.moby->position[2]<120.0f) {
         int j=0;
         while(j<3) {
             if(coll_test_point(camera_moby+48,54,0,0.3f)) {

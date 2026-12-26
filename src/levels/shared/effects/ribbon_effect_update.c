@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -54,7 +56,7 @@ void ribbon_effect_update(Moby *obj) {
     case 0: {
         int i, j, k;
         float sphere_radius;
-        if (g_current_map_index == 10 &&g_hero.vehicle_mode == HERO_AS_CLANK) {
+        if (g_current_map_index == LEVEL_HRUGIS_CLOUD &&g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(obj);
             break;
         }
@@ -68,7 +70,7 @@ void ribbon_effect_update(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        sphere_radius = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+        sphere_radius = FastAddRotations(obj->rot[2], DEG(90));
         obj->update_dist = 0x60;
         obj->state = 1;
         obj->rot[2] = sphere_radius;
@@ -82,7 +84,7 @@ void ribbon_effect_update(Moby *obj) {
         float sphere[4];
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        *(VecQuad *)sphere = *(VecQuad *)obj->position;
+        vec_copy(sphere, obj->position);
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
@@ -135,7 +137,7 @@ void ribbon_effect_update_variant(Moby *obj) {
     case 0: {
         int i, j, k;
         float sphere_radius;
-        if (g_current_map_index == 10 &&g_hero.vehicle_mode == HERO_AS_CLANK) {
+        if (g_current_map_index == LEVEL_HRUGIS_CLOUD &&g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(obj);
             break;
         }
@@ -149,7 +151,7 @@ void ribbon_effect_update_variant(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        sphere_radius = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+        sphere_radius = FastAddRotations(obj->rot[2], DEG(90));
         obj->update_dist = 0xFF;
         obj->state = 1;
         obj->rot[2] = sphere_radius;
@@ -163,7 +165,7 @@ void ribbon_effect_update_variant(Moby *obj) {
         float sphere[4];
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        *(VecQuad *)sphere = *(VecQuad *)obj->position;
+        vec_copy(sphere, obj->position);
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {

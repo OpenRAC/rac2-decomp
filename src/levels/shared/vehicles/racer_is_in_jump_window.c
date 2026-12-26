@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 
 /* A -G8 unit (the profile from the file's name): a plain extern of at most eight bytes is then
    one assembler operand, and with its .extern only at the end of the file the assembler
@@ -13,7 +14,7 @@ int racer_is_in_jump_window(int anim_id, int anim_frame, float limit)
 {
     int result = 0;
 
-    if (g_current_map_index != 11) goto end;
+    if (g_current_map_index != LEVEL_JOBA) goto end;
 
     if (anim_id == -1) {
         if (anim_frame >= 166) {

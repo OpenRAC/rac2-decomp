@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/animation.h"
 #include "game/math.h"
 
@@ -16,9 +17,9 @@ void robot_update_timers_limbs_pal(Moby *object)
     first = &data->left_turn;
     FastDecTimer(&data->alert_timer);
     FastDecTimer(&data->action_delay);
-    joint_turn_update(object, first, 5, 0.0432f, 0.43200004f);
-    joint_turn_update(object, &data->right_turn, 6, 0.0432f, 0.43200004f);
+    joint_turn_update(object, first, 5, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
+    joint_turn_update(object, &data->right_turn, 6, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
     if (object->state_time < 65535)
-        (object->state_time)++;
+        object->state_time++;
     value_set_and_smooth_pal(object, first, 5, 1, 2.5f);
 }

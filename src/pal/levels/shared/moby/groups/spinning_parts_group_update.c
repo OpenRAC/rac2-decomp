@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/spinning_parts_group.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -45,12 +46,12 @@ void spinning_parts_group_update_pal(Moby *moby) {
              (e = g_record_table + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
             *(VecQuad *)v = 0;
-            v[2] = 0.00942478f;
+            v[2] = PAL_SPEED(DEG_PER_SEC(27));
             euler_rotation_basis(m, v);
             multiply_matrix3x3(e, e, m);
         }
         g = g_actor_shared_state;
-        x = *(float *)(g + 0x74) + g_spinning_parts_timer_rate * 0.020000001f;
+        x = *(float *)(g + 0x74) + g_spinning_parts_timer_rate * PAL_SPEED(PER_SEC(1));
         *(float *)(g + 0x74) = x;
         if (x > 1.0f)
             *(float *)(g + 0x74) = x - 1.0f;

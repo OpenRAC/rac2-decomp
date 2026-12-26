@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 
 
@@ -53,7 +54,7 @@ void enemy_move_along_path_keep_height_pal(Moby *object)
     if (object->position[2] < target_height) {
         target_height -= object->position[2];
         if (target_height > 0.8f) {
-            object->position[2] += g_robot_guard_climb_speed * 0.020000001f;
+            object->position[2] += g_robot_guard_climb_speed * PAL_SPEED(PER_SEC(1));
             if (object->position[2] < ground)
                 object->position[2] = ground;
         }
@@ -62,7 +63,7 @@ void enemy_move_along_path_keep_height_pal(Moby *object)
     if (object->position[2] > target_height) {
         target_height -= object->position[2];
         if (target_height < -0.8f) {
-            object->position[2] -= g_robot_guard_climb_speed * 0.020000001f;
+            object->position[2] -= g_robot_guard_climb_speed * PAL_SPEED(PER_SEC(1));
             if (object->position[2] < ground)
                 object->position[2] = ground;
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
 #include "game/moby.h"
@@ -31,14 +32,14 @@ void walker_boss_update_movement_shake(Moby *moby) {
     unsigned int walkMode;
     float pursuitSpeed;
     legsMoby->move.body_turns[0] = 0;
-    moby_set_controller_speed_limits(moby, 0.0016666667f, 0.05166667f, 0.003490659f, 0.10471977f);
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(6), PER_SEC(3.1f), DEG(0.2f), PER_SEC(DEG(360)));
     walkMode = moby->seq;
     switch (walkMode) {
     case 0:
     if (moby->state != 4)
         moby_step_at_own_position_factor(moby, moby->rot[2]);
     else
-        vec_step_toward_target_limited(moby->position, &g_brawler_target_position, 0.16666667f);
+        vec_step_toward_target_limited(moby->position, &g_brawler_target_position, PER_SEC(10));
     break;
     case 1:
     if (coll_point_inside_record_volume(moby->position, arena_get_state_word(moby->parent)))
@@ -98,18 +99,18 @@ void walker_boss_update_movement_shake(Moby *moby) {
     break;
     case 7:
     if ((unsigned int)(moby->state - 10) >= 2) {
-        moby->rot[2] += ((vars->info.health / (float)vars->info.max_health) * -90.0f + 160.0f) * 0.00029088825f;
+        moby->rot[2] += ((vars->info.health / (float)vars->info.max_health) * -90.0f + 160.0f) * DEG_PER_SEC(1);
         moby->rot[2] = FastNormalizeAngle(moby->rot[2]);
         euler_rotation_basis(moby->rot_rows, moby->rot);
         turret_spawn_beam_hits(moby);
         if (distance > 12.0f && moby->state != 10) {
             if (coll_point_inside_record_volume(moby->position, arena_get_state_word(moby->parent))) {
-                pursuitSpeed = ((vars->info.health / (float)vars->info.max_health) * -2.2f + 3.0f) * 0.016666668f;
+                pursuitSpeed = ((vars->info.health / (float)vars->info.max_health) * -2.2f + 3.0f) * PER_SEC(1);
                 ApproachValue(moby->position, targetPos[0], pursuitSpeed);
                 ApproachValue(&moby->position[1], targetPos[1], pursuitSpeed);
             } else {
-                ApproachValue(moby->position, arena_get_camera_point(((void *)moby->parent))[0], 0.33333334f);
-                ApproachValue(&moby->position[1], arena_get_camera_point(((void *)moby->parent))[1], 0.33333334f);
+                ApproachValue(moby->position, arena_get_camera_point(((void *)moby->parent))[0], PER_SEC(20));
+                ApproachValue(&moby->position[1], arena_get_camera_point(((void *)moby->parent))[1], PER_SEC(20));
             }
         }
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -48,7 +50,7 @@ void protopet_holder_update_pal(char *moby)
     slot = (char *)moby_get_hit(moby, 0x10000, 1);
     if (slot != 0) {
         target_moby = slot->source;
-        if (target_moby != 0 && target_moby->oclass == 0xB69) {
+        if (target_moby != 0 && target_moby->oclass == MOBY_CLASS_PROTOPET) {
             if (self->in_view == 0)
                 slot->damage = 0.0f;
             else
@@ -101,7 +103,7 @@ void prison_actor_state_update_pal(Moby *moby)
             float turn_rate = vars->unk_720;
             float aim_rate = vars->aim_rate_724;
             moby_set_controller_speed_limits(moby, (turn_rate + turn_rate) * 0.00040000002f,
-                turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-06f,
+                turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-6f,
                 aim_rate * 0.0003490659f);
             if (moby->next_seq != math_random_int_below(4) + 6)
                 anim_start_blended(moby, math_random_int_below(4) + 6, 0, 8);
@@ -120,7 +122,7 @@ void prison_actor_state_update_pal(Moby *moby)
             qcopy_nc(target, (void *)((vars->unk_748 << 8) + (unsigned int)g_moby_l14_pool + 0x10));
             target[2] += 0.3f;
             actor_aim_at_target(moby, g_moby_l14_pool + (vars->unk_748 << 8) + 0x10);
-            if (moby->command == 0 && moby->state_time > ((s32)(g_enemy_random_timer_max) * 5 + 2) / 6) {
+            if (moby->command == 0 && moby->state_time > PAL_FRAMES(g_enemy_random_timer_max)) {
                 moby->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
                 if (math_random_int_below(5) != 0 && moby->next_seq != 5)
                     anim_start_blended(moby, 5, 0, 8);
@@ -160,7 +162,7 @@ void prison_actor_state_update_pal(Moby *moby)
                     turn_rate = vars->unk_728;
                     aim_rate = vars->aim_rate_72C;
                     moby_set_controller_speed_limits(moby, (turn_rate + turn_rate) * 0.00040000002f,
-                        turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-06f,
+                        turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-6f,
                         aim_rate * 0.0003490659f);
                     if (moby->next_seq != math_random_int_below(2) + 14)
                         anim_start_blended(moby, math_random_int_below(2) + 14, 0, 8);
@@ -195,7 +197,7 @@ void prison_actor_state_update_pal(Moby *moby)
                 turn_rate = vars->unk_728;
                 aim_rate = vars->aim_rate_72C;
                 moby_set_controller_speed_limits(moby, (turn_rate + turn_rate) * 0.00040000002f,
-                    turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-06f,
+                    turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-6f,
                     aim_rate * 0.0003490659f);
                 if (moby->next_seq != math_random_int_below(2) + 14)
                     anim_start_blended(moby, math_random_int_below(2) + 14, 0, 8);

@@ -1,50 +1,49 @@
 #include "common.h"
-#include "game/moby.h"
-#include "game/math.h"
-
 #include "pvars/destructible_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern char g_destructible_burst_params_c[8] __attribute__((sda));
 extern char g_destructible_burst_params_b[8] __attribute__((sda));
 extern char g_destructible_burst_params_a[8] __attribute__((sda));
 extern s32 g_destructible_burst_group_bit __attribute__((sda));
 extern Vec4f g_destructible_burst_points[];
-extern void part_explode_object_into_pieces_pal(char *, char *, char *, char *, s32, s32, s32, s32, s32, s32, s32);
-extern char *SpawnExplosion_pal(char *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
+extern char *SpawnExplosion_pal(char *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Alternates its hit color, then emits the three configured destruction bursts. */
-void destructible_burst_update_pal(Moby *moby) {
+void destructible_burst_update_pal(Moby *self) {
     char pos[16];
-    DestructibleBurstVars *state = moby->pvars;
+    DestructibleBurstVars *st = self->pvars;
     s32 i;
-    switch (moby->state) {
+    switch (self->state) {
     case 0:
-        moby->flags |= MOBY_GLOWS;
-        moby_set_state(moby, 1, -1);
+        self->flags |= MOBY_GLOWS;
+        moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (fast_dec_word_timer(&state->timer)) {
-            if (moby->glow_color & 1)
-                moby->glow_color = 0x7F60800E;
-            else moby->glow_color = 0x7F4C6C01;
-            state->timer = 2;
+        if (fast_dec_word_timer(&st->timer)) {
+            if (self->glow_color & 1)
+                self->glow_color = 0x7F60800E;
+            else self->glow_color = 0x7F4C6C01;
+            st->timer = 2;
         }
-        if (moby_get_hit(moby, 0x04010000, 0) && state->unbreakable == 0)
-            moby_set_state(moby, 2, -1);
-        moby->hit_slot = MOBY_NO_HIT;
+        if (moby_get_hit(self, 0x04010000, 0) && st->unbreakable == 0)
+            moby_set_state(self, 2, -1);
+        self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        part_explode_object_into_pieces_pal(moby, g_destructible_burst_params_c, g_destructible_burst_params_b, g_destructible_burst_params_a, 65535, 0, g_destructible_burst_group_bit, 0, 65535, 255, 0);
+        part_explode_object_into_pieces_pal(self, g_destructible_burst_params_c, g_destructible_burst_params_b, g_destructible_burst_params_a, 65535, 0, g_destructible_burst_group_bit, 0, 65535, 255, 0);
         for (i = 0; i < 3; i++) {
-            vec_local_offset_to_world(moby, pos, g_destructible_burst_points[i].x, g_destructible_burst_points[i].y, g_destructible_burst_points[i].z);
-            SpawnExplosion_pal(pos, 0, 12, 12, 12, 12, 12, 0, 1, 0, 0, 0, moby->scale, 20.0f);
+            vec_local_offset_to_world(self, pos, g_destructible_burst_points[i].x, g_destructible_burst_points[i].y, g_destructible_burst_points[i].z);
+            SpawnExplosion_pal(pos, self->scale, 0, 12, 12, 12, 12, 12, 0, 1, 0, 0, 0, 20.0f);
         }
         if (g_destructible_burst_group_bit >= 0) {
-            moby->parts_left = (1 << g_destructible_burst_group_bit) | 0x8000;
-            moby_set_state(moby, 3, -1);
-        } else DeleteMoby(moby);
+            self->parts_left = (1 << g_destructible_burst_group_bit) | 0x8000;
+            moby_set_state(self, 3, -1);
+        } else DeleteMoby(self);
         break;
     }
 }

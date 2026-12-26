@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/ui.h"
 #include "game/animation.h"
@@ -34,7 +35,7 @@ void yeedil_boss_frame_upkeep_pal(Moby *moby) {
         yeedil_boss_update_camera_pal(moby);
         yeedil_boss_spawn_minions_edge_pal(moby);
     }
-    joint_turn_update(moby, &vars->joint0_turn, 0, 0.0216f, 0.43200004f);
+    joint_turn_update(moby, &vars->joint0_turn, 0, PAL_ACCEL(0.015f), PAL_ACCEL(0.3f));
     if (vars->timer_1810 > 0) {
         if (fast_dec_word_timer(&vars->timer_1810) != 0) {
             yeedil_boss_spawn_minion_at_point_pal(moby);
@@ -46,8 +47,8 @@ void yeedil_boss_frame_upkeep_pal(Moby *moby) {
         if (linked_moby->oclass != 0x1316) {
             vars->linked_moby = 0;
         } else {
-            if (linked_moby->state != 0xFE) {
-                if (linked_moby->state != 0xFD) {
+            if (linked_moby->state != MOBY_FREE) {
+                if (linked_moby->state != MOBY_DELETED) {
                     goto copy;
                 }
             }

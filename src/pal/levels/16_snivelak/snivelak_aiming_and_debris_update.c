@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -85,7 +86,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
     }
     switch (moby->behavior) {
     case 0:
-        if (flag_set_second_pending(moby)) state->timer = ((s32)(math_random_int_range(0, 30)) * 5 + 2) / 6;
+        if (flag_set_second_pending(moby)) state->timer = PAL_FRAMES(math_random_int_range(0, 30));
         if (state->unk_260 == 1) {
             if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 8);
             moby_set_state(moby, 5, 2);
@@ -102,7 +103,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
             moby_set_state(moby, 2, 1);
             state->unk_264 = 0;
             if (state->unk_258 < 250)
-                state->unk_258 = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                state->unk_258 = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 1:
@@ -114,7 +115,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
         if (state->unk_2B4 != 1 && moby->state != 4 && moby->state != 3) {
             moby_set_state(moby, 1, 0);
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
-            state->unk_258 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            state->unk_258 = PAL_FRAMES(math_random_int_range(580, 600));
         }
         break;
     case 3:
@@ -160,7 +161,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
         } else {
             moby_set_state(moby, 2, 1);
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
-            state->unk_258 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            state->unk_258 = PAL_FRAMES(math_random_int_range(580, 600));
         }
         if (state->unk_2AC) {
             moby_set_state(moby, 4, 2);

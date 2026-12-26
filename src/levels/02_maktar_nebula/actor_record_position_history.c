@@ -11,7 +11,7 @@ void actor_record_position_history(Moby *actor) {
     state->unk_4D8 = 0;
     state->trail_slot = (state->trail_slot + 1) % 4;
     if (state->burst_shots < 4)
-        (state->burst_shots)++;
+        state->burst_shots++;
     mat_build_rotation_from_angles((char *)state + (state->trail_slot * 16 + 0x3A0), actor->rot);
     if (state->weapon != 0)
         qcopy((char *)state + state->trail_slot * 16 + 0x2A0,

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -33,7 +34,7 @@ void dobbo_update_height_separation(Moby *obj)
 
     state->start_z = obj->position[2];
     if (obj->state != 9 && obj->state != 4) {
-        height = state->height - 0.033333335f;
+        height = state->height - PER_SEC(2);
         state->height = height;
         qcopy(origin, obj->position);
         origin[2] = height + (g_dobbo_height_top_offset - g_dobbo_height_base_offset);
@@ -77,8 +78,8 @@ void dobbo_update_height_separation(Moby *obj)
             FastVecAdd(push_sum, push_sum, offset);
         }
         FastVecAdd(obj->position, obj->position, push_sum);
-        moby_bob(obj, &state->bob_phase, &state->bob_offset, 0.1f, 0.087266475f, obj->position[2]);
-        moby_wobble(obj, &state->wobble_phase, &state->wobble_turn, 0.13962635f, 0.026179943f, 0.026179943f);
+        moby_bob(obj, &state->bob_phase, &state->bob_offset, 0.1f, DEG(5), obj->position[2]);
+        moby_wobble(obj, &state->wobble_phase, &state->wobble_turn, DEG(8), PER_SEC(DEG(90)), PER_SEC(DEG(90)));
     } else {
         state->height = obj->position[2];
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_path_follower.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
@@ -25,8 +26,8 @@ void UpdateJobaPathFollower(Moby *object) {
     JobaPathFollowerVars *state = object->pvars;
     u8 *position;
     s32 slot;
-    *(VecQuad *)(previous) = *(VecQuad *)object->position;
-    *(VecQuad *)(rotation) = *(VecQuad *)object->rot;
+    vec_copy((previous), object->position);
+    vec_copy((rotation), object->rot);
     if (object->behavior == 0) {
         object->behavior = 1;
         object->flags |= 0x2000;
@@ -47,7 +48,7 @@ void UpdateJobaPathFollower(Moby *object) {
             (*(u8 **)(&state->camera))[0x18] = 1;
             {
                 u8 *record = state->camera + 0x20;
-                *(VecQuad *)(record) = *(VecQuad *)object->rot_rows;
+                vec_copy((record), object->rot_rows);
                 vec_scale_to_length(record, record, -1.0f);
             }
             (*(u8 **)(&state->camera))[0x1E] = 1;
@@ -84,15 +85,15 @@ void UpdateJobaPathFollower(Moby *object) {
             }
             state->slot = -1;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, (((u8 *)object->position)));
-            vec_scale_to_length(step, step, 0.033333335f);
+            vec_scale_to_length(step, step, PER_SEC(2));
             FastVecAdd((((u8 *)object->position)), (((u8 *)object->position)), step);
             if (vec_distance_xy((((u8 *)object->position)), point) < 0.05f) ++state->point;
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
             moby_set_byte_on_group(object->group, 0);
-            *(VecQuad *)object->position = *(VecQuad *)(path + 0x10);
+            vec_copy(object->position, path + 0x10);
             object->state = 0;
             state->point = 0;
             slot = state->slot;
@@ -110,7 +111,7 @@ void UpdateJobaPathFollower(Moby *object) {
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
             path = g_path_l11_table[state->path];
             moby_set_byte_on_group(object->group, 0);
-            *(VecQuad *)(position) = *(VecQuad *)(path + 0x10);
+            vec_copy((position), path + 0x10);
             object->state = 0;
             state->point = 0;
             slot = state->slot;
@@ -129,9 +130,9 @@ void UpdateJobaPathFollower(Moby *object) {
             object->state = 0;
             state->point = 0;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
-            vec_scale_to_length(step, step, 0.06666667f);
+            vec_scale_to_length(step, step, PER_SEC(4));
             FastVecAdd(position, position, step);
             if (vec_distance_xy(position, point) < 0.05f) --state->point;
         }
@@ -149,9 +150,9 @@ void UpdateJobaPathFollower(Moby *object) {
             }
             state->slot = -1;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
-            vec_scale_to_length(step, step, 0.06666667f);
+            vec_scale_to_length(step, step, PER_SEC(4));
             FastVecAdd(position, position, step);
             if (fast_vec_dist(position, point) < 0.05f) --state->point;
         }
@@ -172,9 +173,9 @@ void UpdateJobaPathFollower(Moby *object) {
                 state->slot = -1;
             }
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
-            vec_scale_to_length(step, step, 0.06666667f);
+            vec_scale_to_length(step, step, PER_SEC(4));
             FastVecAdd(position, position, step);
             if (fast_vec_dist(position, point) < 0.05f) ++state->point;
         }

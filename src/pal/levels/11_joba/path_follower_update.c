@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -24,8 +25,8 @@ void path_l11_follower_update_pal(u8 *object) {
         moby->update_dist = 255;
         moby_set_state(moby, 1, -1);
         qcopy(moby->position, g_path_l11_table[vars->path] + 0x10);
-        vars->acceleration = 0.0016000001f / (vars->speed_scale * vars->speed_scale);
-        vars->wait_frames = (s32)(vars->wait_time * 5e+01f);
+        vars->acceleration = PAL_ACCEL(PER_SEC_SQ(4)) / (vars->speed_scale * vars->speed_scale);
+        vars->wait_frames = (s32)(vars->wait_time * 50.0f);
         break;
     case 1:
         if (fast_dec_word_timer(&vars->wait_frames)) {
@@ -45,7 +46,7 @@ void path_l11_follower_update_pal(u8 *object) {
         lerp_vector(moby->position, path + 0x10 + i * 16, path + 0x20 + i * 16, t);
         if (vars->goal_end ? vars->amount >= (f32)vars->goal_end : vars->amount <= (f32)vars->goal_end) {
             moby_set_state(moby, 1, -1);
-            vars->wait_frames = (s32)(vars->wait_time * 5e+01f);
+            vars->wait_frames = (s32)(vars->wait_time * 50.0f);
         }
         break;
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -52,7 +54,7 @@ extern void gfx_draw_scaled_object_two_axes(int,float,int,float,float,float,floa
 /* A 60 Hz frame count as PAL's 50 Hz one, rounded to nearest. */
 static __inline__ int pal_frames(int n)
 {
-    return (n * 5 + 2) / 6;
+    return PAL_FRAMES(n);
 }
 
 /* Draws the race start banner: five fading markers and the side icons, timed from the race clock
@@ -76,10 +78,10 @@ void hud_draw_race_banner_pal(Moby *moby)
         if(i==4) { a=pal_frames(120);b=pal_frames(149);c=pal_frames(156);d=pal_frames(171); }
         else { int first; j=i*30; first=j; a=pal_frames(j); j=first+30; b=pal_frames(j); j=first+30; c=pal_frames(j); j=first+45; d=pal_frames(j); }
         colors[i]=0;
-        if(frame>=a && frame<b) colors[i]=FastTweenColor(0,start.unk_000[i],(float)(frame-a)*0.04f);
-        else if(frame>=b && frame<c && b!=c) colors[i]=start.unk_000[i];
-        else if(frame>=c && frame<d) colors[i]=FastTweenColor(start.unk_000[i],end.unk_000[i],(float)(frame-c)*0.083333336f);
-        else if(frame>=d) colors[i]=end.unk_000[i];
+        if(frame>=a && frame<b) colors[i]=FastTweenColor(0,start.colors[i],(float)(frame-a)*0.04f);
+        else if(frame>=b && frame<c && b!=c) colors[i]=start.colors[i];
+        else if(frame>=c && frame<d) colors[i]=FastTweenColor(start.colors[i],end.colors[i],(float)(frame-c)*0.083333336f);
+        else if(frame>=d) colors[i]=end.colors[i];
     }
     i=0;
     off=0x8710;
@@ -103,14 +105,14 @@ void hud_draw_race_banner_pal(Moby *moby)
         gfx_draw_scaled_object_two_axes(sprite,fx,0x55f0c070,(float)hud_coord(120.0f,g_race_hud_layout_scale,0.5f,one),sign,1.0f,0.0f);
         fy=(float)right;
         for(j=0;j<5;j++) {
-            gfx_draw_scaled_object_two_axes(image_table_find((char *)g_popup_resource_table+0x8710,61),fy,colors[j],(float)(g_is_pal_video?y.unk_000[j]:x.unk_000[j]),0.8f,0.8f,0.0f);
+            gfx_draw_scaled_object_two_axes(image_table_find((char *)g_popup_resource_table+0x8710,61),fy,colors[j],(float)(g_is_pal_video?y.colors[j]:x.colors[j]),0.8f,0.8f,0.0f);
         }
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     }
     if(moby->state!=3) {
         float turn, ratio;
         turn=vars->turn;
-        turn*=0.008726647f;
+        turn*=DEG_PER_SEC(30);
         ratio=FastSin(turn);
         ratio=ratio/FastCos(turn);
         g_water_camera.tangent=ratio;

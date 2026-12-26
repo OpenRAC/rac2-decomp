@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "enums/level.h"
 #include "globals/race_challenge_entry.h"
 /* UpdateRacerRouteChoice_pal, the PAL copy of UpdateRacerRouteChoice: the same C, where the sway timer of 60 frames
    per unit becomes (x * 300 + 2) / 6 and the branch cooldowns 180 and 120 become 150 and 100.
@@ -80,7 +81,7 @@ void UpdateRacerRouteChoice_pal(u8 *self)
     if (I(s, 0x54) == -1) {
         return;
     }
-    if (g_current_map_index == 11) {
+    if (g_current_map_index == LEVEL_JOBA) {
         if (P(s, 0x110) == g_route_path_table[I(s, 0x54)] && I(s, 0x124) >= 0xBA && I(s, 0x124) < 0xCD
             && I(s, 0x1AC) >= 5) {
             START_ROUTE(0x7C, 4.0f);
@@ -111,7 +112,7 @@ void UpdateRacerRouteChoice_pal(u8 *self)
             }
         }
     }
-    if ((int)ref_L04_00402D90_00 == 40 || g_current_map_index == 4) {
+    if ((int)ref_L04_00402D90_00 == 40 || g_current_map_index == LEVEL_BARLOW) {
         if (P(s, 0x110) == g_route_path_table[I(s, 0x54)] && I(s, 0x124) >= 0x1AA && I(s, 0x124) < 0x1B3
             && I(s, 0x1AC) >= 2 && IsPointInCuboid(self + 0x10, I(p, 0x1A0)) != 0) {
             START_ROUTE(0x7C, 2.0f);

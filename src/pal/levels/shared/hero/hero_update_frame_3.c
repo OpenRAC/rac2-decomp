@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 #include "game/moby.h"
@@ -36,7 +38,7 @@ void hero_l18_update_frame_pal(void)
     hero_update_frame_input_pal();
     ref_L18_002C41F0_00();
 
-    if (g_hero.vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
         if (g_hero_frozen_flag == 0) {
             if (g_hero.move_lock_timer == 0) {
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
@@ -44,12 +46,12 @@ void hero_l18_update_frame_pal(void)
                         g_hero.health.hp = 0;
                         ref_L18_002C41F0_01(0x91, 1);
                     }
-                    if (g_current_map_index == 0x14) {
+                    if (g_current_map_index == LEVEL_YEEDIL) {
                         if (g_hero_frame_flag == 0) {
                             blk = g_subtitle_history;
-                            if (((s32)D_001A7390_sda * 5 + 2) / 6 - *(unsigned int *)(blk + 0x7900) >= 0x97) {
+                            if (PAL_FRAMES(D_001A7390_sda) - *(unsigned int *)(blk + 0x7900) >= 0x97) {
                                 if (subtitle_request_voice_line_pal(0xA15, 0x6C) != 0) {
-                                    if (*(unsigned int *)(blk + 0x7900) < ((s32)D_001A7390_sda * 5 + 2) / 6) {
+                                    if (*(unsigned int *)(blk + 0x7900) < PAL_FRAMES(D_001A7390_sda)) {
                                         *(unsigned int *)(blk + 0x7900) = ((s32)D_001A7390_sda * 5 + 2) / 6;
                                     }
                                 }
@@ -74,7 +76,7 @@ void hero_l18_update_frame_pal(void)
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
     coll_clear_map_bits_around_pos(&g_hero.motion);
-    if (g_hero.vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
         g_hero.state.current != HERO_STATE_STAND_STILL) {
         receiver_bot_start_sequence((int)g_hero.moby);
     }

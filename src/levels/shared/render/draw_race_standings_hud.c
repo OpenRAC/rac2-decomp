@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -108,8 +109,8 @@ s32 DrawRaceStandingsHud(void) {
     }
     if (g_hud_racer_ahead_flag) {
 animate:
-        if (!g_hud_top_scroll_stopped) g_hud_top_scroll_pos += 0.41666669f;
-        if (!g_hud_bottom_scroll_stopped) g_hud_bottom_scroll_pos += 0.41666669f;
+        if (!g_hud_top_scroll_stopped) g_hud_top_scroll_pos += PER_SEC(25);
+        if (!g_hud_bottom_scroll_stopped) g_hud_bottom_scroll_pos += PER_SEC(25);
     } else {
         g_hud_top_scroll_pos = 0;
         g_hud_bottom_scroll_pos = 0;
@@ -230,7 +231,7 @@ tick:
     }
     if (object->state != 3) {
         f32 angle;
-        angle = *(f32 *)(state + 0x28C) * 0.008726647f;
+        angle = *(f32 *)(state + 0x28C) * DEG_PER_SEC(30);
         g_water_camera.tangent = FastSin(angle) / FastCos(angle);
         UpdateViewContext();
     }

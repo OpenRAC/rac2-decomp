@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 
@@ -20,7 +21,7 @@ void patrol_drone_init_pal(Moby *obj) {
  PatrolDroneVars *s = obj->pvars;
  moby_get_target_info(obj)[14] = 1;
  s->reaction.state=2; s->reaction.behavior=2; s->reaction.small_anim=1; s->reaction.big_anim=1; s->reaction.death_anim=1; s->reaction.tumble_anim=1;
- s->reaction.speed=0.020000001f; s->reaction.rise_speed=0.020000001f;
+ s->reaction.speed=PAL_SPEED(PER_SEC(1)); s->reaction.rise_speed=PAL_SPEED(PER_SEC(1));
  s->reaction.gravity=0.006f; s->reaction.fall_gravity=0.012f;
  s->reaction.drag=0.006f; s->reaction.radius=1.0f;
  s->reaction.height=-0.25f; s->reaction.bounce=0.4f;

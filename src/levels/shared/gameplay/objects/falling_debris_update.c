@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/falling_debris.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@ void falling_l00_debris_update(Moby *object) {
     MobyClass *config = object->pclass;
 
     object->scale = config->scale * g_moby_hit_radius_scale;
-    vars->velocity_z = vars->velocity_z - 0.0041666669f;
+    vars->velocity_z = vars->velocity_z - PER_SEC_SQ(15);
     FastVecAdd(object->position, object->position, vars);
     FastVecAdd(object->rot, object->rot, vars->spin);
     object->rot[0] = FastAddRotations(object->rot[0], vars->spin[0]);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -89,7 +91,7 @@ void hero_update_stat_trackers_pal(void)
             ++state->stick_sway_frames;
             if(state->stick_sway_frames>33 && state->stick_sway_frames>state->stick_sway_hold_frames+17) {
                 if(g_progress_statistics.f1e0<65535) ++g_progress_statistics.f1e0;
-                if((unsigned int)(((int)g_frame_counter * 5 + 2) / 6)>g_progress_statistics.f1e4) g_progress_statistics.f1e4=((int)g_frame_counter * 5 + 2) / 6;
+                if((unsigned int)(PAL_FRAMES(g_frame_counter))>g_progress_statistics.f1e4) g_progress_statistics.f1e4=PAL_FRAMES(g_frame_counter);
                 { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000u; }
                 if(g_progress_statistics.f1e0>=2) subtitle_request_voice_line(0x9ca,0x21);
                 state->stick_sway_step=0;
@@ -121,13 +123,13 @@ void hero_update_stat_trackers_pal(void)
             unsigned char *items=g_weapon_mods_owned;
             if(items[g_hero.items[0].item_id]&32) subtitle_request_voice_line(0xa01,0x58);
         }
-        if(g_current_map_index==5) g_subtitle_history[91].count=65535;
+        if(g_current_map_index==LEVEL_FELTZIN_SYSTEM) g_subtitle_history[91].count=65535;
     }
     if(!g_hero.locked_on) g_hero.locked_on_frames=0;
     else if(g_hero.state.current) ++g_hero.locked_on_frames;
     if(g_hero.locked_on_frames>75) {
         if(g_progress_statistics.f1bc<65535) ++g_progress_statistics.f1bc;
-        if((unsigned int)(((int)g_frame_counter * 5 + 2) / 6)>g_progress_statistics.f1c0) g_progress_statistics.f1c0=((int)g_frame_counter * 5 + 2) / 6;
+        if((unsigned int)(PAL_FRAMES(g_frame_counter))>g_progress_statistics.f1c0) g_progress_statistics.f1c0=PAL_FRAMES(g_frame_counter);
         { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1c4=(g_progress_statistics.f1c4|bit)|0x80000000u; }
     }
     if(g_hero_tick_counter<5 || (g_hero_tick_counter&511)==21) menu_update_entry_states();

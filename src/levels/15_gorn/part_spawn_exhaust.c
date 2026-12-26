@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -33,11 +34,11 @@ void part_l15_spawn_exhaust(Moby *obj)
     vec_add_random_offset(&mark1, 0.1f);
     vec_add_random_offset(&mark2, 0.1f);
     vec_add_random_offset(&mark3, 0.1f);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark1, &drift, &g_gorn_exhaust_particle_a, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark2, &drift, &g_gorn_exhaust_particle_b, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark3, &drift, &g_gorn_exhaust_particle_c, 1);
     dir2.q = 0;
     dir2.f[0] = -15.0f;
@@ -53,11 +54,11 @@ void part_l15_spawn_exhaust(Moby *obj)
     vec_add_random_offset(&mark1, 0.1f);
     vec_add_random_offset(&mark2, 0.1f);
     vec_add_random_offset(&mark3, 0.1f);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark1, &drift, &g_gorn_exhaust_particle_a, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark2, &drift, &g_gorn_exhaust_particle_b, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark3, &drift, &g_gorn_exhaust_particle_c, 1);
     dir3.q = 0;
     dir3.f[0] = -10.0f;
@@ -74,11 +75,11 @@ void part_l15_spawn_exhaust(Moby *obj)
     vec_add_random_offset(&mark1, 0.1f);
     vec_add_random_offset(&mark2, 0.1f);
     vec_add_random_offset(&mark3, 0.1f);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark1, &drift, &g_gorn_exhaust_particle_a, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark2, &drift, &g_gorn_exhaust_particle_b, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark3, &drift, &g_gorn_exhaust_particle_c, 1);
     dir4.q = 0;
     dir4.f[0] = -10.0f;
@@ -95,10 +96,10 @@ void part_l15_spawn_exhaust(Moby *obj)
     vec_add_random_offset(&mark1, 0.1f);
     vec_add_random_offset(&mark2, 0.1f);
     vec_add_random_offset(&mark3, 0.1f);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark1, &drift, &g_gorn_exhaust_particle_a, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark2, &drift, &g_gorn_exhaust_particle_b, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.016666668f) * k;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PER_SEC(1)) * k;
     part_spawn_object_relative_particle(obj, &mark3, &drift, &g_gorn_exhaust_particle_c, 1);
 }

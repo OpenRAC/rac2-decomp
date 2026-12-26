@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "game/audio.h"
@@ -36,8 +37,8 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
     float distance;
     float load = g_draw_frame_time_ratio[0] + g_frame_time_scale[0];
     *(VecQuad *)drift = 0;
-    drift[2] = scale * 0.16000001f;
-    if (quality == -1 && load > 1.7000000476837158f) quality = 1;
+    drift[2] = scale * PAL_SPEED(PER_SEC(8));
+    if (quality == -1 && load > 1.7f) quality = 1;
     if (!position) {
         if (!owner) return;
         position = owner->position;
@@ -59,10 +60,10 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
                 float vector[4];
                 float angle, azimuth, speed;
                 int c1, c2, life;
-                angle = math_random_float_range(0.2617994248867035f, 1.396263599395752f);
+                angle = math_random_float_range(DEG_PER_SEC(900), DEG(80));
                 azimuth = math_random_angle();
                 speed = math_random_float_range(7.0f, 10.5f);
-                vec_build_spherical_offset(vector, scale * 0.020000001f * speed, azimuth, angle);
+                vec_build_spherical_offset(vector, scale * PAL_SPEED(PER_SEC(1)) * speed, azimuth, angle);
                 vector[2] += 0.060000002f;
                 c1 = gfx_swap_packed_color_channels(0x4F007FFF, channels);
                 c2 = gfx_swap_packed_color_channels(0x1F00007F, channels);
@@ -81,13 +82,13 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             v.random[0] = math_random_float_range(-1.0f, 1.0f);
             v.random[1] = math_random_float_range(-1.0f, 1.0f);
             v.random[2] = math_random_float_range(-1.0f, 1.0f);
-            *(VecQuad *)v.vector = *(VecQuad *)v.random;
+            vec_copy(v.vector, v.random);
             if (distance < 14.0f) {
                 delta[2] += distance * 0.5f;
                 vec_scale_to_length(v.vector, v.vector, distance * 0.004f);
-                vec_scale_to_length(delta, delta, (distance + distance) * 0.020000001f);
+                vec_scale_to_length(delta, delta, (distance + distance) * PAL_SPEED(PER_SEC(1)));
                 FastVecAdd(v.vector, v.vector, delta);
-                clamp_vector_length(v.vector, v.vector, 0.20000002f);
+                clamp_vector_length(v.vector, v.vector, PAL_SPEED(PER_SEC(10)));
                 part_spawn_spinning_debris_pal(position, v.vector, math_random_int_range(50, 75), 0, 0);
             }
             debris--;
@@ -95,11 +96,11 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
                 int special;
                 float angle, azimuth, speed;
                 int life;
-                angle = math_random_float_range(0.2617994248867035f, 1.3089970350265503f);
+                angle = math_random_float_range(DEG_PER_SEC(900), DEG(75));
                 azimuth = math_random_angle();
                 speed = math_random_float_range(7.0f, 10.5f);
-                vec_build_spherical_offset(v.random, scale * 0.020000001f * speed, azimuth, angle);
-                v.random[2] += 0.040000003f;
+                vec_build_spherical_offset(v.random, scale * PAL_SPEED(PER_SEC(1)) * speed, azimuth, angle);
+                v.random[2] += PAL_SPEED(PER_SEC(2));
                 {
                     int rem = i % 3;
                     special = 0;
@@ -125,10 +126,10 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
                 BurstColorsA colors1, colors2;
                 float size, big;
                 int c1, c2;
-                size = math_random_float_range(8.0f, 10.0f) * 0.020000001f;
+                size = math_random_float_range(8.0f, 10.0f) * PAL_SPEED(PER_SEC(1));
                 colors1 = g_burst_colors_a;
                 colors2 = g_burst_colors_b;
-                size = size - under * 0.020000001f;
+                size = size - under * PAL_SPEED(PER_SEC(1));
                 c1 = math_random_int_below(6);
                 size *= scale;
                 c1 = gfx_swap_packed_color_channels(colors1.colors[c1], channels);
@@ -161,8 +162,8 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
                 v.random[0] = math_random_float_range(-1.0f, 1.0f);
                 v.random[1] = math_random_float_range(-1.0f, 1.0f);
                 v.random[2] = math_random_float_range(-1.0f, 1.0f);
-                *(VecQuad *)v.vector = *(VecQuad *)v.random;
-                k = 0.020000001f;
+                vec_copy(v.vector, v.random);
+                k = PAL_SPEED(PER_SEC(1));
                 speed = math_random_float_range(0.0f, 3.0f);
                 vec_scale_to_length(v.vector, v.vector, scale * k * speed);
                 c1 = gfx_swap_packed_color_channels(colors1.colors[math_random_int_below(6)], channels);
@@ -177,7 +178,7 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             if (!(channels & 4)) { r = 70; b = 70; r2 = 60; }
             else { r = 35; g = 0; b = 250; r2 = 32; g2 = 0; b2 = 100; }
         }
-        if (g_frame_time_scale[0] < 0.949999988079071f && cutoff < distance) {
+        if (g_frame_time_scale[0] < 0.95f && cutoff < distance) {
             part_spawn_shockwave_ring_pal(owner, position, drift, glow, 13, r, g, b, 32);
             part_spawn_shockwave_ring_pal(owner, position, drift, glow, 18, r2 & 255, g2 & 255, b2 + 80, 32);
         }
@@ -187,12 +188,12 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
     if (shake) {
         {
             float vector[4];
-            *(VecQuad *)vector = *(VecQuad *)position;
+            vec_copy(vector, position);
             vector[3] = 2.0f;
             if (fast_bsphere_check(vector, 10.0f) != -1) {
                 CameraSystem *camera = &g_active_camera;
-                if (distance < 20.0f) camera->shake[0].amplitude = 0.4f - distance * 0.017500000074505806f;
-                else camera->shake[0].amplitude = 0.050000011920928955f;
+                if (distance < 20.0f) camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
+                else camera->shake[0].amplitude = 0.050000012f;
                 g_active_camera.shake[0].frames = 21;
                 g_active_camera.shake[0].frames_max = 0;
             }

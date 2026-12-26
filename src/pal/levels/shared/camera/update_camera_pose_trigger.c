@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -7,12 +9,12 @@
 #include "game/camera.h"
 #include "game/render.h"
 #include "game/animation.h"
-
-extern CheckpointState g_level_l01_checkpoint;
-
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+
+extern CheckpointState g_level_l01_checkpoint;
+
 #include "globals/screen_width.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -77,7 +79,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
             STUB_printf(g_str_moby_debug_format, moby->id, moby->group);
             DeleteMoby(moby);
         } else {
-            vars->timer = ((s32)(vars->timer) * 5 + 2) / 6;
+            vars->timer = PAL_FRAMES(vars->timer);
             moby->field30 = moby->field32 = 255;
             moby->state = 1;
         }
@@ -112,7 +114,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
             qcopy(&vars->position, &base[camera].forward[3]);
             qcopy(&vars->rotation, &base[camera].inverse[3]); }
         }
-        if (g_current_map_index[0] == 19 &&
+        if (g_current_map_index[0] == LEVEL_GRELBIN &&
             (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
             (!vars->require_hero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
@@ -121,7 +123,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
             else hero_reset_position_and_direction_pal(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
-            else if (g_current_map_index[0] == 19) SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
+            else if (g_current_map_index[0] == LEVEL_GRELBIN) SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
                                                  &g_swamp_patrol_positions[0][vars->camera].inverse[3], 1, 0, 0);
             else SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
                               &g_swamp_patrol_positions[0][vars->camera].inverse[3], 0, 0, 0);
@@ -233,7 +235,7 @@ void moby_init_randomized_vars_pal(Moby *moby) {
     *(f32 *)((u8 *)base + 0x3C) = 2.5f;
 
     for (i = 0; i < 4; i++) {
-        slot[i] = ((i * 0x40 + 0x3F) * 5 + 2) / 6;
+        slot[i] = PAL_FRAMES(i * 0x40 + 0x3F);
     }
 
     *(f32 *)((u8 *)base + 0x50) = 2.5f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -34,9 +35,9 @@ void SpawnParticleTrailBurst(float *point)
     for (i = 0; i < 15; i++) {
         scale = math_random_float_range(0.5f, 1.25f);
         kind = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-        elevation = math_random_float_range(0.0f, 1.3962636f);
-        angle = FastAddRotations(base_angle, math_random_signed_float_range(0.0f, 1.3962636f));
-        vec_build_spherical_offset(direction, scale * 0.016666668f, angle, elevation);
+        elevation = math_random_float_range(0.0f, DEG(80));
+        angle = FastAddRotations(base_angle, math_random_signed_float_range(0.0f, DEG(80)));
+        vec_build_spherical_offset(direction, scale * PER_SEC(1), angle, elevation);
         position[0] = point[0] + math_random_signed_float_range(0.0f, 0.2f);
         position[1] = point[1] + math_random_signed_float_range(0.0f, 0.2f);
         position[2] = point[2] + math_random_signed_float_range(0.0f, 0.2f);
@@ -49,8 +50,8 @@ void SpawnParticleTrailBurst(float *point)
         if (sign == 0)
             sign--;
         speed = math_random_float_range(1.0f, 4.0f);
-        vec_random_direction(direction, speed * 0.016666668f, speed * 0.016666668f);
-        *(VecQuad *)position = *(VecQuad *)point;
+        vec_random_direction(direction, speed * PER_SEC(1), speed * PER_SEC(1));
+        vec_copy(position, point);
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);

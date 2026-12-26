@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -40,7 +41,7 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
         if (otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2) {
             ownerType = *(short *)(owner + 0x86);
             if (ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2) {
-                *(VecQuad *)scratch = *(VecQuad *)&g_hero.motion;
+                vec_copy(scratch, &g_hero.motion);
                 blocker = FindIntersectingGridPrimitive((char *)scratch, 0.25f);
                 if (blocker && (*(int *)(blocker + 0x18) & 1)) return 0;
                 transition->timer = 0;
@@ -53,7 +54,7 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
                 scratch[0] = FastCos(g_hero.motion.rot[2]);
                 scratch[1] = FastSin(g_hero.motion.rot[2]);
                 scratch[2] = 0;
-                follow_camera_turn_to_direction_at((char *)scratch, 0.06981317698955536f, scratch[2]);
+                follow_camera_turn_to_direction_at((char *)scratch, DEG(4), scratch[2]);
                 goto timer;
             }
         }
@@ -81,7 +82,7 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
             }
             if (length_product != 0.0f) {
                 do { dot_value = FastArcSin(FastVecDot(dir_b, dir_a) / length_product); } while (0);
-                if (1.3962636f <= 1.5707964f - dot_value) { cam_reset_default(); return 0; }
+                if (DEG(80) <= (PI / 2) - dot_value) { cam_reset_default(); return 0; }
             }
             transition->timer = 30;
         }
@@ -92,7 +93,7 @@ timer:
         scratch[0] = FastCos(g_hero.motion.rot[2]);
         scratch[1] = FastSin(g_hero.motion.rot[2]);
         scratch[2] = 0;
-        follow_camera_turn_to_direction_at((char *)scratch, 0.13962635397911072f, scratch[2]);
+        follow_camera_turn_to_direction_at((char *)scratch, DEG(8), scratch[2]);
     }
     return 0;
 }

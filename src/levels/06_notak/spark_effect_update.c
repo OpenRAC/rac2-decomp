@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/spark_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -40,9 +41,9 @@ void spark_l06_effect_update(Moby *moby) {
         moby_compute_local_point(moby, pos, g_spark_local_offset_x, g_spark_local_offset_y, g_spark_local_point_z);
         SpawnExplosion(pos, 1.0f, 0, 5, 5, 5, 20, 5, 0, 1, 1, 1, 0, 20.0f);
         for (i = 0; i < 4; i++) {
-            vel[0] = (i / 2 * 2 - 1) * 0.05000000447f;
-            vel[1] = (i % 2 * 2 - 1) * 0.05000000447f;
-            vel[2] = 0.1166666746f;
+            vel[0] = (i / 2 * 2 - 1) * PER_SEC(3);
+            vel[1] = (i % 2 * 2 - 1) * PER_SEC(3);
+            vel[2] = PER_SEC(7);
             matrix_mul_vec3(vel, vel, moby->rot_rows);
             SpawnTintedEffects(moby, pos, 0.2f, 3, 1, vel, 5.0f, 1.45f, 0x7F40FFFF, 2.2f, 0);
         }

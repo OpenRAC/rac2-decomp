@@ -132,7 +132,7 @@ void bursting_pod_update_pal(Moby *moby)
                 pos[2] = level_get_water_height_pal();
                 size = math_random_float_range(0.2f, 2.0f);
                 color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-                part_spawn_ripple(pos, size, g_water_l01_height, 1.2e+04f, color);
+                part_spawn_ripple(pos, size, g_water_l01_height, 12000.0f, color);
             }
             hit = 0;
             if (moby_get_hit(moby, 0x10001, 0))
@@ -189,7 +189,7 @@ void bursting_pod_update_pal(Moby *moby)
             moby->collision = 0;
             if (state->parent_index != -1) {
                 parent = g_moby_l01_table + (state->parent_index << 8);
-                if (!parent || parent->state == 254 || parent->state == 253) {
+                if (!parent || parent->state == MOBY_FREE || parent->state == MOBY_DELETED) {
                     level_record_moby_collected(moby);
                 } else {
                     qcopy(moby->position, parent->position);
@@ -226,7 +226,7 @@ void bursting_pod_update_pal(Moby *moby)
             pos[2] = level_get_water_height_pal();
             size = math_random_float_range(0.2f, 2.0f);
             color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-            part_spawn_ripple(pos, size, g_water_l01_height, 1.2e+04f, color);
+            part_spawn_ripple(pos, size, g_water_l01_height, 12000.0f, color);
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (state->persistent) {

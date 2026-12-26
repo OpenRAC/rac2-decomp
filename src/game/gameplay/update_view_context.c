@@ -1,6 +1,7 @@
 /* View-state layout and reconstruction adapted from OpenRAC/rac1-decomp
  * src/game/draw.c, UpdateViewContext (GPL-3.0); RC2-specific conditions retained. */
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -58,7 +59,7 @@ void UpdateViewContext(void) {
         g_view_params.fov.f[1] = g_view_params.fov.f[0] * 0.775f;
     }
     if (g_display_mode_flag) {
-        g_view_params.fov.f[1] *= 0.7500000596046448f;
+        g_view_params.fov.f[1] *= PER_SEC(45);
     }
     g_view_params.aspect_x = g_view_params.scr_x / g_view_params.half_width;
     g_view_params.aspect_y = g_view_params.scr_y / g_view_params.half_height;

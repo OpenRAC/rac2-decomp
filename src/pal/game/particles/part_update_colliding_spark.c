@@ -14,8 +14,8 @@ void part_update_colliding_spark_pal(char *p) {
  q=p+32;*(float *)(p+0xC)+=-120.00001f;
  FastVecAdd((char *)v,p+16,q);
  if(*(float *)q!=0 || *(float *)(q+4)!=0 || *(float *)(q+8)!=0){
- if(CollLine(p+16,v,2,p,0)){*(VecQuad *)(p+0x10)=*(VecQuad *)g_coll_hit_position;vec_clear_128(q);*(float *)(p+0xC)+=*(float *)(p+0xC);}
- else {*(VecQuad *)(p+0x10)=*(VecQuad *)v;if(*(float *)(q+0xC)!=0)*(float *)(q+8)+=*(float *)(q+0xC);else *(float *)(q+8)+=-0.009072f;}}
+ if(CollLine(p+16,v,2,p,0)){vec_copy(p+0x10, g_coll_hit_position);vec_clear_128(q);*(float *)(p+0xC)+=*(float *)(p+0xC);}
+ else {vec_copy(p+0x10, v);if(*(float *)(q+0xC)!=0)*(float *)(q+8)+=*(float *)(q+0xC);else *(float *)(q+8)+=-0.009072f;}}
  if(*(float *)(q+0x1C)<=0 || FastDecTimer((short *)(p+10)) || *(float *)(p+0xC)<0 || v[0]<0.01f || v[1]<0.01f || v[2]<0.01f){part_kill(p);return;}
  *(float *)(q+0x10)+=-0.012f;if(*(float *)(q+0x10)<0)*(float *)(q+0x10)=0;
  *(float *)(q+0x14)+=-0.036012f;if(*(float *)(q+0x14)<0)*(float *)(q+0x14)=0;

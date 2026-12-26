@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,23 +28,23 @@ int sandfly_move_toward_target(Moby *object, float turn, float turnAccel, float 
     distance -= stop;
     if (distance < 0)
         distance = 0;
-    scaledDistance = distance * 0.00027777778450399637f;
+    scaledDistance = distance * PER_SEC_SQ(1);
     acceleration = accel;
     acceleration *= scaledDistance;
-    if (acceleration > accel * 0.00027777778450399637f)
-        acceleration = accel * 0.00027777778450399637f;
+    if (acceleration > accel * PER_SEC_SQ(1))
+        acceleration = accel * PER_SEC_SQ(1);
     speed = state->speed;
     speed += acceleration;
     if (distance < speed * 10.0f)
         speed -= friction * speed;
     if (distance < stop)
         result = 8;
-    limit = maxSpeed * 0.01666666753590107f;
+    limit = maxSpeed * PER_SEC(1);
     if (speed > limit)
         speed = limit;
     else if (speed < -limit)
         speed = -limit;
-    MobySpringTurn(object, heading, &state->turn_velocity, turn*4.848137450608192e-06f, turnAccel*4.848137450608192e-06f, turnDamp*0.0002908882452175021f);
+    MobySpringTurn(object, heading, &state->turn_velocity, turn*DEG_PER_SEC_SQ(1), turnAccel*DEG_PER_SEC_SQ(1), turnDamp*DEG_PER_SEC(1));
     point[0]=FastCos(heading)*speed*10.0f;
     point[1]=FastSin(heading)*speed*10.0f;
     point[2]=0;
@@ -62,8 +63,8 @@ int sandfly_move_toward_target(Moby *object, float turn, float turnAccel, float 
     result |= moby_move_and_collide(object,state->movement,0,0.0f,0.75f,0.0f);
     object->position[2]-=0.4f;
     object->rot[1]=math_turn_angle_toward_target(&state->pitch_velocity,object->rot[1],pitch,
-                                          0.0017453294713050127f,0.0008726647356525064f,0.0008726647356525064f);
-    if (result&7) MobySpringTurn(object, heading, &state->turn_velocity, turn*1.4544411897077225e-05f, turnAccel*4.848137450608192e-06f, turnDamp*0.0008726647356525064f);
+                                          DEG_PER_SEC(6),DEG_PER_SEC(3),DEG_PER_SEC(3));
+    if (result&7) MobySpringTurn(object, heading, &state->turn_velocity, turn*DEG_PER_SEC_SQ(3), turnAccel*DEG_PER_SEC_SQ(1), turnDamp*DEG_PER_SEC(3));
     state->speed=speed;
     return result;
 }

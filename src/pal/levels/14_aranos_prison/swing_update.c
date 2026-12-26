@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -54,10 +55,10 @@ void swing_update_pal(Moby *self) {
   }
   break;
  case 2:
-  if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*0.0003490659f;
-  delta=g_swing_angle_speed*6.981318e-06f;
+  if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*PAL_SPEED(DEG_PER_SEC(1));
+  delta=g_swing_angle_speed*PAL_ACCEL(DEG_PER_SEC_SQ(1));
   velocity=vars->swing_angle-delta;
-  max_angle=g_swing_max_angle*0.01745329424738884f;
+  max_angle=g_swing_max_angle*DEG(1);
   position=vars->angle;
   position+=velocity;
   vars->swing_angle=velocity;
@@ -72,7 +73,7 @@ void swing_update_pal(Moby *self) {
    vars->angle=0.0f;
    vars->swing_angle*=restitution;
    PlayMobySound(0,0,self);
-   if(vars->swing_angle<=g_swing_stop_angle*0.0003490659f)moby_set_state(self,1,-1);
+   if(vars->swing_angle<=g_swing_stop_angle*PAL_SPEED(DEG_PER_SEC(1)))moby_set_state(self,1,-1);
   }
   g_swing_id=-1;
   swing_apply_to_object(self);

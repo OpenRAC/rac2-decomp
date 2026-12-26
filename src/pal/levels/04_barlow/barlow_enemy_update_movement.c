@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
@@ -35,7 +36,7 @@ void barlow_enemy_update_movement_pal(D428Object *moby) {
         heading = fast_arc_tan(vars->target[0] - moby->position[0],
                                vars->target[1] - moby->position[1]);
         heading = FastAddRotations(heading, vars->heading);
-        MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, 0.12566373f);
+        MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, PAL_SPEED(PER_SEC(DEG(360))));
         vars->steps = FloatToInt(g_barlow_enemy_move_time * 1024.0f);
         vars->time = g_barlow_enemy_move_time;
         coll_probe_ahead_of_moby_pal(moby, &vars->steps);
@@ -45,7 +46,7 @@ void barlow_enemy_update_movement_pal(D428Object *moby) {
         heading = fast_arc_tan(vars->target[0] - moby->position[0],
                                vars->target[1] - moby->position[1]);
         heading = FastAddRotations(heading, vars->heading);
-        MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, 0.12566373f);
+        MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, PAL_SPEED(PER_SEC(DEG(360))));
     }
     if (vars->ground) {
         angles.q = 0;

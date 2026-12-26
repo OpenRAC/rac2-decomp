@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -40,9 +41,9 @@ void snivelak_move_along_path(Moby *moby, float dt)
     FastVecSub(delta, point, moby->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
-    math_approach_target_with_braking(&state->path_speed, distance, g_snivelak_path_move_speed * 0.00027777778f, g_snivelak_path_move_speed * 0.00027777778f, dt);
+    math_approach_target_with_braking(&state->path_speed, distance, g_snivelak_path_move_speed * PER_SEC_SQ(1), g_snivelak_path_move_speed * PER_SEC_SQ(1), dt);
     heading = fast_arc_tan(delta[0], delta[1]);
-    math_approach_target_with_direction_mode(orientation, heading, (float *)(&state->turn_velocity), 0.00174532947f, 0.00174532947f, 0.104719773f, 0);
+    math_approach_target_with_direction_mode(orientation, heading, (float *)(&state->turn_velocity), DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
     vec_scale_to_length(step, delta, state->path_speed);
     FastVecAdd(moby->position, moby->position, step);
     if (!state->has_started) {

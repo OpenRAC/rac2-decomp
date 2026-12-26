@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/lightning_bolt.h"
 #include "vector_math.h"
 
@@ -26,7 +27,7 @@ void spark_record_claim_pal(Moby *owner, char *vel, int life)
             continue;
         slot->owner = owner;
         if (info->is_started == 0) {
-            *(VecQuad *)slot->start = *(VecQuad *)origin;
+            vec_copy(slot->start, origin);
         } else {
             offset.q = 0;
             offset.f[0] = -0.15f;
@@ -36,16 +37,16 @@ void spark_record_claim_pal(Moby *owner, char *vel, int life)
             FastVecAdd(&pos, &pos, ((char *)info->parent_moby) + 0x10);
             *(VecQuad *)slot->start = (VecQuad)pos.q;
         }
-        *(VecQuad *)slot->target = *(VecQuad *)vel;
+        vec_copy(slot->target, vel);
         slot->start[0] += math_random_float_range(-0.1f, 0.1f);
         slot->start[1] += math_random_float_range(-0.1f, 0.1f);
         slot->start[2] += math_random_float_range(-0.1f, 0.1f);
-        slot->start_angles[0] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->start_angles[1] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->start_angles[2] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->tip_angles[0] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->tip_angles[1] = math_random_float_range(-3.14159274f, 3.14159274f);
-        slot->tip_angles[2] = math_random_float_range(-3.14159274f, 3.14159274f);
+        slot->start_angles[0] = math_random_float_range(-PI, PI);
+        slot->start_angles[1] = math_random_float_range(-PI, PI);
+        slot->start_angles[2] = math_random_float_range(-PI, PI);
+        slot->tip_angles[0] = math_random_float_range(-PI, PI);
+        slot->tip_angles[1] = math_random_float_range(-PI, PI);
+        slot->tip_angles[2] = math_random_float_range(-PI, PI);
         slot->start_turns[0] = math_random_signed_float_range(0.001f, 0.005f);
         slot->start_turns[1] = math_random_signed_float_range(0.001f, 0.005f);
         slot->start_turns[2] = math_random_signed_float_range(0.001f, 0.005f);

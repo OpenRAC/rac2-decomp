@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -63,7 +64,7 @@ void sheep_board_update(Moby *owner)
 
     board = owner->pvars;
     if (0.0f < board->drop)
-        ApproachValue(&board->drop, 0.0f, 0.004166667f);
+        ApproachValue(&board->drop, 0.0f, PER_SEC_SQ(15));
     else
         ApproachValue(&board->drop, -0.2f, 0.00033333333f);
     all = 1;
@@ -86,16 +87,16 @@ void sheep_board_update(Moby *owner)
     if (board->timer != 0 && board->timer % 5 == 0)
         PlayMobySound(0, 0, g_sheep_board_tiles[0]);
     fast_dec_word_timer(&board->timer);
-    *(VecQuad *)base = *(VecQuad *)g_sheep_board_base_vector;
+    vec_copy(base, g_sheep_board_base_vector);
     base[1] += board->x - board->drop;
     base[2] += board->y;
     if (board->sway == 0.0f)
-        board->sway = g_sheep_board_sway_speed * 0.016666668f;
+        board->sway = g_sheep_board_sway_speed * PER_SEC(1);
     board->y += board->sway;
     if (g_sheep_board_y_limit < board->y)
-        board->sway = -(g_sheep_board_sway_speed * 0.016666668f);
+        board->sway = -(g_sheep_board_sway_speed * PER_SEC(1));
     else if (board->y < -g_sheep_board_y_limit)
-        board->sway = g_sheep_board_sway_speed * 0.016666668f;
+        board->sway = g_sheep_board_sway_speed * PER_SEC(1);
 
     hit = 0;
     for (i = 0; i < 24; i++) {
@@ -142,7 +143,7 @@ void sheep_board_update(Moby *owner)
             va.f[2] = 0.05f;
             matrix_mul_vec3(va.f, va.f, g_sheep_board_tiles[count] + 0xC0);
             FastVecAdd(va.f, va.f, g_sheep_board_tiles[count] + 0x10);
-            vec_scale_to_length(vb, g_sheep_board_tiles[count] + 0xC0, g_sheep_board_velocity_length * 0.016666668f);
+            vec_scale_to_length(vb, g_sheep_board_tiles[count] + 0xC0, g_sheep_board_velocity_length * PER_SEC(1));
             hoverbomb_create_projectile(g_sheep_board_tiles[count], va.f, vb);
         }
     }

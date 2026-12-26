@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/glow_marker.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -25,7 +26,7 @@ void glow_marker_update(Moby *object)
 
     if (!state)
         return;
-    state->glow_phase = FastAddRotations(state->glow_phase, 0.10471977293491364f);
+    state->glow_phase = FastAddRotations(state->glow_phase, PER_SEC(DEG(360)));
     glow = FloatToInt((FastSin(state->glow_phase) * 4.0f - 3.0f) * 128.0f);
     if (glow > 128)
         glow = 128;

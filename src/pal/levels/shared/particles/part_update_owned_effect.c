@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -54,7 +55,7 @@ interpolate:
             record->angle = FastAddRotations(record->angle, record->spin);
             if (object->state == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
                 record->phase = 1;
-                record->duration = record->timer = ((s32)(math_random_int_range(30, 45)) * 5 + 2) / 6;
+                record->duration = record->timer = PAL_FRAMES(math_random_int_range(30, 45));
                 record->size_start = record->size;
                 record->color_start = record->color;
                 record->camera_speed_start = record->camera_speed;

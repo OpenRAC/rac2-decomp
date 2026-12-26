@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -60,7 +61,7 @@ void trail_l06_projectile_update(Moby *moby) {
     }
     c0: {
         char collision[112];
-        moby->rot[0] = FastAddRotations(moby->rot[0], 0.104719773f);
+        moby->rot[0] = FastAddRotations(moby->rot[0], PER_SEC(DEG(360)));
         FastVecAdd(pos, moby->position, vars);
         make_hit_descriptor(collision, moby, 1, vars, vars->distance);
         *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
@@ -93,7 +94,7 @@ void trail_l06_projectile_update(Moby *moby) {
         light_id = g_child_slot_light_ids[vars->trail_slot];
         if (light_id >= 0) {
             light_slot = g_trail_slot_table + light_id * 32;
-            light_slot->radius -= 0.166666672f;
+            light_slot->radius -= PER_SEC(10);
             if (!(light_slot->radius <= 0)) return;
             gfx_free_point_light(g_child_slot_light_ids[vars->trail_slot]);
             g_child_slot_light_ids[vars->trail_slot] = -1;
@@ -138,7 +139,7 @@ def:
         for (j = 1; j < 4; j++) {
             float *prev = (float *)(&((Trail *)g_trail_vertex_buffer)[vars->trail_slot][i][j - 1]);
             FastVecSub(axis.f, prev, (float *)g_hero_l06_position);
-            math_apply_axis_rotation_to_quat(velocity.f, velocity.f, axis.f, math_random_float_range(0.17453295f, 0.7853982448577881f) * twist_sign);
+            math_apply_axis_rotation_to_quat(velocity.f, velocity.f, axis.f, math_random_float_range(DEG(10), DEG(45)) * twist_sign);
             twist_sign = -twist_sign;
             FastVecAdd(&((Trail *)g_trail_vertex_buffer)[vars->trail_slot][i][j], &((Trail *)g_trail_vertex_buffer)[vars->trail_slot][i][j - 1], velocity.f);
         }

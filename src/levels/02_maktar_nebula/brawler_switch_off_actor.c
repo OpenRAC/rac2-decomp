@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/camera_point_actor.h"
 #include "pvars/combat_actor.h"
 #include "pvars/maktar_path_follower.h"
@@ -72,10 +73,10 @@ void brawler_advance_damage_stage(Moby *actor) {
 
     if (state->is_hurt != 0)
         return;
-    (state->phase)++;
+    state->phase++;
     while (state->info.health <
-           (float)state->info.max_health * (3.0f - (float)state->phase) * 0.33333334f)
-        (state->phase)++;
+           (float)state->info.max_health * (3.0f - (float)state->phase) * PER_SEC(20))
+        state->phase++;
     state->is_hurt = 1;
 }
 
@@ -106,7 +107,7 @@ int brawler_is_health_below_stage(Moby *actor) {
         goto done;
     if (state->info.health <
         (float)state->info.max_health *
-            (3.0f - (float)state->phase) * 0.33333334f)
+            (3.0f - (float)state->phase) * PER_SEC(20))
         result = 1;
 done:
     return result;
@@ -372,14 +373,14 @@ void path_update_hero_heading(Moby *actor) {
                            *(float *)(p1 + 0x14) - *(float *)(p0 + 0x14));
     }
     hero_angle = fast_arc_tan(dir[0], dir[1]);
-    hero_angle = FastAddRotations(hero_angle, 3.1415927f);
+    hero_angle = FastAddRotations(hero_angle, PI);
     segment_angle = fast_subtract_rotations(segment_angle, hero_angle);
-    if (math_fabs(segment_angle) < 0.0017453294713050127f) {
+    if (math_fabs(segment_angle) < DEG_PER_SEC(6)) {
         state->unk_038 = 0.0f;
     } else {
         easing = scale * g_path_heading_easing_scale;
-        math_approach_target_with_braking(&state->unk_038, segment_angle, (easing + 0.5f) * 0.00027777778450399637f,
-                      (easing + 0.5f) * 0.00027777778450399637f, easing * 0.01666666753590107f);
+        math_approach_target_with_braking(&state->unk_038, segment_angle, (easing + 0.5f) * PER_SEC_SQ(1),
+                      (easing + 0.5f) * PER_SEC_SQ(1), easing * PER_SEC(1));
     }
     *(float *)(cam_vars + 0x1C) = 1.0f;
     *(float *)(cam_vars + 0x14) = state->unk_038;
@@ -475,7 +476,7 @@ void swaying_actor_update(Moby *actor) {
 
     if (actor->state == 0) {
         vars->p18 = (char *)&vars->f110;
-        sway_angle = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
+        sway_angle = math_random_float_range(15.0f, 40.0f) * DEG(1);
         vars->f4B4 = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
         vars->b48 = FloatToInt(15.0f);
         vars->b4A = FloatToInt(12.0f);
@@ -492,9 +493,9 @@ void swaying_actor_update(Moby *actor) {
         vars->f114 = 0.2f;
         vars->f11C = 0.4f;
         vars->f4BC = 0.0f;
-        vars->f120 = 1.5707965f;
-        vars->f140 = 0.52359885f;
-        vars->f13C = 0.0055555557f;
+        vars->f120 = DEG(90);
+        vars->f140 = DEG(30);
+        vars->f13C = PER_SEC_SQ(20);
         vars->b28 = 3;
         vars->b2E = 1;
         enemy_spawn_child_parts(actor, vars->x4C0, 0, 1);
@@ -507,7 +508,7 @@ void swaying_actor_update(Moby *actor) {
             actor->shadow_range = 0x16;
         }
     }
-    vars->f4BC = FastAddRotations(vars->f4BC, vars->f4CC * 0.017453294f);
+    vars->f4BC = FastAddRotations(vars->f4BC, vars->f4CC * DEG(1));
     enemy_attach_turn_child_parts(vars->f4BC, actor, vars->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(actor, vars->x4DC);
     if (actor->in_view != 0 && actor->state >= 3) {
@@ -519,7 +520,7 @@ void swaying_actor_update(Moby *actor) {
             *(int *)(&contact->damage) = 0;
         if (moby_apply_damage_to_object(actor, vars->x60, 0) == 5) {
             vars->fF0 = 0;
-            vars->fF4 = 0.8377582f;
+            vars->fF4 = PER_SEC(DEG(2880));
         }
         if (actor->state >= 2 && vars->b2E == 2)
             actor_tear_down(actor);
@@ -534,7 +535,7 @@ void actor_update_hit_timer(Moby *actor) {
     CombatActorVars *state = actor->pvars;
 
     if (actor->state_time < 0xFFFF)
-        (actor->state_time)++;
+        actor->state_time++;
     joint_turn_set_cheat_scale(actor, &state->joint7_turn, 7, 1, 2.5f);
     coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
@@ -578,8 +579,8 @@ void actor_revive(Moby *actor, int value) {
 
     state->info.health = (float)state->info.max_health;
     state->reaction.flags = 0;
-    moby_set_controller_speed_limits((u8 *)actor, 0.004444444552063942f, 0.13333334028720856f,
-                  0.0011635529808700085f, 0.10471977293491364f);
+    moby_set_controller_speed_limits((u8 *)actor, PER_SEC_SQ(16), PER_SEC(8),
+                  DEG_PER_SEC(4), PER_SEC(DEG(360)));
     moby_set_state(actor, 3, 0);
     actor->collision = actor->pclass->collision;
     state->reaction.phase = 0;
@@ -633,7 +634,7 @@ void actor_tear_down(Moby *actor) {
     if (actor->in_view != 0) {
         SpawnExplosion(actor->position, 0, 0x1E, 5, 5, 5, 0x2D, 1, 0.5f, 0.0f, 1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, actor, 0xC3E);
-        vec_random_direction(buffer, 0.033333335071802139f, 0.083333335816860199f);
+        vec_random_direction(buffer, PER_SEC(2), PER_SEC(5));
         FastVecAdd(buffer, buffer, state->reaction.velocity);
         part_spawn_masked_debris(actor, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
@@ -676,7 +677,7 @@ extern u8 g_actor_match_key;
    index of every 0x20-byte record of the table whose byte at +0x1A equals the current key. */
 void actor_collect_matching_indices(Moby *actor) {
     CameraPointActorVars *state = actor->pvars;
-    s16 *tbl = (s16 *)(state->ids);
+    s16 *tbl = (s16 *)state->ids;
     u8 key = g_actor_match_key;
     char *end = g_actor_entry_table_end;
     int i = 0;

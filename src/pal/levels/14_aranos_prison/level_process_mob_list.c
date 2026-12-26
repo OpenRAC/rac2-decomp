@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
@@ -35,7 +36,7 @@ void level_process_mob_list_pal(void) {
         if (moby != 0 && moby->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && (u32)moby->pvars != 0)
             math_store_angle_update_result(moby, (u8 *)(u32)moby->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
     }
-    if (g_current_map_index == 0xE && g_l14_mob_list.mode == 0) {
+    if (g_current_map_index == LEVEL_ARANOS_PRISON && g_l14_mob_list.mode == 0) {
         moby_copy_group_word_to_members();
         EmitScaledObjectParticles(*(int *)((char *)&g_l14_mob_list + 0x194));
     }

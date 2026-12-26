@@ -43,7 +43,7 @@ void moby_update_ground_contact(Moby *self, MoveController *ctl, void *target, v
     }
     position = self->position;
     if (changed) {
-        *(VecQuad *)position = *(VecQuad *)newpos;
+        vec_copy(position, newpos);
         coll_find_ground_below_object(self, ctl, 0.0f);
     }
     if (self->position[2] <= ctl->ground_height) {

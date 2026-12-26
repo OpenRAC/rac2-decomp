@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -60,8 +61,8 @@ void spawn_particles_and_draw_glow_rings_pal(Moby *obj)
     for (k = 0; k < 4; k++) {
         spacing = 20;
         frame = g_frame_l08_counter;
-        t = IntToFloat(((s32)0xFF * 5 + 2) / 6
-                          - ((s32)((frame + k * spacing) & 0xFF) * 5 + 2) / 6);
+        t = IntToFloat(PAL_FRAMES(0xFF)
+                          - PAL_FRAMES((frame + k * spacing) & 0xFF));
         color = FastTweenColor(g_seesaw_ring_color_start, g_seesaw_ring_color_end, math_fabs(0.5f - t * 0.004716981f));
         b = g_frame_l08_counter & 0xFF;
         if (k & 2)

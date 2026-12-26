@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
@@ -45,7 +46,7 @@ void homing_l04_shot_update(Moby *moby)
     probe.flags = 0x30000;
     probe.damage = 13;
     probe.has_push = 1;
-    *(VecQuad *)probe.push.f = *(VecQuad *)vars->velocity;
+    vec_copy(probe.push.f, vars->velocity);
     vec_set_length_xy(&probe, &probe, 1);
     probe.push.f[2] = 1;
     probe.push.f[3] = HIT_PUSH_MARK;
@@ -67,11 +68,11 @@ void homing_l04_shot_update(Moby *moby)
                 spark_dir[0] = math_random_float_range(-1, 1);
                 spark_dir[1] = math_random_float_range(-1, 1);
                 spark_dir[2] = math_random_float_range(-1, 1);
-                *(VecQuad *)delta = *(VecQuad *)spark_dir;
+                vec_copy(delta, spark_dir);
                 reflect_vector(spark_dir, vars, g_scratch_direction_quad);
                 vec_scale_to_length((char *)delta, (char *)delta, FastVecLength(spark_dir) * 0.5f);
                 FastVecAdd(spark_dir, spark_dir, delta);
-                vec_scale_to_length((char *)spark_dir, (char *)spark_dir, math_random_float_range(0.050000004f, 0.10000001f));
+                vec_scale_to_length((char *)spark_dir, (char *)spark_dir, math_random_float_range(PER_SEC(3), PER_SEC(6)));
                 part_spawn_velocity_particle(moby->position, spark_dir, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
             }
             moby_destroy_effects_with_burst(moby, 0);
@@ -92,7 +93,7 @@ void homing_l04_shot_update(Moby *moby)
         particle = ((unsigned char **)((u8 *)vars + 0x20))[trail_index];
         if (particle) {
             FastVecAdd(particle->position, spark_dir, delta);
-            qcopy(spark_dir, (particle->position));
+            qcopy(spark_dir, particle->position);
             particle->position[0] += math_random_signed_float_range(0, 0.075f);
             particle->position[1] += math_random_signed_float_range(0, 0.075f);
             particle->position[2] += math_random_signed_float_range(0, 0.075f);
@@ -101,10 +102,10 @@ void homing_l04_shot_update(Moby *moby)
     }
     if (math_random_int_below(5) == 0) {
         FastVecCross(spark, delta, g_homing_cross_vec);
-        math_apply_axis_rotation_to_quat(spark, spark, delta, math_random_signed_float_range(0, 3.1415927f));
+        math_apply_axis_rotation_to_quat(spark, spark, delta, math_random_signed_float_range(0, PI));
         length = FastVecLength(spark);
         if (length != 0) {
-            FastVecScale(velocity, spark, math_random_float_range(0.008333334f, 0.033333335f) / length);
+            FastVecScale(velocity, spark, math_random_float_range(PER_SEC_SQ(30), PER_SEC(2)) / length);
             part_spawn_velocity_particle(moby->position, velocity, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
         }
     }

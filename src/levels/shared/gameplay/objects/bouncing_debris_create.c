@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,11 +24,11 @@ char *bouncing_debris_create(char *parent,char *position,char *rotation)
         moby_init_child_from_parent(object,parent);
         factor=math_random_float_range(g_debris_l16_scale_min,g_debris_l16_scale_max);
         object->scale=object->pclass->scale*factor;
-        *(VecQuad *)object->position=*(VecQuad *)position;
-        *(VecQuad *)object->rot=*(VecQuad *)rotation;
-        vec_random_direction((float *)state,0.05000000447f,0.1166666746f);
-        vec_random_direction((float *)&state->pitch_speed,g_debris_l16_angle_min*0.0002908882452f,g_debris_l16_angle_max*0.0002908882452f);
-        *(float *)((char *)state+0x20)=math_random_float_range(g_debris_spin_min,g_debris_spin_max)*0.0002777777845f;
+        vec_copy(object->position, position);
+        vec_copy(object->rot, rotation);
+        vec_random_direction((float *)state,PER_SEC(3),PER_SEC(7));
+        vec_random_direction((float *)&state->pitch_speed,g_debris_l16_angle_min*DEG_PER_SEC(1),g_debris_l16_angle_max*DEG_PER_SEC(1));
+        *(float *)((char *)state+0x20)=math_random_float_range(g_debris_spin_min,g_debris_spin_max)*0.00027777778f;
         state->timer_24=math_random_int_range(g_debris_l16_life_min,g_debris_l16_life_max);
     }
     return object;

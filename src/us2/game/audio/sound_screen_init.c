@@ -27,7 +27,7 @@ void sound_screen_init_us2(UiSoundScreen *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 255.0f;
-    (object->position)[1] = 195.0f;
+    object->position[1] = 195.0f;
     child = &object->prompts;
     widget = &object->first_bar;
     secondWidget = &object->second_bar;

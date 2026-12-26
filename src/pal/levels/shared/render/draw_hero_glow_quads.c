@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
 #include "game/render.h"
@@ -28,13 +29,13 @@ void DrawHeroGlowQuads_pal(void)
     if (g_hero.glow_quads_timer) {
         value = IntToFloat(g_hero.glow_quads_timer);
         divisor = IntToFloat(15);
-        value = value * 3.1415927f;
+        value = value * PI;
         value = FastSin(value / divisor);
         alpha = FloatToInt((value * 0.5f + 0.5f) * 80.0f);
         gfx_set_clear_color_packet(0xAA, 0, 0, alpha);
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     }
-    if (g_hero.vehicle_mode == 3) {
+    if (g_hero.vehicle_mode == HERO_AS_HOLOGUISE) {
         unsigned int tint = g_hero.glow_color;
         float (*glow)[4] = g_hero.glow_pos;
         int remaining = 2;
@@ -52,7 +53,7 @@ void DrawHeroGlowQuads_pal(void)
                 if (peak < g_hero.body_scale[2]) peak = g_hero.body_scale[2];
                 FastTweenColor(0xC0000028U, 0x28, peak);
             }
-            gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0xC0000028U, 0.05700000002980232f, 0.08f);
+            gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0xC0000028U, 0.057f, 0.08f);
         }
         for (index = 0; index < g_hero.draw_queue_count; index++)
             gfx_l00_draw_billboard_quad(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
@@ -60,14 +61,14 @@ void DrawHeroGlowQuads_pal(void)
     } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0x300000C0U, 0.25f, 0.08f);
     } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
-        size = g_hero.antenna_flash_timer ? 0.101500004529953f : 0.07f;
+        size = g_hero.antenna_flash_timer ? 0.101500005f : 0.07f;
         if (g_cheats[CHEAT_BIG_HEAD_CLANK]) {
             g_hero.glow_pos[3][2] -= 0.01f;
             size *= 1.7f;
         } else {
             g_hero.glow_pos[3][2] -= 0.02f;
         }
-        ApproachValue(&g_hero.antenna_glow_size, size, 0.0036000002f);
+        ApproachValue(&g_hero.antenna_glow_size, size, PAL_SPEED(0.003f));
         gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], g_hero.antenna_glow_color, g_hero.antenna_glow_size, 0.08f);
     }
 }

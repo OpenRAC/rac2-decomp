@@ -32,14 +32,14 @@ int actor_choose_path_goal(Moby *moby)
                 else
                     vars->start_behavior = 1;
             } else {
-                *(VecQuad *)goalPoint = *(VecQuad *)&g_hero.motion;
+                vec_copy(goalPoint, &g_hero.motion);
                 vars->start_behavior = 0;
             }
         } else {
             char *goalPoint = (char *)vars->point;
 
             if (moby_find_nearest_target(moby, goalPoint, vars->speed) == 2) {
-                *(VecQuad *)goalPoint = *(VecQuad *)&g_hero.motion;
+                vec_copy(goalPoint, &g_hero.motion);
                 vars->start_behavior = 0;
             } else if (vec_distance_xy(moby->position, goalPoint) < 8.0f) {
                 vars->start_behavior = 2;
@@ -48,7 +48,7 @@ int actor_choose_path_goal(Moby *moby)
             }
         }
     } else if (vars->attacker == g_hero.moby) {
-        *(VecQuad *)vars->point = *(VecQuad *)&g_hero.motion;
+        vec_copy(vars->point, &g_hero.motion);
     }
     weapon_select_aim_target(moby, -1, vars->blast_scale * 20.0f, 10.0f, 0, 0);
     return vars->start_behavior;

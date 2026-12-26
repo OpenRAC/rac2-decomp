@@ -19,7 +19,7 @@ int space_ship_trace_safe_point_ahead(Moby *obj) {
     v.axis = 0;
     *(float *)&v.axis = 4.0f;
     v.start = v.end;
-    *(float *)((char *)&v.axis + 4) = (float)math_random_int_below(8) * 0.4285714626312256f + -1.5f;
+    *(float *)((char *)&v.axis + 4) = (float)math_random_int_below(8) * 0.42857146f + -1.5f;
     *(float *)((char *)&v.axis + 8) = st->move.clearance + st->move.radius;
     v.end = v.axis;
     FastVecScale(&v.start, obj->rot_rows[2], *(float *)((char *)&v.start + 8));

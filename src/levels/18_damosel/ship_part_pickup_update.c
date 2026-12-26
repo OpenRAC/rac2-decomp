@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/ship_part_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -30,13 +31,13 @@ void ship_part_pickup_update(Moby *obj) {
         if (g_game_flag_table.second_086 || g_item_owned_flags[ITEM_HYPNOMATIC]) {
             DeleteMoby(obj);
         } else {
-            obj->rot[2] = FastAddRotations(obj->rot[2], 0.087266475f);
+            obj->rot[2] = FastAddRotations(obj->rot[2], DEG(5));
             for (i = 0; i < 2; i++) {
                 size = math_random_float_range(2.0f, 5.0f);
                 sign = math_random_int_below(2);
                 if (!sign) sign--;
                 angle = math_random_angle();
-                pitch = math_random_float_range(0.3490659f, 1.5358898639678955f);
+                pitch = math_random_float_range(DEG(20), DEG(88));
                 vec_build_spherical_offset(velocity, math_random_float_range(0.05f, 0.1f), angle, pitch);
                 qcopy(point, obj->position);
                 point[0] += math_random_signed_float_range(0.0f, 0.15f);

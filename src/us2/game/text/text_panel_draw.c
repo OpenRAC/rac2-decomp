@@ -40,32 +40,32 @@ void text_panel_draw_us2(UiTextBox *object)
                  (int)((object->position)[1] + (float)object->half_height), 0xfffff0, colors);
     corner = g_text_panel_corner_offset;
     edge = g_text_panel_edge_offset;
-    widget_set_position(top, ((object->position)[0] - (float)object->half_width) - corner.x,
-                      ((object->position)[1] - (float)object->half_height) - corner.y, 0.0f, 0.0f);
+    widget_set_position(top, (object->position[0] - (float)object->half_width) - corner.x,
+                      (object->position[1] - (float)object->half_height) - corner.y, 0.0f, 0.0f);
     widget_set_scale(top, -1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(top);
-    widget_set_position(top, (object->position)[0] + (float)object->half_width + corner.x + 1.0f,
-                      ((object->position)[1] - (float)object->half_height) - corner.y, 0.0f, 0.0f);
+    widget_set_position(top, object->position[0] + (float)object->half_width + corner.x + 1.0f,
+                      (object->position[1] - (float)object->half_height) - corner.y, 0.0f, 0.0f);
     widget_set_scale(top, 1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(top);
-    widget_set_position(side, (object->position)[0] + (float)object->half_width + edge.x,
-                       ((object->position)[1] - (float)object->half_height) - edge.y, 0.0f, 0.0f);
+    widget_set_position(side, object->position[0] + (float)object->half_width + edge.x,
+                       (object->position[1] - (float)object->half_height) - edge.y, 0.0f, 0.0f);
     widget_set_scale(side, 1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(side);
-    widget_set_position(side, ((object->position)[0] - (float)object->half_width) - edge.x + 1.0f,
-                       ((object->position)[1] - (float)object->half_height) - edge.y, 0.0f, 0.0f);
+    widget_set_position(side, (object->position[0] - (float)object->half_width) - edge.x + 1.0f,
+                       (object->position[1] - (float)object->half_height) - edge.y, 0.0f, 0.0f);
     widget_set_scale(side, -1.0f, 1.0f, 0.0f, 0.0f);
     sprite_draw(side);
-    widget_set_position(side, (object->position)[0] + (float)object->half_width + edge.x,
-                       (((object->position)[1] - (float)object->half_height) - edge.y) + object->height, 0.0f, 0.0f);
+    widget_set_position(side, object->position[0] + (float)object->half_width + edge.x,
+                       ((object->position[1] - (float)object->half_height) - edge.y) + object->height, 0.0f, 0.0f);
     widget_set_scale(side, 1.0f, -1.0f, 0.0f, 0.0f);
     sprite_draw(side);
-    widget_set_position(side, (((object->position)[0] - (float)object->half_width) - edge.x) + 1.0f,
-                       (((object->position)[1] - (float)object->half_height) - edge.y) + object->height, 0.0f, 0.0f);
+    widget_set_position(side, ((object->position[0] - (float)object->half_width) - edge.x) + 1.0f,
+                       ((object->position[1] - (float)object->half_height) - edge.y) + object->height, 0.0f, 0.0f);
     widget_set_scale(side, -1.0f, -1.0f, 0.0f, 0.0f);
     sprite_draw(side);
-    x = (object->position)[0];
-    y = (object->position)[1];
+    x = object->position[0];
+    y = object->position[1];
     text_x = (int)((x - (float)object->half_width) + (float)object->text_x);
     text_y = (int)(y - (float)object->half_height);
     if ((int)object->lines[0]) {

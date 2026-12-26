@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
@@ -15,11 +16,11 @@ void chainblade_step_follow_point(Moby *self) {
     char *goal = state->waypoint;
     float v[4];
 
-    if (fast_vec_dist(current, goal) < 0.8333334f) {
-        *(VecQuad *)current = *(VecQuad *)goal;
+    if (fast_vec_dist(current, goal) < PER_SEC(50)) {
+        vec_copy(current, goal);
     } else {
         FastVecSub(v, goal, current);
-        vec_scale_to_length((char *)v, (char *)v, 0.8333334f);
+        vec_scale_to_length((char *)v, (char *)v, PER_SEC(50));
         v[0] = v[0] * FastCos(state->orbit_angle) -
                v[1] * FastSin(state->orbit_angle);
         v[1] = v[0] * FastSin(state->orbit_angle) +

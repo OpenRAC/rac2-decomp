@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/effect_record.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -49,17 +51,17 @@ void ship_spawn_engine_flame_pal(void *object, int index, int alternate)
  count1 = FloatToInt(count + 25.0f);
  count2 = FloatToInt(count + 15.0f);
  start = strength * 0.375f + 0.375f;
- end = strength * 0.09999999403953552f + 0.09999999403953552f;
- inner = strength * 0.02499999850988388f + 0.02499999850988388f;
- outer = strength * 0.024999991059303284f + 0.175f;
- width = strength * 0.07499999552965164f + 0.07499999552965164f;
+ end = strength * 0.099999994f + 0.099999994f;
+ inner = strength * 0.024999999f + 0.024999999f;
+ outer = strength * 0.024999991f + 0.175f;
+ width = strength * 0.074999996f + 0.074999996f;
  color1 = FastTweenColor(0x40204080, 0x40205080, strength);
  color2 = FastTweenColor(-1, -1, strength);
  FastVecScale(step, matrix, -radius);
  part_draw_sprite_trail(pos, step, count1, start, end, width, color1);
  if (index == 0) {
   FastVecScale(step, matrix, -small);
-  part_draw_sprite_trail(pos, step, count2, outer, inner, 0.07499999552965164f, color2);
+  part_draw_sprite_trail(pos, step, count2, outer, inner, 0.074999996f, color2);
  }
  part_update_effect_records(object);
  effect.start_color = FastTweenColor(0x2f7f, 0x7f7f, math_random_float_range(0.0f, 1.0f));
@@ -74,8 +76,8 @@ void ship_spawn_engine_flame_pal(void *object, int index, int alternate)
  vec_clear_128(effect.velocity);
  qcopy(effect.velocity, g_engine_flame_velocity);
  effect.angle = math_random_angle();
- effect.turn = math_random_float_range(90.0f, 180.0f) * 0.0003490659f;
- effect.timer = effect.life = ((s32)(math_random_int_range(70, 90)) * 5 + 2) / 6;
+ effect.turn = math_random_float_range(90.0f, 180.0f) * PAL_SPEED(DEG_PER_SEC(1));
+ effect.timer = effect.life = PAL_FRAMES(math_random_int_range(70, 90));
  effect.texture = 5;
  effect.flags = 1;
  if (!alternate) effect.flags = ((g_scene_playback_state.frame % 2 + 1) << 1) | 1;

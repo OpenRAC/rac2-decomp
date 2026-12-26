@@ -57,10 +57,10 @@ void guard_init_state_with_partner_pal(Moby *moby) {
     { float first,second,third,fourth;
     acceleration=g_guard_acceleration*0.00040000002f;
     vars->move.walk_anim=12;vars->move.run_anim=11;
-    second=g_guard_anim_rate_b*0.020000001f;third=g_guard_anim_rate_c*6.981318e-06f;
+    second=g_guard_anim_rate_b*0.020000001f;third=g_guard_anim_rate_c*6.981318e-6f;
     fourth=g_guard_anim_rate_d*0.0003490659f;first=g_guard_anim_rate_a*0.00040000002f;
     vars->move.radius=0.7f;vars->move.clearance=0.5f;vars->move.max_step_up=0.5f;vars->move.max_step_down=0.5f;
-    vars->move.max_slope=0.7853982448577881f;vars->move.walk_angle=0.349065899848938f;
+    vars->move.max_slope=0.78539824f;vars->move.walk_angle=0.3490659f;
     vars->move.gravity=acceleration;
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
@@ -81,7 +81,7 @@ void guard_init_state_with_partner_pal(Moby *moby) {
             Moby *child;
             moby_transform_joint_to_world(vars->torso,i,pos);FastVecSub(pos,pos,vars->torso->position);
             child=part_spawn_flying_fragment_pal(vars->torso,0xD66,pos,g_zero_l12_vec,0,0,g_zero_l12_vec,g_zero_l12_vec,g_zero_l12_vec,0);
-            if(child && child->oclass==0xD66 && child->state!=254 && child->state!=253) {
+            if(child && child->oclass==0xD66 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
                 child->draw_dist=(u16)moby->draw_dist;*(u8 **)(((u8 *)vars->arms)+i*4)=child;child->flags|=2;
             }
         }

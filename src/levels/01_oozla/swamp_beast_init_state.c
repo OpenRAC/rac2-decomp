@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "vector_math.h"
@@ -48,8 +49,8 @@ void swamp_beast_init_state(Moby *object)
     if (state->scale == 0.0f) state->scale = 1.0f;
     state->info.weight = 3;
     state->info.radius = 6;
-    angularStep = g_swamp_beast_angular_step_param * 0.00029088825f;
-    movementStep = g_swamp_beast_move_step_param * 0.016666668f;
+    angularStep = g_swamp_beast_angular_step_param * DEG_PER_SEC(1);
+    movementStep = g_swamp_beast_move_step_param * PER_SEC(1);
     state->info.aim_height = 0.5f;
     state->unk_210 = 1.0f;
     state->unk_21C = 5.0f;
@@ -58,17 +59,17 @@ void swamp_beast_init_state(Moby *object)
     state->movement_step = movementStep;
     handle = math_random_int_range(120,0);
     scale = state->scale;
-    acceleration = g_swamp_beast_accel_param*(scale*0.00027777778f);
-    velocity = g_swamp_beast_speed_param*(scale*0.016666668f);
-    angularAcceleration = g_swamp_beast_angular_accel_param*(scale*0.0000048481375f);
-    angularVelocity = g_swamp_beast_angular_speed_param*(scale*0.00029088825f);
+    acceleration = g_swamp_beast_accel_param*(scale*PER_SEC_SQ(1));
+    velocity = g_swamp_beast_speed_param*(scale*PER_SEC(1));
+    angularAcceleration = g_swamp_beast_angular_accel_param*(scale*DEG_PER_SEC_SQ(1));
+    angularVelocity = g_swamp_beast_angular_speed_param*(scale*DEG_PER_SEC(1));
     state->move.radius = 1.0f;
     state->handle = handle;
     state->move.clearance = 0.2f;
     state->move.max_step_up = 0.25f;
-    state->move.max_slope = 0.52359885f;
+    state->move.max_slope = DEG(30);
     state->move.max_step_down = 0.25f;
-    state->move.walk_angle = 0.52359885f;
+    state->move.walk_angle = DEG(30);
     state->move.gravity = 0.005f;
     moby_set_controller_speed_limits(object,acceleration,velocity,angularAcceleration,angularVelocity);
     if (state->chase_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->chase_path]);

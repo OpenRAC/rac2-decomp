@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,7 +30,7 @@ int chainblade_should_take_off_pal(Moby *self) {
         return 0;
     }
     if (timer < 0x1F5) {
-        delta = (((int)(0x1F4 - state->throw_frames) * 5 + 2) / 6);
+        delta = PAL_FRAMES(0x1F4 - state->throw_frames);
         if (delta > 0) {
             if (math_random_int_below(delta) != 0) {
                 return 0;

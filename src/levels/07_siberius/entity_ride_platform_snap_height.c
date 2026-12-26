@@ -30,8 +30,8 @@ void entity_ride_platform_snap_height(Moby *moby)
 
     if (platform == 0) {
         pos = moby->position;
-        *(VecQuad *)probe_start = *(VecQuad *)pos;
-        *(VecQuad *)probe_end = *(VecQuad *)pos;
+        vec_copy(probe_start, pos);
+        vec_copy(probe_end, pos);
         probe_start[2] += 2.0f;
         probe_end[2] -= 3.0f;
         if (CollLine(probe_start, probe_end, 0, moby, 0) && g_collision_l07_result.moby != 0) {
@@ -45,7 +45,7 @@ void entity_ride_platform_snap_height(Moby *moby)
             vars->move.flags |= 0x100;
         }
     } else {
-        *(VecQuad *)vars->home = *(VecQuad *)moby->position;
+        vec_copy(vars->home, moby->position);
         if (moby->state == 7 || moby->state == 11)
             coll_apply_push_to_object(moby, platform, vars->platform_position, vars->platform_rotation, moby->position, moby->rot);
         else

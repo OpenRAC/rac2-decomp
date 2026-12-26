@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* part_spawn_goal_score_pal, the PAL copy of part_spawn_goal_score: the same C, where scale math_random_int_range(g_goal_score_state_min, g_goal_score_state_max). */
 
@@ -20,10 +21,10 @@ void part_spawn_goal_score_pal(void *unused, void *source)
         char *second = buffer + 0x10;
         float scale = 0.020000001f;
         int state, random;
-        vec_random_direction(buffer, 0.0f, 0.0333000011742115f);
+        vec_random_direction(buffer, 0.0f, 0.0333f);
         FastVecAdd(buffer, buffer, source);
         vec_random_direction(second, g_goal_score_speed_min * scale, g_goal_score_speed_max * scale);
-        state = (unsigned char)(((int)(math_random_int_range(g_goal_score_state_min, g_goal_score_state_max)) * 5 + 2) / 6);
+        state = (unsigned char)(PAL_FRAMES(math_random_int_range(g_goal_score_state_min, g_goal_score_state_max)));
         random = (unsigned char)math_random_int_below(255);
         part_spawn_hero_relative(buffer, second, g_goal_score_particle_color, state, random, 0, g_goal_score_particle_size);
     }

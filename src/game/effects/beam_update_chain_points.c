@@ -1,5 +1,7 @@
 /* beam_update_chain_points: beam chain update, the small cousin of the F4 family's chain loop. */
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -58,9 +60,9 @@ void beam_update_chain_points(Moby *actor)
     ThingInfo *info;
     float segments_left;
 
-    if (g_current_map_index == 1 && g_game_l00_mode == GAME_MODE_CUTSCENE)
+    if (g_current_map_index == LEVEL_OOZLA && g_game_l00_mode == GAME_MODE_CUTSCENE)
         beam = g_beam_state_primary;
-    if (g_current_map_index == 0x14 && g_game_l00_mode == GAME_MODE_CUTSCENE)
+    if (g_current_map_index == LEVEL_YEEDIL && g_game_l00_mode == GAME_MODE_CUTSCENE)
         beam = g_beam_state_secondary;
     len = g_chain_beam_length_scale * 0.05f;
     g_chain_wave_phase = FastAddRotations(g_chain_wave_phase, g_chain_wave_phase_speed);
@@ -90,7 +92,7 @@ void beam_update_chain_points(Moby *actor)
     vec_scale_to_length(&dir, &dir, 1.0f);
     if (beam->target != 0) {
         FastVecCross(&side, &dir, g_hero.gravity_dir);
-        math_apply_axis_rotation_to_quat(&dir, &dir, &side, 0.17453295f);
+        math_apply_axis_rotation_to_quat(&dir, &dir, &side, DEG(10));
     }
     FastVecScale(&last, &dir, len);
     qcopy(g_chain_beam_points[0], beam);
@@ -146,7 +148,7 @@ void beam_update_chain_points(Moby *actor)
         wave = wave * FastSin(angle);
         g_chain_wave_values[i] = wave;
         g_chain_beam_points[1][i].f[2] += wave;
-        wave = FastAddRotations(fast_arc_tan(side.f[0], side.f[1]), 1.5707965f);
+        wave = FastAddRotations(fast_arc_tan(side.f[0], side.f[1]), DEG(90));
         {
             float r2 = g_chain_radial_scale * FastCos(angle);
             delta.f[0] = FastCos(wave) * r2;
@@ -159,8 +161,8 @@ void beam_update_chain_points(Moby *actor)
     } while (i < 0x14);
     qcopy(&beam->end, g_chain_beam_end);
     {
-        float pitch = math_random_signed_float_range(0.52359885f, 1.0471977f);
-        float yaw = math_random_float_range(-0.52359885f, 1.0471977f);
+        float pitch = math_random_signed_float_range(DEG(30), DEG(60));
+        float yaw = math_random_float_range(-DEG(30), DEG(60));
         FastVecScale(&tip, &dir, g_chain_tip_scale);
         math_apply_axis_rotation_to_quat(&tip, &tip, g_hero.basis[1], yaw);
         math_apply_axis_rotation_to_quat(&tip, &tip, g_hero.basis[2], pitch);

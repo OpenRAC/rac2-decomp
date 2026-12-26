@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
@@ -26,9 +27,9 @@ int security_robot_try_start_attack(Moby *object)
         return 0;
     targetRecord = state->partner;
     if (targetRecord != 0)
-        *(VecQuad *)targetPos = *(VecQuad *)(targetRecord + 0x10);
+        vec_copy(targetPos, targetRecord + 0x10);
     else
-        *(VecQuad *)targetPos = *(VecQuad *)&g_hero.motion;
+        vec_copy(targetPos, &g_hero.motion);
     if (state->active != 0) {
         FastVecSub(offset, targetPos, object->position);
         angleToTarget = vec_get_heading_angle(object, offset, state->last_target);
@@ -37,7 +38,7 @@ int security_robot_try_start_attack(Moby *object)
                             object->rot[2]);
     }
     if (fast_vec_dist(object->position, targetPos) < 4.0f) {
-        if (angleToTarget < 0.26179942f) {
+        if (angleToTarget < DEG_PER_SEC(900)) {
             if (math_random_int_below(4) == 0) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -29,16 +30,16 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         entity->in_view = 1;
         entity->state = 0;
         entity->light = q->light;
-        *(VecQuad *)entity->position = *(VecQuad *)p;
+        vec_copy(entity->position, p);
         p = entity->pvars;
-        *(VecQuad *)p = *(VecQuad *)direction;
+        vec_copy(p, direction);
         p->owner = q;
         p->damage = speed;
-        *(float *)(&p->pad_18[8]) = 0.1500000059604645f;
+        *(float *)(&p->pad_18[8]) = 0.15f;
         ((Moby *)entity)->flags |= 0x208;
 
         entity->rot[2] =
-            FastAddRotations(fast_arc_tan(*(float *)direction, *(float *)(direction + 4)), 1.5707964906692505f);
+            FastAddRotations(fast_arc_tan(*(float *)direction, *(float *)(direction + 4)), DEG(90));
         entity->rot[0] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
         angle = math_random_angle();
 
@@ -52,8 +53,8 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         ((Moby *)entity)->scale = g_effect_object_scale;
         p->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(entity->position, 0xF, scale * 0.30000001192092896f, scale, g_sign_sparkle_color_a, 0, 0xA, (int)g_default_l13_effect_vector, 0.0f, 0);
-        part_spawn_ground_effect(entity->position, 0xF, scale * 0.03999999910593033f, scale * 0.4000000059604645f, g_sign_sparkle_color_b, 1, -0xA, (int)g_default_l13_effect_vector, 0.0f, 0);
+        part_spawn_ground_effect(entity->position, 0xF, scale * 0.3f, scale, g_sign_sparkle_color_a, 0, 0xA, (int)g_default_l13_effect_vector, 0.0f, 0);
+        part_spawn_ground_effect(entity->position, 0xF, scale * 0.04f, scale * 0.4f, g_sign_sparkle_color_b, 1, -0xA, (int)g_default_l13_effect_vector, 0.0f, 0);
         PlayMobySound(0, 0, entity);
     }
     return entity;

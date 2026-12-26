@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 
 /* tv_l12_screens_update_us2, the USA v2.00 copy of tv_l01_screens_update: the same C with one more
@@ -27,9 +28,9 @@ void tv_l12_screens_update_us2(Moby *moby) {
         }
         if (state != 0) {
             if (ref_L12_0041A0D0_00 == 2) {
-                ref_L12_0041A0D0_02(moby, state + 0xC, 0x80AABED2, 0x80466464, 0.05526876822113991f);
+                ref_L12_0041A0D0_02(moby, state + 0xC, 0x80AABED2, 0x80466464, DEG_PER_SEC(190));
             } else {
-                ref_L12_0041A0D0_02(moby, state + 0xC, 0x8096AAAA, 0x80466464, 0.03781547397375107f);
+                ref_L12_0041A0D0_02(moby, state + 0xC, 0x8096AAAA, 0x80466464, PER_SEC(DEG(130)));
             }
         }
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ void mothership_spring_second_measure_pal(Moby *boss) {
     if (state->is_rising != 0)
         return;
     math_step_value_toward_target((float *)&state->height_offset, (float *)&state->height_speed, state->height_goal,
-                  0.024f, 0.024f, 0.49000004f);
+                  0.024f, 0.024f, PAL_SPEED(PER_SEC(24.5f)));
     state->move.braking *= 2.0f;
     if (math_fabs(state->height_offset - state->height_goal) < 0.1f) {
         state->is_rising = 1;

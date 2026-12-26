@@ -1,5 +1,14 @@
 #include "common.h"
+#include "units.h"
 #include "game/camera.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "vector_math.h"
 
 #include "pvars/homing_bomb.h"
 #include "pvars/siberius_beam.h"
@@ -7,6 +16,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+
 
 extern f32 g_boss_cam_distance __attribute__((sda));
 
@@ -23,7 +33,6 @@ extern f32 g_bomb_scale __attribute__((sda));
 
 
 /* Seeds the two shared field defaults, then fills the 0x450 record once. */
-extern u8 *cam_alloc_override_slot_pal(s32);
 
 typedef struct { f32 x, y; u8 pad08[0x2C]; u32 color; } Effect;
 typedef struct { u8 pad[0x450]; Effect *effect; } EffectState;
@@ -48,10 +57,3 @@ void boss_setup_screen_effect_pal(Moby *moby)
         }
     }
 }
-
-/* Arms the spinner on the first pass, otherwise steers its 0x20 angle down. */
-/* Steers the 0x54 yaw toward the argument and refreshes the two 0xF8 angles. */
-
-/* Feeds the four 0xA8 ids to the shared geometry pass. */
-
-extern f32 g_bomb_scale __attribute__((sda));

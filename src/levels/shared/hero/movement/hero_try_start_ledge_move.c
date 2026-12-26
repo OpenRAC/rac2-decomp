@@ -6,11 +6,11 @@
  * `(use (const_int 0))` after the else arm's call, which ends its block, so jump2 cross-jumps
  * only the 0x34 arm into the first transition's call and the 0x32 arm keeps its own call, as
  * retail does. Separate `return 1` statements, or a shared mode variable, merge all three. */
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int g_pad_pressed_flags;
 extern int g_hero_ledge_move_flag;
 /* Decides which ledge-grab or climb move the hero starts when close to a ledge, if any. */
 int hero_try_start_ledge_move(void)
@@ -38,7 +38,7 @@ int hero_try_start_ledge_move(void)
     qcopy(&end, &start);
     end.f[2] += 0.3f;
     if (CollLine(&start, &end, 2, object, 0) != 0) {
-        if (g_hero.pack_disabled == 0 && (g_pad_pressed_flags & 10) != 0)
+        if (g_hero.pack_disabled == 0 && (g_pad_state.held & (PAD_R2 | PAD_R1)) != 0)
             hero_l00_set_move_state(HERO_STATE_HYDRO_PACK_DASH, 1);
         else
             hero_l00_set_move_state(HERO_STATE_SWIM, 1);

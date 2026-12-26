@@ -9,7 +9,7 @@
 u8 *moby_spawn_linked_child(Moby *owner, int type) {
     Moby *object;
     NanotechBallVars *data;
-    if ((signed char)(owner->state) < 0)
+    if ((signed char)owner->state < 0)
         return 0;
     object = CreateMoby(0x326 /* moby class 806 */);
     if (object) {
@@ -20,7 +20,7 @@ u8 *moby_spawn_linked_child(Moby *owner, int type) {
         data->uses_second_colors = type;
         object->collision = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        *(VecQuad *)object->position = *(VecQuad *)owner->position;
+        vec_copy(object->position, owner->position);
     }
     return object;
 }

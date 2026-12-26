@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/usage_stat.h"
 #include "game/moby.h"
 #include "globals/level_state_block.h"
@@ -77,7 +78,7 @@ void jamming_array_update_subtitle_triggers_pal(char *moby_arg) {
         }
         if (g_progress_statistics[35].count == 0 ||
             0x15F90u <
-                (unsigned int)(((s32)(g_frame_counter[0]) * 5 + 2) / 6 - g_progress_statistics[35].last_time)) {
+                (unsigned int)(PAL_FRAMES(g_frame_counter[0]) - g_progress_statistics[35].last_time)) {
             if (g_hero.state.current == HERO_STATE_IDLE && g_frame_l26_counter[0] >= 0x3E9) {
                 unsigned int flags = g_subtitle_history[12].level_mask;
                 mask = 1u << g_current_map_index[0];

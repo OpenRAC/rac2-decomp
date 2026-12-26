@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -36,11 +37,11 @@ void hero_update_pal(void) {
     hero_process_action_command();
     {
         Hero *hero = &g_hero;
-        if (hero->vehicle_mode == 1) {
+        if (hero->vehicle_mode == HERO_AS_CLANK) {
             hero_find_ledge_grab_pal(hero->motion.pos, hero->motion.rot, hero->ledge_pull_pos);
             UpdateHeroMotionResponseParameters_pal();
         }
-        if (hero->vehicle_mode == 2) {
+        if (hero->vehicle_mode == HERO_AS_GIANT_CLANK) {
             if (hero->state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                 snd_update_slot_object(8, (void *)hero->moby, 10);
             } else {
@@ -64,10 +65,10 @@ void hero_update_pal(void) {
                 }
                 if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
-                    g_hero_tuning_block.unk_1498 = 0.38880002f;
-                    g_hero_tuning_block.unk_1494 = 0.053280003f;
-                    g_hero_tuning_block.unk_1334 = 0.036000002f;
-                    g_hero_tuning_block.unk_1338 = 0.38880002f;
+                    g_hero_tuning_block.unk_1498 = PAL_ACCEL(0.27f);
+                    g_hero_tuning_block.unk_1494 = PAL_ACCEL(0.037f);
+                    g_hero_tuning_block.unk_1334 = PAL_ACCEL(0.025f);
+                    g_hero_tuning_block.unk_1338 = PAL_ACCEL(0.27f);
                     if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->lock_dir, 0);
                     else angle = fast_subtract_rotations(hero->lock_yaw, hero->motion.rot[2]);
                     g_hero_tuning_block.angle = angle;
@@ -87,7 +88,7 @@ void hero_update_pal(void) {
         hero_update_moby_from_hero();
         gfx_fade_screen_effect();
         ApplyHeroAxisScales();
-        if (hero->vehicle_mode == 1) {
+        if (hero->vehicle_mode == HERO_AS_CLANK) {
             g_hero_tuning_block.rate = g_hero_update_rate;
             UpdateHeroGlowAndExtraManipulators_pal();
             UpdateHeroJointEffect_pal();

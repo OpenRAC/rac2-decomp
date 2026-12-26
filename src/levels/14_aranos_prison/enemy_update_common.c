@@ -6,6 +6,7 @@
  * moby_set_state on a hit.
  */
 #include "common.h"
+#include "units.h"
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -50,14 +51,14 @@ int enemy_update_common(Moby *o)
         DAMAGE(p)->f3c = 0.15f;
         DAMAGE(p)->hit_anim_mode = 2;
         DAMAGE(p)->f34 = DAMAGE(p)->f30 = 1.0f;
-        turn = g_enemy_turn_degrees * 0.017453294f;
+        turn = g_enemy_turn_degrees * DEG(1);
         DAMAGE(p)->f40 = o->position[2] - 3.0f;
         ((ClimbingEnemyVars *)p)->move.clearance = 0.3f;
         ((ClimbingEnemyVars *)p)->move.radius = 1.0f;
-        ((ClimbingEnemyVars *)p)->move.max_speed = 0.10000001f;
+        ((ClimbingEnemyVars *)p)->move.max_speed = PER_SEC(6);
         ((ClimbingEnemyVars *)p)->move.braking = ((ClimbingEnemyVars *)p)->move.accel = 0.005f;
-        ((ClimbingEnemyVars *)p)->move.turn_braking = ((ClimbingEnemyVars *)p)->move.turn_accel = 0.0034906589f;
-        ((ClimbingEnemyVars *)p)->move.max_slope = 3.1415927f;
+        ((ClimbingEnemyVars *)p)->move.turn_braking = ((ClimbingEnemyVars *)p)->move.turn_accel = DEG(0.2f);
+        ((ClimbingEnemyVars *)p)->move.max_slope = PI;
         *(float *)(p + 0x12C) = math_random_int_below(2) ? -turn : turn;
         ((ClimbingEnemyVars *)p)->move.weave_min_frames = g_enemy_u16_param_a;
         ((ClimbingEnemyVars *)p)->move.weave_max_frames = g_enemy_u16_params[0];

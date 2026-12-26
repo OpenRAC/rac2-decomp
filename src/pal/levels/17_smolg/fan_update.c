@@ -1,9 +1,10 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 /* fan_l17_update_pal, the PAL copy of fan_l17_update: the same C, where 1.0f / 60.0f becomes
-   0.020000001f; 0.0011111112544313073f becomes 0.0015584417f; 0.0005555556272156537f becomes
+   0.020000001f; 0.0011111113f becomes 0.0015584417f; 0.0005555556f becomes
    0.0007894737f. */
 #include "pvars/fan.h"
 #include "structs/moby.h"
@@ -34,7 +35,7 @@ void fan_l17_update_pal(Moby *obj)
         }
         if (!(FastDiffRots(obj->rot[2],
                           fast_arc_tan(g_hero.motion.pos[0] - obj->position[0],
-                                      g_hero.motion.pos[1] - obj->position[1])) < 1.5707965f)) {
+                                      g_hero.motion.pos[1] - obj->position[1])) < DEG(90))) {
             break;
         }
         if (g_hero.grounded_frames != 0) {
@@ -62,7 +63,7 @@ void fan_l17_update_pal(Moby *obj)
     }
     if (obj->state != 3) {
         if (obj->position[2] <= g_hero.motion.pos[2]) {
-            *(VecQuad *)dir = *(VecQuad *)&g_hero.motion;
+            vec_copy(dir, &g_hero.motion);
             if (coll_is_point_inside_bounds(obj, (VecQuad *)dir, vars->limit_y, vars->limit_x)) {
                 obj->state = 2;
                 return;

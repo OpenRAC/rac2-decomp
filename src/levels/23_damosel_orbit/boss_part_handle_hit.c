@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -86,8 +87,8 @@ void boss_part_handle_hit(Moby *moby) {
                         u8 *piece;
                         u8 *base = (u8 *)&g_camera_l23_state;
                         float spread = 90.0f;
-                        float per_tick = 0.016666668f;
-                        float to_rad = 0.017453294f;
+                        float per_tick = PER_SEC(1);
+                        float to_rad = DEG(1);
 
                         moby->parts_left = mask & ~(1 << i);
                         angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,

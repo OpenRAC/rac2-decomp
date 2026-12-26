@@ -1,6 +1,7 @@
 /* ProcessHeroItemActionInput_pal, the PAL copy of ProcessHeroItemActionInput: the same C with PAL's moved fields,
  * resident addresses and 50 Hz timing windows. */
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,6 +15,7 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "structs/pad.h"
+#include "structs/hero_attack.h"
 
 /* A measured resident view, not a claim about the full allocation size. */
 typedef struct ActionView {
@@ -117,7 +119,7 @@ int ProcessHeroItemActionInput_pal(void)
         int wrench_buffered;
     } scratch;
     Moby *object;
-    char *timing;
+    HeroAttack *timing;
     int window;
     float angle;
 
@@ -137,7 +139,7 @@ int ProcessHeroItemActionInput_pal(void)
             if (PadPressedWithin(mask, 8, &scratch.attack_buffered)) {
                 object = g_hero.items[0].moby;
                 if (object && moby_is_class_71((unsigned char *)object) && !object->state) {
-                    if ((g_pad_state.held & 8) ||
+                    if ((g_pad_state.held & PAD_R1) ||
                         ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 17)) {
                         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 17) {
                             hero_setup_attached_object_transform_pal();
@@ -171,12 +173,12 @@ int ProcessHeroItemActionInput_pal(void)
                 }
             }
             if (g_hero.state.control_mode == HERO_MODE_ATTACK) {
-                timing = g_hero_anim_timing_table[g_hero.attack_record];
+                timing = &g_hero_anim_timing_table[g_hero.attack_record];
                 if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer > 25) {
                     if (!g_hero.items[0].thrown) {
                         if (g_hero.anim_changing) goto clearPending;
-                        if ((float)*(int *)(timing + 0x10) <= g_hero.anim_frame &&
-                            (g_pad_state.held & 8) && PadPressedWithin(mask, 12, 0)) {
+                        if ((float)timing->next_frame <= g_hero.anim_frame &&
+                            (g_pad_state.held & PAD_R1) && PadPressedWithin(mask, 12, 0)) {
                             SetHeroMoveState_pal(0x15, 1);
                             break;
                         }
@@ -185,11 +187,11 @@ int ProcessHeroItemActionInput_pal(void)
                 if (!g_hero.anim_changing) {
                     if (!g_hero.items[0].thrown) {
                         float frame = g_hero.anim_frame;
-                        if ((float)*(int *)(timing + 0x10) <= frame) {
-                            window = (FloatToInt(frame) - *(int *)(timing + 0xC)) * 2;
+                        if ((float)timing->next_frame <= frame) {
+                            window = (FloatToInt(frame) - timing->buffer_frame) * 2;
                             window = window > 0 ? window : 1;
                             if (PadPressedWithin(mask, window < 13 ? window : 12, 0)) {
-                                if (g_pad_state.held & 8)
+                                if (g_pad_state.held & PAD_R1)
                                     SetHeroMoveState_pal(0x15, 1);
                                 else
                                     SetHeroMoveState_pal(0x13, 1);
@@ -207,12 +209,12 @@ clearPending:
         if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ||
             (((ActionView *)&g_hero)->motion > 1 && g_hero.state.control_mode != HERO_MODE_CROUCH && (g_hero.state.control_mode != HERO_MODE_JUMP || !g_hero.frames_since_landing)) ||
             (g_hero.selected_item[0] && g_hero.selected_item[0] != 22 && g_hero.selected_item[0] != 65)) break;
-        if (!(g_pad_state.held & 0x20) || g_hero.items[0].ready_frames < 19) break;
+        if (!(g_pad_state.held & PAD_CIRCLE) || g_hero.items[0].ready_frames < 19) break;
         if (get_ammo(request)) {
             SetHeroMoveState_pal(0x83, 1);
             break;
         }
-        if (g_pad_state.pressed & 0x20)
+        if (g_pad_state.pressed & PAD_CIRCLE)
             snd_play_from_class_bank(0, 0, g_hero.moby,
                          (&g_weapon_l01_table[g_item_slot_to_record[request]])->moby_class[0]);
         break;
@@ -225,7 +227,7 @@ clearPending:
                 break;
             }
             target = SelectBestEligibleTarget(&g_hero, 21, 0, 20.0f, g_hero.motion.rot[2],
-                                      0.52359885f, 0.6981318f);
+                                      DEG(30), DEG(40));
             g_hero.lock_moby = target;
             if (target) {
                 qcopy(&scratch.position, target + 0x10);
@@ -252,7 +254,7 @@ clearPending:
         action_age = g_hero.items[0].ready_frames;
         action_window = action_age;
         if (action_age >= 6) action_window = 6;
-        if (!PadPressedWithin(mask, action_window, &scratch.action_buffered) && !(g_pad_state.held & 0x20)) break;
+        if (!PadPressedWithin(mask, action_window, &scratch.action_buffered) && !(g_pad_state.held & PAD_CIRCLE)) break;
         if (action_age < 19) break;
         if (get_ammo(-1)) {
             if (g_hero.state.control_mode == HERO_MODE_CROUCH || g_hero.state.control_mode == HERO_MODE_IDLE || g_hero.state.current == HERO_STATE_STOP ||
@@ -261,7 +263,7 @@ clearPending:
                 break;
             }
             start_equipped_item_animation_pal();
-        } else if (g_hero.items[0].moby && (g_pad_state.pressed & 0x20)) {
+        } else if (g_hero.items[0].moby && (g_pad_state.pressed & PAD_CIRCLE)) {
             PlayMobySound(0, 0, g_hero.items[0].moby);
         }
         break;
@@ -293,7 +295,7 @@ clearPending:
                 (((ActionView *)&g_hero)->motion < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH || ((g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP) && g_hero.grounded_frames)) &&
                 (((InputView *)&g_pad_state)->buttons.both & 0x800000008UL) == 0x800000008UL)
                 SetHeroMoveState_pal(0x7B, 1);
-            if (g_pad_state.pressed & 8) g_hero_action_timer = 25;
+            if (g_pad_state.pressed & PAD_R1) g_hero_action_timer = 25;
         }
     }
     return g_hero.state_timer < previous_timer;

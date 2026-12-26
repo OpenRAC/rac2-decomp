@@ -7,12 +7,13 @@
  * address is neither split nor a one-insn operand, so it stays the tied lui/lbu macro outside
  * the preceding branch's delay slot, as in all 192 retail reads of that byte. */
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 
-extern unsigned int g_pad_pressed_flags[];
 extern int ref_L00_002CAB08_00(int, int);
 
 extern int hero_get_step_offset_from_direction(void);
@@ -25,19 +26,19 @@ int hero_choose_jump_or_roll_move(void)
     int offset;
     if (g_hero.state.current == HERO_STATE_DOUBLE_JUMP) return 0;
     offset = hero_get_step_offset_from_direction();
-    if ((g_pad_pressed_flags[0] & 8) && offset > 0 && pad_presses_within_frames(0x40, 0x1F000, offset + 5, offset)) {
+    if ((g_pad_state.held & PAD_R1) && offset > 0 && pad_presses_within_frames(0x40, 0x1F000, offset + 5, offset)) {
         ref_L00_002CAB08_00(11, 1);
         return 1;
     }
     if (g_hero.state_timer < 7) return 0;
-    if (PadPressedWithin(0x40, 9, 0)) {
+    if (PadPressedWithin(PAD_CROSS, 9, 0)) {
         if (hero_slot_item_id(3) == ITEM_HELI_PACK && g_item_owned_flags[ITEM_HELI_PACK] != 0 && g_hero.pack_disabled == 0 &&
-            (2.5f < g_hero.wall_probe_distance || g_hero.wall_normal_pitch < 0.785398244857788086f) &&
-            0.7f < g_hero.stick_magnitude && 0.015000000596046448f < g_hero.motion.forward_speed)
+            (2.5f < g_hero.wall_probe_distance || g_hero.wall_normal_pitch < DEG(45)) &&
+            0.7f < g_hero.stick_magnitude && PER_SEC(0.9f) < g_hero.motion.forward_speed)
             ref_L00_002CAB08_00(10, 1);
         else if (hero_slot_item_id(3) == ITEM_THRUSTER_PACK && g_hero.pack_disabled == 0 && 0.7f < g_hero.stick_magnitude &&
                  (2.5f < g_hero.wall_probe_distance || g_hero.wall_is_crate != 0) &&
-                 0.015000000596046448f < g_hero.motion.forward_speed) {
+                 PER_SEC(0.9f) < g_hero.motion.forward_speed) {
             if (g_hero.long_jump_lockout != 0) return 1;
             ref_L00_002CAB08_00(16, 1);
         } else if (hero_slot_item_id(3) == ITEM_THRUSTER_PACK && g_hero.pack_disabled == 0)

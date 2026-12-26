@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -51,7 +52,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break; }
     case 0:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.001111111138f,g_squirrel_speed_limit_a*0.0166666675359f,0.0008726647356525064f,0.104719772935f);
+        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(4),g_squirrel_speed_limit_a*PER_SEC(1),DEG_PER_SEC(3),PER_SEC(DEG(360)));
         if(vars->sees_target==1) {
             moby_set_state(moby,5,2);
             if(moby->next_seq!=2) anim_start_blended(moby,2,0,10);
@@ -63,7 +64,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break;
     case 1:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.003333333414f,g_squirrel_speed_limit_b*0.0166666675359f,0.0017453294713050127f,0.20943954587f);
+        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.0033333334f,g_squirrel_speed_limit_b*PER_SEC(1),DEG_PER_SEC(6),PER_SEC(DEG(720)));
         if(vars->sees_target==1) {
             moby_set_state(moby,6,2);
             if(moby->next_seq!=7) anim_start_blended(moby,7,0,10);
@@ -73,7 +74,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break;
     case 2:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.003333333414f,g_squirrel_speed_limit_b*0.0166666675359f,0.0017453294713050127f,0.20943954587f);
+        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.0033333334f,g_squirrel_speed_limit_b*PER_SEC(1),DEG_PER_SEC(6),PER_SEC(DEG(720)));
         if(vars->sees_target!=1) {
             moby_set_state(moby,3,1);
             if(moby->next_seq!=3) anim_start_blended(moby,3,0,20);
@@ -109,7 +110,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break; }
     case 4:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.004444444552f,g_squirrel_speed_limit_b*0.0166666675359f,0.0034906589426100254f,0.20943954587f);
+        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(16),g_squirrel_speed_limit_b*PER_SEC(1),DEG(0.2f),PER_SEC(DEG(720)));
         break;
     }
     switch(moby->state) {
@@ -167,7 +168,7 @@ void mutant_squirrel_update(Moby *moby) {
             u8 *yaw_field=&moby->rot[2];
             Moby *target=(void *)vars->target_368;
             angle=fast_arc_tan(target->position[0]-moby->position[0],target->position[1]-moby->position[1]);
-            StepAngleTowardTarget(yaw_field,0,angle,0.058177649974823f);
+            StepAngleTowardTarget(yaw_field,0,angle,DEG_PER_SEC(200));
             anim_time=moby_get_anim_value(moby);
             if(12.0f<=anim_time && anim_time<=14.0f) coll_test_hit_at_bone(moby, 2, 0.25f, vars->info.damage, 1, 1.0f, 0, 1, 0);
             moby_step_at_own_position(moby);

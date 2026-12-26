@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/point_light.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -47,8 +50,8 @@ char *spark_move_projectile_pal(Moby *self)
     PointLight *light;
     int light_index;
     float amount;
-    self->rot[0] = FastAddRotations(self->rot[0], 0.062831864f);
-    self->rot[1] = fast_subtract_rotations(self->rot[1], 0.015707966f);
+    self->rot[0] = FastAddRotations(self->rot[0], PAL_SPEED(PER_SEC(DEG(180))));
+    self->rot[1] = fast_subtract_rotations(self->rot[1], PAL_SPEED(PER_SEC(DEG(45))));
     self->rot[3] = 0;
     euler_rotation_basis(self->rot_rows, self->rot);
     qcopy(saved, self->position);
@@ -60,7 +63,7 @@ char *spark_move_projectile_pal(Moby *self)
         mat_build_rotation_toward_vector(ctx, ctx, ctx->velocity, 0, 0.075f);
     if (coll_test_point(self->position, 0, self, ctx->radius)) {
         collided = g_hit_l00_result;
-        if (collided && collided != g_hero.moby && collided->oclass != 0x5CA)
+        if (collided && collided != g_hero.moby && collided->oclass != MOBY_CLASS_PLASMA_STORM)
             hit = (collided->flags & MOBY_IS_TARGET) ? collided : 0;
         qcopy(self->position, g_collision_position);
         FastVecScale((char *)normal, g_collision_position + 0x10, 0.0009765625f);
@@ -97,7 +100,7 @@ char *spark_move_projectile_pal(Moby *self)
         self->state = 3;
     }
     if (ctx->trail_count < 8)
-        spark_spawn_orbit(self, (((int)((char *)math_random_int_range(8, 20)) * 5 + 2) / 6));
+        spark_spawn_orbit(self, PAL_FRAMES((char *)math_random_int_range(8, 20)));
     return hit;
 }
 

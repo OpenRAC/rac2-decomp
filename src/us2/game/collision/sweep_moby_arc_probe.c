@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
@@ -74,7 +75,7 @@ void SweepMobyArcProbe_us2(Moby *object)
             span = IntToFloat(last);
             angle = step / span;
             vec_scale_to_length(axis, self->rot_rows[1], g_ridden_vehicle_probe_radius);
-            quarter = 1.57079637f;
+            quarter = PI / 2;
             angle *= quarter;
             sine = FastSin(angle);
             if (!negative) sine = -sine;

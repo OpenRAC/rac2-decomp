@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -89,7 +90,7 @@ void hrugis_boss_update(Moby *moby) {
         ((Vec4 *)moby->position)->f[2] = FastSin(pvars->unk_2BC) * 4.0f + pvars->unk_2B8;
         distance = fast_vec_dist(*(u8 **)(&motion_data->target) + 0x10, moby->position);
         qcopy(&probe, moby->position);
-        probe.f[3] = moby->bsphere[3] * 0.000976559997071f;
+        probe.f[3] = moby->bsphere[3] * 0.00097656f;
         if (fast_bsphere_check(&probe, 64.0f) != -1 && distance >= 24.0f)
             hrugis_play_carried_flash(moby);
         fast_dec_word_timer(&pvars->fire_delay);
@@ -136,14 +137,14 @@ void hrugis_boss_update(Moby *moby) {
                 break;
             }
             pvars->unk_2D4 += pvars->turn_speed;
-            if (pvars->unk_2D4 > 3.1415927f) {
+            if (pvars->unk_2D4 > PI) {
                 curve_t = g_boss_step_rate;
-                pvars->unk_2D4 = 3.1415927f;
+                pvars->unk_2D4 = PI;
                 pvars->unk_2E0 += curve_t;
             }
             child_pos = ((u8 *)pvars->childpos) + 0x10;
             qcopy(&oldpos, child_pos);
-            curve_t = (FastCos(pvars->unk_2D4 - 3.1415927f) + 1.0f) * 0.5f;
+            curve_t = (FastCos(pvars->unk_2D4 - PI) + 1.0f) * 0.5f;
             math_l00_interpolate_cubic_vector(child_pos, pvars->segment_start, pvars->segment_end, pvars->previous, pvars->point, curve_t);
             FastVecSub(&delta, ((u8 *)pvars->childpos) + 0x10, &oldpos);
             if (FastVecLength(&delta) >= 0.0001f) {
@@ -165,8 +166,8 @@ void hrugis_boss_update(Moby *moby) {
                 vec_scale_to_length(&beam_end_b, &beam_end_b, 4.0f);
                 FastVecAdd(&beam_end_a, &beam_start_a, &beam_end_a);
                 FastVecAdd(&beam_end_b, &beam_start_b, &beam_end_b);
-                CreateEnergyStrip(&beam_start_a, &beam_end_a, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402000010014f, 1.1222499609f);
-                CreateEnergyStrip(&beam_start_b, &beam_end_b, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402000010014f, 1.1222499609f);
+                CreateEnergyStrip(&beam_start_a, &beam_end_a, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
+                CreateEnergyStrip(&beam_start_b, &beam_end_b, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
             }
             /* Samples the flight curve in sixteen pieces; the results are not used. */
             for (i = 0; i < 16; i++) {

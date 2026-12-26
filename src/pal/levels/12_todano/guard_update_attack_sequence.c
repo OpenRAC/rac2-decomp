@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -42,7 +43,7 @@ void guard_update_attack_sequence_pal(Moby *self)
             if (!vars->keeps_moving || grab_done) {
                 guard_switch_animation_pal(self,12,0,math_random_int_range(7,12));
                 moby_set_state(self, TROOPER_TURNS_TO_HERO, TROOPER_FIGHTS);
-                vars->shot_timer=((s32)(g_guard_attack_sequence_value) * 5 + 2) / 6;
+                vars->shot_timer=PAL_FRAMES(g_guard_attack_sequence_value);
             }
             break;
         }

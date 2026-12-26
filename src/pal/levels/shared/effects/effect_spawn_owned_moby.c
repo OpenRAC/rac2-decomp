@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/collision.h"
@@ -28,7 +29,7 @@ char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,voi
  ticks=FloatToInt(duration);
  inverse=1.0f/duration;
  *(int *)&vars->preset_target=(int)owner; *(int *)&vars->target=0;vars->turn_speed=0; *(int *)&vars->swirl_x=0;vars->swirl_y=0;vars->swirl_z=0;
- vars->mode=4; vars->swirl_phase=3.141592741f;vars->lifetime_ticks=ticks;vars->life_step=inverse;
+ vars->mode=4; vars->swirl_phase=PI;vars->lifetime_ticks=ticks;vars->life_step=inverse;
  vars->random_seed=math_random_int_below(255);
  vars->trail_frames=0;vars->is_dying=0;vars->side_offset=0;vars->side_speed=0;vars->glow=0.5f;vars->sound=-1;
  get_moby_color(moby,&red,&green,&blue);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -103,7 +104,7 @@ s32 UpdateSoundVoices_pal(void) {
         do {
             FastVecSub(&relative_velocity, &g_sound_state.listener_history[current_index],
                             &g_sound_state.listener_history[previous_history_index]);
-            if (!(FastVecLength(&relative_velocity) < listener_speed + 1.2f)) {
+            if (!(FastVecLength(&relative_velocity) < listener_speed + PAL_SPEED(1.0f))) {
                 break;
             }
             listener_sample_count++;
@@ -191,8 +192,8 @@ s32 UpdateSoundVoices_pal(void) {
         owner_removed = 0;
         if (moby != 0) {
             u8 owner_state = moby->state;
-            if (owner_state != 0xFE) {
-                if (owner_state != 0xFD)
+            if (owner_state != MOBY_FREE) {
+                if (owner_state != MOBY_DELETED)
                     goto owner_checked_label;
             }
             owner_removed = 1;
@@ -399,7 +400,7 @@ s32 UpdateSoundVoices_pal(void) {
             if (voice_flags[slot_index] & 4) {
                 parameter_mask |= 8;
                 pitch_modifier = snd_GetDopplerPitchMod(
-                    FloatToInt(radial_velocities[slot_index] * ((g_sound_state.voices[slot_index].flags & 2) ? 500.0f : 3e+02f)));
+                    FloatToInt(radial_velocities[slot_index] * ((g_sound_state.voices[slot_index].flags & 2) ? 500.0f : 300.0f)));
             }
             if (underwater && !(g_sound_state.voices[slot_index].definition->sound_flags & 8)) {
                 parameter_mask |= 8;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 /* part_spawn_falling_puff_pal, the PAL copy of part_spawn_falling_puff: the same C, where scale math_random_int_range(g_puff_life_min_a, g_puff_life_max_a); scale math_random_int_range(g_puff_life_min_b, g_puff_life_max_b). */
 
@@ -38,14 +40,14 @@ void part_spawn_falling_puff_pal(u8 *moby)
     f32 pos[4];
     s32 i;
 
-    part_spawn_hero_relative(moby + 0x10, vel, g_puff_color_a, (u8)(((int)(math_random_int_range(g_puff_life_min_a, g_puff_life_max_a)) * 5 + 2) / 6),
+    part_spawn_hero_relative(moby + 0x10, vel, g_puff_color_a, (u8)(PAL_FRAMES(math_random_int_range(g_puff_life_min_a, g_puff_life_max_a))),
                   (u8)math_random_int_below(0xFF), 0, g_puff_size_a);
     vec_clear_128(vel);
     for (i = 0; i < g_puff_extra_count; i++) {
         vec_random_direction(pos, 0.0f, 0.5f);
         FastVecAdd(pos, pos, moby + 0x10);
-        vel[2] = -(math_random_float_range(g_puff_fall_speed_range[0], g_puff_fall_speed_range[1]) * 0.020000001f);
-        part_spawn_hero_relative(pos, vel, g_puff_color_b, (u8)(((int)(math_random_int_range(g_puff_life_min_b, g_puff_life_max_b)) * 5 + 2) / 6),
+        vel[2] = -(math_random_float_range(g_puff_fall_speed_range[0], g_puff_fall_speed_range[1]) * PAL_SPEED(0.016666668f));
+        part_spawn_hero_relative(pos, vel, g_puff_color_b, (u8)(PAL_FRAMES(math_random_int_range(g_puff_life_min_b, g_puff_life_max_b))),
                       (u8)math_random_int_below(0xFF), 0, g_puff_size_b);
     }
 }

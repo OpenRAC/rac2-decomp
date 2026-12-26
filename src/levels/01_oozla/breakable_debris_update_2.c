@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/breakable_debris3890.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -54,17 +55,17 @@ void breakable_l01_debris_update_2(Moby *obj)
             part_explode_object_into_pieces(obj, g_breakable_piece_params_a, g_breakable_piece_params_b, g_breakable_piece_params_c,
                 65535, 0, 0, 6, 65535, 255, 0);
             jitter.q = 0;
-            jitter.f[0] = math_random_float_range(-1.0f, 1.0f) * 0.016666668f;
-            jitter.f[1] = math_random_float_range(-1.0f, 1.0f) * 0.016666668f;
-            jitter.f[2] = 0.083333336f;
+            jitter.f[0] = math_random_float_range(-1.0f, 1.0f) * PER_SEC(1);
+            jitter.f[1] = math_random_float_range(-1.0f, 1.0f) * PER_SEC(1);
+            jitter.f[2] = PER_SEC(5);
             velocity.q = (VecQuad)jitter.q;
             cam_moby_create(obj, 2, obj->oclass, 0, obj->position, obj->rot,
                 &velocity, 255, math_random_float_range(180.0f, 360.0f), 15.0f);
             jitter.q = 0;
-            jitter.f[1] = -0.015000000596046448f;
+            jitter.f[1] = -PER_SEC(0.9f);
             vec_local_offset_to_world(obj, &position, g_breakable_effect_offset_x, g_breakable_effect_offset_y, g_breakable_effect_offset_z);
             matrix_mul_vec3(&jitter, &jitter, obj->rot_rows);
-            part_l01_spawn_spark_burst(0.0066666672937572f, 1.0f, 1.0299999713897705f, &position, &jitter, 10, 0x80808080, 0);
+            part_l01_spawn_spark_burst(0.0066666673f, 1.0f, 1.03f, &position, &jitter, 10, 0x80808080, 0);
             moby_set_state(obj, 3, -1);
         } else {
             part_spawn_masked_debris(obj, 17, g_zero_l01_vector, 1.0f, 3.0f, 2.0f, 5.0f, 255);

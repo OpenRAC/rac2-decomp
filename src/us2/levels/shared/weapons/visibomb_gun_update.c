@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
+#include "moby_classes.h"
 #include "structs/usage_stat.h"
 
 /* visibomb_gun_update_us2, the v2.00 copy of visibomb_gun_update: the same C with one test added
@@ -37,7 +38,7 @@ void visibomb_gun_update_us2(Moby *actor) {
     if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
     if (g_level_black_fade != 0.0f) goto finish;
     if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 23) goto finish;
-    if (g_hero.ground_moby && (g_hero.ground_moby->oclass == 0x13E || g_hero.ground_moby->oclass == 0x46F) && ready) goto finish;
+    if (g_hero.ground_moby && (g_hero.ground_moby->oclass == 0x13E || g_hero.ground_moby->oclass == MOBY_CLASS_TELEPORTER) && ready) goto finish;
     if (weapon_spend_ammo(-1, 1)) {
         pitch = 0.0f;
         heading = g_hero.held_pose_rot[2];

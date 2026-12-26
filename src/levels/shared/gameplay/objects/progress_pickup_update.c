@@ -1,5 +1,6 @@
 /* Multi-stage switch: hero target clear keeps the candidate pointer a named local, read after its index. */
 #include "common.h"
+#include "units.h"
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -66,9 +67,9 @@ void progress_pickup_update(Moby *obj)
         } else moby_set_state(obj,1,-1);
         break;
     case 1:
-        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*0.0002908882452175021f);
+        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        if(d->fade!=0.0f) ApproachValue(&d->fade,0.0f,0.033333335f);
+        if(d->fade!=0.0f) ApproachValue(&d->fade,0.0f,PER_SEC(2));
         if(obj->in_view && !math_random_int_below(5)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*1.15f;
@@ -110,13 +111,13 @@ void progress_pickup_update(Moby *obj)
             }
         }
         if(g_hero.ground_moby!=(char *)obj) moby_set_state(obj,1,-1);
-        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*0.0002908882452175021f);
-        angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*0.0002908882452175021f);
+        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
+        angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*DEG_PER_SEC(1));
         frame=g_frame_l02_counter[0];
         d->angle2=angle;
         if((frame&1) && d->alpha<255) d->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        ApproachValue(&d->fade,1,0.033333335f);
+        ApproachValue(&d->fade,1,PER_SEC(2));
         break;
     case 3:
         if(flag_set_first_pending(obj)) {
@@ -137,17 +138,17 @@ void progress_pickup_update(Moby *obj)
             moby_set_flag_bit((g_moby_l02_pool[0]+d->first),1);
             moby_set_flag_bit((g_moby_l02_pool[0]+d->second),1);
         }
-        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*0.0002908882452175021f);
-        angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*0.0002908882452175021f);
+        d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
+        angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*DEG_PER_SEC(1));
         frame=g_frame_l02_counter[0];
         d->angle2=angle;
         if((frame&1) && d->alpha<255) d->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        ApproachValue(&d->fade,1,0.033333335f);
+        ApproachValue(&d->fade,1,PER_SEC(2));
         break;
     case 4:
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        ApproachValue(&d->fade,0,0.033333335f);
+        ApproachValue(&d->fade,0,PER_SEC(2));
         if(d->fade<=0) {
             completedIndex=(unsigned short)obj->uid;
             if(completedIndex&1) {

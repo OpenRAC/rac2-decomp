@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -56,14 +57,14 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
     FastVecScale(impact, direction, travel);
     FastVecAdd(impact, impact, origin);
     travel -= 5.3f;
-    outbound = travel * 0.7142857f;
-    inbound = travel * 0.5555555f;
+    outbound = travel * PAL_TO_USA_SPEED(0.8571428f);
+    inbound = travel * PAL_TO_USA_SPEED(0.6666666f);
     for (i = 0, slots = (char **)&state->links, trajectory_offset = 0; i < 5; i++, slots++, trajectory_offset += sizeof(float)) {
         if (*slots) {
             moby_copy_joint_transform_to_object(self, *slots, joint, joint != 1 ? 0 : 6);
             time = (float)state->elapsed;
             if (time < (outbound * 5.0f + 2.0f) * 0.16666667f) {
-                phase = (time - (outbound * 5.0f + 2.0f) * ((4.0f - (float)i) * 0.16666667f) * 0.25f) * 1.4000001f;
+                phase = (time - (outbound * 5.0f + 2.0f) * ((4.0f - (float)i) * 0.16666667f) * 0.25f) * PAL_SPEED(PER_SEC(70));
                 if (phase < 0.0f) phase = 0.0f;
             } else if (time < ((outbound + 5.0f) * 5.0f + 2.0f) * 0.16666667f) {
                 phase = (outbound * 5.0f + 2.0f) * ((float)i * 0.058333337f);

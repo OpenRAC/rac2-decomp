@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "enums/hero_state.h"
+#include "structs/pad.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -17,7 +20,6 @@ extern int hero_slot_item_id(int index);
 extern void hero_build_relative_point(void *, float, float, float, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern int g_pad_pressed_flags[];
 
 typedef struct {
     float initial, acceleration;
@@ -50,7 +52,7 @@ void ApplyHeroGravityAndJumpMotion(void)
                 hero_apply_mode_transform(hero->motion.velocity, hero->motion.velocity, 0.013333334f);
             } else if (hero->frames_since_landing) {
                 cam_set_view_space_height(hero->motion.velocity, hero->motion.velocity, 0.0f);
-                hero_apply_mode_transform(hero->motion.velocity, hero->motion.velocity, 0.015000001f);
+                hero_apply_mode_transform(hero->motion.velocity, hero->motion.velocity, PER_SEC(0.9f));
             } else {
                 float fall_speed;
 
@@ -65,8 +67,8 @@ void ApplyHeroGravityAndJumpMotion(void)
     {
         Hero *hero = (char *)&g_hero;
 
-        if (hero->state.current == 14) {
-            speed = 0.116666675f;
+        if (hero->state.current == HERO_STATE_DOUBLE_JUMP) {
+            speed = PER_SEC(7);
             near = 0;
             if (g_item_owned_flags[ITEM_HELI_PACK] && hero->pack_disabled == 0)
                 near = hero_slot_item_id(3) == ITEM_THRUSTER_PACK;
@@ -126,7 +128,7 @@ void ApplyHeroGravityAndJumpMotion(void)
                 if (hero->state_timer < 8) {
                     current_speed = cam_get_view_space_height(hero->motion.velocity);
                     if (current_speed < speed)
-                        ApproachValue(&current_speed, speed, 0.041666668f);
+                        ApproachValue(&current_speed, speed, PER_SEC(2.5f));
                     cam_set_view_space_height(hero->motion.velocity, hero->motion.velocity, current_speed);
                 }
             }
@@ -136,7 +138,7 @@ void ApplyHeroGravityAndJumpMotion(void)
 
             if (hero->jump_push == 0.0f && hero->jump_push_total == 0.0f)
                 zero = 1;
-            if ((g_pad_pressed_flags[0] & 0x40) || zero ||
+            if ((g_pad_state.held & PAD_CROSS) || zero ||
                 (hero_check = (char *)&g_hero, hero_check->state.current == HERO_STATE_WATER_JUMP)) {
                 Hero *hero = (char *)&g_hero;
 
@@ -175,10 +177,10 @@ void ApplyHeroGravityAndJumpMotion(void)
                         sequence->ticks = 0;
                         sequence->index++;
                         if (sequence->entries[sequence->index].initial != -999999.0f)
-                            sequence->value = sequence->entries[sequence->index].initial * 0.00027777778450399637f;
+                            sequence->value = sequence->entries[sequence->index].initial * PER_SEC_SQ(1);
                     }
                     if (sequence->ticks > 0)
-                        sequence->value += sequence->entries[sequence->index].acceleration * 0.00027777778450399637f;
+                        sequence->value += sequence->entries[sequence->index].acceleration * PER_SEC_SQ(1);
                     cam_offset_point_in_view_space(g_hero.motion.velocity,
                                      g_hero.motion.velocity, sequence->value);
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/moby.h"
 #include "game/animation.h"
@@ -12,7 +13,7 @@ extern void update_equipment_pieces_pal(void *);
 extern void level_start_progress_cue(void *);
 
 /* moby_update_list_flags_pal, the PAL copy of moby_update_list_flags: the same C, where the 0xFA0 mob's call
-   is skipped in game state 0x33 and its float argument 0.0610865355f becomes 0.07330384f (6/5 for 50 Hz).
+   is skipped in game state 0x33 and its float argument 0.061086535f becomes 0.07330384f (6/5 for 50 Hz).
    Walks the level's list of mobs; when the game state is 0xB and the list's word at +0x30 is 2 it
    queues level_start_progress_cue. */
 void moby_update_list_flags_pal(void) {
@@ -33,6 +34,6 @@ void moby_update_list_flags_pal(void) {
                 math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
-    if (g_current_map_index == 0xB && ref_L11_0030F060_00.mode == 2)
+    if (g_current_map_index == LEVEL_JOBA && ref_L11_0030F060_00.mode == 2)
         gfx_add_draw_callback_first(level_start_progress_cue, 0);
 }

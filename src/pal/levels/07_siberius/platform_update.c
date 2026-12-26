@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -40,9 +41,9 @@ void platform_update_pal(Moby *moby)
     if (moby->in_view) {
         phase = IntToFloat(g_frame_l07_counter % 50);
         { float period = IntToFloat(50);
-        phase *= 6.2831855f;
+        phase *= (2 * PI);
         phase /= period; }
-        moby->glow_color = PulseColor(g_platform_wave_param_a, g_platform_wave_param_b, phase - 3.1415927f);
+        moby->glow_color = PulseColor(g_platform_wave_param_a, g_platform_wave_param_b, phase - PI);
     }
     FastVecSub(delta, moby->position, old_position);
     moby_ride_from_poses(&vars->ride, delta, old_rotation, moby->rot);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/mpeg.h"
+#include "structs/dma_regs.h"
 
 typedef struct IndirectWord
 {
@@ -15,14 +16,14 @@ int mpeg_return_one(void) {
 extern int r1_func_0012BDD0(void *);
 
 
-/* rac1-decomp src/core/0012AC80.c: func_0012F948 */
 /* Gives the movie decoder the address and size of its output buffer. */
-int mpeg_set_output_buffer(sceMpeg *mpeg, unsigned int addr, int size) {
-    MpegDecoder *decoder = mpeg->sys;
+/* rac1-decomp src/core/mpeg/demux.c: sce_mpeg_get_picture() */
+int mpeg_set_output_buffer(struct sceMpeg *mpeg, unsigned int addr, int max_blocks) {
+    struct MpegDecoder *decoder = mpeg->sys;
 
     decoder->csc_output = 1;
-    decoder->out_addr = (addr & 0x0FFFFFFF) | 0x20000000;
-    decoder->out_max_size = size;
+    decoder->out_addr = (addr & PHYSICAL_ADDRESS) | UNCACHED_SEGMENT;
+    decoder->out_max_size = max_blocks;
     decoder->out_max_height = 0;
     decoder->out_max_width = 0;
     return r1_func_0012BDD0(mpeg);

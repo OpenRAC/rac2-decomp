@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -51,10 +52,10 @@ void walker_boss_update_damage_pal(Moby *self) {
         initial->weight = 1.0f;
         initial->scale = 1.0f;
         initial->phase = 2;
-        initial->turn = 1.1344641f;
-        initial->maximum = 0.52359885f;
+        initial->turn = DEG(65);
+        initial->maximum = DEG(30);
         initial->epsilon = 0.01f;
-        initial->rate = 0.020000001f;
+        initial->rate = PAL_ACCEL(PER_SEC_SQ(50));
         initial->radius = 11.0f;
         initial->ready = 0;
         initial->enabled = 0;
@@ -96,10 +97,10 @@ void walker_boss_update_damage_pal(Moby *self) {
                                                                : attacker->info.unk_20[2];
                 state->previous_behavior = self->command;
                 moby_set_state(self, 9, -1);
-                state->turn_limit = 0.27925274f;
+                state->turn_limit = PAL_ACCEL(0.1939255f);
             }
             if (state->info.health <= 0.0f) {
-                state->turn_limit = 0.5585055f;
+                state->turn_limit = PAL_ACCEL(0.387851f);
                 moby_set_state(self, 10, -1);
             }
         }

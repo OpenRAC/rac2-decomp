@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 
 
@@ -12,7 +13,7 @@ extern float math_random_signed_float_range(float low, float high);
 extern int math_random_int_below(int limit);
 extern int FloatToInt(float value);
 
-#define ANGLE_60 1.0471977f /* 60 degrees */
+#define ANGLE_60 DEG(60) /* 60 degrees */
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
 #define SPARK_LIFE 60 /* frames */
 

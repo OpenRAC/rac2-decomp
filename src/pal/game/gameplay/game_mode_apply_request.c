@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -261,7 +262,7 @@ void moby_update_controller_velocity_pal(Moby *self, Ctl *ctl, void *target, flo
         if (ctl->hC2 < 2) {
             if (self->position[2] - ground_z < 0.15f) {
                 len2 = vec_length_xy(ctl->v50);
-                if (0.087266475f < fast_arc_tan(ctl->v50[2], len2)) {
+                if (DEG(5) < fast_arc_tan(ctl->v50[2], len2)) {
                     if (-FastVecDot(ctl->vel, ctl->v50) < ctl->vel[2])
                         ctl->vel[2] = -FastVecDot(ctl->vel, ctl->v50);
                 }

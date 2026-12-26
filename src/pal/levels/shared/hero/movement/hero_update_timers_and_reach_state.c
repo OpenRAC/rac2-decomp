@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/moby.h"
@@ -130,7 +131,7 @@ void hero_update_timers_and_reach_state_pal(void) {
             FastVecAdd(sum, sum, delta);
         }
         FastVecScale(sum, sum, 1.0f/(float)count);
-        if (FastVecLength(sum)<0.020000001f) {
+        if (FastVecLength(sum)<PAL_SPEED(PER_SEC(1))) {
             g_hero_l01_state_block.still_frames++;
             goto history_done;
         }

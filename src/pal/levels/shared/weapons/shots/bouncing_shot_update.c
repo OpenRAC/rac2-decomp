@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/move_query.h"
 #include "pvars/shot_spawn.h"
 #include "structs/weapon_row.h"
@@ -55,7 +57,7 @@ typedef struct EffectWorkspace {
 } EffectWorkspace;
 
 /* bouncing_l00_shot_update_pal, the PAL copy of bouncing_l00_shot_update: the same C at 50 Hz, where the life 50
-   becomes 42, the steps 0.0040555559f, 0.05235989f and 0.10471977f become 0.00584f, 0.062831864f and
+   becomes 42, the steps 0.004055556f, 0.05235989f and 0.10471977f become 0.00584f, 0.062831864f and
    0.12566373f, the timer takes the 5/6 scale and the two per-frame factors (x - 1.0f) take 1.2f.
    The three initial values on result, kind and swept give gcse its 193 buckets: self + 0x10 then
    numbers ahead of the workspace's tmp, as retail's spill slots have them. */
@@ -83,8 +85,8 @@ void bouncing_l00_shot_update_pal(Moby *self)
                 EffectParticle *spark;
                 float spark_speed;
                 float unused_f;
-                float third = 0.33329999446868896f;
-                *(VecQuad *)work.tmp.f = *(VecQuad *)self->position;
+                float third = 0.3333f;
+                vec_copy(work.tmp.f, self->position);
                 LerpVector4(work.params.point.f, work.old.f, work.tmp.f, IntToFloat(i) * third);
                 id = math_random_int_below(6);
                 if (math_random_int_below(2)) {
@@ -175,14 +177,14 @@ void bouncing_l00_shot_update_pal(Moby *self)
             work.tmp.f[2] = 0;
             FastVecCross(work.tmp.f, work.tmp.f, work.normal.f);
             vec_scale_to_length(work.tmp.f, work.tmp.f, 1.0f);
-            math_build_axis_angle_quat(state->axis.f, work.tmp.f, math_random_float_range(0.062831864f, 0.12566373f));
+            math_build_axis_angle_quat(state->axis.f, work.tmp.f, math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360)))));
             PlayMobySound(1, 0, self);
             state->bounces += 1;
             if (state->bounces >= 4) {
                 qcopy(self->position, g_collision_position);
                 self->state = 1;
-                state->unk_20 = ((s32)(g_bouncing_shot_timer) * 5 + 2) / 6;
-                speed = g_bouncing_shot_fade_radius * 0.062831864f;
+                state->unk_20 = PAL_FRAMES(g_bouncing_shot_timer);
+                speed = g_bouncing_shot_fade_radius * PAL_SPEED(PER_SEC(DEG(180)));
                 if (state->mode) {
                     speed *= g_bouncing_shot_speed_scale;
                 }
@@ -192,7 +194,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
                 FastVecSub(state, state, work.step.f);
                 vec_scale_to_length(state, state, speed);
                 qcopy(state->axis.f, work.tmp.f);
-                state->axis.f[3] = 0.062831864f;
+                state->axis.f[3] = PAL_SPEED(PER_SEC(DEG(180)));
             }
         }
         break;

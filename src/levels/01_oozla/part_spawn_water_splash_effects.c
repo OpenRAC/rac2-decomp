@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ void part_spawn_water_splash_effects(Moby *object, int bubbles, int drops, int s
         return;
     height = level_get_water_height();
     if (splash) {
-        *(VecQuad *)velocity = *(VecQuad *)object->position;
+        vec_copy(velocity, object->position);
         velocity[2] = height;
         effect = moby_spawn_scaled_effect(velocity, 2.25f);
         if (effect)
@@ -46,10 +47,10 @@ void part_spawn_water_splash_effects(Moby *object, int bubbles, int drops, int s
       do {
         --j;
         angle = math_random_angle();
-        radius = math_random_float_range(0.0f, 0.0500000045f);
+        radius = math_random_float_range(0.0f, PER_SEC(3));
         velocity[0] = FastCos(angle) * radius;
         velocity[1] = FastSin(angle) * radius;
-        velocity[2] = math_random_float_range(0.0500000045f, 0.13333334f);
+        velocity[2] = math_random_float_range(PER_SEC(3), PER_SEC(8));
         position[0] = object->position[0] + velocity[0] * 8.0f;
         position[1] = object->position[1] + velocity[0] * 8.0f;
         position[2] = height - math_random_float_range(0.0f, 0.2f);

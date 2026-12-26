@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/lancer.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -47,7 +48,7 @@ void lancer_init(Moby *object)
         }
     }
     kind = object->oclass;
-    g_lancer_horizontal_arc = 0.104719766f;
+    g_lancer_horizontal_arc = DEG(6);
     range = 30.0f;
     if (kind == MOBY_CLASS_LANCER) {
         range = 20.0f;
@@ -55,5 +56,5 @@ void lancer_init(Moby *object)
     } else {
         ref_L00_003A7AF0_00 = range;
     }
-    g_lancer_vertical_arc = 0.104719766f;
+    g_lancer_vertical_arc = DEG(6);
 }

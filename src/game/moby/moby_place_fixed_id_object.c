@@ -13,7 +13,7 @@ void *moby_place_fixed_id_object(void *object)
     if (found != 0) {
         found->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         found->update_dist = 0xFF;
-        *(VecQuad *)found->position = *(VecQuad *)object;
+        vec_copy(found->position, object);
         refresh_moby_spatial_bounds(found);
     }
     return (int)found;

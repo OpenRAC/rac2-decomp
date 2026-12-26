@@ -18,7 +18,7 @@ Particle *part_spawn_puff(void *position, int color, float size, float size_step
     GrowingSplat *splat;
 
     if (particle != 0) {
-        *(VecQuad *)particle->position = *(VecQuad *)position;
+        vec_copy(particle->position, position);
         particle->color = (color == -1) ? ((math_random_int_below(6) + 20) << 24) | 0x808080 : color;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.25f, 2);
         particle->blend = PARTICLE_ADDS;

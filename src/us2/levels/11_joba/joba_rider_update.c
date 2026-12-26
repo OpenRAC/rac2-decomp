@@ -2,6 +2,7 @@
 /* joba_rider_update_us2, the USA v2.00 copy of joba_rider_update: the same C, where the entry count only rises while
    g_level_event_state is clear, and class 0xed8 joins the attackers that leave g_enemy_spawn_enabled set. */
 #include "common.h"
+#include "units.h"
 #include "pvars/joba_tribesman.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -84,9 +85,9 @@ int joba_rider_update_us2(Moby *object)
         }
         angle = state->angle_298;
         if (angle == 0.0f) {
-            state->angle_298 = 0.017453294f * math_random_signed_float_range(15.0f, 25.0f);
+            state->angle_298 = DEG(1) * math_random_signed_float_range(15.0f, 25.0f);
         } else {
-            state->angle_298 = angle * 0.017453294f;
+            state->angle_298 = angle * DEG(1);
         }
         if (math_random_int_below(2) == 1) {
             object->flags |= 0x8000;
@@ -97,11 +98,11 @@ int joba_rider_update_us2(Moby *object)
         state->reaction.small_anim = 0x16;
         state->reaction.big_anim = 0x13;
         state->reaction.death_anim = 0x14;
-        state->reaction.speed = 0.20000001788139343262f;
+        state->reaction.speed = PER_SEC(12);
         state->reaction.rise_speed = 0.125f;
-        state->reaction.gravity = 0.0055555556900799274445f;
-        state->reaction.fall_gravity = 0.0097222225740551948547f;
-        state->reaction.drag = 0.0041666668839752674103f;
+        state->reaction.gravity = PER_SEC_SQ(20);
+        state->reaction.fall_gravity = PER_SEC_SQ(35);
+        state->reaction.drag = PER_SEC_SQ(15);
         state->reaction.small_top_time = 5;
         state->reaction.small_land_time = 10;
         state->reaction.big_top_time = 8;
@@ -109,7 +110,7 @@ int joba_rider_update_us2(Moby *object)
         state->reaction.death_top_time = 6;
         state->reaction.death_land_time = 11;
         state->reaction.special_damage = 0.5f;
-        state->reaction.small_hit = 0.18000000715255737305f;
+        state->reaction.small_hit = 0.18f;
         state->reaction.radius = 0.75f;
         state->reaction.height = 0.75f;
         state->reaction.bounce = 0.0f;
@@ -118,14 +119,14 @@ int joba_rider_update_us2(Moby *object)
         state->move.arrive_distance = 0.25f;
         state->move.radius = 0.75f;
         state->move.clearance = 0.75f;
-        state->move.max_step_up = 0.60000002384185791016f;
-        state->move.max_step_down = 0.60000002384185791016f;
+        state->move.max_step_up = 0.6f;
+        state->move.max_step_down = 0.6f;
         if (state->area != -1) state->move.area_path = state->area;
-        state->move.max_slope = 1.5533431768417358398f;
-        state->move.walk_angle = 1.4835300445556640625f;
-        state->move.gravity = 0.0013888889225199818611f;
-        moby_set_controller_speed_limits(object, 0.0015277778729796409607f, 0.04583333432674407959f,
-                     0.0011635529808700084686f, 0.10471977293491363525f);
+        state->move.max_slope = DEG(89);
+        state->move.walk_angle = DEG(85);
+        state->move.gravity = PER_SEC_SQ(5);
+        moby_set_controller_speed_limits(object, PER_SEC_SQ(5.5f), PER_SEC(2.75f),
+                     DEG_PER_SEC(4), PER_SEC(DEG(360)));
         state->touch_damage = (float)state->info.damage;
         state->info.weight = 3;
         state->info.unk_09 = 1;
@@ -289,7 +290,7 @@ int joba_rider_update_us2(Moby *object)
             part_l04_spawn_spinning_pairs(&hit_position, 8);
         }
         if (result == 5) {
-            state->reaction.spin[1] = 0.83775818347930908203f;
+            state->reaction.spin[1] = PER_SEC(DEG(2880));
             state->reaction.spin[0] = 0.0f;
             if ((void *)state->child_29C != 0) {
                 part_spawn_explosion_with_sparks(object, state->child_29C->position, -1, 0.5f, 3.0f);
@@ -324,7 +325,7 @@ int joba_rider_update_us2(Moby *object)
                                     state->zone_distance_2, 0, state->near_distance, state->far_distance);
     if (object->behavior != 4 && object->state != 0x25) {
         float ground = coll_probe_ground_height_below(object->position, 0, 0.5f);
-        float drop = 0.31333333253860473633f;
+        float drop = 0.31333333f;
         float height = object->position[2] - drop;
         object->position[2] = height;
         if (height < ground) object->position[2] = ground;

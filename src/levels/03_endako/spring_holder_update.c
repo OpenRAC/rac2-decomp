@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "pvars/spring_holder.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -11,7 +13,6 @@
 
 extern f32 g_spring_holder_params[];
 extern f32 g_collision_hit_height[];
-extern s32 g_pad_held_flags[];
 extern f32 g_spring_holder_offset __attribute__((sda));
 extern f32 g_spring_holder_decay_rate __attribute__((sda));
 extern f32 g_spring_holder_length_limits[3] __attribute__((sda));
@@ -63,7 +64,7 @@ void spring_holder_update(Moby *moby)
     case 1:
     case 2: {
         if (moby->state == 2) {
-            if (g_pad_held_flags[0] & 0xE0) {
+            if (g_pad_state.pressed & (PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 if (vars->contact) {
                     switch (*(s16 *)((vars->contact) + 0xAA)) {
                     case 0xB85 /* moby class 2949 */:
@@ -91,16 +92,16 @@ void spring_holder_update(Moby *moby)
         }
         math_approach_target_with_braking(&vars->velocity,
             vars->hang_z + g_spring_holder_offset - moby->position[2],
-            0.0027777778f, 0.0027777778f, 0.16666667f);
+            PER_SEC_SQ(10), PER_SEC_SQ(10), PER_SEC(10));
         math_step_value_toward_target(&vars->length, &vars->stretch_speed,
-            0.0f, 0.0027777778f, 0.0027777778f, 0.33333334f);
+            0.0f, PER_SEC_SQ(10), PER_SEC_SQ(10), PER_SEC(20));
         held_platform_move_by_input(moby);
         break;
     }
     case 3: {
         Moby *contact;
 
-        vars->stretch_speed -= g_spring_holder_decay_rate * 0.00027777778f;
+        vars->stretch_speed -= g_spring_holder_decay_rate * PER_SEC_SQ(1);
         vars->length += vars->stretch_speed;
         if (!vars->has_sound) {
             PlayMobySound(1, 0, moby);
@@ -184,9 +185,9 @@ void spring_holder_update(Moby *moby)
         *(f32 *)(buf + 0x20) = FastVecLength((char *)vars + 0xE0);
         distance = vec_distance_xy(buf + 0x10, buf);
         math_approach_target_with_braking(&vars->stretch_speed, *(f32 *)(buf + 8) - *(f32 *)(buf + 0x18),
-            0.0055555557f, 0.0055555557f, 0.16666667f);
+            PER_SEC_SQ(20), PER_SEC_SQ(20), PER_SEC(10));
         vars->length += vars->stretch_speed;
-        math_approach_target_with_braking((f32 *)(buf + 0x20), distance, 0.0055555557f, 0.0055555557f, 0.16666667f);
+        math_approach_target_with_braking((f32 *)(buf + 0x20), distance, PER_SEC_SQ(20), PER_SEC_SQ(20), PER_SEC(10));
         FastVecSub((char *)vars + 0xE0, buf, buf + 0x10);
         vars->velocity = 0;
         vec_clamp_length((char *)vars + 0xE0, *(f32 *)(buf + 0x20));

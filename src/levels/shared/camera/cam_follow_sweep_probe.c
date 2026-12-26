@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -13,7 +14,6 @@ extern char D_L00_001BF220_1[], g_camera_up_vector[];
 extern const float g_cam_collision_base_radius __attribute__((sda));
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern const float g_cam_follow_min_distance __attribute__((sda));
-extern float g_stick_axis_x NOT_SDA;
 extern void *g_cam_collision_point_mask[] __attribute__((sda));
 extern int coll_is_point_in_grid(void *);
 extern int cam_is_step_behind_plane(void *, int, void *, float);
@@ -46,7 +46,7 @@ int cam_follow_sweep_probe(char *obj)
             qcopy(previous,point);
             if(cam_push_point_out_of_walls(obj,point,i,total,step)) {
                 result=1;
-                if (g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK && math_fabs(g_stick_axis_x)>0.05f) {
+                if (g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK && math_fabs(g_pad_state.analog[RIGHT_X])>0.05f) {
                     FastVecSub(difference,saved,previous);
                     vec_scale_to_length(difference,difference,1.0f);
                     if(math_fabs(FastVecDot(g_camera_up_vector,difference))<0.75f) {

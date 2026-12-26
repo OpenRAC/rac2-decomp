@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -37,9 +38,9 @@ void snivelak_move_along_path_pal(Moby *moby, float dt)
     FastVecSub(delta, point, moby->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
-    math_approach_target_with_braking(&state->path_speed, distance, g_snivelak_path_move_speed * 0.00040000002f, g_snivelak_path_move_speed * 0.00040000002f, dt);
+    math_approach_target_with_braking(&state->path_speed, distance, g_snivelak_path_move_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_snivelak_path_move_speed * PAL_ACCEL(PER_SEC_SQ(1)), dt);
     heading = fast_arc_tan(delta[0], delta[1]);
-    math_approach_target_with_direction_mode(orientation, (float *)(&state->turn_velocity), 0, heading, 0.0025132746f, 0.0025132746f, 0.12566373f);
+    math_approach_target_with_direction_mode(orientation, (float *)(&state->turn_velocity), 0, heading, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))));
     vec_scale_to_length(step, delta, state->path_speed);
     FastVecAdd(moby->position, moby->position, step);
     if (!state->has_started) {

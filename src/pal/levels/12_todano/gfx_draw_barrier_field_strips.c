@@ -1,6 +1,7 @@
 /* gfx_draw_barrier_field_strips_pal, the PAL copy of gfx_draw_barrier_field_strips: the same C, where 0.008333334f becomes
  * 0.010000001f. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -92,7 +93,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
     else if (vars->position < -1.0f)
         vars->position = -1.0f;
     phase = vars->phase;
-    vars->phase = phase + 0.010000001f;
+    vars->phase = phase + PAL_SPEED(PER_SEC_SQ(30));
     if (vars->phase > 1.0f)
         vars->phase -= 1.0f;
     step = 0.5f / g_path_waypoint_table[0][vars->transform].rows[2].f.x;

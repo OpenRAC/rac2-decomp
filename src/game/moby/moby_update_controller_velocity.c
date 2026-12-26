@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "vector_math.h"
@@ -73,7 +74,7 @@ void moby_update_controller_velocity(Moby *self, MoveController *ctl, void *targ
         if (ctl->air_frames < 2) {
             if (self->position[2] - g90 < 0.15f) {
                 len2 = vec_length_xy(ctl->ground_normal);
-                if (0.087266475f < fast_arc_tan(ctl->ground_normal[2], len2)) {
+                if (DEG(5) < fast_arc_tan(ctl->ground_normal[2], len2)) {
                     if (-FastVecDot(ctl->velocity, ctl->ground_normal) < ctl->velocity[2])
                         ctl->velocity[2] = -FastVecDot(ctl->velocity, ctl->ground_normal);
                 }
@@ -88,6 +89,6 @@ void moby_update_controller_velocity(Moby *self, MoveController *ctl, void *targ
             ctl->velocity[2] = diff;
         else if (ctl->velocity[2] < 0.0f)
             ctl->velocity[2] = 0.0f;
-        math_approach_target_with_braking(&ctl->velocity[2], ctl->ground_height - self->position[2], 0.011111111f, 0.011111111f, 1.0f);
+        math_approach_target_with_braking(&ctl->velocity[2], ctl->ground_height - self->position[2], PER_SEC_SQ(40), PER_SEC_SQ(40), 1.0f);
     }
 }

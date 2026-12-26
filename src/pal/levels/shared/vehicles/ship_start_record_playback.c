@@ -1,6 +1,8 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "enums/level.h"
 #include "globals/path_entry_entry_data.h"
 
 #include "structs/vector.h"
@@ -41,9 +43,9 @@ void ship_start_record_playback_pal(char *obj)
         }
         qcopy(g_ship_record_position, obj + 0x30);
         scale = 1.0f;
-        if (g_current_map_index == 20) scale = 2.0f;
+        if (g_current_map_index == LEVEL_YEEDIL) scale = 2.0f;
         ship_update_record_transform(obj, scale);
-        g_ship_transition_timer = ((s32)(g_ship_crash_recovery_time) * 5 + 2) / 6;
+        g_ship_transition_timer = PAL_FRAMES(g_ship_crash_recovery_time);
         qcopy(matrix, obj);
         qcopy(&matrix[1], obj + 0x10);
         qcopy(&matrix[2], obj + 0x20);

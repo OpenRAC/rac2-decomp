@@ -1,6 +1,8 @@
 /* particle_l04_emitter_update_pal, the PAL copy of particle_l04_emitter_update: the same C, where 0.00416667f becomes
  * 0.005f, 0.0166667f becomes 0.02f, and the random value stored at particle+0xA is scaled to 50 Hz. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -79,16 +81,16 @@ void particle_l04_emitter_update_pal(Moby *moby) {
                 velocity.f[2]=1.0f; velocity.f[3]=1.0f;
                 transform_vector(&position,&velocity,matrix);
                 position.f[2]+=0.5f;
-                velocity.f[0]=math_random_signed_float_range(0.0f,0.0050000004f);
-                velocity.f[1]=math_random_signed_float_range(0.0f,0.0050000004f);
-                velocity.f[2]=vars->spark_speed*0.020000001f;
+                velocity.f[0]=math_random_signed_float_range(0.0f,PAL_SPEED(PER_SEC_SQ(15)));
+                velocity.f[1]=math_random_signed_float_range(0.0f,PAL_SPEED(PER_SEC_SQ(15)));
+                velocity.f[2]=vars->spark_speed*PAL_SPEED(PER_SEC(1));
                 size=math_random_float_range(vars->spark_size_min,vars->spark_size_max);
                 color=(math_random_int_range(vars->spark_alpha_min,vars->spark_alpha_max)<<24)|g_spark_color_rgb;
                 kind=math_random_int_range(g_spark_spin_speed_min,g_spark_spin_speed_max);
                 particle=part_spawn_spinning_spark_pal(g_spark_particle_param_a,&position,kind,1.0f,&velocity,g_spark_particle_param_b,color,size,0);
                 if (particle) {
                     data=particle->data;
-                    particle->timer=((s32)math_random_int_range(vars->spark_life_min,vars->spark_life_max) * 5 + 2) / 6;
+                    particle->timer=PAL_FRAMES(math_random_int_range(vars->spark_life_min,vars->spark_life_max));
                     *(s32 *)((u8 *)data + 4)=3; *(u8 *)((u8 *)data + 0xA)=color>>24; *(u8 *)((u8 *)data + 0xB)=*(u8 *)((u8 *)particle + 0xA);
                     if(math_random_int_below(2)) particle->blend=0x44;
                 }

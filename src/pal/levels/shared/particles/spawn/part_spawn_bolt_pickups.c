@@ -109,7 +109,7 @@ void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
         velocity[0]=x;
         y=FastSin(angle)*0.020000001f*math_random_float_range(0,3);
         velocity[1]=y;velocity[2]=0;
-        velocity[2]=math_random_float_range(3.700000047683716f,6)*0.020000001f;
+        velocity[2]=math_random_float_range(3.7f,6)*0.020000001f;
         half[0]=velocity[0];half[1]=velocity[1];half[2]=0;
         vec_scale_to_length(half,half,0.5f);
         FastVecAdd(position,position,half);

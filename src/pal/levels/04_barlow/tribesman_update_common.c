@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -38,9 +39,9 @@ int tribesman_update_common_pal(Moby *moby) {
             vars->collision = path_build_route_nodes(moby,vars->route,vars->route_nodes,16);
             STUB_printf(g_str_tribesman_debug_format,vars->collision);
         }
-        if (vars->margin==0.0f) vars->margin=0.01745329424738884f*math_random_signed_float_range(15.0f,25.0f);
-        else vars->margin*=0.01745329424738884f;
-        if (vars->unk_2B4) vars->margin=math_random_signed_float_range(5.0f,30.0f)*0.01745329424738884f;
+        if (vars->margin==0.0f) vars->margin=DEG(1)*math_random_signed_float_range(15.0f,25.0f);
+        else vars->margin*=DEG(1);
+        if (vars->unk_2B4) vars->margin=math_random_signed_float_range(5.0f,30.0f)*DEG(1);
         if (math_random_int_below(2)==1) { moby->flags|=0x8000; moby_set_flag_bit(moby,1); }
         vars->info.look_range=FloatToInt(20.0f);
         vars->info.look_height=FloatToInt(14.0f);
@@ -49,15 +50,15 @@ int tribesman_update_common_pal(Moby *moby) {
         vars->reaction.speed=0.24000001f; vars->reaction.rise_speed=0.15f;
         vars->reaction.gravity=0.008f; vars->reaction.fall_gravity=0.014f; vars->reaction.drag=0.006f;
         vars->reaction.small_top_time=5; vars->reaction.small_land_time=10; vars->reaction.big_top_time=8; vars->reaction.big_land_time=15; vars->reaction.death_top_time=6; vars->reaction.death_land_time=11;
-        vars->reaction.special_damage=1.0f; vars->reaction.small_hit=0.18000000715255737f; vars->move.body_turns[0]=&vars->joint_turn;
+        vars->reaction.special_damage=1.0f; vars->reaction.small_hit=0.18f; vars->move.body_turns[0]=&vars->joint_turn;
         vars->reaction.radius=0.75f; vars->reaction.height=0.75f; vars->reaction.bounce=0.4f;
         vars->move.radius=0.75f; vars->move.clearance=0.75f; vars->move.max_step_up=0.4f; vars->move.max_step_down=0.4f;
         if (vars->unk_2B4) { vars->move.max_step_up=0.6f; vars->move.max_step_down=0.6f; }
         if (vars->area!=-1) vars->move.area_path=vars->area;
-        vars->move.max_slope=0.9599311947822571f; vars->move.walk_angle=1.4835299849510193f;
+        vars->move.max_slope=DEG(55); vars->move.walk_angle=DEG(85);
         vars->move.gravity=0.002f; vars->move.arrive_distance=1.5f;
-        moby_set_controller_speed_limits(moby,0.0024f,0.060000002f,0.0016755164f,0.12566373f);
-        if (vars->is_rider) { vars->move.max_step_up=0.7f; vars->move.max_slope=1.3089970350265503f; vars->move.max_step_down=0.7f; }
+        moby_set_controller_speed_limits(moby,0.0024f,0.060000002f,PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
+        if (vars->is_rider) { vars->move.max_step_up=0.7f; vars->move.max_slope=DEG(75); vars->move.max_step_down=0.7f; }
         vars->info.weight=3; vars->info.unk_09=1; vars->info.aim_height=0.75f; vars->touch_damage=vars->info.damage; vars->info.morph=1;
         if (vars->can_attack) {
             moby_set_state(moby,1,5);
@@ -116,7 +117,7 @@ int tribesman_update_common_pal(Moby *moby) {
         vars->damage_taken=0;
     }
     if (vars->move.blocked_frames>=16 && moby->behavior==2) {
-        vars->margin=math_random_signed_float_range(15.0f,25.0f)*0.01745329424738884f; vars->move.blocked_frames=0;
+        vars->margin=math_random_signed_float_range(15.0f,25.0f)*DEG(1); vars->move.blocked_frames=0;
         if (moby->next_seq!=11) anim_start_blended_pal(moby,11,0,8);
         moby_set_state(moby,17,-1);
     }
@@ -141,12 +142,12 @@ int tribesman_update_common_pal(Moby *moby) {
         old_target=(u8 *)vars->aim.moby;
         vars->sees_far=weapon_select_aim_target(moby,vars->far_target,vars->far_distance,10.0f,0,0);
         if (old_target!=g_hero.moby && (u8 *)vars->aim.moby==g_hero.moby) {
-            vars->aim.moby=old_target; *(VecQuad *)vars->aim.position=*(VecQuad *)old_target->position;
+            vars->aim.moby=old_target; vec_copy(vars->aim.position, old_target->position);
         }
     }
     if (moby->behavior!=4) {
         float floor=coll_probe_ground_height_below(moby->position,0,0.5f);
-        moby->position[2]-=0.37600002f;
+        moby->position[2]-=PAL_SPEED(0.31333333f);
         if (moby->position[2]<floor) moby->position[2]=floor;
     }
     if (moby->position[2]<40.0f) {

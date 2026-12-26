@@ -9,17 +9,17 @@ CamOverrideSlots *cam_alloc_override_slot_pal(int kind)
     int i;
 
     for (i = 0; i < 32; i++) {
-        if (p->unk_01D == 0) {
+        if (p->active == 0) {
             p->unk_000 = -1.0f;
             p->unk_004 = -1.0f;
             p->unk_008 = -1.0f;
             p->unk_00C = -1.0f;
             p->unk_010 = -1.0f;
             p->unk_014 = -1.0f;
-            p->unk_01C = kind;
+            p->kind = kind;
             p->unk_034 = 6;
             p->unk_032 = 100;
-            p->unk_01D = 1;
+            p->active = 1;
             p->unk_038 = -1;
             p->unk_018 = 0;
             p->unk_019 = 0;

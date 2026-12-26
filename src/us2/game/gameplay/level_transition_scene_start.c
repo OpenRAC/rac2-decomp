@@ -2,6 +2,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "globals/loader_memory.h"
 
@@ -69,7 +70,7 @@ void level_transition_scene_start_us2(int mode)
     p = g_moby_pool_end;
     object->flags |= 1;
     for (; p->state != 255; p++) {
-        if (!(p->state & 0x80) && (p->oclass == 0x4A || p->oclass == 0xCB))
+        if (!(p->state & 0x80) && (p->oclass == 0x4A || p->oclass == MOBY_CLASS_DECOY))
             p->flags |= 0x80;
     }
 

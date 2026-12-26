@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -30,10 +31,10 @@ void path_enemy_init_scale(Moby *moby) {
             float half = 0.5f;
             float quarter = 0.25f;
             float fraction = 0.4f;
-            float turn = 0.261799425f;
-            float step = 0.00555555569f;
-            float pi = 3.14159012f;
-            rate = g_path_enemy_rate * 0.016666668f;
+            float turn = DEG_PER_SEC(900);
+            float step = PER_SEC_SQ(20);
+            float pi = 3.14159f;
+            rate = g_path_enemy_rate * PER_SEC(1);
             state->move.arrive_distance = quarter;
             state->move.radius = fraction;
             state->move.max_step_down = state->move.max_step_up = state->move.clearance = half;
@@ -42,7 +43,7 @@ void path_enemy_init_scale(Moby *moby) {
             state->move.area_path = -1;
             state->move.max_slope = pi;
         }
-        moby_set_controller_speed_limits(moby, 0.0088888891f, rate, 0.00349065894f, 0.209439546f);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(32), rate, DEG(0.2f), PER_SEC(DEG(720)));
         state->slot = 0;
         state->anim_index = 0;
     }

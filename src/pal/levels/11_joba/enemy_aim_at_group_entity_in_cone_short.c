@@ -1,6 +1,7 @@
 /* enemy_aim_at_group_entity_in_cone_short_pal, the PAL copy of enemy_aim_at_group_entity_in_cone_short: the same C, where moby_l01_turn_toward_target
    becomes moby_l01_turn_toward_target_pal. */
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -43,7 +44,7 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
     vec[1] = obj->position[1];
     vec[2] = obj->position[2];
     vec[3] = 2.0f;
-    *(VecQuad *)copy = *(VecQuad *)vec;
+    vec_copy(copy, vec);
     if (fast_bsphere_check(copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -63,13 +64,13 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
 
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->rot[2], angle) < g_enemy_l11_aim_cone_degrees * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], angle) < g_enemy_l11_aim_cone_degrees * DEG(1)))
             continue;
         if (ids == 0)
             return 0;
 
         FastVecSub(vec, obj->position, entity->position);
-        turn = g_enemy_aim_turn_degrees * 0.017453294f;
+        turn = g_enemy_aim_turn_degrees * DEG(1);
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
         math_apply_axis_rotation_to_quat(vec, vec, obj->rot_rows[2],

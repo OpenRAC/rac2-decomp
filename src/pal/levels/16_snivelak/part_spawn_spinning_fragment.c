@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -19,7 +20,7 @@ void part_spawn_spinning_fragment_pal(Moby *self) {
     s32 alpha;
 
     FastVecSub(position, self->position, vars);
-    kind = ((s32)(math_random_int_range(3, 7)) * 5 + 2) / 6 & 0xFF;
+    kind = PAL_FRAMES(math_random_int_range(3, 7)) & 0xFF;
     alpha = math_random_int_below(0xFF) & 0xFF;
     particle = (char *)part_spawn_hero_relative(position, vars, 0x60006080, kind, 2.5f, alpha, 0);
     if (particle == 0)

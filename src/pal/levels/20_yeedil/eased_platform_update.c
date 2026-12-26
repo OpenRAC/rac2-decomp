@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -77,7 +78,7 @@ void eased_platform_update_pal(Moby *moby) {
             state->progress = 1.0f;
         }
         t = state->progress;
-        ease = (1.0f - FastCos(t * 3.1415927f)) * 0.5f;
+        ease = (1.0f - FastCos(t * PI)) * 0.5f;
         vec_scale_to_length(moby->rot_rows[2], moby->rot_rows[2], 1.0f - ease);
         FastVecSub(&delta, &g_linked_moby_table[state->target_cuboid].pos, state->start_position);
         FastVecScale(&delta, &delta, ease);

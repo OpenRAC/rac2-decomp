@@ -1,5 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "structs/movie.h"
+#include "structs/dma_regs.h"
 
 extern void mpeg_start_dma4(int value);
 
@@ -8,25 +10,29 @@ extern void mpeg_start_dma3(int value);
 
 /* snapshots five hardware registers into a structure, spins while one register's nibble stays set, snapshots five more and returns 1 */
 /* Saves the video decoder and DMA channel registers into the buffer, waiting for the decoder to finish first. */
-int mpeg_save_ipu_dma_state(int *vibuf)
-{
-    WaitSema(vibuf[16]);
-    vibuf[17] = 0;
-    mpeg_start_dma4(5);
-    vibuf[7] = ((int)D4_MADR);
-    vibuf[8] = ((int)D4_TADR);
-    vibuf[9] = ((int)D4_QWC);
-    vibuf[10] = ((int)D4_CHCR);
-    if (((int)IPU_CTRL) & 0xF0)
-        while (((int)IPU_CTRL) & 0xF0)
-            ;
+/* rac1-decomp src/game/movie/vibuf.c: viBufStopDMA() */
+int mpeg_save_ipu_dma_state(ViBuf *buf) {
+    ViBuf *saved = buf;
+
+    WaitSema(buf->sema);
+    buf->is_active = 0;
+    mpeg_start_dma4(DMA_CHAIN_FROM_MEMORY);
+    saved->to_ipu_address = HW_REG(DMA_TO_IPU_ADDRESS);
+    saved->to_ipu_tag = HW_REG(DMA_TO_IPU_TAG);
+    saved->to_ipu_count = HW_REG(DMA_TO_IPU_COUNT);
+    saved->to_ipu_control = HW_REG(DMA_TO_IPU_CONTROL);
+    for (;;) {
+        if (!(HW_REG(IPU_CONTROL) & IPU_OUTPUT_LEFT)) {
+            break;
+        }
+    }
     mpeg_start_dma3(0);
-    vibuf[11] = ((int)D3_MADR);
-    vibuf[12] = ((int)D3_QWC);
-    vibuf[13] = ((int)D3_CHCR);
-    vibuf[14] = ((int)IPU_BP);
-    vibuf[15] = ((int)IPU_CTRL);
-    SignalSema(vibuf[16]);
+    saved->from_ipu_address = HW_REG(DMA_FROM_IPU_ADDRESS);
+    saved->from_ipu_count = HW_REG(DMA_FROM_IPU_COUNT);
+    saved->from_ipu_control = HW_REG(DMA_FROM_IPU_CONTROL);
+    saved->ipu_position = HW_REG(IPU_POSITION);
+    saved->ipu_control = HW_REG(IPU_CONTROL);
+    SignalSema(buf->sema);
     return 1;
 }
 
@@ -53,86 +59,93 @@ struct ipu_fifo {
     int saved;
 };
 
+#define TAG_REF 3
+/* The tags of the ring. */
+#define TAG_REF_LAST 0 /* send these rows and stop */
+/* Whether slot i of a ring is one of the `len` behind `start`. */
+#define VB_IN_RANGE(i, start, len, count) \
+    ((((i) + (count) - (start)) % (count)) >= 0 && (((i) + (count) - (start)) % (count)) < (len))
+
 /* restores the saved IPU and DMA channel 3/4 registers (the inverse of mpeg_save_ipu_dma_state) after rewinding
    the channel 4 address past the bytes the IPU still holds, wrapping inside the ring buffer; each of the
    two ring-index tests is written with its % twice because retail keeps one divide but a zero check
    per use */
 /* Puts back the saved video decoder and DMA state after a pause. */
-int mpeg_restore_ipu_dma_state(struct ipu_fifo *vibuf)
-{
-    unsigned ipu_bp = vibuf->ipu_bp;
-    unsigned ifc = (ipu_bp >> 8) & 0xF;
-    unsigned fp = (ipu_bp >> 16) & 3;
-    unsigned held_quadwords = fp + ifc;
-    unsigned bit_position = ipu_bp & 0x7F;
-    unsigned madr = vibuf->madr - held_quadwords * 16;
-    unsigned qwc = vibuf->qwc + held_quadwords;
-    unsigned chcr = vibuf->chcr | 0x100;
-    unsigned tadr;
+/* rac1-decomp src/game/movie/vibuf.c: viBufRestartDMA() */
+int mpeg_restore_ipu_dma_state(ViBuf *buf) {
+    ViBuf *saved = buf;
+    int bit = IPU_BIT(saved->ipu_position);
+    int ahead = IPU_READ_AHEAD(saved->ipu_position);
+    unsigned int address = saved->to_ipu_address - (ahead << 4);
+    unsigned int rows = saved->to_ipu_count + ahead;
+    unsigned int control = saved->to_ipu_control | DMA_BUSY;
+    unsigned int tag = saved->to_ipu_tag;
 
-    tadr = vibuf->tadr;
-    WaitSema(vibuf->intr);
-    if (madr < vibuf->base) {
-        int units = vibuf->units;
-        int size = units << 11;
-        int tag;
+    WaitSema(buf->sema);
 
-        qwc = (vibuf->base - madr) >> 4;
-        tadr = vibuf->link & 0x0FFFFFFF;
-        madr += size;
-        tag = (vibuf->madr != vibuf->base && vibuf->madr != vibuf->base + size) ? 3 : 0;
-        chcr = ((vibuf->chcr & 0x0FFFFFFF) | (tag << 28)) | 0x100;
-        if ((units - vibuf->head) % units < 0 || (units - vibuf->head) % units >= vibuf->count) {
-            vibuf->head = units - 1;
-            vibuf->count++;
+    if (address < buf->data) {
+        int id;
+        rows = (buf->data - address) >> 4;
+        tag = (unsigned int)buf->tags & PHYSICAL_ADDRESS;
+        address += buf->slot_count << VI_SLOT_LOG2;
+        id = (saved->to_ipu_address != buf->data &&
+              saved->to_ipu_address != buf->data + (buf->slot_count << VI_SLOT_LOG2))
+                 ? TAG_REF
+                 : TAG_REF_LAST;
+        control = (saved->to_ipu_control & PHYSICAL_ADDRESS) | (id << 28) | DMA_BUSY;
+        if (!VB_IN_RANGE(0, buf->first_slot, buf->used_slots, buf->slot_count)) {
+            buf->first_slot = buf->slot_count - 1;
+            buf->used_slots++;
         }
     } else {
-        int dma_slot = mpeg_vibuf_addr_to_slot(vibuf, vibuf->madr);
-        int resume_slot = mpeg_vibuf_addr_to_slot(vibuf, madr);
-
-        if (dma_slot != resume_slot) {
-            int units = vibuf->units;
-            unsigned base = vibuf->base;
-            unsigned a;
-            unsigned b;
-            int tag;
-
-            qwc = (base + (dma_slot << 11) - madr) >> 4;
-            a = base + (vibuf->madr - base) % (units << 11);
-            b = base + (((vibuf->head + vibuf->count) % units) << 11);
-            tadr = ((dma_slot << 4) + vibuf->link) & 0x0FFFFFFF;
-            tag = (a != b) ? 3 : 0;
-            chcr = ((vibuf->chcr & 0x0FFFFFFF) | (tag << 28)) | 0x100;
-            if ((resume_slot + units - vibuf->head) % units < 0 || (resume_slot + units - vibuf->head) % units >= vibuf->count) {
-                vibuf->head = resume_slot;
-                vibuf->count++;
+        int old_slot = mpeg_vibuf_addr_to_slot(buf, saved->to_ipu_address);
+        int slot = mpeg_vibuf_addr_to_slot(buf, address);
+        if (old_slot != slot) {
+            int id;
+            int size = buf->slot_count << VI_SLOT_LOG2;
+            rows = (buf->data + (old_slot << VI_SLOT_LOG2) - address) >> 4;
+            tag = ((old_slot << 4) + (unsigned int)buf->tags) & PHYSICAL_ADDRESS;
+            id = (buf->data + (saved->to_ipu_address - buf->data) % size ==
+                  buf->data + (((buf->first_slot + buf->used_slots) % buf->slot_count) << VI_SLOT_LOG2))
+                     ? TAG_REF_LAST
+                     : TAG_REF;
+            control = (saved->to_ipu_control & PHYSICAL_ADDRESS) | (id << 28) | DMA_BUSY;
+            if (!VB_IN_RANGE(slot, buf->first_slot, buf->used_slots, buf->slot_count)) {
+                buf->first_slot = slot;
+                buf->used_slots++;
             }
         }
     }
-    if (vibuf->d3_madr != 0) {
-        if (vibuf->d3_qwc != 0) {
-            D3_MADR = vibuf->d3_madr;
-            D3_QWC = vibuf->d3_qwc;
-            mpeg_start_dma3(vibuf->d3_chcr | 0x100);
+
+    if (saved->from_ipu_address != 0 && saved->from_ipu_count != 0) {
+        HW_REG(DMA_FROM_IPU_ADDRESS) = saved->from_ipu_address;
+        HW_REG(DMA_FROM_IPU_COUNT) = saved->from_ipu_count;
+        mpeg_start_dma3(saved->from_ipu_control | DMA_BUSY);
+    }
+    if (buf->used_slots != 0) {
+        /* The highest bit is set while the IPU works. A command that is only a number of bits (BCLR) empties its input
+           and makes it start at that bit. */
+        for (;;) {
+            if ((int)HW_REG(IPU_CONTROL) >= 0) {
+                break;
+            }
+        }
+        HW_REG(IPU_COMMAND) = bit;
+        for (;;) {
+            if ((int)HW_REG(IPU_CONTROL) >= 0) {
+                break;
+            }
         }
     }
-    if (vibuf->count != 0) {
-        if (((int)IPU_CTRL) < 0)
-            while (((int)IPU_CTRL) < 0)
-                ;
-        IPU_CMD = bit_position;
-        if (((int)IPU_CTRL) < 0)
-            while (((int)IPU_CTRL) < 0)
-                ;
+    HW_REG(DMA_TO_IPU_ADDRESS) = address;
+    HW_REG(DMA_TO_IPU_TAG) = tag;
+    HW_REG(DMA_TO_IPU_COUNT) = rows;
+    if (buf->used_slots != 0) {
+        mpeg_start_dma4(control);
     }
-    D4_MADR = madr;
-    D4_TADR = tadr;
-    D4_QWC = qwc;
-    if (vibuf->count != 0)
-        mpeg_start_dma4(chcr);
-    IPU_CTRL = vibuf->ipu_ctrl;
-    vibuf->saved = 1;
-    SignalSema(vibuf->intr);
+    HW_REG(IPU_CONTROL) = saved->ipu_control;
+    buf->is_active = 1;
+    SignalSema(buf->sema);
     return 1;
 }
 

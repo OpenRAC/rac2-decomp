@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/triggered_anchor_mover.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -24,7 +25,7 @@ void platform_place_on_path_by_timer(char *object_in, char *path_in, char *old_p
 
     vars = moby->pvars;
     value = vars->angle;
-    value = value * 3.1415929f;
+    value = value * DEG(180);
     value = value / (g_anchor_move_seconds * 60.0f);
     wave = FastCos(value);
     ease = 1.0f - wave;

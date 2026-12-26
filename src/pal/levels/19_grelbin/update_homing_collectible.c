@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -57,15 +58,15 @@ void UpdateHomingCollectible_pal(Moby *moby)
         distance = vec_length_xy(direction);
         threshold = 0.12f;
         if (g_hero.state.current != HERO_STATE_RIDE)
-            movement = g_warp_trigger_speed_in * (vars->anim_speed * 0.020000001f);
+            movement = g_warp_trigger_speed_in * (vars->anim_speed * PAL_SPEED(PER_SEC(1)));
         else {
-            movement = g_warp_trigger_speed_out * (vars->anim_speed * 0.020000001f);
+            movement = g_warp_trigger_speed_out * (vars->anim_speed * PAL_SPEED(PER_SEC(1)));
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);
         FastVecAdd(moby->position, moby->position, direction);
         if (moby->scale > 0.1f || distance < threshold || distance < movement)
-            moby->scale -= g_warp_trigger_lift_rate * ((moby->pclass->scale) * 1.2f);
+            moby->scale -= g_warp_trigger_lift_rate * (moby->pclass->scale * 1.2f);
         if ((distance < movement &&
              moby->scale < moby->pclass->scale * 0.01f) ||
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||

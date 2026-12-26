@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/ui.h"
 #include "vector_math.h"
 
@@ -16,7 +17,7 @@ void radial_menu_layout_items(UiHudParts *obj, int x, int y, int z) {
 
     if (g_radial_slot_count != 0) {
         for (i = 0; i < 8; i++) {
-            float a = (float)i * 2.0f * 3.1415927f / (float)g_radial_slot_count - 3.1415927f + 1.5707964f;
+            float a = (float)i * 2.0f * PI / (float)g_radial_slot_count - PI + (PI / 2);
             int ox = (int)(FastCos(a) * (D_gp_F73C * 74.0f)) + 0x69;
             int px = x + ox;
             int oy = (int)(FastSin(a) * (D_gp_F740 * 74.0f)) + 0x64;

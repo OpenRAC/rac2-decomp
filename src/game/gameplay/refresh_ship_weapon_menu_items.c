@@ -33,7 +33,7 @@ void refresh_ship_weapon_menu_items(void) {
             int idx = ship_item_get_owned_level(ids[i]);
             if (idx >= 0) {
                 g_ship_weapon_menu_items[i].second = g_ship_items[idx].icon;
-                g_ship_weapon_menu_items[i].unk_010 = g_ship_items[idx].name_text;
+                g_ship_weapon_menu_items[i].name_text = g_ship_items[idx].name_text;
                 g_ship_weapon_menu_items[i].color = g_ship_items[idx].level >= 1 ? 0x6029A1FF : 0x60F0F0B0;
                 circle_menu_set_entry_mode(&g_ui->circle_menu, i, 0);
             } else {

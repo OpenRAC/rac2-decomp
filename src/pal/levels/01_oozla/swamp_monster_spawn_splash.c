@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -23,9 +25,9 @@ void swamp_monster_spawn_splash_pal(Moby *moby, int bubbles, int drops, int spla
     int *timer = 0;
     int nd = drops;
     int now;
-    if (moby->oclass == 0xA8D) {
+    if (moby->oclass == MOBY_CLASS_SWAMP_MONSTER_I_ARM) {
         timer = (int *)(moby->pvars + 0xF4);
-    } else if (moby->oclass == 0xA8E) {
+    } else if (moby->oclass == MOBY_CLASS_SWAMP_MONSTER_I_EYE) {
         timer = (int *)(moby->pvars + 0xC8);
     }
     if (timer == 0)
@@ -35,7 +37,7 @@ void swamp_monster_spawn_splash_pal(Moby *moby, int bubbles, int drops, int spla
         return;
     height = level_get_water_height_pal();
     if (splash) {
-        *(VecQuad *)velocity = *(VecQuad *)moby->position;
+        vec_copy(velocity, moby->position);
         velocity[2] = height;
         effect = moby_spawn_scaled_effect(velocity, 4.0f);
         if (effect)
@@ -61,7 +63,7 @@ void swamp_monster_spawn_splash_pal(Moby *moby, int bubbles, int drops, int spla
         radius = math_random_float_range(0.0f, 0.060000002f);
         velocity[0] = FastCos(angle) * radius;
         velocity[1] = FastSin(angle) * radius;
-        velocity[2] = math_random_float_range(0.060000002f, 0.16000001f);
+        velocity[2] = math_random_float_range(0.060000002f, PAL_SPEED(PER_SEC(8)));
         position[0] = moby->position[0] + velocity[0] * 8.0f;
         position[1] = moby->position[1] + velocity[0] * 8.0f;
         position[2] = height - math_random_float_range(0.0f, 0.2f);

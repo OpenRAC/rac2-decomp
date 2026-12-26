@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -22,7 +23,7 @@ extern u8 *part_spawn_hero_relative(void *, void *, s32, float, u32, u32, s32);
 void snivelak_emit_smoke_sparks(Moby *moby) {
   float velocity[4];
   float pos[4];
-  float tick = 0.016666668f;
+  float tick = PER_SEC(1);
   s32 i;
   u32 color;
   u32 random;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -23,7 +24,6 @@ extern s32 g_hud_state_flag __attribute__((sda));
 extern s32 g_hud_setup_done __attribute__((sda));
 extern s32 g_player_bolts;
 extern u8 g_extras_unlocked_flag;
-extern u32 g_pad_held_flags;
 extern s32 g_selected_mission_index __attribute__((sda));
 extern void level_store_value_pair_pal(s32, void *);
 extern s32 menu_draw_reward_panel_pal(void);
@@ -33,7 +33,7 @@ extern void hrugis_reset_mission_state(u8 *);
 /* Stops the owner's effect. Unless state g_mission_reward_state is 2, once fast_dec_word_timer(s + 0x58)
    reports done, the first pass with g_hud_sprite_table_base set adds the kind's reward (times 10
    when g_extras_unlocked_flag is set) to g_player_bolts and counts the run. Then, once
-   fast_dec_word_timer(s + 0x40) reports done, pad bit 0x40 (g_pad_held_flags) grades the runs 1..3
+   fast_dec_word_timer(s + 0x40) reports done, pad bit 0x40 (g_pad_state.pressed) grades the runs 1..3
    into g_selected_mission_index and calls hrugis_reset_mission_state, and bit 0x10 calls
    game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0). One variable, tmp, holds the state and later the 0x40
    test: retail allocates it that way (the test in $v1, the pad word kept in $v0). */
@@ -76,7 +76,7 @@ void hrugis_finish_mission_reward_pal(Moby *obj, s32 kind) {
     }
     hero_set_state_value_c(1);
     if (!fast_dec_word_timer(&s->timer_40)) {
-        tmp = g_pad_held_flags & 0x40;
+        tmp = g_pad_state.pressed & PAD_CROSS;
         if (tmp) {
             g_reward_active_flag = 0;
             s->timer_40 = 0x20F58;
@@ -91,7 +91,7 @@ void hrugis_finish_mission_reward_pal(Moby *obj, s32 kind) {
             else if (g_mission_completion_counts_gp[0])
                 g_selected_mission_index = 1;
             hrugis_reset_mission_state(obj);
-        } else if (g_pad_held_flags & 0x10)
+        } else if (g_pad_state.pressed & PAD_TRIANGLE)
             game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
     } else
         s->timer_40 = 0x20F58;

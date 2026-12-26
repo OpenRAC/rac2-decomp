@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "globals/ring_entry.h"
@@ -37,7 +38,7 @@ void update_timed_events_pal(void)
         RingEntry *scan=g_ring_table;
         do {
             if(!scan->active) {
-                next=((s32)(time)*5+2)/6;
+                next=PAL_FRAMES(time);
                 on=1;
                 scan->active=on;
                 scan->counter=counter;

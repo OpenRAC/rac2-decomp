@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -30,13 +32,13 @@ void part_spawn_two_puffs_pal(u8 *self)
     s32 i;
 
     vec_clear_128(vel);
-    part_spawn_hero_relative(self + 0x10, vel, kind.a, ((s32)(math_random_int_range(count.r[0].a, count.r[0].b)) * 5 + 2) / 6 & 0xFF,
+    part_spawn_hero_relative(self + 0x10, vel, kind.a, PAL_FRAMES(math_random_int_range(count.r[0].a, count.r[0].b)) & 0xFF,
                   math_random_int_below(0xFF) & 0xFF, 0, size.x);
     for (i = 0; i < 1; i++) {
         vec_random_direction(pos, 0.0f, 0.5f);
         FastVecAdd(pos, pos, self + 0x10);
-        vel[2] = -(math_random_float_range(speed.x, speed.y) * 0.020000001f);
-        part_spawn_hero_relative(pos, vel, kind.b, ((s32)(math_random_int_range(count.r[1].a, count.r[1].b)) * 5 + 2) / 6 & 0xFF,
+        vel[2] = -(math_random_float_range(speed.x, speed.y) * PAL_SPEED(PER_SEC(1)));
+        part_spawn_hero_relative(pos, vel, kind.b, PAL_FRAMES(math_random_int_range(count.r[1].a, count.r[1].b)) & 0xFF,
                       math_random_int_below(0xFF) & 0xFF, 0, size.y);
     }
 }

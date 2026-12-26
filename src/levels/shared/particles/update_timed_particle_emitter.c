@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/timed_particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
@@ -11,8 +12,8 @@
 extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 
 
-#define DEGREE 0.017453294f
-#define PER_SECOND 0.016666668f /* 1 / 60 */
+#define DEGREE DEG(1)
+#define PER_SECOND PER_SEC(1) /* 1 / 60 */
 
 
 extern void cam_update_screen_fade(void);
@@ -52,8 +53,8 @@ void UpdateTimedParticleEmitter(Moby *moby)
     cam_update_screen_fade();
     emitter->angles = FastAddRotations(emitter->angles, g_effect_spin_speed_a * DEGREE);
     emitter->unk_04 = FastAddRotations(emitter->unk_04, g_effect_spin_speed_b * DEGREE);
-    emitter->unk_08 = FastAddRotations(emitter->unk_08, 0.0043633236f /* a quarter of a degree */);
-    emitter->unk_0C = FastAddRotations(emitter->unk_0C, -0.0043633236f);
+    emitter->unk_08 = FastAddRotations(emitter->unk_08, DEG_PER_SEC_SQ(900) /* a quarter of a degree */);
+    emitter->unk_0C = FastAddRotations(emitter->unk_0C, -DEG_PER_SEC_SQ(900));
     emitter->unk_10 = FastAddRotations(emitter->unk_10, g_effect_spin_speed_c * DEGREE);
     emitter->unk_14 = FastAddRotations(emitter->unk_14, g_effect_spin_speed_d * DEGREE);
     FastDecTimer(&emitter->second_time);
@@ -77,15 +78,15 @@ void UpdateTimedParticleEmitter(Moby *moby)
 
             FastVecScale(a, moby->rot_rows[0],
                          math_random_float_range(g_effect_dir_speed_min, g_effect_dir_speed_max) * per_second);
-            pitch = math_random_signed_float_range(0.26179942f, 1.3962636f);
-            roll = math_random_signed_float_range(0.26179942f, 1.3962636f);
+            pitch = math_random_signed_float_range(DEG_PER_SEC(900), DEG(80));
+            roll = math_random_signed_float_range(DEG_PER_SEC(900), DEG(80));
             math_build_axis_angle_quat(c, moby->rot_rows[1], pitch);
             vec_rotate_by_quaternion(b, a, c);
             math_build_axis_angle_quat(c, moby->rot_rows[0], roll);
             vec_rotate_by_quaternion(b, b, c);
             life = math_random_int_range(g_emitter_trail_life_min, g_emitter_trail_life_max);
             vec_add_transformed_or_copy(b, b, moby->position);
-            part_spawn_trail_2(moby->position, b, life, g_effect_trail_speed_scale * 0.00027777778f /* 1 / 3600 */);
+            part_spawn_trail_2(moby->position, b, life, g_effect_trail_speed_scale * PER_SEC_SQ(1) /* 1 / 3600 */);
         }
     }
 
@@ -93,7 +94,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
     if ((unsigned)((unsigned short)emitter->second_time - 13) < 27) {
         float pitch, yaw, size;
 
-        pitch = math_random_float_range(-0.9599312f, -1.3962636f); /* 55 to 80 degrees */
+        pitch = math_random_float_range(-DEG(55), -DEG(80)); /* 55 to 80 degrees */
         yaw = math_random_angle();
         vec_build_spherical_offset(a, math_random_float_range(0.0f, 0.5f) * PER_SECOND, yaw, pitch);
         size = math_random_float_range(0.25f, 0.75f) * PARTICLE_SIZE_ONE;

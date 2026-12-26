@@ -1,5 +1,6 @@
 /* InitializeHero_us2, the USA v2.00 copy of InitializeHero: the same C, where rename hero_update_collection_progress becomes hero_update_collection_progress_us2. */
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -70,7 +71,7 @@ void InitializeHero_us2(void)
             break;
         }
     }
-    if (g_current_map_index_word[0] == 1 || g_current_map_index_word[0] == 8)
+    if (g_current_map_index_word[0] == LEVEL_OOZLA || g_current_map_index_word[0] == LEVEL_TABORA)
         (*(unsigned char *)((char *)((Moby *)g_hero.moby) + 0x7E)) |= 1;
     ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_menu_choice_table[0] == 0)

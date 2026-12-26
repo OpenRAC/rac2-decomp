@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -41,7 +42,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
     float distance;
     float aim_dot;
     s32 too_far_off;
-    u8 *hero;
+    Moby *hero;
     VecQuad row0;
     VecQuad row1;
     VecQuad row2;
@@ -53,7 +54,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
         moby_init_child_from_parent(obj, src);
         obj->scale = obj->scale * g_shot_l23_speed_scale;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
-        vars->speed = 0.33333334f;
+        vars->speed = PER_SEC(20);
         row0 = *(VecQuad *)src->rot_rows;
         *(VecQuad *)obj->rot_rows = row0;
         row1 = *(VecQuad *)src->rot_rows[1];
@@ -73,10 +74,10 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
         } else {
             if (hero != 0) {
                 vars->target_18 = hero;
-                if (*(s16 *)(hero + 0xAA) == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
+                if (hero->oclass == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
                     vars->target_2C = &g_boss_effect_position;
                 } else {
-                    vars->target_2C = hero + 0x10;
+                    vars->target_2C = hero->position;
                 }
                 vars->color = 0x890000;
             } else {

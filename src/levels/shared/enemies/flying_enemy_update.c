@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/animation.h"
@@ -65,7 +66,7 @@ void flying_l00_enemy_update(Moby *self)
     switch (self->behavior) {
     case ROBOT_IS_CALM:
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->target_near == 1 && vars->may_fight != 0
             && math_fabs(self->position[2] - vars->aim.position[2]) < 2.0f && g_game_l00_mode != GAME_MODE_CUTSCENE) {
             moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
@@ -86,7 +87,7 @@ void flying_l00_enemy_update(Moby *self)
     case ROBOT_WAITS_TO_DROP: {
         Moby *hit;
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
             moby_set_state(self, ROBOT_STARTS_FALL, -1);
             if (self->next_seq != 0x19)
@@ -118,7 +119,7 @@ void flying_l00_enemy_update(Moby *self)
     }
     case ROBOT_IS_ALERT:
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((vars->target_near == 1 || vars->target_far == 1) && vars->may_fight != 0) {
             moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
             if (self->next_seq != 1)
@@ -131,7 +132,7 @@ void flying_l00_enemy_update(Moby *self)
         break;
     case ROBOT_FIGHTS:
         if (flag_set_second_pending(self) != 0)
-            moby_set_controller_speed_limits(self, 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(self, PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->target_near != 1 && vars->target_far != 1) {
             if (self->state != ROBOT_STARTS_FALL) if (self->state != ROBOT_FALLS) {
                 moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
@@ -191,7 +192,7 @@ void flying_l00_enemy_update(Moby *self)
             moby_step_at_own_position(self);
         break;
     case ROBOT_HANGS:
-        moby_wobble(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.052359886f, 0.013089972f);
+        moby_wobble(self, vars->sway_phase, &vars->sway_phase[1], DEG(4), PER_SEC(DEG(180)), PER_SEC(DEG(45)));
         break;
     case ROBOT_STARTS_FALL: {
         VoicePoolRow *slot = VOICE_ROW(vars->fall_sound);
@@ -201,8 +202,8 @@ void flying_l00_enemy_update(Moby *self)
         if ((char *)slot->voice.moby != self || slot->voice.state == VOICE_FREE)
             vars->fall_sound = PlayMobySound(0xD, 4, self);
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
+        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         y = self->position[2];
         if (y - height > 0.05f) {
@@ -231,13 +232,13 @@ void flying_l00_enemy_update(Moby *self)
         float above;
         vars->fall_frames += 1;
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
+        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, 0.016666668f, 0.16333334f, 0.16666667f);
+            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, PER_SEC(1), PER_SEC(9.8f), PER_SEC(10));
         } else {
             int index;
             Moby *child;
@@ -271,14 +272,14 @@ void flying_l00_enemy_update(Moby *self)
     case ROBOT_SLOWS: {
         float height;
         float above;
-        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
         euler_rotation_basis(self->rot_rows, self->rot);
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, 0.025000002f, 0.16333334f, 0.25f);
+            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, PER_SEC(1.5f), PER_SEC(9.8f), 0.25f);
         } else {
             moby_set_state(self, ROBOT_LANDS, -1);
             if (self->next_seq != 0xE)
@@ -301,7 +302,7 @@ void flying_l00_enemy_update(Moby *self)
         self->rot[2] = fast_arc_tan(w[0], w[1]);
         self->rot[1] = fast_arc_tan(vec_length_xy(w), w[2]);
         euler_rotation_basis(self->rot_rows, self->rot);
-        vec_spring_to_target(self->position, v, &vars->fall_velocity, 0.016666668f, 0.0f, 0.33333334f);
+        vec_spring_to_target(self->position, v, &vars->fall_velocity, PER_SEC(1), 0.0f, PER_SEC(20));
         if (fast_vec_dist(self->position, v) < 0.4f) {
             if (self->next_seq != 0xD)
                 anim_start_blended(self, 0xD, 0, 0xA);
@@ -311,18 +312,18 @@ void flying_l00_enemy_update(Moby *self)
     case ROBOT_NOTICES:
         moby_step_at_own_position(self);
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_controller_speed_limits(self, 0.0011111111f, 0.033333335f, 0.001163553f, 0.10471977f);
+            moby_set_controller_speed_limits(self, PER_SEC_SQ(4), PER_SEC(2), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             moby_set_state(self, ROBOT_CHASES, -1);
             if (self->next_seq != 0x1C)
                 anim_start_blended(self, 0x1C, 0, 0xF);
         }
         break;
     case ROBOT_CHASES:
-        moby_set_controller_speed_limits(self, 0.0011111111f, 0.033333335f, 0.001163553f, 0.10471977f);
+        moby_set_controller_speed_limits(self, PER_SEC_SQ(4), PER_SEC(2), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vec_distance_xy(self->position, vars->aim.moby->position) < 2.8f
             && FastDiffRots(self->rot[2],
                              fast_arc_tan(vars->aim.position[0] - self->position[0],
-                                           vars->aim.position[1] - self->position[1])) < 0.38397247f) {
+                                           vars->aim.position[1] - self->position[1])) < DEG(22)) {
         } else if (vec_distance_xy(self->position, vars->aim.moby->position) > 2.8f) {
             moby_turn_toward_target_and_step(self, vars->aim.position, vars->approach_angle);
         } else {
@@ -347,12 +348,12 @@ void flying_l00_enemy_update(Moby *self)
     case ROBOT_ENDS_ATTACK:
         if (self->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(self->position, vars->aim.moby->position) > 4.0f) {
-                moby_set_controller_speed_limits(self, 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f);
+                moby_set_controller_speed_limits(self, PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 moby_set_state(self, ROBOT_CHASES, -1);
                 if (self->next_seq != 0x1C)
                     anim_start_blended(self, 0x1C, 0, 0xA);
             } else {
-                moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
+                moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 moby_set_state(self, ROBOT_CHASES, -1);
                 if (self->next_seq != 7)
                     anim_start_blended(self, 7, 0, 0xA);

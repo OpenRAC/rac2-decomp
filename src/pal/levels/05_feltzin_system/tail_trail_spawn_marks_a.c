@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -33,10 +34,10 @@ void tail_trail_spawn_marks_a_pal(Moby *moby)
     vec_add_random_offset(&mark1, 0.1f);
     vec_add_random_offset(&mark2, 0.1f);
     vec_add_random_offset(&mark3, 0.1f);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.020000001f) * sideways_scale;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PAL_SPEED(PER_SEC(1))) * sideways_scale;
     part_spawn_object_relative_particle(moby, &mark1, &drift, &g_mark_particle_params_a, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.020000001f) * sideways_scale;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PAL_SPEED(PER_SEC(1))) * sideways_scale;
     part_spawn_object_relative_particle(moby, &mark2, &drift, &g_mark_particle_params_b, 1);
-    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * 0.020000001f) * sideways_scale;
+    drift.f[0] = -(math_random_float_range(30.0f, 40.0f) * PAL_SPEED(PER_SEC(1))) * sideways_scale;
     part_spawn_object_relative_particle(moby, &mark3, &drift, &g_mark_particle_params_c, 1);
 }

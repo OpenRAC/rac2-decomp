@@ -30,13 +30,13 @@ void bobbing_l20_platform_update(Moby *object) {
     oldRotation.q = *(VecQuad *)object->rot;
     switch (object->state) {
     case 0:
-        if (flag_set_first_pending(object)) *(VecQuad *)state->home = *(VecQuad *)object->position;
+        if (flag_set_first_pending(object)) vec_copy(state->home, object->position);
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (flag_set_first_pending(object)) state->timer = state->cycle_frames;
         if (fast_dec_word_timer((int *)&state->timer)) moby_set_state(object, 1, -1);
-        *(VecQuad *)object->position = *(VecQuad *)state->home;
+        vec_copy(object->position, state->home);
         phase = (float)state->timer / (float)state->cycle_frames + state->phase_offset;
         high = state->highest_z;
         low = state->lowest_z;

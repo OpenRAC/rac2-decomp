@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/camera.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -77,7 +78,7 @@ void beam_update(Moby *moby)
         }
         break;
     }
-    vars->angle = FastAddRotations(vars->angle, g_beam_spin_rate * 0.00029088825f);
+    vars->angle = FastAddRotations(vars->angle, g_beam_spin_rate * DEG_PER_SEC(1));
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam_moby);
     if (0.333f < vars->strength) {
         beam_get_end_points(beam_moby, start_point, end_point);
@@ -119,7 +120,7 @@ void boss_enter_second_phase(Moby *moby)
 
     *(VecQuad *)offset = 0;
     offset[2] = g_hero_reset_offset_z;
-    *(VecQuad *)offset_copy = *(VecQuad *)offset;
+    vec_copy(offset_copy, offset);
     state = moby->pvars;
     hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
     moby->flags |= 2;
@@ -215,7 +216,7 @@ void moby_steer_aim_yaw(Moby *moby)
     if (target_obj == 0) {
         return;
     }
-    pi = 3.14159274f;
+    pi = PI;
     owner = *(u8 **)(world_info + 0x70);
     vars = moby->pvars;
     dir_xy = (f32 *)(owner + 0x160);
@@ -223,8 +224,8 @@ void moby_steer_aim_yaw(Moby *moby)
     record = owner + 0x1C0;
     dir_angle = fast_arc_tan(dir_xy[0], dir_xy[1]);
     aim_angle = fast_subtract_rotations(target_yaw, dir_angle);
-    turn_accel = g_aim_yaw_turn_accel * 0.0000048481375f;
-    max_turn_speed = g_aim_yaw_max_turn_speed * 0.000290888245f;
+    turn_accel = g_aim_yaw_turn_accel * DEG_PER_SEC_SQ(1);
+    max_turn_speed = g_aim_yaw_max_turn_speed * DEG_PER_SEC(1);
     if (g_aim_yaw_init_flag == 0) {
         aim_angle = FastAddRotations(aim_angle, pi);
     }

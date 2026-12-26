@@ -19,7 +19,7 @@ extern void trooper_destroy_parts(char *);
 int trooper_init_spawned(Moby *obj, char *pos, char *rot)
 {
     YeedilTrooperVars *vars = obj->pvars;
-    u8 *bytes = (u8 *)(vars->bytes_270);
+    u8 *bytes = (u8 *)vars->bytes_270;
     s32 i;
     Args arg;
     Args st;

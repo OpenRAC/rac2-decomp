@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -69,10 +71,10 @@ void dobbo_path_enemy_update_pal(Moby *obj)
     case 2:
         if (vars->aim.found == 1 || vars->dobbo_timer) {
             dobbo_alert_path_enemies(obj);
-            vars->dobbo_timer = ((s32)(g_dobbo_timer_value) * 5 + 2) / 6;
+            vars->dobbo_timer = PAL_FRAMES(g_dobbo_timer_value);
             if ((u8)(s8)obj->next_seq != state)
                 anim_start_blended(obj, 2, 0, 4);
-            moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
+            moby_set_controller_speed_limits(obj, PAL_ACCEL(0.006666667f), PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(2880))), PAL_SPEED(PER_SEC(DEG(2880))));
             vars->move.area_path = vars->area;
             vars->aim_target = vars->next_path;
             moby_set_state(obj, 3, 3);
@@ -80,7 +82,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
         break;
     case 3:
         if (!vars->aim.found && !vars->dobbo_timer) {
-            moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
+            moby_set_controller_speed_limits(obj, PAL_ACCEL(0.006666667f), PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(2880))), PAL_SPEED(PER_SEC(DEG(2880))));
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
             moby_set_state(obj, 2, 2);
@@ -106,7 +108,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
         vars->length += length / (vars->travel_time * 60.0f);
         if (length <= vars->length) {
             vars->length = length;
-            moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
+            moby_set_controller_speed_limits(obj, PAL_ACCEL(0.006666667f), PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(2880))), PAL_SPEED(PER_SEC(DEG(2880))));
             vars->move.flags &= ~4;
             moby_set_state(obj, 5, 3);
         }
@@ -120,7 +122,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
         }
         enemy_update_wander_heading(obj, &vars->wander, &vars->move.radius);
         if (vars->is_flying) {
-            moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
+            moby_set_controller_speed_limits(obj, PAL_ACCEL(0.006666667f), PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(2880))), PAL_SPEED(PER_SEC(DEG(2880))));
             if ((u8)(s8)obj->next_seq != 2)
                 anim_start_blended(obj, 2, 0, 4);
             moby_set_state(obj, 6, -1);
@@ -173,7 +175,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
             DeleteMoby(obj);
             return;
         } else if (flags & 2) {
-            vars->dobbo_timer = ((s32)(g_dobbo_timer_value) * 5 + 2) / 6;
+            vars->dobbo_timer = PAL_FRAMES(g_dobbo_timer_value);
             moby_set_state(obj, 5, 3);
             PlayMobySound(3, 0, obj);
         }

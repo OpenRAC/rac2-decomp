@@ -292,7 +292,7 @@ void bursting_pod_update(Moby *moby)
             moby->collision = 0;
             if (state->parent_index != -1) {
                 linked_moby = g_moby_l01_table + (state->parent_index << 8);
-                if (!linked_moby || linked_moby->state == 254 || linked_moby->state == 253) {
+                if (!linked_moby || linked_moby->state == MOBY_FREE || linked_moby->state == MOBY_DELETED) {
                     level_record_moby_collected(moby);
                 } else {
                     qcopy(moby->position, linked_moby->position);

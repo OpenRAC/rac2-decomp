@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -47,18 +48,18 @@ void chainblade_record_trail_sample_pal(char *self, int joint) {
             do {
                 int next;
                 error = math_fabs(math_step_value_toward_target(previous_end, &g_trail_end_state_x, endpoint[0],
-                    g_trail_sample_unit_x * 0.00040000002f, g_trail_sample_unit_y * 0.00040000002f, g_trail_sample_unit_z * 0.020000001f));
+                    g_trail_sample_unit_x * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_y * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_z * PAL_SPEED(PER_SEC(1))));
                 error += math_fabs(math_step_value_toward_target(previous_end + 1, &g_trail_end_state_y, endpoint[1],
-                    g_trail_sample_unit_x * 0.00040000002f, g_trail_sample_unit_y * 0.00040000002f, g_trail_sample_unit_z * 0.020000001f));
+                    g_trail_sample_unit_x * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_y * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_z * PAL_SPEED(PER_SEC(1))));
                 error += math_fabs(math_step_value_toward_target(previous_end + 2, &g_trail_end_state_z, endpoint[2],
-                    g_trail_sample_unit_x * 0.00040000002f, g_trail_sample_unit_y * 0.00040000002f, g_trail_sample_unit_z * 0.020000001f));
+                    g_trail_sample_unit_x * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_y * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_z * PAL_SPEED(PER_SEC(1))));
                 qcopy_nc(g_blade_trail_end_points + 1 + g_blade_trail_count, previous_end);
                 error += math_fabs(math_step_value_toward_target(previous_origin, &g_trail_origin_state_x, origin[0],
-                    g_trail_sample_unit_x * 0.00040000002f, g_trail_sample_unit_y * 0.00040000002f, g_trail_sample_unit_z * 0.020000001f));
+                    g_trail_sample_unit_x * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_y * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_z * PAL_SPEED(PER_SEC(1))));
                 error += math_fabs(math_step_value_toward_target(previous_origin + 1, &g_trail_origin_state_y, origin[1],
-                    g_trail_sample_unit_x * 0.00040000002f, g_trail_sample_unit_y * 0.00040000002f, g_trail_sample_unit_z * 0.020000001f));
+                    g_trail_sample_unit_x * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_y * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_z * PAL_SPEED(PER_SEC(1))));
                 error += math_fabs(math_step_value_toward_target(previous_origin + 2, &g_trail_origin_state_z, origin[2],
-                    g_trail_sample_unit_x * 0.00040000002f, g_trail_sample_unit_y * 0.00040000002f, g_trail_sample_unit_z * 0.020000001f));
+                    g_trail_sample_unit_x * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_y * PAL_ACCEL(PER_SEC_SQ(1)), g_trail_sample_unit_z * PAL_SPEED(PER_SEC(1))));
                 qcopy_nc(g_blade_trail_base_points + 1 + g_blade_trail_count, previous_origin);
                 next = g_blade_trail_count;
                 if (next >= 50)

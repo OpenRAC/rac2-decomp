@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/smasher_robot.h"
 #include "vector_math.h"
@@ -24,7 +25,7 @@ void smasher_robot_update_aim_and_init(Moby *object)
     float speed, angle;
     if (object->state == 0) {
         state->blocks.move = &state->move.radius;
-        speed = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
+        speed = math_random_float_range(15.0f, 40.0f) * DEG(1);
         if (math_random_int_below(2)) speed = -speed;
         state->speed = speed;
         if (math_random_int_below(2) == 1) object->flags |= MOBY_MIRRORED;
@@ -46,9 +47,9 @@ void smasher_robot_update_aim_and_init(Moby *object)
         state->move.radius = 0.6f;
         state->move.clearance = 0.2f;
         state->move.max_step_down = 0.4f;
-        state->move.max_slope = 1.5707964897155762f;
-        state->move.walk_angle = 0.523598849773407f;
-        state->move.gravity = 0.0055555556900799274f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
+        state->move.gravity = PER_SEC_SQ(20);
         state->info.weight = 3;
         state->angle = 0;
         enemy_spawn_child_parts(object, state->child_parts, 0, 1);
@@ -62,7 +63,7 @@ void smasher_robot_update_aim_and_init(Moby *object)
             object->shadow_range = 22;
         }
     } else object->flags &= ~MOBY_HAS_SHADOW;
-    angle = FastAddRotations(state->angle, state->turn_degrees * 0.01745329424738884f);
+    angle = FastAddRotations(state->angle, state->turn_degrees * DEG(1));
     state->angle = angle;
     enemy_attach_turn_child_parts(angle, object, state->child_parts, 1, g_identity_l11_matrix);
     group_sync_counter(object, &state->group_glow_time);
@@ -74,7 +75,7 @@ void smasher_robot_update_aim_and_init(Moby *object)
         }
         if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0) == 5) {
             *(s32 *)state->reaction.spin = 0;
-            state->reaction.spin[1] = 0.8377581834793091f;
+            state->reaction.spin[1] = PER_SEC(DEG(2880));
         }
         smasher_robot_update_pairing(object);
         if (state->can_turn) {

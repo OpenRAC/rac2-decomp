@@ -16,8 +16,8 @@ void sway_apply_wobble_pal(Moby *moby) {
 
     if ((char *)sound_record->voice.moby != moby || sound_record->voice.state == VOICE_FREE)
         vars->sound = PlayMobySound(1, 4, moby);
-    *(VecQuad *)moby->position = *(VecQuad *)vars->path_position;
-    *(VecQuad *)moby->rot = *(VecQuad *)vars->path_rotation;
+    vec_copy(moby->position, vars->path_position);
+    vec_copy(moby->rot, vars->path_rotation);
     phase = FastAddRotations(vars->phase_148, 0.010471977f);
     vars->phase_148 = phase;
     moby->rot[0] += FastSin(phase) * 0.05f;

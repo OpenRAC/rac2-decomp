@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -33,7 +34,7 @@ void vehicle_end_ride_pal(Moby *vehicle)
     level_set_game_state_pair_pal(0, 0, 1);
     g_hero.hide_hero = 0;
     ref_L08_0041EA88_00(0, 1);
-    g_hero.motion.platform_delta[2] = 0.20000002f;
+    g_hero.motion.platform_delta[2] = PAL_SPEED(PER_SEC(10));
     g_hero.ship_class = -1;
     g_hero.ship_moby = 0;
     if (vars->unk_074 != 0)

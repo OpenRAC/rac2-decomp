@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/shot_spawn.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -45,11 +46,11 @@ void shot_spawn_fragments(Moby *object) {
         /* pvars +0x2C picks a faster, steeper launch range; it is also passed on to each
            fragment. */
         if (state->mode != 0) {
-            elevation = math_random_float_range(0.698131799697876f, 1.3089970350265503f);
-            speed = math_random_float_range(4.0f, 12.0f) * 0.016666668f;
+            elevation = math_random_float_range(DEG(40), DEG(75));
+            speed = math_random_float_range(4.0f, 12.0f) * PER_SEC(1);
         } else {
-            elevation = math_random_float_range(0.8726646900177002f, 1.5707964897155762f);
-            speed = math_random_float_range(4.0f, 9.0f) * 0.016666668f;
+            elevation = math_random_float_range(DEG(50), DEG(90));
+            speed = math_random_float_range(4.0f, 9.0f) * PER_SEC(1);
         }
         vec_build_spherical_offset(direction, speed, heading, elevation);
         direction[3] = 0.0f;

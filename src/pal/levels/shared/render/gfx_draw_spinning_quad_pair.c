@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -37,7 +38,7 @@ void gfx_draw_spinning_quad_pair_pal(Moby *object)
         unsigned long texture;
         float radius = square_root(state->direction.x * state->direction.x +
                                     state->direction.z * state->direction.z);
-        angles.x = FastAddRotations(-fast_arc_tan(radius, state->direction.y), 1.5707963705062866f);
+        angles.x = FastAddRotations(-fast_arc_tan(radius, state->direction.y), (PI / 2));
         angles.y = fast_arc_tan(state->direction.z, state->direction.x);
         angles.z = 0.0f;
         angles.w = 0.0f;

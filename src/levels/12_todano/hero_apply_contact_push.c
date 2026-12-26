@@ -1,5 +1,6 @@
 /* Contact response (the level-12 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -113,7 +114,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&vec);
         } else {
-            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
+            hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
             if (flag != 0 && e->kind == 4) {
                 cam_scale_view_space_height(&vec, &vec, 2.0f);
             }
@@ -121,7 +122,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
         break;
     case HERO_AS_CLANK:
         hero_l12_set_move_state(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector(&vec, flag, 0.083333336f, 0.050000004f);
+        hero_flatten_push_vector(&vec, flag, PER_SEC(5), PER_SEC(3));
         break;
     }
     FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &vec);

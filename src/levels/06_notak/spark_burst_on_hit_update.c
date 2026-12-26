@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/group_switch.h"
 #include "pvars/parent_linked_sound.h"
 #include "pvars/spark_burst_on.h"
@@ -220,7 +221,7 @@ void group_switch_update(char *moby_in)
             s1->collision = 0;
         }
         s1->hit_slot = MOBY_NO_HIT;
-        s1->rot[2] = FastAddRotations(s1->rot[2], 3.141593f);
+        s1->rot[2] = FastAddRotations(s1->rot[2], DEG(180));
         euler_rotation_basis(s1->rot_rows, s1->rot);
         break;
     case 4:
@@ -236,14 +237,14 @@ void group_switch_update(char *moby_in)
         }
         break;
     case 2:
-        s1->rot[1] = (s1->rot[1] - 0.7853982f) * 0.95f + 0.7853982f;
+        s1->rot[1] = (s1->rot[1] - (PI / 4)) * 0.95f + (PI / 4);
         euler_rotation_basis(s1->rot_rows, s1->rot);
-        s1->position[2] = s1->position[2] - 0.0200000014f;
+        s1->position[2] = s1->position[2] - PER_SEC(1.2f);
         if (math_random_int_below(4) == 0 && s1->oclass == 0x86B /* moby class 2155 */) {
             *(VecQuad *)spray_velocity = 0;
-            spray_velocity[2] = 0.083333336f;
+            spray_velocity[2] = PER_SEC(5);
             moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);
-            part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, 0.041666668f, 2.0f, 1.02f);
+            part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, PER_SEC(2.5f), 2.0f, 1.02f);
         }
         if (fast_dec_word_timer(&vars->restart_delay)) {
             s1->in_view = 0;

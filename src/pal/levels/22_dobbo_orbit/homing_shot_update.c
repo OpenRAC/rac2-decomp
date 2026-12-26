@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -58,7 +59,7 @@ void homing_l22_shot_update_pal(Moby *moby) {
     moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     vars = moby->pvars;
     gravity_get_up_direction(moby->position, up, 0);
-    ApproachValue(&vars->speed, 2.8000002f, 0.080000006f);
+    ApproachValue(&vars->speed, PAL_SPEED(PER_SEC(140)), PAL_ACCEL(PER_SEC_SQ(200)));
     vec_scale_to_length(vel, moby->rot_rows, vars->speed);
     vec_scale_to_length(axis, up, 1.0f);
     FastVecCross(quat, moby->rot_rows[2], axis);

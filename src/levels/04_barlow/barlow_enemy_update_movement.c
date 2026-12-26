@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -40,7 +41,7 @@ void barlow_enemy_update_movement(D428Object *object) {
         heading = fast_arc_tan(data->target[0] - object->position[0],
                                data->target[1] - object->position[1]);
         heading = FastAddRotations(heading, data->heading);
-        MobySpringTurn(object, heading, &data->turn, 0.05f, 0.3f, 0.10471977293491364f);
+        MobySpringTurn(object, heading, &data->turn, 0.05f, 0.3f, PER_SEC(DEG(360)));
         data->steps = FloatToInt(g_barlow_enemy_move_time * 1024.0f);
         data->time = g_barlow_enemy_move_time;
         coll_probe_ahead_of_moby(object, &data->steps);
@@ -50,7 +51,7 @@ void barlow_enemy_update_movement(D428Object *object) {
         heading = fast_arc_tan(data->target[0] - object->position[0],
                                data->target[1] - object->position[1]);
         heading = FastAddRotations(heading, data->heading);
-        MobySpringTurn(object, heading, &data->turn, 0.05f, 0.3f, 0.10471977293491364f);
+        MobySpringTurn(object, heading, &data->turn, 0.05f, 0.3f, PER_SEC(DEG(360)));
     }
     if (data->ground) {
         angles.q = 0;
@@ -58,7 +59,7 @@ void barlow_enemy_update_movement(D428Object *object) {
         object->rotation.f[2] = angles.f[2];
     }
     if (object->animation != 3) {
-        data->velocity += 0.0027222223579883575f;
+        data->velocity += PER_SEC_SQ(9.8f);
         object->position[2] -= data->velocity - 2.0f;
         floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
         object->position[2] -= 2.0f;

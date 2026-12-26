@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -44,9 +45,9 @@ void tv_l07_screens_update(Moby *moby) {
     case 1:
         if (vars != 0) {
             if (ref_L07_00409300_00 == 2) {
-                ref_L07_00409300_02(moby, vars + 0xC, 0x80AABED2, 0x80466464, 0.05526876822113991f);
+                ref_L07_00409300_02(moby, vars + 0xC, 0x80AABED2, 0x80466464, DEG_PER_SEC(190));
             } else {
-                ref_L07_00409300_02(moby, vars + 0xC, 0x8096AAAA, 0x80466464, 0.03781547397375107f);
+                ref_L07_00409300_02(moby, vars + 0xC, 0x8096AAAA, 0x80466464, PER_SEC(DEG(130)));
             }
         }
         break;

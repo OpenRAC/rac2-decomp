@@ -38,15 +38,15 @@ void DrawSubtitleBox(void)
             halfW = 8;
             g_subtitle_state.box_half_width = halfW;
             g_subtitle_state.box_half_height = halfH;
-            posY = g_subtitle_state.unk_014;
-            posX = g_subtitle_state.unk_010;
+            posY = g_subtitle_state.y;
+            posX = g_subtitle_state.x;
             offset = g_subtitle_state.offset;
             gfx_draw_rounded_box(posY - halfH + offset, posY + halfH + offset, posX - halfW, posX + halfW, 96, 0x60442D00);
             hud_draw_box_frame(96, 0x55F0C070,
-                          g_subtitle_state.unk_014 - g_subtitle_state.box_half_height + g_subtitle_state.offset,
-                          g_subtitle_state.unk_014 + g_subtitle_state.box_half_height + g_subtitle_state.offset,
-                          g_subtitle_state.unk_010 - g_subtitle_state.box_half_width,
-                          g_subtitle_state.unk_010 + g_subtitle_state.box_half_width);
+                          g_subtitle_state.y - g_subtitle_state.box_half_height + g_subtitle_state.offset,
+                          g_subtitle_state.y + g_subtitle_state.box_half_height + g_subtitle_state.offset,
+                          g_subtitle_state.x - g_subtitle_state.box_half_width,
+                          g_subtitle_state.x + g_subtitle_state.box_half_width);
         } else {
             subtitle_empty_b();
         }
@@ -69,15 +69,15 @@ void DrawSubtitleBox(void)
             halfH = 32 + (g_subtitle_state.half_height - 32) * progress / 8;
             g_subtitle_state.box_half_width = halfW;
             g_subtitle_state.box_half_height = halfH;
-            posY = g_subtitle_state.unk_014;
-            posX = g_subtitle_state.unk_010;
+            posY = g_subtitle_state.y;
+            posX = g_subtitle_state.x;
             offset = g_subtitle_state.offset;
             gfx_draw_rounded_box(posY - halfH + offset, posY + halfH + offset, posX - halfW, posX + halfW, 96, 0x60442D00);
             hud_draw_box_frame(96, 0x55F0C070,
-                          g_subtitle_state.unk_014 - g_subtitle_state.box_half_height + g_subtitle_state.offset,
-                          g_subtitle_state.unk_014 + g_subtitle_state.box_half_height + g_subtitle_state.offset,
-                          g_subtitle_state.unk_010 - g_subtitle_state.box_half_width,
-                          g_subtitle_state.unk_010 + g_subtitle_state.box_half_width);
+                          g_subtitle_state.y - g_subtitle_state.box_half_height + g_subtitle_state.offset,
+                          g_subtitle_state.y + g_subtitle_state.box_half_height + g_subtitle_state.offset,
+                          g_subtitle_state.x - g_subtitle_state.box_half_width,
+                          g_subtitle_state.x + g_subtitle_state.box_half_width);
         } else {
             subtitle_empty_b();
         }
@@ -95,16 +95,16 @@ void DrawSubtitleBox(void)
             halfW = g_subtitle_state.half_width;
             g_subtitle_state.box_half_width = halfW;
             g_subtitle_state.box_half_height = halfH;
-            posY = g_subtitle_state.unk_014;
-            posX = g_subtitle_state.unk_010;
+            posY = g_subtitle_state.y;
+            posX = g_subtitle_state.x;
             offset = g_subtitle_state.offset;
             gfx_draw_rounded_box(posY - halfH + offset, posY + halfH + offset, posX - halfW, posX + halfW, 96, 0x60442D00);
             color = 0x80FFA888;
             hud_draw_box_frame(96, 0x55F0C070,
-                          g_subtitle_state.unk_014 - g_subtitle_state.box_half_height + g_subtitle_state.offset,
-                          g_subtitle_state.unk_014 + g_subtitle_state.box_half_height + g_subtitle_state.offset,
-                          g_subtitle_state.unk_010 - g_subtitle_state.box_half_width,
-                          g_subtitle_state.unk_010 + g_subtitle_state.box_half_width);
+                          g_subtitle_state.y - g_subtitle_state.box_half_height + g_subtitle_state.offset,
+                          g_subtitle_state.y + g_subtitle_state.box_half_height + g_subtitle_state.offset,
+                          g_subtitle_state.x - g_subtitle_state.box_half_width,
+                          g_subtitle_state.x + g_subtitle_state.box_half_width);
             /* The text fades in (state 4) and out (state 6) over 4 frames. */
             progress = g_subtitle_state.timer;
             if (progress > 4)
@@ -117,7 +117,7 @@ void DrawSubtitleBox(void)
                 color = ((4 - progress) << 29) | 0xFFA888;
             text = g_subtitle_entries[0][g_subtitle_state.entry].text;
             FontSetWindow(layout, g_subtitle_state.offset + 240, g_subtitle_state.offset + 480, 44, 468, 256,
-                          g_subtitle_state.unk_014 + g_subtitle_state.offset, 16, 3);
+                          g_subtitle_state.y + g_subtitle_state.offset, 16, 3);
             text_draw_window_medium(layout, color, text, -1);
         } else {
             subtitle_empty_b();
@@ -139,14 +139,14 @@ void DrawSubtitleBox(void)
             halfW -= (halfW - 8) * progress / 8;
             halfH -= (halfH - 8) * progress / 8;
             alpha = (8 - progress) * 12;
-            posY = g_subtitle_state.unk_014;
-            posX = g_subtitle_state.unk_010;
+            posY = g_subtitle_state.y;
+            posX = g_subtitle_state.x;
             offset = g_subtitle_state.offset;
             gfx_draw_rounded_box(posY - halfH + offset, posY + halfH + offset, posX - halfW, posX + halfW, alpha, 0x60442D00);
             hud_draw_box_frame(alpha, 0x55F0C070,
-                          g_subtitle_state.unk_014 - halfH + g_subtitle_state.offset,
-                          g_subtitle_state.unk_014 + halfH + g_subtitle_state.offset,
-                          g_subtitle_state.unk_010 - halfW, g_subtitle_state.unk_010 + halfW);
+                          g_subtitle_state.y - halfH + g_subtitle_state.offset,
+                          g_subtitle_state.y + halfH + g_subtitle_state.offset,
+                          g_subtitle_state.x - halfW, g_subtitle_state.x + halfW);
         } else {
             subtitle_empty_b();
         }

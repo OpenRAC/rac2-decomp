@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -35,7 +36,7 @@ void dobbo_update_height_separation_pal(Moby *moby)
 
     state->start_z = moby->position[2];
     if (moby->state != 9 && moby->state != 4) {
-        height = state->height - 0.040000003f;
+        height = state->height - PAL_SPEED(PER_SEC(2));
         state->height = height;
         qcopy(probe_pos, moby->position);
         probe_pos[2] = height + (g_dobbo_height_top_offset - g_dobbo_height_base_offset);
@@ -79,8 +80,8 @@ void dobbo_update_height_separation_pal(Moby *moby)
             FastVecAdd(push, push, delta);
         }
         FastVecAdd(moby->position, moby->position, push);
-        moby_bob(moby, &state->bob_phase, &state->bob_offset, 0.1f, 0.10471977f, moby->position[2]);
-        moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, 0.13962635f, 0.031415932f, 0.031415932f);
+        moby_bob(moby, &state->bob_phase, &state->bob_offset, 0.1f, PAL_SPEED(DEG(5)), moby->position[2]);
+        moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, DEG(8), PAL_SPEED(PER_SEC(DEG(90))), PAL_SPEED(PER_SEC(DEG(90))));
     } else {
         state->height = moby->position[2];
     }

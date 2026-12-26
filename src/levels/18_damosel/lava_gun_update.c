@@ -116,7 +116,7 @@ void lava_l18_gun_update(Moby *obj)
                         vec_scale_to_length(&hit, &hit, 1.0f);
                         make_hit_descriptor(&hit, obj, 0x910000, direction, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
                         hit.flag = 1;
-                        *(VecQuad *)&hit = *(VecQuad *)direction;
+                        vec_copy(&hit, direction);
                         hit.direction[3] = HIT_PUSH_MARK;
                         hit.type = 9; hit.active = 1;
                         hit.classId = *(short *)(*targets + 0xAA);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -44,7 +45,7 @@ void rotor_tick_timers(Moby *obj)
         u8 *armed = (u8 *)(state->joints_on + i);
         f32 *timer = (f32 *)((char *)state + 0x2F0 + 4 * i);
         if (*armed == 1) {
-            f32 left = *timer - g_rotor_timer_step * 0.016666667f;
+            f32 left = *timer - g_rotor_timer_step * PER_SEC(1);
             *timer = left;
             if (left < 0.0f) {
                 *timer = 0.0f;
@@ -75,7 +76,7 @@ void rotor_reaim_random_spin(Moby *obj)
     obj->unk_7F = 0;
     if (obj->next_seq != 1)
         anim_start_blended(obj, 1, 0, 0);
-    spin_angle = math_random_float_range(10.0f, 30.0f) * 0.017453294f;
+    spin_angle = math_random_float_range(10.0f, 30.0f) * DEG(1);
     if (math_random_int_below(2) != 0)
         spin_angle = -spin_angle;
     state->spin_angle = spin_angle;

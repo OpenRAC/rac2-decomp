@@ -30,7 +30,7 @@ void small_list_menu_init_us2(UiSmallListMenu *object, UiPool *argument)
         allocation[0] = 0;
     }
     *object->position = 250.0f;
-    (object->position)[1] = 120.0f;
+    object->position[1] = 120.0f;
     first = &object->back;
     second = &object->frame;
     widget = &object->list;

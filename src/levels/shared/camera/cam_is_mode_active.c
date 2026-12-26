@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/expanding_effect.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
@@ -153,7 +155,7 @@ void cam_load_parameter_set(char *object)
     look->c = g_cam_look_c;
     look->d = g_cam_look_d_spring_length;
     if (hero_get_state_value_b()) {
-        if (g_current_map_index == 15) {
+        if (g_current_map_index == LEVEL_GORN) {
             params->b[0] = g_cam_second_b_x;
             params->b[1] = g_cam_second_b_y;
             params->b[2] = g_cam_second_b_z;
@@ -167,7 +169,7 @@ void cam_load_parameter_set(char *object)
         params->a[2] = g_cam_first_a_z;
         params->c = g_cam_param_c_alt;
         params->d = g_cam_param_d_alt;
-    } else if (g_current_map_index == 15) {
+    } else if (g_current_map_index == LEVEL_GORN) {
         params->b[0] = g_cam_third_b_x;
         params->b[1] = g_cam_third_b_y;
         params->b[2] = g_cam_third_b_z;
@@ -238,9 +240,9 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         moby->rot[3] = random_angle;
         vars->unk_08 = a3;
         vars->unk_04 = a2;
-        x *= 0.00029088825f;
-        y *= 0.00029088825f;
-        z *= 0.00029088825f;
+        x *= DEG_PER_SEC(1);
+        y *= DEG_PER_SEC(1);
+        z *= DEG_PER_SEC(1);
         vars->spin_z = z;
         vars->spin_x = x;
         vars->spin_y = y;
@@ -381,7 +383,7 @@ void cam_init_state(Object *object)
     tail->f0C = 0;
     tail->f10 = 0;
     tail->f04 = 0;
-    rate = g_cam_chase_goal_rate * 0.016666668f;
+    rate = g_cam_chase_goal_rate * PER_SEC(1);
     entry = table[object->f84].entry;
     entry->f58 = 0;
     vars = ((Moby *)(actors + (entry->index << 8)))->pvars;
@@ -453,15 +455,15 @@ void gfx_draw_scrolling_stream_layers(Moby *actor)
     direction[2] = 0.0f;
     gfx_draw_tiled_ground_quad(actor);
     gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_b, g_stream_ring_radius_b, g_stream_strip_texture_b, g_stream_layer_param_b,
-                     g_stream_layer_length_d * 0.03225806355f,
+                     g_stream_layer_length_d * 0.032258064f,
                      g_stream_layer_width_d * 0.2f, 0.0f, g_stream_scroll_u_a);
     gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_a, g_stream_layer_param_a,
-                     g_stream_layer_length_a * 0.03225806355f,
+                     g_stream_layer_length_a * 0.032258064f,
                      g_stream_layer_width_a * 0.2f, g_stream_scroll_w_a, g_stream_scroll_u_a);
     gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_d, g_stream_layer_param_d,
-                     g_stream_layer_length_c * 0.03225806355f,
+                     g_stream_layer_length_c * 0.032258064f,
                      g_stream_layer_width_c * 0.2f, g_stream_scroll_x_a, g_stream_scroll_v_a);
     gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_c, g_stream_layer_param_c,
-                     g_stream_layer_length_b * 0.03225806355f,
+                     g_stream_layer_length_b * 0.032258064f,
                      g_stream_layer_width_b * 0.2f, g_stream_scroll_y_a, g_stream_scroll_u_a);
 }

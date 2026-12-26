@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -51,8 +52,8 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
             direction--;
         rotation = math_random_float_range(-1.0471977f, 1.0471977f);
         math_apply_axis_rotation_to_quat(velocity, difference, axis, rotation);
-        vec_scale_to_length(velocity, velocity, math_random_float_range(g_hit_l00_sparks_speed_min, g_hit_l00_sparks_speed_max) * 0.020000001f);
-        velocity[2] = math_random_float_range(g_hit_l00_sparks_velocity_z_min, g_hit_l00_sparks_velocity_z_max) * 0.020000001f;
+        vec_scale_to_length(velocity, velocity, math_random_float_range(g_hit_l00_sparks_speed_min, g_hit_l00_sparks_speed_max) * PAL_SPEED(0.016666668f));
+        velocity[2] = math_random_float_range(g_hit_l00_sparks_velocity_z_min, g_hit_l00_sparks_velocity_z_max) * PAL_SPEED(0.016666668f);
         qcopy(previous, origin);
         origin[0] += math_random_signed_float_range(0.0f, 0.15f);
         origin[1] += math_random_signed_float_range(0.0f, 0.15f);

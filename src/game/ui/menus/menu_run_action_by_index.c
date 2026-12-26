@@ -47,7 +47,7 @@ s32 menu_run_action_by_index(u32 action) {
         case 0:
             result = &local;
             table = &g_hero;
-            (*(s32 *)((char *)table + (0x22C8))) = (*(s32 *)((char *)table + (0x1248)));
+            (*(s32 *)((char *)table + 0x22C8)) = (*(s32 *)((char *)table + 0x1248));
             target = &g_menu_action_target_0;
             break;
         case 1:

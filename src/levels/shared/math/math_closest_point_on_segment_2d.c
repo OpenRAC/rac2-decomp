@@ -43,10 +43,10 @@ float math_closest_point_on_segment_2d(float *out, const float *point, const flo
     if (axis < 2) {
         endpointDistance = vec_distance_xy(out, start);
         if (endpointDistance < vec_distance_xy(out, end)) {
-            *(VecQuad *)out = *(const VecQuad *)start;
+            vec_copy(out, start);
             out[2] = 0.0f;
         } else {
-            *(VecQuad *)out = *(const VecQuad *)end;
+            vec_copy(out, end);
             out[2] = 0.0f;
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -119,13 +120,13 @@ void update_hero_item_mobys(int value)
                             moby->flags |= 6;
                             if (first) {
                                 PackPose(g_hero_item_pose_buffer, g_hero_pose_buffer_a, ((int)moby->pclass), 0, value);
-                                *(int *)((char *)moby + 0x44) = 0;
+                                moby->anim_time = 0;
                                 *(int *)((char *)moby + 0x40) = 0;
                                 moby->cur_frame_data = g_hero_pose_buffer_a;
                                 moby->next_frame_data = g_hero_pose_buffer_a;
                             } else if (second) {
                                 PackPose(g_item_pose_template_a, g_hero_pose_buffer_b, ((int)moby->pclass), 0, value);
-                                *(int *)((char *)moby + 0x44) = 0;
+                                moby->anim_time = 0;
                                 *(int *)((char *)moby + 0x40) = 0;
                                 moby->cur_frame_data = g_hero_pose_buffer_b;
                                 moby->next_frame_data = g_hero_pose_buffer_b;
@@ -159,7 +160,7 @@ void update_hero_item_mobys(int value)
                                     moby->next_frame_data = g_hero_pose_buffer_d;
                                 }
                                 *(int *)((char *)moby + 0x40) = 0;
-                                *(int *)((char *)moby + 0x44) = 0;
+                                moby->anim_time = 0;
                                 if (g_game_l00_mode[0] == GAME_MODE_CUTSCENE || g_game_l00_mode[0] == GAME_MODE_SPACE) {
                                     u8 *p = g_glow_records;
                                     for (k = 1; k >= 0; k--, p += 64) {
@@ -181,9 +182,9 @@ void update_hero_item_mobys(int value)
                                 FilterTransformHistory(moby, (u8 *)(joint * 64 + (int)joint_mtx), 1);
                             p = &g_hero;
                             if (p->item_mode_blend > 0 && !p->item_mode) {
-                                float step = g_hero_item_step_scale * 0.00027777778f;
+                                float step = g_hero_item_step_scale * PER_SEC_SQ(1);
                                 math_step_value_toward_target((float *)&p->item_mode_blend, (float *)(&p->item_mode_blend_vel), 0.0f, step, step,
-                                              g_hero_item_time_scale * 0.016666668f);
+                                              g_hero_item_time_scale * PER_SEC(1));
                                 matrix_mul_vec3(scratch.direction, p->view_offset, p);
                                 FastVecAdd(scratch.direction, scratch.direction, p->motion.pos);
                                 lerp_vector(moby->position, moby->position, scratch.direction, p->item_mode_blend);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -34,18 +36,18 @@ void megaturret_fire_shot_pal(Moby *moby)
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
-                speed = *(float *)(weapon_def + 0x50) * 0.020000001f;
+                speed = *(float *)(weapon_def + 0x50) * PAL_SPEED(PER_SEC(1));
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
                 snd_play_from_class_bank(0, 0, moby, 0x1367);
                 effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, (void *)vars->target);
                 if (effect != 0)
                     *(s32 *)(effect + 0xB8) = vars->damage;
-                vars->d_001aec68 = ((s32)(g_megaturret_shot_param) * 5 + 2) / 6;
+                vars->d_001aec68 = PAL_FRAMES(g_megaturret_shot_param);
                 vars->unk_44 = 5;
                 if (--vars->shot_delay <= 0)
                     moby->state = 8;
-                vars->recoil = 0.6666667f;
+                vars->recoil = PER_SEC(40);
             }
         }
     }

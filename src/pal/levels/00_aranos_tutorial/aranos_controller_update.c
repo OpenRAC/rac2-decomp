@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -80,7 +81,7 @@ void aranos_controller_update_pal(Moby *object)
             } else {
                 int first = g_tutorial_probe_context.first;
                 if (g_tutorial_probe_context.timer >= 1976) {
-                    state->first_angle = FastAddRotations(state->first_angle, 0.436332345f);
+                    state->first_angle = FastAddRotations(state->first_angle, DEG(25));
                     enemy_attach_turn_child_parts_pal(first, state->first_angle, (int *)&state->first_part, 1, g_default_vector);
                 } else {
                     enemy_attach_turn_child_parts_pal(first, state->first_angle, (int *)&state->first_part, 0, g_default_vector);
@@ -90,7 +91,7 @@ void aranos_controller_update_pal(Moby *object)
                 int i;
                 for (i = 0; i < 2; i++) {
                     Moby *other = (Moby *)(g_moby_array_base + (((int *)state)[i] << 8));
-                    if (other && other->state != 254 && other->state != 253) {
+                    if (other && other->state != MOBY_FREE && other->state != MOBY_DELETED) {
                         PlayMobySound(0, 0, other);
                         other->state = 1;
                     }
@@ -132,13 +133,13 @@ void aranos_controller_update_pal(Moby *object)
             } else {
                 int first = g_tutorial_probe_context.first, second = g_tutorial_probe_context.second;
                 if (g_tutorial_probe_context.timer < 780) {
-                    state->first_angle = FastAddRotations(state->first_angle, 0.261799425f);
-                    state->second_angle = FastAddRotations(state->second_angle, 0.261799425f);
+                    state->first_angle = FastAddRotations(state->first_angle, DEG_PER_SEC(900));
+                    state->second_angle = FastAddRotations(state->second_angle, DEG_PER_SEC(900));
                     enemy_attach_turn_child_parts_pal(first, state->first_angle, (int *)&state->first_part, 1, g_default_vector);
                     enemy_attach_turn_child_parts_pal(second, state->second_angle, (int *)&state->second_part, 1, g_default_vector);
                 } else {
-                    state->first_angle = FastAddRotations(state->first_angle, 0.087266475f);
-                    state->second_angle = FastAddRotations(state->second_angle, 0.087266475f);
+                    state->first_angle = FastAddRotations(state->first_angle, DEG(5));
+                    state->second_angle = FastAddRotations(state->second_angle, DEG(5));
                     enemy_attach_turn_child_parts_pal(first, state->first_angle, (int *)&state->first_part, 0, g_default_vector);
                     enemy_attach_turn_child_parts_pal(second, state->second_angle, (int *)&state->second_part, 0, g_default_vector);
                 }

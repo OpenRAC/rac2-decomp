@@ -61,7 +61,7 @@ void shop_close_sub_menu_us2(void)
         if (g_shop_bolts_level_override) g_player_bolts.level = g_shop_bolts_level_alt; else g_player_bolts.level = g_shop_saved_bolts_level;
         tex_load_level_pack_us2(g_player_bolts.level);
         table = g_shop_close_table;
-        if (g_shop_bolts_level_override) msg_box_panel_init_short_us2(GetLocalizedString(table.unk_000[g_player_bolts.level]), -1);
+        if (g_shop_bolts_level_override) msg_box_panel_init_short_us2(GetLocalizedString(table.texts[g_player_bolts.level]), -1);
     }
     if (g_vendor_menu_state.mode == 2) {
         if (g_hero_moby_default.format != g_equipment_bits) {

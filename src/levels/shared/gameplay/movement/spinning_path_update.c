@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -13,7 +14,7 @@ void spinning_path_update(Moby *object)
     float matrix[12] __attribute__((aligned(16)));
 
     qzero(angles);
-    angles[2] = 0.018907737f;
+    angles[2] = PER_SEC(DEG(65));
     euler_rotation_basis(matrix, angles);
     multiply_matrix3x3(object->rot_rows, object->rot_rows, matrix);
     gravity_get_up_direction(object->position, state + 0x10, 0);

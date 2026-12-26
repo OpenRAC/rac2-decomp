@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -20,7 +21,7 @@ void part_update_drifting_pal(char *p)
     p[8] = (unsigned char)p[8] + (unsigned char)q[0x1E];
     FastVecAdd(p + 0x10, p + 0x10, q);
     speed = -FastVecLength(q);
-    math_step_value_toward_target(p + 0x30, &speed, 0.0f, 0.0f, g_drift_decel_param * 0.00040000002f, speed);
+    math_step_value_toward_target(p + 0x30, &speed, 0.0f, 0.0f, g_drift_decel_param * PAL_ACCEL(PER_SEC_SQ(1)), speed);
     vec_scale_to_length(q, q, -speed);
     *(float *)(p + 0x18) += g_drift_rise_param * 0.020000001f;
     a = IntToFloat(*(short *)(p + 0xA));

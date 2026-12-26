@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -31,7 +33,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         object->parent = source;
         object->state = 0;
         state = object->pvars;
-        speed = (&g_weapon_l00_table[g_kilonoid_weapon_index])->shot_speed * 0.020000001f;
+        speed = (&g_weapon_l00_table[g_kilonoid_weapon_index])->shot_speed * PAL_SPEED(PER_SEC(1));
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
             qcopy(object->position,g_camera_l00_position);
             FastVecScale((char *)&vec_a,g_camera_l00_position+0x250,-0.5f);
@@ -67,7 +69,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         state->velocity[3]=speed;
         vec_add_transformed_or_copy(state->velocity,state->velocity,position);
         moby_pulse_axis_scale(object);
-        state->timer=((s32)(FloatToInt(16.666666f)) * 5 + 2) / 6;
+        state->timer=PAL_FRAMES(FloatToInt(PAL_TO_USA_SPEED(20.0f)));
         { float duration = IntToFloat(state->timer);
             state->life_step=1.0f/duration; }
         object->scale=object->pclass->scale*6.0f;
@@ -80,9 +82,9 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         state->speed=0.0f;
         state->alpha=1.0f;
         speed=state->speed;
-        state->roll_speed=math_random_float_range(speed,0.069813177f);
-        state->pitch_speed=math_random_float_range(speed,0.13962635f);
-        state->yaw_speed=math_random_float_range(speed,0.2792527f);
+        state->roll_speed=math_random_float_range(speed,DEG(4));
+        state->pitch_speed=math_random_float_range(speed,DEG(8));
+        state->yaw_speed=math_random_float_range(speed,DEG(16));
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();

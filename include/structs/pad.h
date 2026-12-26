@@ -116,5 +116,6 @@ typedef struct {
 #define PAD_IN_PRESSED(buttons) ((u64)(buttons) << 32)
 
 extern PadState g_pad_state;
+extern PadState g_pad_device_state; /* controller 2 */
 
 #endif /* STRUCTS_PAD_H */

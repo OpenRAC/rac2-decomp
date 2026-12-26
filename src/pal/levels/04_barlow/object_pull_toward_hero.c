@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -36,18 +38,18 @@ int object_pull_toward_hero_pal(Moby *moby) {
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
-            step = g_pull_step_speed * 0.020000001f;
+            step = g_pull_step_speed * PAL_SPEED(PER_SEC(1));
             if (length < step)
                 step = length;
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
             FastVecAdd(moby->position, moby->position, delta);
-            delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
-            delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
+            delta[0] = FastCos(FastAddRotations(heading, DEG(90))) * PAL_SPEED(PER_SEC(1)) * g_pull_side_speed;
+            delta[1] = FastSin(FastAddRotations(heading, DEG(90))) * PAL_SPEED(PER_SEC(1)) * g_pull_side_speed;
             delta[2] = 0.0f;
             FastVecAdd(moby->position, moby->position, delta);
         }
-        decay = IntToFloat((((int)(g_pull_decay_value) * 5 + 2) / 6));
+        decay = IntToFloat(PAL_FRAMES(g_pull_decay_value));
         minimum = g_pull_min_value;
         moby->scale -= vars->full_scale / decay;
         if (moby->scale < minimum)

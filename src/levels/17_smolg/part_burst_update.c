@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/smolg_part_burst.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -40,7 +41,7 @@ void part_burst_update(Moby *obj)
         qcopy(&position, obj->position);
         euler_to_matrix(matrix, obj->rot);
         vec_clear_128(&velocity);
-        velocity.f[0] = state->speed * (g_burst_l17_speed_scale * 3.0f) * 0.016666668f;
+        velocity.f[0] = state->speed * (g_burst_l17_speed_scale * 3.0f) * PER_SEC(1);
         FastVecScale(&jitter, &jitter, velocity.f[0] * g_burst_jitter_scale);
         transform_vector(&velocity, &velocity, matrix);
         add_vectors(&random, &velocity, &jitter);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/rising_platform3826.h"
 #include "pvars/rising_platform_sound.h"
 #include "structs/voice.h"
@@ -44,7 +45,7 @@ void rising_l13_platform_update_pal(Moby *moby) {
     }
     if (moby->state == 2) {
         math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
-                      0.0024f, 0.0024f, 0.24000001f);
+                      PAL_ACCEL(PER_SEC_SQ(6)), PAL_ACCEL(PER_SEC_SQ(6)), 0.24000001f);
     }
 }
 
@@ -69,6 +70,6 @@ void rising_platform_sound_update_pal(Moby *moby) {
     }
     if (moby->state == 2) {
         math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
-                    0.0024f, 0.0024f, 0.24000001f);
+                    PAL_ACCEL(PER_SEC_SQ(6)), PAL_ACCEL(PER_SEC_SQ(6)), 0.24000001f);
     }
 }

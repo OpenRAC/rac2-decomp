@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -67,16 +68,16 @@ void two_child_fade_update_pal(DamoselObject *moby) {
         if(flag_set_first_pending(moby)) {
             moby->enabled=1; moby->flags&=0xFFFE;
             s->step=FastDiffRots(g_fade_angle_end,g_fade_angle_start);
-            s->step /= (float)(((s32)(g_fade_duration_frames) * 5 + 2) / 6);
+            s->step /= (float)(PAL_FRAMES(g_fade_duration_frames));
         }
         fraction=IntToFloat(moby->timer);
-        fraction /= (float)(((s32)(g_fade_duration_frames) * 5 + 2) / 6);
+        fraction /= (float)(PAL_FRAMES(g_fade_duration_frames));
         moby->angle=FastAddRotations(moby->angle,s->step);
         moby->alpha=math_lerp_int_fraction(g_fade_alpha_start,g_fade_alpha_end,fraction);
         s->color[0]=math_lerp_int_fraction(g_fade_color_start_gp,g_fade_color_end_gp,fraction);
         s->color[1]=math_lerp_int_fraction(g_fade_color_start[1],g_fade_color_end[1],fraction);
         part_l18_spawn_random_burst(moby);
-        if(moby->timer>(((s32)(g_fade_duration_frames) * 5 + 2) / 6)) moby_set_state(moby,3,-1);
+        if(moby->timer>PAL_FRAMES(g_fade_duration_frames)) moby_set_state(moby,3,-1);
         break;
     case 3:
         if(flag_set_first_pending(moby)) {
@@ -97,17 +98,17 @@ void two_child_fade_update_pal(DamoselObject *moby) {
     case 4:
         if(flag_set_first_pending(moby)) {
             moby->animation=0;
-            s->step=-FastDiffRots(g_fade_angle_end,g_fade_angle_start)/(float)(((s32)(g_fade_duration_frames) * 5 + 2) / 6);
+            s->step=-FastDiffRots(g_fade_angle_end,g_fade_angle_start)/(float)(PAL_FRAMES(g_fade_duration_frames));
             s->sound=snd_start_in_slot(16,4,moby);
         }
         fraction=IntToFloat(moby->timer);
-        fraction /= (float)(((s32)(g_fade_duration_frames) * 5 + 2) / 6);
+        fraction /= (float)(PAL_FRAMES(g_fade_duration_frames));
         moby->angle=FastAddRotations(moby->angle,s->step);
         moby->alpha=math_lerp_int_fraction(g_fade_alpha_end,g_fade_alpha_start,fraction);
         s->color[0]=math_lerp_int_fraction(g_fade_color_end_gp,g_fade_color_start_gp,fraction);
         s->color[1]=math_lerp_int_fraction(g_fade_color_end[1],g_fade_color_start[1],fraction);
         part_l18_spawn_random_burst(moby);
-        if(moby->timer>(((s32)(g_fade_duration_frames) * 5 + 2) / 6)) moby_set_state(moby,1,-1);
+        if(moby->timer>PAL_FRAMES(g_fade_duration_frames)) moby_set_state(moby,1,-1);
         break;
     }
     if(moby->timer<65535) moby->timer++;

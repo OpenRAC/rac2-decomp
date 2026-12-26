@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/pad.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -8,7 +10,6 @@
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern char g_hero_position[];
-extern long g_pad_pressed_flags;
 extern char g_str_tweak_toggle_label[];
 extern char g_str_tweak_value_label_a[];
 extern char g_str_tweak_value_label_b[];
@@ -38,7 +39,7 @@ void museum_explosion_tweak_update_pal(char *obj) {
     case 1:
         if (*(int *)(state + 0x3C) != -1 && IsPointInCuboid(g_hero_position, *(int *)(state + 0x3C))) {
             ForceClaimNotice(1, 0x1338, 1);
-            buttons = g_pad_pressed_flags;
+            buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
             buttons &= 3;
             if (buttons == 3) moby_set_state(obj, 2, -1);
         }
@@ -144,7 +145,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
             if (state->sound) {
                 FastVecSub(toward_player, obj->position, g_camera_l30_state.position);
                 vec_scale_to_length(toward_player, toward_player, 1.0f);
-                if (1.5707963705062866f - FastArcSin(FastVecDot(toward_player, g_camera_l30_state.forward)) < 0.45378565788269043f)
+                if ((PI / 2) - FastArcSin(FastVecDot(toward_player, g_camera_l30_state.forward)) < DEG(26))
                     state->sound = 1;
                 else
                     state->sound = 0;

@@ -1,41 +1,55 @@
 #include "common.h"
-#include "pvars/pulsing_light4362.h"
-#include "structs/voice.h"
+#include "units.h"
+#include "enums/level.h"
+#include "pvars/hrugis_beam.h"
+#include "pvars/hrugis_cloud_boss.h"
+#include "pvars/mission_target.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
+#include "pvars/hanging_object.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
+#include "vector_math.h"
 #include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 #include "game/audio.h"
+#include "globals/mission_state.h"
 
-extern s32 func_003351C0(s32 mode);
-extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
-extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
-extern f32 func_00335320(void);
-extern u8 *func_0037B670(u8 *arg0);
-extern s32 func_003062A0(u8 *a0);
-extern s32 func_0037D390(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern s32 func_00335200(s32 a0, s32 a1);
-extern f32 func_00309138(f32 f12);
-extern f32 func_00309120(f32 f12);
-extern s32 func_0037D6E0(u8 *a0);
-extern u8 *g_unused_pointer_table[];
-extern u8 *g_moby_pool_base;
-extern u8 g_group_state_buffer[];
-extern u8 g_effect_l10_record_table[];
-extern u8 g_mission_state[];
-extern s32 g_unused_sda_word_a __attribute__((sda));
-extern s32 g_unused_sda_word_b __attribute__((sda));
 
-/* Sets the pulsing light up: its state, flags and size (PAL copy of pulsing_light_init). */
-void pulsing_light_init_pal(Moby *moby) {
-    PulsingLight4362Vars *vars = moby->pvars;
-    u8 *motion = (u8 *)moby_get_motion_data(moby);
+#define NOT_SDA __attribute__((section(".data")))
 
-    *(s32 *)(motion + 0x148) = 1;
+extern void *r1_D_0012F86C_0037CC20 NOT_SDA;
+
+/* rac1-decomp src/core/001138A8.c: func_001138A8 */
+/* Sets the cloud puff up: the builder's record gets state 2, the effect is
+   started, the object's own state and flags are written and its timer is set. */
+
+
+extern void pulsing_light_init_pal(u8 *arg0);
+extern void pulsing_light_draw_group_glows(u8 *arg0);
+extern void moby_noop_callback(void);
+
+/* State 0 waits for state_get_stored_pointer_value, then sets the object up (with an optional
+   callback pair); state 1 sets flag 0x1000 only in level 10 while
+   level_get_pending_value is 2, advances the phase at +0x268 by pi/30 and pulses the
+   colour at +0x78 with it.  g_current_map_index is the current level number. */
+extern void pulsing_light_init_pal(u8 *arg0);
+extern void moby_noop_callback(void);
+extern void pulsing_light_draw_group_glows(u8 *arg0);
+
+/* Sets up the pulsing light: starts it in state 1, always drawn, and scaled from its class. */
+void pulsing_light_init_pal(u8 *moby) {
+    u8 *vars = ((Moby *)moby)->pvars;
+    u8 *hero_info = (u8 *)moby_get_motion_data(moby);
+
+    *(s32 *)(hero_info + 0x148) = 1;
     moby_init_spawned_sub_object_pal(moby, 1);
-    *(s32 *)(motion + 0x14C) = 0;
-    vars->info.health = 1.0f;
-    moby->update_dist = 0xFF;
-    moby->state = 1;
-    moby->draw_dist = 0x1FF;
-    moby->flags |= MOBY_OWN_MATRIX;
-    moby->scale = moby->pclass->scale * 4.1f;
+    *(s32 *)(hero_info + 0x14C) = 0;
+    *(f32 *)(vars + 0x180) = 1.0f;
+    moby[0x30] = 0xFF;
+    moby[0x20] = 1;
+    ((Moby *)moby)->draw_dist = 0x1FF;
+    ((Moby *)moby)->flags |= 0x100;
+    ((Moby *)moby)->scale = ((Moby *)moby)->pclass->scale * 4.1f;
 }

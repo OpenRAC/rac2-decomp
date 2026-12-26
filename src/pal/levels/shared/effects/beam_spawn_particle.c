@@ -1,5 +1,7 @@
 /* beam_spawn_particle_pal, the PAL copy of beam_spawn_particle (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -36,15 +38,15 @@ void beam_spawn_particle_pal(VecQuad *position, int index)
             entry->active = 1;
             qcopy(&entry->position, position);
             entry->angle = math_random_angle();
-            entry->spin = math_random_signed_float_range(g_beam_particle_spin_min, g_beam_particle_spin_max) * 0.017453294f;
+            entry->spin = math_random_signed_float_range(g_beam_particle_spin_min, g_beam_particle_spin_max) * DEG(1);
             entry->scale = math_random_float_range(g_beam_particle_scale_min, g_beam_particle_scale_max);
-            entry->duration = ((s32)math_random_int_range(g_beam_particle_duration_min, g_beam_particle_duration_max) * 5 + 2) / 6;
+            entry->duration = PAL_FRAMES(math_random_int_range(g_beam_particle_duration_min, g_beam_particle_duration_max));
             entry->reciprocal = 1.0f / IntToFloat(entry->duration);
             if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
                 high = g_beam_particle_drift_high_b;
             else
                 high = g_beam_particle_drift_high_a;
-            entry->drift = math_random_float_range(g_beam_particle_drift_min, high) * 0.020000001f;
+            entry->drift = math_random_float_range(g_beam_particle_drift_min, high) * PAL_SPEED(PER_SEC(1));
             for (j = 0; j < 9; j++) {
                 ((BeamParticle *)base)[i].phase[j] = 0.0f;
                 ((BeamParticle *)base)[i].speed[j] = math_random_float_range(g_beam_particle_speed_min, g_beam_particle_speed_max);

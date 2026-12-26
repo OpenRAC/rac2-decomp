@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 
 
@@ -42,8 +43,8 @@ u8 *snivelak_spawn_shot_from_matrix_pal(u8 *owner, SnivelakMatrix *matrix)
         count = 3;
         do { qcopy(dest, source); source++; dest++; } while (--count >= 0);
         math_approach_target_with_braking(&state->speed, 1.0f, 1.0f,
-                      g_snivelak_shot_angles * 0.00040000002f,
-                      g_snivelak_shot_times * 0.020000001f);
+                      g_snivelak_shot_angles * PAL_ACCEL(PER_SEC_SQ(1)),
+                      g_snivelak_shot_times * PAL_SPEED(PER_SEC(1)));
         if (shot->next_seq != 1) anim_start_blended_pal(shot, 1, 0, 1);
         shot->scale = shot->pclass->scale * g_snivelak_shot_size_factor;
     }

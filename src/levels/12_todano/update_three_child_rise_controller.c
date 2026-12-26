@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/three_child_rise.h"
 #include "structs/moby.h"
@@ -74,7 +75,7 @@ Destroy0:
         s32 *child_ids;
         s32 i;
 
-        vars->unk_0C += 0.0013888889f;
+        vars->unk_0C += PER_SEC_SQ(5);
         self->position[2] += vars->unk_0C;
         child_ids = (s32 *)vars;
         for (i = 0; i < 3; i++) {
@@ -102,7 +103,7 @@ Destroy0:
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             FastVecSub(temp, self->position, g_hero.motion.pos);
             vec_transform_and_set_height(self, temp, temp, 0, 0.0f);
-            vec_scale_to_length(temp, temp, 0.10000001f);
+            vec_scale_to_length(temp, temp, PER_SEC(6));
             part_spawn_masked_debris(self, 0xFFF, temp, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             moby_set_state(self, 5, -1);
             child_ids = (s32 *)vars;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "enums/game_mode.h"
 #include "game/collision.h"
 #include "game/render.h"
@@ -58,7 +59,7 @@ void part_update_falling_ground(Particle *particle)
 update:
     step.f[0] = 0.0f;
     step.f[1] = 0.0f;
-    step.f[2] = -0.00013888889f; /* gravity */
+    step.f[2] = -PER_SEC_SQ(0.5f); /* gravity */
     step.f[3] = 0.0f;
     FastVecAdd(velocity, step.f, velocity);
     velocity[3] = floor + g_particle_floor_offset;

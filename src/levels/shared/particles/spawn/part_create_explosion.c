@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -38,9 +39,9 @@ Moby *part_create_explosion(int parent, VecQuad *position, VecQuad *velocity, in
     if (moby) {
         vars = moby->pvars;
         scratch.random.quad = 0;
-        scratch.random.f[0] = math_random_float_range(-3.1415927f, 3.1415927f);
-        scratch.random.f[1] = math_random_float_range(-3.1415927f, 3.1415927f);
-        scratch.random.f[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+        scratch.random.f[0] = math_random_float_range(-PI, PI);
+        scratch.random.f[1] = math_random_float_range(-PI, PI);
+        scratch.random.f[2] = math_random_float_range(-PI, PI);
         scratch.rotation = scratch.random.quad;
         moby->state = 0;
         moby->alpha = alpha;

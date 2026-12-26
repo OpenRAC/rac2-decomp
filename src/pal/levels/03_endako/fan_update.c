@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -33,7 +34,7 @@ void fan_l03_update_pal(Moby *moby)
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2],
-            g_fan_rotation_rate * 0.0003490659f * (f32)(moby->command - 15));
+            g_fan_rotation_rate * PAL_SPEED(DEG_PER_SEC(1)) * (f32)(moby->command - 15));
         break;
     }
 }

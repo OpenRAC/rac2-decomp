@@ -291,7 +291,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
    matcher accepts, and records its index in +0x270. */
 void racer_find_zone_slot(Moby *moby) {
     HoverbikeRacerVars *vars = moby->pvars;
-    s32 *slot = (s32 *)(vars->pad_110);
+    s32 *slot = (s32 *)vars->pad_110;
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
@@ -378,11 +378,11 @@ void math_step_angle_offset(Moby *moby, HoverbikeRacerVars *vars, float angleSte
     float newY;
     float stepX;
 
-    angle = FastAddRotations((vars->angle), angleStep);
+    angle = FastAddRotations(vars->angle, angleStep);
     vars->angle = angle;
     stepX = FastCos(angle) * radius;
-    newY = (moby->rot[1]) + (FastSin((vars->angle)) * radius);
-    moby->rot[0] = (float) ((moby->rot[0]) + stepX);
+    newY = moby->rot[1] + (FastSin(vars->angle) * radius);
+    moby->rot[0] = (float) (moby->rot[0] + stepX);
     moby->rot[1] = newY;
 }
 

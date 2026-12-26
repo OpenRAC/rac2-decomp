@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -37,7 +38,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     else state->velocity[2]=state->velocity[2]-state->fall_gravity_now;
 
     speed=vec_length_xy(state->velocity);
-    { float target=0.020000001f;
+    { float target=PAL_SPEED(PER_SEC(1));
       if (state->phase>=2) target=0.0f;
       ApproachValue(&speed,target,state->drag);
     }
@@ -68,7 +69,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
                 numerator=state->top_anim_time-distance;
                 numerator=numerator+numerator;
                 accel=numerator/flight_time;
-                if (0.0f<accel) ApproachValue(&object->anim_speed,accel,0.24000001f);
+                if (0.0f<accel) ApproachValue(&object->anim_speed,accel,PAL_SPEED(0.2f));
             }
             break;
         }
@@ -91,7 +92,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
                 accel=numerator/t;
                 if (2.0f<accel) accel=2.0f;
                 else if (accel<0.0f) accel=0.0f;
-                ApproachValue(&object->anim_speed,accel,0.24000001f);
+                ApproachValue(&object->anim_speed,accel,PAL_SPEED(0.2f));
             }
             break;
         case 2:
@@ -102,7 +103,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
             break;
         }
     }
-    math_approach_target_with_direction_mode(&object->rot[2],&state->turn_velocity,0,state->yaw,0.020106196f,0.005026549f,3.140000104904175f);
+    math_approach_target_with_direction_mode(&object->rot[2],&state->turn_velocity,0,state->yaw,PAL_ACCEL(DEG(0.8f)),PAL_ACCEL(DEG(0.2f)),3.14f);
     FastVecAdd(object->position,object->position,state->velocity);
     FastVecAdd(destination,original,state->velocity);
     FastVecScale(start,state->velocity,3.0f);
@@ -122,7 +123,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     else FastVecSub(object->position,&g_collision_hit.pushed.q,offset);
     response=1.0f;
     vec_scale_to_length(scratch.collision.normal,&g_collision_hit.normal.q,response);
-    if (0.7070000171661377f<=scratch.collision.normal[2]) {
+    if (0.707f<=scratch.collision.normal[2]) {
         float projection=FastVecDot(state->velocity,scratch.collision.normal);
         if (projection<0.0f) {
             if (!g_collision_hit.moby || g_collision_hit.surface>0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -21,10 +22,10 @@ void part_spawn_splash_burst_pal(void *unused, void *position)
     float *data = &g_splash_burst_data;
     for (i = 15; i >= 0; --i) {
         angle = math_random_angle();
-        radius = math_random_float_range(0.0f, 0.060000002f);
+        radius = math_random_float_range(0.0f, PAL_SPEED(0.05f));
         vector[0] = FastCos(angle) * radius;
         vector[1] = FastSin(angle) * radius;
-        vector[2] = math_random_float_range(0.060000002f, 0.13000001f);
+        vector[2] = math_random_float_range(0.060000002f, PAL_SPEED(PER_SEC(6.5f)));
         life = math_random_int_range(90, 120);
         kind = math_random_int_below(2);
         part_spawn_water_drop(position, vector, kind, life);

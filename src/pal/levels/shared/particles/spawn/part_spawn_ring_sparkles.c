@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
@@ -44,7 +45,7 @@ void part_spawn_ring_sparkles_pal(Moby *obj) {
             ref_L05_004247C8_08(v, 0x13, color, 1, half, 0.1f, ref_L05_004247C8_02());
         }
     }
-    FLD(state, float, 4) = 0.16057032f;
-    FLD(state, float, 0) = ref_L05_004247C8_09(FLD(state, float, 0), 0.16057032f);
+    FLD(state, float, 4) = PAL_SPEED(DEG_PER_SEC(460));
+    FLD(state, float, 0) = ref_L05_004247C8_09(FLD(state, float, 0), PAL_SPEED(DEG_PER_SEC(460)));
     ref_L05_004247C8_10(FLD(state, float, 0));
 }

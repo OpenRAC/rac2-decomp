@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
@@ -15,7 +17,6 @@ extern float g_spider_bot_timer_rate __attribute__((sda)), g_ground_probe_distan
 extern int g_spider_bot_moby __attribute__((sda)), g_spider_bot_state_value __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
 extern int g_bolt_counter_base[] MACRO_ADDR;
-extern int g_pad_held_flags[];
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern char *g_follow_camera_object[];
 extern char g_hero_l00_velocity[], g_collision_result[];
@@ -97,7 +98,7 @@ void spider_bot_update(Moby *object)
         do {
             i--;
             (*randoms)[0] = ref_L00_003DD6A8_08();
-            (*randoms)[1] = ref_L00_003DD6A8_09(720.0f, 2160.0f) * 0.0002908882452175021f;
+            (*randoms)[1] = ref_L00_003DD6A8_09(720.0f, 2160.0f) * DEG_PER_SEC(1);
             randoms++;
         } while (i >= 0);
         if (g_bolt_counter_base[0]) ref_L00_003DD6A8_10(0, ref_L00_003DD6A8_41);
@@ -113,14 +114,14 @@ void spider_bot_update(Moby *object)
             break;
         }
         object->scale += 0.01f;
-        if (object->scale > 0.0181099995970726f)
-            object->scale = 0.0181099995970726f;
+        if (object->scale > 0.01811f)
+            object->scale = 0.01811f;
         qcopy(oldpos, object->position);
         ref_L00_003DD6A8_03(object->position, object->position, data);
         ref_L00_003DD6A8_13(g_spider_bot_effect_slot[0], data, 0);
         ref_L00_003DD6A8_14(object->position, object->position);
         ref_L00_003DD6A8_15(data, data);
-        ref_L00_003DD6A8_16(object->position, data, 0.003055555745959282f);
+        ref_L00_003DD6A8_16(object->position, data, PER_SEC_SQ(11));
         if (ref_L00_003DD6A8_04(oldpos, object->position, 2, object, 0)) {
             char *hitinfo = g_collision_result;
             Moby *hit = *(char **)(hitinfo + 0x18);
@@ -157,7 +158,7 @@ void spider_bot_update(Moby *object)
             object->state = 9;
             data->spider_bot_state = 10;
         }
-        if (g_pad_held_flags[0] & 0x20) {
+        if (g_pad_state.pressed & PAD_CIRCLE) {
             object->state = 9;
             data->spider_bot_state = 10;
         }
@@ -178,7 +179,7 @@ void spider_bot_update(Moby *object)
         } collision;
         qcopy(oldpos, object->position);
         ref_L00_003DD6A8_03(object->position, object->position, data);
-        ref_L00_003DD6A8_16(object->position, data, 0.006111111491918564f);
+        ref_L00_003DD6A8_16(object->position, data, PER_SEC_SQ(22));
         ref_L00_003DD6A8_14(object->position, object->position);
         ref_L00_003DD6A8_15(data, data);
         qcopy(collision.start, oldpos);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -39,7 +40,7 @@ void group_marker_update_pulse_pal(Moby *moby)
     float angle;
     float blend;
 
-    angle = FastAddRotations(vars->angle, 0.25132746f);
+    angle = FastAddRotations(vars->angle, PAL_SPEED(PER_SEC(DEG(720))));
     vars->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
@@ -55,8 +56,8 @@ void group_marker_update_pulse_pal(Moby *moby)
             if (member->in_view != 0) {
                 if (member->oclass == 0x112B) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
-                    if (member->state != 0xFE) {
-                        if (member->state != 0xFD) {
+                    if (member->state != MOBY_FREE) {
+                        if (member->state != MOBY_DELETED) {
                             member_vars = member->pvars;
                             moby_transform_joint_point(member, 0, &member_vars->vec);
                             member_vars->stamp = g_frame_tick_counter;

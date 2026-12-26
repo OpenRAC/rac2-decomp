@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -20,17 +21,17 @@ void cam_blend_moby_update(Moby *object)
         value = moby_get_anim_value(object);
     else
         value = 170.0f;
-    weight = value * 0.0058823530562222003937f;
+    weight = value * 0.005882353f;
     if (state[1] == -1 || state[2] == -1) {
-        heading = FastAddRotations(weight * 0.69813179969787597656f - 0.34906589984893798828f, g_hero.motion.rot[2]);
+        heading = FastAddRotations(weight * DEG(40) - DEG(20), g_hero.motion.rot[2]);
         position.f[0] = FastCos(heading) * 5.0f;
         position.f[1] = FastSin(heading) * 5.0f;
         position.f[2] = 0;
         FastVecAdd(&position, &position, g_hero.motion.pos);
         position.f[2] += 1.0f;
         vec_clear_128(&rotation);
-        rotation.f[2] = FastAddRotations(heading, 3.141590118408203125f);
-        rotation.f[1] = weight * -0.17000000178813934326f;
+        rotation.f[2] = FastAddRotations(heading, 3.14159f);
+        rotation.f[1] = weight * -0.17f;
     } else {
         lerp_vector(&position, g_swamp_patrol_positions + state[1] * 0x80 + 0x30, g_swamp_patrol_positions + state[2] * 0x80 + 0x30, weight);
         first.q = ((Vec4 *)(g_swamp_patrol_positions + state[1] * 0x80 + 0x70))->q;

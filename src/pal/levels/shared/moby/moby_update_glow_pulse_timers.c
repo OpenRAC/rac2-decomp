@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "game/animation.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ void moby_update_glow_pulse_timers_pal(Moby *object)
     RangedEnemyVars *state = object->pvars;
     float phase;
     if (object->in_view) {
-        state->glow_phase = FastAddRotations(state->glow_phase, g_glow_pulse_rate_b * 0.0003490659f);
+        state->glow_phase = FastAddRotations(state->glow_phase, g_glow_pulse_rate_b * PAL_SPEED(DEG_PER_SEC(1)));
         phase = FastSin(state->glow_phase) * 4.0f + 4.0f;
         if (phase > 1.0f)
             phase = 1.0f;
@@ -29,7 +30,7 @@ void moby_update_glow_pulse_timers_pal(Moby *object)
             phase = 0.0f;
         object->glow_color = FastTweenColor(g_glow_tween_colors[0], g_glow_tween_colors[1], phase);
         if (state->attached_moby) {
-            state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * 0.0003490659f);
+            state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * PAL_SPEED(DEG_PER_SEC(1)));
             *(int *)(((char *)state->attached_moby) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
         }
     }
@@ -41,7 +42,7 @@ void moby_update_glow_pulse_timers_pal(Moby *object)
         ++object->state_time;
     if (g_arena_state_words[0] != 2 || g_hero.state.current == HERO_STATE_STAND_STILL)
         state->timer_386 = 0;
-    joint_turn_update(object, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
-    joint_turn_update(object, &state->joint2_turn, 2, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &state->joint1_turn, 1, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
+    joint_turn_update(object, &state->joint2_turn, 2, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
     value_set_and_smooth_pal(object, (float *)(&state->joint2_turn), 2.5f, 2, 1);
 }

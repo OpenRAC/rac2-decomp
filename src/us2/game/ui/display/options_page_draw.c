@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 
+#include "structs/pad.h"
 #include "structs/ui_us2.h"
 
 /* Draws a right-aligned button hint text at a screen position that also moves in display mode 1.
@@ -51,20 +52,18 @@ int options_page_enter_us2(void)
 }
 
 
-extern int g_menu_input_flags;
-extern int g_menu_input_flags;
 extern int popup_panel_update_position_us2(int);
 
 /* Runs the common menu button handling with the current pressed buttons. (USA v2.00) */
 int load_prompts_update_us2(void) {
-    popup_panel_update_position_us2(g_menu_input_flags);
+    popup_panel_update_position_us2(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 
 /* Runs the common menu button handling with the current pressed buttons. (USA v2.00) */
 int save_prompts_update_us2(void) {
-    popup_panel_update_position_us2(g_menu_input_flags);
+    popup_panel_update_position_us2(g_pad_state.pressed_unmasked);
     return 0;
 }
 

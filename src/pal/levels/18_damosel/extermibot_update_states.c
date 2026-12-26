@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -50,18 +52,18 @@ void extermibot_update_states_pal(Moby *self)
             self->command = 0;
             vars->idle_frames = math_random_int_below(30);
         } else {
-            if (self->command == 0 && self->state_time > ((s32)(vars->idle_frames) * 5 + 2) / 6) {
+            if (self->command == 0 && self->state_time > PAL_FRAMES(vars->idle_frames)) {
                 vars->move.ground_moby = 0;
                 extermibot_set_anim_on_parts(self, 2, 0, 2);
                 self->command = 1;
                 vec_scale_to_length(point, self->rot_rows, 2.0f);
                 FastVecAdd(point, point, self->position);
                 point[2] -= 6.0f;
-                moby_aim_move_record_at_target(self, point, 0.040000003f, 0.008f);
+                moby_aim_move_record_at_target(self, point, PAL_SPEED(PER_SEC(2)), 0.008f);
             }
             if (self->command == 1) {
-                ApproachValue(self->rot, 0.0f, 0.062831864f);
-                ApproachValue(&self->rot[1], 0.0f, 0.062831864f);
+                ApproachValue(self->rot, 0.0f, PAL_SPEED(PER_SEC(DEG(180))));
+                ApproachValue(&self->rot[1], 0.0f, PAL_SPEED(PER_SEC(DEG(180))));
                 vars->move.flags |= 2;
                 if (vars->body != 0)
                     *(int *)(((u8 *)vars->body) + 0x98) = 0;
@@ -89,7 +91,7 @@ void extermibot_update_states_pal(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 3, 0, 8);
             if (self->prev_state != 4)
-                vars->timer_7AC = ((s32)(math_random_int_range(0, 30)) * 5 + 2) / 6;
+                vars->timer_7AC = PAL_FRAMES(math_random_int_range(0, 30));
         } else if (self->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(self, 4, -1);
         } else if (*(s16 *)&vars->has_fired == 0 && vars->patrol_kind == 1 && fast_dec_word_timer(&vars->timer_7AC) != 0) {
@@ -106,7 +108,7 @@ void extermibot_update_states_pal(Moby *self)
     case 6:
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 8);
-            vars->timer_7A8 = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+            vars->timer_7A8 = PAL_FRAMES(math_random_int_range(480, 600));
         } else if (vars->patrol_kind == 1) {
             if (vars->burst_limit == -1 || *(s16 *)&vars->burst_count < vars->burst_limit)
                 moby_set_state(self, 8, -1);

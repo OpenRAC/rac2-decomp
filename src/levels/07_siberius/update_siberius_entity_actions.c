@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -49,7 +50,7 @@ void UpdateSiberiusEntityActions(Moby *actor)
             follow_camera_set_distance(0, g_follow_cam_distance, 0.003f);
             follow_camera_set_height(g_follow_cam_height, 0.003f);
             if (flag_set_second_pending(actor))
-                moby_set_controller_speed_limits(actor, g_entity_accel_limit*0.00027777778f, g_entity_speed_limit*0.016666668f, g_entity_turn_accel_limit*4.848137450608192e-06f, g_entity_turn_speed_limit*0.0002908882452175021f);
+                moby_set_controller_speed_limits(actor, g_entity_accel_limit*PER_SEC_SQ(1), g_entity_speed_limit*PER_SEC(1), g_entity_turn_accel_limit*DEG_PER_SEC_SQ(1), g_entity_turn_speed_limit*DEG_PER_SEC(1));
             if (state->is_leader != 1 && actor->state != 7) {
                 if ((s32)state->platform) moby_set_state(actor, 3, 1);
                 else moby_set_state(actor, 4, 1);
@@ -129,7 +130,7 @@ cleanup:
         if (actor->anim_flags & MOBY_ANIM_ENDED) {
             time = vec_distance_xy(actor->position, state->aim.position);
             if (g_entity_arrive_distance+0.5f < time ||
-                FastDiffRots(actor->rot[2], fast_arc_tan(state->aim.position[0]-actor->position[0], state->aim.position[1]-actor->position[1])) > 0.349065899848938f)
+                FastDiffRots(actor->rot[2], fast_arc_tan(state->aim.position[0]-actor->position[0], state->aim.position[1]-actor->position[1])) > DEG(20))
                 moby_set_state(actor, 6, -1);
         }
         break;

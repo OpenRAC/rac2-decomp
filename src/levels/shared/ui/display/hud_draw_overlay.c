@@ -81,7 +81,7 @@ int hud_draw_overlay(void)
     if (!g_hud_node_table || *(int *)&g_hint_scene || g_hint_scene.queued_secondary_track != -1)
         return g_hud_overlay_result_code[0];
     oldProjection = *(float *)(hud_camera() + 0xB0);
-    *(float *)(hud_camera() + 0xB0) = 0.6200000047683716f;
+    *(float *)(hud_camera() + 0xB0) = 0.62f;
     span = 375.0f;
     UpdateViewContext();
     rounding = 0.5f;

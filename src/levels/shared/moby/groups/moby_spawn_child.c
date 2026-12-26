@@ -14,8 +14,8 @@ char *moby_l00_spawn_child(Moby *parent, int kind, int state)
         child->in_view = 1;
         child->scale *= parent->scale /
             parent->pclass->scale;
-        *(VecQuad *)child->position = *(VecQuad *)parent->position;
-        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
+        vec_copy(child->position, parent->position);
+        vec_copy(child->rot, parent->rot);
         child->light = parent->light;
         child->update_dist = state;
         child->flags = 0;

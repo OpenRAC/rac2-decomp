@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
@@ -49,18 +51,18 @@ void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)
         speed = math_random_float_range(g_explosion_l01_speed_min, g_explosion_l01_speed_max);
         rise = math_random_float_range(g_explosion_rise_min, g_explosion_rise_max);
         spread = math_random_float_range(0.0f, g_explosion_spread_max);
-        FastVecScale(vel, direction, spread * 0.020000001f);
-        vel[0] += FastCos(angle) * 0.020000001f * speed;
-        vel[1] += FastSin(angle) * 0.020000001f * speed;
-        vel[2] += rise * 0.020000001f;
+        FastVecScale(vel, direction, spread * PAL_SPEED(PER_SEC(1)));
+        vel[0] += FastCos(angle) * PAL_SPEED(PER_SEC(1)) * speed;
+        vel[1] += FastSin(angle) * PAL_SPEED(PER_SEC(1)) * speed;
+        vel[2] += rise * PAL_SPEED(PER_SEC(1));
         qcopy(acc, vel);
-        acc[2] -= g_explosion_gravity * ((float)(((s32)g_explosion_particle_life * 5 + 2) / 6) * 0.00040000002f);
+        acc[2] -= g_explosion_gravity * ((float)(PAL_FRAMES(g_explosion_particle_life)) * PAL_ACCEL(PER_SEC_SQ(1)));
         for (j = 0; j < g_explosion_inner_count; j++) {
             scale = math_random_float_range(0.5f, 1.5f);
             vel[3] = scale * g_explosion_vel_scale;
             acc[3] = scale * g_explosion_accel_scale;
             vec_add_random_offset(pos, g_explosion_pos_offset_b);
-            vec_add_random_offset(acc, g_explosion_accel_jitter * 0.020000001f);
+            vec_add_random_offset(acc, g_explosion_accel_jitter * PAL_SPEED(PER_SEC(1)));
             color_a = FastTweenColor(g_explosion_start_color_a, g_explosion_start_color_b,
                               math_random_float_range(0.0f, 1.0f));
             color_b = FastTweenColor(g_explosion_end_color_a, g_explosion_end_color_b,
@@ -68,8 +70,8 @@ void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)
             lifetime = (float)g_explosion_lifetime;
             maximum = lifetime * 2.5f;
             life = FloatToInt((math_random_float_range(lifetime * 0.5f, maximum) * 5.0f + 2.0f) * 0.16666667f);
-            part_spawn_trail(pos, vel, acc, color_a, color_b, ((s32)g_explosion_trail_sprite * 5 + 2) / 6,
-                          ((s32)g_explosion_particle_life * 5 + 2) / 6, life, -1);
+            part_spawn_trail(pos, vel, acc, color_a, color_b, PAL_FRAMES(g_explosion_trail_sprite),
+                          PAL_FRAMES(g_explosion_particle_life), life, -1);
         }
     }
     SpawnExplosionEffects(moby, vars, 0, 4, 0, 0, -1, 0, 0, -1, 1, 0x810001,

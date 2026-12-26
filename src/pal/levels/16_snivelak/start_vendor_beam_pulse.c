@@ -1,5 +1,8 @@
 /* start_vendor_beam_pulse_pal, the PAL copy of start_vendor_beam_pulse: the same C, at 50 Hz. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "enums/level.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -46,16 +49,16 @@ void start_vendor_beam_pulse_pal(Moby *object)
     Beam *beam = object->pvars;
     Vec4A positions[32], velocities[32], scratch, jitter;
     Vec4A transform[4];
-    const float frame_time = 0.020000001f;
+    const float frame_time = PAL_SPEED(PER_SEC(1));
     float half;
     float time_step;
     float spread;
     int i, smooth_index, branch_index, particle_index, j, k;
     int selected;
     object->position[3] = 1.0f;
-    beam->lifetime = math_random_int_range((((int)(g_beam_lifetime_min) * 5 + 2) / 6),(((int)(g_vendor_beam_lifetime_max) * 5 + 2) / 6));
+    beam->lifetime = math_random_int_range(PAL_FRAMES(g_beam_lifetime_min),PAL_FRAMES(g_vendor_beam_lifetime_max));
     beam->duration = beam->lifetime;
-    if (g_current_map_index == 0xd5 || g_current_map_index == 16)
+    if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
         spread = math_random_float_range(40.0f, 45.0f);
     else spread = math_random_float_range(4.0f, 8.0f);
     half = 0.5f;
@@ -70,7 +73,7 @@ void start_vendor_beam_pulse_pal(Moby *object)
             vec_clear_128(&velocities[i]);
         } else {
             vec_random_direction(&positions[i], 0.0f, g_beam_spark_spread_angle);
-            if (g_current_map_index == 16 || g_current_map_index == 0xd5)
+            if (g_current_map_index == LEVEL_SNIVELAK || g_current_map_index == 0xd5)
                 vec_random_direction(&velocities[i], 0.0f, 0.24000001f);
             else vec_random_direction(&velocities[i], 0.0f, g_beam_velocity_spread * time_step);
         }
@@ -94,7 +97,7 @@ void start_vendor_beam_pulse_pal(Moby *object)
         }
     }
     for (branch_index = 0; branch_index < 4; branch_index++) {
-        if (g_current_map_index == 0xd5 || g_current_map_index == 16)
+        if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
             vec_random_direction(&scratch, 1.0f, 1.0f);
         else vec_random_direction(&scratch, g_beam_spark_spread_angle, g_beam_spark_spread_angle);
         selected = FloatToInt(math_random_float_range((float)branch_index * 6.0f, (float)(branch_index + 1) * 6.0f)) + 4;
@@ -108,7 +111,7 @@ void start_vendor_beam_pulse_pal(Moby *object)
                 Beam *column = (Beam *)(branch_index * 16);
                 column = (Beam *)((int)column + (int)beam);
                 vec_random_direction(&jitter, 0.1f, 0.1f);
-                if (g_current_map_index == 0xd5 || g_current_map_index == 16)
+                if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
                     vec_random_direction(((Row *)((char *)beam + vel_offset))[j], 0.0f, 0.24000001f);
                 else vec_random_direction(((Row *)((char *)beam + vel_offset))[j], 0.0f, g_beam_velocity_spread * frame_time);
                 FastVecAdd(((Row *)((char *)beam + cur_offset))[j], column->branches[j-1], &scratch);
@@ -130,7 +133,7 @@ void start_vendor_beam_pulse_pal(Moby *object)
             jitter.w = g_beam_jitter_w;
             color = math_random_int_below(2) ? g_beam_color_a : g_beam_l16_color_b;
             duration = math_random_int_below(10);
-            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, particle_index >> 1, 15, (((int)(duration + 20) * 5 + 2) / 6), color);
+            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, particle_index >> 1, 15, PAL_FRAMES(duration + 20), color);
         }
         for (k = 0; k < 2; k++) {
             int duration, heads;
@@ -139,7 +142,7 @@ void start_vendor_beam_pulse_pal(Moby *object)
             jitter.w = g_beam_jitter_w;
             flipCoin(&heads);
             duration = math_random_int_below(10);
-            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, beam->selected[k] >> 1, 15, (((int)(duration + 20) * 5 + 2) / 6), g_beam_l16_color_b);
+            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, beam->selected[k] >> 1, 15, PAL_FRAMES(duration + 20), g_beam_l16_color_b);
         }
     }
 }

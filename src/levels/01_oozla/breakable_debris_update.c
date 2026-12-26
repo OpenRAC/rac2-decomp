@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/breakable_debris.h"
 #include "structs/moby.h"
@@ -68,7 +69,7 @@ initial_path:
         scale=size_ratio;
         qcopy(position,moby->rot);
         *(VecQuad *)rotation=0;
-        rotation[1]=-1.3790000f; rotation[2]=0.778f; rotation[3]=0.3f;
+        rotation[1]=-1.379f; rotation[2]=0.778f; rotation[3]=0.3f;
         PlayMobySound(0,0,moby);
         for(i=0;i<4;i++) {
             moby_transform_joint_to_world(moby,i,delta);
@@ -76,7 +77,7 @@ initial_path:
             for(j=2;j>=0;j--) {
                 debris_piece=debris_l01_spawn_piece(moby,0xA28 /* moby class 2600 */,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,rotation,0.0f);
                 *(float *)(debris_piece+0x2C)*=scale;
-                position[2]=FastAddRotations(position[2],2.0943954f);
+                position[2]=FastAddRotations(position[2],DEG(120));
             }
             scale*=0.85f;
         }
@@ -87,7 +88,7 @@ initial_path:
         for(j=2;j>=0;j--) {
             debris_piece=debris_l01_spawn_piece(moby,0xA27 /* moby class 2599 */,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,dimensions,0.0f);
             *(float *)(debris_piece+0x2C)*=size_ratio;
-            position[2]=FastAddRotations(position[2],2.0943954f);
+            position[2]=FastAddRotations(position[2],DEG(120));
         }
         moby_l00_spawn_child(moby,0xA29,0);
         SetDeathBits(moby,0,3);

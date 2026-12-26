@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -49,7 +50,7 @@ void object_move_along_anim_sparks_pal(Moby *moby, float *dest)
     spark_pos[2] -= 0.2f;
     lifetime = 50;
     for (i = 9; i >= 0; i--) {
-        vec_random_direction(random_dir, 0.0060000005f, 0.060000002f);
+        vec_random_direction(random_dir, PAL_SPEED(PER_SEC(0.3f)), 0.060000002f);
         particle_kind = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         particle_life = math_random_float_range(0.3f, 1.0f) * 210000.0f;
         spawn_pos[0] = spark_pos[0] + math_random_signed_float_range(0.0f, 0.3f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "globals/scene_marker_state.h"
@@ -18,7 +19,7 @@ void hrugis_update_scene_markers(void) {
     Moby *target;
     u8 *dst, *src;
 
-    if (g_current_map_index != 10) {
+    if (g_current_map_index != LEVEL_HRUGIS_CLOUD) {
         return;
     }
     low = -1;

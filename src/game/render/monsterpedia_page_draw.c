@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/math.h"
@@ -13,7 +14,6 @@ extern int g_item_list_next_row __attribute__((sda));
 extern int g_menu_title_y_a __attribute__((sda));
 extern unsigned short g_kill_event_counts[][2];
 extern MonsterpediaEntry g_monsterpedia_entries[];
-extern int g_pad_menu_flags NOT_SDA;
 extern float g_menu_alpha_scale;
 extern int g_hud_mode;
 extern char g_str_menu_line_fmt[], g_str_menu_plain_text[], g_str_count_fmt[];
@@ -68,7 +68,7 @@ int monsterpedia_page_draw(void)
             bar_width = 244;
         AppendScreenRectPacket(31, 169, bar_width + 31, 180, 0x55F0C070ULL, 0);
         if (g_monsterpedia_cursor < g_item_list_next_row) {
-            button_color = (g_pad_menu_flags & 0x2000) ? 0x80F0F0F0 : dim_color;
+            button_color = (g_pad_state.held_unmasked & PAD_RIGHT) ? 0x80F0F0F0 : dim_color;
             {
                 char *sprite = image_table_find(g_ui->images, 0x4A);
                 {
@@ -82,7 +82,7 @@ int monsterpedia_page_draw(void)
             text_draw_medium(432, 276, 0x80F0F0F0ULL, GetLocalizedString(0x2F41), -1);
         }
         if (g_monsterpedia_cursor >= 2) {
-            button_color = (g_pad_menu_flags & 0x8000) ? 0x80F0F0F0 : dim_color;
+            button_color = (g_pad_state.held_unmasked & PAD_LEFT) ? 0x80F0F0F0 : dim_color;
             {
                 char *sprite = image_table_find(g_ui->images, 0x4B);
                 {

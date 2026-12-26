@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 /* walker_init_pal, the PAL copy of walker_init: the same C. */
@@ -106,8 +107,8 @@ void walker_init_pal(Moby *object) {
     state->f2F = 2;
     state->f1C8 = 5;
     state->f1AC = 0.002f;
-    state->f1A4 = 0.0036000002f;
-    state->f1A8 = 0.0036000002f;
+    state->f1A4 = PAL_ACCEL(0.0025f);
+    state->f1A8 = PAL_ACCEL(0.0025f);
     state->f1B0 = 1.5f;
     state->f1BC = 0.4f;
     state->f30 = 1.0f;
@@ -120,10 +121,10 @@ void walker_init_pal(Moby *object) {
     state->f5C = 0;
     state->f7C = 0;
     state->f50 = 3.5f;
-    state->f60 = 3.141593f;
-    state->f80 = 0.52359885f;
-    moby_set_controller_speed_limits(object, ref_L09_003EA798_00 * 0.00040000002f, ref_L09_003EA798_01 * 0.020000001f,
-                  ref_L09_003EA798_02 * 6.981318e-06f, ref_L09_003EA798_03 * 0.0003490659f);
+    state->f60 = DEG(180);
+    state->f80 = DEG(30);
+    moby_set_controller_speed_limits(object, ref_L09_003EA798_00 * PAL_ACCEL(PER_SEC_SQ(1)), ref_L09_003EA798_01 * PAL_SPEED(PER_SEC(1)),
+                  ref_L09_003EA798_02 * PAL_ACCEL(DEG_PER_SEC_SQ(1)), ref_L09_003EA798_03 * PAL_SPEED(DEG_PER_SEC(1)));
     state->f354 = state->f374;
     path_get_entry_length(state->f36C);
     path_get_entry_length(state->f350);

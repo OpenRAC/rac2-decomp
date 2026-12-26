@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -27,7 +28,7 @@ void part_spawn_trail_particles(Moby *object)
         qcopy(position, object->position);
         vec_add_random_offset(position, g_trail_position_jitter);
         vec_scale_to_length(direction, object->rot_rows,
-                      -(math_random_float_range(g_trail_l18_speed_min, g_trail_l18_speed_max) * 0.016666668f));
+                      -(math_random_float_range(g_trail_l18_speed_min, g_trail_l18_speed_max) * PER_SEC(1)));
         enemy_spawn_record(position, direction, &g_trail_particle_settings, math_random_int_below(2),
                           math_random_int_range(-2, 2));
     }

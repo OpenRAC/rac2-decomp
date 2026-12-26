@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/rotating_trigger.h"
 #include "structs/moby.h"
@@ -30,7 +31,7 @@ void rotating_trigger_update(Moby *object)
     unsigned short id;
     u8 *counter; Hero *hero0;
     if (!state) return;
-    state->spin = FastAddRotations(state->spin, 0.10471977293491364f);
+    state->spin = FastAddRotations(state->spin, PER_SEC(DEG(360)));
     if (object->state == 0) {
         moby_transform_joint_to_world(object, 0, &point);
         touched = 0;

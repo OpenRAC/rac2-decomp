@@ -13,12 +13,12 @@ int menu_list_active_entries_us2(int *ids, unsigned int *mask, int *values, int 
     if (mask) *mask = 0;
     if (values) *values = -1;
     if (entry == 0) return 0;
-    for (; entry->unk_000 != 0; entry++) {
+    for (; entry->id != 0; entry++) {
         if (entry->kind != 2 && !(entry->flags & 2)) all = 0;
         if (entry->flags & 2) continue;
         if (entry->kind == 0) continue;
         if ((entry->flags & 1) && entry->kind == 2) continue;
-        ids[count] = entry->unk_000;
+        ids[count] = entry->id;
         if (names) ids[count] = entry->kind == 2 ? 0x31B9 : entry->names[entry->index];
         if (mask && entry->kind == 2) *mask |= 1 << count;
         if (values) {

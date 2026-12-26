@@ -56,7 +56,7 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
             return;
         math_closest_point_on_segment(&toPoint, self->position, &state->side_x, entity + 0x10);
         if (vec_distance_xy(&toPoint, entity + 0x10) < 3.0f && vec_distance_xy(self->position, entity + 0x10) > 3.0f)
-            *(VecQuad *)&state->side_x = *(VecQuad *)self->position;
+            vec_copy(&state->side_x, self->position);
         group = state->group;
     }
 }

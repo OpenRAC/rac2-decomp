@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -74,21 +75,21 @@ void yeedil_projectile_update(Moby *moby)
         }
         qcopy(moby->position, g_collision_contact.pushed.f);
     }
-    if (collided) state->velocity_z = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * 0.016666668f;
+    if (collided) state->velocity_z = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * PER_SEC(1);
     else state->velocity_z -= state->gravity;
     rate = vec_length_xy(state);
-    ApproachValue(&rate, g_yeedil_projectile_spin_rate * 0.016666668f, 0.0013888889f);
+    ApproachValue(&rate, g_yeedil_projectile_spin_rate * PER_SEC(1), PER_SEC_SQ(5));
     vec_set_length_xy(state, state, rate);
     *(VecQuad *)rotation = 0;
     rotation[2] = state->spin;
-    *(VecQuad *)angles = *(VecQuad *)rotation;
+    vec_copy(angles, rotation);
     euler_rotation_basis(basis, angles);
     matrix_mul_vec3(state, state, basis);
     if (moby->in_view) {
         part_queue_ground_shadow((char *)moby, g_yeedil_projectile_shadow_size);
         set_vector_unit_z(rotation);
         FastVecCross(quaternion, rotation, state);
-        vec_set_direction_with_complement(quaternion, quaternion, 0.026179943233728409f);
+        vec_set_direction_with_complement(quaternion, quaternion, PER_SEC(DEG(90)));
         quaternion_to_rotation_basis(quaternion, spin);
         multiply_matrix3x3(moby->rot_rows, spin, moby->rot_rows);
     }

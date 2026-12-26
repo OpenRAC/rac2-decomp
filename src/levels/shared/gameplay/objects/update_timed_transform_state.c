@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -135,8 +137,8 @@ void UpdateTimedTransformState(Camera *obj)
         if (fast_dec_word_timer(&g_ship_transition_timer)) {
             hero_record_play_counters();
         } else {
-            float reset_speed = 0.13333334f;
-            if (g_current_map_index == 20) reset_speed = 0.26666668f;
+            float reset_speed = PER_SEC(8);
+            if (g_current_map_index == LEVEL_YEEDIL) reset_speed = PER_SEC(16);
             ship_update_record_transform(obj, reset_speed);
             if (g_ship_crash_recovery_time - 20 < g_ship_transition_timer) {
                 actuator_play_waves(g_ship_l05_rumble_waves);

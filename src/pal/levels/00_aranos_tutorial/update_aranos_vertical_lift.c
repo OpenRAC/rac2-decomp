@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -103,7 +104,7 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
         break;
     }
     case 1:
-        ctx->phase = FastAddRotations(ctx->phase, 0.12566373f);
+        ctx->phase = FastAddRotations(ctx->phase, PAL_SPEED(PER_SEC(DEG(360))));
         value = FloatToInt((FastSin(ctx->phase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208)
             value = 208;
@@ -124,7 +125,7 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
                 frame.camera.f[0] = 246.85f;
                 frame.camera.f[1] = 198.19f;
                 frame.camera.f[2] = g_hero.motion.pos[2] + 1.5f;
-                frame.delta.f[2] = 1.5707965f;
+                frame.delta.f[2] = DEG(90);
                 frame.delta.f[0] = 0;
                 frame.delta.f[1] = 0;
                 cam_set_state_rotation(&frame.delta);
@@ -155,7 +156,7 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
         qcopy(&frame.delta, moby->position);
         frame.delta.f[2] = ctx->target;
         if (fast_vec_dist(moby->position, &frame.delta) > 0.14f) {
-            math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], 0.0028000001f, 0.0024f,
+            math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], PAL_ACCEL(PER_SEC_SQ(7)), PAL_ACCEL(PER_SEC_SQ(6)),
                           0.120000005f);
             ++ctx->counter;
         } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 1.2f) {

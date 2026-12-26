@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -25,7 +26,7 @@ void endako_boss_move_along_path_pal(Moby *entity) {
         FastVecSub(delta, ((u8 *)state->path)+(next*16+16), state->base_position);
         distance = FastVecLength(delta);
         remaining=fast_vec_dist(state->base_position,((u8 *)state->path)+(state->path_point*16+16));
-        math_approach_target_with_braking(&state->blend,remaining,g_endako_boss_path_approach_speed*0.00040000002f,g_endako_boss_path_approach_speed*0.00040000002f,0.20000002f);
+        math_approach_target_with_braking(&state->blend,remaining,g_endako_boss_path_approach_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_endako_boss_path_approach_speed*PAL_ACCEL(PER_SEC_SQ(1)),PAL_SPEED(PER_SEC(10)));
         vec_scale_to_length(delta,delta,state->blend);
         FastVecAdd(state->base_position,state->base_position,delta);
         if (distance <= state->blend) state->path_target=next;
@@ -39,28 +40,28 @@ void endako_boss_move_along_path_pal(Moby *entity) {
         distance=g_hero.ground_z-155.0f;
         if(distance>1.5f) distance=1.5f;
         else if(distance<0) distance=0;
-        ApproachValue(&state->bob_height,0.1f,0.010000001f);
+        ApproachValue(&state->bob_height,0.1f,PAL_SPEED(PER_SEC_SQ(30)));
         ApproachValue(&state->hover_height,distance,0.030000001f);
         break;
     case 4:
-        ApproachValue(&state->bob_height,0.3f,0.010000001f);
+        ApproachValue(&state->bob_height,0.3f,PAL_SPEED(PER_SEC_SQ(30)));
         ApproachValue(&state->hover_height,1.5f,0.030000001f);
         break;
     case 1:
-        ApproachValue(&state->bob_height,0.1f,0.010000001f);
+        ApproachValue(&state->bob_height,0.1f,PAL_SPEED(PER_SEC_SQ(30)));
         ApproachValue(&state->hover_height,1.5f,0.030000001f);
         break;
     default:
-        ApproachValue(&state->bob_height,g_endako_boss_path_speed_target,0.010000001f);
+        ApproachValue(&state->bob_height,g_endako_boss_path_speed_target,PAL_SPEED(PER_SEC_SQ(30)));
         ApproachValue(&state->hover_height,g_endako_boss_path_tilt_target,0.030000001f);
     }
     qcopy(entity->position,state->base_position);
     wave=FastSin(state->bob_phase);
-    step=g_endako_boss_path_step_rate*0.0003490659f;
+    step=g_endako_boss_path_step_rate*PAL_SPEED(DEG_PER_SEC(1));
     entity->position[2]+=state->bob_height*wave+state->hover_height;
     state->bob_phase=FastAddRotations(state->bob_phase,step);
-    if(entity->behavior==0 && vec_length_xy(delta)>0.020000001f) {
-        tilt=0.17453295f;
+    if(entity->behavior==0 && vec_length_xy(delta)>PAL_SPEED(PER_SEC(1))) {
+        tilt=DEG(10);
         target=fast_arc_tan(delta[0],delta[1]);
     } else {
         target=fast_arc_tan(state->aim.position[0]-entity->position[0],state->aim.position[1]-entity->position[1]);
@@ -71,16 +72,16 @@ void endako_boss_move_along_path_pal(Moby *entity) {
         if(blend!=0) {
             if(entity->behavior!=4) {
                 if(fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),entity->rot[2])<0)
-                    speed=-(g_endako_boss_path_turn_speed*0.017453294f);
-                else speed=g_endako_boss_path_turn_speed*0.017453294f;
+                    speed=-(g_endako_boss_path_turn_speed*DEG(1));
+                else speed=g_endako_boss_path_turn_speed*DEG(1);
                 target=FastAddRotations(target,speed*blend);
             }
-            tilt=g_endako_boss_path_tilt_scale*(blend*0.017453294f);
+            tilt=g_endako_boss_path_tilt_scale*(blend*DEG(1));
         }
     }
-    rate=0.0025132746f;
+    rate=PAL_ACCEL(DEG_PER_SEC(6));
     if(entity->behavior==3) rate=0;
-    math_approach_target_with_direction_mode(&state->base_rotation[1],&state->base_tilt_velocity,tilt,rate,0.0025132746f,0.25132746f,0);
-    math_approach_target_with_direction_mode(&state->base_rotation[2],&state->base_turn_velocity,target,rate,0.0025132746f,0.25132746f,0);
+    math_approach_target_with_direction_mode(&state->base_rotation[1],&state->base_tilt_velocity,tilt,rate,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG(10)),0);
+    math_approach_target_with_direction_mode(&state->base_rotation[2],&state->base_turn_velocity,target,rate,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG(10)),0);
     qcopy(entity->rot,state->base_rotation);
 }

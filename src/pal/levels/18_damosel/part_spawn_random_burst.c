@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -43,7 +45,7 @@ void part_l18_spawn_random_burst_pal(Moby *self) {
         k = math_random_int_below(2);
         x = g_random_burst_x_base + math_random_float_range(-g_random_burst_x_spread, g_random_burst_x_spread);
         y = g_random_burst_y_base + math_random_float_range(-g_random_burst_y_spread, g_random_burst_y_spread);
-        z = -((g_random_burst_pitch_deg + math_random_float_range(-g_random_burst_pitch_spread, g_random_burst_pitch_spread)) * 0.0003490659f);
+        z = -((g_random_burst_pitch_deg + math_random_float_range(-g_random_burst_pitch_spread, g_random_burst_pitch_spread)) * PAL_SPEED(0.00029088825f));
         w = g_random_burst_size_table[k] + math_random_float_range(-g_random_burst_size_spread_table[k], g_random_burst_size_spread_table[k]);
         part_create_orbiting_effect(g_burst_origin_position, x, y, z, w, g_orbit_effect_radius_table[k], g_orbit_effect_life_min + math_random_int_below(g_orbit_effect_life_max - g_orbit_effect_life_min), vars->kinds[k], k, g_orbit_effect_name_table[k]);
     }
@@ -63,7 +65,7 @@ void effect_ring_update_pal(Moby *moby) {
     DamoselEffectRingVars *vars;
     u8 *hero = g_hero.ship_moby;
     int args[13], count;
-    if (hero && *(short *)(hero + 0xAA) == 0x45 && hero[0x20] != 0xFE && hero[0x20] != 0xFD && g_hero.state.current == 0x31) return;
+    if (hero && *(short *)(hero + 0xAA) == 0x45 && hero[0x20] != 0xFE && hero[0x20] != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18_position, vars->region)) return;

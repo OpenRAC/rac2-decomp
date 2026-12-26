@@ -4,9 +4,10 @@
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
 #include "game/gameplay.h"
-#include "game/audio.h"
+#include "game/render.h"
 #include "game/save.h"
-#include "game/ui.h"
+#include "game/audio.h"
+
 
 /*
  * Disassembled at 0x002cd220
@@ -27,7 +28,7 @@ void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /* 
- * Function: helpdesk_page_draw
+ * Function: helpdesk_page_draw_us2
  * 
  * Disassembly summary:
  * - Saves return address on stack
@@ -50,22 +51,18 @@ extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
 
-extern int g_menu_input_flags;
-
-
 extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
-extern int ref_US2_002D65D8_00(void);
-extern int ref_US2_002D65D8_01(void);
+extern void menu_set_pause_scale_inverse(float);
 extern int info_panel_update_call_us2(int);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
 int planet_info_update_us2(void)
 {
     int result = 0;
-    int flags = g_menu_input_flags;
+    int flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         FadeToBlack(4);
         menu_set_pause_scale_inverse(4.0f);
@@ -96,3 +93,5 @@ int planet_info_update_us2(void)
 finish:
     return result;
 }
+
+

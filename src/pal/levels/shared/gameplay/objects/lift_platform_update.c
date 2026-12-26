@@ -1,7 +1,8 @@
 #include "names.h"
-/* lift_platform_update_pal, the PAL copy of lift_platform_update: the same C, where 0.00194444449f
-   becomes 0.0028000001f; 0.00166666671f becomes 0.0024f; 0.100000009f becomes 0.120000005f. */
+/* lift_platform_update_pal, the PAL copy of lift_platform_update: the same C, where 0.0019444445f
+   becomes 0.0028000001f; 0.0016666667f becomes 0.0024f; 0.10000001f becomes 0.120000005f. */
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -146,7 +147,7 @@ play2:
         qcopy(delta, ((Moby *)obj)->position);
         delta[2] = s->upperZ;
         if (fast_vec_dist(((Moby *)obj)->position, delta) > 0.04f) {
-            math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, delta[2], 0.0028000001f, 0.0024f, 0.120000005f);
+            math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, delta[2], PAL_ACCEL(PER_SEC_SQ(7)), 0.0024f, 0.120000005f);
             s->timer++;
         } else if (!hero_is_current_selected_id(obj)) {
             id = s->sound;
@@ -171,11 +172,11 @@ play2:
         if (s->lowerZ < Z(((unsigned char *)obj))) {
             if (Z(((unsigned char *)obj)) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z(((unsigned char *)obj)) > ((PlayerView *)&g_hero)->position[2]) {
                 if (IsPointInCuboid(g_hero.motion.pos, s->contact) == 0) {
-                    math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
+                    math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, s->lowerZ, PAL_ACCEL(PER_SEC_SQ(7)), 0.0024f, 0.120000005f);
                     s->timer++;
                 }
             } else {
-                math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
+                math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, s->lowerZ, PAL_ACCEL(PER_SEC_SQ(7)), 0.0024f, 0.120000005f);
                 s->timer++;
             }
         } else if (!hero_is_current_selected_id(obj) && Z(((unsigned char *)obj)) <= s->lowerZ) {

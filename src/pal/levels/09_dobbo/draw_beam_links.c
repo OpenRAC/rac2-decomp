@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/math.h"
@@ -50,7 +51,7 @@ void DrawBeamLinks_pal(Moby *moby)
         small = big + 1;
         fade = g_sound_slot_ptrs[i][0][0x23];
         if (level_is_resident_flag_clear()) {
-            g_beam_slot_uv_scroll[i] -= 0.24000001f;
+            g_beam_slot_uv_scroll[i] -= PAL_SPEED(0.2f);
             if (g_beam_slot_uv_scroll[i] <= -8.0f)
                 g_beam_slot_uv_scroll[i] += 8.0f;
         }

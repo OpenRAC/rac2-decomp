@@ -109,32 +109,32 @@ int list_screen_layout(UiListScreen *screen, int unused)
     widget_set_scale(&screen->labels[4], scale.x, scale.y, 0.0f, 0.0f);
     widget_set_scale(&screen->labels[5], scale.x, scale.y, 0.0f, 0.0f);
     widget_set_scale(&screen->labels[6], scale.x, scale.y, 0.0f, 0.0f);
-    widget_set_position(screen->sprites, picture0_offset.x + (screen->position)[0],
-                  picture0_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[1], picture1_offset.x + (screen->position)[0],
-                  picture1_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[2], picture2_offset.x + (screen->position)[0],
-                  picture2_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[3], picture3_offset.x + (screen->position)[0],
-                  picture3_offset.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(screen->labels, title.x + (screen->position)[0],
-                  title.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->labels[1], list.x + (screen->position)[0],
-                  list.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->labels[2], list.x + (screen->position)[0],
-                  list.y + (screen->position)[1] + 18.0f, 0.0f, 0.0f);
-    widget_set_position(&screen->labels[3], list.x + (screen->position)[0],
-                  list.y + (screen->position)[1] + 36.0f, 0.0f, 0.0f);
-    widget_set_position(&screen->labels[4], list.x + (screen->position)[0],
-                  list.y + (screen->position)[1] + 54.0f, 0.0f, 0.0f);
-    widget_set_position(&screen->labels[5], list.x + (screen->position)[0],
-                  list.y + (screen->position)[1] + 72.0f, 0.0f, 0.0f);
-    widget_set_position(&screen->labels[6], list.x + 8.0f + (screen->position)[0],
-                  list.y + (screen->position)[1] + 90.0f, 0.0f, 0.0f);
-    widget_set_position(&screen->labels[7], prev.x + (screen->position)[0],
-                  prev.y + (screen->position)[1], 0.0f, 0.0f);
-    widget_set_position(&screen->labels[8], next.x + (screen->position)[0],
-                  next.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(screen->sprites, picture0_offset.x + screen->position[0],
+                  picture0_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[1], picture1_offset.x + screen->position[0],
+                  picture1_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[2], picture2_offset.x + screen->position[0],
+                  picture2_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[3], picture3_offset.x + screen->position[0],
+                  picture3_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(screen->labels, title.x + screen->position[0],
+                  title.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[1], list.x + screen->position[0],
+                  list.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[2], list.x + screen->position[0],
+                  list.y + screen->position[1] + 18.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[3], list.x + screen->position[0],
+                  list.y + screen->position[1] + 36.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[4], list.x + screen->position[0],
+                  list.y + screen->position[1] + 54.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[5], list.x + screen->position[0],
+                  list.y + screen->position[1] + 72.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[6], list.x + 8.0f + screen->position[0],
+                  list.y + screen->position[1] + 90.0f, 0.0f, 0.0f);
+    widget_set_position(&screen->labels[7], prev.x + screen->position[0],
+                  prev.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[8], next.x + screen->position[0],
+                  next.y + screen->position[1], 0.0f, 0.0f);
     overlay = g_map_overlay_state;
     text_format_location_name(screen->text, *(int *)(overlay + 0x230));
     index = g_menu_text_id_table[*(int *)(overlay + 0x230) * 2 + 1];

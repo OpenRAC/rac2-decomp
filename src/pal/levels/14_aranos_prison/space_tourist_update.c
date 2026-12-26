@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -93,7 +94,7 @@ void actor_restart_anim_pal(Moby *moby)
 
     vars = moby->pvars;
     ease_rate = 0.0432f;
-    ease_limit = 0.43200004f;
+    ease_limit = PAL_ACCEL(0.3f);
     gfx_update_color_fade_pal(moby, (char *)vars + 0x50);
     joint_turn_update(moby, (char *)vars + 0x680, 1, ease_rate, ease_limit);
     joint_turn_update(moby, (char *)vars + 0x600, 0, ease_rate, ease_limit);

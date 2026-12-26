@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "game/moby.h"
@@ -14,12 +15,12 @@ void enemy_set_animation_state(Moby *object, int state, int start_frame, int ble
     TrooperVars *data = object->pvars;
     STUB_printf(g_str_enemy_state_debug, object->uid, state);
     if (state == 12) {
-        moby_set_controller_speed_limits(object, g_trooper_limit_turn_a * 0.00027777778f, g_trooper_limit_turn_b * 0.016666667f,
-                      g_trooper_limit_turn_c * 0.0000048481374f, g_trooper_limit_turn_d * 0.00029088825f);
+        moby_set_controller_speed_limits(object, g_trooper_limit_turn_a * PER_SEC_SQ(1), g_trooper_limit_turn_b * PER_SEC(1),
+                      g_trooper_limit_turn_c * DEG_PER_SEC_SQ(1), g_trooper_limit_turn_d * DEG_PER_SEC(1));
         data->move.turn_braking += data->move.turn_braking;
     } else {
-        moby_set_controller_speed_limits(object, g_enemy_anim_limit_turn_a * 0.00027777778f, g_enemy_anim_limit_turn_b * 0.016666667f,
-                      g_trooper_limit_turn_c * 0.0000048481374f, g_trooper_limit_turn_d * 0.00029088825f);
+        moby_set_controller_speed_limits(object, g_enemy_anim_limit_turn_a * PER_SEC_SQ(1), g_enemy_anim_limit_turn_b * PER_SEC(1),
+                      g_trooper_limit_turn_c * DEG_PER_SEC_SQ(1), g_trooper_limit_turn_d * DEG_PER_SEC(1));
         data->move.turn_braking += data->move.turn_braking;
     }
     if ((unsigned)(state-13)<3) {
@@ -28,8 +29,8 @@ void enemy_set_animation_state(Moby *object, int state, int start_frame, int ble
         data->reaction.small_top_time=7; data->reaction.small_land_time=19; data->reaction.big_top_time=7; data->reaction.big_land_time=19;
         data->reaction.death_top_time=7; data->reaction.death_land_time=19; data->reaction.no_motion=1;
     } else if (state==16) {
-        data->reaction.speed=0.36666667f; data->reaction.rise_speed=0.116666675f; data->reaction.gravity=0.004166667f;
-        data->reaction.fall_gravity=0.008333334f; data->reaction.drag=0.004166667f;
+        data->reaction.speed=PER_SEC(22); data->reaction.rise_speed=PER_SEC(7); data->reaction.gravity=PER_SEC_SQ(15);
+        data->reaction.fall_gravity=PER_SEC_SQ(30); data->reaction.drag=PER_SEC_SQ(15);
         data->reaction.small_anim=18; data->reaction.big_anim=17; data->reaction.death_anim=20;
         data->reaction.small_top_time=5; data->reaction.small_land_time=9; data->reaction.big_top_time=4; data->reaction.big_land_time=7;
         data->reaction.death_top_time=10; data->reaction.death_land_time=17; data->reaction.no_motion=0;

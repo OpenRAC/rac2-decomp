@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/menu.h"
 #include "structs/music.h"
 #include "game/gameplay.h"
@@ -81,13 +82,11 @@ unsigned int planets_map_leave_pal(void)
     return 0;
 }
 
-extern int g_menu_input_flags;
 extern int menu_update_map_screen_pal(int);
-extern int g_menu_input_flags;
 extern int menu_update_map_screen_pal(int);
 
 /* Passes the current pad buttons to the alternate page button handler (PAL). */
 int save_prompts_update_pal(void) {
-    menu_update_map_screen_pal(g_menu_input_flags);
+    menu_update_map_screen_pal(g_pad_state.pressed_unmasked);
     return 0;
 }

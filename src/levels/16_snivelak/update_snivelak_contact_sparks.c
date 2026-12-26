@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/snivelak_contact_sparks.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -96,7 +97,7 @@ void UpdateSnivelakContactSparks(Moby *object)
                 if (index == 0)
                     index--;
                 firstAngle = math_random_angle();
-                secondAngle = math_random_float_range(0.3490658998f, 1.535889864f);
+                secondAngle = math_random_float_range(DEG(20), DEG(88));
                 magnitude = math_random_float_range(0.05f, 0.1f);
                 vec_build_spherical_offset((float *)&local.velocity, magnitude, firstAngle, secondAngle);
                 qcopy(&local.previous, &local.point);

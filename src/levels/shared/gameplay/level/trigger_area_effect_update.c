@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/camera.h"
@@ -73,14 +74,14 @@ void trigger_area_effect_update(Moby *moby)
             if (!created)
                 return;
             created->f0 = trigger->f18;
-            created->fc = trigger->f1c == -1.0f ? trigger->f1c : trigger->f1c * 0.01745329424738884f;
+            created->fc = trigger->f1c == -1.0f ? trigger->f1c : trigger->f1c * DEG(1);
             created->f4 = trigger->f20;
             created->f8 = trigger->f24;
             if (!trigger->b45)
                 created->f14 = trigger->f28;
             else
                 created->f14 = -1.0f;
-            created->f10 = trigger->f2c == -1.0f ? trigger->f2c : trigger->f2c * 0.01745329424738884f;
+            created->f10 = trigger->f2c == -1.0f ? trigger->f2c : trigger->f2c * DEG(1);
             created->s1a = trigger->b30;
             created->b1e = trigger->b31;
             created->b1f = trigger->b32;
@@ -89,16 +90,16 @@ void trigger_area_effect_update(Moby *moby)
                 created->f34 = trigger->f40;
             if (trigger->anchor != -1) {
                 if (trigger->b49)
-                    created->pos = ref_L01_003D4270_00[trigger->anchor].unk_000;
+                    created->pos = ref_L01_003D4270_00[trigger->anchor].pos;
                 else {
                     FastVecSub(pos, &g_swamp_patrol_positions[0][trigger->anchor].centre, g_hero_position);
-                    created->pos = *(VecQuad *)(pos);
+                    created->pos = *(VecQuad *)pos;
                 }
             }
         } else if (active && !trigger->state && trigger->target != -1) {
             char *camera = g_path_l01_table[trigger->target];
 
-            *(VecQuad *)(pos) = *(VecQuad *)(g_hero_position);
+            vec_copy((pos), (g_hero_position));
             pos[2] += 1.25f;
             rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
             rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
@@ -115,7 +116,7 @@ void trigger_area_effect_update(Moby *moby)
                 SetCamera5Mode(1, 0);
             }
             camera = g_path_l01_table[trigger->target];
-            *(VecQuad *)(pos) = *(VecQuad *)(g_hero_position);
+            vec_copy((pos), (g_hero_position));
             pos[2] += 1.25f;
             rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
             rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
@@ -128,10 +129,10 @@ void trigger_area_effect_update(Moby *moby)
         } else if (trigger->pool && trigger->anchor != -1) {
             pool = trigger->pool;
             if (trigger->b49)
-                pool->pos = ref_L01_003D4270_00[trigger->anchor].unk_000;
+                pool->pos = ref_L01_003D4270_00[trigger->anchor].pos;
             else {
                 FastVecSub(pos, &g_swamp_patrol_positions[0][trigger->anchor].centre, g_hero_position);
-                pool->pos = *(VecQuad *)(pos);
+                pool->pos = *(VecQuad *)pos;
             }
         }
 
@@ -152,7 +153,7 @@ void trigger_area_effect_update(Moby *moby)
                         trigger->pool->b18 = 1;
                 }
             }
-            pool->f10 = trigger->f2c * 0.01745329424738884f;
+            pool->f10 = trigger->f2c * DEG(1);
         }
     } else {
         trigger->pool = 0;

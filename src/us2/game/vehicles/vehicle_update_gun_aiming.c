@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/voice.h"
 #include "structs/pad.h"
@@ -38,7 +39,7 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
     float fade_a,fade_b,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(moby,0,&pts[1]);
     params=g_vehicle_gun_aim_params;
-    target=SelectBestTargetInCone(&pts[1],moby->rot_rows,6.2831855f,6.2831855f,&output,0,0,0,10.0f,0.0f,0.0f,0,&params);
+    target=SelectBestTargetInCone(&pts[1],moby->rot_rows,(2 * PI),(2 * PI),&output,0,0,0,10.0f,0.0f,0.0f,0,&params);
     if (!((unsigned int)g_pad_state.held&PAD_CROSS)) {
         if (target) {
             qcopy(pts,target->position);
@@ -62,7 +63,7 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
             FastVecCross(&work[2],&work[1],work);
             work[3].f[0]=0.0f;work[3].f[1]=0.0f;work[3].f[2]=0.0f;work[3].f[3]=1.0f;
             mat_get_euler_angles(work,&angles);
-            randomAngle=FastAddRotations(angles.f[2],math_random_signed_float_range(0.78539824f,1.5707965f));
+            randomAngle=FastAddRotations(angles.f[2],math_random_signed_float_range(DEG(45),DEG(90)));
             elevation = math_random_float_range(0.0f,0.4f);
             vec_build_spherical_offset(vars->goal_up,1.0f,randomAngle,elevation);
         }
@@ -79,7 +80,7 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
     mat_transform_via_copy(effect+0x10,matrix);
     *(unsigned char *)(effect + 3)=1;
     *(float *)(effect + 0x30)=-7.83249f;
-    *(float *)(effect + 0x34)=1.9025599238414737e-12f;
+    *(float *)(effect + 0x34)=1.90256e-12f;
     *(float *)(effect + 0x38)=10014.4f;
     *(float *)(effect + 0xC)=1.0f;
     *(float *)(effect + 0x20)=1.0f; *(float *)(effect + 0x24)=1.0f; *(float *)(effect + 0x28)=1.0f; *(int *)(effect + 0x2C)=0;
@@ -91,8 +92,8 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
         other_vars=manipulator_get(vars->third_light);
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
         *(float *)(effect + 0x20)=fade_a; *(float *)(other_vars + 0x20)=fade_b;
-        g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,0.36651918292045593f);
-        g_vehicle_gun_aim_phase_b=FastAddRotations(g_vehicle_gun_aim_phase_b,0.36651918292045593f);
+        g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,DEG(21));
+        g_vehicle_gun_aim_phase_b=FastAddRotations(g_vehicle_gun_aim_phase_b,DEG(21));
         if (old_phase_a<0.0f && g_vehicle_gun_aim_phase_a>=0.0f) {
             moby_transform_joint_to_world(moby,2,work);
             moby_transform_joint_point(moby,2,&work[4]);
@@ -121,8 +122,8 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
         moby_transform_joint_to_world(moby,1,&work[1]);
         FastVecAdd(&work[2],work,&work[1]);
         FastVecScale(&work[2],&work[2],0.5f);
-        CalculateAimedLaunchVelocity_us2(vars,&work[2],0,1.75f,vars->charge,0.10000001f,0.00083333335f,moby);
-        vars->has_hit=coll_trace_projectile_to_impact(&work[2],vars,vars->destination,vars->normal,moby,0,0,0.00083333335f);
+        CalculateAimedLaunchVelocity_us2(vars,&work[2],0,1.75f,vars->charge,PER_SEC(6),PER_SEC_SQ(3),moby);
+        vars->has_hit=coll_trace_projectile_to_impact(&work[2],vars,vars->destination,vars->normal,moby,0,0,PER_SEC_SQ(3));
         charge=vars->charge+0.065f;
         charge = charge < 6.0f ? charge : 6.0f;
         vars->charge=charge;

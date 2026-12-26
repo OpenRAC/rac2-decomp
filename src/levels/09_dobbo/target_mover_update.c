@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -81,9 +82,9 @@ void target_mover_update(Moby *moby) {
     case 1:
         if (vars->trigger == -1)
             break;
-        if (g_moby_record_table[vars->trigger].state == 0xFE)
+        if (g_moby_record_table[vars->trigger].state == MOBY_FREE)
             break;
-        if (g_moby_record_table[vars->trigger].state == 0xFD)
+        if (g_moby_record_table[vars->trigger].state == MOBY_DELETED)
             break;
         if (g_moby_record_table[vars->trigger].command == 0)
             break;
@@ -103,7 +104,7 @@ void target_mover_update(Moby *moby) {
         vars->t += 1.0f / vars->time;
         if (vars->t > 1.0f)
             vars->t = 1.0f;
-        blend = (1.0f - FastCos(vars->t * 3.14159274f)) * 0.5f;
+        blend = (1.0f - FastCos(vars->t * PI)) * 0.5f;
         FastVecSub(v, g_dobbo_point_table[vars->point].pos, vars->pos);
         FastVecScale(v, v, blend);
         FastVecAdd(moby->position, vars->pos, v);

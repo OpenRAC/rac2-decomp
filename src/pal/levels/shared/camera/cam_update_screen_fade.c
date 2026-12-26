@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -35,7 +36,7 @@ void cam_update_screen_fade_pal(void)
         return;
     }
     fast_dec_word_timer(&g_screen_fade_timer);
-    ratio = IntToFloat(g_screen_fade_timer) / IntToFloat(((g_screen_fade_duration * 5 + 2) / 6));
+    ratio = IntToFloat(g_screen_fade_timer) / IntToFloat(PAL_FRAMES(g_screen_fade_duration));
     g_hud_float_params.fog_color_r =
         FloatToInt(IntToFloat(g_fog_color_r[0]) + (255.0f - IntToFloat(g_fog_color_r[0])) * ratio);
     g_hud_float_params.fog_color_g =

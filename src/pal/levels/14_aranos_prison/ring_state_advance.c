@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -13,7 +14,7 @@ static inline int RingPending(s16 *ring, s16 index)
 {
     s16 timer = RingEntry(ring, 10);
     s16 entry = RingEntry(ring, index);
-    int limit = ((s32)entry * 5 + 2) / 6;
+    int limit = PAL_FRAMES(entry);
     return timer < limit;
 }
 

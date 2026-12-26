@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/water_floater.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -41,16 +42,16 @@ void water_floater_update(Moby *moby)
         break;
     case 1:
         /* Retail takes two position snapshots before updating movement. */
-        *(VecQuad *)snapshots[0] = *(VecQuad *)moby->position;
-        *(VecQuad *)snapshots[1] = *(VecQuad *)snapshots[0];
+        vec_copy(snapshots[0], moby->position);
+        vec_copy(snapshots[1], snapshots[0]);
         water_height = level_get_water_height();
         moby_wobble(moby, &vars->tilt_phase, &vars->turn_phase, g_water_floater_scale,
-                      g_water_floater_angle_a * 0.00029088825f,
-                      g_water_floater_angle_b * 0.00029088825f);
-        math_step_damped_spring(moby->position, (float *)(vars->velocity), vars->goal_x,
-                          g_water_floater_speed * 0.00027777778f, g_water_floater_limit, 3.0f);
+                      g_water_floater_angle_a * DEG_PER_SEC(1),
+                      g_water_floater_angle_b * DEG_PER_SEC(1));
+        math_step_damped_spring(moby->position, (float *)vars->velocity, vars->goal_x,
+                          g_water_floater_speed * PER_SEC_SQ(1), g_water_floater_limit, 3.0f);
         math_step_damped_spring(&moby->position[1], (float *)(&vars->velocity[1]), vars->goal_y,
-                          g_water_floater_speed * 0.00027777778f, g_water_floater_limit, 3.0f);
+                          g_water_floater_speed * PER_SEC_SQ(1), g_water_floater_limit, 3.0f);
         hero_distance = vec_distance_xy(moby->position, g_hero.motion.pos);
         if (hero_distance < g_water_floater_push_radius &&
             g_hero.motion.pos[2] < moby->position[2] + 0.8f) {
@@ -60,10 +61,10 @@ void water_floater_update(Moby *moby)
             FastVecAdd(moby->position, moby->position, push_vec);
         }
         delta = water_height + vars->height_offset - moby->position[2];
-        if (delta > 0.050000004f)
-            delta = 0.050000004f;
-        else if (delta < -0.050000004f)
-            delta = -0.050000004f;
+        if (delta > PER_SEC(3))
+            delta = PER_SEC(3);
+        else if (delta < -PER_SEC(3))
+            delta = -PER_SEC(3);
         moby->position[2] += delta;
         break;
     }

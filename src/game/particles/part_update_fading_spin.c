@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -57,7 +58,7 @@ void part_update_fading_spin(Particle *particle)
         float sway = FastSin((float)(g_game_time[0] & (period - 1)) / (float)period
                                             * 6.2831855f /* 360 degrees */);
 
-        FastVecScale(sway_step, g_sway_vector, sway * 0.016666668f);
+        FastVecScale(sway_step, g_sway_vector, sway * PER_SEC(1));
         FastVecAdd(position, sway_step, position);
     }
 }

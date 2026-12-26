@@ -3,6 +3,7 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
@@ -410,15 +411,6 @@ void path_sample_position(LevelPath *path, int loop, float *out, float *angles, 
 
 /* ---- Pause menu: its data ---- */
 
-typedef struct {
-    u8 unk_00[0x1C4];
-    /* 0x1C4 */ s32 pressed;
-} PadState;
-
-#define PAD_TRIANGLE 0x0010
-#define PAD_CROSS 0x0040
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
 
 /* The pause menu state again: each name comes from its address in another level (assumed). */
 extern MenuSystem g_menu_block_fields;
@@ -428,8 +420,6 @@ extern MenuSystem g_pause_menu_batch;
 extern MenuSystem g_pause_input_state;
 extern int g_saved_menu_value; /* its unk_1F0 */
 
-extern PadState g_pad_state;
-extern int g_menu_input_flags; /* the pressed buttons */
 
 /* ---- Pause menu: lists, slots and small helpers ---- */
 
@@ -840,10 +830,10 @@ int menu_label_update(MenuLabel *label)
     if (g_menu_system.current->focus != &label->screen) {
         return 0;
     }
-    if ((g_pad_state.pressed & (PAD_START | PAD_SELECT)) && (g_menu_system.close_locked == 0)) {
+    if ((g_pad_state.pressed_unmasked & (PAD_START | PAD_SELECT)) && (g_menu_system.close_locked == 0)) {
         return 1;
     }
-    if (g_pad_state.pressed & PAD_TRIANGLE) {
+    if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
         return menu_go_back();
     }
     return 0;
@@ -894,7 +884,7 @@ int menu_entry_button_update(MenuList *list)
     if (g_menu_system.current->focus != &list->screen) {
         return menu_list_update(list);
     }
-    if ((g_pad_state.pressed & ~PAD_CROSS) && (list == &g_menu_widget_a)) {
+    if (((s32)g_pad_state.pressed_unmasked & ~PAD_CROSS) && (list == &g_menu_widget_a)) {
         return 0;
     }
     old_choice = g_small_data_value;
@@ -912,7 +902,7 @@ int menu_entry_button_update(MenuList *list)
         g_small_data_value = 1;
         return 0;
     }
-    if (g_pad_state.pressed & PAD_CROSS) {
+    if (g_pad_state.pressed_unmasked & PAD_CROSS) {
         if (list == &g_menu_widget_b) {
             g_frontend_done_flag = g_unlock_flag_a != 0;
             g_small_data_value = 1;
@@ -950,7 +940,7 @@ extern int menu_run_action_by_index(int choice);
 /* Handles menu button input and picks the right handler for the current screen. Plays a sound if input was used. */
 int start_page_update(void)
 {
-    unsigned int pressed = g_menu_input_flags;
+    unsigned int pressed = g_pad_state.pressed_unmasked;
     int handled = 0;
 
     if (pressed & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
@@ -1007,7 +997,7 @@ int gadgets_page_update(void)
     int scratch[4];
     int before = menu_get_setting_value();
     int result = 0;
-    int pressed = g_menu_input_flags;
+    int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
         /* KEPT: one variable for the page and the result, and a goto to one return, for the same branches. */

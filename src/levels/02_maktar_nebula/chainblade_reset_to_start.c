@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chainblade.h"
@@ -26,7 +27,7 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
     float randomAngle;
 
     state->info.health = (float)state->info.max_health;
-    randomAngle = math_random_float_range(0.0f, 1.5707965f);
+    randomAngle = math_random_float_range(0.0f, DEG(90));
     state->orbit_speed = 0.0f;
     state->is_blocked = 0;
     state->child = 0;

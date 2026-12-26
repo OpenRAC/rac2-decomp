@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -69,7 +70,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
         /* First update: pick the rise, the spin and a random point in the cycle. */
         vars->base_z = moby->position[2];
         vars->rise = math_random_float_range(vars->min_rise, vars->max_rise);
-        spin = math_random_float_range(0.004363324f, 0.013089972f);
+        spin = math_random_float_range(PER_SEC(DEG(15)), PER_SEC(DEG(45)));
         if (math_random_int_below(2))
             spin = -spin;
         vars->spin_speed = spin;
@@ -104,7 +105,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
         } else {
             ratio = IntToFloat(vars->unk_18) / (vars->rise_time * 60.0f);
             moby->position[2] = vars->base_z +
-                vars->rise * (FastCos(ratio * 3.141593f) * 0.5f) +
+                vars->rise * (FastCos(ratio * DEG(180)) * 0.5f) +
                 vars->rise * 0.5f;
         }
         break;
@@ -128,7 +129,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
         } else {
             ratio = IntToFloat(vars->unk_18) / (vars->fall_time * 60.0f);
             moby->position[2] = vars->base_z +
-                vars->rise * (FastCos((1.0f - ratio) * 3.141593f) * 0.5f) +
+                vars->rise * (FastCos((1.0f - ratio) * DEG(180)) * 0.5f) +
                 vars->rise * 0.5f;
         }
         break;
@@ -136,10 +137,10 @@ void UpdateBobbingSpinningObject(Moby *moby)
 
     /* The periods are in seconds: 0.00029088825 is one degree per second, in radians per frame. */
     moby_bob(moby, &vars->phase, &vars->bob_offset, g_motion_bob_amplitude,
-                  360.0f / g_motion_bob_period * 0.00029088825f, moby->position[2]);
+                  360.0f / g_motion_bob_period * DEG_PER_SEC(1), moby->position[2]);
     moby_wobble(moby, &vars->sway_phase, &vars->tilt_phase, g_motion_sway_amplitude,
-                  360.0f / g_motion_sway_period * 0.00029088825f,
-                  360.0f / g_motion_tilt_period * 0.00029088825f);
+                  360.0f / g_motion_sway_period * DEG_PER_SEC(1),
+                  360.0f / g_motion_tilt_period * DEG_PER_SEC(1));
     moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin_speed);
 
     if (vec_distance_xy(moby->position, g_hero.motion.pos) < 80.0f) {

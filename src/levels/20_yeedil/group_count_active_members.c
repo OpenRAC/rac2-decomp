@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/cycling_platform.h"
 #include "pvars/elevator.h"
 #include "pvars/switch_platform_quiet.h"
@@ -220,7 +221,7 @@ u8 *group_activate_member_along_aim(Moby *moby) {
     VecQuad direction;
     float spread;
 
-    spread = 1.0471977f;
+    spread = DEG(60);
     yeedil_boss_compute_shot_launch(moby, (char *)&origin, (char *)&direction, &spread);
     return ActivateGroupMemberAt(state->group_21C, (float *)&origin, (float *)&direction, spread);
 }
@@ -236,7 +237,7 @@ char *enemy_fire_projectile_along_aim(Moby *moby) {
     float spread_copy;
     int lifetime;
 
-    spread = 1.0471977f;
+    spread = DEG(60);
     yeedil_boss_compute_shot_launch(moby, (char *)&origin, (char *)&direction, &spread);
     spread_copy = spread;
     lifetime = math_random_int_range(0x12C, 0x258);
@@ -251,10 +252,10 @@ void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
     angle = fast_arc_tan(target_pos[0] - moby->position[0],
                       target_pos[1] - moby->position[1]);
     angle = fast_subtract_rotations(angle, moby->rot[2]);
-    if (angle > 1.0471977f) {
-        angle = 1.0471977f;
-    } else if (angle < -1.0471977f) {
-        angle = -1.0471977f;
+    if (angle > DEG(60)) {
+        angle = DEG(60);
+    } else if (angle < -DEG(60)) {
+        angle = -DEG(60);
     }
     state->joint0_turn.goal[2] = angle;
 }
@@ -396,7 +397,7 @@ void elevator_l20_update(Moby *moby) {
         {
             float target=state->upper_y;
             float start=moby->position[1];
-            state->acceleration = 0.0011666667f;
+            state->acceleration = PER_SEC(0.07f);
             state->lower_y = start;
             state->middle_y = (start+target)*0.5f;
         }
@@ -427,7 +428,7 @@ void elevator_l20_update(Moby *moby) {
                 moby->position[1]=state->upper_y;
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->upper_y,state->acceleration,state->acceleration,0.20000002f);
+        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->upper_y,state->acceleration,state->acceleration,PER_SEC(12));
         break;
     case 3:
         if (flag_set_first_pending(moby)) state->speed=0;
@@ -443,7 +444,7 @@ void elevator_l20_update(Moby *moby) {
                 moby->position[1]=state->lower_y;
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->lower_y,state->acceleration,state->acceleration,0.20000002f);
+        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->lower_y,state->acceleration,state->acceleration,PER_SEC(12));
         break;
     }
     FastVecSub(&delta,moby->position,&pos);

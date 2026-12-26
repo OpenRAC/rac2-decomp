@@ -41,7 +41,7 @@ void switch_child_activator_update(Moby *actor) {
                     if (((Moby *)state->child[i])->state == 0x50) {
                         ((Moby *)state->child[i])->state = 0x51;
                         child = *slot;
-                        *(VecQuad *)child->position = *(VecQuad *)actor->position;
+                        vec_copy(child->position, actor->position);
                         child->hit_slot = MOBY_NO_HIT;
                         return;
                     }

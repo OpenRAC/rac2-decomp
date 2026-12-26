@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/camera.h"
@@ -13,7 +14,7 @@
 #define EXPLODE_9_BOLTS 16
 #define EXPLODE_2_BOLTS 32
 
-#define PER_SECOND 0.016666668f /* 1 / 60 */
+#define PER_SECOND PER_SEC(1) /* 1 / 60 */
 
 /* The speed of the pieces, in units per second. */
 typedef struct {

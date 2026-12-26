@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -91,7 +92,7 @@ void shot_moby_update(Moby *moby)
             moby->state = 2;
             qcopy(temp.v, pvars);
             vec_clear_128(pvars);
-            vec_scale_to_length(temp.v, temp.v, 0.033333335f);
+            vec_scale_to_length(temp.v, temp.v, PER_SEC(2));
             make_hit_descriptor(event.raw, moby, 0x210000, temp.v,
                           (&g_weapon_table[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
             *(unsigned char *)(event.raw + 24) = 1;
@@ -137,7 +138,7 @@ void shot_moby_update(Moby *moby)
             moby->state = 4;
             temp.params = g_shot_query_params;
             event.query.exclude = (QueryExclude){pvars->target, 0};
-            SelectBestTargetInCone(moby->position, moby->rot_rows, 6.2831855f, 6.2831855f, &target_count,
+            SelectBestTargetInCone(moby->position, moby->rot_rows, 2 * PI, 2 * PI, &target_count,
                           event.query.targets, 3, &event.query.exclude,
                           10.0f, 0.0f, 0.0f, 0, &temp.params);
             for (i = 0; i < target_count; i++) {

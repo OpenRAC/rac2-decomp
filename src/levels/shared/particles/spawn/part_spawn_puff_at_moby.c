@@ -1,6 +1,7 @@
 /* KEPT: built with -G32 and the qcopy and zero options (config/cflags.txt): retail reaches the keyframes as small
    data. */
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/particles/keyframes.h"
@@ -37,7 +38,7 @@ void part_spawn_puff_at_moby(Moby *moby)
     FastVecAdd(&position, &position, &to_camera);
     vec_add_random_offset(position.f, g_puff_origin_jitter);
     speed = math_random_float_range(g_puff_speed_min, g_puff_speed_max);
-    velocity.f[2] = speed * 0.016666668f; /* 1 / 60 */
+    velocity.f[2] = speed * PER_SEC(1); /* 1 / 60 */
     adds = math_random_int_below(2);
     enemy_spawn_record(&position, &velocity, &g_puff_spawn_record, (void *)adds, 1);
 }

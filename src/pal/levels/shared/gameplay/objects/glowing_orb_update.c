@@ -1,6 +1,8 @@
 /* glowing_orb_update_pal, the PAL copy of glowing_orb_update: the same C, where 0.00027777778f becomes
  * 0.00040000002f, 60 becomes 50, and g_orb_duration_frames, g_orb_transition_frames and g_effect_lifetime_frames take the 50 Hz scale. */
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -46,7 +48,7 @@ void glowing_orb_update_pal(Moby *object)
     case 1:
         qcopy(&previous,object->position);
         FastVecAdd(object->position,object->position,&ctx->velocity);
-        gravity_offset_position(object->position,&ctx->velocity,&ctx->velocity,g_orb_gravity*0.00040000002f);
+        gravity_offset_position(object->position,&ctx->velocity,&ctx->velocity,g_orb_gravity*PAL_ACCEL(PER_SEC_SQ(1)));
         object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
         object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         coll_object_with_walls(object);
@@ -54,8 +56,8 @@ void glowing_orb_update_pal(Moby *object)
         if(object->position[0]<2.0f || object->position[0]>1021.0f || object->position[1]<2.0f || object->position[1]>1021.0f || object->position[2]<2.0f || object->position[2]>1021.0f) { DeleteMoby(object); return; }
         if(FastVecDot(g_hero.gravity_dir,&ctx->velocity)>0.0f && FastDecTimer(&ctx->timer6)) {
             object->state=2;
-            ctx->timer8 = ((s32)g_orb_duration_frames * 5 + 2) / 6;
-            ctx->timerA = ((s32)g_orb_transition_frames * 5 + 2) / 6;
+            ctx->timer8 = PAL_FRAMES(g_orb_duration_frames);
+            ctx->timerA = PAL_FRAMES(g_orb_transition_frames);
             qcopy(&ctx->saved,&ctx->velocity);
             jitter_trail_reset_slots_pal(object);
         }
@@ -63,7 +65,7 @@ void glowing_orb_update_pal(Moby *object)
     case 2: {
         float duration;
         fraction=IntToFloat(ctx->timerA);
-        duration=IntToFloat(((s32)g_orb_transition_frames * 5 + 2) / 6);
+        duration=IntToFloat(PAL_FRAMES(g_orb_transition_frames));
         fraction/=duration;
         lerp_vector(&ctx->velocity,g_default_vector,&ctx->saved,fraction);
         FastVecAdd(object->position,object->position,&ctx->velocity);
@@ -76,7 +78,7 @@ void glowing_orb_update_pal(Moby *object)
         DeleteMoby(object);return;
         }
         if(FastDecTimer(&ctx->timerA) && !g_active_orb) {
-            object->state=3;ctx->timer14=((s32)g_effect_lifetime_frames * 5 + 2) / 6;
+            object->state=3;ctx->timer14=PAL_FRAMES(g_effect_lifetime_frames);
             g_active_orb=(int)object;part_l00_spawn_spark_ring_pal(object);
         }
         return;
@@ -89,7 +91,7 @@ void glowing_orb_update_pal(Moby *object)
         ref_L00_003B3450_00(draw_timed_quad_effects_pal,object);
         fast_dec_word_timer(&ctx->timer14);
         if(ctx->timer14) {
-            fraction=IntToFloat(ctx->timer14);fraction/=IntToFloat(((s32)g_effect_lifetime_frames * 5 + 2) / 6);
+            fraction=IntToFloat(ctx->timer14);fraction/=IntToFloat(PAL_FRAMES(g_effect_lifetime_frames));
             if(coll_test_point(object->position,2,g_hero.moby,g_orb_hit_radius_min+(g_orb_hit_radius_max-g_orb_hit_radius_min)*fraction)) qcopy(object->position,&g_collision_position);
         }
         blast_broadcast_area_message(object);

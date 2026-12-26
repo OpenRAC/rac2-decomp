@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -39,11 +40,11 @@ float swamp_monster_move_around_arena(Moby *moby)
         if (distance > vars->near_distance) {
             if (moby->next_seq != vars->attack_stage)
                 moby_set_animation_and_speed(moby, vars->attack_stage, 0, 20);
-            if (magnitude < g_swamp_monster_arena_turn_angle * 0.017453294f) {
+            if (magnitude < g_swamp_monster_arena_turn_angle * DEG(1)) {
                 qcopy(vars->target, vars->aim.moby->position);
             } else {
                 delta = delta / magnitude;
-                delta = delta * 0.087266474f;
+                delta = delta * DEG(5);
                 qcopy(vars->target, g_swamp_patrol_positions[0][vars->patrol_index].position);
                 vars->target[0] += FastCos(FastAddRotations(angle, delta)) * 38.0f;
                 vars->target[1] += FastSin(FastAddRotations(angle, delta)) * 38.0f;

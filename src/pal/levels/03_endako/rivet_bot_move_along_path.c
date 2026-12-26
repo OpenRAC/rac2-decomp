@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
     side = FastVecDot(delta, along);
     if (vec_distance_xy(state->aim.position, point) < 6.0f) {
         float target = (side < 0.0f);
-        ApproachValue(&state->path_distance, target, 0.020000001f);
+        ApproachValue(&state->path_distance, target, PAL_SPEED(PER_SEC(1)));
     }
     if (fast_vec_dist(moby->position, point) >= 0.5f) {
         u8 *sound = g_sound_l03_slot_table + state->slot * 0x70;

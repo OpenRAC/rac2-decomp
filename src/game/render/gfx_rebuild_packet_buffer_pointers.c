@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 
 /* The published pair lives in small data, so this file is built with -G8. */
 extern int g_packet_buffer_index;
@@ -46,7 +47,7 @@ void gfx_select_packet_buffer_setup(void)
     int index = g_current_map_index;
 
     if ((unsigned int)index >= 0x19)
-        index = 0;
+        index = LEVEL_ARANOS_TUTORIAL;
     g_packet_buffer_offset = g_packet_buffer_value_table[index];
     g_level_packet_buffer_ref = g_packet_buffer_ref_table[index];
     gfx_rebuild_packet_buffer_pointers();

@@ -25,7 +25,7 @@ void part_claim_trail_node_pal(Moby *owner, void *position, int value)
         if (*(int *)(slot + 0x44) == 0) {
             *(char **)(slot + 0x44) = owner;
             *(int *)(slot + 0x30) = value;
-            *(VecQuad *)slot = *(VecQuad *)position;
+            vec_copy(slot, position);
             vec_clear_128(position_field);
             *(int *)(slot + 0x38) = flag;
             *(float *)(slot + 0x20) = math_random_float_range(0.1f, 0.3f);

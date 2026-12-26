@@ -43,8 +43,8 @@ void shooter_flag_group(s32 unused_arg, s32 group) {
                 if (target != 0) {
                     if (target->oclass == 0xEC0 /* moby class 3776 */) {
                         s32 state_id = target->state;
-                        if (state_id != 0xFE) {
-                            if (state_id != 0xFD) {
+                        if (state_id != MOBY_FREE) {
+                            if (state_id != MOBY_DELETED) {
                                 *(s8 *)(target->pvars + 0x39A) = 1;
                             }
                         }

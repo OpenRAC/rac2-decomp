@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -27,8 +28,8 @@ void part_spawn_three_sparks_pal(Moby *self)
 
     qcopy(pos, self->position);
     pos[2] = vars->floor_height;
-    math_random_planar_offset(velocity, 0.6f);
-    velocity[2] = 0.10000001f;
+    math_random_planar_offset(velocity, PAL_SPEED(0.5f));
+    velocity[2] = PAL_SPEED(PER_SEC(5));
     first_spark = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
     if (first_spark) {
         u8 *data = first_spark + 0x20;
@@ -39,8 +40,8 @@ void part_spawn_three_sparks_pal(Moby *self)
         data[11] = first_spark[10];
         first_spark[3] = 0x44;
     }
-    math_random_planar_offset(velocity, 0.6f);
-    velocity[2] = 0.10000001f;
+    math_random_planar_offset(velocity, PAL_SPEED(0.5f));
+    velocity[2] = PAL_SPEED(PER_SEC(5));
     next_spark = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
     if (first_spark) {
         u8 *data = next_spark + 0x20;
@@ -51,8 +52,8 @@ void part_spawn_three_sparks_pal(Moby *self)
         data[11] = next_spark[10];
         next_spark[3] = 0x48;
     }
-    math_random_planar_offset(velocity, 0.40000004f);
-    velocity[2] = 0.10000001f;
+    math_random_planar_offset(velocity, PAL_SPEED(PER_SEC(20)));
+    velocity[2] = PAL_SPEED(PER_SEC(5));
     next_spark = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
     if (first_spark) {
         u8 *data = next_spark + 0x20;

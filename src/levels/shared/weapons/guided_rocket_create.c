@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -78,7 +79,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     vars->bounce_count = 0;
     vars->retarget = 0;
     vars->owner_class = owner->oclass;
-    vars->roll = -1.2217306f;
+    vars->roll = -DEG(70);
     vars->f5C = 0;
     vars->f60 = 0;
     vars->glow_angle = 0;
@@ -105,10 +106,10 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     } else
         qcopy(rocket->position, position);
     vec_clear_128(vars);
-    launch_speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * 0.016666668f;
+    launch_speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PER_SEC(1);
     if (aim_from_view) {
         g_hero.aim_yaw = VIEW[2];
-        g_hero.aim_pitch = FastAddRotations(-VIEW[1], 0.12217305600643158f);
+        g_hero.aim_pitch = FastAddRotations(-VIEW[1], DEG(7));
         vec_build_spherical_offset(vars, launch_speed, g_hero.aim_yaw, g_hero.aim_pitch);
     } else
         cam_offset_point_by_side_direction(vars, vars, launch_speed);
@@ -141,18 +142,18 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
         }
     } else if (from_hero == 0) {
         Moby *lock = g_hero.lock_target;
-        if (lock != 0 && lock->state != 0xFE && lock->state != 0xFD)
+        if (lock != 0 && lock->state != MOBY_FREE && lock->state != MOBY_DELETED)
             vars->target = lock;
         else
-            vars->target = SelectBestTargetInCone(rocket->position, e, 0.174532949924469f, 0.349065899848938f, &found, 0, 0, 0, 30.0f, 0.0f, 0.0f, 0, 0);
+            vars->target = SelectBestTargetInCone(rocket->position, e, DEG(10), DEG(20), &found, 0, 0, 0, 30.0f, 0.0f, 0.0f, 0, 0);
     } else
         vars->target = fallback_target;
     if (vars->target) {
         gravity_get_up_direction(rocket->position, direction, 1);
-        fraction = fast_vec_dist(rocket->position, vars->target + 0x10) * 0.033333335f;
+        fraction = fast_vec_dist(rocket->position, vars->target + 0x10) * PER_SEC(2);
         if (fraction > 1.0f)
             fraction = 1.0f;
-        math_apply_axis_rotation_to_quat(vars, vars, direction, -(fraction * 0.43633235f));
+        math_apply_axis_rotation_to_quat(vars, vars, direction, -(fraction * DEG(25)));
         vars->steer_to_aim = 0;
     } else {
         if (aim_from_view) {
@@ -168,7 +169,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
             if ((g_hero.item_mode == 0 && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK)
                 || ((g_hero.moby->flags ^ 1) & 1)) {
                 gravity_get_up_direction(rocket->position, direction, 1);
-                math_apply_axis_rotation_to_quat(vars, vars, direction, -0.43633235f);
+                math_apply_axis_rotation_to_quat(vars, vars, direction, -DEG(25));
             }
             vars->steer_to_aim = 1;
         }

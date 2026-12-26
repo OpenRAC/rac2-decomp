@@ -9,8 +9,8 @@
 void hero_copy_mount_transform_to_object(Moby *obj, VecQuad *unused) {
     Moby *source = g_hero.moby;
 
-    *(VecQuad *)obj->position = *(VecQuad *)source->position;
-    *(VecQuad *)obj->rot = *(VecQuad *)source->rot;
+    vec_copy(obj->position, source->position);
+    vec_copy(obj->rot, source->rot);
     refresh_moby_spatial_bounds(obj);
 }
 

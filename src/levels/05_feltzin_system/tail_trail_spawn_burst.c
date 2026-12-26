@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -32,20 +33,20 @@ void tail_trail_spawn_burst(Moby *object)
     half = 0.5f;
     FastVecAdd(origin, origin, object->position);
     origin[3] = 0.0f;
-    *(VecQuad *)spawn_a = *(VecQuad *)origin;
-    *(VecQuad *)spawn_b = *(VecQuad *)origin;
-    *(VecQuad *)spawn_c = *(VecQuad *)origin;
+    vec_copy(spawn_a, origin);
+    vec_copy(spawn_b, origin);
+    vec_copy(spawn_c, origin);
     vec_add_random_offset(origin, 0.1f);
     vec_add_random_offset(spawn_a, 0.1f);
     vec_add_random_offset(spawn_b, 0.1f);
     vec_add_random_offset(spawn_c, 0.1f);
     speed = math_random_float_range(7.5f, 10.0f);
-    velocity[0] = -(speed * 0.016666668f) * half;
+    velocity[0] = -(speed * PER_SEC(1)) * half;
     part_spawn_object_relative_particle(object, spawn_a, velocity, &g_tail_trail_particle_a, 1);
     speed = math_random_float_range(7.5f, 10.0f);
-    velocity[0] = -(speed * 0.016666668f) * half;
+    velocity[0] = -(speed * PER_SEC(1)) * half;
     part_spawn_object_relative_particle(object, spawn_b, velocity, &g_tail_trail_particle_b, 1);
     speed = math_random_float_range(7.5f, 10.0f);
-    velocity[0] = -(speed * 0.016666668f) * half;
+    velocity[0] = -(speed * PER_SEC(1)) * half;
     part_spawn_object_relative_particle(object, spawn_c, velocity, &g_tail_trail_particle_c, 1);
 }

@@ -1,5 +1,6 @@
 /* flock_member_update: per-frame update of a flock member (moby 0x75E): wall and sibling separation, hand-off fade. */
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -43,7 +44,7 @@ void flock_member_update(Moby *object)
             FastVecAdd(object->position, object->position, &work.probe);
             if (COLLISION.surface >= 0) {
                 reflect_vector(state, state, &COLLISION.normal);
-                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
@@ -51,7 +52,7 @@ void flock_member_update(Moby *object)
             } else {
                 if (((Moby *)COLLISION.moby)->oclass != 0x75e /* moby class 1886 */) {
                     reflect_vector(state, state, &COLLISION.normal);
-                    if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
+                    if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                         FastVecScale(state, state, 1.2f);
                 } else {
                     state->velocity.f[2] *= math_random_float_range(0.9f, 1.1f);
@@ -68,14 +69,14 @@ void flock_member_update(Moby *object)
             FastVecAdd(object->position, &COLLISION.pushed, &work.probe);
             if (COLLISION.moby == 0) {
                 reflect_vector(state, state, &COLLISION.normal);
-                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
                 }
             } else if (((Moby *)COLLISION.moby)->oclass != 0x75e /* moby class 1886 */) {
                 reflect_vector(state, state, &COLLISION.normal);
-                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                     FastVecScale(state, state, 1.2f);
             } else {
                 state->velocity.f[2] *= math_random_float_range(0.9f, 1.1f);
@@ -104,7 +105,7 @@ void flock_member_update(Moby *object)
         object->rot[1] = math_wrap_angle_to_pi(state->velocity.f[1]);
         object->collision = object->pclass->collision;
         ((Moby *)state->owner)->collision = ((Moby *)state->owner)->pclass->collision;
-        state->velocity.f[2] -= 0.0027222223579883575439f;
+        state->velocity.f[2] -= PER_SEC_SQ(9.8f);
         object->rot[0] += 0.01f;
         object->rot[1] += 0.02f;
         break;

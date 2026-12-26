@@ -28,7 +28,7 @@ int map_update_overlay_pan_zoom(void)
     map_empty_stub();
     map_refresh_ready_flag();
     padState = (char *)&g_pad_state;
-    if (padState->pressed_unmasked & 0x510) {
+    if (padState->pressed_unmasked & (PAD_TRIANGLE | PAD_SELECT | PAD_R3)) {
         snd_play_from_global_bank(0x13, 0, 0);
         return 1;
     }

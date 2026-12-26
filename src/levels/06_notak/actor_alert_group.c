@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -115,15 +116,15 @@ void notak_enemy_update(Moby *moby)
         F(0x104) = F(0x324) * 0.5f;
         F(0x10C) = 0.5f;
         I(0x138) |= 0x80;
-        F(0x110) = 1.57079649f;
-        F(0x130) = 0.52359885f;
-        F(0x1DC) = math_random_signed_float_range(18.0f, 22.0f) * 0.0174532942f;
+        F(0x110) = DEG(90);
+        F(0x130) = DEG(30);
+        F(0x1DC) = math_random_signed_float_range(18.0f, 22.0f) * DEG(1);
         B(0x1E8) = 7;
         B(0x1E9) = 6;
         H(0x1E2) = 120;
         H(0x1E4) = 180;
         F(0x1D4) = 3.0f;
-        F(0x1D0) = g_creature_wander_time_a * 0.0166666675f;
+        F(0x1D0) = g_creature_wander_time_a * PER_SEC(1);
         path_record = g_path_record_table + I(0x210) * 0x30;
         if (*(short *)(path_record + 0x30) != 0)
             I(0x13C) = **(int **)(path_record + 0x3C);
@@ -241,7 +242,7 @@ void marker_update_pulse(Moby *self)
     float angle;
     float blend;
 
-    angle = FastAddRotations(vars->angle, 0.20943954f);
+    angle = FastAddRotations(vars->angle, PER_SEC(DEG(720)));
     vars->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
@@ -257,8 +258,8 @@ void marker_update_pulse(Moby *self)
             if (entity->in_view != 0) {
                 if (entity->oclass == 0xDB0 /* moby class 3504 */) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
-                    if (entity->state != 0xFE) {
-                        if (entity->state != 0xFD) {
+                    if (entity->state != MOBY_FREE) {
+                        if (entity->state != MOBY_DELETED) {
                             entity_vars = entity->pvars;
                             moby_transform_joint_point(entity, 0, &entity_vars->vec);
                             entity_vars->stamp = g_game_l06_frame_counter;
@@ -300,8 +301,8 @@ void marker_draw_group(Moby *self)
             break;
         if (entity->in_view != 0) {
             if (entity->oclass == 0xDB0 /* moby class 3504 */) {
-                if (entity->state != 0xFE) {
-                    if (entity->state != 0xFD) {
+                if (entity->state != MOBY_FREE) {
+                    if (entity->state != MOBY_DELETED) {
                         entity_vars = entity->pvars;
                         FastVecScale(corner, &g_marker_corner_vec, entity_vars->scale);
                         transform_vector(corner, corner, &entity_vars->vec);
@@ -337,7 +338,7 @@ void object_ring_spin_update(Moby *moby)
     char *point_ptr = vars->directions;
     char *obj_ptr = vars->effects;
     char *center = moby->position;
-    float step = 0.000290888245f;
+    float step = DEG_PER_SEC(1);
     float one = 1.0f;
     int i;
 
@@ -349,7 +350,7 @@ void object_ring_spin_update(Moby *moby)
         matrix_mul_vec3(v0, point_ptr, axes);
         point_ptr += 0x10;
         FastVecScale((char *)v0, (char *)v0, 3.0f);
-        FastVecScale((char *)v1, (char *)v0, 3.3333335f);
+        FastVecScale((char *)v1, (char *)v0, PER_SEC(200));
         FastVecAdd((char *)v0, (char *)v0, center);
         FastVecAdd((char *)v1, (char *)v1, center);
         v0[3] = one;
@@ -371,11 +372,11 @@ int follower_init_and_check_hits(Moby *moby)
         vars->sound = -1;
         vars->reaction.behavior = 3;
         ((char *)vars)[0x70] = 7; ((char *)vars)[0x71] = 5; ((char *)vars)[0x72] = 6; ((char *)vars)[0x76] = 6; ((char *)vars)[0x77] = 6;
-        vars->reaction.speed = 0.10000000894f;
+        vars->reaction.speed = PER_SEC(6);
         vars->reaction.rise_speed = 0;
-        vars->reaction.gravity = 0.00416666688398f;
-        vars->reaction.fall_gravity = 0.00833333376795f;
-        vars->reaction.drag = 0.00416666688398f;
+        vars->reaction.gravity = PER_SEC_SQ(15);
+        vars->reaction.fall_gravity = PER_SEC_SQ(30);
+        vars->reaction.drag = PER_SEC_SQ(15);
         vars->reaction.radius = 2.5f; vars->reaction.height = 0;
         vars->reaction.bounce = .4f;
         ((char *)vars)[0xCC] = 4; ((char *)vars)[0xCD] = 8; ((char *)vars)[0xCE] = 4; ((char *)vars)[0xCF] = 8;
@@ -416,7 +417,7 @@ void effect_group_update(Moby *moby)
     float position[4];
     int count, id, allowed;
     Moby *player = g_hero.ship_moby;
-    if (player && player->oclass == 0x45 /* moby class 69 */ && player->state != 254 && player->state != 253 && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (player && player->oclass == 0x45 /* moby class 69 */ && player->state != MOBY_FREE && player->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     count = 1;

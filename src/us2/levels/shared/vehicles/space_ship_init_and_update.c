@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -240,17 +241,17 @@ health_done:
         vars->fCC=9; vars->fCD=18; vars->fCE=9; vars->fCF=18; vars->fD2=-1; vars->fD3=-1;
         health=(float)g_space_ship_max_health;
         range_scale=900.0f/health; damage_scale=9.0f/health;
-        vars->f7C=0.5833333730697632f; vars->f80=1.0f/15;
+        vars->f7C=PER_SEC(35); vars->f80=1.0f/15;
         vars->f84=1.0f/24; vars->f88=1.0f/12;
         vars->f8C=1.0f/60; vars->f90=3; vars->f94=4;
         vars->f9C=0.4f; vars->fA8=eight;
         vars->fBC=range_scale; vars->fB8=damage_scale;
-        vars->f130=0.0044444446f; vars->f134=0.0044444446f;
-        vars->f138=0.20000002f; vars->f110=2.5f; vars->f114=0.75f;
+        vars->f130=PER_SEC_SQ(16); vars->f134=PER_SEC_SQ(16);
+        vars->f138=PER_SEC(12); vars->f110=2.5f; vars->f114=0.75f;
         vars->f120=2; vars->f118=2.75f; vars->f144=0; vars->f380=random_delay;
         vars->f11C=2.75f; vars->f1F8=12; vars->f1F9=11;
         { float health=(float)g_space_ship_max_health;
-        vars->f148|=1; vars->f140=0.7853982448577881f;
+        vars->f148|=1; vars->f140=DEG(45);
         vars->f28=3; vars->f26=60;
         vars->f20=health;
         vars->f24=(int)health; }

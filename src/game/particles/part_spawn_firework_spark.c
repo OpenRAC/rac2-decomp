@@ -48,7 +48,7 @@ Particle *part_spawn_firework_spark(void *position, void *velocity, int color, i
         random_offset[0] = math_random_float_range(-1.0f, 1.0f);
         random_offset[1] = math_random_float_range(-1.0f, 1.0f);
         random_offset[2] = math_random_float_range(-1.0f, 1.0f);
-        *(VecQuad *)scatter = *(VecQuad *)random_offset;
+        vec_copy(scatter, random_offset);
         vec_scale_to_length(scatter, scatter, burst_speed);
         FastVecAdd(firework->velocity, velocity, scatter);
         firework->burst_speed = burst_speed * 0.75f;

@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "units.h"
 #include "vector_math.h"
 
 /* Moby.pvars of SWAYING_CLASS, from swaying_effect_update. */
@@ -38,7 +39,7 @@ Moby *part_spawn_spark_moby(Moby *source, void *position, void *velocity, int mo
         moby->draw_dist = source->update_dist;
         moby->state = 0;
         vars->sway_width = sway_width;
-        vars->sway_speed = sway_speed * 0.104719765f /* 2 * pi / 60 */;
+        vars->sway_speed = sway_speed * DEG(6) /* 2 * pi / 60 */;
         vars->fall_speed = math_random_float_range(0.5f, 1.0f) * (1.0f / 60.0f);
         vars->mode = mode;
         qcopy(moby->position, position);

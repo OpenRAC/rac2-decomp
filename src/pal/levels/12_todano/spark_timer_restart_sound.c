@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -20,7 +21,7 @@ void spark_timer_restart_sound_pal(Moby *moby) {
     TodanoPathWanderingVars *vars = moby->pvars;
 
     if (fast_dec_word_timer(&vars->timer) != 0) {
-        vars->timer = (((int)(math_random_int_range(g_spark_timer_min, (s32)g_spark_timer_max)) * 5 + 2) / 6);
+        vars->timer = PAL_FRAMES(math_random_int_range(g_spark_timer_min, (s32)g_spark_timer_max));
         PlayMobySound(1, 0, moby);
     }
 }

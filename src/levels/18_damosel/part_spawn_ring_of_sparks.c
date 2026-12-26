@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -49,16 +50,16 @@ void part_l18_spawn_ring_of_sparks(void *position, s32 count) {
     s32 random_offset;
     Vec3f velocity;
 
-    angle_step = 6.2831855f / ref_L18_00437BA8_03(count);
-    angle = ref_L18_00437BA8_06(-3.1415927f, 3.1415927f);
+    angle_step = (2 * PI) / ref_L18_00437BA8_03(count);
+    angle = ref_L18_00437BA8_06(-PI, PI);
     if (count > 0) {
         remaining = count;
         do {
             remaining -= 1;
-            radial_speed = ref_L18_00437BA8_06(g_ring_spark_outward_speed_min, g_ring_spark_outward_speed_max) * 0.016666668f;
+            radial_speed = ref_L18_00437BA8_06(g_ring_spark_outward_speed_min, g_ring_spark_outward_speed_max) * PER_SEC(1);
             velocity.x = radial_speed * ref_L18_00437BA8_00(angle);
             velocity.y = radial_speed * ref_L18_00437BA8_01(angle);
-            velocity.z = ref_L18_00437BA8_06(g_ring_spark_up_speed_min, g_ring_spark_up_speed_max) * 0.016666668f;
+            velocity.z = ref_L18_00437BA8_06(g_ring_spark_up_speed_min, g_ring_spark_up_speed_max) * PER_SEC(1);
             random_bit = ref_L18_00437BA8_04(2);
             random_offset = ref_L18_00437BA8_05(-2, 2);
             ref_L18_00437BA8_07(position, &velocity, &ref_L18_00437BA8_12, random_bit, random_offset);

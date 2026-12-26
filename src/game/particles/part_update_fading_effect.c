@@ -198,7 +198,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
             }
         }
         {
-            int price = (step->need_item[g_item_slot_to_record])[(WeaponRecord *)&g_weapon_table[0].is_weapon].second_price;
+            int price = step->need_item[g_item_slot_to_record][(WeaponRecord *)&g_weapon_table[0].is_weapon].second_price;
 
             sprintf(number, g_str_price_format, price / 1000, separators.text[g_language % 6], price % 1000);
         }
@@ -217,7 +217,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
     }
     switch (step->need) {
     case DIALOG_NEEDS_PRICE:
-        met = g_player_bolts >= (step->need_item[g_item_slot_to_record])[(WeaponRecord *)&g_weapon_table[0].is_weapon].price;
+        met = g_player_bolts >= step->need_item[g_item_slot_to_record][(WeaponRecord *)&g_weapon_table[0].is_weapon].price;
         break;
     case DIALOG_NEEDS_ITEM:
         met = g_item_owned_flags[step->need_item] != 0;
@@ -229,7 +229,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
         met = save_count_items_above_baseline() >= step->need_item;
         break;
     case DIALOG_NEEDS_SECOND_PRICE:
-        met = (g_player_bolts >= (step->need_item[g_item_slot_to_record])[(WeaponRecord *)&g_weapon_table[0].is_weapon].second_price) &&
+        met = (g_player_bolts >= step->need_item[g_item_slot_to_record][(WeaponRecord *)&g_weapon_table[0].is_weapon].second_price) &&
               (save_count_items_above_baseline() >= 4);
         break;
     case DIALOG_NEEDS_ORBS:

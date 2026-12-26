@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -15,11 +16,11 @@ float creature_turn_toward_target_pal(char *moby, char *state, char *input, char
     char scratch[0x50];
     float heading;
 
-    *(VecQuad *)scratch = *(VecQuad *)input;
+    vec_copy(scratch, input);
     heading = vec_get_heading_angle(moby, scratch, transform);
     *(int *)(scratch + 0x40) = 0;
-    math_approach_target_with_direction_mode(scratch + 0x40, heading, 0.005026549f, 0.005026549f,
-                  0.35744348f, state + 0xB4, 0);
+    math_approach_target_with_direction_mode(scratch + 0x40, heading, PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)),
+                  PAL_SPEED(0.29786956f), state + 0xB4, 0);
     *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = *(float *)(state + 0xB4);
     euler_rotation_basis(scratch + 0x10, scratch);

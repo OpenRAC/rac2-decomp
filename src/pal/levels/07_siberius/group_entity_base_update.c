@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -38,8 +39,8 @@ void group_entity_base_update_pal(Moby *moby)
         vars->reaction.ignores_small = 1;
         accel = g_group_entity_accel_step;
         speed_limit = g_group_entity_speed_limit;
-        accel *= 0.00040000002f;
-        speed_limit *= 0.020000001f;
+        accel *= PAL_ACCEL(PER_SEC_SQ(1));
+        speed_limit *= PAL_SPEED(PER_SEC(1));
         vars->reaction.behavior = 3;
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0;
@@ -114,8 +115,8 @@ float entity_move_to_tracked_height_pal(Moby *moby, float *target_pos, float tur
     else if (height < lo) height = lo;
     ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f) + g_tracked_height_offset;
     if (height < ground_height) height = ground_height;
-    math_approach_target_with_braking(vars->cam, height - moby->position[2], g_group_entity_accel_step * 0.00040000002f, g_group_entity_accel_step * 0.00040000002f,
-                  g_group_entity_speed_limit * 0.020000001f);
+    math_approach_target_with_braking(vars->cam, height - moby->position[2], g_group_entity_accel_step * PAL_ACCEL(PER_SEC_SQ(1)), g_group_entity_accel_step * PAL_ACCEL(PER_SEC_SQ(1)),
+                  g_group_entity_speed_limit * PAL_SPEED(PER_SEC(1)));
     moby_turn_toward_target_and_step_pal(moby, target_pos, turn_rate);
     return vars->f1EC;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/particle.h"
 #include "pvars/saur_beast.h"
 #include "pvars/tribe_fighter.h"
@@ -37,28 +38,28 @@ int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f3
     FastVecSub(delta, target, object->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
-    acceleration = speed * 0.0008333333535119891f;
+    acceleration = speed * PER_SEC_SQ(3);
     if (stopDistance < distance) {
         int collision = data->collision;
         angle = 0.0f;
         ComputeRegionRouteHeading(object->position, target, &angle, data->route_nodes, collision, &data->route_node, &data->route_next, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, &data->brake, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, 0);
-        if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * 0.01666666753590107f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, &data->brake, DEG(0.4f), DEG(0.2f), PER_SEC(DEG(720)), 0);
+        if (FastDiffRots(object->rot[2], angle) < DEG(30)) {
+            math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * PER_SEC(1));
         } else {
             data->walk_speed = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, &data->brake, 0.006981317885220051f, 0.2f, 0.20943954586982727f, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, &data->brake, DEG(0.4f), 0.2f, PER_SEC(DEG(720)), 0);
         ApproachValue(&data->walk_speed, 0.0f, acceleration);
-        if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
+        if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < DEG(5)) {
             data->brake = 0.0f;
             done = 1;
         }
     }
     vec_scale_to_length(displacement, object->rot_rows, data->walk_speed);
     FastVecAdd(destination, displacement, object->position);
-    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
+    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, DEG(30), 0))
         data->stuck_frames += 1;
     if (data->stuck_frames >= 30) {
         data->stuck_frames = 0;
@@ -77,7 +78,7 @@ void saur_beast_prepare_two_stage_anim(Moby *moby) {
     FastDecTimer(&vars->attack_delay);
     FastDecTimer(&vars->info.hit_timer);
     if (moby->state_time <= 0xFFFE)
-        (moby->state_time)++;
+        moby->state_time++;
     joint_turn_update(moby, &vars->joint4_turn, 4, 0.03f, 0.3f);
     joint_turn_set_cheat_scale(moby, &vars->joint4_turn, 4, 1, 3.5f);
 }
@@ -90,9 +91,9 @@ void MarkGroupClassCF5CF6Members(Moby *object) {
     TribeFighterVars *owner;
     u8 *base;
 
-    if ((object->group) == 0xFF)
+    if (object->group == 0xFF)
         return;
-    list = g_group_id_lists[(object->group)];
+    list = g_group_id_lists[object->group];
     object = object->pvars;
     if (list == 0)
         return;
@@ -103,12 +104,12 @@ void MarkGroupClassCF5CF6Members(Moby *object) {
         if ((s8)record->state >= 0 && record->oclass == 0xCF6 /* moby class 3318 */) {
             owner = record->pvars;
             owner->was_hit = 1;
-            (owner->bump_count)++;
+            owner->bump_count++;
         }
         if ((s8)record->state >= 0 && record->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
             owner = record->pvars;
             owner->was_hit = 1;
-            (owner->bump_count)++;
+            owner->bump_count++;
             if (*(f32 *)((char *)object + 0x20) <= 0.0f)
                 (*(u32 *)((char *)owner + 0x584))++;
         }
@@ -137,10 +138,10 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
         size = func_002A7878_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = func_002A7878_range(-1.0471977f, 1.0471977f);
+        angle = func_002A7878_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, func_002A7878_range(0.05f, 3.0f) * 0.0166666675f);
-        velocity[2] = func_002A7878_range(1.0f, 5.0f) * 0.0166666675f;
+        vec_scale_to_length((char *)velocity, (char *)velocity, func_002A7878_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = func_002A7878_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
@@ -173,15 +174,15 @@ void saur_beast_step_timer_clear_flags(Moby *moby) {
     FastDecTimer(&vars->call_delay);
     FastDecTimer(&vars->timer_272);
     if (moby->state_time <= 0xFFFE)
-        (moby->state_time)++;
+        moby->state_time++;
 }
 
 /* Builds the object's follow vector from the renderer's position, offsets its height and
    hands it to the two transform helpers. */
 void saur_beast_draw_beam(u8 *moby) {
     Moby *self = moby;
-    u8 *vars = self->pvars;
-    Moby *owner = *(u8 **)(vars + 0x27C);
+    SaurBeastVars *vars = self->pvars;
+    Moby *owner = vars->target;
     u8 *owner_vars;
     f32 follow_pos[3];
     f32 offset[3];

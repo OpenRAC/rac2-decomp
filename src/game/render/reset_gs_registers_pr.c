@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
@@ -287,7 +288,7 @@ void text_draw_pulsing(void)
     if (1.0f < wave) {
         wave = 1.0f;
     }
-    wave = FastCos(wave * 3.14159274f);
+    wave = FastCos(wave * PI);
     wave = wave + 1.0f;
     style = FastTweenColor(0x7FE0E0E0, 0x5FF0C070, wave * 0.5f);
     text = GetLocalizedString(0x2F20);

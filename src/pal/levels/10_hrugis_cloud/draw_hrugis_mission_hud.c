@@ -1,5 +1,6 @@
 /* DrawHrugisMissionHud_pal, the PAL copy of DrawHrugisMissionHud: the same C, where rename DrawFadingHudIconPairs becomes draw_fading_hud_icon_pairs_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename module_l00_call_handler_2 becomes menu_draw_top_panel_pal. */
 #include "common.h"
+#include "units.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -216,14 +217,14 @@ s32 DrawHrugisMissionHud_pal(void) {
             }
             break;
         case 14:
-            if (ratio > 0.6666667f) {
-                ratio -= 0.6666667f;
+            if (ratio > PER_SEC(40)) {
+                ratio -= PER_SEC(40);
                 tweenColor = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_third, x, y, (s32)tweenColor, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_second, x, y, 0x8000ff00, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_first, x, y, 0x8000ff00, 1.0f, 0.0f);
-            } else if (ratio > 0.33333334f) {
-                ratio -= 0.33333334f;
+            } else if (ratio > PER_SEC(20)) {
+                ratio -= PER_SEC(20);
                 tweenColor = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_second, x, y, (s32)tweenColor, 1.0f, 0.0f);
                 gfx_draw_scaled_object(g_hud_blink_sprite_first, x, y, 0x8000ff00, 1.0f, 0.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/hoverbomb_projectile.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -44,7 +45,7 @@ void hoverbomb_projectile_update_pal(Moby *moby)
  short life=42;
  for(i=0;i<3;i++) {
    float third=0.3333f; float one=1.0f; int type=2;
-   *(VecQuad *)vec_b=*(VecQuad *)moby->position;
+   vec_copy(vec_b, moby->position);
    LerpVector4(vec_a,old,vec_b,IntToFloat(i)*third);
    n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
    t=vars->timer_2C/IntToFloat(42)*70000.0f+10000.0f;
@@ -73,7 +74,7 @@ void hoverbomb_projectile_update_pal(Moby *moby)
  fast_dec_word_timer(&vars->timer_44);
  if(coll_test_point(moby->position,0,(int)g_hero.moby,scale)) {
    qcopy(moby->position,g_collision_result.pushed.f);
-   speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<0.04000000283122063f)bounce=0.04000000283122063f;
+   speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<PAL_SPEED(PER_SEC(2)))bounce=PAL_SPEED(PER_SEC(2));
    if((char *)g_collision_result.moby) {
      FastVecSub(vec_a,moby->position,(char *)g_collision_result.moby+0x10);
      t=FastVecDot(direction,vec_a);FastVecScale(vec_b,direction,t);
@@ -110,8 +111,8 @@ void hoverbomb_projectile_update_pal(Moby *moby)
    if(g_pad_state.analog[2]!=0 || g_pad_state.analog[3]!=0) {
      float speed2=FastVecLength(vars);
      if(speed2!=0) {
-       FastVecScale(vec_a,g_scratch_vec_pair,-g_pad_state.analog[2]*0.005000000353902578f);FastVecAdd(vars,vars,vec_a);
-       FastVecScale(vec_a,g_scratch_vec_pair+16,-g_pad_state.analog[3]*0.0010000000474974513f);FastVecAdd(vars,vars,vec_a);
+       FastVecScale(vec_a,g_scratch_vec_pair,-g_pad_state.analog[2]*PAL_SPEED(PER_SEC_SQ(15)));FastVecAdd(vars,vars,vec_a);
+       FastVecScale(vec_a,g_scratch_vec_pair+16,-g_pad_state.analog[3]*0.001f);FastVecAdd(vars,vars,vec_a);
        vec_scale_to_length(vars,vars,speed2);
      }
    }

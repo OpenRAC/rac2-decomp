@@ -1,4 +1,7 @@
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/hero.h"
 #include "pvars/boldan_linked_door.h"
@@ -44,10 +47,10 @@ void boldan_init_level_objects(void) {
             mob->flags |= 0x800;
         if (mob->oclass == 0xD54)
             UpdateEquipmentPieces(mob);
-        if (mob != 0 && mob->oclass == 0xFA0 && (unsigned int)mob->pvars != 0)
-            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+        if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && (unsigned int)mob->pvars != 0)
+            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == 0xD) {
+    if (g_current_map_index == LEVEL_BOLDAN) {
         switch (ref_L13_00306F38_00.mode) {
         case 0:
             (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
@@ -88,27 +91,27 @@ void toggle_switch_trigger_boxes_update(Moby *moby) {
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw(Moby *moby) {
-    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], PER_SEC(DEG(60)));
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw_alt(Moby *moby) {
-    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], PER_SEC(DEG(60)));
 }
 
 /* Spins the object around its vertical axis each frame, a little faster. */
 void moby_spin_yaw_fast(Moby *moby) {
-    moby->rot[1] = FastAddRotations(moby->rot[1], 0.029088825f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], DEG_PER_SEC(100));
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw_slow(Moby *moby) {
-    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], PER_SEC(DEG(60)));
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw_small(Moby *moby) {
-    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], PER_SEC(DEG(60)));
 }
 
 /* The level's lift platform: it picks its next state from the neighbour it hangs on,
@@ -143,14 +146,14 @@ void lift_arm_tilt_down_update(Moby *moby) {
     }
 
     if (moby->state == 1) {
-        math_approach_target_with_direction_mode(&moby->rot[2], -0.78539824f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], -DEG(45), &vars->turn_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(120)), 0);
     }
     if (moby->state == 2) {
-        math_approach_target_with_direction_mode(&moby->rot[2], -1.5707965f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], -DEG(90), &vars->turn_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(120)), 0);
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(step, moby->rot_rows[1], -0.16666667f);
+        vec_scale_to_length(step, moby->rot_rows[1], -PER_SEC(10));
         FastVecAdd(moby->position, moby->position, step);
         if (moby->state_time >= 11) {
             moby->state_time = 0;
@@ -168,7 +171,7 @@ void lift_arm_tilt_down_update(Moby *moby) {
     }
     if (moby->state == 6) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(step, moby->rot_rows[1], 0.16666667f);
+        vec_scale_to_length(step, moby->rot_rows[1], PER_SEC(10));
         FastVecAdd(moby->position, moby->position, step);
         if (moby->state_time >= 11) {
             moby->state = 0;
@@ -203,14 +206,14 @@ void lift_arm_tilt_up_update(Moby *moby) {
     }
 
     if (moby->state == 1) {
-        math_approach_target_with_direction_mode(&moby->rot[2], 2.3561947345733643f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], DEG_PER_SEC(8100), &vars->turn_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(120)), 0);
     }
     if (moby->state == 2) {
-        math_approach_target_with_direction_mode(&moby->rot[2], 1.5707965f, &vars->turn_velocity, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], DEG(90), &vars->turn_velocity, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(120)), 0);
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(step, moby->rot_rows[1], 0.16666667f);
+        vec_scale_to_length(step, moby->rot_rows[1], PER_SEC(10));
         FastVecAdd(moby->position, moby->position, step);
         if (moby->state_time >= 11) {
             moby->state_time = 0;
@@ -228,7 +231,7 @@ void lift_arm_tilt_up_update(Moby *moby) {
     }
     if (moby->state == 6) {
         moby->state_time = moby->state_time + 1;
-        vec_scale_to_length(step, moby->rot_rows[1], -0.16666667f);
+        vec_scale_to_length(step, moby->rot_rows[1], -PER_SEC(10));
         FastVecAdd(moby->position, moby->position, step);
         if (moby->state_time >= 11) {
             moby->state = 0;
@@ -402,7 +405,7 @@ void rising_l13_platform_update(Moby *moby) {
     }
     if (moby->state == 2) {
         math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
-                      0.0016666667f, 0.0016666667f, 0.200000018f);
+                      PER_SEC_SQ(6), PER_SEC_SQ(6), PER_SEC(12));
     }
 }
 
@@ -426,7 +429,7 @@ void rising_platform_sound_update(Moby *moby) {
     }
     if (moby->state == 2) {
         math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
-                    0.0016666667f, 0.0016666667f, 0.200000018f);
+                    PER_SEC_SQ(6), PER_SEC_SQ(6), PER_SEC(12));
     }
 }
 

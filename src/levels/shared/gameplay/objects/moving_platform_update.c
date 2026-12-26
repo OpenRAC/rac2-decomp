@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -45,7 +46,7 @@ void moving_platform_update(Moby *moby)
         else platform->progress-=1.0f/platform->duration;
         if(platform->progress>1.0f) platform->progress=1.0f;
         else if(platform->progress<0.0f) platform->progress=0.0f;
-        blend=(1.0f-FastCos(platform->progress*3.141592741f))*0.5f;
+        blend=(1.0f-FastCos(platform->progress*PI))*0.5f;
         FastVecSub(&delta,g_collision_box_table+platform->index*128+0x30,&platform->pos);
         FastVecScale(&delta,&delta,blend);
         FastVecAdd(moby->position,&platform->pos,&delta);

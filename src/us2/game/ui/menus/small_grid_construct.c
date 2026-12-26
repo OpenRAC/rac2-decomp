@@ -58,7 +58,7 @@ int small_grid_update_us2(UiSmallGrid *self, unsigned int buttons, D001fce0 *tab
             n = self->column + 1;
             self->column = n < self->column_count ? n : 0;
         }
-        self->selected = table[self->column + self->row * self->column_count].unk_006;
+        self->selected = table[self->column + self->row * self->column_count].item;
     }
     return 0;
 }

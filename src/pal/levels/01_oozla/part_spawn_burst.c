@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -24,20 +25,20 @@ void part_l01_spawn_burst_pal(Moby *moby)
 
     count = g_burst_particle_config.count;
     for (i = 0; i < count; i++) {
-        trig = FastCos(math_random_float_range(-3.1415927f, 3.1415927f));
+        trig = FastCos(math_random_float_range(-PI, PI));
         trig *= math_random_float_range(g_burst_particle_config.inner, g_burst_particle_config.outer);
         pos[0] = trig;
-        trig = FastSin(math_random_float_range(-3.1415927f, 3.1415927f));
+        trig = FastSin(math_random_float_range(-PI, PI));
         trig *= math_random_float_range(g_burst_particle_config.inner, g_burst_particle_config.outer);
         pos[1] = trig;
         pos[2] = 0;
         matrix_mul_vec3(pos, pos, ((float *)owner->rot_rows[0]));
         radial_speed = FastVecLength(pos);
         outer_radius = g_burst_particle_config.outer;
-        radial_speed = g_burst_particle_config.radial_speed * ((outer_radius - radial_speed) * 0.020000001f) / outer_radius;
+        radial_speed = g_burst_particle_config.radial_speed * ((outer_radius - radial_speed) * PAL_SPEED(PER_SEC(1))) / outer_radius;
         vec_scale_to_length(vel, pos, math_random_float_range(radial_speed / g_burst_particle_config.radial_div, radial_speed));
         vertical_speed = g_burst_particle_config.vertical_speed;
-        vel[2] += math_random_float_range(vertical_speed / g_burst_particle_config.vertical_div, vertical_speed) * 0.020000001f;
+        vel[2] += math_random_float_range(vertical_speed / g_burst_particle_config.vertical_div, vertical_speed) * PAL_SPEED(PER_SEC(1));
         qzero(acc);
         FastVecAdd(pos, pos, owner->position);
         pos[2] += g_burst_particle_config.height;
@@ -48,9 +49,9 @@ void part_l01_spawn_burst_pal(Moby *moby)
             color = g_burst_particle_config.alt_color;
             color2 = g_burst_particle_config.alt_color2;
         }
-        life_a = FloatToInt((math_random_float_range(g_burst_particle_config.unk_010[0], g_burst_particle_config.unk_010[1]) * 5.0f + 2.0f) * 0.16666667f);
-        life_b = FloatToInt((math_random_float_range(g_burst_particle_config.unk_018[0], g_burst_particle_config.unk_018[1]) * 5.0f + 2.0f) * 0.16666667f);
-        life_c = FloatToInt((math_random_float_range(g_burst_particle_config.unk_020[0], g_burst_particle_config.unk_020[1]) * 5.0f + 2.0f) * 0.16666667f);
+        life_a = FloatToInt((math_random_float_range(g_burst_particle_config.x_range[0], g_burst_particle_config.x_range[1]) * 5.0f + 2.0f) * 0.16666667f);
+        life_b = FloatToInt((math_random_float_range(g_burst_particle_config.y_range[0], g_burst_particle_config.y_range[1]) * 5.0f + 2.0f) * 0.16666667f);
+        life_c = FloatToInt((math_random_float_range(g_burst_particle_config.z_range[0], g_burst_particle_config.z_range[1]) * 5.0f + 2.0f) * 0.16666667f);
         particle = part_spawn_trail(pos, vel, acc, color, color2, life_a, life_b, life_c, -1);
         if (particle && use_alt)
             particle->blend = 0x48;

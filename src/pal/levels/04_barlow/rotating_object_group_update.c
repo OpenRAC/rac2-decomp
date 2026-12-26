@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -45,9 +46,9 @@ void rotating_object_group_update_pal(Moby *moby)
         vars->stopFrame = 30;
         vars->selected = 2;
         vars->sound = -1;
-        vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+        vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707965f);
         if (vars->direction)
-            vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707964897155762f);
+            vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707965f);
         anim_start_blended_pal(moby, 1, 0, 0);
         moby_set_state(moby, 1, -1);
         {
@@ -91,10 +92,10 @@ void rotating_object_group_update_pal(Moby *moby)
                 /* old is a separate stack vector; subsequent accesses use part. */
                 qcopy_nc(old, part + 0x10);
                 moby_transform_joint_to_world(moby, i, joint_pos);
-                *(VecQuad *)(part + 0x10) = *(VecQuad *)joint_pos;
-                *(VecQuad *)rot = *(VecQuad *)(part + 0xF0);
+                vec_copy(part + 0x10, joint_pos);
+                vec_copy(rot, part + 0xF0);
                 if (vars->direction)
-                    *(float *)(part + 0xF8) = FastAddRotations(obj->rot[2], 0.00872664712369442f);
+                    *(float *)(part + 0xF8) = FastAddRotations(obj->rot[2], 0.008726647f);
                 FastVecSub(delta, part + 0x10, old);
                 if (vars->selected == i && vars->direction)
                     moby_ride_from_poses(part_vars + 0x20, delta, rot, part + 0xF0);
@@ -103,7 +104,7 @@ void rotating_object_group_update_pal(Moby *moby)
             }
         }
         if (frame == vars->stopFrame) {
-            vars->timer = ((s32)(vars->duration) * 5 + 2) / 6;
+            vars->timer = PAL_FRAMES(vars->duration);
             obj->anim_speed = 0;
             vars->stopFrame += 30;
             if (vars->stopFrame >= 120)
@@ -130,9 +131,9 @@ void rotating_object_group_update_pal(Moby *moby)
                 STUB_printf(g_str_debug_stub_message);
                 vars->selected = 0;
             }
-            vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+            vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707965f);
             if (vars->direction)
-                vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707964897155762f);
+                vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707965f);
             moby_set_state(moby, 1, -1);
             obj->position[2] = vars->initialHeight;
             obj->anim_speed = 1.0f / 3;
@@ -148,7 +149,7 @@ void rotating_object_group_update_pal(Moby *moby)
                 part_vars = *(char **)(part + 0x68);
                 qcopy_nc(old, part + 0x10);
                 moby_transform_joint_to_world(moby, i, joint_pos);
-                *(VecQuad *)(part + 0x10) = *(VecQuad *)joint_pos;
+                vec_copy(part + 0x10, joint_pos);
                 FastVecSub(delta, part + 0x10, old);
                 moby_ride_from_poses(part_vars + 0x20, delta, part + 0xF0, part + 0xF0);
             }

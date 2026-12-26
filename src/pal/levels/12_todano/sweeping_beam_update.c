@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -131,7 +132,7 @@ Destroy:
     default:
         return;
     }
-    state->phase += 0.010000001f;
+    state->phase += PAL_SPEED(PER_SEC_SQ(30));
     if (state->phase > 1.0f)
         state->phase -= 1.0f;
     {

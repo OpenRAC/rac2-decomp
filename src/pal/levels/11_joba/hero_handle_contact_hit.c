@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -84,13 +85,13 @@ int hero_handle_contact_hit_pal(long apply)
         else hero_l11_set_move_state_pal(HERO_STATE_HURT, 1);
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) qzero(&direction);
         else {
-            hero_flatten_push_vector((int)&direction, special, g_hero.on_magnet_ground ? 0.0f : 0.06600001f, 0.034f);
+            hero_flatten_push_vector((int)&direction, special, g_hero.on_magnet_ground ? 0.0f : PAL_SPEED(PER_SEC(3.3f)), 0.034f);
             if (special && entry->kind == 4) cam_scale_view_space_height((char *)&direction, (char *)&direction, 2.0f);
         }
         break;
     case HERO_AS_CLANK:
         hero_l11_set_move_state_pal(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector((int)&direction, special, 0.10000001f, 0.060000002f);
+        hero_flatten_push_vector((int)&direction, special, PAL_SPEED(PER_SEC(5)), 0.060000002f);
         break;
     }
     FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &direction);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/collision.h"
@@ -41,7 +42,7 @@ void ring_of_light_update_pal(Moby *moby) {
         angle = 0.0f;
         frame.direction.f[3] = 1.0f;
         frame.direction.f[2] = angle;
-        step = 6.283186f / (IntToFloat(9) - 1.0f);
+        step = DEG(360) / (IntToFloat(9) - 1.0f);
         ring_point = vars;
         i = 8;
         do {
@@ -59,8 +60,8 @@ void ring_of_light_update_pal(Moby *moby) {
         moby->state = 2;
     }
     if ((unsigned char)moby->state == 2) {
-        frame.offset.f[0] = FastCos(moby->rot[2]) * 0.10000001f;
-        frame.offset.f[1] = FastSin(moby->rot[2]) * 0.10000001f;
+        frame.offset.f[0] = FastCos(moby->rot[2]) * PAL_SPEED(PER_SEC(5));
+        frame.offset.f[1] = FastSin(moby->rot[2]) * PAL_SPEED(PER_SEC(5));
         frame.offset.f[2] = 0.0f;
         FastVecAdd(moby->position, &frame.offset, moby->position);
         if (++vars->frames > 0x1B0) {
@@ -89,7 +90,7 @@ void ring_of_light_update_pal(Moby *moby) {
                     sign = sign - 1;
                 }
                 yaw = math_random_angle();
-                pitch = math_random_float_range(0.3490659f, 1.5358898639678955f);
+                pitch = math_random_float_range(DEG(20), DEG(88));
                 speed = math_random_float_range(0.05f, 0.1f);
                 vec_build_spherical_offset(&frame.direction, speed, yaw, pitch);
                 qcopy(&frame.rotated, &frame.position);

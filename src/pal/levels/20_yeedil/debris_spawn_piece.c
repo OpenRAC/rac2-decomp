@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 /* debris_l20_spawn_piece_pal, the PAL copy of debris_l20_spawn_piece: the same C, where scale math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max). */
@@ -31,11 +33,11 @@ char *debris_l20_spawn_piece_pal(char *parent, char *position, char *rotation, c
         qcopy(debris->rot, rotation);
         qcopy(state, velocity);
         refresh_moby_spatial_bounds(debris);
-        vec_random_direction((float *)state->spin, g_debris_l20_angle_min * 0.0003490659f,
-                      g_debris_l20_angle_max * 0.0003490659f);
+        vec_random_direction((float *)state->spin, g_debris_l20_angle_min * PAL_SPEED(DEG_PER_SEC(1)),
+                      g_debris_l20_angle_max * PAL_SPEED(DEG_PER_SEC(1)));
         value = math_random_float_range(g_debris_speed_min, g_debris_speed_max);
         *(float *)((char *)state + 0x20) = value * 0.00040000002f;
-        state->timer = (((int)(math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max)) * 5 + 2) / 6);
+        state->timer = PAL_FRAMES(math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max));
     }
     return debris;
 }

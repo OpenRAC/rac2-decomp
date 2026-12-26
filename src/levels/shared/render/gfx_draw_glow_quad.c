@@ -30,7 +30,7 @@ void gfx_draw_glow_quad(Moby *object)
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    *(VecQuad *)basis[3] = *(VecQuad *)((u8 *)state + 0x90);
+    vec_copy(basis[3], (u8 *)state + 0x90);
     FastVecSub(basis[0], g_camera_l18_position, basis[3]);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
     FastVecCross(basis[1], basis[0], up);

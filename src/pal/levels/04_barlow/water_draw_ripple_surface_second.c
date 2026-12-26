@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -8,7 +10,7 @@
 #include "game/text.h"
 #include "game/particles.h"
 /* water_draw_ripple_surface_second_pal, the PAL copy of water_draw_ripple_surface_second: the same C, where the 1/60 time step becomes
-   0.020000001f, the wave rate is scaled to 50 Hz as (x * 5 + 2) / 6, and the phase factor grows by 6/5. */
+   0.020000001f, the wave rate is scaled to 50 Hz as PAL_FRAMES(x), and the phase factor grows by 6/5. */
 #include "structs/moby.h"
 
 typedef struct { Vec2f p[2]; } WaveRates;
@@ -44,7 +46,7 @@ void water_draw_ripple_surface_second_pal(Moby *moby)
     {
         float delta = 360.0f / ((g_water_second_ripple_segment_count * 5.0f + 2.0f) * 0.16666667f);
         ripple_state[0] = ripple_state[1];
-        ripple_state[1] = FastAddRotations(ripple_state[1], delta * 0.0003490659f);
+        ripple_state[1] = FastAddRotations(ripple_state[1], delta * PAL_SPEED(DEG_PER_SEC(1)));
     }
     get_moby_color(moby, &red, &green, &blue);
     {
@@ -58,7 +60,7 @@ void water_draw_ripple_surface_second_pal(Moby *moby)
             float wave = FastSin(FastAddRotations(
                 FastNormalizeAngle((fast_fmod(
                     square_root(v[0] * v[0] + v[1] * v[1]),
-                    g_water_second_wave_segment_count) * 6.28318596f) / g_water_second_wave_segment_count),
+                    g_water_second_wave_segment_count) * DEG(360)) / g_water_second_wave_segment_count),
                 ripple_state[1]));
             float height = g_water_second_wave_height * wave;
             g_water_second_ripple_positions[group][i * 3] = v[0] + moby->position[0];

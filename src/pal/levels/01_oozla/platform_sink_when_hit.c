@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 /* SPDX-License-Identifier: MIT
@@ -41,16 +42,16 @@ void platform_sink_when_hit_pal(Moby *moby) {
     void *hit_moby;
     void *attached;
 
-    vars = (moby->pvars);
+    vars = moby->pvars;
     effect_slot = moby_get_hit(moby, 1, 0);
-    if ((effect_slot != NULL) && (hit_moby = (effect_slot->source), (hit_moby != NULL))) {
-        hit_class = (*(s16 *)((s8 *)(hit_moby) + (0xAA)));
+    if ((effect_slot != NULL) && (hit_moby = effect_slot->source, (hit_moby != NULL))) {
+        hit_class = (*(s16 *)((s8 *)hit_moby + 0xAA));
         if ((hit_class == 0xB24) || (hit_class == 0xA54)) {
-            attached = (vars->attached);
+            attached = vars->attached;
             if (attached != NULL) {
-                attached_state = (*(u8 *)((s8 *)(attached) + (0x20)));
+                attached_state = (*(u8 *)((s8 *)attached + 0x20));
                 if ((attached_state != 1) && (attached_state != 4) && (attached_state != 5)) {
-                    vars->sink_delay = (((s32)(g_oozla_platform_sink_duration) * 5 + 2) / 6);
+                    vars->sink_delay = PAL_FRAMES(g_oozla_platform_sink_duration);
                     moby_set_state(moby, 2, -1);
                 }
             }

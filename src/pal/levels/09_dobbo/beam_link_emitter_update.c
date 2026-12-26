@@ -93,7 +93,7 @@ void beam_link_emitter_update_pal(Moby *moby)
                 first_link = (unsigned char *)spawn_beam_link_pal(&point, &direction,
                     (struct DobboMoby *)moby, 0, (i / 2) * *(short *)(vars + 0xA0) + *(short *)(vars + 0xA2),
                     *(float *)(vars + 0x94), (float)vars[0x34], *(float *)(vars + 0x80));
-                if (first_link && first_link->oclass == 0xD09 && first_link->state != 254 && first_link->state != 253) {
+                if (first_link && first_link->oclass == 0xD09 && first_link->state != MOBY_FREE && first_link->state != MOBY_DELETED) {
                     moby_transform_joint_to_world(moby, i + 1, &point);
                     second_link = (unsigned char *)spawn_beam_link_pal(&point, &direction,
                         (struct DobboMoby *)moby, (struct DobboMoby *)first_link,

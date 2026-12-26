@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -47,8 +48,8 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
     normalized = IntToFloat(period);
     normalized = (float)(g_frame_l00_counter % period) / normalized;
     normalized = normalized + normalized;
-    normalized = normalized * 3.1415927f;
-    wave = FastSin(normalized + -3.1415927f);
+    normalized = normalized * PI;
+    wave = FastSin(normalized + -PI);
     amplitude = wave * 24.0f;
     b_wave = FloatToInt(amplitude) + 12;
     blue += b_wave;

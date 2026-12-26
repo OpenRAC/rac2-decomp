@@ -104,7 +104,7 @@ void UpdateSnivelakBossDamage(Moby *moby)
             quantum = (float)state->info.max_health;
             quantum /= divisor;
             threshold = FloatToInt((state->info.health - 1.0f) / quantum);
-            (state->frames)++;
+            state->frames++;
             state->next_health = (float)threshold * quantum;
             moby_set_state(moby, 9, 3);
             sound = state->sound;

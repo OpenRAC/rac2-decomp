@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -44,7 +46,7 @@ void part_spawn_museum_dust_burst(Moby *moby, void *position, int count,
     Particle *particle;
     char *moby_velocity = moby->pvars;
 
-    if (g_current_map_index == 21 || g_current_map_index == 30) {
+    if (g_current_map_index == 21 || g_current_map_index == LEVEL_INSOMNIAC_MUSEUM) {
         start_color = 0x30301010;
         end_color = g_museum_dust_end_a[0];
     } else {
@@ -59,21 +61,21 @@ void part_spawn_museum_dust_burst(Moby *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-PI, PI));
             offset[0] = x * math_random_float_range(min_radius, max_radius);
-            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-PI, PI));
             y *= math_random_float_range(min_radius, max_radius);
             offset[1] = y;
             offset[2] = 0;
             matrix_mul_vec3(offset, offset, moby->rot_rows);
             {
-                float range = speed * ((max_radius - FastVecLength(offset)) * 0.01666666753590107f) / max_radius;
+                float range = speed * ((max_radius - FastVecLength(offset)) * PER_SEC(1)) / max_radius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range / g_museum_dust_range_divisor[0], range));
             }
             qcopy(motion, moby_velocity);
             motion[2] *= g_museum_dust_motion_z_scale[0];
             FastVecAdd(velocity, velocity, motion);
-            velocity[2] += math_random_float_range(rise / g_museum_dust_rise_divisor[0], rise) * 0.01666666753590107f;
+            velocity[2] += math_random_float_range(rise / g_museum_dust_rise_divisor[0], rise) * PER_SEC(1);
             vzero(accel);
             FastVecAdd(offset, offset, position);
             offset[2] += g_museum_dust_offset_z[0];

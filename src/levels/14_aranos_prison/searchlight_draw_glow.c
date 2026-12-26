@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs/impact.h"
@@ -56,7 +57,7 @@ extern float g_searchlight_effect_y __attribute__((sda));
 void part_update_slot_triggered_record(Moby *self)
 {
     LiftSceneVars *vars = self->pvars;
-    int *cuboid_id = (int *)(vars->cuboids);
+    int *cuboid_id = (int *)vars->cuboids;
     int i;
 
     for (i = 0; i < 4; i++, cuboid_id++) {
@@ -142,10 +143,10 @@ void searchlight_update(PrisonLight *object)
         period = g_searchlight_period;
         angle = IntToFloat(ticks % period);
         denominator = IntToFloat(period);
-        angle *= 6.2831855f;
+        angle *= 2 * PI;
         angle /= denominator;
-        angle = FastSin(angle - 3.1415927f);
-        ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * 0.016666668f);
+        angle = FastSin(angle - PI);
+        ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * PER_SEC(1));
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, object);
         counter = object->frames;
         previous = counter++;
@@ -167,7 +168,7 @@ void searchlight_update(PrisonLight *object)
         break;
     case 3:
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, object);
-        ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * 0.016666668f);
+        ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * PER_SEC(1));
         if (state->level == 0.0f)
             DeleteMoby(object);
         break;
@@ -182,7 +183,7 @@ extern void part_spawn_explosion_with_sparks(char *a0, char *a1, int a2, float f
 void protopet_holder_update(char *moby)
 {
     Moby *self = moby;
-    char *vars;
+    AranosPrisonGuardVars *vars;
     char *child_model;
     Impact *child;
 
@@ -197,8 +198,8 @@ void protopet_holder_update(char *moby)
                 child->damage = 1.0f;
         }
     }
-    moby_apply_damage_to_object(self, vars + 0x60, 0);
-    if (*(float *)(vars + 0x20) <= 0.0f) {
+    moby_apply_damage_to_object(self, (u8 *)vars + 0x60, 0);
+    if (vars->info.health <= 0.0f) {
         part_spawn_explosion_with_sparks(self, self->position, -1, 1.0f, 13.0f);
         SetDeathBits(self, 0, 3);
         DeleteMoby(self);
@@ -268,7 +269,7 @@ void pulsing_tint_update(Moby *self)
         color_b = 0x801E78AA;
         break;
     }
-    phase = FastAddRotations(vars->phase, 0.10762865f);
+    phase = FastAddRotations(vars->phase, DEG_PER_SEC(370));
     vars->phase = phase;
     target_color = FastTweenColor(color_a, color_b, FastSin(phase) * 0.5f + 0.5f);
     self->glow_color = FastTweenColor(self->glow_color, target_color, 0.15f);
@@ -341,7 +342,7 @@ void group_marker_update_pulse(Moby *self)
     float angle;
     float blend;
 
-    angle = FastAddRotations(vars->angle, 0.20943954f);
+    angle = FastAddRotations(vars->angle, PER_SEC(DEG(720)));
     vars->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
@@ -357,8 +358,8 @@ void group_marker_update_pulse(Moby *self)
             if (member->in_view != 0) {
                 if (member->oclass == 0x112B /* moby class 4395 */) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
-                    if (member->state != 0xFE) {
-                        if (member->state != 0xFD) {
+                    if (member->state != MOBY_FREE) {
+                        if (member->state != MOBY_DELETED) {
                             member_vars = member->pvars;
                             moby_transform_joint_point(member, 0, &member_vars->joint_position);
                             member_vars->joint_frame = g_frame_tick_counter;
@@ -401,8 +402,8 @@ void group_marker_draw(Moby *self)
             break;
         if (member->in_view != 0) {
             if (member->oclass == 0x112B /* moby class 4395 */) {
-                if (member->state != 0xFE) {
-                    if (member->state != 0xFD) {
+                if (member->state != MOBY_FREE) {
+                    if (member->state != MOBY_DELETED) {
                         member_vars = member->pvars;
                         FastVecScale(position, &g_group_marker_scale_vec, member_vars->scale);
                         transform_vector(position, position, &member_vars->joint_position);

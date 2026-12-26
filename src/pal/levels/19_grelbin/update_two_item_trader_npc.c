@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
+#include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "enums/cheat.h"
 #include "pvars/two_item_trader_npc.h"
@@ -31,7 +34,7 @@ extern int g_subtitle_total_length[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_price_flags[] __attribute__((sda));
 extern GameFlagTable g_game_flag_table;
-extern u32 g_glow_class_flags, g_pad_held_flags;
+extern u32 g_glow_class_flags;
 extern int g_item_l19_price_table[];
 extern u8 g_request_l19_queue[];
 
@@ -92,7 +95,7 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x132F, (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]), -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l19_queue, 0x9A);
                 req_launch_queued(g_request_l19_queue);
                 moby_set_state(moby, 3, -1);
@@ -142,7 +145,7 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x1331, (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]), -1);
             level_apply_index_for_key(moby);
-            if (g_pad_held_flags & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(g_request_l19_queue, 0x99);
                 req_launch_queued(g_request_l19_queue);
                 moby_set_state(moby, 6, -1);
@@ -198,22 +201,22 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
             if (flag_is_byte_set()) {
                 text_print_localized_formatted(0x1333, g_player_bolts[9], g_player_bolts[9] * 30000, -1);
                 level_apply_index_for_key(moby);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += g_player_bolts[9] * 30000;
                     g_player_bolts[9] = 0;
-                    module_call_table_handler(((s32)(180) * 5 + 2) / 6);
+                    module_call_table_handler(PAL_FRAMES(180));
                     snd_play_from_class_bank(0, 0, (char *)moby, math_random_int_range(13, 17));
                     moby_set_state(moby, 9, -1);
                 }
             } else {
                 text_print_localized_formatted(0x1333, g_player_bolts[9], g_player_bolts[9] * 3000, -1);
                 level_apply_index_for_key(moby);
-                if (g_pad_held_flags & 0x10) {
+                if (g_pad_state.pressed & PAD_TRIANGLE) {
                     text_sum_subtitle_lengths();
                     g_player_bolts[0] += g_player_bolts[9] * 3000;
                     g_player_bolts[9] = 0;
-                    module_call_table_handler(((s32)(180) * 5 + 2) / 6);
+                    module_call_table_handler(PAL_FRAMES(180));
                     moby_set_state(moby, 9, -1);
                 }
             }
@@ -223,7 +226,7 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         moby->state_time++;
         if (moby->state_time > 0x7FF8)
             moby->state_time = 0x7FF8;
-        if (moby->state_time > ((s32)(40) * 5 + 2) / 6 && moby->state_time < ((s32)(90) * 5 + 2) / 6 && moby->state_time % (((s32)(4) * 5 + 2) / 6) == 0)
+        if (moby->state_time > PAL_FRAMES(40) && moby->state_time < PAL_FRAMES(90) && moby->state_time % PAL_FRAMES(4) == 0)
             snd_play_from_class_bank(0, 0, (char *)moby, math_random_int_range(13, 17));
         if (hero_is_reachable_for_count(moby, 10, 2.5f))
             text_print_localized_formatted(0x1334, g_subtitle_total_length[0], -1);
@@ -233,5 +236,5 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
     }
     if (g_cheats[CHEAT_BIG_HEAD_NPCS])
         vars->unk_70 = 2.75f;
-    joint_turn_update(moby, vars, 0, 0.028800001f, 0.43200004f);
+    joint_turn_update(moby, vars, 0, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f));
 }

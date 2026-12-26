@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -32,11 +33,11 @@ void entity_finish_update_pal(Moby *moby)
     src_pos = moby->position;
     dst_pos = vars->vec_2E0;
     FastVecSub(&delta, src_pos, dst_pos);
-    *(VecQuad *)dst_pos = *(VecQuad *)src_pos;
+    vec_copy(dst_pos, src_pos);
     if (g_cutscene_l07_active_flag != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {
-        angle = FastAddRotations(vars->smoothed_angle, 0.25132746f);
+        angle = FastAddRotations(vars->smoothed_angle, PAL_SPEED(PER_SEC(DEG(720))));
         vars->smoothed_angle = angle;
         enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 1, &delta, angle);
     } else {

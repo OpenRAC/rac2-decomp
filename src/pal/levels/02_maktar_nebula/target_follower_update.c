@@ -3,6 +3,7 @@
  * saved Z at 0x1FB4 passed to moby_bob where USA v1.01 passes -1.0f, and 7 for 8 in BuildObjectAttachmentTransforms's call.
  */
 #include "common.h"
+#include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -94,7 +95,7 @@ void target_l02_follower_update_pal(Moby *self)
             }
         }
         BuildObjectAttachmentTransforms(self, vars->track, 100, vars->group_b, vars->group, vars->x18, 7, 0);
-        if (g_current_map_index[0] == 2 && vars->group_b != -1) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && vars->group_b != -1) {
             turn_ref = g_turn_state_table[vars->group_b];
             do {
                 id = *turn_ref & 0x7FFF;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/tumbling_piece.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -28,14 +29,14 @@ void tumbling_piece_spawn(char *owner, int target, int other, char *pos, char *v
             continue;
         record->owner = owner;
         pos_out = record->start_offset;
-        *(VecQuad *)pos_out = *(VecQuad *)pos;
-        *(VecQuad *)record->target_offset = *(VecQuad *)vel;
-        record->angle_a[0] = math_random_float_range(-3.14159274f, 3.14159274f);
-        record->angle_a[1] = math_random_float_range(-3.14159274f, 3.14159274f);
-        record->angle_a[2] = math_random_float_range(-3.14159274f, 3.14159274f);
-        record->angle_b[0] = math_random_float_range(-3.14159274f, 3.14159274f);
-        record->angle_b[1] = math_random_float_range(-3.14159274f, 3.14159274f);
-        record->angle_b[2] = math_random_float_range(-3.14159274f, 3.14159274f);
+        vec_copy(pos_out, pos);
+        vec_copy(record->target_offset, vel);
+        record->angle_a[0] = math_random_float_range(-PI, PI);
+        record->angle_a[1] = math_random_float_range(-PI, PI);
+        record->angle_a[2] = math_random_float_range(-PI, PI);
+        record->angle_b[0] = math_random_float_range(-PI, PI);
+        record->angle_b[1] = math_random_float_range(-PI, PI);
+        record->angle_b[2] = math_random_float_range(-PI, PI);
         record->turn_a[0] = math_random_signed_float_range(0.001f, 0.005f);
         record->turn_a[1] = math_random_signed_float_range(0.001f, 0.005f);
         record->turn_a[2] = math_random_signed_float_range(0.001f, 0.005f);

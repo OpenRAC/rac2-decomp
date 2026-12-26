@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -35,7 +36,7 @@ void floor_l09_switch_update_pal(Moby *trigger)
         break;
     case 1:
         /* Pulse the colour: the angle advances 6 degrees per update. */
-        trigger_state->angle = FastAddRotations(trigger_state->angle, 0.12566373f);
+        trigger_state->angle = FastAddRotations(trigger_state->angle, PAL_SPEED(PER_SEC(DEG(360))));
         shade = FloatToInt((FastSin(trigger_state->angle) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;

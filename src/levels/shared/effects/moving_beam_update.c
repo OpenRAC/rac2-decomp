@@ -28,10 +28,10 @@ void moving_beam_update(Moby *moby)
         return;
     }
     if (state->owner_is_hero == 1) {
-        *(VecQuad *)previous = *(VecQuad *)state->position;
+        vec_copy(previous, state->position);
         position = moby->position;
     } else {
-        *(VecQuad *)previous = *(VecQuad *)moby->position;
+        vec_copy(previous, moby->position);
         position = moby->position;
     }
     FastVecAdd(position, position, state);

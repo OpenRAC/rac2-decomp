@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -112,8 +113,8 @@ void guided_rocket_update_pal(Moby *rocket)
             if (info != 0 && *(u8 *)((char *)info + 0x20) != 0xFE && *(u8 *)((char *)info + 0x20) != 0xFD) {
                 vars->info = info;
             } else {
-                vars->info = SelectBestTargetInCone(rocket->position, vars, &found, 3.14159298f, 3.14159298f, 0, 0, 0,
-                                                     12.0f, 3.14159298f, 3.14159298f, 1, 0);
+                vars->info = SelectBestTargetInCone(rocket->position, vars, &found, DEG(180), DEG(180), 0, 0, 0,
+                                                     12.0f, DEG(180), DEG(180), 1, 0);
             }
             if (vars->info != 0) {
                 vars->is_controlled = 0;
@@ -231,7 +232,7 @@ void guided_rocket_update_pal(Moby *rocket)
             }
             if (vars->boost == 1.0f && ok != 0) {
                 FastVecCross(vec_a, vars, rocket->rot_rows[2]);
-                math_apply_axis_rotation_to_quat(vars, vars, vec_a, -math_random_float_range(0.17453295f, 0.610865295f));
+                math_apply_axis_rotation_to_quat(vars, vars, vec_a, -math_random_float_range(DEG(10), DEG(35)));
                 vars->boost = 2.0f;
             } else {
                 if (ok != 0) {
@@ -255,7 +256,7 @@ void guided_rocket_update_pal(Moby *rocket)
                 if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0 && vars->bounces_left != 0) {
                     vars->bounces_left = 0;
                     gravity_get_up_direction(rocket->position, vec_a, 1);
-                    ang = math_random_signed_float_range(0.785398245f, 1.3962636f);
+                    ang = math_random_signed_float_range(DEG(45), DEG(80));
                     math_build_axis_angle_quat(vec_b, vec_a, ang);
                     vec_rotate_by_quaternion(vars, vars, vec_b);
                     split_rocket = guided_rocket_create_pal((int)rocket->parent, rocket->position, 0, vars->slot_handle, 0, 0);
@@ -317,11 +318,11 @@ void guided_rocket_update_pal(Moby *rocket)
         FastVecCross(rocket->rot_rows[1], rocket->rot_rows, fwd);
         vec_scale_to_length(rocket->rot_rows[1], rocket->rot_rows[1], 1.0f);
         FastVecCross(rocket->rot_rows[2], rocket->rot_rows[1], rocket->rot_rows);
-        roll = -dist * 1.0471977f;
+        roll = -dist * DEG(60);
         if (roll == 0.0f) {
-            roll = -0.069813177f;
+            roll = -DEG(4);
             if (vars->angle_58 > 0.0f) {
-                roll = 0.069813177f;
+                roll = DEG(4);
             }
         }
         vars->angle_58 = math_move_angle_toward_target(vars->angle_58, roll, 0.05f);
@@ -330,14 +331,14 @@ void guided_rocket_update_pal(Moby *rocket)
             vec_rotate_by_quaternion(rocket->rot_rows[1], rocket->rot_rows[1], vec_a);
             vec_rotate_by_quaternion(rocket->rot_rows[2], rocket->rot_rows[2], vec_a);
         }
-        vars->angle_28 = FastAddRotations(vars->angle_28, 0.418879062f);
+        vars->angle_28 = FastAddRotations(vars->angle_28, DEG(24));
         if (math_fabs(vars->angle_28) > 1e-05f) {
             math_build_axis_angle_quat(vec_a, rocket->rot_rows[2], vars->angle_28);
             vec_rotate_by_quaternion(rocket->rot_rows, rocket->rot_rows, vec_a);
             vec_rotate_by_quaternion(rocket->rot_rows[1], rocket->rot_rows[1], vec_a);
         }
         rocket->rot_rows[0][3] = rocket->rot_rows[1][3] = rocket->rot_rows[2][3] = 0.0f;
-        spd = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * 0.020000001f;
+        spd = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PAL_SPEED(PER_SEC(1));
         vec_scale_to_length(vars, vars, spd + (0.3f - spd) * dist);
         if (vars->trail_index >= 0) {
             for (n = vars->trail_length - 1; n > 0; n--) {
@@ -398,7 +399,7 @@ void guided_rocket_update_pal(Moby *rocket)
             }
             ref_L00_0041CB80_00(rocket_draw_trail_pal, rocket);
         }
-        vars->spin = FastAddRotations(vars->spin, g_guided_rocket_turn_rate * 0.0003490659f);
+        vars->spin = FastAddRotations(vars->spin, g_guided_rocket_turn_rate * PAL_SPEED(DEG_PER_SEC(1)));
         glow = FastSin(vars->spin) * 0.5f + 0.5f;
         if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
             if (vars->bounces_left != 0) {

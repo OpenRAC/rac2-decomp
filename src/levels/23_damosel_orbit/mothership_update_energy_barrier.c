@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -112,7 +113,7 @@ void mothership_update_energy_barrier(Moby *object) {
     qcopy_nc(&local.axes[1],object->rot_rows[1]);
     qcopy_nc(&local.axes[2],object->rot_rows[2]);
     random = math_random_float_range(0.98f, 1.02f);
-    state->wander_angle = FastAddRotations(state->wander_angle, g_barrier_random_turn_degrees * random * 0.00029088825f);
+    state->wander_angle = FastAddRotations(state->wander_angle, g_barrier_random_turn_degrees * random * DEG_PER_SEC(1));
     qzero_nc(&local.euler);
     ((float *)&local.euler)[2] = state->wander_angle;
     euler_rotation_basis((char *)local.matrix, (char *)&local.euler);

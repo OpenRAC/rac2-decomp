@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -47,7 +48,7 @@ void spark_trail_shot_update(Moby *object)
         if (trail->attachment) matrix_mul_vec3(&direction, trail->direction, trail->attachment + 0xC0);
         else qcopy(&direction, trail->direction);
         FastVecCross(&axis, &up, &direction);
-        vec_set_direction_with_complement(&axis, &axis, g_trail_axis_turn_rate * 0.00029088825f);
+        vec_set_direction_with_complement(&axis, &axis, g_trail_axis_turn_rate * DEG_PER_SEC(1));
         quaternion_to_rotation_basis(&axis, rotation);
         multiply_matrix3x3(object->rot_rows, rotation, object->rot_rows);
         qcopy(&previous, object->position);

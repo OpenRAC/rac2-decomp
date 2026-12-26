@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/dma_regs.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -28,17 +29,20 @@ extern void STUB_printf();
 extern s8 g_str_dma_error_a[];
 extern s8 g_str_dma_error_b[];
 extern s8 g_str_dma_error_c[];
-/* Error handler that reads the DMA registers, reports them and then hangs forever. */
-void gfx_handle_dma_error_hang(void) {
-    s32 tadr;
-    s32 chcr;
+/* The registers of the DMA channel to VU1. */
+#define DMA_VIF1_CONTROL 0x10009000
+#define DMA_VIF1_TAG 0x10009030
 
-    chcr = ((s32)D1_CHCR);
-    tadr = ((s32)D1_TADR);
-    STUB_printf(((s32)g_str_dma_error_a));
-    STUB_printf(((s32)g_str_dma_error_b), chcr, tadr);
-    STUB_printf(((s32)g_str_dma_error_c));
-    for (;;) {
-        continue;
+/* Error handler that reads the DMA registers, reports them and then hangs forever. */
+/* rac1-decomp src/game/render/vuchain.c: print_register_values_and_halt() */
+void gfx_handle_dma_error_hang(void) {
+    int control = HW_REG(DMA_VIF1_CONTROL);
+    int tag_address = HW_REG(DMA_VIF1_TAG);
+
+    STUB_printf(g_str_dma_error_a);
+    STUB_printf(g_str_dma_error_b, control, tag_address);
+    STUB_printf(g_str_dma_error_c);
+    while (1) {
+        ;
     }
 }

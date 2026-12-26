@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -19,7 +20,7 @@ void sliding_l18_platform_update_pal(Moby *moby) {
     switch (moby->state) {
     case 0:
         qcopy_nc(vars, moby->position);
-        vec_scale_to_length(vars->step, moby->rot_rows, g_platform_move_distance / (((int)(g_platform_move_frames) * 5 + 2) / 6));
+        vec_scale_to_length(vars->step, moby->rot_rows, g_platform_move_distance / PAL_FRAMES(g_platform_move_frames));
         moby_set_state(moby, 1, -1);
         vars->frames = 0;
         break;
@@ -41,7 +42,7 @@ void sliding_l18_platform_update_pal(Moby *moby) {
     case 2:
         if (flag_set_first_pending(moby))
             snd_play_from_class_bank(0, 0, moby, 0x1152);
-        if (vars->frames < (((int)(g_platform_move_frames) * 5 + 2) / 6)) {
+        if (vars->frames < PAL_FRAMES(g_platform_move_frames)) {
             FastVecAdd(moby->position, moby->position, vars->step);
             FastVecSub(g_moby_l18_table[0] + (vars->linked_moby << 8) + 0x10,
                          g_moby_l18_table[0] + (vars->linked_moby << 8) + 0x10,

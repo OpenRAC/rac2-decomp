@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -7,10 +8,10 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "structs/moby.h"
 
 extern CheckpointState g_level_l08_checkpoint;
 
-#include "structs/moby.h"
 #include "pvars/crystal_shell.h"
 extern char g_hero_position_vec[], g_moby_nibble_table[];
 extern char g_str_effect_name[] __attribute__((sda));
@@ -26,7 +27,7 @@ extern s32 moby_spawn_spinning_object_pal(void *,void *,void *,float,float);
 
 /* Applies damage, updates hit effects, and spawns debris when health reaches zero. */
 void crystal_shell_update_damage_pal(Moby *o) {
-    CrystalShellVars *p=(o->pvars);
+    CrystalShellVars *p=o->pvars;
     char *hit, *spawn, *health, *effect;
     float impact, z, angle, speed, t;
     int n, bits, sound;
@@ -34,47 +35,47 @@ void crystal_shell_update_damage_pal(Moby *o) {
     float target[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    if((o->in_view) && fast_vec_dist(o->position,g_hero_position_vec)<48.0f) {
-        moby_update_ground_check(o); (o->shadow_range)=45;
+    if(o->in_view && fast_vec_dist(o->position,g_hero_position_vec)<48.0f) {
+        moby_update_ground_check(o); o->shadow_range=45;
     }
-    if((o->mission)!=255) {
+    if(o->mission!=255) {
         unsigned short index=((u16)o->uid);
         if(g_level_l08_checkpoint.mobys.gone[(short)index]) {DeleteMoby(o);return;}
-        bits=(*(u8 *)((char *)(g_moby_nibble_table)+(((short)index>>1)+(g_current_map_index<<10))));
+        bits=(*(u8 *)((char *)g_moby_nibble_table+(((short)index>>1)+(g_current_map_index<<10))));
         if((index&1) ? ((bits>>4)&7) : (bits&7)) {DeleteMoby(o);return;}
     }
     if(!moby_is_in_selected_zone(o->position)) return;
-    if(g_cutscene_l08_active_flag==2) {(o->in_view)=0;(o->flags)|=1;}
-    else {(o->in_view)=1;(o->flags)&=0xFFFE;}
+    if(g_cutscene_l08_active_flag==2) {o->in_view=0;o->flags|=1;}
+    else {o->in_view=1;o->flags&=0xFFFE;}
     if(game_is_either_mode_two())return;
-    if(!(o->state)) {
+    if(!o->state) {
         z=coll_probe_ground_height_below(o->position,0,0.5f);
         z-=math_random_float_range(0.2f,0.7f);
-        (o->position[2])=z;
+        o->position[2]=z;
         moby_set_state(o,1,-1);
     }
     if(!p)return;
-    if((o->in_view))gfx_draw_glowing_spark_rings_pal(o);
+    if(o->in_view)gfx_draw_glowing_spark_rings_pal(o);
     health=((char *)&((CrystalShellVars *)p)->info.health);effect=p->pad_50;
     hit=moby_get_hit(o,0x230000,0);
     impact=moby_update_aim_target_strength_pal(o,hit);
     if(impact>0) {
-        (*(float *)((char *)(health)+0))-=impact;
-        (*(u8 *)((char *)(effect)+7))=255;(*(u8 *)((char *)(effect)+8))=255;(*(u8 *)((char *)(effect)+9))=255;
+        (*(float *)((char *)health+0))-=impact;
+        (*(u8 *)((char *)effect+7))=255;(*(u8 *)((char *)effect+8))=255;(*(u8 *)((char *)effect+9))=255;
         gfx_start_color_fade_pal(o,effect);
         moby_transform_joint_to_world(o,0,at);
-        anim_start_immediate(o,3,FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)(health)+0)))<16 ? FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)(health)+0))) : 15);
+        anim_start_immediate(o,3,FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)health+0)))<16 ? FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)health+0))) : 15);
         o->anim_speed=0;
-        z=(o->anim_speed);
+        z=o->anim_speed;
         SpawnExplosionEffects_pal(o,g_str_effect_name,at,z,z,4,2,5,2,1,9,1,-1,z,0,0,-1,0,0x810001);
         part_spawn_effect_burst(o,-1,0,0x96D,1,3,0,g_str_effect_name);
         sound=math_random_int_range(0,2);
-        if((*(float *)((char *)(health)+0))>z)PlayMobySound(sound,0,o);
+        if((*(float *)((char *)health+0))>z)PlayMobySound(sound,0,o);
     }
-    (o->hit_slot)=255;
+    o->hit_slot=255;
     gfx_update_color_fade_pal(o,effect);
-    if((*(float *)((char *)(health)+0))<=0) {
-        qzero(at);at[2]=0.20000002f;
+    if((*(float *)((char *)health+0))<=0) {
+        qzero(at);at[2]=PAL_SPEED(PER_SEC(10));
         if(hit)qcopy(target,hit);
         else {qcopy(target,o->position);target[2]+=2;}
         spawn=CreateMoby(0x8C4);
@@ -93,11 +94,11 @@ void crystal_shell_update_damage_pal(Moby *o) {
             angle=math_random_angle();
             n=0;
             do {
-                speed=g_crystal_shell_speed*0.020000001f;
+                speed=g_crystal_shell_speed*PAL_SPEED(PER_SEC(1));
                 t=math_random_float_range(g_crystal_shell_random_low,g_crystal_shell_random_high);
                 --n;
-                vec_build_spherical_offset(velocity,speed,angle,t*0.017453294f);
-                angle+=2.0943954f;
+                vec_build_spherical_offset(velocity,speed,angle,t*DEG(1));
+                angle+=DEG(120);
                 FastVecAdd(position,target,velocity);
                 t=math_random_float_range(1,10);
                 z=math_random_float_range(8,12);

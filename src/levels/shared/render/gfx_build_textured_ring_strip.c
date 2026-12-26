@@ -70,7 +70,7 @@ void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsign
     ring = g_ring_strip_points;
     ref_L05_0042B2C0_00(&radial, &z_axis, radius);
     radial.f[3] = 0;
-    ref_L05_0042B2C0_01(&rotation, axis, 0.202683404f);
+    ref_L05_0042B2C0_01(&rotation, axis, 0.2026834f);
     ref_L05_0042B2C0_00(&inverse, &rotation, -1.0f);
     inverse.f[3] = rotation.f[3];
 
@@ -98,7 +98,7 @@ void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsign
     for (row = 1; row < 6; row++) {
         ref_L05_0042B2C0_00(&radial, &z_axis, radius);
         radial.f[3] = 0;
-        ref_L05_0042B2C0_01(&rotation2, axis, 0.202683404f);
+        ref_L05_0042B2C0_01(&rotation2, axis, 0.2026834f);
         ref_L05_0042B2C0_00(&inverse2, &rotation2, -1.0f);
         inverse2.f[3] = rotation2.f[3];
         {

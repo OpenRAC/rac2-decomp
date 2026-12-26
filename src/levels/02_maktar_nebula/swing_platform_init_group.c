@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -44,7 +45,7 @@ void swing_platform_init_group(Moby *actor) {
         if (entity->oclass == 0xAB0 /* moby class 2736 */) {
             MaktarNebulaSwingPlatformVars *entityVars = entity->pvars;
 
-            *(VecQuad *)(entityVars->unk_30) = *(VecQuad *)entity->position;
+            vec_copy(entityVars->unk_30, entity->position);
             entityVars->unk_30[3] = actor->rot[2];
             entityVars->unk_28 = &state->value_24;
             if (*(int *)entityVars != 0) {
@@ -71,8 +72,8 @@ void swing_platform_init_group(Moby *actor) {
             break;
         if (entity->oclass == 0xAB0 /* moby class 2736 */ && *((int *)entity->pvars) == 0) {
             ((unsigned char *)entity)[0x30] = 0xFF;
-            entity->rot[2] = FastAddRotations(entity->rot[2], 1.5707965f);
-            entity->rot[0] = 3.1415927f;
+            entity->rot[2] = FastAddRotations(entity->rot[2], DEG(90));
+            entity->rot[0] = PI;
             FastVecAdd(entity->position, center, off);
             entity->collision = 0;
             entity->flags = (entity->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

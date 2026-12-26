@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/collision.h"
 #include "pvars/siberius_entity_actions.h"
 #include "pvars/siberius_group_entity.h"
@@ -85,9 +86,9 @@ unsigned char *entity_find_last_idle_member(int group, int *count)
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
-        if (member->oclass == 0xD1D /* moby class 3357 */ && (member->state) != 0xFE && (member->state) != 0xFD)
+        if (member->oclass == 0xD1D /* moby class 3357 */ && member->state != MOBY_FREE && member->state != MOBY_DELETED)
             (*count)++;
-        if ((member->state) == 8)
+        if (member->state == 8)
             result = member;
     }
     return result;
@@ -209,7 +210,7 @@ void entity_spawn_death_effects(Moby *moby)
     FastVecAdd(burst_pos, burst_pos, moby->position);
     SpawnExplosion(burst_pos, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, (s32)vars->platform, 20.0f);
     PlayMobySound(6, 0, moby);
-    vec_scale_to_length(&impulse, vars->reaction.velocity, 0.05000000447034836f);
+    vec_scale_to_length(&impulse, vars->reaction.velocity, PER_SEC(3));
     part_spawn_masked_debris(moby, 1016, &impulse, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }
 
@@ -284,7 +285,7 @@ void entity_spawn_death_effects_b(Moby *moby)
     FastVecAdd((VecQuad *)position, (VecQuad *)position, moby->position);
     SpawnExplosion((VecQuad *)position, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, (s32)state->platform, 20.0f);
     PlayMobySound(9, 0, moby);
-    vec_scale_to_length((VecQuad *)direction, (VecQuad *)state->reaction.velocity, 0.0500000045f);
+    vec_scale_to_length((VecQuad *)direction, (VecQuad *)state->reaction.velocity, PER_SEC(3));
     part_spawn_masked_debris(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
 

@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/save.h"
+#include "structs/pad.h"
 #include "globals/hud_state_data.h"
 #include "structs/usage_stat.h"
 /* mission_timer_update, the level's mission update (setup, timer, completion).
@@ -31,7 +32,6 @@ extern int g_mission_family_mobys_removed __attribute__((sda));
 
 extern int g_mission_timer_reset_value MACRO_ADDR, g_mission_timer_limit MACRO_ADDR;
 extern int g_mission_entity_base MACRO_ADDR;
-extern int g_pad_held_flags __attribute__((nosda));
 extern char *g_hud_l25_resource_base MACRO_ADDR;
 extern float g_hud_screen_scale MACRO_ADDR;
 extern unsigned char g_mission_active_flag MACRO_ADDR;
@@ -102,7 +102,7 @@ void mission_timer_update(Moby *mission_moby)
         level_select_random_object();
         level_store_pair_with_increment(label_y(mission_moby, -224.0f, g_hud_screen_scale, 0.5f, 1),2);
         qcopy(mission_moby->position,(void *)((vars->entity_index<<8) + g_mission_entity_base + 0x10));
-        if (g_pad_held_flags&0x10) snd_play_from_class_bank(0,0,mission_moby,0xeee);
+        if (g_pad_state.pressed&PAD_TRIANGLE) snd_play_from_class_bank(0,0,mission_moby,0xeee);
         if (g_hud_l25_resource_base && !g_mission_timer_active) {
             level_store_value_pair(0,DrawWupashCombatHud);
             g_mission_timer_active=active;

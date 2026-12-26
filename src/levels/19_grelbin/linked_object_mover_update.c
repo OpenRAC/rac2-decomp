@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/grelbin_linked_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -66,7 +67,7 @@ void linked_object_mover_update(Moby *moby)
         FastVecSub(end,end,start);
         {
             float ratio = (float)vars->ratio / (float)vars->duration;
-            float swing = FastSin((1.0f - ratio) * 3.1415927f + -1.5707964f);
+            float swing = FastSin((1.0f - ratio) * PI + -(PI / 2));
             FastVecScale(end,end,swing * 0.45f + 0.45f);
         }
         FastVecAdd(linked_vars,start,end);

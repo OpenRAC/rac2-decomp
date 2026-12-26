@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
@@ -75,12 +76,12 @@ void FollowCameraHideObstructions(char *obj)
                     span=dot/span;
                     angle=FastArcSin(span);
                     }
-                    angle=math_fabs(1.5707963705062866f-angle);
-                    if(angle<0.4363323450088501f) {
+                    angle=math_fabs((PI / 2)-angle);
+                    if(angle<DEG(25)) {
                         FastVecCross(side,move,axis);
                         vec_scale_to_length(side,side,1.0f);
-                        if(FastVecDot(side,to_moby)>0.0f)math_apply_axis_rotation_to_quat(move,move,camera->up,-0.01745329424738884f);
-                        else math_apply_axis_rotation_to_quat(move,move,camera->up,0.01745329424738884f);
+                        if(FastVecDot(side,to_moby)>0.0f)math_apply_axis_rotation_to_quat(move,move,camera->up,-DEG(1));
+                        else math_apply_axis_rotation_to_quat(move,move,camera->up,DEG(1));
                     }
                 }
             }

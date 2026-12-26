@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,7 +27,7 @@ void breakable_l08_update(Moby *moby) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        moby->rot[2]=FastAddRotations(moby->rot[2],vars->turn_speed*0.0002908882452175021f);
+        moby->rot[2]=FastAddRotations(moby->rot[2],vars->turn_speed*DEG_PER_SEC(1));
         hit=moby_update_aim_target_strength(moby,moby_get_hit(moby,0x230000,0));
         if(hit>0.0f) {
             vars->unk_57=255;
@@ -49,7 +50,7 @@ void breakable_l08_update(Moby *moby) {
             part_spawn_bolt_pickups(moby,effect_id,effect_id,3,-1,math_random_int_range(1,3),0.0f);
         }
         *(VecQuad *)offset=0;
-        offset[0]=0.11666667461395264f; offset[1]=0.06666667014360428f;
+        offset[0]=PER_SEC(7); offset[1]=PER_SEC(4);
         matrix_mul_vec3(offset,offset,moby->rot_rows);
         if(moby->in_view) part_spawn_masked_debris(moby,255,offset,3.0f,6.0f,3.0f,6.0f,255);
         else part_spawn_masked_debris(moby,170,offset,3.0f,6.0f,3.0f,6.0f,255);

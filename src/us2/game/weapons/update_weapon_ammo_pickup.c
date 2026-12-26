@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/camera.h"
@@ -135,12 +136,12 @@ void UpdateWeaponAmmoPickup_us2(Moby *object)
         target = 8.0f;
         if (old[2] > 0.0f)
             target = 0.0f;
-        ApproachValue(&data->pull, target, 0.0066666668f);
+        ApproachValue(&data->pull, target, 0.006666667f);
         vec_scale_to_length(move, hero_pos - 0x60, data->pull);
         FastVecAdd(object->position, object->position, move);
         FastVecAdd(object->position, object->position, hero_pos + 0xD0);
         speed = FastVecLength(data);
-        ApproachValue(&speed, 1.0666667f, 0.0066666668f);
+        ApproachValue(&speed, PER_SEC(64), 0.006666667f);
         FastVecSub(delta, hero_pos + 0x60, object->position);
         frames_left = FastVecLength(delta) / speed;
         if (frames_left < 30.0f)
@@ -152,7 +153,7 @@ void UpdateWeaponAmmoPickup_us2(Moby *object)
         vec_scale_to_length(data, delta, speed);
         FastVecAdd(object->position, object->position, data);
         FastVecCross(angle, hero_pos - 0x60, data);
-        vec_set_direction_with_complement(angle, angle, 0.087266475f);
+        vec_set_direction_with_complement(angle, angle, DEG(5));
         *(VecQuad *)pivot = 0;
         pivot[2] = 0.3f;
         matrix_mul_vec3(before, pivot, object->rot_rows[0]);

@@ -107,14 +107,14 @@ void floating_platform_update_pal(Moby *moby)
             scale=g_swing_object_scale;
             tilt_y=-scale*dot_y;
             tilt_x=scale*dot_x;
-            *(VecQuad *)prev_rot=*(VecQuad *)vars->rotation_b;
-            *(VecQuad *)prev_pos=*(VecQuad *)moby->position;
-            math_approach_with_velocity(vars->rotation_b,tilt_y,(float *)((u8 *)vars+0xA0),g_swing_tilt_accel*6.981318e-06f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
-            math_approach_with_velocity(&vars->rotation_b[1],tilt_x,(float *)((u8 *)vars+0xA4),g_swing_tilt_accel*6.981318e-06f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
+            vec_copy(prev_rot, vars->rotation_b);
+            vec_copy(prev_pos, moby->position);
+            math_approach_with_velocity(vars->rotation_b,tilt_y,(float *)((u8 *)vars+0xA0),g_swing_tilt_accel*6.981318e-6f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
+            math_approach_with_velocity(&vars->rotation_b[1],tilt_x,(float *)((u8 *)vars+0xA4),g_swing_tilt_accel*6.981318e-6f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
             mat_transform_offset_two_matrices(g_hero.motion.pos,out,moby->position,prev_rot,vars->rotation_b);
         } else {
-            math_approach_with_velocity(vars->rotation_b,0.0f,(float *)((u8 *)vars+0xA0),g_swing_return_accel*6.981318e-06f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);
-            math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)((u8 *)vars+0xA4),g_swing_return_accel*6.981318e-06f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);
+            math_approach_with_velocity(vars->rotation_b,0.0f,(float *)((u8 *)vars+0xA0),g_swing_return_accel*6.981318e-6f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);
+            math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)((u8 *)vars+0xA4),g_swing_return_accel*6.981318e-6f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);
             linked_moby=vars->attached;
             if(linked_moby!=0 && linked_moby[0x20]!=0xFE && linked_moby[0x20]!=0xFD && linked_moby[0x95]>=2) {
                 float dist,dist_b;
@@ -197,7 +197,7 @@ void floating_platform_update_pal(Moby *moby)
         }
         moby->position[2]=height;
         moby_bob(moby,field_d8,field_dc,0.08f,0.010471977f,-1.0f);
-        moby_wobble(moby,field_d0,field_d4,0.04363323748111725f,0.008726647f,0.010821043f);
+        moby_wobble(moby,field_d0,field_d4,0.043633237f,0.008726647f,0.010821043f);
         moby->rot[0]=FastAddRotations(vars->rotation_b[0],moby->rot[0]);
         moby->rot[1]=FastAddRotations(vars->rotation_b[1],moby->rot[1]);
         platform_sink_when_hit_pal(moby);

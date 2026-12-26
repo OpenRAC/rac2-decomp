@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* platform_move_along_path_by_timer_pal, the PAL copy of platform_move_along_path_by_timer: the same C, where the 60 Hz duration becomes (d * 300 + 2) / 6. */
@@ -22,7 +23,7 @@ void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration
         data->phase -= 1.0f;
         return;
     }
-    phase = (data->phase * 3.141593f) / ((duration * 300.0f + 2.0f) * 0.16666667f);
+    phase = (data->phase * DEG(180)) / ((duration * 300.0f + 2.0f) * 0.16666667f);
     weight = (1.0f - FastCos(phase)) * 0.5f;
     index = FloatToInt(IntToFloat(path[0] - 1) * weight);
     part = IntToFloat(path[0] - 1) * weight - IntToFloat(index);

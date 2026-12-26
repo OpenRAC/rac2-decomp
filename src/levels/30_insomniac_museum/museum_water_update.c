@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/museum_random_look.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -127,9 +129,9 @@ void museum_random_look_update(Moby *object) {
         float f0 = g_museum_look_param;
 
         moby_bob(object, &state->bob_phase, &state->bob_offset, g_museum_look_angle_rate,
-                      f0 * 0.000290888245f, state->height);
+                      f0 * DEG_PER_SEC(1), state->height);
         object->rot[2] =
-            FastAddRotations(object->rot[2], 0.01745329424738884f);
+            FastAddRotations(object->rot[2], DEG(1));
         object->state_time = 0;
     }
     counter = object->state_time;
@@ -166,7 +168,7 @@ void museum_info_stand_update(Moby *object) {
         break;
     case 3:
         id = -1;
-        if (g_current_map_index != 0x15 && g_current_map_index != 0x1E) {
+        if (g_current_map_index != 0x15 && g_current_map_index != LEVEL_INSOMNIAC_MUSEUM) {
             switch (state->page) {
             case 0:
                 id = 0x279C;

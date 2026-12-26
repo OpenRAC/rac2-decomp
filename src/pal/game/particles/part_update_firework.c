@@ -17,7 +17,7 @@ void part_update_firework_pal(char *p)
     if (((q[0x19]^1)&1)) {
         char *timer;
         FastVecAdd(p+16,p+16,q);
-        if(q[0x19]&4) *(float *)(q+8)+=0.00392000005f;
+        if(q[0x19]&4) *(float *)(q+8)+=0.00392f;
         FastVecScale(q,q,(q[0x19]&2)?0.6f:0.8f);
         timer = p + 56;
         remaining = (short *)(p + 10);
@@ -83,7 +83,7 @@ life=math_random_int_range((unsigned char)q[0x1b]*2,(unsigned char)q[0x1b]*3);
         int i, life;
         i=FloatToInt((unsigned char)q[0x1b]*0.75f)+1;
         life=FloatToInt((unsigned char)q[0x1b]*0.25f)+1;
-        *(float *)(q+8)+=0.00120000001f;
+        *(float *)(q+8)+=0.0012f;
         FastVecAdd(p+16,p+16,q);
         FastVecScale(q,q,0.98f);
         if(i<*(short *)(p+0xA)) *(int *)(p+4)=FastTweenColor(*(int *)(q+0x14),*(int *)(q+0x10),(float)(*(short *)(p+0xA)-i)/life);

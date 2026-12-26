@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -30,7 +31,7 @@ void path_l02_follower_update(Moby *actor) {
             return;
         }
         path_init_bounds(actor);
-        *(VecQuad *)actor->position = *(VecQuad *)state->unk_020;
+        vec_copy(actor->position, state->unk_020);
         value = FloatToInt(state->unk_020[3] * 1.5f);
         if (value >= 256)
             value = 255;
@@ -49,7 +50,7 @@ void path_l02_follower_update(Moby *actor) {
         state->unk_044 = path_update_progress(actor);
         path_update_hero_heading(actor);
         if (0.2f < g_pad_state.analog[0] + g_pad_state.analog[1])
-            ApproachValue(&state->unk_034, 0.0f, 0.33333334f);
+            ApproachValue(&state->unk_034, 0.0f, PER_SEC(20));
         if (state->unk_004 + 1.0f < state->unk_044)
             moby_set_state(actor, 1, -1);
         return;

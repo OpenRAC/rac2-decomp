@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -22,19 +24,19 @@ void swaying_effect_update_pal(Moby *moby) {
     case 0:
         moby->flags |= 0x800;
         moby->rot[2]=fast_arc_tan(vars->velocity[0],vars->velocity[1]);
-        moby->rot[1]=3.1415927f;
+        moby->rot[1]=PI;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(flag_set_first_pending(moby)) vars->timer=(((int)(math_random_int_range(20,40)) * 5 + 2) / 6);
+        if(flag_set_first_pending(moby)) vars->timer=PAL_FRAMES(math_random_int_range(20,40));
         add_vectors(tmp,moby->position,vars->velocity);
         scale_vector_xyz_in_place(tmp,vars->velocity,0.90400004f);
         if(fast_dec_word_timer((int *)&vars->timer)) {
             FastVecScale(tmp,vars->direction,-vars->height);
             FastVecAdd(vars,tmp,moby->position);
             vars->z-=vars->height*0.5f;
-            vars->sway_time=3.1415927f/(vars->sway_speed+vars->sway_speed);
-            vars->tilt=1.5707965f;
+            vars->sway_time=PI/(vars->sway_speed+vars->sway_speed);
+            vars->tilt=DEG(90);
             moby_set_state(moby,2,-1);
         }
         break;
@@ -52,18 +54,18 @@ void swaying_effect_update_pal(Moby *moby) {
             bend=wave*3.0f;
             bend=height*(wave>=0.0f ? square_root(wave)+bend : bend-square_root(-wave))*0.25f;
             offset=vars->height*wave*wave*0.6366197f*vars->tilt*0.5f;
-            moby->rot[1]=-(vars->tilt*wave+1.5707965f);
+            moby->rot[1]=-(vars->tilt*wave+DEG(90));
             FastVecScale(tmp,g_sway_direction_vec,offset);
         }
         FastVecAdd(moby->position,tmp,vars);
         FastVecScale(tmp,vars->direction,bend);
         FastVecAdd(moby->position,tmp,moby->position);
-        if(math_fabs(phase)<0.1f) vars->tilt=math_random_float_range(30.0f,60.0f)*0.017453294f;
+        if(math_fabs(phase)<0.1f) vars->tilt=math_random_float_range(30.0f,60.0f)*DEG(1);
         if(moby->position[2]<vars->floor_z || fast_dec_word_timer((int *)&vars->timer)) moby_set_state(moby,3,-1);
         break;
     case 3:
         if(flag_set_first_pending(moby)) vars->timer=50;
-        moby->rot[1]=(moby->rot[1]+1.5707964f)*0.94f-1.5707964f;
+        moby->rot[1]=(moby->rot[1]+(PI / 2))*0.94f-(PI / 2);
         moby->alpha=(int)((float)vars->timer*1.5999999f);
         if(fast_dec_word_timer((int *)&vars->timer)) {DeleteMoby(moby);return;}
         break;

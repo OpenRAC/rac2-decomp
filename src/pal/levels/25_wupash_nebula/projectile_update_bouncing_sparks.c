@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -113,7 +114,7 @@ void projectile_l25_update_bouncing_sparks_pal(Moby *moby) {
             Moby *hit;
             hit = g_collision_result.moby;
             if (hit) {
-                if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer <= 0xF1) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
                     model = g_collision_result.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         moby->command = 1;
@@ -180,12 +181,12 @@ void projectile_l25_update_bouncing_pal(Moby *moby) {
     frame.packet.source_class = (u16)moby->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (vars->unk_14)++;
+    vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         hit = g_collision_result.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer < 0xF2) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
                 model = g_collision_result.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     moby->command = 1;

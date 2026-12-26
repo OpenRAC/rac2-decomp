@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "pal_frames.h"
 #include "enums/cheat.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -118,11 +120,11 @@ void nanotech_ball_update_pal(Moby *moby) {
         FastVecAdd(&data->pos, &data->pos, (Vec4A *)moby->position);
         data->f0 = 0;
         data->h8 = 0;
-        data->f4 = math_random_float_range(data->f0, 3.1415927f);
+        data->f4 = math_random_float_range(data->f0, PI);
         data->h56 = 0;
         data->owner = 0;
         for (i = 0; i < 4; i++) data->f60[i] = (float)math_random_int_below(0xFF);
-        for (i = 0; i < 4; i++) data->h58[i] = ((s32)(g_nanotech_duration) * 5 + 2) / 6;
+        for (i = 0; i < 4; i++) data->h58[i] = PAL_FRAMES(g_nanotech_duration);
         for (i = 0; i < 8; i++) data->slots[i] = 0;
         if (g_nanotech_ball_moby == 0) {
             euler_rotation_basis((Vec4A *)moby->rot_rows[0], (Vec4A *)moby->rot);
@@ -153,10 +155,10 @@ void nanotech_ball_update_pal(Moby *moby) {
         }
         {
             float a;
-            a = math_random_float_range(0.0f, 6.2831855f);
-            vec_build_spherical_offset(&data->v20, 1.0f, a, math_random_float_range(-1.5707964f, 1.5707964f));
+            a = math_random_float_range(0.0f, (2 * PI));
+            vec_build_spherical_offset(&data->v20, 1.0f, a, math_random_float_range(-(PI / 2), (PI / 2)));
         }
-        data->v20.w = math_random_signed_float_range(0.785398006f, 1.5707964f);
+        data->v20.w = math_random_signed_float_range(0.785398f, (PI / 2));
     }
     case 1: {
         Moby *c;
@@ -195,7 +197,7 @@ void nanotech_ball_update_pal(Moby *moby) {
                 moby->state = 3;
                 ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending++;
                 if (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) g_hero.invulnerable_frames = 0x1f4;
-                data->h54 = ((s32)(g_nanotech_timer_init) * 5 + 2) / 6;
+                data->h54 = PAL_FRAMES(g_nanotech_timer_init);
                 FastVecScale(&v30, g_hero.gravity_dir, -g_nanotech_hero_offset);
                 FastVecAdd(&v30, g_hero.motion.pos, &v30);
                 FastVecScale(&v0, g_hero.gravity_dir, -g_nanotech_hero_push);
@@ -203,13 +205,13 @@ void nanotech_ball_update_pal(Moby *moby) {
                 gravity_offset_position((Vec4A *)moby->position, &v20, &v20, 0.5f);
                 FastVecCross(&v40, &v20, &v0);
                 FastVecCross(&v0, &v40, &v20);
-                math_apply_axis_rotation_to_quat(&v0, &v0, -1.5707964f, &v20);
+                math_apply_axis_rotation_to_quat(&v0, &v0, -(PI / 2), &v20);
                 vec_scale_to_length(&v0, &v0, g_nanotech_hero_push);
                 FastVecScale(&v50, &v20, 0.5f);
                 for (i = 0; i < 8; i++) {
                     if (data->slots[i] != 0) {
                         Ext *x = (Ext *)(data->slots[i] + 1);
-                        math_apply_axis_rotation_to_quat(&v10, &v0, (float)i * 0.44854968786239624f, &v20);
+                        math_apply_axis_rotation_to_quat(&v10, &v0, (float)i * 0.4485497f, &v20);
                         FastVecAdd(&v60, &v50, &v10);
                         {
                             Vec3f *dst = &x->u.a;
@@ -224,7 +226,7 @@ void nanotech_ball_update_pal(Moby *moby) {
                             dst->y = src->y;
                             dst->z = src->z;
                         }
-                        x->h1E = x->h1C = ((s32)(math_random_int_range(g_nanotech_life_min, g_nanotech_life_max)) * 5 + 2) / 6;
+                        x->h1E = x->h1C = PAL_FRAMES(math_random_int_range(g_nanotech_life_min, g_nanotech_life_max));
                     }
                 }
             }
@@ -291,14 +293,14 @@ void nanotech_ball_update_pal(Moby *moby) {
         if (data->h56 != 0) {
             FastVecScale((Vec4A *)moby->position, g_hero.gravity_dir, -g_nanotech_hero_offset);
             FastVecAdd((Vec4A *)moby->position, g_hero.motion.pos, (Vec4A *)moby->position);
-            moby->rot[3] = 0.523598849773407f;
+            moby->rot[3] = DEG(30);
             if (emit_four_timed_particle_pairs_pal(moby) != 0 && math_random_int_below(5) == 0) part_spawn_sparkles_pal(moby);
         }
         {
             int lim = g_player_stats;
             if (g_hero.vehicle_mode == HERO_AS_CLANK) lim = 4;
             if (g_hero.health.hp == lim && g_hero.invulnerable_frames != 0 && g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) {
-                int r = ((s32)(g_nanotech_random_value) * 5 + 2) / 6;
+                int r = PAL_FRAMES(g_nanotech_random_value);
                 if (data->h54 < r) {
                     int i;
                     data->h54 = r;
@@ -381,9 +383,9 @@ void nanotech_ball_update_pal(Moby *moby) {
                     e->pos.x = cubic_hermite_scalar(v0.x, v10.x, v20.x, v30.x, t);
                     e->pos.y = cubic_hermite_scalar(v0.y, v10.y, v20.y, v30.y, t);
                     e->pos.z = cubic_hermite_scalar(v0.z, v10.z, v20.z, v30.z, t);
-                    v50.x = math_random_signed_float_range(0.0f, 0.00999999978f) + e->pos.x;
-                    v50.y = math_random_signed_float_range(0.0f, 0.00999999978f) + e->pos.y;
-                    v50.z = math_random_signed_float_range(0.0f, 0.00999999978f) + e->pos.z;
+                    v50.x = math_random_signed_float_range(0.0f, 0.01f) + e->pos.x;
+                    v50.y = math_random_signed_float_range(0.0f, 0.01f) + e->pos.y;
+                    v50.z = math_random_signed_float_range(0.0f, 0.01f) + e->pos.z;
                     n = part_spawn_bluish_fade(&v50, 0x11, 0, 0);
                     if (n != 0) {
                         if (data->special) n->f4 = g_nanotech_special_phase;
@@ -392,9 +394,9 @@ void nanotech_ball_update_pal(Moby *moby) {
                     }
                     FastVecAdd(&v40, &e->pos, &v40);
                     FastVecScale(&v40, &v40, 0.5f);
-                    v50.x = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.x;
-                    v50.y = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.y;
-                    v50.z = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.z;
+                    v50.x = math_random_signed_float_range(0.0f, 0.01f) + v40.x;
+                    v50.y = math_random_signed_float_range(0.0f, 0.01f) + v40.y;
+                    v50.z = math_random_signed_float_range(0.0f, 0.01f) + v40.z;
                     n = part_spawn_bluish_fade(&v50, 0x11, 0, 0);
                     if (n != 0) {
                         if (data->special) n->f4 = g_nanotech_special_phase;

@@ -27,7 +27,7 @@ void enemy_snap_to_ground(Moby *mobyOrProbeEnd, int snapToGround) {
     if ((unsigned char)(mobyOrProbeEnd->next_seq - 5) >= 2 && mobyOrProbeEnd->state != 2)
         moby_play_anim_and_link(mobyOrProbeEnd, 5, 0, 6, 1, g_enemy_snap_anim_blend);
     if (snapToGround != 0) {
-        VecQuad *posPtr = (VecQuad *)(mobyOrProbeEnd->position);
+        VecQuad *posPtr = (VecQuad *)mobyOrProbeEnd->position;
 
         /* b's address is formed between the two copies, where retail has it. */
         probeStartPtr = &probeStart;

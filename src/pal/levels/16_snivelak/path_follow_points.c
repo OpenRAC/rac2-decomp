@@ -32,10 +32,10 @@ s32 path_follow_points_pal(Moby *moby)
     hero_set_control_motion_and_step(moby, step);
     if (state->third_part_lost != 0) {
         if (fast_vec_dist(moby->position, point) < 0.5f)
-            (state->path_point)++;
+            state->path_point++;
     } else {
         if (vec_distance_xy(moby->position, point) < 0.5f)
-            (state->path_point)++;
+            state->path_point++;
     }
     return 0;
 }

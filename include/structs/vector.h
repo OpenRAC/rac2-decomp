@@ -48,6 +48,9 @@ typedef struct {
    and a second typedef of one name is an error. */
 typedef u32 VecQuad __attribute__((mode(TI), aligned(16)));
 
+/* Copies a vector as one quadword. The compiler may move it like any other store; qcopy() stays where it is. */
+#define vec_copy(to, from) (*(VecQuad *)(to) = *(VecQuad *)(from))
+
 /* Four floats aligned to 16 bytes, the layout moved by one lq/sq. */
 typedef struct {
     f32 x;

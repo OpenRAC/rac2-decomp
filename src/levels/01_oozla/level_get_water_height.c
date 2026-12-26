@@ -1,4 +1,6 @@
 #include "common.h"
+#include "units.h"
+#include "enums/level.h"
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -94,7 +96,7 @@ void path_flying_target_update(Moby *object)
         g_flying_target_tick_count = 0;
         first = fast_vec_dist(path + 0x10,path + 0x20);
         last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path)*16);
-        state->speed = (g_flying_target_speed_scale * 0.016666668f) / first;
+        state->speed = (g_flying_target_speed_scale * PER_SEC(1)) / first;
         state->is_loop = math_fabs(first-last) < 0.1f;
         state->path_distance = state->start_amount * *(int *)((u8 *)path);
         object->state = 1;
@@ -113,11 +115,11 @@ void path_flying_target_update(Moby *object)
             } else if (object->next_seq != 1) anim_start_blended(object,1,0,10);
         }
         if (!moby_get_hit(object,0x10000,0)) return;
-        state->up[0] = g_flying_target_speed_scale * 0.008333334f;
+        state->up[0] = g_flying_target_speed_scale * PER_SEC_SQ(30);
         matrix_mul_vec3(state->up,state->up,object->rot_rows);
         count = g_flying_target_tick_count + 1;
-        state->up[2] = -0.0500000045f;
-        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
+        state->up[2] = -PER_SEC(3);
+        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
             g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
             snd_play_from_global_bank(1,0,0);
             msg_box_show_short_text_id(0x1233,-1);
@@ -135,7 +137,7 @@ void path_flying_target_update(Moby *object)
         state->up[2] -= 0.003f;
         state->up[0] *= 0.98f;
         state->up[1] *= 0.98f;
-        object->rot[0] = FastAddRotations(-3.1415927f,(object->rot[0]+3.1415927f)*0.95f);
+        object->rot[0] = FastAddRotations(-PI,(object->rot[0]+PI)*0.95f);
         if (math_fabs(coll_probe_ground_height_below(object->position,0,0.5f)-object->position[2]) < 0.5f) {
             state->timer = 30;
             moby_set_state(object,3,-1);
@@ -178,7 +180,7 @@ void swamp_beast_update_awareness(Moby *object)
     saved[1] = *(VecQuad *)&state->aim.moby;
     if (weapon_select_aim_target(object, state->aim_target, state->range, 0.5f, 0, 0) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
-        if (target && (target->state) != 254 && (target->state) != 253 && vec_distance_xy(object->position,target->position) < state->attack_distance) {
+        if (target && target->state != MOBY_FREE && target->state != MOBY_DELETED && vec_distance_xy(object->position,target->position) < state->attack_distance) {
             *(VecQuad *)state->aim.position = saved[0];
             *(VecQuad *)&state->aim.moby = saved[1];
             target = (void *)state->aim.moby;
@@ -220,7 +222,7 @@ void swamp_beast_update_awareness(Moby *object)
             GetFirstMobyInGroup(&iterator,object->group,0,0);
             while (iterator) {
                 if (iterator->oclass == object->oclass) {
-                    distance = vec_distance_xy(iterator->position,(g_hero.motion.pos));
+                    distance = vec_distance_xy(iterator->position,g_hero.motion.pos);
                     if (distance < best && iterator->behavior == 3 && iterator->state < 3) {
                         best = distance;
                         *(s32 *)state->group_leader = *((int *)state->next_stage);

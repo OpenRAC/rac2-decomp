@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/endako_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -47,13 +48,13 @@ void endako_boss_ease_view_angle_pal(Moby *entity) {
     arg_b = rot[1]; }
     angle = fast_arc_tan(arg_a, arg_b);
 
-    arg_b = 3.14159274f;
+    arg_b = PI;
     angle = FastAddRotations(angle, arg_b);
     angle = fast_subtract_rotations(first, angle);
 
-    arg_b = 0.005026549f;
+    arg_b = PAL_ACCEL(DEG(0.2f));
     arg_c = arg_b;
-    arg_d = 0.25132746f;
+    arg_d = PAL_SPEED(PER_SEC(DEG(720)));
     local = angle;
     arg_a = 0.0f;
     math_approach_target_with_direction_mode(&local, &state->lean, arg_a, arg_b, arg_c, arg_d, 0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
@@ -16,24 +17,24 @@ extern void hero_update_effect_delay_timer_pal(void);
 void ClampHeroControlAndUpdateEffects_pal(void)
 {
     g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] * 0.25f;
-    if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] > 0.148353f)
-        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = 0.148353f;
-    else if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] < -0.148353f)
-        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = -0.148353f;
+    if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] > DEG(8.5f))
+        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = DEG(8.5f);
+    else if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] < -DEG(8.5f))
+        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = -DEG(8.5f);
     g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] * 0.35714287f;
-    if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] > 0.296706f)
-        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = 0.296706f;
-    if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] < -0.17453295f)
-        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = -0.17453295f;
-    if ((unsigned int)(*(unsigned char *)((char *)g_hero.moby + 0x43) - 1) < 2) {
-        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] > 0.03490659f)
-            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = 0.03490659f;
-        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] < -0.03490659f)
-            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = -0.03490659f;
-        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] > 0.122173056f)
-            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = 0.122173056f;
-        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] < -0.122173056f)
-            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = -0.122173056f;
+    if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] > DEG(17))
+        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = DEG(17);
+    if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] < -DEG(10))
+        g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = -DEG(10);
+    if ((unsigned int)(g_hero.moby->next_seq - 1) < 2) {
+        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] > DEG(2))
+            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = DEG(2);
+        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] < -DEG(2))
+            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[2] = -DEG(2);
+        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] > DEG(7))
+            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = DEG(7);
+        if (g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] < -DEG(7))
+            g_hero_joint_eases[HERO_JOINT_BODY].rot_target.f[1] = -DEG(7);
     }
     hero_update_effect_delay_timer_pal();
     if (g_hero.blink_fired == 0)

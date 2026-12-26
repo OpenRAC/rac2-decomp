@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -20,7 +21,7 @@ void part_spawn_explosion_with_sparks_pal(Moby *object, void *position, int soun
     int *color_a, *color_b;
     vec_clear_128((char *)zero);
     for (i=2;i>=0;i--) {
-        speed = math_random_float_range(8.0f,10.0f) * 0.020000001f;
+        speed = math_random_float_range(8.0f,10.0f) * PAL_SPEED(PER_SEC(1));
         energy = scale * 400000.0f;
         first = g_explosion_spark_colors;
         second = g_explosion_spark_end_colors;
@@ -32,8 +33,8 @@ void part_spawn_explosion_with_sparks_pal(Moby *object, void *position, int soun
     if (object) {
         part_spawn_shockwave_ring_pal(object,position,zero,17,127,64,0,48,scale*4.0f);
         part_spawn_shockwave_ring_pal(object,position,zero,24,96,32,0,32,scale*3.0f);
-        if ((object->state) != 0xfe)
-            if ((object->state) != 0xfd)
+        if (object->state != 0xfe)
+            if (object->state != 0xfd)
                 if (sound != -1) PlayMobySound(sound,0,object);
     }
     if (radius != 0.0f) {

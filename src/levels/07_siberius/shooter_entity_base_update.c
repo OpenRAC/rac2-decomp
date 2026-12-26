@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -96,11 +97,11 @@ int shooter_entity_base_update(Moby *moby)
         vars->unk_170=1.0f;
         vars->unk_174=1.0f;
         turn=g_shooter_turn_rate;
-        turn*=0.017453294f;
+        turn*=DEG(1);
         vars->unk_180=moby->position[2]-3.0f;
         vars->unk_54=0.3f;
         vars->unk_50=1.0f;
-        vars->unk_60=3.1415927f;
+        vars->unk_60=PI;
         if (math_random_int_below(2)) turn=-turn;
         *(float *)((unsigned char *)vars + 0x12C)=turn;
         vars->unk_132=g_shooter_timer_init;

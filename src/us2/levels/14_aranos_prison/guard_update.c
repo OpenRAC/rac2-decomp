@@ -1,5 +1,7 @@
 /* guard_l14_update_us2, the USA v2.00 copy of guard_l14_update: the same C, where rename math_is_value_within_step becomes math_is_value_within_step_us2. */
 #include "common.h"
+#include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -38,8 +40,8 @@ void guard_l14_update_us2(Moby *moby) {
     switch (moby->behavior) {
     case 0:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.005f,0.06666667f,0.006981317885220051f,0.4188791f);
-            vars->move.anim_base_speed=g_guard_alt_frame_scale*0.016666668f;
+            moby_set_controller_speed_limits(moby,0.005f,PER_SEC(4),DEG(0.4f),PER_SEC(DEG(1440)));
+            vars->move.anim_base_speed=g_guard_alt_frame_scale*PER_SEC(1);
             vars->move.braking=0.006666667f;
             vars->move.arrive_distance=0.5f;
             vars->timer=math_random_int_range(0,30);
@@ -56,8 +58,8 @@ void guard_l14_update_us2(Moby *moby) {
         break;
     case 1:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.005f,0.06666667f,0.017453294f,1.0471977f);
-            vars->move.anim_base_speed=g_guard_frame_scale*0.016666668f;
+            moby_set_controller_speed_limits(moby,0.005f,PER_SEC(4),DEG(1),DEG(60));
+            vars->move.anim_base_speed=g_guard_frame_scale*PER_SEC(1);
             vars->move.arrive_distance=0.05f;
         }
         if (vars->sees_target==1) moby_set_state(moby,9,2);
@@ -65,8 +67,8 @@ void guard_l14_update_us2(Moby *moby) {
         break;
     case 2:
         if (flag_set_second_pending(moby)) {
-            moby_set_controller_speed_limits(moby,0.005f,0.06666667f,0.017453294f,1.0471977f);
-            vars->move.anim_base_speed=g_guard_frame_scale*0.016666668f;
+            moby_set_controller_speed_limits(moby,0.005f,PER_SEC(4),DEG(1),DEG(60));
+            vars->move.anim_base_speed=g_guard_frame_scale*PER_SEC(1);
             vars->move.braking=0.006666667f;
             vars->move.arrive_distance=0.05f;
             vars->timer=math_random_int_range(0,30);
@@ -177,7 +179,7 @@ void guard_l14_update_us2(Moby *moby) {
         break;
     case 9:
         if (flag_set_first_pending(moby) && moby->next_seq!=6) anim_start_blended(moby,6,0,5);
-        if (!(moby->state_time&3)) vars->side_angle=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*0.087266475f;
+        if (!(moby->state_time&3)) vars->side_angle=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*DEG(5);
         moby_run_entry_hook_by_mode(moby,vars->aim.position,1);
         turret_clamp_aim_yaw_pitch(moby);
         if (vars->move.target_distance<=1.25f) moby_set_state(moby,10,-1);
@@ -191,7 +193,7 @@ void guard_l14_update_us2(Moby *moby) {
         if (math_is_value_within_step_us2(moby,13.0f)) {
             Moby *target=vars->aim.moby;
             int play=1;
-            if (target && target->oclass==0x964 && moby->state_time<=59) play=0;
+            if (target && target->oclass==MOBY_CLASS_GADGEBOT && moby->state_time<=59) play=0;
             if (play) coll_test_hit_at_bone(moby,1,0.75f,1.0f,0x4000001,1.0f,0,1,0);
         }
         if ((moby->anim_flags&2) && vec_distance_xy(moby->position,vars->aim.position)>1.25f) moby_set_state(moby,9,-1);

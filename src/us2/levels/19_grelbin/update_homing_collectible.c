@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/animation.h"
@@ -57,9 +58,9 @@ void UpdateHomingCollectible_us2(Moby *object)
         distance = vec_length_xy(direction);
         threshold = 0.12f;
         if (g_hero.state.current != HERO_STATE_RIDE)
-            movement = g_warp_trigger_speed_in * (state->anim_speed * 0.016666668f);
+            movement = g_warp_trigger_speed_in * (state->anim_speed * PER_SEC(1));
         else {
-            movement = g_warp_trigger_speed_out * (state->anim_speed * 0.016666668f);
+            movement = g_warp_trigger_speed_out * (state->anim_speed * PER_SEC(1));
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);

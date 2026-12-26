@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/level.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 #include "game/moby.h"
@@ -11,7 +12,7 @@ extern char g_pickup_entry_table[];
 /* Install this level's player parameters and start the shared subsystems. */
 void level_init_player_params(void)
 {
-    s32 special_level = g_current_map_index[0] == 0x1A;
+    s32 special_level = g_current_map_index[0] == LEVEL_JAMMING_ARRAY;
 
     g_hero.capsule_top = 0.8f;
     g_hero.capsule_bottom = 0.7f;

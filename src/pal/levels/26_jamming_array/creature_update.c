@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -49,7 +51,7 @@ void creature_update_pal(Moby *object) {
             moby_set_state(object, 3, 1);
             private->was_hit = 0;
             if (private->idle_delay < 250)
-                private->idle_delay = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                private->idle_delay = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 1:
@@ -61,7 +63,7 @@ void creature_update_pal(Moby *object) {
     case 2:
         if (private->attack_state != 1 && object->state != 6) {
             moby_set_state(object, 3, 1);
-            private->idle_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            private->idle_delay = PAL_FRAMES(math_random_int_range(580, 600));
         }
         break;
     case 3:
@@ -76,14 +78,14 @@ void creature_update_pal(Moby *object) {
             PlayMobySound(13, 0, (char *)object);
             SpawnExplosion_pal(&workspace.position, 0, 25, 20, 20, 20, 45, 0, 0, 1, 0, 0, 0.8f, 20.0f);
             mat_get_euler_angles(object->rot_rows, object->rot);
-            vec_scale_to_length(&velocity, private->reaction.velocity, 0.10000001f);
+            vec_scale_to_length(&velocity, private->reaction.velocity, PAL_SPEED(PER_SEC(5)));
             part_spawn_masked_debris_pal((char *)object, 0x3F8, velocity.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             DeleteMoby(object);
             return;
         }
         if (((flags & 2UL) == 2UL) || (unsigned char)private->reaction.phase > 1) {
             moby_set_state(object, 6, 2);
-            private->idle_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            private->idle_delay = PAL_FRAMES(math_random_int_range(580, 600));
         }
         break;
     }
@@ -113,7 +115,7 @@ void creature_update_pal(Moby *object) {
             anim_start_blended_pal(object, 8, 0, 17);
         moby_aim_at_target_offset_pal((char *)object, private->aim.position);
         if ((private->move.target_distance < g_creature_float_threshold) &&
-            (math_fabs(coll_sample_height_at_position(object, private->aim.position, private->plane_out)) < 0.17453295f))
+            (math_fabs(coll_sample_height_at_position(object, private->aim.position, private->plane_out)) < DEG(10)))
             moby_set_state(object, 6, -1);
         break;
     case 6:

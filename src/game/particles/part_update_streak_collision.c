@@ -39,33 +39,36 @@ typedef struct {
 } LineShot;
 
 
-extern VecQuad g_coll_hit_position;
-
+/* Type 49 as a whole: its struct is not only of the data. */
+typedef struct BeamShotParticle {
+    u8 pad[10];
+    s16 timer; /* 0x0A */
+    u8 pad_0C[4];
+    Vec4 front; /* 0x10 */
+    Vec4 back; /* 0x20 */
+    Vec4 vel; /* 0x30; w: the moby it does not hit */
+} BeamShotParticle;
+#define COLL_BOTH_SIDES 0x10 /* triangles count from behind too */
+extern Vec4 g_coll_hit_position;
 
 /* Updates a flying line of light. In the frame where it hits something it ends at that point,
    and in the next one it is gone. */
-void part_update_streak_collision(Particle *particle)
-{
-    f32 step[4];
-    f32 *tail;
-    LineMotion *motion;
-    f32 *position;
-
-    position = particle->position;
-    motion = &((LineShot *)particle->data)->motion;
-    tail = ((LineShot *)particle->data)->tail;
-    step[0] = motion->velocity[0];
-    step[1] = motion->velocity[1];
-    step[2] = motion->velocity[2];
-    step[3] = 0.0f;
-    FastVecAdd(position, position, step);
-    FastVecAdd(tail, tail, step);
-    if (FastDecTimer(&particle->timer)) {
-        part_kill(particle);
-        return;
-    }
-    if (CollLine(tail, position, 0x10, motion->ignored_moby, 0)) {
-        *(VecQuad *)particle->position = g_coll_hit_position;
-        particle->timer = 0;
+/* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: update_beam_shot_particle() */
+void part_update_streak_collision(BeamShotParticle *part) {
+    Vec4 step;
+    Vec4 *vel = &part->vel;
+    Vec4 *front = &part->front;
+    Vec4 *back = &part->back;
+    step.f[0] = vel->f[0];
+    step.f[1] = vel->f[1];
+    step.f[2] = vel->f[2];
+    step.f[3] = 0.0f;
+    FastVecAdd(front, front, &step);
+    FastVecAdd(back, back, &step);
+    if (FastDecTimer(&part->timer)) {
+        part_kill(part);
+    } else if (CollLine(back, front, COLL_BOTH_SIDES, vel->i[3], 0)) {
+        part->front.q = g_coll_hit_position.q;
+        part->timer = 0;
     }
 }

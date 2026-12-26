@@ -23,7 +23,7 @@ void BeginPreviewTransition(void)
     g_object_preview_state.frames = g_preview_frame_count;
     g_object_preview_state.rate = 1.0f / IntToFloat(g_object_preview_state.frames);
     qcopy(g_object_preview_state.from, g_hero.motion.pos);
-    qcopy(g_object_preview_state.unk_020, g_hero.motion.rot);
+    qcopy(g_object_preview_state.hero_rot, g_hero.motion.rot);
     g_object_preview_state.state = 0;
     if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
         /* key before selection: the second store of the pair then holds the

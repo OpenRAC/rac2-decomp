@@ -1,4 +1,5 @@
 #include "common.h"
+#include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -78,7 +79,7 @@ void hero_apply_mode_pose_offsets(void)
             float turn_rate = g_hero.motion.yaw_error;
             float twist, negative_twist, twist_size, e;
             if (g_hero.stick_magnitude < 0.8f && g_hero.state_timer < 40) {
-                ApproachValue(&turn_rate, 0.0f, (float)(40 - g_hero.state_timer) * 0.087266475f);
+                ApproachValue(&turn_rate, 0.0f, (float)(40 - g_hero.state_timer) * DEG(5));
             }
             twist = turn_rate * 0.5f;
             if (twist > 0.8f) twist = 0.8f;
@@ -131,16 +132,16 @@ void hero_apply_mode_pose_offsets(void)
         if (g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] > 0.6f) g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = 0.6f;
         else if (g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] < -0.6f) g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = -0.6f;
         g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[0] = math_fabs(turn_mode_82) * 0.16f;
-        g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] = FastAddRotations(g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1], -0.122173056f);
+        g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] = FastAddRotations(g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1], -DEG(7));
         if (g_hero.stick_magnitude > 0.1f) {
             stick_heading_offset = fast_subtract_rotations(g_hero.motion.move_yaw, g_hero.motion.rot[2]);
-            stick_lean = g_hero.stick_magnitude * 0.6108653f;
+            stick_lean = g_hero.stick_magnitude * DEG(35);
             g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] = -FastSin(stick_heading_offset) * stick_lean;
             g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] = FastAddRotations(g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1], FastCos(stick_heading_offset) * stick_lean);
-            if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] > 0.47123894f) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] = 0.47123894f;
-            else if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] < -0.47123894f) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] = -0.47123894f;
-            if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] > 0.47123894f) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] = 0.47123894f;
-            else if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] < -0.47123894f) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] = -0.47123894f;
+            if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] > DEG(27)) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] = DEG(27);
+            else if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] < -DEG(27)) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[0] = -DEG(27);
+            if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] > DEG(27)) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] = DEG(27);
+            else if (g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] < -DEG(27)) g_hero_joint_eases[HERO_JOINT_BASE].rot_target.f[1] = -DEG(27);
         }
         g_hero_joint_eases[HERO_JOINT_ARM_2].accel = g_hero_joint_eases[HERO_JOINT_ARM_1].accel = 0.025f;
         g_hero_joint_eases[HERO_JOINT_ARM_2].max_speed = g_hero_joint_eases[HERO_JOINT_ARM_1].max_speed = 0.37f;
@@ -152,22 +153,22 @@ void hero_apply_mode_pose_offsets(void)
             left = 0;
             right = 0;
         }
-        swing_angle = FastAddRotations(g_hero.motion.displacement[2] * 5.0f, 0.296706f);
+        swing_angle = FastAddRotations(g_hero.motion.displacement[2] * 5.0f, DEG(17));
         if (left) {
-            g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[2] = -0.3490659f;
+            g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[2] = -DEG(20);
             g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] = -swing_angle;
-            if (g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] > 0.6108653f) g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] = 0.6108653f;
-            else if (g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] < -0.6108653f) g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] = -0.6108653f;
+            if (g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] > DEG(35)) g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] = DEG(35);
+            else if (g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] < -DEG(35)) g_hero_joint_eases[HERO_JOINT_ARM_1].rot_target.f[0] = -DEG(35);
         }
         if (right) {
             g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] = swing_angle;
-            g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[2] = 0.3490659f;
-            if (g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] > 0.6108653f) g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] = 0.6108653f;
-            else if (g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] < -0.6108653f) g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] = -0.6108653f;
+            g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[2] = DEG(20);
+            if (g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] > DEG(35)) g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] = DEG(35);
+            else if (g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] < -DEG(35)) g_hero_joint_eases[HERO_JOINT_ARM_2].rot_target.f[0] = -DEG(35);
         }
         g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = -g_hero.motion.displacement[2] * 7.7f;
-        if (g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] > 0.64577186f) g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = 0.64577186f;
-        else if (g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] < -0.64577186f) g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = -0.64577186f;
+        if (g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] > DEG(37)) g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = DEG(37);
+        else if (g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] < -DEG(37)) g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = -DEG(37);
         g_hero_joint_eases[HERO_JOINT_TAIL_1].rot_target.f[2] = -turn_mode_82 * 0.35f;
         g_hero_joint_eases[HERO_JOINT_TAIL_4].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_3].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_TAIL_2].rot_target.f[2] = -turn_mode_82 * 0.3f;
     } else if (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP) {
