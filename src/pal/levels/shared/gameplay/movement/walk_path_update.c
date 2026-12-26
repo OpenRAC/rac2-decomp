@@ -6,19 +6,13 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "globals/space_ship_pickup_slots.h"
+#include "globals/ship_path_entry.h"
 
 extern void ref_L22_003A4FF8_00(void);
 extern int math_get_float_bit(int, float);
 
-typedef struct RecordView {
-    int count;
-    unsigned char pad04[0x18];
-    float angle;
-} RecordView;
-
-
-extern RecordView *g_ship_path_table[];
-
+extern ShipPathEntry *g_ship_path_table[];
 
 typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
 typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
@@ -153,7 +147,6 @@ void WalkPathUpdate_pal(Moby *obj) {
     st->angle = moby_measure_step_angle(obj, point, 0);
 }
 
-
 extern int func_0031FC88(int);
 extern int mask_is_single_bit_set_and_valid(float);
 extern float func_002F3B88(void *, void *);
@@ -162,18 +155,10 @@ extern void func_002F3BB0(void *, void *, void *);
 extern void func_0032A5F8(void *, void *, int);
 extern void func_002F3D60(void *, void *, float);
 
-
 extern VecQuad g_spawn_point;
 extern void pickup_reset_tables(char *);
 
-
-typedef struct Ctl {
-    int f0;
-    int f4;
-    int f8;
-} Ctl;
-
-extern Ctl *g_space_ship_pickup_slots[1] __attribute__((sda));
+extern SpaceShipPickupSlots *g_space_ship_pickup_slots[1] __attribute__((sda));
 extern void func_00316B30(void *, int, void *);
 extern void func_0039CDC0(void *, void *, int, int, int);
 

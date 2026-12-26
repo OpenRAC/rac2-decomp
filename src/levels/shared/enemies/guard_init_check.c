@@ -81,17 +81,17 @@ int guard_init_check(Moby *obj) {
         }
         if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
         moby_set_controller_speed_limits(obj,0.0033333334140479565f,0.10000000894069672f,0.006981317885220051f,0.8377581834793091f);
-        moby_set_state(obj,1,0);
+        moby_set_state(obj, GUARD_STANDS, GUARD_CALM);
         if (obj->next_seq!=21) anim_start_blended(obj,21,0,0);
         if (vars->walk_path!=-1) {
-            moby_set_state(obj,3,0); if (obj->next_seq!=3) anim_start_blended(obj,3,0,0);
+            moby_set_state(obj, GUARD_WALKS, GUARD_CALM); if (obj->next_seq!=3) anim_start_blended(obj,3,0,0);
             moby_set_controller_speed_limits(obj,0.002222222276031971f,0.06666667014360428f,0.006981317885220051f,0.8377581834793091f);
         }
-        if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(obj,27,5);
-        if (vars->plays_rps) { moby_set_state(obj,5,0); if (obj->next_seq!=24) anim_start_blended(obj,24,0,0); }
+        if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(obj, GUARD_HIDDEN, GUARD_HIDES);
+        if (vars->plays_rps) { moby_set_state(obj, GUARD_RPS_AGAIN, GUARD_CALM); if (obj->next_seq!=24) anim_start_blended(obj,24,0,0); }
         if (vars->starts_absent) {
             obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;
-            moby_set_state(obj,1,8);
+            moby_set_state(obj, GUARD_STANDS, GUARD_ABSENT);
         }
         vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.unk_09=1;
     }
@@ -480,22 +480,22 @@ int guard_alt_init_check(Moby *obj) {
         }
         if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
         moby_set_controller_speed_limits(obj,0.0033333334140479565f,0.10000000894069672f,0.006981317885220051f,0.8377581834793091f);
-        moby_set_state(obj,1,0);
+        moby_set_state(obj, GUARD_STANDS, GUARD_CALM);
         if (obj->next_seq!=13) anim_start_blended(obj,13,0,0);
         kind=vars->idle_kind;
-        if (kind==1) { moby_set_state(obj,2,0); if (obj->next_seq!=18) anim_start_blended(obj,18,0,0); }
-        else if (kind==2) { moby_set_state(obj,3,0); if (obj->next_seq!=kind) anim_start_blended(obj,2,0,0); }
-        if (vars->starts_in_behavior_4) moby_set_state(obj,1,4);
+        if (kind==1) { moby_set_state(obj, GUARD_ENDS_PATROL, GUARD_CALM); if (obj->next_seq!=18) anim_start_blended(obj,18,0,0); }
+        else if (kind==2) { moby_set_state(obj, GUARD_WALKS, GUARD_CALM); if (obj->next_seq!=kind) anim_start_blended(obj,2,0,0); }
+        if (vars->starts_in_behavior_4) moby_set_state(obj, GUARD_STANDS, GUARD_IS_HIT);
         if (vars->walk_path!=-1) {
-            moby_set_state(obj,7,0); if (obj->next_seq!=2) anim_start_blended(obj,2,0,0);
+            moby_set_state(obj, GUARD_RPS_ENDS_ROUND, GUARD_CALM); if (obj->next_seq!=2) anim_start_blended(obj,2,0,0);
             moby_set_controller_speed_limits(obj,0.0016666667070239782f,0.0416666679084301f,0.006981317885220051f,0.8377581834793091f);
         }
-        if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(obj,28,6);
-        if (vars->plays_rps) { moby_set_state(obj,9,0); if (obj->next_seq!=18) anim_start_blended(obj,18,0,0); }
+        if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(obj, GUARD_FOLLOWS_LEAVE_PATH, GUARD_LEAVES_HIDING);
+        if (vars->plays_rps) { moby_set_state(obj, GUARD_LOOKS_AROUND, GUARD_CALM); if (obj->next_seq!=18) anim_start_blended(obj,18,0,0); }
         if (vars->starts_absent) {
             obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;
             vars->weapon->flags|=0x41; vars->weapon->flags&=0xefff;
-            vars->weapon->collision=0; moby_set_state(obj,1,8);
+            vars->weapon->collision=0; moby_set_state(obj, GUARD_STANDS, GUARD_ABSENT);
         }
         vars->info.unk_09=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
     }

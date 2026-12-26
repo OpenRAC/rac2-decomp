@@ -6,6 +6,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/preview_choices.h"
 
 /* ship_page_draw (2,468 bytes, 28 places): the options page with three rectangles and labels.
  * Own unit: -O2 -G8 -ffunction-sections -fno-gcse -frac2-frame-pointer-liveness -frac2-la-fp-const-first
@@ -16,10 +17,7 @@
  * helper is allowed by owner ruling, 13 November 2026. y3 uses label_y3 on (void *)textResult.
  */
 extern MenuSystem g_menu_system;
-typedef struct {
-    int value, displayChoice, selectionMask, requiredBits, icon;
-} PreviewChoice;
-extern PreviewChoice g_preview_choices[];
+extern PreviewChoices g_preview_choices[];
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern int g_preview_selection __attribute__((sda));
 extern int g_screen_width[] __attribute__((sda)), g_screen_height[] __attribute__((sda));
@@ -171,7 +169,7 @@ int ship_page_draw(void)
         index = g_preview_selection - i;
         if (index >= 0 && index < 12) {
             while (index >= 0) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selectionMask) == g_preview_choices[index].requiredBits)
+                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index--;
                 i++;
@@ -187,7 +185,7 @@ int ship_page_draw(void)
         index = g_preview_selection + i;
         if (index >= 0 && index < 12) {
             while (index < 12) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selectionMask) == g_preview_choices[index].requiredBits)
+                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index++;
                 i++;

@@ -1,3 +1,4 @@
+#include "names.h"
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
@@ -14,7 +15,7 @@
 
 extern void STUB_printf(const char *, ...);
 
-extern unsigned int g_request_flag_table[];
+extern unsigned int g_scene_played_bits[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
@@ -70,7 +71,7 @@ void trigger_l10_zone_update(Moby *moby)
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
                     int bit = 1 << (e & 0x1F);
-                    if (g_request_flag_table[(unsigned int)e >> 2] & bit)
+                    if (g_scene_played_bits[(unsigned int)e >> 2] & bit)
                         continue;
                 }
                 if (req_push_queue(g_zone_request_queue, e) == 0 && i == 0) {

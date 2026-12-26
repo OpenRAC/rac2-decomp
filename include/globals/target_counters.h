@@ -1,0 +1,15 @@
+#ifndef GLOBALS_TARGET_COUNTERS_H
+#define GLOBALS_TARGET_COUNTERS_H
+#include "common.h"
+
+/* The record of g_target_counters: TargetCounters struct. */
+typedef struct TargetCounters {
+    /* 0x000 */ s32 unk_000[3];
+    /* 0x00C */ u16 near_player;
+    /* 0x00E */ u16 active;
+    /* 0x010 */ u16 near_940;
+    /* 0x012 */ u16 near_93_c;
+    /* 0x014 */ u16 near_a59;
+} TargetCounters;
+
+#endif

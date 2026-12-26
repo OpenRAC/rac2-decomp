@@ -2,18 +2,13 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "globals/player_damage_scale.h"
 
 /* Select one of three measured pointer slots for the requested kind. */
 
-
 /* The scaling index is a signed halfword at player-stats offset 0x18. */
 extern s32 g_player_stats[] __attribute__((sda));
-/* Five damage multipliers copied into a local lookup table. */
-typedef struct {
-    f32 scale[5];
-} PlayerDamageScale;
 extern PlayerDamageScale g_player_damage_scale;
-
 
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
 /* Target: FUN_003427B0 — identity function returning its first argument */

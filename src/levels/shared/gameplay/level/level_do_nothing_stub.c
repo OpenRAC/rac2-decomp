@@ -6,7 +6,8 @@
 #include "game/hero.h"
 #include "game/ui.h"
 #include "game/math.h"
-
+#include "globals/tie_class_entry.h"
+#include "structs/disc_table.h"
 
 typedef struct ResidentRenderTextureDefinition_04340 {
     s32 unk0; /* unused here; a word, so the record is 4-byte aligned */
@@ -99,7 +100,6 @@ extern void STUB_printf(const char *, ...);
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-
 typedef struct Slot08 {
     short          f00;    /* +0x00 */
     short          f02;    /* +0x02 */
@@ -137,10 +137,9 @@ typedef struct LvlSlotCtx {
 
 extern int load_start_disc_read(int value, char *target);
 
-
 extern int g_tutorial_probe_context[];
 
-extern int g_copy_setup_data[];
+extern DiscTable g_disc_table;
 
 extern u32 g_save_menu_flags;
 
@@ -204,7 +203,6 @@ extern void copy_matrix_rotation(char *a, char *b);
 
 extern void get_moby_joint_matrices(char *a, int b, int c, char *d);
 
-
 extern void gfx_flush_light_part_indices(unsigned long long);
 
 extern void CreatePointLight(unsigned long long);
@@ -253,22 +251,17 @@ extern void progressive_scan_screen_draw(int);
 
 extern void widescreen_screen_draw(int);
 
-
 extern int menu_handle_page_input_a(int, int);
 
 extern int menu_handle_page_input_b(int, int);
-
 
 extern int menu_update_two_part_flags_a(int, int);
 
 extern int list_menu_update(int, int);
 
-
 extern int popup_update_position(int, int);
 
-
 extern int menu_handle_page_input_c(int, int);
-
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -283,7 +276,6 @@ extern int menu_handle_page_input_c(int, int);
 void level_do_nothing_stub(void)
 {
 }
-
 
 /* Sends the same 64-bit value to two sound or graphics helpers one after the other. */
 void level_send_value_to_two_helpers(unsigned long long argument)
@@ -315,7 +307,6 @@ void level_flush_table_entry_offsets(void)
     }
 }
 
-
 /* Object render class: three LOD tables of 16-byte records, then 80-byte GS texture packets. */
 typedef struct ObjectRenderLod_FF6A8 {
     u8 *data; /* relative to the table until registered */
@@ -336,26 +327,8 @@ typedef struct ObjectRenderPacket_FF6A8 {
     u64 tag3;
     u64 tail[2];
 } ObjectRenderPacket_FF6A8;
-typedef struct ObjectRenderClass_FF6A8 {
-    ObjectRenderLod_FF6A8 *lod_tables[3];
-    u8 lod_counts[3];
-    u8 packet_count;
-    u8 pad10[4];
-    f32 lod_distance_1;
-    f32 lod_distance_2;
-    ObjectRenderPacket_FF6A8 *packets;
-    void *first_instance;
-    u8 pad24[12];
-    s32 unk30;
-    u8 *unk34;
-    u8 pad38[6];
-    s16 instance_count;
-    u8 pad40[6];
-    u16 class_slot;
-    f32 scale;
-} ObjectRenderClass_FF6A8;
 extern s32 g_render_class_slot_count __attribute__((sda));
-extern ObjectRenderClass_FF6A8 *g_tie_class_table[];
+extern TieClassEntry *g_tie_class_table[];
 extern s16 g_tie_class_ids[];
 extern u8 g_tie_slot_by_class[];
 extern s32 g_tie_fixed_thresholds[];
@@ -367,7 +340,7 @@ extern MaterialMap_04340 g_tie_material_maps[];
  * Adapted from RAC1 src/game/loaders.c, register_object_render_class; RAC2 adds the LOD
  * distance defaults and relocates one more pointer (unk34).
  */
-void RegisterObjectRenderClass(ObjectRenderClass_FF6A8 *render_class, ResidentRenderTextureDefinition_04340 *textures,
+void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextureDefinition_04340 *textures,
                        VecQuad *material_map, s32 class_id)
 {
     s32 lod, j;
@@ -381,7 +354,7 @@ void RegisterObjectRenderClass(ObjectRenderClass_FF6A8 *render_class, ResidentRe
     g_tie_slot_by_class[class_id] = g_render_class_slot_count;
     g_tie_class_table[g_render_class_slot_count] = render_class;
     render_class->class_slot = g_render_class_slot_count;
-    fixed_threshold = FloatToInt(render_class->scale * 1024.0f);
+    fixed_threshold = FloatToInt(render_class->scale_048 * 1024.0f);
     slot = g_render_class_slot_count;
     g_render_class_slot_count = slot + 1;
     g_tie_fixed_thresholds[slot] = fixed_threshold;
@@ -399,13 +372,13 @@ void RegisterObjectRenderClass(ObjectRenderClass_FF6A8 *render_class, ResidentRe
     }
     if (render_class->lod_counts[1] == 0) render_class->lod_distance_1 = 8190.0f;
     if (render_class->lod_counts[2] == 0) render_class->lod_distance_2 = 8192.0f;
-    render_class->unk34 = (u8 *)((s32)render_class->unk34 + (s32)render_class);
-    packets = render_class->packets = (ObjectRenderPacket_FF6A8 *)((s32)render_class->packets + (s32)render_class);
-    render_class->unk30 = 0;
+    render_class->unk_034 = (u8 *)((s32)render_class->unk_034 + (s32)render_class);
+    packets = render_class->rows = (ObjectRenderPacket_FF6A8 *)((s32)render_class->rows + (s32)render_class);
+    render_class->table = 0;
     slot_materials = (u8 *)&g_tie_material_maps[g_tie_slot_by_class[class_id]];
     qcopy(slot_materials, material_map);
     packet = packets;
-    for (packet_index = 0; packet_index < render_class->packet_count; packet_index++, packet++) {
+    for (packet_index = 0; packet_index < render_class->count; packet_index++, packet++) {
         s32 material_index, draw_high, draw_shift, clamp_low, clamp_shift;
 
         material_index = slot_materials[packet_index];
@@ -642,7 +615,6 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
     }
 }
 
-
 /* Debug listing of moby class sizes: takes the 32-byte class records with a nonzero
    data offset as (class id, offset) pairs, turns each offset into the kilobytes up to
    the next one (the last up to end), sorts them largest first and prints each with
@@ -726,8 +698,8 @@ int load_queue_level_data_chunk(int index)
 {
     int next_index = index + 1;
     int *context = g_tutorial_probe_context;
-    int *setup_data = g_copy_setup_data;
-    int *chunk_offsets = (int *)((char *)setup_data + 0x6348);
+    DiscTable *disc = &g_disc_table;
+    int *chunk_offsets = disc->level_scenes[0].chunks;
     int n = context[12] * 332;
     int dest_buffer = context[28];
     int next_byte_offset = next_index * 4;
@@ -738,16 +710,14 @@ int load_queue_level_data_chunk(int index)
     if (n > 0) {
         /* The sector count is the read's third argument; it is still in that register from the
            subtraction above. */
-        load_start_disc_read(dest_buffer, (char *)(start_sector + setup_data[6341]));
+        load_start_disc_read(dest_buffer, (char *)(start_sector + disc->level_scene_base));
         snd_pump_music_and_disc_read(0);
     }
     return 1;
 }
 
-
 extern int r1_func_L00_0024A798(int);
 extern struct { int a, b, c; char *p; } r1_D_L07_001842F0;
-
 
 /* rac1-decomp src/overlays/l07_umbris/menu_cache_entry.c: func_L00_00308408 */
 /* Clears each set bit in a rectangle of a per-row bit grid, notifying for each. */
@@ -769,7 +739,6 @@ void level_clear_grid_bits_in_rect(int left, int top, int width, int height) {
         }
     }
 }
-
 
 typedef union {
     struct {
@@ -838,7 +807,6 @@ int level_lookup_cache_entry(int key)
     g_format_root.e[0].s.age = g_ring_animation_counter[0];
     return loaded;
 }
-
 
 /* rac1-decomp src/overlays/shared/menu_00249720.c: func_L00_0024B1B0 */
 /* stores a value into a table slot chosen by the current index */
@@ -1464,7 +1432,6 @@ void nop_l00_stub(void)
 {
 }
 
-
 /* Calls a handler in the currently loaded module, if a module is loaded. */
 void menu_draw_module_prompts(void)
 {
@@ -1500,7 +1467,6 @@ void level_count_active_records(void)
         }
     }
 }
-
 
 /* rac1-decomp src/overlays/shared/mobyfunc_0024FD50.c: func_L00_0024FFE8 */
 /* Shifts every point in a set of coordinate lists by the given x and y amounts. */
@@ -1564,7 +1530,6 @@ void release_moby_animation_slot(LvlSlotCtx *ctx, LvlSlotNode **handle)
     *handle = 0;
 }
 
-
 extern void mem_copy_aligned(void *target, void *base, int len);
 
 extern void FlushCache(int code);
@@ -1597,7 +1562,6 @@ typedef struct L110E8Src {
     char         *f14;
     char         *f18;
 } L110E8Src;
-
 
 /* Builds a new data block from two tables: copies the entry data and rewrites the sizes and offsets in its header. */
 void level_build_data_block(L110E8Src *source, int list_index, int entry_index, L110E8Out *out_buffer)
@@ -1689,5 +1653,4 @@ void mat_transform_array(Moby *object, int count, int extra_arg, char *matrices)
     }
 }
 
-
-ASM_FUNC("asm/levels", func_L00_00314D40);
+ASM_FUNC("asm/levels", compute_model_joint_matrices);

@@ -7,7 +7,6 @@
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
 
-extern s32 func_313EA0(s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;

@@ -12,16 +12,16 @@
 #include "game/text.h"
 #include "game/save.h"
 #include "game/collision.h"
+#include "globals/scene_played_bits.h"
+#include "globals/init_context.h"
+#include "globals/moby_spawn_state_flags_b.h"
 
 extern Moby *g_moby_array;
 extern u8 g_game_flag_table[], g_item_slot_to_record[];
-typedef struct { u8 pad[0x50]; int flags[2]; } TaboraProgress;
-extern TaboraProgress g_request_flag_table;
-typedef struct { int state; u8 pad[0x24]; float value; } FlareStatus;
-extern FlareStatus g_init_context;
+extern ScenePlayedBits g_scene_played_bits;
+extern InitContext g_init_context;
 extern WeaponRow g_weapon_l08_table[];
-typedef struct { u8 pad[0x464]; u8 flags[1]; } TaboraLevelFlags;
-extern TaboraLevelFlags g_moby_spawn_state_flags_b, g_moby_spawn_state_flags_a;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b, g_moby_spawn_state_flags_a;
 extern u8 g_moby_group_flags[], g_moby_nibble_table[], g_level_progress_flags[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern int g_current_map_index, g_tabora_seen_mask NOT_SDA;
@@ -64,7 +64,7 @@ void tabora_progress_update(Moby *moby)
         moby->update_dist=255;
         moby->state_time=0;
         if (!g_game_flag_table[0x1C]) state_set_flag_one();
-        if (vars->second_index!=-1 && g_hero.motion.pos[2] < g_init_context.value) {
+        if (vars->second_index!=-1 && g_hero.motion.pos[2] < g_init_context.height) {
             other=(g_moby_array+vars->second_index);
             if (other->state || (g_moby_group_flags[other->mission+(g_current_map_index<<4)]&128) ||
                 g_moby_spawn_state_flags_b.flags[other->uid])
@@ -82,7 +82,7 @@ relocate_child:
                 DeleteMoby((g_moby_array+vars->extra_index));
                 vars->extra_index=-1;
             }
-            if (g_hero.motion.pos[2] < g_init_context.value) {
+            if (g_hero.motion.pos[2] < g_init_context.height) {
                 mode=0;
                 STUB_printf(g_str_tabora_progress_first);
                 g_tabora_progress_mode=0;
@@ -95,7 +95,7 @@ relocate_child:
                 moby_set_state(moby,5,-1);
             }
             moby_replace_tracked(moby);
-        } else if (!(g_request_flag_table.flags[0]&0x80000) || !(g_request_flag_table.flags[1]&0x100000)) {
+        } else if (!(g_scene_played_bits.flags[0]&0x80000) || !(g_scene_played_bits.flags[1]&0x100000)) {
             mode=1;
             STUB_printf(g_str_tabora_progress_third);
             if (req_push_queue(g_request_l08_queue,0x53)) {
@@ -105,7 +105,7 @@ relocate_child:
                 state_set_flag_one();
                 moby_set_state(moby,1,-1);
             }
-        } else if (g_request_flag_table.flags[1]&0x200000) {
+        } else if (g_scene_played_bits.flags[1]&0x200000) {
             mode=0;
             STUB_printf(g_str_tabora_progress_fourth);
             g_tabora_progress_mode=0;

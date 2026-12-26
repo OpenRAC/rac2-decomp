@@ -3,6 +3,8 @@
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "globals/page_level_select_one.h"
+#include "structs/menu.h"
 
 /* A row of a text list: its label, its state (0 disabled, 2 shows the "unavailable" text),
  * the action's value, a second line and the timer of its highlight fade. */
@@ -25,20 +27,8 @@ typedef struct {
     int selected_entry;
 } MenuDescriptor;
 
-/* A menu page: the menu taking input is at +0xE8. */
-typedef struct {
-    char pad00[0xE8];
-    MenuDescriptor *focus;
-} MenuPage;
-
-/* The menu system: its current page. */
-typedef struct {
-    char pad00[0x14];
-    MenuPage *current;
-} MenuSystem;
-
 extern MenuSystem g_menu_system;
-extern MenuPage g_page_level_select_one, g_page_level_select;
+extern PageLevelSelectOne g_page_level_select_one, g_page_level_select;
 extern MenuDescriptor g_menu_widget_a, g_menu_widget_b, g_menu_widget_c, g_menu_widget_d, g_menu_widget_e, g_menu_widget_f;
 extern unsigned char g_font_glyphs_small[], g_font_glyphs_medium[], g_font_glyphs_large[];
 /* Pairs of text ids: the id to look for, then the id of the text it is formatted with. */

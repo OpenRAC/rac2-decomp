@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/path_walker.h"
 #include "pvars/hover_enemy.h"
 #include "pvars/three_part_turret.h"
@@ -20,7 +19,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/particles.h"
-
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThreePartVars {
@@ -41,7 +40,6 @@ extern char *moby_get_target_info(void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_set_state(void *, int, int);
 extern float g_coll_ground_height;
-
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
@@ -78,7 +76,6 @@ typedef struct {
     int hit;                /* 0x9C */
 } Slot;
 
-
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
 
@@ -92,7 +89,6 @@ extern int F669d6320_FUN_002761F8(void *a, void *b, int mode, void *self, int fl
 
 extern void F669d6320_FUN_00282D30(void *out, void *in, float scale);
 
-
 extern void F5a19df7a_FUN_002FC560(unsigned int a, unsigned long b);
 
 extern void F5a19df7a_FUN_0031E2A0(char *p);
@@ -104,7 +100,6 @@ extern s32 F5a19df7a_FUN_002A7820(int a, int b);
 extern float F5a19df7a_FUN_002A7940(void);
 
 extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, int d, int g);
-
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -175,8 +170,7 @@ typedef struct {
 #define RAC2_T_STATE_001B5200
 #endif
 
-extern CameraShake g_active_camera;
-
+extern CameraSystem g_active_camera;
 
 extern int moby_dispatch_action_by_kind(char *, char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
@@ -353,7 +347,6 @@ void flyer_update_states(Moby *self)
     flyer_tick_timers(self);
 }
 
-
 /* Called when the enemy dies: wakes up its group mates. */
 void flyer_alert_group_on_death(void *object) {
     flyer_alert_group(object);
@@ -449,7 +442,6 @@ void hover_enemy_init(Moby *self)
     }
 }
 
-
 /* Runs the hovering enemy's timers and counts its frames. */
 void hover_enemy_tick_timers(Moby *object)
 {
@@ -495,14 +487,14 @@ void gfx_draw_facing_glow_quad(char *unused, char *p1, float scale, int col0, in
     local.k0 = col0 + col1;
     local.v136 = 0x0000008000000048LL;
     local.v220 = 0.0f;
-    local.f216 = fast_arc_tan(g_active_camera.position[0] - *(float *)p1,
-                                g_active_camera.position[1] - *(float *)(p1 + 4));
-    x = fast_arc_tan(vec_distance_xy(p1, &g_active_camera.position),
-                      g_active_camera.position[2] - *(float *)(p1 + 8));
+    local.f216 = fast_arc_tan(g_active_camera.pos[0] - *(float *)p1,
+                                g_active_camera.pos[1] - *(float *)(p1 + 4));
+    x = fast_arc_tan(vec_distance_xy(p1, &g_active_camera.pos),
+                      g_active_camera.pos[2] - *(float *)(p1 + 8));
     local.f212 = -x;
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
-    FastVecSub(&local.e0, &g_active_camera.position, p1);
+    FastVecSub(&local.e0, &g_active_camera.pos, p1);
     vec_scale_to_length(&local.e0, &local.e0, 0.5f);
     local.v192 = *(float *)p1 + local.e0;
     local.v196 = *(float *)(p1 + 4) + local.e1;

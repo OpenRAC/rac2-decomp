@@ -8,26 +8,15 @@
 #include "pvars/crawler.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "globals/init_context.h"
+#include "globals/moby_spawn_state_flags_b.h"
 
 extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-typedef struct {
-    int f0;
-    char pad4[8];
-    int fC;
-    char pad10[0x18];
-    float f28;
-    char pad2C[12];
-    float f38;
-} InitContext;
 extern InitContext g_init_context;
-typedef struct {
-    u8 pad0[0x464];
-    u8 flags[0];
-} InitFlags;
-extern InitFlags g_moby_spawn_state_flags_b;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 typedef struct {
     u8 pad0[0xB0];
     u8 fB0;
@@ -127,15 +116,15 @@ void herd_animal_init(Moby *object)
     vars->info.look_range = FloatToInt(15.0f);
     vars->info.look_height = FloatToInt(9.6f);
     vars->info.unk_09 = 1;
-    if (g_init_context.fC) {
-        if (object->position[2] < g_init_context.f28 && g_init_context.f0 == 1)
+    if (g_init_context.mode) {
+        if (object->position[2] < g_init_context.height && g_init_context.state == 1)
             return;
-        if (object->position[2] > g_init_context.f28 && g_init_context.f0 == 0)
+        if (object->position[2] > g_init_context.height && g_init_context.state == 0)
             return;
-        if (g_init_context.fC == 2) {
-            if (object->position[2] > g_init_context.f38 && g_init_context.f0 == 1)
+        if (g_init_context.mode == 2) {
+            if (object->position[2] > g_init_context.second_height && g_init_context.state == 1)
                 return;
-            if (object->position[2] < g_init_context.f38 && g_init_context.f0 == 2)
+            if (object->position[2] < g_init_context.second_height && g_init_context.state == 2)
                 return;
         }
     }

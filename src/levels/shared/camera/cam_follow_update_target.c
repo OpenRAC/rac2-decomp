@@ -9,7 +9,7 @@
 
 extern float g_cam_target_offset[];
 typedef struct { u8 pad[0x140]; Vec4 pos; u8 pad150[8]; float yaw; } CamView;
-extern CamView g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 extern void cam_set_target_and_weight(char *, void *, float, void *);
 
@@ -42,13 +42,13 @@ int cam_follow_update_target(Camera *self, Moby *target)
         if (info->life <= 0) {
             *(float *)(cam + 0xAC) = FastAddRotations(*(float *)(cam + 0xAC), info->camera_roll);
             info->camera_roll *= 0.97f;
-            angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos.f[0] - g_hero.motion.pos[0],
-                                                g_camera_l00_state.pos.f[1] - g_hero.motion.pos[1]),
-                                  g_camera_l00_state.yaw);
-            d = vec_distance_xy((Vec4 *)g_hero.motion.pos, &g_camera_l00_state.pos) <
-                        vec_distance_xy(g_hero.items[0].moby->position, &g_camera_l00_state.pos)
-                    ? vec_distance_xy((Vec4 *)g_hero.motion.pos, &g_camera_l00_state.pos)
-                    : vec_distance_xy(g_hero.items[0].moby->position, &g_camera_l00_state.pos);
+            angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos[0] - g_hero.motion.pos[0],
+                                                g_camera_l00_state.pos[1] - g_hero.motion.pos[1]),
+                                  g_camera_l00_state.rot[2]);
+            d = vec_distance_xy((Vec4 *)g_hero.motion.pos, (CamView *)&g_camera_l00_state.pos) <
+                        vec_distance_xy(g_hero.items[0].moby->position, (CamView *)&g_camera_l00_state.pos)
+                    ? vec_distance_xy((Vec4 *)g_hero.motion.pos, (CamView *)&g_camera_l00_state.pos)
+                    : vec_distance_xy(g_hero.items[0].moby->position, (CamView *)&g_camera_l00_state.pos);
             if (d < 0.77f) {
                 if (angle < 1.5707965f) {
                     *(float *)(cam + 0x1C) -= 0.7f - d;

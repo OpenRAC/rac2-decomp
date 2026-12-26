@@ -41,7 +41,7 @@ int load_check_build_number_file(void) {
     return 0x1315670 < r1_func_00112380(&buf[length - 9]);
 }
 
-ASM_FUNC("asm/core", func_00125A10);
+ASM_FUNC("asm/core", get_gs_display_offsets);
 
 typedef struct {
     short interMode;

@@ -6,7 +6,7 @@ D_00139568	g_item_slot_to_record	maps slot to record index (was gItemSlotToRecor
 D_00139688	g_item_ammo_counts	current ammo per entry (was gItemAmmoCounts)	
 D_00141810	g_double_parts_nan	fp-bit thenan constant (was gDoublePartsNaN)	
 D_00141838	g_registered_frame_objects	frame.c object list head (was gRegisteredFrameObjects)	
-D_0014B540	g_copy_setup_data	setup table and buffers (was gCopySetupData)	
+D_0014B540	g_disc_table	where every file is on the disc: sectors 1001 to 1011 (DiscTable)	
 D_00152C00	g_hero_moby_default	default base for equipment (was gHeroMoby_00152C00)	
 D_00188660	g_sound_state	0x70 stride sound slots (was gSoundState)	
 D_00189E20	g_hero	the hero: struct Hero in include/structs/hero.h (rac1-decomp's name)	
@@ -80,8 +80,8 @@ D_00237800	g_health_drain_slots	30 drain slots (was gHealthDrainSlots_00237800)
 D_00239BA0	g_weapon_table	per item record table (was gWeaponTable_00239BA0)	
 D_00254E78	g_subtitle_state	subtitle state machine fields (was gSubtitleState)	
 D_00255330	g_hud_elements	13 element records (was gHudElements)	
-D_00256418	g_mission_menu_items	mission menu item array (was gMissionMenuItems)	
-D_00262940	g_mission_records	mission record table (was gMissionRecords)	
+D_00256418	g_ship_weapon_menu_items	the four entries of the ship's weapon wheel	
+D_00262940	g_ship_items	the ship's weapons, shields and engines (names 12504..12519): price, ammo, owned, next level	
 D_00265140	g_map_spot_table	21 map spot rows (was gMapSpotTable)	
 D_L00_001B02B0	g_kilonoid_slots	four active kilonoid mobys (was gKilonoidSlots)	
 D_L00_001B043C	g_spider_bot_moby	set by spawn of class 0xB58 (was gSpiderBotMoby)	
@@ -95,7 +95,7 @@ D_L00_001B8DC0	g_camera_l00_position	view vector for facing camera (was gCameraP
 D_L00_001B8E10	g_follow_camera_object	object with state at +0x70 (was gFollowCameraObject)	
 D_L00_001BF200	g_collision_result	last collision test result (was gCollisionResult)	
 D_L00_001C3280	g_area_hit_targets	result list of area query (was gAreaHitTargets)	
-D_L00_0022F7C0	g_purchase_menu_model	shared menu state blob (was gPurchaseMenuModel)	
+D_L00_0022F7C0	g_level_vendor_state	the VendorState as the code of the levels sees it	
 D_L00_00231340	g_owner_key_table	32 sixteen-byte key records (was gOwnerKeyTable)	
 D_L00_0024EFC0	g_fading_moby_list	table of fade entries (was gFadingMobyList)	
 D_L00_002533B0	g_health_l00_drain_slots	30 attached-effect slots (was gHealthDrainSlots_L00)	
@@ -132,7 +132,7 @@ D_L05_001B1B24	g_ship_transition_timer	countdown used in ship states (was gShipT
 D_L05_001B34F0	g_light_spot_sum	summed positions of attractors (was gLightSpotSum)	
 D_L05_001B3500	g_light_spot_count	count of attractors added (was gLightSpotCount)	
 D_L06_001B3280	g_water_surface_height	base level plus tide (was gWaterSurfaceHeight)	
-D_L06_001B9700	g_camera_state	camera position and angle (was gCameraState_L06)	
+D_L06_001B9700	g_camera_l06_state	camera state of the level (CameraSystem)	
 D_L06_001FE500	g_path_list	path point lists (was gPathList)	
 D_L07_001AEC08	g_snowfall_moby	set to snowfall object in state 0 (was gSnowfallMoby)	
 D_L07_001B22DC	g_moby_l07_array	base of moby array indexed by <<8 (was gMobyArray_L07)	
@@ -786,8 +786,8 @@ func_00133988	snd_GetDopplerPitchMod	989snd doppler pitch; rac1-decomp's name
 func_001339B0	timer_update_vsync_counters	vsync callback counters (was UpdateVsyncTimerCounters)	
 func_001339F0	mem_copy_bytes_2	byte copy loop (was MemcpyBytes)	
 func_00133A28	load_start_request	builds mode and calls loader steps (was StartLoadRequest)	
-func_00133A78	load_default_copy_setup	loads 1001 into D_0014B540 (was LoadDefaultCopySetup)	
-func_00133AA0	load_copy_setup_entry	loads three parts of row (was LoadCopySetupEntry)	
+func_00133A78	load_disc_table	reads the table of contents of the disc	
+func_00133AA0	load_level_disc_table	reads the three tables of one level	
 func_0026EAC8	gfx_draw_splash_screen_frame	decompress image and draw (was DrawSplashScreenFrame)	
 func_0026EB98	math_shuffle_three_indices	random order of 0,1,2 (was ShuffleThreeIndices)	
 func_0026EC58	menu_fill_shuffled_tile_table	seeds from cd clock, shuffled table (was FillShuffledTileTable)	
@@ -849,8 +849,8 @@ func_00271B90	cam_update_follow_hero	smooths hero position and up for follow (wa
 func_00271E88	cam_update_grounded	probes down for floor near camera (was UpdateCameraGrounded)	
 func_00271FD8	cam_select_coll_masks	collision masks from hero state (was SelectCameraCollisionMasks)	
 func_00272198	cam_set_transition_frames	sets transition length and restarts (was SetCameraTransitionFrames)	
-func_002721C8	cam_update_scalar_transition	moves shared scalar to target (was UpdateScalarTransition)	
-func_00272280	cam_update_second_scalar_transition	second scalar to target (was UpdateSecondScalarTransition)	
+func_002721C8	cam_update_black_fade	moves the black fade to its goal	
+func_00272280	cam_update_white_fade	moves the white fade to its goal	
 func_00272368	cam_update_state	per-frame camera vector update (was UpdateCameraState)	
 func_00272550	cam_compute_direction_angles	angles from local vector (was ComputeDirectionAngles)	
 func_002729A0	gfx_draw_screen_sprite	draws sprite quads at screen position (was DrawScreenSprite)	
@@ -1234,7 +1234,7 @@ func_0029B7C0	level_set_table_entry	stores pair at index 0 or 1 (was SetLevelObj
 func_0029B810	level_clear_table_entry	zeroes pair at index 0 or 1 (was ClearLevelObjectTableEntry)	
 func_0029B858	level_run_update	calls level object routine (was RunLevelObjectUpdate)	
 func_0029B888	level_forward_draw_args	tail-forwards ten args (was ForwardArgsToLevelObjectDraw)	
-func_0029BA58	menu_update_mission_select_enable	toggles menu on setting change (was UpdateMissionSelectMenuEnable)	
+func_0029BA58	update_ship_weapon_menu_enable	switches the wheel on or off	
 func_0029BCD8	level_run_callbacks	per-frame callback tables (was RunLevelCallbacks)	
 func_0029BF08	level_run_callbacks_and_draw	callbacks plus camera scale draw (was RunLevelCallbacksAndDraw)	
 func_0029CD48	level_init_callbacks	clears block, picks callback pair (was InitLevelObjectCallbacks)	
@@ -1932,7 +1932,7 @@ func_002ED578	math_split_time_into_parts	hours minutes hundredths (was SplitTime
 func_002ED688	moby_get_motion_data	returns pVar slot 5 if flag set (was GetMobyMotionData)	
 func_002ED6B0	follower_clamp_range_spawn_sparks	keeps follower in range, sparks (was ClampFollowerToRangeAndSpawnSparks)	
 func_002ED870	scene_get_state_word	returns a global word (was GetSceneStateWord)	
-func_002ED8A0	table_find_last_used_entry	walks linked 0x28 table (was FindLastUsedChainEntry)	
+func_002ED8A0	ship_item_get_owned_level	follows next_level from a row while the player owns it	
 func_002ED948	follower_try_place_at_saved_spot	tests spot, copies position (was TryPlaceFollowerAtSavedSpot)	
 func_002ED9C0	moby_release_motion_slot	clears in-use flag and decrements count (was ReleaseMotionSlot)	
 func_002EDA10	follower_update	per-frame state machine (was UpdateFollowerObject)	
@@ -6612,7 +6612,7 @@ func_L16_002B5EE0	hero_apply_movement	limits speed records motion (was ApplyPlay
 func_L16_002B9FF0	hero_update_state_handler	big per-state hero switch (was UpdatePlayerStateHandler)	
 func_L16_002C0BC8	hero_l16_set_move_state	the level's copy of SetHeroMoveState: the hero's action change (stops the vibration unless hero 0x1FA is set) (was hero_l16_enter_state)	
 func_L16_002C6378	hero_decide_state_snivelak	hero state decider (was DecideHeroStateSnivelak)	
-func_L16_002D2D10	transition_arm_shared	stores reciprocal steps once (was ArmSharedTransition)	
+func_L16_002D2D10	start_white_fade_l16	stores goal, hold time and speeds of the white fade	
 func_L16_002F60B8	snivelak_room_scene_update	per-frame scene object effects (was UpdateSnivelakRoomScene)	
 func_L16_00317C90	math_clamp_speed_to_braking_limit	clamps by sqrt(2*a*d) (was ClampSpeedToBrakingLimit)	
 func_L16_00395250	follow_player_update	update handler of class 280 (was UpdateFollowPlayerMoby)	
@@ -10090,7 +10090,7 @@ D_L00_001B2B20	g_effect_buffer_a	cleared buffer ptr (medium)
 D_L00_001B2B24	g_effect_buffer_b	cleared buffer ptr (medium)	
 D_L00_001B2B28	g_effect_buffer_c	cleared buffer ptr (medium)	
 D_L03_001AA2E8	g_effect_burst_range	effect range	
-D_L10_001B9540	g_effect_camera	HrugisEffectCamera position used (medium)	
+D_L10_001B9540	g_camera_l10_state	camera state of the level (CameraSystem)	
 D_L03_001AEC6C	g_effect_color_end	tween color (medium)	
 D_L17_001A8F20	g_effect_color_params	passed to debris and ground effect (medium)	
 D_L03_001AEC68	g_effect_color_start	tween color (medium)	
@@ -11464,7 +11464,7 @@ D_L16_001B1498	g_glow_layer_texture_a	quad texture (medium)
 D_L16_001B149C	g_glow_layer_texture_b	quad texture (medium)	
 D_L02_001AFE28	g_glow_low_pair	pulse tint low (medium)	
 D_L19_001B22E0	g_glow_manipulator_data	AttachManipulator arg (medium)	
-D_L00_001B16D0	g_glow_manipulator_state	manipulator struct (medium)	
+D_L00_001B16D0	g_big_head_manipulator	makes a head big (cheat)	
 D_001395E3	g_glow_marker_flag	glow marker (medium)	
 D_L00_00262260	g_glow_object_limit_pairs	halfword pairs table (medium)	
 D_001AC8B0	g_glow_packet_template	qcopy glow packet (medium)	
@@ -11507,7 +11507,7 @@ D_L05_001B1500	g_glow_ring_follow_moby	spring target position source (medium)
 D_L01_001B0460	g_glow_ring_jitter_min	jitter range (medium)	
 D_L05_001B1348	g_glow_ring_target_moby	spring target position source (medium)	
 D_L09_001A93E0	g_glow_rotation	rotation z value (medium)	
-D_L00_001A7CF8	g_glow_scale	approached and copied to glow (medium)	
+D_L00_001A7CF8	g_big_head_clank_scale	size of Clank's head with the big head cheat	
 D_L19_001B2300	g_glow_scale_vec	set to 1.9 (medium)	
 D_L16_001B194C	g_glow_second_scale_mult	scale2 multiply	
 D_L02_001AFFD8	g_glow_size	spawn size (medium)	
@@ -12046,14 +12046,14 @@ D_L20_00268D90	g_hero_l20_action_table	0x2C records indexed by action (medium)
 D_L01_001A7CC4	g_hero_action_timer	set to 30 on press, ticked (medium)	
 D_L19_001A8FF4	g_hero_aim_block_flag	checked before set_state (medium)	
 D_L13_001A8FF4	g_hero_aim_blocked	blocks actions and aim (medium)	
-D_L20_001B9FD8	g_hero_aim_data	angle and matrix source (medium)	
+D_L20_001B9FD8	g_camera_l20_yaw	the camera's rot[2]	
 D_L00_001A7CE8	g_hero_aim_min_timer	compared with hero timer (medium)	
 D_001A73A0	g_hero_aim_speed_start	reset to 0 and 0x2F (medium)	
 D_L13_00266B10	g_hero_aim_state	float angles read in decider (medium)	
 D_0018BE30	g_hero_aim_vector	float4 vec in aim and lightning (medium)	
 D_001A7DC0	g_hero_airborne_speed_limit	target speed compare (medium)	
 D_L03_001A8FB4	g_hero_allowed_mode	compared to mode (medium)	
-D_L11_00273510	g_hero_alt_state	cast to Hero, float fields (medium)	
+D_L11_00273510	g_hero_joint_eases_l11	0xB0-byte joint turns of the hero, eased by hero_ease_update	
 D_001B4CC0	g_hero_anim_buffer_lower	anim_copy_entry_data on hero reset (medium)	
 D_001B46C0	g_hero_anim_buffer_upper	anim_copy_entry_data on hero reset (medium)	
 D_L18_00267430	g_hero_anim_data	PTR 0x444 (medium)	
@@ -12112,8 +12112,8 @@ D_L18_001B9A80	g_hero_l18_attached_flag	cleared on detach (medium)
 D_L19_001B9D00	g_hero_l19_attached_flag	cleared on detach (medium)	
 D_L01_001B7B00	g_hero_attached_moby_buffers	0xC00 strides (medium)	
 D_L01_001A8F48	g_hero_aux_mode	compared to minus two (medium)	
-D_L03_001B9998	g_hero_l03_aux_state	hero matrix and floats (medium)	
-D_L09_001B98C0	g_hero_l09_aux_state	hero-like struct block (medium)	
+D_L03_001B9998	g_camera_l03_yaw	the camera's rot[2]	
+D_L09_001B98C0	g_camera_l09_state	camera state of the level (CameraSystem)	
 D_L16_001B9B18	g_camera_l16_yaw	the camera of this level + 0x158; copied to the hero's yaw (was g_hero_l16_aux_state)	
 D_L23_001B1FB0	g_hero_back_dir	back direction vector (medium)	
 D_L04_00276C10	g_hero_l04_blend_table	blend table entries (medium)	
@@ -12136,9 +12136,9 @@ D_L19_001B0040	g_hero_l19_busy_flag	checked with state (medium)
 D_0018C318	g_hero_button_hold_timers	FastDecTimer hold timers	
 D_L18_001B2568	g_hero_cached_word	comment about rereads (medium)	
 D_0018A070	g_hero_camera_block	cam_block (medium)	
-D_L12_0025CF90	g_hero_camera_params	Hero cast floats (medium)	
+D_L12_0025CF90	g_hero_joint_eases_l12	0xB0-byte joint turns of the hero, eased by hero_ease_update	
 D_L03_001A7DC0	g_hero_camera_speed_params	speed threshold (medium)	
-D_L09_001B9A18	g_hero_camera_state	matrix and hero fields (medium)	
+D_L09_001B9A18	g_camera_l09_yaw	the camera's rot[2]	
 D_001CE4EA	g_hero_class_slot_flags	byte tested for 255 (medium)	
 D_L12_001A9010	g_hero_condition_flag	map 2 action trigger (medium)	
 D_L23_001A8F00	g_hero_contact_push_flag	tested in two places (medium)	
@@ -12163,25 +12163,25 @@ D_L20_00267000	g_hero_decision_records	0x70 byte records (medium)
 D_00189E60	g_hero_direction_matrix	transform_vector arg (medium)	
 D_L22_001A7DAC	g_hero_distance_params	float rows thresholds (medium)	
 D_L23_001A7DAC	g_hero_distance_speed_params	rows of 4 floats (medium)	
-D_L00_0025DEE0	g_hero_effect_blend_table	blend by timer	
+D_L00_0025DEE0	g_clank_blink_blend_by_frame	Manipulator.blend for each frame of a blink	
 D_L07_001A7E00	g_hero_effect_bytes	pointer stored in hero (medium)	
-D_L00_001A7E10	g_hero_effect_fade_table	fade per counter	
+D_L00_001A7E10	g_hero_blink_blend_by_frame	Manipulator.blend for each frame of a blink	
 D_001A8CA4	g_hero_effect_inhibit	gates steer and projectile (medium)	
-D_L00_001A7F20	g_hero_effect_manipulator_ids	AttachManipulator ids per effect (medium)	
-D_L00_001A7E60	g_hero_effect_quat_table	quat per effect	
-D_L00_001A7EA0	g_hero_effect_scale_table	scale vectors per effect (medium)	
+D_L00_001A7F20	g_clank_blink_joints	joints of Hero.clank_manipulators	
+D_L00_001A7E60	g_clank_blink_quaternions	Manipulator.quat of a blink	
+D_L00_001A7EA0	g_clank_blink_scales	Manipulator.scale of a blink	
 D_L02_001BA3C0	g_camera_l02_state	the camera of this level: 0x140 before g_camera_l02_position (was g_hero_effect_state)	
-D_L00_001A7EE0	g_hero_effect_translation_table	translation per effect	
-D_L00_0025DD90	g_hero_effect_vectors_a	effects[i].a	
-D_L00_0025DE00	g_hero_effect_vectors_b	effects[i].b	
-D_L00_0025DE70	g_hero_effect_vectors_c	effects[i].c	
+D_L00_001A7EE0	g_clank_blink_translations	Manipulator.offset of a blink	
+D_L00_0025DD90	g_hero_blink_quaternions	Manipulator.quat of a blink	
+D_L00_0025DE00	g_hero_blink_scales	Manipulator.scale of a blink	
+D_L00_0025DE70	g_hero_blink_translations	Manipulator.offset of a blink	
 D_L04_001A7CD8	g_hero_enter_state_float_a	REAL stores (medium)	
 D_L04_001A7CDC	g_hero_enter_state_float_b	REAL stores (medium)	
 D_001A7A70	g_hero_event_flags	byte flags set once (medium)	
 D_L07_001A7DDC	g_hero_l07_extra_animation_id	set_hero_animation arg (medium)	
 D_L22_001A7DDC	g_hero_l22_extra_animation_id	set_hero_animation arg	
-D_L08_001B99C0	g_hero_l08_extra_state	Hero struct cast (medium)	
-D_L20_001B9E80	g_hero_l20_extra_state	Hero struct cast (medium)	
+D_L08_001B99C0	g_camera_l08_state	camera state of the level (CameraSystem)	
+D_L20_001B9E80	g_camera_l20_state	camera state of the level (CameraSystem)	
 D_L22_001A8FF0	g_hero_flag_a	checked in many hero funcs (medium)	
 D_L22_001A8FF4	g_hero_flag_b	blocks actions (medium)	
 D_L20_001A8A48	g_hero_flag_cleared	set to 0 in decider (medium)	
@@ -12231,8 +12231,8 @@ D_L09_001B2384	g_hero_l09_input_state_word	checked in hero transition (medium)
 D_L11_001A7BA4	g_hero_invert_flags	invert set from first (medium)	
 D_L00_001A7D00	g_hero_item_anim_ids	per item slot anim id	
 D_L00_001A7CEC	g_hero_item_attach_enabled	gate in item moby update (medium)	
-D_L00_0025BE10	g_hero_item_attach_records	Record[] attached rot pos	
-D_0018B9A0	g_hero_item_ease_table	HeroItemEase array	
+D_L00_0025BE10	g_hero_joint_eases	0xB0-byte joint turns of the hero, eased by hero_ease_update	
+D_0018B9A0	g_hero_item_eases	HeroItemEase array	
 D_PAL_001A7B82	g_hero_item_flags	byte flags checked with slot item (medium)	
 D_L00_0025BDC0	g_hero_item_pose_buffer	PackPose item mobys (medium)	
 D_L08_00266380	g_hero_item_records	records stride per slot (medium)	
@@ -12242,7 +12242,7 @@ D_L00_001A7CE0	g_hero_item_time_scale	multiplied by 1/60 (medium)
 D_001B4580	g_hero_joint_buffer	hero joints and previousJoints	
 D_L19_00261010	g_hero_l19_blend_table	blend by clock (medium)	
 D_L19_00260E20	g_hero_l19_float_sequences	rows of 25 floats (medium)	
-D_L19_0025F110	g_hero_l19_motion_params	hero float fields (medium)	
+D_L19_0025F110	g_hero_joint_eases_l19	0xB0-byte joint turns of the hero, eased by hero_ease_update	
 D_L19_001B2504	g_hero_l19_pad_state_word	transition test (medium)	
 D_L19_0025EF00	g_hero_l19_slot_records	0x70 byte records (medium)	
 D_L19_00260FB0	g_hero_l19_state_data	assigned PTR (medium)	
@@ -12265,15 +12265,15 @@ D_L04_001A8FF4	g_hero_l04_lock_flag_b	nonzero checks (medium)
 D_L09_001A8FF4	g_hero_l09_lock_flag_b	zero test for states (medium)	
 D_L20_001A8FF4	g_hero_l20_lock_flag_b	flag blocks state changes (medium)	
 D_L00_001A8FF0	g_hero_locked_flag	gate in 41 files (medium)	
-D_L00_001A7E40	g_hero_manipulator_ids	AttachManipulator ids (medium)	
+D_L00_001A7E40	g_hero_blink_joints	joints of Hero.manipulators	
 D_L13_001A9010	g_hero_map_action_flag	map 2 triggers action (medium)	
 D_L22_001A9010	g_hero_map_event_flag	checked on map 2 (medium)	
 D_0018A550	g_hero_matrix	matrix mul and copy (medium)	
 D_L08_001B9D30	g_hero_l08_matrix	matrix arg (medium)	
-D_L08_001B9B18	g_hero_l08_matrix_block	byte block with matrices (medium)	
+D_L08_001B9B18	g_camera_l08_yaw	the camera's rot[2]	
 D_L11_001BA8D8	g_camera_l11_yaw	the camera of this level + 0x158; copied to the hero's yaw (was g_hero_l11_matrix_block)	
-D_L19_001B9A58	g_hero_l19_matrix_block	matrix vec3 target (medium)	
-D_L18_001B97D8	g_hero_matrix_source	matrix_mul_vec3 and rotation (medium)	
+D_L19_001B9A58	g_camera_l19_yaw	the camera's rot[2]	
+D_L18_001B97D8	g_camera_l18_yaw	the camera's rot[2]	
 D_L01_001B94D8	g_camera_l01_yaw	the camera of this level + 0x158; copied to the hero's yaw (was g_hero_matrix_work)	
 D_L01_001A8A44	g_hero_misc_flag	zeroed in a file (medium)	
 D_L04_001AF90C	g_hero_l04_moby	pulled toward hero	
@@ -12286,8 +12286,8 @@ D_L19_001A8F00	g_hero_l19_mode	compared to mode values (medium)
 D_L18_001A7B0B	g_hero_mode_flag	byte flag check (medium)	
 D_001A8F00	g_hero_mode_state	compared with 2 and 6 (medium)	
 D_L22_001A8F00	g_hero_l22_mode_state	compared with 2 4 6 (medium)	
-D_L03_00260710	g_hero_l03_motion_params	Hero float fields (medium)	
-D_L18_00265590	g_hero_l18_motion_params	Hero f fields written (medium)	
+D_L03_00260710	g_hero_joint_eases_l03	0xB0-byte joint turns of the hero, eased by hero_ease_update	
+D_L18_00265590	g_hero_joint_eases_l18	0xB0-byte joint turns of the hero, eased by hero_ease_update	
 D_L23_00260310	g_hero_l23_motion_params	FLD floats in hero state machine (medium)	
 D_L01_00189F90	g_hero_move_speed_threshold	compared in move state by speed (medium)	
 D_L07_0025C000	g_hero_move_table	0x70 byte records (medium)	
@@ -12366,9 +12366,9 @@ D_L07_001B1730	g_hero_l07_reset_position	passed to hero reset (medium)
 D_L18_001B0500	g_hero_l18_reset_position	passed to hero_reset_position_and_direction	
 D_L19_001B0A70	g_hero_l19_reset_position	reset position arg (medium)	
 D_L00_001B8DD0	g_hero_saved_vector	qcopy to hero (medium)	
-D_L00_001B18E0	g_hero_scalar_transition_value	approach value (medium)	
+D_L00_001B18E0	g_level_black_fade	0 to 1, how black the picture is; cam_update_black_fade moves it	
 D_L03_00291DB0	g_hero_scale_table	scales vector by index (medium)	
-D_L00_001B18E4	g_hero_second_scalar_transition_value	approach value (medium)	
+D_L00_001B18E4	g_level_white_fade	0 to 1, how white the picture is; cam_update_white_fade moves it	
 D_L22_0028F5F0	g_hero_shared_table	shared_table by float index (medium)	
 D_00189F80	g_hero_shrink_vector	shrink vector (medium)	
 D_L03_00260774	g_hero_l03_signed_scalar	set to plus or minus (medium)	
@@ -12424,32 +12424,32 @@ D_L06_001B06E8	g_hero_spring_distance	spring float to goal (medium)
 D_L04_001B9540	g_camera_l04_state	the camera of this level: 0x140 before its position (was g_hero_l04_state)	
 D_L05_001B9580	g_camera_l05_state	the camera of this level: 0x140 before its position (was g_hero_l05_state)	
 D_L25_001B90C0	g_hero_l25_state	float view of hero fields (medium)	
-D_L26_001B8A40	g_hero_l26_state	float view of hero fields (medium)	
-D_L03_001B9840	g_hero_l03_state_alias	Hero struct fields (medium)	
-D_L16_0025D710	g_hero_l16_state_alias	cast to Hero, float fields written (medium)	
-D_L20_00267210	g_hero_l20_state_alias	cast to Hero (medium)	
+D_L26_001B8A40	g_camera_l26_state	camera state of the level (CameraSystem)	
+D_L03_001B9840	g_camera_l03_state	camera state of the level (CameraSystem)	
+D_L16_0025D710	g_hero_joint_eases_l16	0xB0-byte joint turns of the hero, eased by hero_ease_update	
+D_L20_00267210	g_hero_joint_eases_l20	0xB0-byte joint turns of the hero, eased by hero_ease_update	
 D_0018A0E0	g_hero_state_block	hero position vectors	
 D_0018BE50	g_hero_state_block_2	char base with negative offsets (medium)	
 D_L01_00189E20	g_hero_l01_state_block	used as hero struct pointer (medium)	
-D_L03_00189E20	g_hero_l03_state_block	hero state	
-D_L07_001B90C0	g_hero_l07_state_block	hero struct fields (medium)	
-D_L09_0025EA90	g_hero_l09_state_block	from uses (medium)	
+D_L03_00189E20	g_hero_l03	the hero, as level 3's code names it	
+D_L07_001B90C0	g_camera_l07_state	camera state of the level (CameraSystem)	
+D_L09_0025EA90	g_hero_joint_eases_l09	0xB0-byte joint turns of the hero, eased by hero_ease_update	
 D_L11_001BA780	g_camera_l11_state	the camera of this level: 0x140 before its position (was g_hero_l11_state_block)	
-D_L19_001B9900	g_hero_l19_state_block	Hero struct view (medium)	
+D_L19_001B9900	g_camera_l19_state	camera state of the level (CameraSystem)	
 D_L22_001B9B40	g_camera_l22_state	the camera of this level: 0x140 before its position (was g_hero_l22_state_block)	
-D_L23_001BA500	g_hero_l23_state_block	FLD offsets in hero state machine (medium)	
-D_L07_001B9218	g_hero_state_block_b	hero struct offset (medium)	
+D_L23_001BA500	g_camera_l23_state	camera state of the level (CameraSystem)	
+D_L07_001B9218	g_camera_l07_yaw	the camera's rot[2]	
 D_L03_001ACEA8	g_hero_state_buffer	buffer cast (medium)	
 D_L11_001A7E00	g_hero_l11_state_byte_table	pointer stored in state (medium)	
 D_L18_001ACE68	g_hero_l18_state_byte_table	address taken (medium)	
 D_L07_001ACEA8	g_hero_state_bytes	byte array cast (medium)	
-D_L01_0025D110	g_hero_l01_state_copy	cast to Hero (medium)	
-D_L08_00266590	g_hero_l08_state_copy	cast to Hero (medium)	
-D_L12_001B9CC0	g_hero_state_copy_a	Hero cast (medium)	
-D_L12_001B9E18	g_hero_state_copy_b	Hero cast (medium)	
+D_L01_0025D110	g_hero_joint_eases_l01	0xB0-byte joint turns of the hero, eased by hero_ease_update	
+D_L08_00266590	g_hero_joint_eases_l08	0xB0-byte joint turns of the hero, eased by hero_ease_update	
+D_L12_001B9CC0	g_camera_l12_state	camera state of the level (CameraSystem)	
+D_L12_001B9E18	g_camera_l12_yaw	the camera's rot[2]	
 D_L04_001ACE68	g_hero_l04_state_data	u8 pointer taken (medium)	
 D_L09_001A7E00	g_hero_l09_state_data	PTR 0x444 in set state (medium)	
-D_L11_00189EA0	g_hero_l11_state_data	hero state bytes accessed (medium)	
+D_L11_00189EA0	g_hero_l11_position	the hero's motion.pos	
 D_L16_001ACE68	g_hero_l16_state_data	pointer in handler (medium)	
 D_L09_00260930	g_hero_state_data_block	from uses (medium)	
 D_L12_001ACEE8	g_hero_l12_state_data_bytes	address taken (medium)	
@@ -12461,7 +12461,7 @@ D_L04_00276BB0	g_hero_l04_state_data_table	PTR 0x444 data (medium)
 D_L09_00260610	g_hero_state_def_table	from uses (medium)	
 D_L04_00276890	g_hero_state_entries	indexed by hero state	
 D_L04_001B9698	g_camera_l04_yaw	the camera of this level + 0x158; copied to the hero's yaw (was g_hero_l04_state_extra)	
-D_L18_001B9680	g_hero_l18_state_extra	Hero fields, set by state machine (medium)	
+D_L18_001B9680	g_camera_l18_state	camera state of the level (CameraSystem)	
 D_00138354	g_hero_state_flags	hero update flag (medium)	
 D_L07_001A7CD8	g_hero_l07_state_float_a	stored to hero fields (medium)	
 D_L20_001A7CD8	g_hero_l20_state_float_a	set_state float const (medium)	
@@ -12473,7 +12473,7 @@ D_L01_001A7CDC	g_hero_l01_state_float_param_b	float stored into hero state (medi
 D_L09_001A7CDC	g_hero_l09_state_float_param_b	float in set state (medium)	
 D_L04_00276A20	g_hero_state_float_rows	rows of 25 floats (medium)	
 D_L09_002607A0	g_hero_state_float_sequences	from uses (medium)	
-D_L15_001B9680	g_hero_l15_state_floats	hero position floats (medium)	
+D_L15_001B9680	g_camera_l15_state	camera state of the level (CameraSystem)	
 D_L17_001B9A80	g_hero_l17_state_floats	float reads at offsets (medium)	
 D_L07_0025DD90	g_hero_state_info_table	0x2C byte records (medium)	
 D_L20_001ACEE8	g_hero_state_machine_bytes	byte data cast to int (medium)	
@@ -12519,8 +12519,8 @@ D_L08_001A8A48	g_hero_l08_transition_flag	cleared in transitions (medium)
 D_L19_001A8A48	g_hero_l19_transition_flag	cleared in decide (medium)	
 D_L04_00274B00	g_hero_transition_records	rec stride 0x70 (medium)	
 D_L22_0025DE90	g_hero_tuning_block	FLD floats (medium)	
-D_L04_00274D10	g_hero_l04_tuning_params	Hero floats set (medium)	
-D_L07_0025C210	g_hero_l07_tuning_params	hero struct float fields (medium)	
+D_L04_00274D10	g_hero_joint_eases_l04	0xB0-byte joint turns of the hero, eased by hero_ease_update	
+D_L07_0025C210	g_hero_joint_eases_l07	0xB0-byte joint turns of the hero, eased by hero_ease_update	
 D_00189EB0	g_hero_turn_rotation	euler_to_matrix arg (medium)	
 D_L18_002655F4	g_hero_turn_value	signed float (medium)	
 D_L22_001A7CF8	g_hero_update_rate	assigned to rate (medium)	
@@ -13160,7 +13160,7 @@ D_L02_001A9460	g_intro_frame_table	frame table (medium)
 D_L02_001A9420	g_intro_overlay_quad	DrawQuad arg (medium)	
 D_L02_001B2FE4	g_intro_overlay_value	set from frame table (medium)	
 D_001A7B00	g_inventory_have_flags	have-flag table comment	
-D_L25_0029C320	g_inventory_table	count and maximum per item	
+D_L25_0029C320	g_ship_items_l25	level 25's copy of g_ship_items	
 D_001A7BA4	g_invert_aim_option	negates rate (medium)	
 D_001A7290	g_iop_block_table	iop_send_block fills (medium)	
 D_0013474C	g_iop_loadfile_magic	memcmp 4 bytes (medium)	
@@ -13235,7 +13235,7 @@ D_001AE4F8	g_item_grid_widget_defaults_b	use in menu code (medium)
 D_001AE648	g_item_grid_x_offsets	use in menu code (medium)	
 D_001AE658	g_item_grid_y_offsets	use in menu code (medium)	
 D_L00_001B5C00	g_item_large_anim_buffers	slot buffers	
-D_001AB9B0	g_item_list_cursor	row cursor	
+D_001AB9B0	g_monsterpedia_cursor	the monster that the page shows	
 D_001A7B88	g_item_list_end	list end marker (medium)	
 D_001AB9B8	g_item_list_next_row	down search	
 D_001AB9B4	g_item_list_prev_row	up search	
@@ -13256,7 +13256,7 @@ D_L04_001AE4CC	g_item_menu_list_offset_y	list offset plus pos (medium)
 D_L04_001AE4B0	g_item_menu_second_offset_x	widget offset plus pos (medium)	
 D_L04_001AE4B4	g_item_menu_second_offset_y	widget offset plus pos (medium)	
 D_L11_001CAEA0	g_item_menu_state	selected field (medium)	
-D_00264630	g_item_menu_table	value and stats per item (medium)	
+D_00264630	g_monsterpedia_entries	class, name, text, size, planet and four bars of each monster	
 D_L04_001AE4B8	g_item_menu_third_offset_x	widget offset plus pos (medium)	
 D_L04_001AE4BC	g_item_menu_third_offset_y	widget offset plus pos (medium)	
 D_L18_001B1D30	g_item_piece_offset	explode pieces arg (medium)	
@@ -14230,7 +14230,7 @@ D_001A9428	g_map_coefficient_table	indexed by value mod 2 times 16 (medium)
 D_00255ED0	g_map_coefficient_table_2	Quad16 per level index	
 D_001A9638	g_map_color_table	colors array of 10 (medium)	
 D_00255C30	g_map_endpoint_table	x0 y0 x1 y1 per level	
-D_00258BA0	g_map_entry_lists	list by overlay index (medium)	
+D_00258BA0	g_level_mission_lists	missions of each level: text ids 4434..4591 and two conditions	
 D_L00_001A9010	g_map_event_flag	checked with map index (medium)	
 D_001395CA	g_map_event_flag_a	map index check (medium)	
 D_001395E5	g_map_event_flag_b	map index check (medium)	
@@ -14290,7 +14290,7 @@ D_001ADD9C	g_map_screen_offset_y_third	layout offset (medium)
 D_001AA4F0	g_map_select_list	indexed by selection	
 D_001F291B	g_map_selection_flag	cleared on cancel and anim (medium)	
 D_001A9DB0	g_map_selector_enabled	tested in func_0029DEA8 (medium)	
-D_00258C10	g_map_selector_entries	entries by selector (medium)	
+D_00258C10	g_map_marker_lists	markers of the map of each level, read by map_layout_markers	
 D_001A9598	g_map_selector_locked	guards map selector assign (medium)	
 D_001A95DC	g_map_sprite_height_scale_a	sprite height scale (medium)	
 D_001A95E4	g_map_sprite_height_scale_b	sprite height scale (medium)	
@@ -14730,7 +14730,7 @@ D_00139591	g_miniturret_weapon_index	weapon table index (medium)
 D_001A8D28	g_misc_data_block	address taken (medium)	
 D_001A8D18	g_misc_return_word	returned word (medium)	
 D_001A7C01	g_mission_active_flag	mission timer set (medium)	
-D_001A9AB8	g_mission_circle_menu	passed to circle_menu_init_entries (medium)	
+D_001A9AB8	g_ship_weapon_menu_circle	circle menu of the ship's weapon wheel	
 D_L10_001B1394	g_mission_completed_first	from uses	
 D_L10_001B1398	g_mission_completed_second	from uses	
 D_L10_001B139C	g_mission_completed_third	from uses	
@@ -14738,11 +14738,11 @@ D_L25_001B209C	g_mission_entity_base	base address for qcopy (medium)
 D_L25_001B0CF8	g_mission_family_mobys_removed	one-shot flag (medium)	
 D_L01_001B23A0	g_mission_flags	flags per group	
 D_L25_001B3058	g_mission_last_map_index	saved map index (medium)	
-D_001A9A50	g_mission_menu_depth	counter dec and clamp (medium)	
-D_001A9A60	g_mission_menu_field	address passed to menu_set_field (medium)	
-D_001A9AD8	g_mission_menu_flag	set and cleared in menu (medium)	
-D_001A9AC8	g_mission_menu_ids	four mission ids	
-D_001A9A58	g_mission_menu_result	assigned result if negative (medium)	
+D_001A9A50	g_ship_weapon_menu_depth	set while the ship's weapon wheel may run	
+D_001A9A60	g_ship_weapon_menu_list	direction list of the ship's weapon wheel	
+D_001A9AD8	g_ship_weapon_menu_held	triangle was held: the wheel is open	
+D_001A9AC8	g_ship_weapon_menu_slots	the four weapon rows on the wheel	
+D_001A9A58	g_ship_weapon_menu_result	the direction that was picked	
 D_L25_001B0CE0	g_mission_moby	assigned mission_moby	
 D_L10_00221CFC	g_mission_progress_flag	zeroed on mission updates (medium)	
 D_L10_001B1428	g_mission_record_index	from uses	
@@ -14751,7 +14751,7 @@ D_L10_001AA7A0	g_mission_reset_callback	from uses
 D_L10_001B2048	g_mission_reward_level	compared with thresholds, modulo 50 (medium)	
 D_L10_001A8F00	g_mission_reward_state	from uses (medium)	
 D_L10_001395B8	g_mission_save_block	from uses	
-D_001A9A54	g_mission_select_enabled	set by enable update	
+D_001A9A54	g_ship_weapon_menu_enabled	the wheel is on	
 D_L10_00221CD0	g_mission_state	MissionState fields	
 D_L10_001B3550	g_mission_time_value	split into time parts (medium)	
 D_L10_001B3554	g_mission_timer_a	set to 540 in state (medium)	
@@ -14978,7 +14978,7 @@ D_L19_001C9FC0	g_mover_var_index	vars float offset (medium)
 D_001B23D4	g_movie_audio_buffer	audio blocks	
 D_0026185A	g_movie_availability_table	entry table for availability (medium)	
 D_001B23C8	g_movie_buffer_base	buffer offsets (medium)	
-D_001A7AB8	g_movie_channel_flags	key channel bits (medium)	
+D_001A7AB8	g_weapon_mods_for_sale	one byte for each item, two bits for each mod	
 D_00261858	g_movie_entries	enabled and text per entry	
 D_001B2210	g_movie_file_entry	mpeg begin (medium)	
 D_001B2218	g_movie_flag	mpeg begin (medium)	
@@ -14989,7 +14989,7 @@ D_0025C3A8	g_movie_menu_flag_targets	movie list input (medium)
 D_001B2214	g_movie_mode	mpeg begin (medium)	
 D_001B221C	g_movie_music_stream	music stream id (medium)	
 D_001B2208	g_movie_sector	mpeg begin (medium)	
-D_001A7A80	g_movie_seen_flags	mpeg play mask (medium)	
+D_001A7A80	g_weapon_mods_owned	one byte for each item: bit 2n owned, bit 2n+1 with 2n: it is on (assumed)	
 D_001B220C	g_movie_size	mpeg size (medium)	
 D_001BAD78	g_movie_state_flags	checked in cutscene end and mpeg resume (medium)	
 D_L00_0022FF00	g_movie_state_words	mpeg_play_movie zeroed (medium)	
@@ -16343,7 +16343,7 @@ D_L16_001B02E8	g_render_quad_uv_table	FillQuadPacket float table (medium)
 D_L01_001BD9C0	g_render_scales	scale0 scale1	
 D_L00_001AA0F8	g_render_state_word	set 0xE0 or 0 (medium)	
 D_0018C2EC	g_request_enabled_flag	zero returns -1 in request code (medium)	
-D_00139768	g_request_flag_table	bit table words	
+D_00139768	g_scene_played_bits	one bit for each scene; scene_start_sequence_for_state and the scene triggers set it, missions test it	
 D_001A63D4	g_request_prev_state	old_state stored (medium)	
 D_L00_001BEFC0	g_request_l00_queue	req_push_queue and launch	
 D_L04_001BF880	g_request_l04_queue	req_push_queue	
@@ -16388,7 +16388,7 @@ D_001B1D30	g_reward_moby_slots	RewardMoby pointer pair (medium)
 D_001A8688	g_reward_scale_table_a	nibble lookup reward (medium)	
 D_001A8690	g_reward_scale_table_b	nibble lookup reward (medium)	
 D_001A9E70	g_reward_slot_index	index into slot tables, -1 none (medium)	
-D_L10_002A3C70	g_reward_slot_table	40 byte reward slots	
+D_L10_002A3C70	g_ship_items_l10	level 10's copy of g_ship_items	
 D_L13_002AA9F0	g_reward_switch_links	per map per idx lists (medium)	
 D_L10_001B1448	g_reward_table_first	from uses (medium)	
 D_L10_001B146C	g_reward_table_fourth	from uses (medium)	
@@ -17619,7 +17619,7 @@ D_L12_001B1858	g_slot_timer_effect_param	func arg (medium)
 D_L12_001B1834	g_slot_timer_reset_value	stored to state+0x2E8 (medium)	
 D_L12_001B1838	g_slot_timer_threshold	compared to state+0x2E0 (medium)	
 D_PAL_001B09F0	g_slot_u_increment	added to slot u (medium)	
-D_002A1800	g_slot_value_table	slot value and limit clamped add/sub	
+D_002A1800	g_ship_items_space	g_ship_items as the code shared by the space levels sees it	
 D_L04_001BCE48	g_slot_l04_value_table	table_set_slot_values	
 D_001AA3D8	g_slow_fade_scale	FastVecScale factor (medium)	
 D_001B1680	g_small_data_value	set by small value refresh (medium)	
@@ -18182,7 +18182,7 @@ D_L12_001B12F4	g_sparkle_trail_step	per-index step (medium)
 D_L12_001B12C4	g_sparkle_trail_velocity_a	random direction speed per frame (medium)	
 D_L12_001B12C8	g_sparkle_trail_velocity_b	random direction speed per frame (medium)	
 D_L16_001B1600	g_sparkle_triangle	triangle rows copied	
-D_L05_002A1800	g_spawn_entry_table	SpawnEntry 40 bytes (medium)	
+D_L05_002A1800	g_ship_items_l05	level 05's copy of g_ship_items (same 15 rows in its data)	
 D_L05_001FB220	g_spawn_list_table	lists by object byte (medium)	
 D_L22_001C00E0	g_spawn_point	Vec copied as position (medium)	
 D_L00_001AD4F0	g_spawn_second_mode_table	indexed by model head index (medium)	
@@ -20994,7 +20994,7 @@ D_L00_0027DD00	g_update_record_table	key busy fields (medium)
 D_001B9340	g_upload_slots	Upload array by slot index	
 D_L18_001B0610	g_upward_particle_offset	matrix_mul_vec3 in part_spawn_upward (medium)	
 D_L18_001B06F8	g_upward_particle_settings	ParticleSettings upward spawn	
-D_00262958	g_used_entry_table	find last used entry (medium)	
+D_00262958	g_ship_items_owned	g_ship_items + 0x18: not 0 when the player has the row	
 D_L20_001B23EC	g_vanish_sweep_radius	coll sweep arg (medium)	
 D_L00_0029F0D0	g_vaporizer_beam_ring_vertices	ring vertex scaled	
 D_L00_001B05D0	g_vaporizer_blend_angle	blend interp (medium)	
@@ -21659,7 +21659,7 @@ D_0026BCF0	g_weapon_records	224-byte weapon records (medium)
 D_0018B068	g_weapon_slot	used as ammo slot	
 D_00262570	g_weapon_table_2	WeaponEntry by item slot	
 D_L13_0026D270	g_weapon_l13_table	Material per item slot (medium)	
-D_L15_0029FD80	g_item_l15_record_table	value maxLevel icon per weapon	
+D_L15_0029FD80	g_ship_items_l15	level 15's copy of g_ship_items	
 D_L18_0026BCF0	g_weapon_l18_table	indexed by item slot	
 D_L22_002645F0	g_weapon_l22_table	indexed by item slot record	
 D_001B17BC	g_weapon_target_candidates	candidate lists indexed (medium)	
@@ -21926,7 +21926,7 @@ func_PAL_L00_002AC460	ProbeHeroAirborneWallContact_pal	PAL version of ProbeHeroA
 func_PAL_L01_002AE010	ProbeLedgeGrab_pal	PAL version of ProbeLedgeGrab (func_L01_002AE128; carry: changed)	
 func_PAL_L00_002C97E0	ProcessHeroEquippedItemInput_pal	PAL version of ProcessHeroEquippedItemInput (func_L00_002C9448; carry: changed)	
 func_PAL_L01_002C1C58	ProcessHeroItemActionInput_pal	PAL version of ProcessHeroItemActionInput (func_L01_002C1A70; carry: changed)	
-func_PAL_0029C2A8	RefreshMissionMenuItems_pal	PAL version of RefreshMissionMenuItems (func_0029B910; carry: cut) (medium)	
+func_PAL_0029C2A8	refresh_ship_weapon_menu_items_pal	PAL version of refresh_ship_weapon_menu_items	
 func_PAL_0027C258	RenderFrame_pal	PAL version of RenderFrame (func_0027BD70; carry: changed)	
 func_US2_0027C3D0	RenderFrame_us2	US2 version of RenderFrame (func_0027BD70; carry: changed)	
 func_US2_002D6E98	RenderLocalizedUiEntryList_us2	US2 version of RenderLocalizedUiEntryList (func_002D6230; carry: changed)	
@@ -24022,7 +24022,7 @@ func_PAL_L00_003CC93C	UpdateLockOnWeapon_pal	pal copy of UpdateLockOnWeapon
 func_PAL_00349450	weapon_screen_update_marks_pal	v1.01 func_003472B8 ref_003472B8	
 func_PAL_002D6A98	menu_list_update_pal	counterpart func_002D5EC0	
 func_PAL_002DB044	UpdateMenuResourceStream_pal	counterpart func_002DA328	
-func_PAL_0029C498	UpdateMissionSelectionMenu_pal	counterpart UpdateMissionSelectionMenu	
+func_PAL_0029C498	update_ship_weapon_menu_pal	PAL version of update_ship_weapon_menu	
 func_PAL_L00_003B16B8	UpdateMobyLinks_pal	PAL copy of func_L00_003ADEA0	
 func_PAL_00287018	UpdateModalState_pal	PAL copy of func_00286738	
 func_US2_00287140	UpdateModalState_us2	copy of func_00286738	
@@ -25286,7 +25286,7 @@ func_PAL_0029D2B8	menu_update_list_page_pal	menu panel wrapper, v1.01 twin of sa
 func_PAL_0029CC98	menu_update_list_screen_pal	menu panel wrapper, v1.01 twin of same callee	
 func_PAL_0029CD38	menu_update_map_screen_pal	menu panel wrapper, v1.01 twin of same callee	
 func_PAL_0029CC28	menu_update_mission_screen_pal	menu panel wrapper, v1.01 twin of same callee	
-func_PAL_0029C3C0	menu_update_mission_select_enable_pal	counterpart menu_update_mission_select_enable	
+func_PAL_0029C3C0	update_ship_weapon_menu_enable_pal	PAL version of update_ship_weapon_menu_enable	
 func_PAL_0029D248	menu_update_widescreen_screen_pal	menu panel wrapper, v1.01 twin of same callee	
 func_PAL_002CB710	menu_update_pause_pal	counterpart func_002CA8A8	
 func_PAL_0029D1D8	menu_update_progressive_scan_screen_pal	menu panel wrapper, v1.01 twin of same callee	
@@ -25317,8 +25317,8 @@ func_PAL_00305470	miniturret_glove_update_pal	PAL copy of func_00304210
 func_PAL_L00_0038ACC8	miniturret_spawn_shot_pal	counterpart 00387CA8	
 func_PAL_L10_00429880	mission_first_update_pal	counterpart func_L10_00424028	
 func_US2_L10_00425CD8	mission_first_update_us2	copy of func_L10_00424028	
-func_US2_0029C700	mission_menu_refresh_items_us2	refreshes four mission items	
-func_US2_0029C8F0	mission_menu_update_us2	mission select button and selection	
+func_US2_0029C700	refresh_ship_weapon_menu_items_us2	v2.00 version of refresh_ship_weapon_menu_items	
+func_US2_0029C8F0	update_ship_weapon_menu_us2	v2.00 version of update_ship_weapon_menu	
 func_PAL_L10_00428D58	mission_reset_counters_alt_pal	PAL copy of func_L10_00423698	
 func_US2_L10_004251D0	mission_reset_counters_alt_us2	copy of mission_reset_counters_alt L10_00423698	
 func_PAL_L10_00428C8C	mission_reset_counters_pal	PAL copy of func_L10_004235A0	
@@ -25334,8 +25334,8 @@ func_PAL_0033B218	mission_screen_place_parts_pal	PAL copy of func_00339320
 func_PAL_0033B520	popup_construct_pal	slot of func_003395F8 (medium)	
 func_PAL_L10_00429B20	mission_second_update_pal	counterpart func_L10_00424290	
 func_US2_L10_00425F48	mission_second_update_us2	copy of func_L10_00424290	
-func_US2_0029CCB8	mission_select_draw_us2	draws circle menu	
-func_US2_0029C818	mission_select_refresh_us2	enables mission circle menu	
+func_US2_0029CCB8	ship_weapon_menu_draw_us2	draws the ship's weapon wheel	
+func_US2_0029C818	update_ship_weapon_menu_enable_us2	v2.00 version of update_ship_weapon_menu_enable	
 func_US2_0029CA88	mission_select_reset_us2	sets saved value to -1 (medium)	
 func_PAL_L10_00429D08	mission_third_update_pal	counterpart func_L10_00424448	
 func_US2_L10_00426130	mission_third_update_us2	copy of func_L10_00424448	
@@ -26541,3 +26541,5 @@ func_L00_00314D40	compute_model_joint_matrices	(assumed) the code of compute_mob
 func_L00_00316F60	compute_moby_joint_matrices_spr	(assumed) the same start as capture_moby_blend_pose, and leaves the joints in the scratchpad	
 func_002E31E8	list_shrubs_in_light	writes the numbers of the shrubs that a point light touches (was vec_transform_vectors_vu0)	override
 func_002E4388	vec_transform_vectors_vu0_alt	asm uses VU0 ops (was TransformVectorsVu0Alt)	
+func_0029B910	refresh_ship_weapon_menu_items	fills the four entries from g_ship_items_2 (weapons, not missions)	override
+func_0029BB30	update_ship_weapon_menu	the wheel for one frame: triangle opens it, the stick picks a weapon of the ship	override

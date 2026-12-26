@@ -5,33 +5,11 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "globals/camera_override_slot.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
-extern s32  func_31BA30(s32 a0, s32 a1);
-extern s32  func_31B9F0(s32 a0);
-extern f32  func_2F0000(f32 a0, f32 a1);
-extern f32  func_2EF670(f32 a0, f32 a1);
-extern f32  func_2EF110(f32 *a0);
 extern f32 g_fan_float_table[] __attribute__((sda));
 extern f32 g_trail_projectile_scale __attribute__((sda));
-typedef struct {
-    f32 f00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    f32 f10;
-    f32 f14;
-    u8  b18;
-    u8  b19;
-    u16 h1A;
-    u16 pad1C;
-    u8  b1E;
-    u8  b1F;
-    u8  pad20[0x10];
-    u16 h30;
-    u16 h32;
-    s32 i34;
-} ObjectView;
-extern ObjectView *g_camera_override_slot __attribute__((sda));
+extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
 extern u8  *g_moby_record_base;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
@@ -53,20 +31,20 @@ void shared_record_reset_update_pal(char *moby)
         u32 pending = g_shared_record_pending;
 
         if (pending == 0) {
-            g_camera_override_slot->f00 = -1.0f;
-            g_camera_override_slot->f04 = -1.0f;
-            g_camera_override_slot->f08 = -1.0f;
-            g_camera_override_slot->f0C = -1.0f;
-            g_camera_override_slot->f10 = -1.0f;
-            g_camera_override_slot->f14 = -1.0f;
-            g_camera_override_slot->b18 = 0;
-            g_camera_override_slot->b19 = 0;
-            g_camera_override_slot->h1A = 0;
-            g_camera_override_slot->b1E = 0;
-            g_camera_override_slot->b1F = 0;
-            g_camera_override_slot->h30 = 0;
-            g_camera_override_slot->i34 = 6;
-            g_camera_override_slot->h32 = 100;
+            g_camera_override_slot->unk_000 = -1.0f;
+            g_camera_override_slot->unk_004 = -1.0f;
+            g_camera_override_slot->unk_008 = -1.0f;
+            g_camera_override_slot->f0_c = -1.0f;
+            g_camera_override_slot->unk_010 = -1.0f;
+            g_camera_override_slot->unk_014 = -1.0f;
+            g_camera_override_slot->unk_018 = 0;
+            g_camera_override_slot->unk_019 = 0;
+            g_camera_override_slot->h1_a = 0;
+            g_camera_override_slot->b1_e = 0;
+            g_camera_override_slot->b1_f = 0;
+            g_camera_override_slot->unk_030 = 0;
+            g_camera_override_slot->unk_034 = 6;
+            g_camera_override_slot->unk_032 = 100;
         } else {
             g_shared_record_pending = 0;
         }

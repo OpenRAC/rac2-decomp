@@ -6,7 +6,7 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "globals/conversation_entry_list.h"
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
@@ -18,7 +18,6 @@ extern char g_camera_l04_position[];
 
 /* Projects the object into the screen, and while its position is inside the
    view asks the level's cursor helper to follow it. */
-
 
 extern u16 **g_light_id_lists;
 extern u8 *g_light_record_table;
@@ -41,15 +40,7 @@ extern f32 g_effect_scale_z;
 /* barlow_linked_fade_out_update reads g_current_map_index through $gp; it is in
    src/levels/04_barlow/barlow_linked_fade_out_update.c. */
 
-/* The level's list of live objects: the count is at +0x44 and the entries at +0x18C. */
-typedef struct {
-    u8 pad00[0x44];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    u32 *entries[16];
-} L04Base004;
-
-extern L04Base004 g_conversation_entry_list;
+extern ConversationEntryList g_conversation_entry_list;
 
 /* Walks the level's list of objects and, for the one with the object's own id, asks the
    level's helper to clear it and sets the level's three timers. */

@@ -7,7 +7,8 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-
+#include "globals/init_context.h"
+#include "globals/moby_spawn_state_flags_b.h"
 
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern void part_spawn_dust_burst(void *, void *, int, float, float, float, float, float, float);
@@ -23,21 +24,12 @@ extern void part_l08_spawn_spark_shower(void *, void *);
 extern char *g_hero_moby_target NOT_SDA;
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_str_effect_name[] __attribute__((sda));
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a;
 extern unsigned char g_moby_state_flags[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern s32 g_moby_array __attribute__((sda));
-typedef struct {
-    int state;
-    char pad04[8];
-    int mode;
-    char pad10[0x18];
-    float height;
-    char pad2C[0xC];
-    float secondHeight;
-} HeightGate;
-extern HeightGate g_init_context;
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_b;
+extern InitContext g_init_context;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 extern unsigned char g_moby_nibble_table[];
 
 extern int g_current_map_index MACRO_ADDR;
@@ -67,8 +59,8 @@ void sandfly_update(Moby *actor) {
         if (height < g_init_context.height && g_init_context.state == 1) return;
         if (g_init_context.height < height && g_init_context.state == 0) return;
         if (mode == 2) {
-            if (g_init_context.secondHeight < height && g_init_context.state == 1) return;
-            if (height < g_init_context.secondHeight && g_init_context.state == mode) return;
+            if (g_init_context.second_height < height && g_init_context.state == 1) return;
+            if (height < g_init_context.second_height && g_init_context.state == mode) return;
         }
     }
     vars = actor->pvars;

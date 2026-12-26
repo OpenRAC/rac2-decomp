@@ -99,4 +99,4 @@ void mpeg_output_picture(MpegDecoder *dec, MpegRefImage *pic) {
     r1_func_00129C78(dec);
 }
 
-ASM_FUNC("asm/core", func_0012DF18);
+ASM_FUNC("asm/core", mpeg_convert_picture_colors);

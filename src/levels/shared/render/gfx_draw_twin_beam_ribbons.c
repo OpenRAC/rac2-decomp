@@ -1,10 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 typedef int EffectWord __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
@@ -16,7 +16,7 @@ typedef struct {
 } EffectPacket;
 #define EFFECT_COPY(destination, source) (*(EffectWord *)(destination) = *(EffectWord *)(source))
 
-extern CameraPosition g_twin_beam_camera_view;
+extern CameraSystem g_twin_beam_camera_view;
 
 /* Construct two camera-facing ribbons with independently sized end caps. */
 void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
@@ -90,7 +90,7 @@ void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
     }
     FastVecSub(&basis[0], &endPoint, &startPoint);
     vec_scale_to_length(&basis[0], &basis[0], 1.0f);
-    FastVecSub(&basis[1], &g_twin_beam_camera_view.position, &startPoint);
+    FastVecSub(&basis[1], &g_twin_beam_camera_view.pos, &startPoint);
     FastVecCross(&basis[2], &basis[1], &basis[0]);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
     FastVecCross(&basis[1], &basis[0], &basis[2]);

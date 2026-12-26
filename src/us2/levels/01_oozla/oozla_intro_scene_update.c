@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "globals/ship_trail_state.h"
 
 /* oozla_intro_scene_update_us2, the USA v2.00 copy of oozla_intro_scene_update: the same C, where the 0xFA0
  * test also requires g_current_map_index != 0x33. kind holds 0xFA0 ahead of its compare: its longer life
@@ -25,16 +26,7 @@ extern int g_current_map_index;
 extern int g_oozla_intro_frame_start __attribute__((sda));
 extern int g_oozla_intro_frame_end __attribute__((sda));
 extern int g_oozla_intro_started;
-typedef struct SceneManager {
-    char prefix[0x30];
-    int mode;
-    int frame;
-    char gap38[0xC];
-    short count;
-    char gap46[0x146];
-    char *entries[0];
-} SceneManager;
-extern SceneManager g_ship_trail_state;
+extern ShipTrailState g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
 extern void UpdateEquipmentPieces_us2(char *);

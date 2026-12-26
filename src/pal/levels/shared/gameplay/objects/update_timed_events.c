@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/ring_entry.h"
 
-typedef struct { int time; short counter,delay,active,pad; } Event;
-extern Event g_ring_table[];
+extern RingEntry g_ring_table[];
 extern int g_orb_burst_pending __attribute__((sda));
 extern int g_orb_delay_time __attribute__((sda));
 extern float g_orb_speed_param __attribute__((sda));
@@ -13,7 +13,6 @@ extern int g_ring_timer MACRO_ADDR;
 extern int g_ring_blocked;
 extern int g_ring_growth_frames;
 extern float g_ring_growth_rate;
-
 
 /* update_timed_events_pal, the PAL copy of UpdateTimedEvents: the same C, with the frame time 1/50 and the next time scaled to 50 Hz. */
 /* Updates the timed rings: starts a new one when the timer is up and ages the active ones. (PAL: 50
@@ -35,7 +34,7 @@ void update_timed_events_pal(void)
         unsigned short delay=g_ring_start_alpha;
         int next=g_ring_timer;
         {
-        Event *scan=g_ring_table;
+        RingEntry *scan=g_ring_table;
         do {
             if(!scan->active) {
                 next=((s32)(time)*5+2)/6;

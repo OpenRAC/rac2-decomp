@@ -1,5 +1,6 @@
 #include "names.h"
 #include "game/math.h"
+#include "globals/part_tex_by_type.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
@@ -10,7 +11,6 @@ extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 /* KEPT: vector_math.h is not used, as the scale comes first here; it goes to a register of its own. */
 extern void FastVecScale(float scale, void *out, void *vector);
@@ -23,16 +23,10 @@ extern int math_random_int_range(int low, int high);
 extern float IntToFloat(int value);
 extern int FloatToInt(float value);
 
-
-typedef struct {
-    u8 unk_00[0x5C];
-    /* 0x5C */ u8 *trail_pictures;
-} EffectDefinitions;
-
 #define ALPHA_LIGHT 64
 #define ALPHA_DARK 32
 
-extern EffectDefinitions g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 
 /* Leaves a line of light and dark clouds that sink, from the last position of a shot towards the one it has now. The
    line is as long as its pvars say, with ten clouds to a unit. */
@@ -74,7 +68,7 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
                                         size_step, 1.0f, 0, 0);
             FastVecAdd(place, place, step);
             if (particle) {
-                particle->texture = g_part_tex_l00_by_type.trail_pictures[0];
+                particle->texture = g_part_tex_l00_by_type.texture[0];
                 particle->blend = alpha == ALPHA_LIGHT ? PARTICLE_ADDS : PARTICLE_BLENDS;
             }
             clouds_left--;

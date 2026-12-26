@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "globals/hud_counters.h"
 /* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the
  * EAA5 icon with its counter text and up to two counter icons, a pending prompt message and the
  * optional prompt panel. It is the one-sided counterpart of DrawSpaceCombatHud (levels 22 and
@@ -25,11 +26,6 @@ typedef union ColorView {
     U64 half[2];
     unsigned int word[4];
 } ColorView;
-typedef struct {
-    char pad[0x18];
-    int counter;
-    int icons;
-} HudCounters;
 
 extern char *g_hud_l23_sprite_base;
 extern char *g_mothership_boss_moby __attribute__((sda));

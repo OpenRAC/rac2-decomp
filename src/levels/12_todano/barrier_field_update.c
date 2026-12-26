@@ -40,13 +40,13 @@ typedef struct {
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 
 extern Transform *g_path_waypoint_table[] __attribute__((sda));
-extern Transform *D_L12_001B2F8C_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
+extern Transform *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
 extern u8 *g_tracked_object_ptr[] __attribute__((sda));
 extern LevelSaveState g_object_flags;
 extern CollisionHit g_collision_l12_result;
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index[] __attribute__((sda));
-extern s32 D_001A79F0_gp SDATA(D_001A79F0) __attribute__((sda));
+extern s32 g_current_map_index_gp SDATA(D_001A79F0) __attribute__((sda));
 extern s32 g_player_stats[] __attribute__((sda));
 extern f32 g_barrier_depth_margin_back __attribute__((sda));
 extern f32 g_barrier_depth_margin_front __attribute__((sda));
@@ -168,11 +168,11 @@ active:
                 vars->done = 1;
                 uid = self->uid;
                 if (uid & 1) {
-                    s32 tableIndex = ((s16)uid >> 1) + (D_001A79F0_gp << 10);
+                    s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
                     if (((g_moby_nibble_table[tableIndex] >> 4) & 7) != 7)
                         g_moby_nibble_table[tableIndex] += 16;
                 } else {
-                    s32 tableIndex = ((s16)uid >> 1) + (D_001A79F0_gp << 10);
+                    s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
                     if ((g_moby_nibble_table[tableIndex] & 7) != 7)
                         ++g_moby_nibble_table[tableIndex];
                 }
@@ -183,11 +183,11 @@ active:
             vars->done = 1;
             uid = self->uid;
             if (uid & 1) {
-                s32 tableIndex = ((s16)uid >> 1) + (D_001A79F0_gp << 10);
+                s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
                 if (((g_moby_nibble_table[tableIndex] >> 4) & 7) != 7)
                     g_moby_nibble_table[tableIndex] += 16;
             } else {
-                s32 tableIndex = ((s16)uid >> 1) + (D_001A79F0_gp << 10);
+                s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
                 if ((g_moby_nibble_table[tableIndex] & 7) != 7)
                     ++g_moby_nibble_table[tableIndex];
             }
@@ -196,7 +196,7 @@ active:
             u8 *player = g_tracked_object_ptr[0];
             qcopy_nc(&normal, player + 0x10);
             if (math_fabs(*(f32 *)(player + 0x18) - g_path_waypoint_table[0][vars->transform].rows[3].f.z) < 2)
-                normal.f.z = D_L12_001B2F8C_gp[vars->transform].rows[3].f.z;
+                normal.f.z = g_path_waypoint_table_gp[vars->transform].rows[3].f.z;
             if (IsPointInCuboid(&normal, vars->transform))
                 tracked_moby_set_state(1, -1);
         }

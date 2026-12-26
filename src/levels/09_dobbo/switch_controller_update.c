@@ -4,6 +4,7 @@
 #include "game/hero.h"
 #include "game/save.h"
 #include "game/collision.h"
+#include "globals/dobbo_flags.h"
 /* Seven-state controller of a Dobbo level object.  It has a unit of its own for its switch
  * table.  It reads the entity table in both of retail's forms: $gp through the sda name, and
  * the tied absolute macro load (lui $r; lw $r) through the MACRO_ADDR alias. */
@@ -19,7 +20,6 @@ extern s16 g_current_music_id[] __attribute__((nosda));
 extern s32 g_current_map_index MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern s32 g_subtitle_pending_word __attribute__((nosda));
-typedef struct { u8 pad[0x464]; u8 active[0]; } DobboFlags;
 extern DobboFlags g_dobbo_flags;
 extern u8 g_moby_nibble_table[][0x400];
 extern s32 dobbo_check_hero_trigger(s32, s32);
@@ -77,7 +77,7 @@ void switch_controller_update(Moby *obj)
             if (index5 == -1) goto inactive;
             {
                 id = *(u16 *)((index5<<8) + (u32)g_moby_record_table + 0xB2);
-                if (!g_dobbo_flags.active[(s16)id]) {
+                if (!g_dobbo_flags.spent[(s16)id]) {
                     bits = g_moby_nibble_table[g_current_map_index][(s16)id>>1];
                     if (!((id & 1) ? ((bits>>4)&7) : (bits&7))) goto inactive;
                 }

@@ -10,10 +10,8 @@
 #include "game/hero.h"
 #include "game/moby.h"
 
-
 extern char g_collision_l08_hit_point[], g_str_effect_name[] MACRO_ADDR;
-typedef struct { char pad[0x10]; VecQuad position; char tail[0xE0]; } ContactEntry;
-extern ContactEntry *g_moby_array __attribute__((sda));
+extern Moby *g_moby_array __attribute__((sda));
 extern float g_vehicle_bounce_scale_b __attribute__((sda)), g_vehicle_bounce_scale_a __attribute__((sda));
 extern float g_vehicle_collision_probe_z __attribute__((sda));
 extern float g_vehicle_collision_velocity_scale __attribute__((sda)), g_vehicle_fall_speed __attribute__((sda));
@@ -77,7 +75,7 @@ int vehicle_handle_collision(Moby *object, void *prev_pos)
             if (object->next_seq) anim_start_blended(object,0,0,10);
             checkpoint_index=vars->checkpoint_index;
             if (checkpoint_index>0) {
-                qcopy(vars,&g_moby_array[checkpoint_index].position);
+                qcopy(vars,g_moby_array[checkpoint_index].position);
                 moby_place_at_stored_transform(object);
             }
             moby_set_state(object,1,-1);

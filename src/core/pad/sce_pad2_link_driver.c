@@ -1,24 +1,15 @@
 #include "common.h"
 #include "structs.h"
 #include "game/gameplay.h"
+#include "globals/r1_d0015b640.h"
 
-typedef struct {
-    char unk_00[4];
-    int  is_linked;
-    int  link_handle;
-    char *dma_buffer;
-    char button_slots[0x320];
-} Ent330;
-
-extern Ent330 r1_D_0015B640[];
+extern R1D0015b640 r1_D_0015B640[];
 
 extern int scePad2LinkDriver(int);
 
 extern int sceDbcGetDepNumber(int);
 
-
 extern void *pad_select_newer_buffer(int);
-
 
 extern int scePad2CheckDma(int);
 
@@ -210,16 +201,16 @@ int sceVibSetActParam(int port, int second_size, void *second, int first_size, v
     return dbc_send_vibration_command(port, m, &result, (unsigned char *)&packet);
 }
 
-ASM_FUNC("asm/core", func_001290BC);
+ASM_FUNC("asm/core", pad_vib_routine_a);
 
-ASM_FUNC("asm/core", func_00129120);
+ASM_FUNC("asm/core", pad_vib_routine_b);
 
-ASM_FUNC("asm/core", func_00129160);
+ASM_FUNC("asm/core", pad_vib_routine_c);
 
-ASM_FUNC("asm/core", func_001291A0);
+ASM_FUNC("asm/core", pad_vib_routine_d);
 
-ASM_FUNC("asm/core", func_00129218);
+ASM_FUNC("asm/core", pad_vib_routine_e);
 
-ASM_FUNC("asm/core", func_001292C0);
+ASM_FUNC("asm/core", pad_vib_routine_f);
 
-ASM_FUNC("asm/core", func_00129368);
+ASM_FUNC("asm/core", pad_vib_routine_g);

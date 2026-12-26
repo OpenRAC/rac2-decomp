@@ -7,10 +7,10 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "globals/mission_state.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
@@ -27,8 +27,7 @@ extern void mission_store_completion_counts(void);
 extern void *g_gate_first __attribute__((sda));
 extern void *g_gate_second __attribute__((sda));
 
-typedef struct { int idx; u8 pad[0x28]; int f2C; } G221CD0;
-extern G221CD0 g_mission_state;
+extern MissionState g_mission_state;
 extern u8 *g_spot_record_table;
 extern void entry_spawn_list_objects_with_flag_pal(void *, int);
 extern void hrugis_set_group_states(void *);
@@ -116,7 +115,7 @@ void mission_second_update_pal(u8 *object) {
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
-        g_mission_state.f2C = 0;
+        g_mission_state.waiting = 0;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);

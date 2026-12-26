@@ -11,7 +11,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "globals/effect_path_node_entry.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawMobyLinkQuadsVars {
@@ -19,11 +19,9 @@ typedef struct DrawMobyLinkQuadsVars {
     /* 0x4A */ s16 unk_4A;
 } DrawMobyLinkQuadsVars;
 
-
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
-
 
 /* The 16-byte value of SpawnProjectile's vectors, the projectile's own variables and the game's
  * collision result. */
@@ -206,7 +204,6 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
     }
 }
 
-
 typedef float LinkQuadVector[4] __attribute__((aligned(16)));
 
 /* The quad record handed to func_00280B90, as in RAC1 sentrybot.c draw_spiderbot_effect_quad. */
@@ -269,7 +266,6 @@ void DrawMobyLinkQuads(Moby *moby)
         }
     }
 }
-
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_game_l00_mode MACRO_ADDR;
@@ -371,16 +367,7 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
     return 0;
 }
 
-
-/* Searches the node adjacency table with a byte-indexed backtracking stack. */
-typedef struct {
-    char pad0[0xC];
-    int used;
-    int pad10;
-    unsigned char next[8];
-} PathNode;
-
-extern PathNode g_effect_path_node_table[];
+extern EffectPathNodeEntry g_effect_path_node_table[];
 
 /* Walks the trail-node links depth-first from `from` to `to`, keeping the longer routes it
    meets. A route is written into `out` (if given) starting at index 1, with index 0 left zero.
@@ -404,7 +391,7 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
     done = 0;
     best_length = 0;
     do {
-        while (g_effect_path_node_table[cur].next[next_link_index[cur]] == cur) {
+        while (g_effect_path_node_table[cur].links[next_link_index[cur]] == cur) {
             next_link_index[cur]++;
             if (next_link_index[cur] == 8)
                 break;
@@ -418,7 +405,7 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
                 cur = stack[len];
             }
         } else {
-            next = g_effect_path_node_table[cur].next[next_link_index[cur]];
+            next = g_effect_path_node_table[cur].links[next_link_index[cur]];
             next_link_index[cur]++;
             if (next == to) {
                 if (best_length < len + 2) {
@@ -439,7 +426,6 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
     } while (!done);
     return best_length;
 }
-
 
 /* A variadic forwarder whose whole retail body is the register save area the EE compiler
    emits for a variadic function: four named integer arguments consume $a0-$a3, so the

@@ -4,6 +4,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/radial_menu_pages.h"
+#include "globals/radial_positions.h"
+#include "globals/radial_labels.h"
 /* DrawRadialSelectorPanel_us2 (2,584 bytes): USA v2.00 release of the radial weapon-select panel
  * (v1.01 DrawRadialSelectorPanel). Like PAL, it draws the panel at fixed coordinates and passes the
  * vertical scale to gfx_draw_scaled_object_two_axes instead of scaling each Y position. Own unit:
@@ -11,14 +14,11 @@
  */
 #include "structs/ui_us2.h"
 
-typedef struct { int xy[8][2]; } RadialPositions;
-typedef struct { int ids[8]; } RadialLabels;
-typedef struct { int icon, frame; int rest[5]; } RadialItem;
 extern RadialPositions g_radial_positions;
 extern RadialLabels g_radial_labels;
 extern short g_weapon_wheel_slot_state[] __attribute__((sda));
 extern int g_radial_slot_count;
-extern RadialItem **g_radial_menu_pages;
+extern RadialMenuPages **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern UiState *g_ui;
 extern float g_menu_alpha_scale;
@@ -82,8 +82,8 @@ int DrawRadialSelectorPanel_us2(unsigned char *panel)
         draw_background(texture, colors[0], 1.0f, (float)previous);
         {
             int k = *(int *)(panel+0x74);
-            AppendScreenRectPacket(positions.xy[k][0], positions.xy[k][1],
-                positions.xy[k][0]+33, positions.xy[k][1]+7, colors[0], 0);
+            AppendScreenRectPacket(positions.unk_000[k][0], positions.unk_000[k][1],
+                positions.unk_000[k][0]+33, positions.unk_000[k][1]+7, colors[0], 0);
         }
     }
     selected_available = 0;

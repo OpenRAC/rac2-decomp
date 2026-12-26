@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/explosion.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/camera.h"
 
 extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
     int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
@@ -14,7 +14,6 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 extern struct Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_vector, int duration, int red,
     int green, int blue, int alpha, float scale);
 extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
-
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */
@@ -27,7 +26,7 @@ extern int g_explosion_l13_flash_life __attribute__((sda)); /* in frames */
 /* KEPT: with its whole size: sda makes the compiler use the symbol, and the assembler keeps a 16-byte object out of
    small data. */
 extern float g_default_l13_effect_vector[4] __attribute__((sda)); /* 0, 0, 0 (assumed) */
-extern CameraView g_camera_l13_state;
+extern CameraSystem g_camera_l13_state;
 extern u8 *g_part_tex_l13_by_type[] NOT_SDA; /* the pictures of each PARTICLE_* type */
 
 /* Makes a blue explosion at a moby: a flash, puffs that fly to the side where the camera is, trails, a shockwave and
@@ -81,8 +80,8 @@ void part_spawn_explosion(Moby *moby)
             int spin_speed, life;
             Particle *effect;
 
-            heading = fast_arc_tan(g_camera_l13_state.position[0] - moby->position[0],
-                                        g_camera_l13_state.position[1] - moby->position[1]);
+            heading = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
+                                        g_camera_l13_state.pos[1] - moby->position[1]);
             spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->scale;
@@ -115,8 +114,8 @@ void part_spawn_explosion(Moby *moby)
             float heading, angle, size, speed;
             int spin_speed, life;
 
-            heading = fast_arc_tan(g_camera_l13_state.position[0] - moby->position[0],
-                                        g_camera_l13_state.position[1] - moby->position[1]);
+            heading = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
+                                        g_camera_l13_state.pos[1] - moby->position[1]);
             spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->scale;
@@ -142,8 +141,8 @@ void part_spawn_explosion(Moby *moby)
             float heading, angle, size, speed;
             int spin_speed, life;
 
-            heading = fast_arc_tan(g_camera_l13_state.position[0] - moby->position[0],
-                                        g_camera_l13_state.position[1] - moby->position[1]);
+            heading = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
+                                        g_camera_l13_state.pos[1] - moby->position[1]);
             spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->scale;
@@ -194,8 +193,8 @@ void part_spawn_explosion(Moby *moby)
         int spin_side = 1, i;
         float angle;
 
-        angle = fast_arc_tan(g_camera_l13_state.position[0] - moby->position[0],
-                                  g_camera_l13_state.position[1] - moby->position[1]);
+        angle = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
+                                  g_camera_l13_state.pos[1] - moby->position[1]);
         /* Slow glows, to the side where the camera is. */
         for (i = 0; i < vars->glow_count; i++) {
             float radius, roll, turn;

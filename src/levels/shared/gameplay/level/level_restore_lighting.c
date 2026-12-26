@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/text.h"
+#include "globals/hud_float_params.h"
 
 typedef struct {
     char pad0[0x30];
@@ -12,13 +13,6 @@ typedef struct {
     unsigned char b41;
     unsigned char b42;
 } State;
-
-typedef struct {
-    char pad0[0x23C];
-    int a;
-    int b;
-    int c;
-} Cfg;
 
 extern int g_lighting_saved_flag __attribute__((section(".sdata")));
 extern float g_fog_near __attribute__((section(".sdata")));
@@ -33,7 +27,7 @@ extern float g_light_falloff_param __attribute__((section(".sdata")));
 extern int g_light_scale_first __attribute__((section(".sdata")));
 extern int g_light_distance_param __attribute__((section(".sdata")));
 extern int g_light_scale_second __attribute__((section(".sdata")));
-extern Cfg g_hud_float_params;
+extern HudFloatParams g_hud_float_params;
 
 /* Restores the lighting and fog settings saved by visibomb_start_view; when full is set it also resets the view range. */
 void level_restore_lighting(Moby *object, int full)
@@ -55,5 +49,5 @@ void level_restore_lighting(Moby *object, int full)
         g_light_scale_first = 0x3C0;
         g_light_distance_param = 0x1F4000;
     }
-    SetBackgroundColor(g_hud_float_params.a, g_hud_float_params.b, g_hud_float_params.c);
+    SetBackgroundColor(g_hud_float_params.i23_c, g_hud_float_params.unk_240, g_hud_float_params.unk_244);
 }

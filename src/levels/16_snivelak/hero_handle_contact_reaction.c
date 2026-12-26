@@ -10,35 +10,17 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "globals/contact_reaction_entry.h"
 
-
-typedef struct {
-    u8 pad0[0x10];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    u8 *f20;
-    s32 f24;
-    u8 f28;
-    u8 pad29[3];
-    float f2C;
-    s32 f30;
-    u8 pad34[4];
-    u8 *f38;
-    u8 pad3C[4];
-} PlayerContactEntry;
-
-extern PlayerContactEntry g_contact_reaction_table[];
+extern ContactReactionEntry g_contact_reaction_table[];
 extern s32 g_snivelak_state __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-
 /* Handles the player touching a damaging or pushing object: picks the hurt reaction and shoves the player away. */
 s32 hero_handle_contact_reaction(s32 apply_reaction) {
     VecQuad impulse;
-    PlayerContactEntry *entry;
+    ContactReactionEntry *entry;
     Moby *moby;
     Moby *contact_moby;
     s32 fixed_direction;
@@ -61,23 +43,23 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
         return 0;
     }
     entry = &g_contact_reaction_table[moby->hit_slot];
-    if (entry->f38 != moby) {
+    if (entry->unk_038 != moby) {
         return 0;
     }
-    if ((entry->f24 & 9) == 0) {
+    if ((entry->unk_024 & 9) == 0) {
         return 0;
     }
-    if (entry->f2C != 0.0f) {
+    if (entry->f2_c != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {
-        entry->f2C = fade_reduce_value(entry->f2C);
-        if (entry->f2C == 0.0f) {
+        entry->f2_c = fade_reduce_value(entry->f2_c);
+        if (entry->f2_c == 0.0f) {
             return 0;
         }
     }
-    g_hero.damage_source_moby = entry->f20;
+    g_hero.damage_source_moby = entry->unk_020;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
         g_hero.hurt_moby = entry;
         g_hero.grind_hit = 1;
@@ -88,13 +70,13 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
     }
     fixed_direction = 0;
     hero_clear_tracked_slots();
-    if (entry->f30 & 1) {
-        qcopy(&impulse, &entry->f10);
-        if (entry->f1C == HIT_PUSH_MARK) {
+    if (entry->unk_030 & 1) {
+        qcopy(&impulse, &entry->unk_010);
+        if (entry->f1_c == HIT_PUSH_MARK) {
             fixed_direction = 1;
         }
-    } else if (entry->f20 != 0) {
-        FastVecSub(&impulse, g_hero.motion.pos, entry->f20 + 0x10);
+    } else if (entry->unk_020 != 0) {
+        FastVecSub(&impulse, g_hero.motion.pos, entry->unk_020 + 0x10);
     } else {
         hero_build_relative_point(&impulse, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -106,7 +88,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
-            && !(entry->f24 & 8)) {
+            && !(entry->unk_024 & 8)) {
             Impact *hit_info = moby_get_hit(g_hero.moby, 1, 0);
 
             if (hit_info != 0) {
@@ -122,7 +104,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
             hero_play_sound(0x14, 0);
             return 0;
         }
-        if (entry->f24 & 8) {
+        if (entry->unk_024 & 8) {
             hero_l16_set_move_state(HERO_STATE_SURFACE_HURT, 1);
         } else {
             hero_l16_set_move_state(HERO_STATE_HURT, 1);
@@ -131,7 +113,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
             qzero(&impulse);
         } else {
             hero_flatten_push_vector(&impulse, fixed_direction, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
-            if (fixed_direction != 0 && entry->f28 == 4) {
+            if (fixed_direction != 0 && entry->unk_028 == 4) {
                 cam_scale_view_space_height(&impulse, &impulse, 2.0f);
             }
         }

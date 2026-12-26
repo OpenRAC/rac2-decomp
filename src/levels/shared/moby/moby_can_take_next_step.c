@@ -3,7 +3,6 @@
 #include "pvars/space_debris.h"
 #include "pvars/space_enemy_and.h"
 #include "structs/moby.h"
-#include "structs/camera_view.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
 #include "structs/flight_motion.h"
@@ -12,6 +11,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/camera.h"
+#include "globals/effect_entry.h"
 
 extern void DeleteMoby(void *object);
 extern unsigned int follower_get_state(void *owner);
@@ -24,15 +25,12 @@ extern int g_level_random_object_index __attribute__((sda));
 extern char g_feltzin_challenge_state[];
 extern char g_level_object_list[];
 
-
 /* The reach table the object's id indexes, at $gp+0xB78. */
 extern float g_shot_reach_table __attribute__((sda));
 
 extern int g_current_map_index;
 
-
 extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, float, int, int, int);
-
 
 /* Returns 1 if the moby may act now: the challenge word at +0x2C is not 1, the moby has motion
    data that is not already busy, its class matches that of the current object-list entry, the
@@ -126,7 +124,7 @@ void moby_spawn_effect_once(Moby *moby)
 
 extern void space_apply_hit_record(char *, char *);
 
-extern CameraShake g_camera_l05_state;
+extern CameraSystem g_camera_l05_state;
 
 /* When the camera is within the object's reach and the object is not class 0x956, passes the
  * camera position to space_apply_hit_record, calls snd_play_from_class_bank and starts a camera shake (weaker
@@ -136,35 +134,24 @@ void cam_shake_if_object_near(Moby *moby)
 {
     float radius = *(float *)((char *)&g_shot_reach_table + 4 * moby_class_id_to_table_index(moby->oclass));
 
-    if (fast_vec_dist(moby->position, g_camera_l05_state.position) <= radius && moby->oclass != 0x956) {
-        space_apply_hit_record(moby, (char *)g_camera_l05_state.position);
+    if (fast_vec_dist(moby->position, g_camera_l05_state.pos) <= radius && moby->oclass != 0x956) {
+        space_apply_hit_record(moby, (char *)g_camera_l05_state.pos);
         snd_play_from_class_bank(7, 0, moby, 0xFBF);
         if (moby->oclass == 0x955) {
-            g_camera_l05_state.shake = 0.05f;
-            g_camera_l05_state.shake_duration = 0x1E;
-            g_camera_l05_state.shake_timer = 0;
+            g_camera_l05_state.shake[0].amplitude = 0.05f;
+            g_camera_l05_state.shake[0].frames = 0x1E;
+            g_camera_l05_state.shake[0].frames_max = 0;
         } else {
-            g_camera_l05_state.shake = 0.15f;
-            g_camera_l05_state.shake_duration = 0x3C;
-            g_camera_l05_state.shake_timer = 0;
+            g_camera_l05_state.shake[0].amplitude = 0.15f;
+            g_camera_l05_state.shake[0].frames = 0x3C;
+            g_camera_l05_state.shake[0].frames_max = 0;
         }
     }
 }
 
-/* The twenty-four 0xB0-byte records at g_effect_records (the layout moby_start_movement_state.c uses). */
-typedef struct {
-    float f[38];
-    int timer;
-    char *owner;
-    int active;
-    int pad;
-    int dying;
-    int pad2;
-} Record;
-
 /* The hit record coll_process_hit submits (SubmitFlightStateHitRecord builds the same one). */
 
-extern Record g_effect_records[24];
+extern EffectEntry g_effect_records[24];
 extern char g_projectile_target_pos[];
 extern char g_projectile_pos_scratch[];
 extern float g_homing_hit_value_b __attribute__((sda));

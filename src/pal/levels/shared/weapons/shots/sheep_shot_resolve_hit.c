@@ -6,14 +6,11 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/audio.h"
+#include "structs/collision.h"
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
-typedef struct Globals {
-    char pad[0x18];
-    char *hero;
-} Globals;
-extern Globals g_collision_result;
+extern CollisionHit g_collision_result;
 extern char *g_collision_hero_owner;
 extern u8 g_selected_weapon_index;
 extern void make_hit_descriptor(void *, void *, float, int, void *);
@@ -34,9 +31,9 @@ void sheep_shot_resolve_hit_pal(Moby *moby, void *old_position) {
     if (CollLine(old_position, pos, 0, moby, 0) == 0) {
         return;
     }
-    if (g_collision_result.hero != 0 && g_collision_result.hero != g_collision_hero_owner &&
-        (*(short *)(*(char **)(g_collision_result.hero + 0x24) + 0x46) == 5 ||
-         (*(u16 *)(g_collision_result.hero + 0x34) & 0x4000) != 0)) {
+    if (g_collision_result.moby != 0 && g_collision_result.moby != g_collision_hero_owner &&
+        (*(short *)(*(char **)(g_collision_result.moby + 0x24) + 0x46) == 5 ||
+         (*(u16 *)(g_collision_result.moby + 0x34) & 0x4000) != 0)) {
         vec_scale_to_length(vec, st, 1.0f);
         weapon_entry = (WeaponRow *)&g_weapon_l00_table[g_selected_weapon_index].is_weapon;
         scale = 1.0f;
@@ -52,11 +49,11 @@ void sheep_shot_resolve_hit_pal(Moby *moby, void *old_position) {
         fx.strength = 3;
         fx.kind = 5;
         fx.source_class = (u16)moby->oclass;
-        QueueMobyImpact(g_collision_result.hero, &fx);
-        StartAttachedEffect_pal(g_collision_result.hero, 0x4E, *(int *)(((char *)st->owner) + 0xB8));
+        QueueMobyImpact(g_collision_result.moby, &fx);
+        StartAttachedEffect_pal(g_collision_result.moby, 0x4E, *(int *)(((char *)st->owner) + 0xB8));
         sheep_shot_spawn_hit_sparks_pal(pos, 0xA, 1);
     }
-    if (g_collision_result.hero == 0) {
+    if (g_collision_result.moby == 0) {
         sheep_shot_spawn_hit_sparks_pal(moby->position, 0xF, 0);
     }
     snd_play_from_class_bank(7, 0, moby, 0xE79);

@@ -3,20 +3,18 @@
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-
-typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
+#include "globals/eight_entry_flag_targets.h"
 
 extern MenuSystem g_menu_system;
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
 extern short g_sequence_active_flag[];
-extern FlagTarget *g_eight_entry_flag_targets[];
+extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
 extern MenuGrid g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 extern int g_current_level MACRO_ADDR;
 extern int g_current_level_set MACRO_ADDR;
-
 
 /* short_cuts_page_update_pal, the PAL copy of short_cuts_page_update: the same C, where the last case also
  * sets g_arena_state_flag and keeps g_current_level in g_current_level_set unless it is already 21. */

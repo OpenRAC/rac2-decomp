@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "globals/health_drain_slots.h"
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern void *moby_get_target_info(struct Moby *moby);
@@ -10,8 +11,7 @@ extern void *moby_get_target_info(struct Moby *moby);
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
-extern Slot g_health_l00_drain_slots[30];
+extern HealthDrainSlots g_health_l00_drain_slots[30];
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern void part_copy_color_to_linked_record(void *);
 extern void ref_L00_003F87B0_00(void (*)(char *), char *);
@@ -31,7 +31,7 @@ void UpdateHealthDrainSlots_pal(Moby *object)
     qcopy(object->position, &g_hero);
     for (i = 0; i < 30; i++) {
         if (g_health_l00_drain_slots[i].object != 0) {
-            Slot *record = &g_health_l00_drain_slots[i];
+            HealthDrainSlots *record = &g_health_l00_drain_slots[i];
             int remove;
             float *health;
 

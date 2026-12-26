@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/camera_def_entry.h"
 
 extern void ref_L00_00428560_00(char *);
 
@@ -58,7 +59,6 @@ void level_set_flag(void)
     ref_L00_00427290_00 = 1;
 }
 
-
 extern int g_hud_coord_active __attribute__((sda));
 
 extern int g_level_l00_saved_value __attribute__((sda));
@@ -79,13 +79,11 @@ extern float g_hero_linked_object_values __attribute__((sda));
 
 extern char g_hero_linked_object_params[];
 
-
 extern int g_control_mode_option;
 
 extern float g_cam_rotation_param;
 
 extern int g_hero_locked_flag;
-
 
 extern void TranslateObjectAndView(char *, float *);
 
@@ -126,7 +124,6 @@ void hero_refresh_linked_object(char *camera)
     weapon_reset_view_state(self);
 }
 
-
 typedef struct {
     char pad0[0xE0];
     float mE0[4];
@@ -145,11 +142,6 @@ typedef struct {
 } Ent;
 
 typedef struct {
-    char pad0[0x1C];
-    Ent *ent;
-} RecordView;
-
-typedef struct {
     float m0[4];
     float m10[4];
     float m20[4];
@@ -164,7 +156,7 @@ extern int global_object_get_flag(void);
 extern void vec_clear_or_compute(void *, void *);
 extern void cam_clamp_segment_by_collision(void *, void *, void *, void *);
 
-extern RecordView *g_camera_def_table;
+extern CameraDefEntry *g_camera_def_table;
 extern float g_follow_position_param_a __attribute__((sda));
 extern float g_follow_position_param_b __attribute__((sda));
 

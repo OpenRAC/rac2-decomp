@@ -1,11 +1,12 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "pvars/animated_point_light.h"
+#include "structs/camera.h"
 /* part_l00_spawn_impact_burst_pal: the PAL copy of part_l00_spawn_impact_burst (part_spawn_impact_burst.c), the impact
  * burst (shards, splash, ring and sparks), with its frame counts and per-frame rates for 50 Hz.
  * The v1.01 notes:
@@ -19,12 +20,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-typedef struct { VecQuad q[5]; } BurstTemplate __attribute__((aligned(16)));
 typedef struct { char pad[0x2C]; unsigned char *texture; } BurstParticles;
 
-extern BurstTemplate g_particle_packet_template;
+extern LightTemplate g_particle_packet_template;
 extern char g_camera_l00_position[];
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern BurstParticles g_part_tex_l00_by_type;
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
@@ -33,7 +33,7 @@ extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, in
 void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
 {
     int *data = object->pvars;
-    BurstTemplate tmpl;
+    LightTemplate tmpl;
     Vec4 delta, projected, shard, random, drift, point;
     float scale, distance, height, ground;
     int color;
@@ -175,14 +175,14 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     }
     }
     {
-        CameraShake *camera = &g_camera_l00_state;
+        CameraSystem *camera = &g_camera_l00_state;
         if (distance < 20.0f)
-            camera->shake = 0.4f - distance * 0.0175f;
+            camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
         else
-            camera->shake = 0.050000011920928955f;
+            camera->shake[0].amplitude = 0.050000011920928955f;
     }
-    g_camera_l00_state.shake_duration = 21;
-    g_camera_l00_state.shake_timer = 0;
+    g_camera_l00_state.shake[0].frames = 21;
+    g_camera_l00_state.shake[0].frames_max = 0;
     moby_spawn_template_effect(&tmpl, object->position, 0, 0);
     DeleteMoby(object);
 }

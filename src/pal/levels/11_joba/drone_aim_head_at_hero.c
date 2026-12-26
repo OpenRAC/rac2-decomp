@@ -43,7 +43,7 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
         joint.v20.y = g_drone_head_pitch_min;
     }
     ref_L11_0043A810_13(&joint.v30, &joint.v20);
-    ref_L11_0043A810_14((s32)(vars->part_260.quat), &joint.v30, g_drone_head_blend_rate);
+    ref_L11_0043A810_14((s32)(vars->part_260.quat.f), &joint.v30, g_drone_head_blend_rate);
     ref_L11_0043A810_05(&joint.v20);
     heading = ref_L11_0043A810_08(joint.v10.x, joint.v10.y);
     joint.v20.z = heading;
@@ -67,5 +67,5 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
         vars->gun_side = (s16)((u16)vars->gun_side ^ 1);
     }
     ref_L11_0043A810_13(&joint.v30, &joint.v20);
-    ref_L11_0043A810_09(vars->part_220.quat, vars->part_220.quat, &joint.v30, 0.0625f);
+    ref_L11_0043A810_09(vars->part_220.quat.f, vars->part_220.quat.f, &joint.v30, 0.0625f);
 }

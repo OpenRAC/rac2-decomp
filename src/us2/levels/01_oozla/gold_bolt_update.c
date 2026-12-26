@@ -10,13 +10,11 @@
 #include "game/save.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "structs/vector.h"
 
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/gold_bolt4688.h"
-typedef struct {
-    f32 x, y, z, w;
-} Vec4f __attribute__((aligned(16)));
 typedef struct {
     u8 pad0[0x24];
     f32 scale;
@@ -33,9 +31,9 @@ extern s32 g_platinum_bolt_timer MACRO_ADDR;
 extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
-} D_L01_001B22A0 MACRO_ADDR;
+} g_cutscene_trigger_state MACRO_ADDR;
 extern s32 g_camera_lock_flag MACRO_ADDR;
-extern s32 D_L01_001B1FA8_gp SDATA(D_L01_001B1FA8);
+extern s32 g_camera_lock_flag_gp SDATA(D_L01_001B1FA8);
 extern void gold_bolt_glow_init(void *);
 extern void gfx_draw_glow_rings(void *);
 extern void gold_bolt_cam_update(void *);
@@ -49,7 +47,7 @@ extern void hero_reset_for_area_start(s32);
 void GoldBoltUpdate_us2(Moby *moby) {
     GoldBolt4688Vars *vars = moby->pvars;
     Hero *h;
-    Vec4f at, look, at2, look2;
+    Vec4A at, look, at2, look2;
     s32 i;
 
     switch (moby->state) {
@@ -57,7 +55,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
         if (g_hero_override_flag) {
             goto remove;
         }
-        qcopy(&vars->home, (Vec4f *)moby->position);
+        qcopy(&vars->home, (Vec4A *)moby->position);
         vars->home[3] = moby->rot[2];
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();
@@ -82,7 +80,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
         if (!math_random_int_below(g_random_effect_chance)) {
             part_spawn_sparkle_drift(moby);
         }
-        if (!(vec_distance_xy((Vec4f *)moby->position, (Vec4f *)g_hero.motion.pos) < 3.0f)) {
+        if (!(vec_distance_xy((Vec4A *)moby->position, (Vec4A *)g_hero.motion.pos) < 3.0f)) {
             break;
         }
         if (!(math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f)) {
@@ -127,8 +125,8 @@ void GoldBoltUpdate_us2(Moby *moby) {
         SetCamera5Pose(&at2, &look2, 1, 0, 0);
         object_copy_vector_to_selected(&at2);
         cam_set_state_rotation(&look2);
-        qcopy((Vec4f *)moby->position, (Vec4f *)g_hero.motion.pos);
-        qcopy((Vec4f *)moby->rot, (Vec4f *)g_hero.motion.rot);
+        qcopy((Vec4A *)moby->position, (Vec4A *)g_hero.motion.pos);
+        qcopy((Vec4A *)moby->rot, (Vec4A *)g_hero.motion.rot);
         if (moby->next_seq != 1) {
             anim_start_blended(moby, 1, 0, 0);
         }
@@ -144,8 +142,8 @@ void GoldBoltUpdate_us2(Moby *moby) {
     case 2:
         g_cutscene_trigger_state.busy = 1;
         gold_bolt_cam_update(moby);
-        qcopy((Vec4f *)moby->position, (Vec4f *)g_hero.motion.pos);
-        qcopy((Vec4f *)moby->rot, (Vec4f *)g_hero.motion.rot);
+        qcopy((Vec4A *)moby->position, (Vec4A *)g_hero.motion.pos);
+        qcopy((Vec4A *)moby->rot, (Vec4A *)g_hero.motion.rot);
         if (moby->seq == 1) {
             bobbing_l01_moby_update_2(moby);
             if (!math_random_int_below(10)) {
@@ -172,8 +170,8 @@ void GoldBoltUpdate_us2(Moby *moby) {
         g_platinum_bolt_timer = 180;
         value_set_entry_by_index_us2(0x129A, -1);
         help_unlock_entry(50);
-        D_L01_001B1FA8_gp = 0;
-        hero_reset_position_and_direction((Vec4f *)&h->motion, (Vec4f *)h->motion.rot, 0, 0);
+        g_camera_lock_flag_gp = 0;
+        hero_reset_position_and_direction((Vec4A *)&h->motion, (Vec4A *)h->motion.rot, 0, 0);
         cam_set_mode_state(0);
         MemcardSave(0, -1);
         DeleteMoby(moby);

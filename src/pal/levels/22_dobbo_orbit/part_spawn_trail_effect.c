@@ -3,13 +3,13 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "globals/projectile_hit_info.h"
 
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern u8 g_unused_level_byte __attribute__((sda));
-extern f32 func_2F4AD0(f32, f32);
 typedef struct {
     float vel[4];
     int life;
@@ -54,9 +54,7 @@ Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 extern s32 g_unused_l22_level_word __attribute__((sda));
-extern s32 func_2F36F0(s32);
-typedef struct { u8 pad[0x18]; u8 *target; } G1C00C0;
-extern G1C00C0 g_projectile_hit_info;
+extern ProjectileHitInfo g_projectile_hit_info;
 extern void part_start_random_scale_effect_pal(void *, s32, s32);
 
 /* Checks a projectile's path for a hit, queues the impact on the target and explodes the projectile. (PAL) */

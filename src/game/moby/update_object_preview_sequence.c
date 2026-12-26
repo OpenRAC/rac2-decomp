@@ -10,36 +10,16 @@
 #include "game/moby.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "globals/object_preview_state.h"
 
 /* The object preview's sequencer (UpdateObjectPreviewSequence), in a unit of its own: it is
    built with -g, whose line label before each division keeps the two padding
    nops retail has in front of div.s, and its jump table is the unit's only
    .rodata. */
 
-/* State of the object preview (PreviewState in gfx_copy_image_to_gs_blocks.c), seen whole. It is
-   a small-data object: fields past the first halfword are offsets from it
-   (two-word macros that never fill a delay slot), while the state halfword is
-   a one-word access that the assembler turns into a $gp store in a delay
-   slot. */
-typedef struct {
-    short state;              /* 0x00 */
-    short frames;             /* 0x02 */
-    float rate;               /* 0x04 */
-    short s08;                /* 0x08 */
-    char pad0A[0x0D - 0x0A];
-    unsigned char b0D;        /* 0x0D */
-    short s0E;                /* 0x0E */
-    char pad10[0x30 - 0x10];
-    char *object;             /* 0x30 */
-    unsigned char phase;      /* 0x34 */
-    unsigned char spin;       /* 0x35 */
-    short alpha;              /* 0x36 */
-} PreviewState;
-
 /* The camera (PreviewCameraPrefix in gfx_copy_image_to_gs_blocks.c). */
 
-
-extern PreviewState g_object_preview_state __attribute__((sda));
+extern ObjectPreviewState g_object_preview_state __attribute__((sda));
 extern CameraSystem g_active_camera;
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
@@ -87,7 +67,7 @@ void UpdateObjectPreviewSequence(void)
             g_active_camera.rot[0] = zero;
             g_object_preview_state.state = 1;
             g_object_preview_state.frames = g_preview_start_frames_a;
-            g_object_preview_state.s0E = 0;
+            g_object_preview_state.s0_e = 0;
             qcopy(object->rot, g_active_camera.rot);
             if (g_object_preview_state.spin)
                 object->rot[1] = FastAddRotations(object->rot[1], -1.5707964897155762f);
@@ -156,14 +136,14 @@ void UpdateObjectPreviewSequence(void)
         if (FastDecTimer(&g_object_preview_state.frames)) {
             g_object_preview_state.frames = 0;
             g_object_preview_state.rate = 1.0f / IntToFloat(g_preview_frame_count);
-            g_object_preview_state.b0D = g_object_preview_state.s0E = 1;
+            g_object_preview_state.b0_d = g_object_preview_state.s0_e = 1;
             g_hero.move_lock_timer = g_preview_frame_count + 5;
             shop_setup_preview_object();
             g_object_preview_state.object = 0;
-            menu_advance_chain_entry(g_object_preview_state.s08);
-            help_show_message_for_id(g_object_preview_state.s08);
+            menu_advance_chain_entry(g_object_preview_state.item);
+            help_show_message_for_id(g_object_preview_state.item);
             if (g_object_preview_state.spin)
-                moby_handle_request_slot_state(g_object_preview_state.s08);
+                moby_handle_request_slot_state(g_object_preview_state.item);
             g_object_preview_state.state = 7;
         }
         break;

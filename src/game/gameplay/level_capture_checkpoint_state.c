@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
+#include "globals/bolt_collection_checkpoint.h"
+#include "structs/music.h"
 
 /* Only the fields copied into the saved state are described here. */
 typedef struct {
@@ -10,23 +12,9 @@ typedef struct {
 extern unsigned char g_checkpoint_state_buffer_a[], g_checkpoint_state_buffer_b[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
-typedef struct {
-    int active;
-    char pad[12];
-    float a[4], b[4];             /* 0x10, 0x20 */
-    int obj_a, obj_b, word;       /* 0x30 */
-    unsigned char bytes[6];      /* 0x3C */
-    char pad2[2];
-    float values[4];             /* 0x44 */
-    int mode;                    /* 0x54 */
-    ObjectDF3F8 *object;          /* 0x58 */
-    int count;                   /* 0x5C */
-    char pad3[0xC04];
-    int other_count, other_word;  /* 0xC64 */
-} SnapshotDF3F8;
-extern SnapshotDF3F8 g_bolt_collection_checkpoint;
+extern BoltCollectionCheckpoint g_bolt_collection_checkpoint;
 extern struct { char pad[0x64]; int word; unsigned char bytes[3]; } g_sound_state;
-extern struct { char pad[0x48]; short count; } g_music_state;
+extern MusicStreamState g_music_state;
 extern int g_map_mode;
 extern unsigned char g_fog_color MACRO_ADDR, g_fog_color_green MACRO_ADDR, g_fog_color_blue MACRO_ADDR;
 extern float g_checkpoint_float_a MACRO_ADDR, g_checkpoint_float_b MACRO_ADDR, g_checkpoint_float_c MACRO_ADDR, g_checkpoint_float_d MACRO_ADDR;
@@ -65,8 +53,8 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
         }
     }
     g_bolt_collection_checkpoint.active = 1;
-    qcopy_nc(g_bolt_collection_checkpoint.a, vec_a);
-    qcopy_nc(g_bolt_collection_checkpoint.b, vec_b);
+    qcopy_nc(g_bolt_collection_checkpoint.unk_010, vec_a);
+    qcopy_nc(g_bolt_collection_checkpoint.unk_020, vec_b);
     {
         ObjectDF3F8 *obj = g_hero.moby;
         g_bolt_collection_checkpoint.obj_a = obj->a;
@@ -74,15 +62,15 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
         g_bolt_collection_checkpoint.mode = g_hero.vehicle_mode;
         g_bolt_collection_checkpoint.object = obj;
         g_bolt_collection_checkpoint.count = g_hero.condition_anim;
-        g_bolt_collection_checkpoint.word = g_sound_state.word;
-        g_bolt_collection_checkpoint.bytes[0] = g_sound_state.bytes[0];
-        g_bolt_collection_checkpoint.bytes[1] = g_sound_state.bytes[1];
-        g_bolt_collection_checkpoint.bytes[2] = g_sound_state.bytes[2];
-        g_bolt_collection_checkpoint.other_count = g_music_state.count;
+        g_bolt_collection_checkpoint.unk_038 = g_sound_state.word;
+        g_bolt_collection_checkpoint.unk_03C[0] = g_sound_state.bytes[0];
+        g_bolt_collection_checkpoint.unk_03C[1] = g_sound_state.bytes[1];
+        g_bolt_collection_checkpoint.unk_03C[2] = g_sound_state.bytes[2];
+        g_bolt_collection_checkpoint.other_count = g_music_state.primary.track;
         g_bolt_collection_checkpoint.other_word = g_map_mode;
-        g_bolt_collection_checkpoint.bytes[3] = g_fog_color;
-        g_bolt_collection_checkpoint.bytes[4] = g_fog_color_green;
-        g_bolt_collection_checkpoint.bytes[5] = g_fog_color_blue;
+        g_bolt_collection_checkpoint.unk_03C[3] = g_fog_color;
+        g_bolt_collection_checkpoint.unk_03C[4] = g_fog_color_green;
+        g_bolt_collection_checkpoint.unk_03C[5] = g_fog_color_blue;
         g_bolt_collection_checkpoint.values[0] = g_checkpoint_float_a;
         g_bolt_collection_checkpoint.values[1] = g_checkpoint_float_b;
         g_bolt_collection_checkpoint.values[2] = g_checkpoint_float_c;

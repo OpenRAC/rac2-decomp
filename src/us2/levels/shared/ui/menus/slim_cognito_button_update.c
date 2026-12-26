@@ -12,13 +12,13 @@
 #include "structs/camera.h"
 
 extern u8 *g_moby_record_base[] MACRO_ADDR;
-extern u8 *D_L03_001B2A1C_gp SDATA(D_L03_001B2A1C);
+extern u8 *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
 extern u8 g_game_flag_table[];
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_hero_l03_mode[] MACRO_ADDR;
 extern u8 g_str_clank_scene_key[];
-extern CameraSystem g_hero_l03_state_alias;
+extern CameraSystem g_camera_l03_state;
 extern void level_set_bit_in_flag_table(int,int);
 extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
 extern void moby_start_drop(u8 *,int);
@@ -59,13 +59,13 @@ void slim_cognito_button_update_us2(Moby *moby) {
    vec_scale_to_length(position,moby->rot_rows,3.0f);FastVecAdd(position,position,moby->position);
    angle=FastAddRotations(moby->rot[2],3.1415927f);hero_start_target_state(position,0,angle);
   }
-  cam=g_hero_l03_state_alias.current->state_buf;camera_vars=cam+0x1c0;
+  cam=g_camera_l03_state.current->state_buf;camera_vars=cam+0x1c0;
   *(int *)(camera_vars+0x10)|=3;
   angle=fast_arc_tan(*(float *)(cam+0x160),*(float *)(cam+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,0.00096962746f,0.00096962746f,0.05817765f);
   *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-vars->camera_turn;
-  delta=FastDiffRots(g_hero_l03_state_alias.rot[2],moby->rot[2]);
+  delta=FastDiffRots(g_camera_l03_state.rot[2],moby->rot[2]);
   other=g_moby_record_base[0]+(vars->linked_moby<<8);
   if(delta>1.5707964f)moby_start_drop(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
@@ -85,7 +85,7 @@ void slim_cognito_button_update_us2(Moby *moby) {
  }
  scene_index=vars->link_index;
  if(scene_index!=-1 && g_hero.state.current!=HERO_STATE_RIDE) {
-  other=D_L03_001B2A1C_gp+(scene_index<<8)+0x10;
+  other=g_moby_record_base_gp+(scene_index<<8)+0x10;
   FastVecSub(position,other,moby->position);
   if(FastVecLength(position)<20.0f){if(position[0]!=0.0f)position[0]=20.0f/position[0];if(position[1]!=0.0f)position[1]=20.0f/position[1];position[2]=0.0f;clamp_vector_length(position,position,1.0f/6.0f);FastVecAdd(other,other,position);}
  }

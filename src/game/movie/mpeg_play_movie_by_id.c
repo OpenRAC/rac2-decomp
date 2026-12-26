@@ -3,19 +3,20 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "globals/scene_playback_state.h"
+#include "globals/loader_memory.h"
+#include "structs/disc_table.h"
 
-extern unsigned int g_request_flag_table[];
+extern unsigned int g_scene_played_bits[];
 extern char g_str_movie_name[];
-extern char g_copy_setup_data[];
-typedef struct { char pad[0x34]; int frame; char pad38[0x14]; int buffer; } Scene;
-extern Scene g_scene_playback_state;
+extern DiscTable g_disc_table;
+extern ScenePlaybackState g_scene_playback_state;
 typedef struct { unsigned long long texture; unsigned short image, palette; short width,height; } Texture;
 typedef struct { char pad[0x20]; Texture desc; } Graphics;
 extern Graphics g_texture_upload_params;
 extern int g_current_game_mode MACRO_ADDR, g_frame_counter_3 MACRO_ADDR, g_vram_frame_base MACRO_ADDR;
 extern char *g_texture_data_base;
-typedef struct { char pad[0x6C]; int arena; } Runtime;
-extern Runtime g_loader_memory;
+extern LoaderMemory g_loader_memory;
 extern unsigned char g_language;
 extern int sceGsSyncVCallback(void *);
 extern int sceGsSyncV(int);
@@ -28,7 +29,7 @@ int mpeg_play_movie_by_id(unsigned int id) {
         long q[12];
     } LoadImage __attribute__((aligned(16)));
     LoadImage image;
-    char *table;
+    DiscTable *table;
     int *sectors, *sizes;
     int index, data, size, bytes;
     char *arena, *work, *buffer;
@@ -38,12 +39,12 @@ int mpeg_play_movie_by_id(unsigned int id) {
     long low, high, dimensions;
     unsigned long long texture;
     g_current_game_mode = result;
-    if (id<0xB1) *(unsigned int *)((id >> 2) * 4 + (int)g_request_flag_table)|=result<<(id&31);
+    if (id<0xB1) *(unsigned int *)((id >> 2) * 4 + (int)g_scene_played_bits)|=result<<(id&31);
     index = cutscene_map_id_to_index(id);
-    table = g_copy_setup_data;
-    sectors = (int *)(table+8);
-    sizes = (int *)(table+12);
-    data = *(int *)((((index*2)|1)*8)+(int)sectors)+*(int *)(table + 4);
+    table = &g_disc_table;
+    sectors = &table->movies[0].sector;
+    sizes = &table->movies[0].size;
+    data = *(int *)((((index*2)|1)*8)+(int)sectors)+table->movies_base;
     size = *(int *)((((index*2)|1)*8)+(int)sizes);
     g_sound_state.reverb_commands|=REVERB_OFF;
     g_scene_playback_state.buffer = 0;
@@ -66,7 +67,7 @@ int mpeg_play_movie_by_id(unsigned int id) {
     work = arena-0xE0000;
     buffer = work-0x4000;
     bytes = *(int *)((index<<4)+(int)sizes);
-    load_read_disc_with_pause(buffer, *(int *)((index<<4)+(int)sectors)+*(int *)(table + 4), (bytes+0x7FF)/0x800);
+    load_read_disc_with_pause(buffer, *(int *)((index<<4)+(int)sectors)+table->movies_base, (bytes+0x7FF)/0x800);
     graphics = &g_texture_upload_params;
     desc = &graphics->desc;
     g_scene_playback_state.buffer = (int)buffer;

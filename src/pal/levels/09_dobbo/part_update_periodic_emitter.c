@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/scene_played_bits.h"
 /* part_update_periodic_emitter_pal, the PAL copy of part_update_periodic_emitter: the same C, where rename moby_set_state becomes math_random_int_range; rename-macro part_l00_spawn_spark_burst becomes part_l00_spawn_spark_burst_pal; scale math_random_int_range(0, 0xF0); scale math_random_int_range(0x78, 0xF0); rename math_random_int_range becomes math_random_int_range; rename moby_set_state becomes moby_set_state; rename fast_dec_word_timer becomes fast_dec_word_timer; rename part_l00_spawn_spark_burst_pal becomes part_l00_spawn_spark_burst_pal. */
 #include "pvars/part_periodic_emitter.h"
 #include "structs/moby.h"
@@ -35,13 +36,10 @@ void dobbo_apply_setting_linked(char *a0, char *a1, s32 a2, s32 a3, s32 a4);
    three offsets when the caller asks for it. */
 void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
-/* UpdateDobboPaidOfferNpc reads g_item_owned_flags[k] and stores g_dobbo_setting_flags[2] as elements of sda arrays:
- * (mem (const (plus sym k))) is a two-word move, so these stay out of delay slots. */
-typedef struct { char pad[0x5c]; int state; int flags; } DobboPlayerFlags;
-extern DobboPlayerFlags g_request_flag_table;
-extern int g_player_bolts SDATA(D_001A79F8);
-extern int g_current_map_index SDATA(D_001A79F0);
-extern char *g_dobbo_point_table SDATA(D_L09_001B294C);
+extern ScenePlayedBits g_scene_played_bits;
+extern int g_player_bolts SDATA(g_player_bolts);
+extern int g_current_map_index SDATA(g_current_map_index);
+extern char *g_dobbo_point_table SDATA(g_dobbo_point_table);
 /* Periodic emitter: counts down a random timer, then throws a puff of sparks and re-arms the timer (PAL: 50 Hz timings). */
 void part_update_periodic_emitter_pal(Moby *moby) {
     PartPeriodicEmitterVars *vars = moby->pvars;

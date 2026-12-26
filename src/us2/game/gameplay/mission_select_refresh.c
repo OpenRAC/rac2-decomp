@@ -4,11 +4,11 @@
 #include "game/render.h"
 
 extern char *g_ui[] __attribute__((sda));
-extern int g_mission_select_enabled __attribute__((sda));
-extern char g_mission_menu_field __attribute__((sda));
-extern char g_mission_circle_menu __attribute__((sda));
-extern char g_mission_menu_items[];
-extern void mission_select_reset_us2(void), mission_menu_refresh_items_us2(void);
+extern int g_ship_weapon_menu_enabled __attribute__((sda));
+extern char g_ship_weapon_menu_list __attribute__((sda));
+extern char g_ship_weapon_menu_circle __attribute__((sda));
+extern char g_ship_weapon_menu_items[];
+extern void mission_select_reset_us2(void), refresh_ship_weapon_menu_items_us2(void);
 extern void menu_set_field_144(void *, int);
 extern void circle_menu_init_entries_us2(void *,void *,void *);
 extern void circle_menu_set_radius_us2(void *,float);
@@ -18,20 +18,20 @@ extern int ref_US2_0029C818_00(void), ref_US2_0029C818_00(void);
 extern int ref_US2_0029C818_01(void), ref_US2_0029C818_01(void);
 
 /* Checks whether mission select should be on; when that changes, resets it and, when turning on, sets up the circle menu and its items. */
-void mission_select_refresh_us2(void) {
+void update_ship_weapon_menu_enable_us2(void) {
  int enabled;
  if (g_ui[0] != 0) {
   enabled=0;
   if(ref_US2_0029C818_00()) enabled=ref_US2_0029C818_01()!=0;
-  if(g_mission_select_enabled != enabled) {
+  if(g_ship_weapon_menu_enabled != enabled) {
    mission_select_reset_us2();
-   g_mission_select_enabled=enabled;
+   g_ship_weapon_menu_enabled=enabled;
    if(enabled==1) {
-    menu_set_field_144(g_ui[0]+0x3CD48,(int)&g_mission_menu_field);
-    circle_menu_init_entries_us2(g_ui[0]+0x3F7B0,&g_mission_circle_menu,g_mission_menu_items);
+    menu_set_field_144(g_ui[0]+0x3CD48,(int)&g_ship_weapon_menu_list);
+    circle_menu_init_entries_us2(g_ui[0]+0x3F7B0,&g_ship_weapon_menu_circle,g_ship_weapon_menu_items);
     circle_menu_set_radius_us2(g_ui[0]+0x3F7B0,36.0f);
     circle_menu_set_selection_us2(g_ui[0]+0x3F7B0,-1);
-    mission_menu_refresh_items_us2();
+    refresh_ship_weapon_menu_items_us2();
    }
   }
  }
@@ -39,7 +39,7 @@ void mission_select_refresh_us2(void) {
 
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
-extern int mission_menu_update_us2(void);
+extern int update_ship_weapon_menu_us2(void);
 extern unsigned int menu_get_saved_state(void);
 extern void level_run_update_us2(void);
 typedef int (*Fn)(void);
@@ -67,7 +67,7 @@ void resident_menus_update_us2(void)
         return;
 
     if (g_ui[0] != 0) {
-        mission_menu_update_us2();
+        update_ship_weapon_menu_us2();
         fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
         if (fn != 0) {
             if (fn() != 0)
@@ -104,13 +104,13 @@ void resident_menus_update_us2(void)
     }
 }
 
-/* mission_select_draw_us2, the v2.00 copy of resident_circle_menu_draw: the same C with one more test and the menu's new offset. */
-extern int g_mission_menu_depth __attribute__((sda));
+/* ship_weapon_menu_draw_us2, the v2.00 copy of resident_circle_menu_draw: the same C with one more test and the menu's new offset. */
+extern int g_ship_weapon_menu_depth __attribute__((sda));
 extern int g_notice_owner;
 extern void circle_menu_draw_us2(void *);
 
-void mission_select_draw_us2(void) {
-    if (g_mission_menu_depth != 0 && g_hero.move_lock_timer == 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_ui[0] != 0)
+void ship_weapon_menu_draw_us2(void) {
+    if (g_ship_weapon_menu_depth != 0 && g_hero.move_lock_timer == 0 && g_notice_owner == 0 && g_ship_weapon_menu_enabled != 0 && g_ui[0] != 0)
         circle_menu_draw_us2(g_ui[0] + 0x3F7B0);
 }
 
@@ -155,7 +155,7 @@ void resident_menus_draw_us2(void)
 
         hud_update_letterbox_bars();
         result = 0;
-        mission_select_draw_us2();
+        ship_weapon_menu_draw_us2();
 
         fn = (CbCd)((SubCd *)(g_ui[0] + 0x38000))->update_hook;
         if (fn != 0)

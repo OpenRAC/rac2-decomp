@@ -9,11 +9,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
-
-
-typedef struct Vec {
-    VecQuad v;
-} Vec;
+#include "globals/follower_color_vec.h"
 
 typedef struct State {
     f32 home[4];        /* 0x00 */
@@ -49,8 +45,8 @@ extern u8 *g_moby_array_base;
 extern u8 *g_tie_matrix_table;
 extern u8 *g_tie_table;
 extern s16 g_tie_class_ids[];
-extern Vec g_follower_color_table[] __attribute__((sda));
-extern Vec g_follower_color_vec __attribute__((sda));
+extern FollowerColorVec g_follower_color_table[] __attribute__((sda));
+extern FollowerColorVec g_follower_color_vec __attribute__((sda));
 extern s32 g_follower_scatter_params[2] __attribute__((sda));
 extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 
@@ -65,8 +61,8 @@ extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float
 void target_l00_follower_update_pal(Moby *self)
 {
     State *state = self->pvars;
-    Vec cols[2];
-    Vec here;
+    FollowerColorVec cols[2];
+    FollowerColorVec here;
     u16 *id_ptr;
     u16 *find_ptr;
     u16 *clear_ptr;
@@ -143,7 +139,7 @@ void target_l00_follower_update_pal(Moby *self)
                 ScatterObjectPieces_pal(state->moby, cols, g_follower_scatter_params, g_follower_scatter_params_b, 0, 0, -1, 1, 0xFFFE, 0xFF, 0);
                 part_spawn_bolt_pickups_pal(state->moby, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
                 snd_play_from_class_bank(0, 0, state->moby, 0xE9B);
-                here = *(Vec *)self->position;
+                here = *(FollowerColorVec *)self->position;
                 part_spawn_random_spark_rays((char *)state->moby, (char *)&here, 1.5f, 0.14000002f);
                 SpawnExplosion_pal(state->moby + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
                 for (clear_ptr = g_level_reloc_record[state->group];

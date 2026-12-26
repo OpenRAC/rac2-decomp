@@ -6,6 +6,7 @@
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/text.h"
+#include "globals/request_queue.h"
 /* grelbin_character_look_at_update_us2, the USA v2.00 copy of UpdateGrelbinCharacterLookAt: the same C, plus
  * `object[0x30] = 0xff;` in case 0 and a call to moby_scan_award_when_cleared_us2 at the top of the
  * `if (object[0x20])` block. */
@@ -34,14 +35,13 @@ typedef struct GrelbinCharacterLookAtUpdateVars {
     /* 0x124 */ s32 unk_124;
 } GrelbinCharacterLookAtUpdateVars;
 
-typedef struct { u8 prefix[0x30]; int field30,field34,field38,field3c,field40,field44; } L19UtilityQueueView;
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
 extern int g_hero_l19_mode __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
-extern L19UtilityQueueView g_request_l19_queue;
+extern RequestQueue g_request_l19_queue;
 extern void mystic_glow_all(void);
 extern int moby_scan_award_when_cleared_us2(void);
 

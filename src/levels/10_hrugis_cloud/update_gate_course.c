@@ -9,9 +9,9 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "globals/mission_state.h"
 
 /* Needs -frac2-zero-ti-por for the quadword clear of the up vector (config/cflags.txt). */
-
 
 typedef union {
     struct {
@@ -50,14 +50,7 @@ extern int g_gate_frame_counter __attribute__((sda));
 extern int g_gate_search_flag __attribute__((sda));
 extern int g_mission_time_value MACRO_ADDR;
 
-typedef struct {
-    char pad[0x2c];
-    int field2c;
-    char pad30[8];
-    int field38;
-} GateGlobals;
-
-extern GateGlobals g_mission_state;
+extern MissionState g_mission_state;
 extern GatePath *g_gate_l10_path_table[];
 extern char *g_moby_base_table[] __attribute__((sda));
 extern char g_view_origin_vec[];
@@ -92,7 +85,7 @@ void UpdateGateCourse(GateObject *controller)
         g_gate_l10_path_index = 0;
         g_gate_frame_counter = 0;
         g_mission_time_value = 0;
-        g_mission_state.field2c = 0;
+        g_mission_state.waiting = 0;
         music_Unpause();
         cloud_destroy_leftover_objects();
         if (g_gate_pending_moby)
@@ -100,7 +93,7 @@ void UpdateGateCourse(GateObject *controller)
         entry_init_all_registered();
         g_gate_pending_moby = 0;
         hero_set_state_value_b(1);
-        g_mission_state.field38 = *(int *)(vars + 0x20);
+        g_mission_state.unk_038 = *(int *)(vars + 0x20);
         hero_set_state_value_a(0);
         moby_list = level_get_object_list();
         count = level_get_saved_value();

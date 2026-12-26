@@ -11,10 +11,11 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "globals/tether_lightning_points.h"
+#include "globals/tether_lightning_nodes.h"
 
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
-
 
 extern WeaponRow g_weapon_l18_table[];
 extern int g_hero_l18_busy_flag;
@@ -24,7 +25,7 @@ extern short g_tether_l18_segment_timers[] MACRO_ADDR;
 extern short g_tether_l18_segment_fades[] MACRO_ADDR;
 extern short g_tether_l18_segment_timer_resets[] MACRO_ADDR;
 extern short g_tether_l18_segment_x_offsets[] MACRO_ADDR;
-extern float g_hero_l18_state_extra[];
+extern float g_camera_l18_state[];
 extern char g_camera_l18_position[];
 extern CollisionHitPart g_tether_l18_hit_result;
 extern Moby *g_active_target_mobys[];
@@ -34,10 +35,8 @@ extern VecQuad g_tether_l18_anchor_vec;
 extern float g_tether_l18_old_heights[];
 extern Vec4 g_tether_l18_spark_offsets[];
 extern float g_tether_l18_heights[];
-typedef struct { VecQuad v[5]; } Node5;
-typedef struct { VecQuad hdr; VecQuad p[4]; } Hdr5;
-extern Hdr5 g_tether_lightning_points[];
-extern Node5 g_tether_lightning_nodes[];
+extern TetherLightningPoints g_tether_lightning_points[];
+extern TetherLightningNodes g_tether_lightning_nodes[];
 
 extern float g_tether_l18_reach_dist __attribute__((sda));
 extern float g_tether_l18_side_angle_limit __attribute__((sda));
@@ -148,7 +147,7 @@ void gadget_l18_update_lock_on_tether_pal(Moby *self)
                                     dist = vec_length_xy(v0);
                                 }
                                 if (!(g_tether_l18_reach_dist < dist)) {
-                                    ang = FastDiffRots(g_hero_l18_state_extra[0x158 / 4], fast_arc_tan(t->position[0] - g_hero_l18_state_extra[0x140 / 4], t->position[1] - g_hero_l18_state_extra[0x144 / 4]));
+                                    ang = FastDiffRots(g_camera_l18_state[0x158 / 4], fast_arc_tan(t->position[0] - g_camera_l18_state[0x140 / 4], t->position[1] - g_camera_l18_state[0x144 / 4]));
                                     if (!(g_tether_l18_angle_limit < ang)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `sm` test below ($f21, c.eq.s). */
@@ -481,27 +480,27 @@ void gadget_l18_update_lock_on_tether_pal(Moby *self)
             FastVecScale(scratch, direction, ksize);
             math_apply_axis_rotation_to_quat(scratch, scratch, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(scratch, scratch, g_hero.basis[2], angle0);
-            qcopy(g_tether_lightning_nodes[k].v, hit_buf.q);
+            qcopy(g_tether_lightning_nodes[k].unk_000, hit_buf.q);
             ks = 1.0f;
-            FastVecAdd(&g_tether_lightning_nodes[k].v[1], hit_buf.q, scratch);
+            FastVecAdd(&g_tether_lightning_nodes[k].unk_000[1], hit_buf.q, scratch);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hit_buf.q + 4, &g_tether_lightning_points[k].p[j1 - 1], g_camera_l18_position);
+                FastVecSub(hit_buf.q + 4, &g_tether_lightning_points[k].unk_010[j1 - 1], g_camera_l18_position);
                 kf = math_random_float_range(0.17453295f, 0.9599312f) * ks;
                 ks = -ks;
                 math_apply_axis_rotation_to_quat(scratch, scratch, hit_buf.q + 4, kf);
-                FastVecAdd(g_tether_lightning_nodes[k].v + j1, &g_tether_lightning_points[k].p[j1 - 1], scratch);
+                FastVecAdd(g_tether_lightning_nodes[k].unk_000 + j1, &g_tether_lightning_points[k].unk_010[j1 - 1], scratch);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 q = jitter[j2];
-                FastVecSub(q, g_tether_lightning_nodes[k].v + j2, &g_tether_lightning_points[k].p[j2 - 1]);
+                FastVecSub(q, g_tether_lightning_nodes[k].unk_000 + j2, &g_tether_lightning_points[k].unk_010[j2 - 1]);
                 q[0] = q[0] + math_random_signed_float_range(0.0f, 0.1f);
                 q[1] = q[1] + math_random_signed_float_range(0.0f, 0.1f);
                 q[2] = q[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_lightning_nodes[k].v, hit_buf.q);
+            qcopy(g_tether_lightning_nodes[k].unk_000, hit_buf.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_lightning_nodes[k].v + j2, &g_tether_lightning_points[k].p[j2 - 1], jitter[j2]);
+                FastVecAdd(g_tether_lightning_nodes[k].unk_000 + j2, &g_tether_lightning_points[k].unk_010[j2 - 1], jitter[j2]);
             {
                 int x = g_tether_l18_segment_x_offsets[k];
                 int y = g_tether_l18_segment_timers[k];

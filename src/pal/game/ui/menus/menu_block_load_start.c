@@ -4,12 +4,11 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/disc_table.h"
 
 extern MenuSystem g_menu_system;
-typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
-typedef struct { unsigned int key; unsigned int flags; } Slot;
-extern Stream g_copy_setup_data;
-extern Slot g_menu_chunk_table[] MACRO_ADDR;
+extern DiscTable g_disc_table;
+extern DiscHeldItem g_menu_chunk_table[] MACRO_ADDR;
 extern int g_block_load_disc_handle;
 
 /* help_log_text_enter_pal, the PAL copy of help_log_text_enter: the same C without the stream halving and the read. */
@@ -22,8 +21,8 @@ int help_log_text_enter_pal(char *object)
     menu_stream_chunk_table_init(1);
     *(int *)(object + 0x54) = 0;
     *(int *)(object + 0x38) = 0;
-    flags = &g_menu_chunk_table[0].flags;
-    key = &g_menu_chunk_table[0].key;
+    flags = &g_menu_chunk_table[0].model.sector;
+    key = &g_menu_chunk_table[0].oclass;
     for (i = 0; i < 5; i++) {
         if (*key != 0 && *key < (unsigned int)g_menu_system.picture_buffer)
             *flags |= 2;
@@ -54,7 +53,6 @@ int help_log_text_leave_pal(char *object)
     return 0;
 }
 
-
 extern unsigned char g_language __attribute__((sda));
 extern int g_subtitle_state[];
 extern int g_stream_data_offset SDATA(D_PAL_001ABBA0);
@@ -82,9 +80,9 @@ int help_log_text_update_pal(char *object)
     case 0:
         g_stream_data_offset = 0;
         if (g_sequence_active_flag == 0) {
-            Stream *stream = &g_copy_setup_data;
+            DiscTable *stream = &g_disc_table;
 
-            if (load_start_disc_read(g_block_load_disc_handle, stream->start + stream->offset, 1))
+            if (load_start_disc_read(g_block_load_disc_handle, stream->help_log_pictures.sector + stream->menu_base, 1))
                 loader->state = 1;
             else
                 loader->state = 5;
@@ -96,12 +94,12 @@ int help_log_text_update_pal(char *object)
         break;
     case 2:
         if (g_sequence_active_flag == 0) {
-            Stream *stream = &g_copy_setup_data;
+            DiscTable *stream = &g_disc_table;
             int *table = (int *)g_block_load_disc_handle;
             int position = table[g_language];
 
             g_stream_data_offset = position % 2048;
-            if (load_start_disc_read((int)table, stream->start + stream->offset + position / 2048, 100))
+            if (load_start_disc_read((int)table, stream->help_log_pictures.sector + stream->menu_base + position / 2048, 100))
                 loader->state = 3;
             else
                 loader->state = 5;

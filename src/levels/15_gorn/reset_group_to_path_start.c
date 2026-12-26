@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "structs/flight_motion.h"
-
+#include "globals/gorn_slot_entry.h"
 
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
@@ -24,14 +24,7 @@ typedef struct GornPath {
     GornPathPoint points[1];
 } GornPath;
 
-
-typedef struct GornSlot {
-    char pad00[0x40];
-    int active;
-    char pad44[0x1C];
-} GornSlot;
-
-extern GornSlot g_gorn_slot_table[];
+extern GornSlotEntry g_gorn_slot_table[];
 extern u16 *g_moby_list_address_table[];
 extern int g_path_l15_table[];
 extern Moby *g_moby_base[] __attribute__((sda));
@@ -39,7 +32,7 @@ extern Moby *g_moby_base[] __attribute__((sda));
 /* Clears the arena's 128 records of 0x60 bytes, then walks the entry's two-byte id list and puts
    every object back at its saved position, on the first point of its path. */
 void ResetGroupToPathStart(Moby *self) {
-    GornSlot *slots;
+    GornSlotEntry *slots;
     int i;
     u16 *list;
     u16 *entry;

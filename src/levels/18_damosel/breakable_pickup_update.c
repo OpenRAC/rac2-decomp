@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "globals/game_flag_table.h"
 
 #include "pvars/breakable_pickup.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@ extern int g_pickup_piece_spread_range __attribute__((sda));
 extern int g_pickup_piece_speed_range __attribute__((sda));
 extern int g_pickup_piece_offset __attribute__((sda));
 extern unsigned char g_breakable_pickup_mask NOT_SDA;
-extern struct { char pad[0xA0]; unsigned char bits; } g_game_flag_table;
+extern GameFlagTable g_game_flag_table;
 
 /* Breakable pickup: when its effect slot is hit, breaks into pieces and explodes, remembering the pickup in the game flags. */
 void breakable_pickup_update(Moby *moby) {
@@ -42,7 +43,7 @@ void breakable_pickup_update(Moby *moby) {
     case 2:
         if((unsigned)vars->pickup_bit>=8 || (((g_breakable_pickup_mask>>vars->pickup_bit)^1)&1)) {
             part_explode_object_into_pieces(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,16,254,255,0);
-            if((unsigned)vars->pickup_bit<8) g_game_flag_table.bits |= 1<<vars->pickup_bit;
+            if((unsigned)vars->pickup_bit<8) g_game_flag_table.pad_09D[3] |= 1<<vars->pickup_bit;
         } else part_explode_object_into_pieces(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,0,254,255,0);
         SpawnExplosion(moby->position, moby->scale*10.0f, 0, 5, 5, 5, 5, 5, 0, 1, 0, 1, 0, 20.0f);
         DeleteMoby(moby);

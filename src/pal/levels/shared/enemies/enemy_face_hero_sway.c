@@ -12,7 +12,7 @@
  * two aim channel values by 1.44f, and the projectile spawner is the PAL function. */
 extern void *projectile_l09_spawn_pal(void *,void *,void *,int,int,float,float,float,float);
 extern int g_frame_l09_counter MACRO_ADDR;
-extern int D_L09_001B2388_gp SDATA(D_L09_001B2388);
+extern int g_frame_l09_counter_gp SDATA(D_L09_001B2388);
 extern float g_enemy_sway_speed __attribute__((sda));
 extern float g_enemy_sway_random_max __attribute__((sda));
 extern float g_enemy_sway_random_min __attribute__((sda));
@@ -85,7 +85,7 @@ void enemy_face_hero_sway_pal(Moby *object)
         if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
         blend = 0.1f;
         state->joint1_turn.goal[1] = FastSin(math_wrap_angle_to_pi(
-            IntToFloat(D_L09_001B2388_gp) * 0.016666668f)) * 0.2617994248867035f;
+            IntToFloat(g_frame_l09_counter_gp) * 0.016666668f)) * 0.2617994248867035f;
         state->joint0_turn.goal[2] = FastSin(math_wrap_angle_to_pi(
             IntToFloat(g_frame_l09_counter) * 0.014285714365541935f)) * 0.349065899848938f;
     }

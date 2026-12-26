@@ -6,18 +6,13 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0xE0];
-} Entity;
-typedef struct {
     u8 pad000[0x134];
     float turn_rate;
     u8 pad138[0x244 - 0x138];
     s32 group;
 } AimState;
 extern u16 *g_group_id_lists[];
-extern Entity *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit __attribute__((sda));
 extern float g_joba_aim_range __attribute__((sda));
 extern float g_joba_aim_cone_deg __attribute__((sda));
@@ -32,7 +27,7 @@ s32 joba_turn_toward_group_entity_pal(Moby *obj)
     float copy[4];
     float vec[4];
     u16 *ids;
-    Entity *entity;
+    Moby *entity;
     float saved_turn_rate;
     float angle;
     float turn;

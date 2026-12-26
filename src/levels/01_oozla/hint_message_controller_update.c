@@ -10,6 +10,8 @@
 #include "game/text.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "structs/music.h"
+#include "structs/usage_stat.h"
 typedef struct {
     s32 area[7];
     u8 messageActive;
@@ -70,34 +72,6 @@ typedef struct {
     u8 pad_2c4[36];
     u16 f2e8;
 } OozlaSave;
-typedef struct {
-    u16 f0;
-    u8 pad_02[10];
-    u16 fc;
-    u8 pad_0e[94];
-    u16 f6c;
-    u8 pad_6e[2];
-    u32 f70;
-    u8 pad_74[280];
-    u16 f18c;
-    u8 pad_18e[10];
-    u16 f198;
-    u8 pad_19a[34];
-    u16 f1bc;
-    u8 pad_1be[2];
-    u32 f1c0;
-} OozlaStats;
-typedef struct {
-    s32 key0;
-    u8 pad_04[32];
-    s32 key;
-    s32 selection;
-    u8 pad_2c[60];
-    s32 busy;
-    s16 id;
-    u8 pad_6e[4];
-    s16 state;
-} HintScene;
 typedef Moby HintMoby;
 typedef struct {
     u8 pad00[0x75];
@@ -111,8 +85,8 @@ typedef struct {
     u8 flag9b;
 } HintFlags;
 extern OozlaSave g_subtitle_history;
-extern OozlaStats g_progress_statistics;
-extern HintScene g_hint_scene, g_music_state;
+extern UsageStat g_progress_statistics[];
+extern MusicStreamState g_hint_scene, g_music_state;
 /* The game's flag bytes. They are read as D[k], a small symbol plus an offset, which the backend
    keeps as one two-instruction load, tied to its register and out of delay slots. */
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
@@ -178,10 +152,10 @@ void hint_message_controller_update(Moby *obj) {
             }
         }
     }
-    if ((!g_progress_statistics.f6c || (u32)(g_frame_counter - g_progress_statistics.f70) > 108000U) &&
+    if ((!g_progress_statistics[9].count || (u32)(g_frame_counter - g_progress_statistics[9].last_time) > 108000U) &&
         ((g_subtitle_history.f98 & (1U << g_current_map_index)) < 1U))
         subtitle_request_voice_line(0x9b5, 12);
-    if (!g_subtitle_history.f9c && IsPointInCuboid(g_hero.motion.pos, hints->area[0]) && !g_progress_statistics.fc)
+    if (!g_subtitle_history.f9c && IsPointInCuboid(g_hero.motion.pos, hints->area[0]) && !g_progress_statistics[1].count)
         subtitle_request_voice_line(0x9b6, 13);
     if (IsPointInCuboid(g_hero.motion.pos, hints->area[1]) && !g_subtitle_history.fa8)
         subtitle_request_voice_line(0x9b7, 14);
@@ -213,17 +187,17 @@ void hint_message_controller_update(Moby *obj) {
         g_game_flag_table.flag9b = 1;
         g_subtitle_history.fe4 = 0xffff;
     }
-    if (!g_subtitle_history.fb4 && IsPointInCuboid(g_hero.motion.pos, hints->area[3]) && g_progress_statistics.f18c < 100)
+    if (!g_subtitle_history.fb4 && IsPointInCuboid(g_hero.motion.pos, hints->area[3]) && g_progress_statistics[33].count < 100)
         subtitle_request_voice_line(0x9b8, 15);
-    if (!g_subtitle_history.fcc && IsPointInCuboid(g_hero.motion.pos, hints->area[5]) && g_progress_statistics.f198 < 3)
+    if (!g_subtitle_history.fcc && IsPointInCuboid(g_hero.motion.pos, hints->area[5]) && g_progress_statistics[34].count < 3)
         subtitle_request_voice_line(0x9ba, 17);
-    if (!g_subtitle_history.fd8 && IsPointInCuboid(g_hero.motion.pos, hints->area[6]) && !g_progress_statistics.f0)
+    if (!g_subtitle_history.fd8 && IsPointInCuboid(g_hero.motion.pos, hints->area[6]) && !g_progress_statistics[0].count)
         subtitle_request_voice_line(0x9bb, 18);
     if (g_hero.state.current == HERO_STATE_DYING && IsPointInCuboid(g_hero.motion.pos, hints->weaponArea) &&
         !g_subtitle_history.f2b8 && !g_game_flag_table.flags7b.bits.bit1)
-        g_progress_statistics.f1bc = 0;
+        g_progress_statistics[37].count = 0;
     if (IsPointInCuboid(g_hero.motion.pos, hints->weaponArea) &&
-        (!g_progress_statistics.f1bc || (u32)(g_frame_counter - g_progress_statistics.f1c0) > 72000U) &&
+        (!g_progress_statistics[37].count || (u32)(g_frame_counter - g_progress_statistics[37].last_time) > 72000U) &&
         g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.state.current != HERO_STATE_DYING &&
         ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&hints->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)
@@ -239,7 +213,7 @@ void hint_message_controller_update(Moby *obj) {
     if (!g_subtitle_history.f48) {
         for (other = g_hint_moby_list; other; other = other->next) {
             if (other->oclass == 0x326 && fast_vec_dist(other->position, g_hero.motion.pos) < 10.0f &&
-                !g_hint_scene.key0 && g_hint_scene.key == -1 && !g_subtitle_history.f48 &&
+                !g_hint_scene.unk_00 && g_hint_scene.queued_secondary_track == -1 && !g_subtitle_history.f48 &&
                 !moby_is_state_one(other)) {
                 if (g_hero.health.hp < g_player_stats)
                     subtitle_request_voice_line(0x9af, 6);
@@ -259,25 +233,25 @@ void hint_message_controller_update(Moby *obj) {
     }
     found = i < 11;
     if (IsPointInCuboid(g_hero.motion.pos, hints->specialArea)) {
-        if (hints->lastDialogue != 4 && !g_music_state.busy && g_music_state.key == -1) {
+        if (hints->lastDialogue != 4 && !g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
             s32 key = hints->specialDialogue;
-            g_music_state.selection = 0;
-            g_music_state.key = (key & 0x3fff) + 2000;
+            g_music_state.queued_volume = 0;
+            g_music_state.queued_secondary_track = (key & 0x3fff) + 2000;
             hints->lastDialogue = 4;
             hints->dialogueTimer = 1800;
             hints->dialogueActive = 1;
         }
-    } else if (found && !g_music_state.busy && g_music_state.key == -1 && g_hero.state.current != HERO_STATE_STAND_STILL &&
+    } else if (found && !g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1 && g_hero.state.current != HERO_STATE_STAND_STILL &&
                fast_dec_word_timer(&hints->dialogueTimer)) {
         s32 key = hints->dialogues[hints->dialogueIndex];
-        g_music_state.selection = 0;
-        g_music_state.key = (key & 0x3fff) + 2000;
+        g_music_state.queued_volume = 0;
+        g_music_state.queued_secondary_track = (key & 0x3fff) + 2000;
         hints->lastDialogue = hints->dialogues[hints->dialogueIndex];
         hints->dialogueIndex = (hints->dialogueIndex + 1) & 3;
         hints->dialogueTimer = 1800;
         hints->dialogueActive = 1;
     }
-    if (hints->dialogueActive == 1 && g_music_state.state == 3 && g_music_state.id < 6000) {
+    if (hints->dialogueActive == 1 && g_music_state.secondary.state == 3 && g_music_state.secondary.track < 6000) {
         snd_resume_music_stream();
         hints->dialogueActive = 0;
     }

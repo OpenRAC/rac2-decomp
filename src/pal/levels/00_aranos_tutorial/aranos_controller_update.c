@@ -3,10 +3,11 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "globals/tutorial_probe_context.h"
+#include "globals/controller_level_state.h"
 
 #include "pvars/aranos.h"
 #include "structs/moby.h"
-typedef struct { char pad[0x464]; unsigned char collected[0]; } ControllerLevelState;
 extern ControllerLevelState g_controller_level_state;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
@@ -14,8 +15,7 @@ extern int g_game_l00_mode __attribute__((sda));
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern char g_default_vector[] __attribute__((sda));
 extern char g_str_aranos_debug_message[];
-typedef struct { char pad[0x30]; int phase, frame; char pad2[0x15c]; int first, second; } Controller10;
-extern Controller10 g_tutorial_probe_context;
+extern TutorialProbeContext g_tutorial_probe_context;
 extern void enemy_attach_turn_child_parts_pal(int, float, void *, int, void *);
 extern void STUB_printf(void *);
 
@@ -33,7 +33,7 @@ void aranos_controller_update_pal(Moby *object)
         state->second_part_2 = 0;
         object->update_dist = 255;
         object->state = 1;
-        if (!g_controller_level_state.collected[(short)(u16)object->uid]) {
+        if (!g_controller_level_state.by_uid[(short)(u16)object->uid]) {
             int n = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
             if (!(((u16)object->uid & 1) ? (n >> 4) & 7 : n & 7)) {
@@ -53,8 +53,8 @@ void aranos_controller_update_pal(Moby *object)
             other->flags = (other->flags & 0xffbe) | 0x1000;
             other->collision = other->pclass->collision;
         }
-        if (g_tutorial_probe_context.phase == 1 && g_game_l00_mode == 2) {
-            if (g_tutorial_probe_context.frame == 0) {
+        if (g_tutorial_probe_context.state == 1 && g_game_l00_mode == 2) {
+            if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (state->second_moby << 8));
                 other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
@@ -78,14 +78,14 @@ void aranos_controller_update_pal(Moby *object)
                 enemy_spawn_child_parts(g_tutorial_probe_context.first, (int *)&state->first_part, 0, 2);
             } else {
                 int first = g_tutorial_probe_context.first;
-                if (g_tutorial_probe_context.frame >= 1976) {
+                if (g_tutorial_probe_context.timer >= 1976) {
                     state->first_angle = FastAddRotations(state->first_angle, 0.436332345f);
                     enemy_attach_turn_child_parts_pal(first, state->first_angle, (int *)&state->first_part, 1, g_default_vector);
                 } else {
                     enemy_attach_turn_child_parts_pal(first, state->first_angle, (int *)&state->first_part, 0, g_default_vector);
                 }
             }
-            if (g_tutorial_probe_context.frame == 223) {
+            if (g_tutorial_probe_context.timer == 223) {
                 int i;
                 for (i = 0; i < 2; i++) {
                     Moby *other = (Moby *)(g_moby_array_base + (((int *)state)[i] << 8));
@@ -95,7 +95,7 @@ void aranos_controller_update_pal(Moby *object)
                     }
                 }
             }
-            if (g_tutorial_probe_context.frame == 226) {
+            if (g_tutorial_probe_context.timer == 226) {
                 STUB_printf(g_str_aranos_debug_message);
             }
         }
@@ -113,8 +113,8 @@ void aranos_controller_update_pal(Moby *object)
                 state->second_part_2 = 0;
             }
         }
-        if (g_tutorial_probe_context.phase == 2 && g_game_l00_mode == 2) {
-            if (g_tutorial_probe_context.frame == 0) {
+        if (g_tutorial_probe_context.state == 2 && g_game_l00_mode == 2) {
+            if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (state->first_moby << 8));
                 other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
@@ -130,7 +130,7 @@ void aranos_controller_update_pal(Moby *object)
                 enemy_spawn_child_parts(g_tutorial_probe_context.second, (int *)&state->second_part, 0, 2);
             } else {
                 int first = g_tutorial_probe_context.first, second = g_tutorial_probe_context.second;
-                if (g_tutorial_probe_context.frame < 780) {
+                if (g_tutorial_probe_context.timer < 780) {
                     state->first_angle = FastAddRotations(state->first_angle, 0.261799425f);
                     state->second_angle = FastAddRotations(state->second_angle, 0.261799425f);
                     enemy_attach_turn_child_parts_pal(first, state->first_angle, (int *)&state->first_part, 1, g_default_vector);

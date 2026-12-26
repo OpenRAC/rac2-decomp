@@ -15,9 +15,9 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/screen_adjust_offsets.h"
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-
 
 extern int g_museum_tweak_menu_active __attribute__((sda));
 extern unsigned char g_tweak_item_types[];
@@ -60,9 +60,8 @@ extern char g_str_effect_angle_a[];
 extern char g_str_effect_angle_b[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
-extern struct { char pad[0x150]; short x, y; } g_screen_adjust_offsets;
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern void gfx_l05_draw_jittered_billboard_quad(void *, int, float, float, float, float, float, int);
-
 
 /* Restores a saved setting and removes the helper object this object created. */
 void museum_effect_object_release(Moby *moby) {
@@ -72,7 +71,6 @@ void museum_effect_object_release(Moby *moby) {
     g_hero.pending_item[0] = vars->saved;
     DeleteMoby(vars->holder);
 }
-
 
 /* Updates the tuning menu: draws it, moves the cursor, and changes the chosen value with left and right. */
 void museum_tweak_menu_update(Moby *moby) {
@@ -135,7 +133,6 @@ void museum_tweak_menu_update(Moby *moby) {
     (moby->state_time)++;
 }
 
-
 /* Updates the explosion tester: opens the tuning menu on a button press and spawns a test explosion every 45 frames. */
 void UpdateMuseumExplosionTester(Moby *moby) {
     MuseumExplosionTesterVars *vars = moby->pvars;
@@ -187,7 +184,6 @@ void UpdateMuseumExplosionTester(Moby *moby) {
     moby->position[3] += 1.0f;
 }
 
-
 /* Creates a helper effect object linked to this one and stores it in this object's variables. */
 void museum_effect_object_spawn(Moby *moby) {
     MuseumEffectVars *vars = moby->pvars;
@@ -200,7 +196,6 @@ void museum_effect_object_spawn(Moby *moby) {
     spawned->flags |= 0x100;
     vars->holder = spawned;
 }
-
 
 /* Updates the particle tester: opens the tuning menu on a button press and emits a test particle at random intervals. */
 void UpdateMuseumParticleTester(Moby *moby) {
@@ -275,7 +270,7 @@ void museum_draw_countdown_effect(Moby *moby) {
     if (vars->fade_end - *(short *)vars < 2 && vars->is_fading) {
         if (vars->has_glow) {
             VU1_addGSregister(0x42, 0x48);
-            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.y, 0, g_screen_adjust_offsets.x, (unsigned long)(int)0x80808080);
+            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (unsigned long)(int)0x80808080);
         }
     }
     if (vars->has_light) {

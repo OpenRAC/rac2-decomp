@@ -30,5 +30,5 @@ void trooper_rearm_spawn_timers_pal(Moby *object) {
     FastDecTimer((u16 *)&frame->look_timer);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
-    joint_turn_set_cheat_scale((s32)frame->torso, &frame->torso_joint.manip.joint, 4, 1, 1.9f);
+    joint_turn_set_cheat_scale((s32)frame->torso, &frame->more.torso_joint.manip.joint, 4, 1, 1.9f);
 }

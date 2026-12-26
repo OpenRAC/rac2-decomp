@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/text.h"
-typedef struct GornConfig { int words[10]; } GornConfig;
 extern char g_mission_state[];
-extern GornConfig g_reward_slot_table[];
+extern ShipItem g_ship_items_l10[];
 extern int g_selected_mission_kind __attribute__((sda));
 extern int g_mission_initialized __attribute__((sda));
 extern void *g_gate_first __attribute__((sda));
@@ -28,10 +28,10 @@ void mission_reset_counters_alt(void) {
     *(int *)(state + 0x28) = 100;
     g_mission_initialized = 0;
     *(int *)(state + 0x14) = 0;
-    i = table_find_last_used_entry(6);
+    i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_reward_active_flag = 0;
     *(float *)(state + 0x30) = 8.0f;
-    g_reward_slot_table[i].words[5] = g_reward_slot_table[i].words[4];
+    g_ship_items_l10[i].ammo = g_ship_items_l10[i].max_ammo;
     hero_set_state_value_b(0);
     table_reset_working_values();
     level_clear_object_records();

@@ -6,9 +6,7 @@
 #include "pvars/ant_ring.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern s32  func_32AB10(char *a0);
 extern char g_sound_l03_slot_table[];
-extern s32  func_312898(s32 a0, s32 a1, void *a2);
 extern u8  *g_moby_record_base;
 extern u8   g_clank_scene_done_flag;
 extern u8   g_remote_view_done_flag;

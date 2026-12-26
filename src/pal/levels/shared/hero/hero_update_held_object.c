@@ -3,36 +3,23 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern u8 g_attachment_records[];
-typedef struct {
-    u8 pad000[0x80];
-    VecQuad q080;
-    VecQuad q090;
-    u8 pad0a0[0x1860 - 0xa0];
-    u8 *p1860;
-    u8 pad1864[0x2290 - 0x1864];
-    u8 *p2290;
-    s32 f2294;
-} HeroView;
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
 typedef struct {
     float matrix[4][4];
     float euler[4];
     float rotation[4][4];
 } Scratch;
-
 /* Keeps the hero's held object: creates it at the hero's position the first time,
    then poses it on the hand joint and picks its animation from the hero's state. */
 void hero_update_held_object_pal(void) {
     Scratch s;
     Moby *obj;
     u8 *p;
-
-    if (((HeroView *)&g_hero)->p1860 == 0) {
+    if (g_hero.clank_pack_moby == 0) {
         obj = CreateMoby(0x47A);
         g_hero.clank_pack_moby = obj;
         if (obj == 0) {
@@ -52,7 +39,6 @@ void hero_update_held_object_pal(void) {
     }
     {
         u8 *held;
-
         moby_transform_joint_point(g_hero.moby, 5, s.matrix);
         held = g_hero.clank_pack_moby;
         qcopy(held + 0x10, s.matrix[3]);
@@ -75,10 +61,8 @@ void hero_update_held_object_pal(void) {
         }
     }
 }
-
 extern void hero_play_footstep_sound_dust_pal(u64, s64, s64, s32);
 extern void hero_queue_delayed_event(short, short, short);
-
 /* passes the measured byte and constants to two callees */
 void hero_play_footstep_effect_pal(void) {
  hero_play_footstep_sound_dust_pal(g_hero.ground_sound_class,0,1,0x32);

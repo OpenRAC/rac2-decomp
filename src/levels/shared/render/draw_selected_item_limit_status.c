@@ -1,34 +1,26 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/save.h"
+#include "structs/vendor.h"
 
-/* The model ends in a variable-length table of 16-byte records. */
-typedef struct {
-    char pad00[0x80];
-    int index;
-    int state;
-    char pad88[0xBC];
-    struct { int first; int limit; int third; int fourth; } cells[0]; /* Variable-length trailing table. */
-} LimitModel;
-extern LimitModel g_purchase_menu_model;
+extern VendorState g_level_vendor_state;
 
 extern int g_menu_title_x __attribute__((sda));
 
 extern int g_menu_title_y;
 
-
 /* Shows one of two messages depending on whether the player has reached the limit for the selected item. */
 void DrawSelectedItemLimitStatus(void)
 {
-    LimitModel *base = &g_purchase_menu_model;
+    VendorState *base = &g_level_vendor_state;
     int index;
     int limit;
     int currentAmount;
 
-    if (base->state == 0)
+    if (base->buy_step == 0)
         return;
-    index = base->index;
-    limit = base->cells[index].limit;
+    index = base->selected;
+    limit = base->rows.mods[index].price;
     currentAmount = save_count_items_above_baseline();
     if (currentAmount >= limit)
         text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(0x1129), -1);

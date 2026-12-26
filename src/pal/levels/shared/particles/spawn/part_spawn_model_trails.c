@@ -8,12 +8,12 @@
 
 typedef float TrailVector[4] __attribute__((aligned(16)));
 extern int coll_scatter_points_in_shapes(float, char *, int, Vec4f *, int);
-extern float D_L00_001B0660_gp SDATA(D_L00_001B0660);
-extern int D_L00_001B0664_gp SDATA(D_L00_001B0664);
-extern float D_L00_001B0668_gp SDATA(D_L00_001B0668);
-extern float D_L00_001B0670_gp SDATA(D_L00_001B0670);
-extern float D_L00_001B0680_gp SDATA(D_L00_001B0680);
-extern int D_L00_001B0690_gp SDATA(D_L00_001B0690);
+extern float g_unused_trail_float_gp SDATA(D_L00_001B0660);
+extern int g_unused_trail_int_gp SDATA(D_L00_001B0664);
+extern float g_trail_size_min_gp SDATA(D_L00_001B0668);
+extern float g_trail_l00_speed_min_gp SDATA(D_L00_001B0670);
+extern float g_trail_from_height_min_gp SDATA(D_L00_001B0680);
+extern int g_trail_duration_min_gp SDATA(D_L00_001B0690);
 extern float g_trail_size_max __attribute__((sda));
 extern float g_trail_l00_speed_max __attribute__((sda));
 extern float g_trail_speed_alt_min NOT_SDA;
@@ -43,14 +43,14 @@ void part_spawn_model_trails_pal(unsigned char *object, const unsigned char *inf
     model = (const unsigned char *)moby_get_hit_reaction(object);
     if (model == 0)
         return;
-    count = coll_scatter_points_in_shapes(D_L00_001B0660_gp, (char *)object, 32, points, model[0x19]);
+    count = coll_scatter_points_in_shapes(g_unused_trail_float_gp, (char *)object, 32, points, model[0x19]);
     for (i = 0; i < count; i++) {
         angle = math_random_angle();
-        speed = math_random_float_range(D_L00_001B0670_gp, g_trail_l00_speed_max) * 0.020000001f;
+        speed = math_random_float_range(g_trail_l00_speed_min_gp, g_trail_l00_speed_max) * 0.020000001f;
         from[0] = FastCos(angle) * speed;
         from[1] = FastSin(angle) * speed;
         from[2] = 0.0f;
-        from[2] = math_random_float_range(D_L00_001B0680_gp, g_trail_from_height_max) * 0.020000001f;
+        from[2] = math_random_float_range(g_trail_from_height_min_gp, g_trail_from_height_max) * 0.020000001f;
         from[3] = math_random_float_range(0.1f, 0.2f);
         angle = FastAddRotations(angle, math_random_float_range(120.0f, 240.0f) * 0.01745329424738884f);
         speed = math_random_float_range(g_trail_speed_alt_min, g_trail_speed_alt_max) * 0.020000001f;
@@ -59,12 +59,12 @@ void part_spawn_model_trails_pal(unsigned char *object, const unsigned char *inf
         to[2] = 0.0f;
         to[2] = math_random_float_range(g_trail_to_height_min, g_trail_to_height_max) * 0.020000001f;
         to[3] = math_random_float_range(0.1f, 0.2f);
-        size = math_random_float_range(D_L00_001B0668_gp, g_trail_size_max);
+        size = math_random_float_range(g_trail_size_min_gp, g_trail_size_max);
         to[3] = from[3] = size;
         original = *(const u32 *)info;
         color = (int)FastTweenColor((original & 0xFFFFFF) | 0x10000000, original, opacity);
         end_color = *(const int *)(info + 8);
-        duration = (((int)(math_random_int_range(D_L00_001B0690_gp, g_trail_duration_max)) * 5 + 2) / 6);
-        part_spawn_trail(&points[i], from, to, color, end_color, 4, duration, 8, D_L00_001B0664_gp);
+        duration = (((int)(math_random_int_range(g_trail_duration_min_gp, g_trail_duration_max)) * 5 + 2) / 6);
+        part_spawn_trail(&points[i], from, to, color, end_color, 4, duration, 8, g_unused_trail_int_gp);
     }
 }

@@ -4,15 +4,7 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 
-
-typedef struct {
-    char pad0[0x194];
-    char *dst;
-    char pad198[0x314 - 0x198];
-    int f314;
-} Ctl;
-
-extern Ctl g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern void cam_swingshot_init(char *);
 extern void ref_L00_00428F00_00(char *); /* cam_run_setup_steps in most levels */
 extern void ResolveCameraMovementCollisions(char *, float);
@@ -37,13 +29,13 @@ void cam_swingshot_update_node_switch(Camera *camera)
         heroTargetId = (int)g_hero.grapple_target;
     }
     if (trackedId != heroTargetId) {
-        char *cameraDst = g_camera_l00_state.dst;
+        char *cameraDst = g_camera_l00_state.previous;
         *(VecQuad *)(cameraDst + 0x30) = *(VecQuad *)pos;
         *(VecQuad *)cameraDst = *(VecQuad *)camera;
         *(VecQuad *)(cameraDst + 0x10) = *(VecQuad *)camera->basis[1];
         *(VecQuad *)(cameraDst + 0x20) = *(VecQuad *)camera->basis[2];
         cam_swingshot_init(camera);
-        g_camera_l00_state.f314 = 0x2D;
+        g_camera_l00_state.blend.orbit.frames = 0x2D;
     }
 done:
     ref_L00_00428F00_00(camera);

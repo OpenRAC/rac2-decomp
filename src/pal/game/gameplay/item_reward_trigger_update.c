@@ -1,3 +1,4 @@
+#include "names.h"
 /* item_reward_trigger_update_pal, the PAL copy of item_reward_trigger_update (src/game/gameplay/item_reward_trigger_update.c) with three
  * callees renamed. */
 #include "common.h"
@@ -15,7 +16,7 @@ extern void STUB_printf(const char *, ...);
 extern void snd_play_indexed_pal(int);
 extern void game_set_slowdown_factor_pal(void);
 
-extern unsigned int g_request_flag_table[];
+extern unsigned int g_scene_played_bits[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
@@ -71,7 +72,7 @@ void item_reward_trigger_update_pal(Moby *moby)
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
                     int bit = 1 << (request_id & 0x1F);
-                    if (g_request_flag_table[(unsigned int)request_id >> 2] & bit)
+                    if (g_scene_played_bits[(unsigned int)request_id >> 2] & bit)
                         continue;
                 }
                 if (req_push_queue(g_loader_movie, request_id) == 0 && i == 0) {

@@ -6,7 +6,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
-
+#include "structs/disc_table.h"
 
 #ifndef RAC2_T_T16_FD6E0D08A
 #define RAC2_T_T16_FD6E0D08A
@@ -16,7 +16,6 @@ typedef struct { float x; float y; int pad[2]; } T16;
 extern void *func_L00_0032C638_1(void *, void *);
 
 extern int path_set_follower_nodes(void *, void *, int, int);
-
 
 extern void snd_StopAllStreams(void);
 
@@ -40,7 +39,6 @@ typedef unsigned short BatchA_A11_u16;
 
 extern BatchA_A11_u8 BatchA_A11_D_001A63A8[];
 
-
 typedef struct __attribute__((packed)) { u8 mode[4]; } CdMode;
 
 extern CdMode g_cd_mode;
@@ -53,19 +51,13 @@ extern s32 g_cd_error_seen __attribute__((sda));
 
 extern s32 CdStartRead(s32,s32,s32,CdMode *);
 
-
 extern int func_002B7B18_1(char *, int, int);
 
 extern void FlushCache(s32);
 
 extern s32 snd_StreamSafeCdGetError(void);
 
-typedef struct { int offset, size; } SoundEntry;
-
-typedef struct { char pad[0x52fc]; int base; SoundEntry entries[1]; } SoundTable;
-
-
-extern int g_copy_setup_data[];
+extern int g_disc_table[];
 
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
@@ -97,7 +89,6 @@ int path_follow_nodes(Moby *moby, char *path)
     return 0;
 }
 
-
 /* Gives a moby's path follower a path, a target node (the last one when count is -1) and a
    starting node. Returns 0 if the moby has no follower. */
 int path_set_follower_nodes(void *moby, void *raw_path, int target_index, int start_index)
@@ -114,7 +105,6 @@ int path_set_follower_nodes(void *moby, void *raw_path, int target_index, int st
     *(short *)(follower + 0xC8) = start_index;
     return 1;
 }
-
 
 extern float *g_path_table[];
 extern int path_push_point_away(int, float *, float *, float);
@@ -139,7 +129,6 @@ int coll_check_object_inside_polygon(Moby *moby)
     *(unsigned int *)(controller + 0x9C) |= 1;
     return 0;
 }
-
 
 extern unsigned int g_dma_packet_cursor __attribute__((sda));
 extern char *g_fs_aa_buffer_table __attribute__((section(".sdata")));
@@ -179,7 +168,6 @@ void BuildFrameDmaChain(void *chain, int unusedMode)
     iFlushCache(0);
 }
 
-
 extern char g_gfx_rpc_client[] __attribute__((sda));
 extern int sceSifCallRpc(void *, int, int, int, int, int, int, int, int);
 extern int snd_InitVAGStreamingEx(int, int, int, int);
@@ -199,7 +187,6 @@ void load_store_callback_result(int result, long resultAddr) {
         *out = result;
     }
 }
-
 
 extern void snd_BankLoadFromEE_CB(int, void (*)(int, long), unsigned long);
 
@@ -239,13 +226,13 @@ extern void request_store_result_and_advance_alt(int, long);
 void snd_start_music_stream(int index, int mode, int volume)
 {
     MusicStreamState *music = &g_music_state;
-    SoundTable *table;
+    DiscTable *table;
     long first_location, second_location;
     int offset;
 
     if (music->primary.handle) return;
-    table = (SoundTable *)g_copy_setup_data;
-    offset = table->entries[index].offset;
+    table = (DiscTable *)g_disc_table;
+    offset = table->level_sounds[index].sector;
     if (!offset) return;
     music->primary.handle = STREAM_PENDING;
     music->primary.state = STREAM_STARTING;
@@ -255,8 +242,8 @@ void snd_start_music_stream(int index, int mode, int volume)
     music->primary.remaining_time = 48000;
     music->primary.volume = volume;
     music->primary.crossfade_enabled = 0;
-    first_location = offset + table->base;
-    second_location = table->entries[index + 1].offset + table->base;
+    first_location = offset + table->level_sound_base;
+    second_location = table->level_sounds[index + 1].sector + table->level_sound_base;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, 0, 0, 1,
                   request_store_result_and_advance_alt, (unsigned int)&music->primary);
 }
@@ -268,15 +255,15 @@ extern void request_store_result_move_to_end(int, long);
 void snd_start_music_stream_no_loop(int index, int mode, int volume)
 {
     MusicStreamState *music;
-    SoundTable *table;
+    DiscTable *table;
     long first_location, second_location;
     int offset;
 
     if (index < 0) return;
     music = &g_music_state;
     if (music->primary.handle) return;
-    table = (SoundTable *)g_copy_setup_data;
-    offset = table->entries[index].offset;
+    table = (DiscTable *)g_disc_table;
+    offset = table->level_sounds[index].sector;
     if (!offset) return;
     music->primary.handle = STREAM_PENDING;
     music->primary.state = STREAM_STARTING;
@@ -286,8 +273,8 @@ void snd_start_music_stream_no_loop(int index, int mode, int volume)
     music->primary.flags = mode;
     music->primary.volume = volume;
     music->primary.crossfade_enabled = 0;
-    first_location = offset + table->base;
-    second_location = table->entries[index + 1].offset + table->base;
+    first_location = offset + table->level_sound_base;
+    second_location = table->level_sounds[index + 1].sector + table->level_sound_base;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, 0, 0, 0,
                   request_store_result_move_to_end, (unsigned int)&music->primary);
 }
@@ -303,7 +290,7 @@ extern void request_resume_pending_result(int, long);
 void snd_queue_music_transition_stream(int index, int mode, int volume)
 {
     MusicStreamState *music = &g_music_state;
-    SoundTable *table;
+    DiscTable *table;
     long first_location, second_location;
     unsigned int handle;
     int stream_flags;
@@ -312,16 +299,16 @@ void snd_queue_music_transition_stream(int index, int mode, int volume)
     if (music->primary.state == STREAM_TO_BODY) return;
     handle = music->primary.handle;
     if (handle == 0 || handle == 0xffffffffU) return;
-    table = (SoundTable *)g_copy_setup_data;
-    if (!table->entries[index + 1].offset) return;
+    table = (DiscTable *)g_disc_table;
+    if (!table->level_sounds[index + 1].sector) return;
     music->primary.state = STREAM_TO_BODY;
-    second_location = table->entries[index + 2].offset + table->base;
+    second_location = table->level_sounds[index + 2].sector + table->level_sound_base;
     music->primary.volume = volume;
     music->primary.track = index;
     music->primary.flags = mode;
     music->primary.poll_interval = 10;
     music->primary.crossfade_enabled = 0;
-    first_location = table->entries[index + 3].offset + table->base;
+    first_location = table->level_sounds[index + 3].sector + table->level_sound_base;
     music->primary.remaining_time = 48000;
     stream_flags = (mode & 1) << 2;
     channel_address = (unsigned int)&music->primary;
@@ -375,7 +362,6 @@ void music_set_active_track_value(s32 newValue)
         state->secondary.pause_timer = newValue;
 }
 
-
 extern char g_str_disc_read_break_message[];
 extern void STUB_printf(void *);
 extern int snd_StreamSafeCdBreak(void);
@@ -414,7 +400,6 @@ int load_start_disc_read(int dest, int sector, int sectorCount)
 
 extern int load_start_disc_read(int, int, int);
 
-
 /* Starts a disc read and, if it started, remembers the two extra values for the completion callback. */
 int load_start_disc_read_with_callback(int dest, int sector, int sectorCount, int callback, int callback_arg)
 {
@@ -448,7 +433,6 @@ int load_read_disc_with_pause(char *dest, int sector, int sectorCount)
     snd_pump_music_and_disc_read(1);
     return result;
 }
-
 
 /* Callback run when a disc read step finishes: sets the music system idle and calls the stored completion callback. */
 void load_on_disc_read_finished(s32 event) {

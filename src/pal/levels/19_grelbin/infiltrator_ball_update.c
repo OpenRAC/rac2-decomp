@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/render.h"
+#include "structs/usage_stat.h"
 /* infiltrator_ball_update_pal, the PAL copy of infiltrator_ball_update: the same C at 50 Hz, with the callees'
    PAL names, the frame counts and tuning values scaled by 5/6 and the per-frame steps by 6/5. */
 #include "structs/voice.h"
@@ -15,11 +16,7 @@
 extern int g_hero_l19_mode[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
-typedef struct {
-    char pad[0x73C];
-    unsigned int time;
-} GrelbinTimestamp;
-extern GrelbinTimestamp g_subtitle_history;
+extern UsageStat g_subtitle_history[];
 extern int g_pad_held_flags NOT_SDA;
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
 extern char g_infiltrator_ball_value[] __attribute__((sda));
@@ -74,10 +71,10 @@ void infiltrator_ball_update_pal(Moby *moby)
         moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
         break;
     case 1:
-        if (((s32)g_frame_counter[0] * 5 + 2) / 6 - g_subtitle_history.time > 900 || !g_subtitle_history.time)
+        if (((s32)g_frame_counter[0] * 5 + 2) / 6 - g_subtitle_history[154].last_time > 900 || !g_subtitle_history[154].last_time)
             subtitle_request_voice_line_pal(0xA43, 0x9A);
-        else if (g_subtitle_history.time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
-            g_subtitle_history.time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
+        else if (g_subtitle_history[154].last_time < ((s32)g_frame_counter[0] * 5 + 2) / 6)
+            g_subtitle_history[154].last_time = ((s32)g_frame_counter[0] * 5 + 2) / 6;
         moby_set_state(moby, 3, -1);
         break;
     case 2:

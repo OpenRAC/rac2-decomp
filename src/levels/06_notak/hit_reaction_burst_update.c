@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "structs/camera.h"
 
 extern void *part_spawn_blast_effect_moby(void *, void *, void *, float);
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
@@ -20,8 +21,7 @@ extern int fast_dec_word_timer(void *);
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, unsigned char);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-typedef struct { char pad[0x140]; Vec4 position; char gap[0x10]; float scale; int unused; int duration, timer; char gap2[0x10]; float speed; int unused2, limit; } Effect;
-extern Effect g_camera_state;
+extern CameraSystem g_camera_l06_state;
 
 extern unsigned char *g_particle_l06_byte_ptr;
 typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
@@ -66,14 +66,14 @@ void hit_reaction_burst_update(char *moby) {
             PlayMobySound(0,0,moby);
             frame.random.q=0;
             frame.random.f[2]=0.050000004f;
-            FastVecSub(&frame.direction,&g_camera_state.position,&frame.pos);
+            FastVecSub(&frame.direction,g_camera_l06_state.pos,&frame.pos);
             vec_scale_to_length(&frame.direction,&frame.direction,unit);
             part_spawn_blast_effect_moby(moby,moby+0x10,&frame.direction,5.0f);
-            g_camera_state.speed=0.1f;
-            g_camera_state.limit=90;
-            g_camera_state.scale=0.2f;
-            g_camera_state.duration=60;
-            g_camera_state.timer=0;
+            g_camera_l06_state.shake[2].amplitude=0.1f;
+            g_camera_l06_state.shake[2].frames=90;
+            g_camera_l06_state.shake[0].amplitude=0.2f;
+            g_camera_l06_state.shake[0].frames=60;
+            g_camera_l06_state.shake[0].frames_max=0;
             coll_sweep_from_object(moby, moby+0x10, 3.0f, 0x10000, 3.0f, 1.0f, 0, 1, 0);
             part_spawn_masked_debris(moby, 0xEF, &frame.random, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             DeleteMoby(moby);

@@ -11,12 +11,7 @@
 #include "structs/moby.h"
 
 extern f32  g_fan_rotation_rate __attribute__((sda));
-extern s32  func_31BA30(s32 moby, s32 a1);
-extern s32  func_31B9F0(s32 moby);
-extern f32  func_2F0000(f32 moby, f32 a1);
 extern void moby_build_effect_packet(char *moby);
-extern f32  func_2EF670(f32 moby, f32 a1);
-extern f32  func_2EF110(f32 *moby);
 extern f32 g_fan_float_table[] SDATA(D_L03_001B0350);
 extern f32 g_trail_projectile_scale __attribute__((sda));
 extern u32 g_shared_record_pending;

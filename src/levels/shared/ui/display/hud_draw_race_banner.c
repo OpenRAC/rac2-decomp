@@ -2,17 +2,17 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
+#include "globals/water_camera.h"
+#include "globals/race_banner_keys_x.h"
 
 extern void VU1_addGSregister(u32 final_word, u64 value);
 
 #include "structs/moby.h"
 #include "pvars/hoverbike_racer.h"
-typedef struct { int v[5]; } RaceBannerMarkerValues;
-extern RaceBannerMarkerValues g_race_banner_keys_x, g_race_banner_keys_y, g_race_banner_keys_start, g_race_banner_keys_end;
+extern RaceBannerKeysX g_race_banner_keys_x, g_race_banner_keys_y, g_race_banner_keys_start, g_race_banner_keys_end;
 extern int g_race_time_ticks __attribute__((sda));
 extern unsigned char *g_popup_resource_table;
-typedef struct { unsigned char pad[0xb0]; float tan_half; } ProjectionState;
-extern ProjectionState g_water_camera;
+extern WaterCamera g_water_camera;
 extern float g_race_hud_layout_scale;
 extern int g_is_pal_video;
 extern int g_race_hud_mode;
@@ -35,10 +35,10 @@ extern void gfx_draw_scaled_object_two_axes(int,float,int,float,float,float,floa
 /* Draws the race banner: five fading coloured markers and the icons at the left and right sides of the screen. */
 void hud_draw_race_banner(Moby *controller)
 {
-    RaceBannerMarkerValues x = g_race_banner_keys_x;
-    RaceBannerMarkerValues y = g_race_banner_keys_y;
-    RaceBannerMarkerValues start = g_race_banner_keys_start;
-    RaceBannerMarkerValues end = g_race_banner_keys_end;
+    RaceBannerKeysX x = g_race_banner_keys_x;
+    RaceBannerKeysX y = g_race_banner_keys_y;
+    RaceBannerKeysX start = g_race_banner_keys_start;
+    RaceBannerKeysX end = g_race_banner_keys_end;
     int colors[5];
     HoverbikeRacerVars *vars = controller->pvars;
     int frame,i,j,right,fade_in_start,fade_in_end,fade_out_start,fade_out_end;
@@ -52,17 +52,17 @@ void hud_draw_race_banner(Moby *controller)
         if(i==4) { fade_in_start=120;fade_in_end=149;do{fade_out_start=156;}while(0);fade_out_end=171; }
         else { j=i*30; fade_in_start=j;fade_in_end=fade_in_start+30;fade_out_end=fade_in_start+45;fade_out_start=fade_in_end; }
         colors[i]=0;
-        if(frame>=fade_in_start && frame<fade_in_end) colors[i]=FastTweenColor(0,start.v[i],(float)(frame-fade_in_start)*0.033333335f);
-        else if(frame>=fade_in_end && frame<fade_out_start && fade_in_end!=fade_out_start) colors[i]=start.v[i];
-        else if(frame>=fade_out_start && frame<fade_out_end) colors[i]=FastTweenColor(start.v[i],end.v[i],(float)(frame-fade_out_start)*0.06666667f);
-        else if(frame>=fade_out_end) colors[i]=end.v[i];
+        if(frame>=fade_in_start && frame<fade_in_end) colors[i]=FastTweenColor(0,start.unk_000[i],(float)(frame-fade_in_start)*0.033333335f);
+        else if(frame>=fade_in_end && frame<fade_out_start && fade_in_end!=fade_out_start) colors[i]=start.unk_000[i];
+        else if(frame>=fade_out_start && frame<fade_out_end) colors[i]=FastTweenColor(start.unk_000[i],end.unk_000[i],(float)(frame-fade_out_start)*0.06666667f);
+        else if(frame>=fade_out_end) colors[i]=end.unk_000[i];
     }
     i=0;
     off=0x8710;
     angle=0.56217057f;
     sine=FastSin(angle);
     sine=sine/FastCos(angle);
-    g_water_camera.tan_half=sine;
+    g_water_camera.tangent=sine;
     UpdateViewContext();
 
     one=1;
@@ -79,7 +79,7 @@ void hud_draw_race_banner(Moby *controller)
         gfx_draw_scaled_object_two_axes(sprite,left_x,0x55f0c070,(float)hud_coord(120.0f,g_race_hud_layout_scale,0.5f,one),sign,1.0f,0.0f);
         inner_x=(float)right;
         for(j=0;j<5;j++) {
-            gfx_draw_scaled_object_two_axes(image_table_find((char *)g_popup_resource_table+0x8710,61),inner_x,colors[j],(float)(g_is_pal_video?y.v[j]:x.v[j]),0.8f,0.8f,0.0f);
+            gfx_draw_scaled_object_two_axes(image_table_find((char *)g_popup_resource_table+0x8710,61),inner_x,colors[j],(float)(g_is_pal_video?y.unk_000[j]:x.unk_000[j]),0.8f,0.8f,0.0f);
         }
         VU1_addGSregister(71,0x5360b);
     }
@@ -89,7 +89,7 @@ void hud_draw_race_banner(Moby *controller)
         turn*=0.008726647f;
         ratio=FastSin(turn);
         ratio=ratio/FastCos(turn);
-        g_water_camera.tan_half=ratio;
+        g_water_camera.tangent=ratio;
         UpdateViewContext();
     }
 }

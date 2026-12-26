@@ -35,7 +35,7 @@ typedef struct {
 } DobboProgress;
 
 extern u8 g_npc_talk_flag MACRO_ADDR, g_cheats MACRO_ADDR;
-extern DobboInput g_request_flag_table NOT_SDA;
+extern DobboInput g_scene_played_bits NOT_SDA;
 extern DobboProgress g_game_flag_table NOT_SDA;
 extern char g_moby_group_flags[] NOT_SDA;
 extern char g_request_l09_queue[] NOT_SDA;
@@ -72,10 +72,10 @@ void talking_npc_update_us2(Moby *obj) {
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             obj->collision = 0;
         }
-        status = g_request_flag_table.status;
+        status = g_scene_played_bits.status;
         if (status >> 7) {
             moby_set_state(obj, 6, -1);
-        } else if (g_game_flag_table.unlocked || (g_request_flag_table.flags & 8)) {
+        } else if (g_game_flag_table.unlocked || (g_scene_played_bits.flags & 8)) {
             moby_set_state(obj, 3, -1);
         } else {
             moby_set_state(obj, 1, -1);

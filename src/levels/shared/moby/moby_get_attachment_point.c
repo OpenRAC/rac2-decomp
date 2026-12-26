@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/collectible_pickup.h"
 #include "pvars/object_group.h"
@@ -9,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/camera.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
@@ -34,10 +34,8 @@ typedef struct AnalysisConditionalContext {
 
 extern int g_synthenoid_slots[] __attribute__((sda));
 
-
 extern void part_draw_spinning_billboard_pair(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
-
 
 extern void STUB_printf(void *, ...);
 
@@ -56,7 +54,6 @@ extern int g_collectible_bonus_table[][3];
 extern char g_str_collectible_debug[];
 
 extern char g_camera_l00_position[];
-
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -142,8 +139,7 @@ void gfx_init_quad_packet(char *quadPacket)
     *(float *)(quadPacket + 0x3C) = 1.0f;
 }
 
-
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern void func_3EA860(char *);
 
 /* Builds one aim/render packet: resets the work record, fills the colour and the blend words,
@@ -174,12 +170,12 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     *(long long *)(work + 0x70) = 0;
     *(int *)(work + 0xDC) = 0;
 
-    yaw = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(position + 0),
-                        g_camera_l00_state.position[1] - *(float *)(position + 4));
+    yaw = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(position + 0),
+                        g_camera_l00_state.pos[1] - *(float *)(position + 4));
     *(float *)(work + 0xD8) = yaw;
 
-    pitch = fast_arc_tan(vec_distance_xy(position, &g_camera_l00_state.position[0]),
-                         g_camera_l00_state.position[2] - *(float *)(position + 8));
+    pitch = fast_arc_tan(vec_distance_xy(position, &g_camera_l00_state.pos[0]),
+                         g_camera_l00_state.pos[2] - *(float *)(position + 8));
     *(float *)(work + 0xD4) = -pitch;
     *(float *)(work + 0xD0) = math_random_angle();
     euler_to_matrix((char *)work + 0x90, (char *)work + 0xD0);
@@ -242,11 +238,9 @@ extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, 
 
 extern void DeleteMoby(char *);
 
-
 extern void moby_bob(char *, void *, void *, float, float, float);
 
 extern void moby_wobble(char *, void *, void *, float, float, float);
-
 
 extern void moby_update_attached_transforms(char *, void *);
 
@@ -487,9 +481,7 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
                       0, 0, g_hero.motion.pos, 0x400);
 }
 
-
 extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
-
 
 extern char g_camera_l00_position[];
 

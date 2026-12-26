@@ -5,7 +5,7 @@
 /* Incomplete views keep absolute macro accesses; the measured 16-byte template
  * uses small data. The packet cursor is reread between packet-field stores. */
 extern u8 * volatile g_water_packet_headers[] __attribute__((sda));
-extern u8 *D_L01_001B2CC8_gp __asm__("D_L01_001B2CC8") MACRO_ADDR;
+extern u8 *g_water_packet_headers_gp __asm__("D_L01_001B2CC8") MACRO_ADDR;
 extern u8 g_wave_grid_packet_tail[16] __attribute__((sda));
 extern float g_water_context_a[] __attribute__((sda));
 extern float g_water_context_b[] __attribute__((sda));
@@ -48,7 +48,7 @@ void gfx_finish_wave_grid_packet(void)
                 ((u64)*(s32 *)(render_settings + 0x234) << 8) |
                 ((u64)*(s32 *)(render_settings + 0x238) << 16);
             *(u64 *)(gif_data + 0x18) = 0x3D;
-            D_L01_001B2CC8_gp = gif_packet + 48;
+            g_water_packet_headers_gp = gif_packet + 48;
         }
     }
     gfx_append_draw_list_packet_c();

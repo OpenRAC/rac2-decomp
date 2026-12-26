@@ -8,19 +8,14 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "globals/path_entry_data.h"
 extern void func_32E480(char *, char *, int, float, float, float, int, int, int);
-/* A path stores its point count in a 16-byte header, followed by vectors. */
-typedef struct RotorPath {
-    int count;
-    char pad04[12];
-    float points[0][4];
-} RotorPath;
 
 /* The rotor's state (the object's field 0x68): a 13-point chain, the ten records it drives
    and the path it follows. Only the fields these functions use are named. */
 /* A basis vector whose fourth word is cleared as an integer. */
 /* A rotor moby, and each 256-byte record of the level's table has the same layout. */
-extern RotorPath *g_path_l11_table[];
+extern PathEntryData *g_path_l11_table[];
 
 /* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
@@ -34,7 +29,6 @@ extern char g_camera_l11_position[];
    full turn returns to its saved position and waits again. */
 /* Re-arms the measured stage guard, then clears it. */
 /* Same body as actor_update_loop_effect, with this function's own callees. */
-
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 extern void IntegrateVerletChain(void *obj);
@@ -126,7 +120,7 @@ int chain_creature_follow_path_pal(Moby *object)
 
 /* rotor_tick_timers: attempt kept in drafts (112 bytes, expected 116). */
 
-extern RotorPath *g_path_l11_table[];
+extern PathEntryData *g_path_l11_table[];
 
 /* Releases the object's measured slot and clears the six flags of its record. */
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */

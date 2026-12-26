@@ -7,8 +7,8 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "globals/path_waypoint_entry.h"
 
-typedef struct PathWaypoint { u8 transform[0x30]; f32 position[4]; u8 tail[0x40]; } PathWaypoint;
 typedef struct WaypointPath { s32 points[10]; } WaypointPath;
 extern void todano_creature_update_pal(void *);
 extern void joint_pair_advance_counter_pal(void *);
@@ -26,7 +26,7 @@ extern int gate_compute_sight_points(void *,void *,void *);
 extern int moby_step_at_own_position_factor_pal(void *,f32);
 extern s32 g_tourist_hit_count __attribute__((sda));
 extern s32 g_tourist_wait_counter __attribute__((sda));
-extern PathWaypoint *g_path_waypoint_table MACRO_ADDR;
+extern PathWaypointEntry *g_path_waypoint_table MACRO_ADDR;
 extern s32 g_moby_list_start MACRO_ADDR;
 /* Per-entry flag table; other code indexes it too. An element access keeps the
  * store two words long, so it stays out of the call's delay slot, as in retail. */

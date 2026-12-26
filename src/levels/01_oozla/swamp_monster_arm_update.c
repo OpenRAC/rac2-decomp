@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -8,6 +7,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/animation.h"
+#include "structs/camera.h"
 /* swamp_monster_arm_update (4,624 bytes, 1 place). -O2 -G16 -Wa,-G16 -ffunction-sections
  * -frac2-hazard-labels.
  * - Plain (not sda) scalars for g_moby_l01_table / 001B2088 / 001A8F40 / 001B264C /
@@ -51,7 +51,7 @@ extern s32 g_swamp_arm_particle_count __attribute__((sda));
 extern s32 g_swamp_arm_anim_frame_limit __attribute__((sda));
 extern s32 g_swamp_arm_frame_limit_table[4] __attribute__((sda));
 extern u8 *g_path_l01_table[];
-extern CameraShake g_camera_l01_state;
+extern CameraSystem g_camera_l01_state;
 extern u8 g_moby_group_flags[];
 
 extern void MobySpringTurn(u8 *, f32, void *, f32, f32, f32);
@@ -358,9 +358,9 @@ void swamp_monster_arm_update(Moby *moby)
         }
         if (anim_frame > 55.0f && anim_frame < 58.0f) {
             if (anim_frame <= 56.0f) {
-                g_camera_l01_state.shake = 0.2f;
-                g_camera_l01_state.shake_duration = 0x14;
-                g_camera_l01_state.shake_timer = 0;
+                g_camera_l01_state.shake[0].amplitude = 0.2f;
+                g_camera_l01_state.shake[0].frames = 0x14;
+                g_camera_l01_state.shake[0].frames_max = 0;
             }
             ground_height = moby->position[2];
             for (ground_joint = 1; ground_joint < 8; ground_joint++) {

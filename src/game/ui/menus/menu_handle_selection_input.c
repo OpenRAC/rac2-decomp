@@ -3,15 +3,14 @@
 #include "structs/ui.h"
 #include "structs/pad.h"
 #include "game/ui.h"
-
-typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
+#include "globals/menu_flag_target_entry.h"
 
 extern MenuSystem g_menu_system;
 extern UiState *g_ui;
 extern short g_sequence_active_flag[];
 extern char g_page_start[];
 extern MenuGrid g_menu_cursor_fields;
-extern FlagTarget *g_menu_flag_target_list[];
+extern MenuFlagTargetEntry *g_menu_flag_target_list[];
 extern void tex_upload_queued_blocks(void *);
 extern int resident_weapon_screen_update(int);
 

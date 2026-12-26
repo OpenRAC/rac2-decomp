@@ -14,8 +14,8 @@ extern int g_frame_l00_counter;
 
 extern unsigned char *g_target_l00_list[];
 extern unsigned char g_hero_l00_timer_records[];
-extern int D_L00_001A8F00_abs __asm__("D_L00_001A8F00");
-extern float g_hero_scalar_transition_value, g_hero_second_scalar_transition_value;
+extern int g_game_l00_mode_abs __asm__("D_L00_001A8F00");
+extern float g_level_black_fade, g_level_white_fade;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 
@@ -89,18 +89,18 @@ void hero_l00_update_timers(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.0016666668f && g_hero.motion.platform_speed<0.0016666668f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (!D_L00_001A8F00_abs) {
-        if (g_hero_scalar_transition_value>0) g_hero.left_reach_frames++;
-        else g_hero.left_reach_frames = 0;
-        if (g_hero.left_reach_frames>120) {
-            g_hero_scalar_transition_value = 0;
-            g_hero.left_reach_frames = 0;
+    if (!g_game_l00_mode_abs) {
+        if (g_level_black_fade>0) g_hero.black_fade_frames++;
+        else g_hero.black_fade_frames = 0;
+        if (g_hero.black_fade_frames>120) {
+            g_level_black_fade = 0;
+            g_hero.black_fade_frames = 0;
         }
-        if (g_hero_second_scalar_transition_value>0) g_hero.right_reach_frames++;
-        else g_hero.right_reach_frames = 0;
-        if (g_hero.right_reach_frames>120) {
-            g_hero.right_reach_frames = 0;
-            g_hero_second_scalar_transition_value = 0;
+        if (g_level_white_fade>0) g_hero.white_fade_frames++;
+        else g_hero.white_fade_frames = 0;
+        if (g_hero.white_fade_frames>120) {
+            g_hero.white_fade_frames = 0;
+            g_level_white_fade = 0;
         }
     }
     if (g_hero.charge_hit_timer) {

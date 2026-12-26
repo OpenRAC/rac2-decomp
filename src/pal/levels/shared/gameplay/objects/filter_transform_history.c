@@ -3,25 +3,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
 typedef float Row[4];
-typedef struct {
-    unsigned char pad0[472];
-    int f1d8;
-    unsigned char pad1dc[0x1530 - 0x1dc];
-    Row history[16][3];
-    unsigned char pad1830[0x2294 - 0x1830];
-    int f2294;
-    unsigned char pad2298[32];
-    unsigned char f22b8;
-    unsigned char pad22b9[275];
-    int history_index;
-    int history_count;
-    int filter_count;
-} Root;
 extern int g_transform_history_filter_target __attribute__((sda));
 extern float mat_measure_difference(Row *, Row *);
-
 /* Saves the latest object transform in a history and, when asked, averages the recent ones (leaving out odd ones) to give a smooth result. */
 void FilterTransformHistory_pal(char *object, void *matrix, int filter)
 {
@@ -31,8 +15,7 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
     int i, j, n, rejected, accepted;
     Row *cursor;
     float max;
-    int index = ((Root *)&g_hero)->history_index;
-
+    int index = g_hero.item_history_index;
     {
         Row *history = ((Row *)(g_hero.item_history));
         copy_matrix3x4(history + index * 3, matrix);
@@ -50,25 +33,25 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
         g_transform_history_filter_target = 5;
     else
         g_transform_history_filter_target = 11;
-    if (((Root *)&g_hero)->filter_count < g_transform_history_filter_target)
+    if (g_hero.item_history_delay < g_transform_history_filter_target)
         (g_hero.item_history_delay)++;
     else if (g_hero.item_history_delay > g_transform_history_filter_target)
         (g_hero.item_history_delay)--;
-    n = ((Root *)&g_hero)->filter_count;
+    n = g_hero.item_history_delay;
     if (n < 2)
         n = 2;
     if (g_hero.item_anim_active && g_hero.item_anim_frames < 8) {
         if (n > 3)
             n = 3;
     }
-    if (((Root *)&g_hero)->history_count < n)
+    if (g_hero.item_history_count < n)
         return;
     rejected = 0;
     for (i = 0; i < n; i++) {
-        int a = (((Root *)&g_hero)->history_index + 15 - i) % 16;
+        int a = (g_hero.item_history_index + 15 - i) % 16;
         for (j = 0; j < n; j++) {
             if (i != j) {
-                int b = (((Root *)&g_hero)->history_index + 15 - j) % 16;
+                int b = (g_hero.item_history_index + 15 - j) % 16;
                 scores[i] += mat_measure_difference(((Row *)(g_hero.item_history)) + a * 3,
                                               ((Row *)(g_hero.item_history)) + b * 3);
             }
@@ -89,7 +72,7 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
             continue;
         accepted++;
         {
-            int sample = (((Root *)&g_hero)->history_index + 15 - i) % 16;
+            int sample = (g_hero.item_history_index + 15 - i) % 16;
             {
                 Row *p = ((Row *)(g_hero.item_history)) + sample * 3;
                 Row *out;

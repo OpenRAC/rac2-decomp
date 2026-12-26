@@ -3,10 +3,10 @@
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "globals/eight_entry_flag_targets.h"
 
 /* short_cuts_page_update_us2, the v2.00 copy of short_cuts_page_update: the same C, where entry 7 also sets g_arena_state_flag and
  * saves g_current_map_index in a word v2.00 added, unless it is already 21. */
-
 
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
@@ -15,8 +15,7 @@ extern int g_saved_map_index;
 extern int g_current_map_index;
 extern short g_sequence_active_flag[];
 
-typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-extern FlagTarget *g_eight_entry_flag_targets[];
+extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
 extern MenuGrid g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 

@@ -74,7 +74,7 @@ extern int g_effect_table_base;
 /* Declared as arrays (a flags word and a 3-float vector) so struct-field accesses are not reordered around them. */
 extern unsigned int g_progress_flags_c[];
 extern unsigned int g_save_menu_flags __attribute__((sda));
-extern float g_hero_scalar_transition_value __attribute__((sda));
+extern float g_level_black_fade __attribute__((sda));
 extern float g_scene_vector[4] __attribute__((sda));
 extern char g_request_l00_queue[];
 extern char g_str_aranos_launch_message[];
@@ -133,7 +133,7 @@ void aranos_launch_update(LaunchMoby *obj) {
             SpawnEquipmentPieces(ctx->child);
             cam_lock_entry(ctx->cue);
             g_aranos_launch_state = 0;
-            g_hero_scalar_transition_value = 1.5f;
+            g_level_black_fade = 1.5f;
             moby_set_state(obj, 2, -1);
             part_init_effect_table(g_effect_table_base + 0xF0000);
         }

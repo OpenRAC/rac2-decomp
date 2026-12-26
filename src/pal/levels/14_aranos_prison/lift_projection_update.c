@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "globals/platform_projection_entry.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -22,13 +23,12 @@ typedef struct LiftL14ProjectionUpdateVars {
     /* 0x7C */ s32 unk_7C;
 } LiftL14ProjectionUpdateVars;
 
-typedef struct { char pad[0x38]; float height; char tail[0x44]; } Projection;
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders_pal(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
 extern unsigned int g_pad_held_flags NOT_SDA;
-extern Projection *g_platform_projection_table __attribute__((sda));
-extern Projection *D_L14_001B268C_gp SDATA(D_L14_001B268C);
+extern PlatformProjectionEntry *g_platform_projection_table __attribute__((sda));
+extern PlatformProjectionEntry *g_platform_projection_table_gp SDATA(D_L14_001B268C);
 extern char g_identity_l14_matrix[] __attribute__((sda));
 
 /* Move between the initial height and the projection-table height, updating
@@ -88,7 +88,7 @@ void lift_l14_projection_update_pal(Moby *self) {
         break;
     case 2:
         if (state->unk_7C)
-            target = D_L14_001B268C_gp[state->cuboid_index].height;
+            target = g_platform_projection_table_gp[state->cuboid_index].height;
         else
             target = state->original_height;
         speed = 0.0016000001f;

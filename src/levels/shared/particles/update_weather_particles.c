@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
-
+#include "globals/weather_camera_step.h"
 
 /* The camera's state, up to the end of its rotation. */
 typedef struct {
@@ -13,10 +13,6 @@ typedef struct {
     /* 0x140 */ f32 position[4];
     /* 0x150 */ f32 rotation[4]; /* pitch in 1, yaw in 2 */
 } CameraPose;
-
-typedef struct {
-    VecQuad vec;
-} CameraStep;
 
 /* The own data of the weather moby holds the last position of the camera, at 0x30 bytes. */
 #define LAST_CAMERA_POSITION 12
@@ -50,7 +46,7 @@ extern float g_wind_y[] __attribute__((sda));
 extern float g_breakable_alpha_check_b[] __attribute__((sda));
 extern float g_breakable_alpha_check_a[] __attribute__((sda));
 extern char g_camera_l01_position[];
-extern CameraStep g_weather_l01_camera_step __attribute__((sda)); /* how the camera moved in this frame */
+extern WeatherCameraStep g_weather_l01_camera_step __attribute__((sda)); /* how the camera moved in this frame */
 extern void part_pick_random_wind_and_count(int weather_type);
 extern void part_spawn_ground_impact_effect(void *position);
 extern void SpawnSpanParticle(void *position, int kind, float ground, void *velocity);

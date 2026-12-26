@@ -1,3 +1,4 @@
+#include "names.h"
 /* UpdateItemPurchaseConfirmation_us2, the USA v2.00 copy of UpdateItemPurchaseConfirmation: the same C, where rename PrepareVendorSelectionPreview becomes PrepareVendorSelectionPreview_us2. */
 #include "common.h"
 #include "structs/weapon_row.h"
@@ -6,18 +7,12 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/vendor.h"
 
 /* Purchase confirmation states of the shop menu. Needs -G64 (gp-relative runtime menu parameters). */
-typedef struct { int value; int pad[3]; } PurchaseRow;
-typedef union {
-    struct { char pad[0x80]; int index, state; } head;
-    struct { char prefix[0x140]; PurchaseRow rows[0]; } category;
-    struct { char prefix[0x144]; PurchaseRow rows[0]; } group;
-    struct { char prefix[0x148]; PurchaseRow rows[0]; } cost;
-} PurchaseModel;
-extern PurchaseModel g_purchase_menu_model;
+extern VendorState g_level_vendor_state;
 /* Retail rereads this byte between its bit test and update at 003742B0/003742C4. */
-extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
+extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
 /* Runtime menu parameters; the element count belongs to the selected menu. */
 extern int g_spawn_second_mode_table[] SDATA(D_L00_001AD4F0);
 extern void ref_L00_00373F48_00(void);
@@ -27,34 +22,34 @@ extern void BuildShopChannelList(void);
 extern void PrepareVendorSelectionPreview_us2(void);
 
 void UpdateItemPurchaseConfirmation_us2(int *answer) {
-    PurchaseModel *model = &g_purchase_menu_model;
-    int cost = model->cost.rows[model->head.index].value;
-    int state = model->head.state;
+    VendorState *model = &g_level_vendor_state;
+    int cost = model->rows.mods[model->selected].price;
+    int state = model->buy_step;
     int category;
     int group;
     int enabled;
     if (state == 1) {
         if (*(int *)((char *)model + 0x740) != 0) {
             ref_L00_00373F48_00();
-            g_purchase_menu_model.head.state = 2;
-        } else g_purchase_menu_model.head.state = 0;
+            g_level_vendor_state.buy_step = 2;
+        } else g_level_vendor_state.buy_step = 0;
     } else if (state == 2) {
         if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
             *answer = 0;
-            g_purchase_menu_model.head.state = 4;
+            g_level_vendor_state.buy_step = 4;
         } else if (g_pad_state.pressed_unmasked & PAD_CROSS)
-            g_purchase_menu_model.head.state = 3;
+            g_level_vendor_state.buy_step = 3;
     } else if (state == 3) {
         *answer = 0;
         if (save_count_items_above_baseline() < cost) {
             PlayMobySound(2, 17, *(char **)((char *)model + 0x28));
-            g_purchase_menu_model.head.state = 4;
+            g_level_vendor_state.buy_step = 4;
         } else {
-            int g = g_purchase_menu_model.group.rows[model->head.index].value;
-            int c = g_purchase_menu_model.category.rows[model->head.index].value;
-            if ((unsigned long)g_movie_seen_flags[g] & ((1U << (c * 2)) & 255UL)) *answer = 0;
+            int g = g_level_vendor_state.rows.mods[model->selected].item;
+            int c = g_level_vendor_state.rows.mods[model->selected].mod;
+            if ((unsigned long)g_weapon_mods_owned[g] & ((1U << (c * 2)) & 255UL)) *answer = 0;
             else *answer = 1;
-            g_purchase_menu_model.head.state = 4;
+            g_level_vendor_state.buy_step = 4;
         }
     } else if (state == 4) {
         if (*answer != 0) {
@@ -62,31 +57,31 @@ void UpdateItemPurchaseConfirmation_us2(int *answer) {
             shop_set_message_text((void *)GetLocalizedString(0x2c61));
             PlayMobySound(7, 17, *(char **)((char *)model + 0x28));
             level_try_spend_counter(cost);
-            level_spawn_on_second_mode(g_spawn_second_mode_table[model->head.index]);
-            category = g_purchase_menu_model.category.rows[g_purchase_menu_model.head.index].value;
-            group = g_purchase_menu_model.group.rows[g_purchase_menu_model.head.index].value;
+            level_spawn_on_second_mode(g_spawn_second_mode_table[model->selected]);
+            category = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].mod;
+            group = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item;
             switch (category) {
-            case 0: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->unk_98[0]; break;
-            case 1: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->unk_98[1]; break;
-            case 2: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->unk_98[2]; break;
+            case 0: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->mod_prices[0]; break;
+            case 1: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->mod_prices[1]; break;
+            case 2: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->mod_prices[2]; break;
             default: enabled = 0; break;
             }
-            if (enabled) { int t = (1 << (category * 2)) | g_movie_seen_flags[group]; g_movie_seen_flags[group] = t; }
+            if (enabled) { int t = (1 << (category * 2)) | g_weapon_mods_owned[group]; g_weapon_mods_owned[group] = t; }
             {
-            int category2 = g_purchase_menu_model.category.rows[g_purchase_menu_model.head.index].value;
-            int group2 = g_purchase_menu_model.group.rows[g_purchase_menu_model.head.index].value;
+            int category2 = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].mod;
+            int group2 = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item;
             int enabled2;
             switch (category2) {
-            case 0: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->unk_98[0]; break;
-            case 1: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->unk_98[1]; break;
-            case 2: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->unk_98[2]; break;
+            case 0: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->mod_prices[0]; break;
+            case 1: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->mod_prices[1]; break;
+            case 2: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->mod_prices[2]; break;
             default: enabled2 = 0; break;
             }
             if (enabled2) {
                 unsigned long m = (1U << (category2 * 2)) & 255UL;
-                if ((unsigned long)g_movie_seen_flags[group2] & m) {
-                    int t = (1 << (category2 * 2 + 1)) | g_movie_seen_flags[group2];
-                    g_movie_seen_flags[group2] = t;
+                if ((unsigned long)g_weapon_mods_owned[group2] & m) {
+                    int t = (1 << (category2 * 2 + 1)) | g_weapon_mods_owned[group2];
+                    g_weapon_mods_owned[group2] = t;
                 }
             }
             }
@@ -96,7 +91,7 @@ void UpdateItemPurchaseConfirmation_us2(int *answer) {
             PlayMobySound(0, 17, *(char **)((char *)model + 0x28));
         }
         } else PlayMobySound(0, 17, *(char **)((char *)model + 0x28));
-        g_purchase_menu_model.head.state = 0;
+        g_level_vendor_state.buy_step = 0;
         PrepareVendorSelectionPreview_us2();
     }
 }

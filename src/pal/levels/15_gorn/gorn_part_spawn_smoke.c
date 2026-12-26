@@ -1,10 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/camera.h"
 /* gorn_part_spawn_smoke_pal, the PAL copy of gorn_part_spawn_smoke: the same C, where rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (math_random_int_range(1, 10)); scale math_random_int_range(40, 70). */
 
 /* Measured prefixes with integer/float views of the same game records. */
@@ -16,12 +16,12 @@ extern void gorn_path_mover_init(char *);
    effect data, each with its own size and colour. */
 extern void gorn_ship_init(char *);
 extern void gorn_ship_spawn_damage_effects(void *);
-extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
-extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
+extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
+extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 /* The particle helper has a different catalogue body in PAL. */
 void gorn_ship_spawn_damage_effects(void *object);
 
-extern CameraPosition g_hero_l15_state_floats;
+extern CameraSystem g_camera_l15_state;
 extern unsigned char *g_particle_l15_byte_ptr;
 extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
                                    void *, int, void *, int, int);
@@ -34,8 +34,8 @@ void gorn_part_spawn_smoke_pal(char *object, int joint, int unused, float radius
     unsigned char *data;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = fast_arc_tan(g_hero_l15_state_floats.position[0] - *(float *)(object + 0x10),
-                            g_hero_l15_state_floats.position[1] - *(float *)(object + 0x14));
+    heading = fast_arc_tan(g_camera_l15_state.pos[0] - *(float *)(object + 0x10),
+                            g_camera_l15_state.pos[1] - *(float *)(object + 0x14));
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs.h"
 #include "game/gameplay.h"
+#include "globals/r1_d00156980.h"
 #include <stdarg.h>
-
 
    /* CreateSema */
 
@@ -10,24 +10,14 @@
 
 typedef signed int s32_1B4C8;
 
-
 extern char r1_D_00157E80[];
 
 extern int r1_D_0012FD94;
-
 
 typedef struct {
     int handle;
     int active;
 } CloseIob;
-
-typedef struct {
-    int sema;
-    int result;
-    int size;
-    int handle;
-    int slot;
-} CloseState;
 
 typedef struct {
     int count;
@@ -38,12 +28,11 @@ typedef struct {
     int option;
 } CloseSema;
 
-extern CloseState r1_D_00156980;
+extern R1D00156980 r1_D_00156980;
 
 extern char r1_D_001575C0[];
 
 extern char r1_D_00158080[];
-
 
 extern int r1_func_0011BC40_arg(int) __asm__("func_0011DD98");
 
@@ -56,7 +45,7 @@ int sceClose(unsigned int fd) {
     int sid;
     int rpcResult;
     CloseIob *iob;
-    CloseState *state = &r1_D_00156980;
+    R1D00156980 *state = &r1_D_00156980;
 
     iob = iop_file_get_slot(fd);
     r1_func_0011BC40_arg(1);
@@ -70,7 +59,7 @@ int sceClose(unsigned int fd) {
     }
     state->handle = iob->handle;
     sema.maxCount = 1;
-    state->slot = ((char *)iob - r1_D_00157E80) >> 4;
+    state->unk_010 = ((char *)iob - r1_D_00157E80) >> 4;
     sema.initialCount = 0;
     sema.option = 0;
     sid = r1_func_00118C70(&sema);

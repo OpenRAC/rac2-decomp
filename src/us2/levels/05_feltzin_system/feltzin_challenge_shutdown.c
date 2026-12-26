@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 
 /* feltzin_challenge_shutdown_us2, the v2.00 copy of feltzin_challenge_shutdown: the same C, where the store of 1 to
    +0x2C comes after the store of 0 to +0x14, and a test of func_442860 before the two cached
@@ -68,8 +69,7 @@ extern void func_445A98(void);
 
 extern void func_328870(int a0);
 
-typedef struct { int words[10]; } SpawnEntry;
-extern SpawnEntry g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 extern int func_37AAC8(int a0);
 
 void feltzin_challenge_shutdown_us2(void)
@@ -90,7 +90,7 @@ void feltzin_challenge_shutdown_us2(void)
     *(int *)(p + 0x2C) = 1;
     i = func_37AAC8(6);
     g_feltzin_menu_started = 0;
-    g_spawn_entry_table[i].words[5] = g_spawn_entry_table[i].words[4];
+    g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
     func_37D6E8();
     func_379F68();
     func_445A98();

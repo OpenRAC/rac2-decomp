@@ -244,6 +244,6 @@ int isceSifSendCmd(int cmd_id, int cmd, int size, int src, int dst, int dstSize)
     return _sceSifSendCmd(cmd_id, 0x1, cmd, size, src, dst, dstSize);
 }
 
-ASM_FUNC("asm/core", func_0011CDA0);
+ASM_FUNC("asm/core", sif_process_cmd_queue);
 
-ASM_FUNC("asm/core", func_0011CEC8);
+ASM_FUNC("asm/core", sif_process_cmd_queue_b);

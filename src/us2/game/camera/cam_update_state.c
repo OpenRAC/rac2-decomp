@@ -5,8 +5,8 @@
 #include "structs/hero.h"
 extern char g_active_camera[];
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
-extern void cam_update_scalar_transition(void);
-extern void cam_update_second_scalar_transition(void);
+extern void cam_update_black_fade(void);
+extern void cam_update_white_fade(void);
 extern void cam_select_coll_masks(void);
 extern void cam_update_follow_hero(void);
 extern int cam_update_active(void);
@@ -26,8 +26,8 @@ void cam_update_state_us2(void) {
     char *r;
 
     *(int *)(cam + 0x404) = *(int *)(cam + 0x404) + 1;
-    cam_update_scalar_transition();
-    cam_update_second_scalar_transition();
+    cam_update_black_fade();
+    cam_update_white_fade();
     cam_select_coll_masks();
     cam_update_follow_hero();
     cam_update_active();

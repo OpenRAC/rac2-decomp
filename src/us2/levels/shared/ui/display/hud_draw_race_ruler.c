@@ -5,6 +5,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "globals/race_challenge_entry.h"
+#include "globals/race_ruler_quad_c.h"
 
 extern void AppendScreenRectPacket(int, int y0, int, int y1, unsigned long color, int is_subpixel);
 extern void VU1_addGSregister(u32 final_word, u64 value);
@@ -30,9 +32,7 @@ extern void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, 
 #include "pvars/hoverbike_racer.h"
 
 typedef struct { s32 v[4]; } T4;
-typedef struct { s32 v[5]; } T5;
 typedef struct { s32 id; float y; } Slot;
-typedef struct { s32 a; s32 flags; char pad[56]; } Rec;
 
 extern T4 g_race_ruler_quad_a;
 extern s32 g_race_ruler_quad_b[4] __attribute__((sda));
@@ -42,7 +42,7 @@ extern s32 g_debug_l04_tune_value_c_2 __attribute__((sda));
 extern s32 g_debug_l04_tune_value_d_2 __attribute__((sda));
 extern char g_str_l04_debug_tune_format_2[];
 extern void STUB_printf(const char *, ...);
-extern T5 g_race_ruler_quad_c;
+extern RaceRulerQuadC g_race_ruler_quad_c;
 extern char g_str_lap_counter_format[];
 extern u8 *g_race_controller __attribute__((sda));
 extern s32 g_race_banner_timer __attribute__((sda));
@@ -63,7 +63,7 @@ extern float D_L04_001B31A0_view[] __asm__("D_L04_001B31A0") MACRO_ADDR;
 extern float g_race_ruler_scroll_offset;
 extern char g_water_camera[];
 extern Slot g_race_ruler_slots[];
-extern Rec g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 extern s32 g_race_rank_string_ids[];
 
 extern int sprintf(char *, char *, ...);
@@ -213,7 +213,7 @@ s32 hud_draw_race_ruler_us2(void)
     T4 A = g_race_ruler_quad_a;
     char *pad = (char *)&g_pad_state;
     Moby *controller = g_race_controller;
-    T5 C = g_race_ruler_quad_c;
+    RaceRulerQuadC C = g_race_ruler_quad_c;
     HoverbikeRacerVars *vars;
     u8 *obj;
     u8 *o;
@@ -324,7 +324,7 @@ s32 hud_draw_race_ruler_us2(void)
             case 3: idx = 2; break;
             }
             hud_draw_sprite_gradient(GetIconFrame(0x7568, idx), 0x3E, HC(17.0f), 0x28, HC(35.0f), &vec_f0);
-            fr = (float)*(s32 *)(&vars->unk_364) / (float)C.v[vars->unk_360];
+            fr = (float)*(s32 *)(&vars->unk_364) / (float)C.unk_000[vars->unk_360];
             if (fr > 1.0f) fr = 1.0f;
             if (fr < 0.0f) fr = 0.0f;
             gfx_draw_screen_rectangle(0x6F, HC(28.0f), (int)(fr * 91.0f) + 0x6F, HC(41.0f), 0xFFFFF0, &vec_f0);

@@ -2,7 +2,7 @@
 #include "structs/ui_us2.h"
 #include "game/moby.h"
 #include "game/text.h"
-
+#include "globals/map_spot_entry.h"
 
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_toggle_menu_text_pair;
@@ -64,12 +64,6 @@ void *help_log_screen_construct_us2(UiHelpLogScreen *object) {
 }
 
 typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
-typedef struct {
-    int x;
-    int y;
-    int text;
-    float scale;
-} Row;
 extern void label_draw_us2(char *);
 extern void icon_draw(char *);
 extern void widget_set_position(void *, float, float, float, float);
@@ -78,7 +72,7 @@ extern void widget_set_scale(void *, float, float, float, float);
 extern int *widget_get_colors(char *);
 extern float *widget_get_position(char *);
 extern void gfx_draw_screen_line(int, int, int, int, unsigned long long, int);
-extern Row g_map_spot_table[];
+extern MapSpotEntry g_map_spot_table[];
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern unsigned char g_map_unlocked_flags[] MACRO_ADDR;
 extern char g_map_overlay_state[];
@@ -101,8 +95,8 @@ void map_screen_draw_us2(UiMapScreen *obj)
     label_draw_us2(&obj->right_hint);
     icon_draw(&obj->map);
     for (i = 0; i < 21; i++) {
-        widget_set_position(&obj->arrow, (float)g_map_spot_table[i].x + (obj->position)[0],
-                      (float)g_map_spot_table[i].y + (obj->position)[1], 0.0f, 0.0f);
+        widget_set_position(&obj->arrow, (float)g_map_spot_table[i].first + (obj->position)[0],
+                      (float)g_map_spot_table[i].second + (obj->position)[1], 0.0f, 0.0f);
         icon_set(&obj->arrow, 0xE99E, g_map_spot_table[i].text);
         widget_set_scale(&obj->arrow, g_map_spot_table[i].scale, g_map_spot_table[i].scale, 0.0f, 0.0f);
         if (g_map_unlocked_flags[i] == 0)

@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "structs/camera.h"
 
 /* hit_reaction_burst_update_pal, the PAL copy of hit_reaction_burst_update: the same C, where rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename part_spawn_cloud becomes part_spawn_cloud_pal; scale math_random_int_range(20,10); scale math_random_int_range(0,10). */
 /*
@@ -20,8 +21,7 @@ extern int coll_sweep_from_object(char *, float, void *, int, float, float, int,
 extern void part_spawn_masked_debris_pal(char *, int, float, void *, float, float, float, unsigned char);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
-typedef struct { char pad[0x140]; Vec4 position; char gap[0x10]; float scale; int unused; int duration, timer; char gap2[0x10]; float speed; int unused2, limit; } Effect;
-extern Effect g_camera_state;
+extern CameraSystem g_camera_l06_state;
 
 extern unsigned char *g_particle_l06_byte_ptr;
 typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
@@ -65,14 +65,14 @@ void hit_reaction_burst_update_pal(char *obj) {
             PlayMobySound(0,0,obj);
             frame.random.q=0;
             frame.random.f[2]=0.060000002f;
-            FastVecSub(&frame.direction,&g_camera_state.position,&frame.pos);
+            FastVecSub(&frame.direction,g_camera_l06_state.pos,&frame.pos);
             vec_scale_to_length(&frame.direction,&frame.direction,unit);
             part_spawn_blast_effect_moby_pal(obj,obj+0x10,&frame.direction,5.0f);
-            g_camera_state.speed=0.1f;
-            g_camera_state.limit=75;
-            g_camera_state.scale=0.2f;
-            g_camera_state.duration=50;
-            g_camera_state.timer=0;
+            g_camera_l06_state.shake[2].amplitude=0.1f;
+            g_camera_l06_state.shake[2].frames=75;
+            g_camera_l06_state.shake[0].amplitude=0.2f;
+            g_camera_l06_state.shake[0].frames=50;
+            g_camera_l06_state.shake[0].frames_max=0;
             coll_sweep_from_object(obj,3.0f,obj+0x10,0x10000,3.0f,1.0f,0,1,0);
             part_spawn_masked_debris_pal(obj,0xEF,3.0f,&frame.random,6.0f,3.0f,6.0f,255);
             DeleteMoby(obj);

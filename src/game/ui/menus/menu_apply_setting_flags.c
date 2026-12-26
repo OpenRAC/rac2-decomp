@@ -5,7 +5,7 @@
 #include "game/audio.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
-
+#include "globals/eight_entry_flag_targets.h"
 
 typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
@@ -37,11 +37,9 @@ extern MenuSystem g_menu_system;
 
 extern int g_scroll_list_index_copy[];
 
-
 extern int resident_tab_screen_update_alt(int);
 
 extern int resident_tab_screen_update(int);
-
 
 /* Turns on a few menu setting flags when the panel exists and the matching options are set. */
 int random_stuff_page_enter(void)
@@ -147,8 +145,7 @@ extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
 extern short g_sequence_active_flag[];
 
-typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
-extern FlagTarget *g_eight_entry_flag_targets[];
+extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
 extern MenuGrid g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 

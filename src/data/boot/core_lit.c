@@ -159,9 +159,9 @@ u8 g_cheat_unlocked_flags[16] DATA_SECTION(D_001A7A50) = {0};
 
 u8 g_item_enabled_flags[32] DATA_SECTION(D_001A7A60) = {0};
 
-u8 g_movie_seen_flags[56] DATA_SECTION(D_001A7A80) = {0};
+u8 D_001A7A80[56] DATA_SECTION(D_001A7A80) = {0};
 
-u8 g_movie_channel_flags[56] DATA_SECTION(D_001A7AB8) = {0};
+u8 D_001A7AB8[56] DATA_SECTION(D_001A7AB8) = {0};
 
 u16 g_hero_texture_bits DATA_SECTION(D_001A7AF2) = 0;
 

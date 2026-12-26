@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/ref_l000032e4f000.h"
 
 /* The threshold lives in small data, so this file is built with -G8. It differs
    from program to program, so it carries no level. */
@@ -26,20 +27,7 @@ extern char *g_moby_list_head;
 extern float g_pickup_notify_radius __attribute__((sda));
 extern int pickup_start_fly_if_idle(void *, void *);
 
-/* The camera block the level keeps, with the fields this body writes. */
-typedef struct {
-    unsigned char pad_000[0x218];
-    int field_218;
-    float field_21C;
-    unsigned char pad_220[8];
-    float field_228;
-    float field_22C;
-    int field_230;
-    int field_234;
-    int field_238;
-} CamZoomViewBlock;
-
-extern CamZoomViewBlock ref_L00_0032E4F0_00;
+extern RefL000032e4f000 ref_L00_0032E4F0_00;
 extern float g_cam_zoom_scale __attribute__((sda));
 extern int g_cam_zoom_effect_source __attribute__((sda));
 extern int g_cam_zoom_effect_target __attribute__((sda));
@@ -49,18 +37,18 @@ extern float g_cam_zoom_effect_distance;
    camera block and hands the block to the shared update. */
 void cam_set_zoom_effect(float size)
 {
-    CamZoomViewBlock *block = &ref_L00_0032E4F0_00;
+    RefL000032e4f000 *block = &ref_L00_0032E4F0_00;
     float zoom = size * (g_cam_zoom_scale * 1024.0f);
 
     g_cam_zoom_effect_target = g_cam_zoom_effect_source;
-    block->field_228 = 255.0f;
-    block->field_22C = 100.0f;
-    block->field_21C = zoom;
+    block->unk_228 = 255.0f;
+    block->field_22_c = 100.0f;
+    block->field_21_c = zoom;
     g_cam_zoom_effect_distance = size;
-    block->field_218 = 0;
-    block->field_230 = 0xFF;
-    block->field_234 = 0xFF;
-    block->field_238 = 0xFF;
+    block->unk_218 = 0;
+    block->unk_230 = 0xFF;
+    block->unk_234 = 0xFF;
+    block->unk_238 = 0xFF;
     UpdateViewContext();
 }
 

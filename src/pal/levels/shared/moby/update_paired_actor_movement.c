@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/pad.h"
 
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -13,13 +14,6 @@ typedef struct {
     int scores[2];
     int phase;
 } PairContext;
-typedef struct {
-    u8 pad000[0x100];
-    float analog[16];            
-    u8 pad140[0x1A0 - 0x140];
-    u32 held;                    
-    u32 pressed;                 
-} PadState;
 #define PAD_CROSS  0x0040
 #define PAD_CIRCLE 0x0020
 #define PAD_SQUARE 0x0080

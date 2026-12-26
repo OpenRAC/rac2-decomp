@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/gorn_slot_entry.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -20,12 +21,7 @@ typedef struct GornPath {
     int pad[3];
     GornPathPoint points[1];
 } GornPath;
-typedef struct GornSlot {
-    char pad00[0x40];
-    int active;
-    char pad44[0x1C];
-} GornSlot;
-extern GornSlot g_gorn_slot_table[];
+extern GornSlotEntry g_gorn_slot_table[];
 extern u16 *g_moby_list_address_table[];
 extern int g_path_l15_table[];
 extern Moby *g_moby_base[] __attribute__((sda));
@@ -33,7 +29,7 @@ extern Moby *g_moby_base[] __attribute__((sda));
 /* Clears the arena's 128 records of 0x60 bytes, then walks the entry's two-byte id list and puts
    every object back at its saved position, on the first point of its path. */
 void gorn_ships_reset_pal(Moby *self) {
-    GornSlot *slots;
+    GornSlotEntry *slots;
     int i;
     u16 *list;
     u16 *cursor;

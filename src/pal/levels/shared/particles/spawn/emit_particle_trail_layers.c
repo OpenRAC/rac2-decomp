@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "globals/part_tex_by_type.h"
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 #include "pvars/lancer.h"
 #include "structs/moby.h"
-typedef struct { char prefix[0xD4]; unsigned char *material; } SceneMaterialPrefix;
-extern SceneMaterialPrefix g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
 
 /* Emit the two layers of a short particle trail. */
@@ -38,7 +38,7 @@ void EmitParticleTrailLayers_pal(Moby *moby)
         particle = part_spawn_gravity_fade(point, g_default_vector, 3, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            particle->texture = *g_part_tex_l00_by_type.material;
+            particle->texture = *g_part_tex_l00_by_type.spark_colors;
         FastVecAdd(point, point, step);
     }
 }

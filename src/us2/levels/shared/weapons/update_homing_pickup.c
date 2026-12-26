@@ -4,11 +4,11 @@
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/player_bolts.h"
 
 #include "pvars/homing_pickup.h"
 #include "structs/moby.h"
-typedef struct { int bolts; int counter; u8 suffix[0x38]; } PlayerStatBlock;
-extern PlayerStatBlock g_player_bolts __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));

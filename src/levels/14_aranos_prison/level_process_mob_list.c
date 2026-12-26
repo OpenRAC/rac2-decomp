@@ -27,6 +27,8 @@
 #include "game/animation.h"
 #include "game/hero.h"
 #include "game/render.h"
+#include "structs/mob_list.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPartSetupVars {
@@ -85,26 +87,16 @@ extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l14_model_ptr __attribute__((sda));
 extern int g_ripple_l14_x __attribute__((sda)), g_ripple_l14_y __attribute__((sda));
-extern Collision g_projectile_l14_collision;
+extern CollisionHit g_projectile_l14_collision;
 extern WeaponRow g_weapon_l14_table[];
 
 extern void elevator_platform_update();
 extern void elevator_platform_move_to_target();
 extern float func_3E22A8();
-extern int func_420C68();
 extern void gfx_draw_glow_ribbon(char *a0, char *a1, int a2, int a3, int t0, int t1, int t2,
                         float f12, float f13, float f14, float f15, float f16);
 
 extern char g_effect_entry_table_a[];
-
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList;
 
 extern MobList g_l14_mob_list;
 extern int g_current_map_index __attribute__((sda));
@@ -240,14 +232,14 @@ void debris_l14_update(Moby *moby) {
             /* The hit branch re-reads the collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            Collision *collision = &g_projectile_l14_collision;
+            Collision *collision = (Collision *)&g_projectile_l14_collision;
             Moby *model;
             Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    reread = &g_projectile_l14_collision;
+                    reread = (Collision *)&g_projectile_l14_collision;
                     model = reread->hit;
                     if (((int)model->update) != g_debris_l14_model_ptr || model->oclass == 0x336) {
                         moby->command = 1;
@@ -312,13 +304,13 @@ void projectile_l14_update(Moby *moby) {
     frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        collision = &g_projectile_l14_collision;
+        collision = (Collision *)&g_projectile_l14_collision;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                reread = &g_projectile_l14_collision;
+                reread = (Collision *)&g_projectile_l14_collision;
                 model = reread->hit;
                 if (((int)model->update) != g_debris_l14_model_ptr || model->oclass == 0x336) {
                     moby->command = 1;
@@ -333,7 +325,7 @@ void projectile_l14_update(Moby *moby) {
                 }
             }
         } else {
-            collision = &g_projectile_l14_collision;
+            collision = (Collision *)&g_projectile_l14_collision;
             if (collision->count > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
@@ -359,7 +351,6 @@ void projectile_l14_update(Moby *moby) {
 int entity_is_flag_set(Moby *entity) {
     return ((s8)entity->behavior ^ 1) == 0;
 }
-
 
 extern void entity_apply_corrected_pos(char *e, void *v);
 
@@ -437,7 +428,6 @@ int moby_count_used_child_slots(Moby *moby) {
     }
     return count;
 }
-
 
 /* The object is placed in the world: the group's two matrices are copied and turned by the
    angle, the object's own matrix is rebuilt from them, and the three floats it keeps are
@@ -600,7 +590,6 @@ void lift_set_moving_state(char *moby) {
 
 /* swinging_glow_update is in its -g8 unit. */
 
-
 extern void entity_apply_corrected_pos(char *e, void *v);
 
 extern unsigned short *g_group_entity_lists[];
@@ -743,7 +732,6 @@ float math_wrap_angle_two_pi(float angle) {
     }
     return wrapped;
 }
-
 
 /* Rotates the object once its group is free: state 1 waits for func_00332310, then state 2 turns
    the angle at +0xF0 down by half a degree a tick toward -pi/2 while keeping a sound playing,

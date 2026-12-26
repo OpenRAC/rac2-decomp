@@ -4,6 +4,8 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/text.h"
+#include "structs/pad.h"
+#include "globals/dialogue_talk_state.h"
 
 /* A particle with three phases, one step of a talk with a moby, and the reading of a controller. */
 /* KEPT: built with -G8, so that the game time and the idle flag are reached with one lui/lw or lui/sw macro. */
@@ -17,7 +19,6 @@
 extern int g_game_time;
 /* EE timer 0. KEPT: an array, so that its address comes from a lui/sw pair. */
 extern int g_ee_timer_registers[];
-
 
 /* Updates one animated effect each frame: moves it, and blends its color and size through its fade-in, hold and
    fade-out phases. */
@@ -110,15 +111,6 @@ typedef struct {
     /* 0x3C */ DialogStep *steps;
 } DialogState;
 
-/* The talk that started a scene, and the text on the screen. */
-typedef struct {
-    s32 unk_00;
-    Moby *moby;
-    DialogState *dialog;
-    s32 unk_0C;
-    s32 text;
-} DialogTalk;
-
 typedef struct {
     char *text[6]; /* what each language puts between the thousands and the rest */
 } Separators;
@@ -134,7 +126,7 @@ typedef struct {
 /* The formatted text is made in the scratchpad. */
 #define SCRATCHPAD_TEXT ((char *)0x70000000)
 
-extern DialogTalk g_dialogue_talk_state MACRO_ADDR;
+extern DialogueTalkState g_dialogue_talk_state MACRO_ADDR;
 extern int g_dialogue_hud_key __attribute__((sda)); /* -1: no text on the screen */
 extern Separators g_price_separators;
 extern char g_str_price_format[];
@@ -259,32 +251,6 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
         cutscene_run_dialogue_node(moby, dialog, 0);
     }
 }
-
-/* ---- Controller ---- */
-
-typedef struct {
-    /* 0x000 */ u8 unk_000[0x180];
-    /* 0x180 */ u8 profile[4]; /* which buttons it has */
-    /* 0x184 */ u8 act[4]; /* which motors it has */
-    /* 0x188 */ u8 small_motor; /* on or off; 0 again after each poll */
-    /* 0x189 */ u8 large_motor; /* 0 to 255 */
-    /* 0x18A */ u8 unk_18A[10];
-    /* 0x194 */ s32 socket;
-    /* 0x198 */ s32 profile_state; /* enum PadProfileState */
-    /* 0x19C */ s32 device_state;
-    /* 0x1A0 */ s32 held;
-    /* 0x1A4 */ s32 pressed;
-    /* 0x1A8 */ s32 released;
-    /* 0x1AC */ s32 prev_held;
-    /* 0x1B0 */ s32 raw_held; /* the buttons alone, no stick directions */
-    /* 0x1B4 */ s32 raw_pressed;
-    /* 0x1B8 */ s32 raw_released;
-    /* 0x1BC */ s32 prev_raw_held;
-    /* 0x1C0 */ u8 unk_1C0[0x1C];
-    /* 0x1DC */ s32 model; /* PAD_DUALSHOCK2 or 0 */
-    /* 0x1E0 */ u8 unk_1E0[0x168];
-    /* 0x348 */ s32 last_held;
-} PadState;
 
 enum PadProfileState {
     PROFILE_ASK = 0,

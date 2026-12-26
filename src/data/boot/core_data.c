@@ -169,7 +169,7 @@ u8 g_save_baseline_count DATA_SECTION(D_00139648) = 0;
 
 s32 g_item_ammo_counts[56] DATA_SECTION(D_00139688) = {0};
 
-u32 g_request_flag_table[5] DATA_SECTION(D_00139768) = {0};
+u32 D_00139768[5] DATA_SECTION(D_00139768) = {0};
 
 s32 g_progress_flags_a DATA_SECTION(D_0013977C) = 0;
 

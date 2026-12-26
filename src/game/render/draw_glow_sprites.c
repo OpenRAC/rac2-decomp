@@ -3,12 +3,12 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/view_params.h"
 typedef struct { float position[4]; short life,alpha; int unused; float angle,size; } Glow;
 extern Glow g_glow_table[];
 extern char g_camera_eye_state[], g_glow_packet_template[];
 extern char g_clip_matrix[];
-typedef struct { char pad[0x1a8]; float depth; char gap[0x64]; float scale; } GlowView;
-extern GlowView g_view_params;
+extern ViewParams g_view_params;
 /* The packet cursor: retail rereads it after every store through it, as for an array element. */
 extern int *g_dma_packet_cursor[] __attribute__((section(".sdata")));
 extern void multiply_vector_components(void *,void *,void *);
@@ -35,11 +35,11 @@ void DrawGlowSprites(void) {
         transform_vector(v,v,g_camera_eye_state-0x100);
         multiply_vector_components(clip,v,g_clip_matrix);
         if(is_vector_outside_clip(clip)) { FastMemSet(g,0,32); continue; }
-        FastVecScale(v,v,g_view_params.scale/v[3]);
+        FastVecScale(v,v,g_view_params.fog_mul/v[3]);
         color=(g->alpha<<24)|0x808080;
         x=FloatToInt(v[0]*16.0f)+0x8000;
         y=FloatToInt(v[1]*16.0f)+0x8000;
-        center=((unsigned long)FloatToInt(v[2]*0.9997f+g_view_params.depth)<<32)|((unsigned long)y<<16)|(unsigned long)x;
+        center=((unsigned long)FloatToInt(v[2]*0.9997f+g_view_params.screen_bias.f[2])<<32)|((unsigned long)y<<16)|(unsigned long)x;
         if(distance>18.0f) distance=18.0f;
         else if(distance<2.0f) distance=2.0f;
         radius=g->size*0.015625f*IntToFloat(g->alpha+16);

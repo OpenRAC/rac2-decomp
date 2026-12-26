@@ -1,5 +1,6 @@
 #include "names.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 /* Steers the hero probe direction and samples vertical bounds with four rays. */
 #include "common.h"
 #include "structs/hero.h"
@@ -7,13 +8,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-
 extern int g_hero_locked_flag __attribute__((sda));
 extern float g_aim_offset_table[] SDATA(D_L00_001A7F48);
 extern float g_aim_turn_table[] SDATA(D_L00_001A7F58);
 extern char g_hero_l00_position[];
-typedef struct { char pad[0x28]; float height; } HitResult;
-extern HitResult g_collision_result;
+extern CollisionHit g_collision_result;
 extern char g_quad_copy_buffer[];
 extern void get_moby_light_direction(void *, void *);
 extern float math_fmin(float, float);
@@ -115,8 +114,8 @@ void UpdateHeroMobyProbedHeightBounds(void)
             vec_scale_to_length(probeEnd, direction, distance);
             FastVecAdd(probeEnd, probeStart, probeEnd);
             if (CollLine(probeStart, probeEnd, 34, 0, 0)) {
-                lowest = math_fmin(lowest, g_collision_result.height);
-                highest = math_max_float(highest, g_collision_result.height);
+                lowest = math_fmin(lowest, g_collision_result.point.f[2]);
+                highest = math_max_float(highest, g_collision_result.point.f[2]);
             }
         }
         (((Moby *)g_hero.moby)->height_min) = (lowest + highest) * 0.5f - (((Moby *)g_hero.moby)->position[2]);

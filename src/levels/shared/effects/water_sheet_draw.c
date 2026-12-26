@@ -1,10 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/particles.h"
+#include "structs/camera.h"
 /* water_sheet_draw: the water sheet draw callback of Dobbo and Yeedil.
  * Adapted from public OpenRAC/rac1-decomp draw_pokitaru_ocean
  * (src/overlays/shared/homing_missile_and_water_sheet.c, GPL-3.0): RAC2 drops
@@ -39,7 +39,7 @@ extern int g_water_sheet_disable MACRO_ADDR;
 extern char g_camera_matrix[];
 extern float g_camera_l09_position[];
 extern float g_water_sheet_z MACRO_ADDR;
-extern char g_hero_l09_aux_state[];
+extern CameraSystem g_camera_l09_state;
 extern Vec3f g_water_sheet_positions[];
 extern int g_water_sheet_colors[];
 extern UV g_water_sheet_uvs[];
@@ -164,33 +164,33 @@ void water_sheet_draw(Moby *moby) {
 
                     g_water_sheet_fade_uvs[vertex_count].u = x / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
                     g_water_sheet_fade_uvs[vertex_count].v = y / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
-                    g_water_sheet_fade_positions[vertex_count].x = x + ((CameraShake *)g_hero_l09_aux_state)->position[0] + 1.0f;
-                    g_water_sheet_fade_positions[vertex_count].y = y + ((CameraShake *)g_hero_l09_aux_state)->position[1] + 1.0f;
+                    g_water_sheet_fade_positions[vertex_count].x = x + g_camera_l09_state.pos[0] + 1.0f;
+                    g_water_sheet_fade_positions[vertex_count].y = y + g_camera_l09_state.pos[1] + 1.0f;
                     z = g_water_sheet_z;
                     z += (float)(layer + 1) * 0.05f;
                     g_water_sheet_fade_positions[vertex_count].z = z;
                     i = vertex_count + 1;
                     g_water_sheet_fade_uvs[i].u = x / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
                     g_water_sheet_fade_uvs[i].v = (y + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
-                    g_water_sheet_fade_positions[i].x = x + ((CameraShake *)g_hero_l09_aux_state)->position[0] + 1.0f;
-                    g_water_sheet_fade_positions[i].y = y + vars->tile_size + ((CameraShake *)g_hero_l09_aux_state)->position[1] + 1.0f;
+                    g_water_sheet_fade_positions[i].x = x + g_camera_l09_state.pos[0] + 1.0f;
+                    g_water_sheet_fade_positions[i].y = y + vars->tile_size + g_camera_l09_state.pos[1] + 1.0f;
                     g_water_sheet_fade_positions[i].z = z;
                     i = vertex_count + 2;
                     g_water_sheet_fade_uvs[i].u = (x + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
                     g_water_sheet_fade_uvs[i].v = y / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
-                    g_water_sheet_fade_positions[i].x = x + vars->tile_size + ((CameraShake *)g_hero_l09_aux_state)->position[0] + 1.0f;
-                    g_water_sheet_fade_positions[i].y = y + ((CameraShake *)g_hero_l09_aux_state)->position[1] + 1.0f;
+                    g_water_sheet_fade_positions[i].x = x + vars->tile_size + g_camera_l09_state.pos[0] + 1.0f;
+                    g_water_sheet_fade_positions[i].y = y + g_camera_l09_state.pos[1] + 1.0f;
                     g_water_sheet_fade_positions[i].z = z;
                     i = vertex_count + 3;
                     g_water_sheet_fade_uvs[i].u = (x + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
                     g_water_sheet_fade_uvs[i].v = (y + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
-                    g_water_sheet_fade_positions[i].x = x + vars->tile_size + ((CameraShake *)g_hero_l09_aux_state)->position[0] + 1.0f;
-                    g_water_sheet_fade_positions[i].y = y + vars->tile_size + ((CameraShake *)g_hero_l09_aux_state)->position[1] + 1.0f;
+                    g_water_sheet_fade_positions[i].x = x + vars->tile_size + g_camera_l09_state.pos[0] + 1.0f;
+                    g_water_sheet_fade_positions[i].y = y + vars->tile_size + g_camera_l09_state.pos[1] + 1.0f;
                     g_water_sheet_fade_positions[i].z = z;
                     for (i = vertex_count; i < vertex_count + 4; i++) {
-                        offset.x = g_water_sheet_fade_positions[i].x - ((CameraShake *)g_hero_l09_aux_state)->position[0];
-                        offset.y = g_water_sheet_fade_positions[i].y - ((CameraShake *)g_hero_l09_aux_state)->position[1];
-                        offset.z = g_water_sheet_fade_positions[i].z - ((CameraShake *)g_hero_l09_aux_state)->position[2];
+                        offset.x = g_water_sheet_fade_positions[i].x - g_camera_l09_state.pos[0];
+                        offset.y = g_water_sheet_fade_positions[i].y - g_camera_l09_state.pos[1];
+                        offset.z = g_water_sheet_fade_positions[i].z - g_camera_l09_state.pos[2];
                         offset.w = 1.0f;
                         t = vec_length_xy(&offset) / (vars->tile_size * 2.0f);
                         if (t > 1.0f) {

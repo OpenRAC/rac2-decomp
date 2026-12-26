@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/hero.h"
@@ -9,6 +10,8 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "pvars/hrugis_finish_mission_reward.h"
+#include "globals/game_flag_table.h"
+#include "globals/mission_state.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -30,44 +33,9 @@ typedef struct {
     s32 f5C;                    /* 0x5C */
 } ControllerVars;
 
-/* The mission state the level-5 combat code shares (g_mission_state). */
-typedef struct {
-    s32 index;                  /* 0x00: picks a 0x80-byte record of g_spot_record_table */
-    u8 pad04[0x14 - 0x04];
-    s32 rounds;                 /* 0x14: counted when state 3 ends */
-    u8 pad18[0x24 - 0x18];
-    s32 f24;                    /* 0x24 */
-    u8 pad28[0x2C - 0x28];
-    s32 waiting;                /* 0x2C: 1 while the controller's timer runs */
-    f32 f30;                    /* 0x30 */
-    u8 pad34[0x4C - 0x34];
-    void (*reset)(void);        /* 0x4C */
-    void (*resetAll)(void);     /* 0x50 */
-    s32 (*onHit)(Moby *moby, s32 keep); /* 0x54 */
-    u8 pad58[0x78 - 0x58];
-    Moby *controller;           /* 0x78 */
-    u8 pad7C[0x88 - 0x7C];
-    s32 f88;                    /* 0x88: cleared when the selection changes */
-    s32 selection;              /* 0x8C: follows g_selected_mission_kind */
-} MissionState;
-
-/* A 40-byte record of g_reward_slot_table, found through slot_find_active_in_chain. */
-typedef struct {
-    s32 f00;                    /* 0x00 */
-    u8 pad04[0x1E - 0x04];
-    s16 f1E;                    /* 0x1E */
-    u8 pad20[0x28 - 0x20];
-} MissionSlot;
-
-/* The saved game: Hrugis keeps its four completion counts at 0x66 (mission_store_completion_counts). */
-typedef struct {
-    u8 pad00[0x66];
-    u8 completions[4];          /* 0x66 */
-} SaveGame;
-
 extern MissionState g_mission_state;
-extern MissionSlot g_reward_slot_table[];
-extern SaveGame g_game_flag_table;
+extern ShipItem g_ship_items_l10[];
+extern GameFlagTable g_game_flag_table;
 extern Hero g_hero;
 extern Moby *g_moby_base_table;            /* the moby table */
 extern s32 g_mission_timer_a;
@@ -85,7 +53,7 @@ extern s32 g_item_state_words[];
 extern s32 g_selected_mission_kind __attribute__((sda));  /* the selected kind, -2 for none */
 extern Moby *g_hud_blink_moby __attribute__((sda));
 extern s32 g_kind_choosing_flag __attribute__((sda));  /* set while a kind is being chosen */
-extern s32 g_mission_record_index __attribute__((sda));  /* index of a g_reward_slot_table record */
+extern s32 g_mission_record_index __attribute__((sda));  /* index of a g_ship_items_l10 record */
 extern s32 g_mission_initialized __attribute__((sda));
 extern s32 g_gate_pending_moby __attribute__((sda));
 extern s32 g_hud_label_sprite_first __attribute__((sda));
@@ -114,7 +82,7 @@ extern void mission_reset_counters_alt(void);
 extern s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep);
 
 /* Update of the Hrugis mission controller. State 0 sets up the mission state, its
-   callbacks and the controller's timers, finds the first record of g_reward_slot_table with
+   callbacks and the controller's timers, finds the first record of g_ship_items_l10 with
    both fields set and loads the saved completion counts. State 1 runs the shared update:
    after five frames it lets a kind be chosen, queues two subtitles and runs the chosen
    kind's handler. State 3 waits for cam_is_mode_active, then counts the round and goes
@@ -132,10 +100,10 @@ void UpdateHrugisController(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        g_mission_state.index = vars->index;
-        g_mission_state.f30 = 8.0f;
+        g_mission_state.idx = vars->index;
+        g_mission_state.unk_030 = 8.0f;
         g_selected_mission_kind = -2;
-        g_mission_state.f24 = 1;
+        g_mission_state.unk_024 = 1;
         g_hud_blink_moby = moby;
         g_kind_choosing_flag = 1;
         g_mission_record_index = 0;
@@ -162,13 +130,13 @@ void UpdateHrugisController(Moby *moby)
         g_mission_timer_b = 360;
         g_subtitle_second_queued = 0;
         g_mission_state.reset = mission_reset_counters;
-        g_mission_state.resetAll = mission_reset_counters_alt;
-        g_mission_state.onHit = ProcessObjectCollisionDamage;
+        g_mission_state.reset_all = mission_reset_counters_alt;
+        g_mission_state.on_hit = ProcessObjectCollisionDamage;
         g_mission_state.controller = moby;
         hero_set_state_value_a(1);
         hero_set_state_value_b(0);
-        while (!g_reward_slot_table[slot_find_active_in_chain(g_mission_record_index)].f00
-               || !g_reward_slot_table[slot_find_active_in_chain(g_mission_record_index)].f1E)
+        while (!g_ship_items_l10[slot_find_active_in_chain(g_mission_record_index)].is_active
+               || !g_ship_items_l10[slot_find_active_in_chain(g_mission_record_index)].is_selectable)
             ++g_mission_record_index;
         completed0 = g_game_flag_table.completions[0];
         completed1 = g_game_flag_table.completions[1];
@@ -195,7 +163,7 @@ void UpdateHrugisController(Moby *moby)
         level_store_pair_with_increment((s32)(g_screen_l10_scale * -230.0f + 0.5f), 2);
         if (g_mission_state.selection != g_selected_mission_kind) {
             g_mission_state.selection = g_selected_mission_kind;
-            g_mission_state.f88 = 0;
+            g_mission_state.unk_088 = 0;
         }
         if (!g_moby_enabled_flag) {
             moby_set_flag_bit(&g_moby_base_table[vars->moby], 1);

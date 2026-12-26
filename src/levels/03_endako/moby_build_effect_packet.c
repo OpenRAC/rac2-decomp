@@ -19,7 +19,7 @@ extern L03_Pair g_effect_packet_offset_table[] SDATA(D_L03_001B0368);
 extern L03_Pair g_effect_packet_source_table[] __attribute__((sda));
 extern VecQuad g_effect_packet_quad_table[] SDATA(D_L03_001B0390);
 extern s32 g_effect_packet_index_table[] SDATA(D_L03_001B03D0);
-extern f32 g_hero_l03_state_alias[];
+extern f32 g_camera_l03_state[];
 
 
 /* Builds the actor's effect track: the aim, the four corners of the level's
@@ -39,8 +39,8 @@ void moby_build_effect_packet(Moby *moby)
 
     vars = moby->pvars;
     vec_clear_128((VecQuad *)(packet + 0xD0));
-    *(f32 *)(packet + 0xD8) = fast_arc_tan(g_hero_l03_state_alias[0x140 / 4] - moby->position[0],
-                                          g_hero_l03_state_alias[0x144 / 4] - moby->position[1]);
+    *(f32 *)(packet + 0xD8) = fast_arc_tan(g_camera_l03_state[0x140 / 4] - moby->position[0],
+                                          g_camera_l03_state[0x144 / 4] - moby->position[1]);
     euler_to_matrix(packet + 0x90, packet + 0xD0);
     qcopy(packet + 0xC0, moby->position);
     *(f32 *)(packet + 0xCC) = 1.0f;

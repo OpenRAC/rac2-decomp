@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
@@ -27,25 +28,22 @@ extern short g_lightning_strip_timers[4];
 extern short g_lightning_strip_states[4];
 extern char g_lightning_l10_strip_points[];
 
-typedef struct { int status; u8 reserved[36]; } GornStatusRecord156;
-
-extern GornStatusRecord156 g_reward_slot_table[];
-
+extern ShipItem g_ship_items_l10[];
 
 /* Report whether any configured status in the selected eleven records is nonzero */
 int status_any_record_nonzero(void)
 {
-    if (g_reward_slot_table[2].status != 0 ||
-        g_reward_slot_table[3].status != 0 ||
-        g_reward_slot_table[4].status != 0 ||
-        g_reward_slot_table[5].status != 0 ||
-        g_reward_slot_table[8].status != 0 ||
-        g_reward_slot_table[9].status != 0 ||
-        g_reward_slot_table[10].status != 0 ||
-        g_reward_slot_table[11].status != 0 ||
-        g_reward_slot_table[12].status != 0 ||
-        g_reward_slot_table[13].status != 0 ||
-        g_reward_slot_table[14].status != 0)
+    if (g_ship_items_l10[SHIP_ITEM_TORPEDO].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_MINE].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_NUKE].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_HYPERSPACE].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_LASER_2].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_MISSILE_2].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_TORPEDO_2].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_MINE_2].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_SHIELD_2].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_BOOST_2].is_active != 0 ||
+        g_ship_items_l10[SHIP_ITEM_SHIELD_3].is_active != 0)
         return 1;
     return 0;
 }
@@ -128,7 +126,6 @@ void RebuildTimedLightningStripPoints(void *object) {
 
 extern int g_lightning_strip_counter __attribute__((sda));
 
-
 extern char g_lightning_l10_strip_points[];
 
 extern void DrawHrugisRibbon(void *, int, int, int, float, float, float, int, int);
@@ -149,7 +146,6 @@ void lightning_build_strip_from_records(Moby *moby) {
         DeleteMoby(moby);
     }
 }
-
 
 /* The engine's effect call: four floats in $f12-$f15, the object in $a0 and seven
    words in $a1-$a3, $t0-$t2. The fourth float sits after the object arguments

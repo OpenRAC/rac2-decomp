@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 
-typedef struct { int state,next,pad08[2],limit,value,pad18[4]; } L05Slot40;
-extern L05Slot40 g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 extern int g_feltzin_challenge_state[];
 extern char *g_hero_l05_moby;
 extern int hero_is_state_flag_set(void);
@@ -21,12 +21,12 @@ void hero_apply_damage_pal(float amount)
     initial = g_feltzin_challenge_state;
     *(u16 *)((u8 *)initial+0x40) += damage;
     initial[0x80/4] = 1;
-    slot = table_find_last_used_entry(6);
+    slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     if (slot >= 0) {
-        remaining = g_spawn_entry_table[slot].value;
+        remaining = g_ship_items_l05[slot].ammo;
         remaining -= FloatToInt(amount);
-        if (remaining <= 0) g_spawn_entry_table[slot].value = 0;
-        else { g_spawn_entry_table[slot].value = remaining; return; }
+        if (remaining <= 0) g_ship_items_l05[slot].ammo = 0;
+        else { g_ship_items_l05[slot].ammo = remaining; return; }
         amount = IntToFloat(-remaining);
         if (amount == 0.0f) return;
     }

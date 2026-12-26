@@ -3,34 +3,15 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "structs/usage_stat.h"
+#include "globals/subtitle_state.h"
+#include "globals/subtitle_entry.h"
+#include "structs/disc_table.h"
 
-typedef struct {
-    int state, timer, width, height, y, x, drawWidth, drawHeight;
-    int entry, pending, selection, unk2C, enabled, wait;
-    short flag38, flag3A;
-    int countdown, offset, shake, duration;
-} SubtitleStateUpdate;
-
-typedef struct {
-    int text, unk04, id, unk0C;
-} SubtitleEntryUpdate;
-
-typedef struct {
-    unsigned short count, pad;
-    unsigned int time, levels;
-} SubtitleHistory;
-
-
-/* GCC's zero-length tail describes the voice table following the TOC header. */
-typedef struct {
-    char pad[0x2A20];
-    int audio[0];
-} SubtitleDiscToc;
-
-extern SubtitleStateUpdate g_subtitle_state;
-extern SubtitleEntryUpdate *g_subtitle_entries[] __attribute__((sda));
-extern SubtitleHistory g_subtitle_history[];
-extern SubtitleDiscToc g_copy_setup_data;
+extern SubtitleState g_subtitle_state;
+extern SubtitleEntry *g_subtitle_entries[] __attribute__((sda));
+extern UsageStat g_subtitle_history[];
+extern DiscTable g_disc_table;
 extern unsigned short g_subtitles_option MACRO_ADDR;
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
@@ -43,17 +24,17 @@ extern void text_mark_entry_recent(int);
 extern int Help_FindIndex(int);
 
 #define SUBTITLES_OPTION (*(unsigned char *)&g_subtitles_option)
-#define SUBTITLE_VOICE_ID (g_subtitle_entries[0][g_subtitle_state.entry].id)
-#define HAS_AUDIO(id) (g_copy_setup_data.audio[id])
+#define SUBTITLE_VOICE_ID (g_subtitle_entries[0][g_subtitle_state.entry].unk_008)
+#define HAS_AUDIO(id) (g_disc_table.help_speech[0][id])
 #define RECORD_SUBTITLE_TIME() { \
     if (g_subtitle_history[g_subtitle_state.selection].count < 65535) \
         g_subtitle_history[g_subtitle_state.selection].count++; \
-    if (g_subtitle_history[g_subtitle_state.selection].time < g_frame_counter[0]) \
-        g_subtitle_history[g_subtitle_state.selection].time = g_frame_counter[0]; \
+    if (g_subtitle_history[g_subtitle_state.selection].last_time < g_frame_counter[0]) \
+        g_subtitle_history[g_subtitle_state.selection].last_time = g_frame_counter[0]; \
 }
 #define RECORD_SUBTITLE_LEVEL() \
-    (g_subtitle_history[g_subtitle_state.selection].levels = \
-        (g_subtitle_history[g_subtitle_state.selection].levels | (1u << g_current_map_index[0])) | 0x80000000u)
+    (g_subtitle_history[g_subtitle_state.selection].level_mask = \
+        (g_subtitle_history[g_subtitle_state.selection].level_mask | (1u << g_current_map_index[0])) | 0x80000000u)
 
 /* Per-frame update of the subtitle box. It steps through waiting, fading in, showing and fading out, and records which lines the player has seen. */
 void subtitle_update_state_machine(void)
@@ -86,24 +67,24 @@ void subtitle_update_state_machine(void)
     }
     switch (g_subtitle_state.state) {
     case 8:
-        if (g_subtitle_state.flag38)
+        if (g_subtitle_state.unk_038)
             return;
         if (g_subtitle_state.entry >= 0) {
-            if (!g_subtitle_state.flag3A) {
+            if (!g_subtitle_state.flag3_a) {
                 if (!fast_dec_word_timer(&g_subtitle_state.countdown))
                     return;
                 subtitle_init_state();
-                g_subtitle_state.flag3A++;
+                g_subtitle_state.flag3_a++;
                 return;
             }
             if (g_subtitle_history[g_subtitle_state.selection].count < 65535)
                 g_subtitle_history[g_subtitle_state.selection].count++;
         }
-        if (g_subtitle_history[g_subtitle_state.selection].time < g_frame_counter[0])
-            g_subtitle_history[g_subtitle_state.selection].time = g_frame_counter[0];
+        if (g_subtitle_history[g_subtitle_state.selection].last_time < g_frame_counter[0])
+            g_subtitle_history[g_subtitle_state.selection].last_time = g_frame_counter[0];
         g_subtitle_state.entry = -1;
         g_subtitle_state.state = 0;
-        g_subtitle_state.flag3A = 0;
+        g_subtitle_state.flag3_a = 0;
         RECORD_SUBTITLE_LEVEL();
         break;
     case 0:
@@ -216,7 +197,7 @@ void subtitle_update_state_machine(void)
             g_music_state.secondary.state = STREAM_STOP;
         if (g_subtitle_state.timer < 8)
             return;
-        if (g_subtitle_state.flag38) {
+        if (g_subtitle_state.unk_038) {
             g_subtitle_state.state = 8;
         } else {
             g_subtitle_state.state = 0;

@@ -6,6 +6,8 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/audio.h"
+#include "globals/charged_beam_state.h"
+#include "globals/beam_oscillator_entry.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -13,8 +15,7 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 extern u8 g_charged_beam_weapon_index[];
-typedef struct { int mode; char pad[0x18]; float time; } Ctrl0F30;
-extern Ctrl0F30 g_charged_beam_state __attribute__((sda));
+extern ChargedBeamState g_charged_beam_state __attribute__((sda));
 extern int g_charged_beam_init_flag __attribute__((sda));
 extern float g_charge_increment __attribute__((sda));
 extern float g_charge_decrement __attribute__((sda));
@@ -24,14 +25,7 @@ extern float g_charge_limit __attribute__((sda));
 extern int g_charged_beam_phase __attribute__((sda));
 extern char *g_charged_beam_effect_moby __attribute__((sda));
 extern int g_charged_beam_timer __attribute__((sda));
-typedef struct {
-    float angle0[3], speed0[3], scale0[3];
-    float angle1[3], speed1[3], scale1[3];
-    float padding[2];
-    VecQuad output0, output1;
-    char tail[16];
-} BeamOscillator;
-extern BeamOscillator g_beam_oscillator_table[4];
+extern BeamOscillatorEntry g_beam_oscillator_table[4];
 extern void anim_start_blended_pal(void *, int, int, int);
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
@@ -71,18 +65,18 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
         *(int *)(state + 4) = handle;
         *(char **)(state + 8) = level_get_slot_body(moby->oclass, handle);
         for (i = 0; i < 4; i++) {
-            BeamOscillator *entry = &g_beam_oscillator_table[i];
+            BeamOscillatorEntry *entry = &g_beam_oscillator_table[i];
             entry->angle0[0] = 0.0f; entry->angle0[1] = 0.0f; entry->angle0[2] = 0.0f;
-            entry->speed0[0] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->speed0[1] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->speed0[2] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->unk_00C[0] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->unk_00C[1] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->unk_00C[2] = math_random_signed_float_range(0.05f, 0.3f);
             entry->scale0[0] = math_random_float_range(0.25f, 0.75f);
             entry->scale0[1] = math_random_float_range(0.25f, 0.75f);
             entry->scale0[2] = math_random_float_range(0.25f, 0.75f);
             entry->angle1[0] = 0.0f; entry->angle1[1] = 0.0f; entry->angle1[2] = 0.0f;
-            entry->speed1[0] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->speed1[1] = math_random_signed_float_range(0.05f, 0.3f);
-            entry->speed1[2] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->unk_030[0] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->unk_030[1] = math_random_signed_float_range(0.05f, 0.3f);
+            entry->unk_030[2] = math_random_signed_float_range(0.05f, 0.3f);
             entry->scale1[0] = math_random_float_range(0.25f, 0.75f);
             entry->scale1[1] = math_random_float_range(0.25f, 0.75f);
             entry->scale1[2] = math_random_float_range(0.25f, 0.75f);

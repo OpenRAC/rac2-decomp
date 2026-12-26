@@ -9,7 +9,7 @@ extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 *g_moby_list_start MACRO_ADDR;
-extern u8 *D_L12_001B2E9C_gp SDATA(D_L12_001B2E9C);
+extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern int g_break_controller_duration __attribute__((sda));
 
 extern int linked_moby_is_finished(void *);
@@ -56,7 +56,7 @@ Destroy0:
         ready = 1;
         for (i = 0; i < 3; i++, state += 4) {
             if (*(int *)state != -1) {
-                if (!linked_moby_is_finished(D_L12_001B2E9C_gp + (*(int *)state << 8)))
+                if (!linked_moby_is_finished(g_moby_list_start_gp + (*(int *)state << 8)))
                     ready = 0;
             }
         }
@@ -98,7 +98,7 @@ Destroy0:
             links = (int *)state;
             for (i = 0; i < 3; i++, links++) {
                 if (*links != -1) {
-                    child = D_L12_001B2E9C_gp + (*links << 8);
+                    child = g_moby_list_start_gp + (*links << 8);
                     linked_moby_trigger_burst_pal(child);
                     SpawnExplosion_pal(child + 0x10, 1, 14, 10, 15, 10, 20, 1,
                                   1, 1, 0, 0, 2.0f, 20.0f);
@@ -128,7 +128,7 @@ Destroy0:
 
             for (j = 0; j < 3; j++, links2++) {
                 if (*links2 != -1)
-                    ((u8 *)((*links2 << 8) + (u32)D_L12_001B2E9C_gp))[0x20] = 4;
+                    ((u8 *)((*links2 << 8) + (u32)g_moby_list_start_gp))[0x20] = 4;
             }
         }
         break;
@@ -140,7 +140,7 @@ Destroy0:
 
         for (i = 0; i < 3; i++, state += 4) {
             if (*(int *)state != -1) {
-                u8 *base = D_L12_001B2E9C_gp;
+                u8 *base = g_moby_list_start_gp;
 
                 child = (u8 *)((*(int *)state << 8) + (u32)base);
                 *(u16 *)(child + 0x34) &= 0xEFFF;

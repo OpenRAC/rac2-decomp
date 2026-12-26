@@ -9,6 +9,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/hero.h"
+#include "globals/control_zone_entry.h"
 
 /* cam_update_control_zone is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
@@ -38,19 +39,10 @@ typedef struct Vars {
     s32 steer_delay;    /* 0x50 */
 } Vars;
 
-typedef struct Entry {
-    f32 x; /* 0x00 */
-    f32 y; /* 0x04 */
-    f32 z; /* 0x08 */
-    u8 pad0C[0x10];
-    Vars *vars; /* 0x1C */
-} Entry;
-
 typedef struct MobyView {
     u8 pad00[0x84];
     s16 zone_index; /* 0x84 */
 } MobyView;
-
 
 typedef struct CamSub {
     u8 pad000[0x250];
@@ -64,15 +56,13 @@ typedef struct CameraView {
     s16 f86; /* 0x86 */
 } CameraView;
 
-
-extern Entry *g_control_zone_table;
+extern ControlZoneEntry *g_control_zone_table;
 
 extern s32 g_hero_special_mode;
 
 extern s32 g_current_map_index;
 
-
-extern CameraSystem g_hero_l23_state_block;
+extern CameraSystem g_camera_l23_state;
 
 extern s32 g_control_zone_mode;
 
@@ -104,12 +94,11 @@ extern f32 g_control_zone_angle_deg __attribute__((sda));
 
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
 
-
 /* Controls the camera while the player is in this zone: it blends the camera distance and angles
    by how far the player has moved, and hands the camera back when the player leaves. */
 void cam_update_control_zone(MobyView *moby)
 {
-    Entry *entry = (Entry *)(moby->zone_index * 32 + (s32)g_control_zone_table);
+    ControlZoneEntry *entry = (ControlZoneEntry *)(moby->zone_index * 32 + (s32)g_control_zone_table);
     Vars *vars = entry->vars;
     s32 i;
 
@@ -117,18 +106,18 @@ void cam_update_control_zone(MobyView *moby)
         if (g_hero_special_mode != 0 || (g_current_map_index == 16 && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
             f32 zone_pos[4];
 
-            zone_pos[0] = entry->x;
-            zone_pos[1] = entry->y;
-            zone_pos[2] = entry->z;
+            zone_pos[0] = entry->unk_000;
+            zone_pos[1] = entry->unk_004;
+            zone_pos[2] = entry->unk_008;
             zone_pos[3] = 0.0f;
             vars->start_distance = fast_vec_dist(zone_pos, g_hero.motion.gravity_point);
             vars->initialized = 1;
         }
         return;
     }
-    if (((CameraView *)g_hero_l23_state_block.current)->f86 != 0
+    if (((CameraView *)g_camera_l23_state.current)->f86 != 0
         || (g_hero_special_mode == 0 && (g_current_map_index != 16 || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
-        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_hero_l23_state_block.pos)) {
+        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_camera_l23_state.pos)) {
             g_control_zone_mode = 3;
         } else {
             g_control_zone_mode = 0;
@@ -173,7 +162,7 @@ void cam_update_control_zone(MobyView *moby)
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         s32 frames;
 
-        ((CameraView *)g_hero_l23_state_block.current)->f70->f250 = 2;
+        ((CameraView *)g_camera_l23_state.current)->f70->f250 = 2;
         frames = 0;
         if (g_hero.past_jump_apex != 0) {
             frames = FloatToInt(hero_find_collision_time(90.0f, g_hero.jump_gravity, -1.0f));
@@ -211,7 +200,7 @@ void cam_update_control_zone(MobyView *moby)
             follow_camera_set_distance(1, distance, 0.005f);
             follow_camera_set_height(height, 0.005f);
         }
-        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_hero_l23_state_block.pos)) {
+        if (g_control_zone_gravity_dist < gravity_get_center_distance(g_camera_l23_state.pos)) {
             g_control_zone_mode = 3;
         } else {
             g_control_zone_mode = 0;

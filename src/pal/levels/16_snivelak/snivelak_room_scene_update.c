@@ -7,6 +7,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/part_tex_by_type_data.h"
+#include "globals/camera_position_data.h"
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
@@ -29,16 +31,9 @@ typedef struct SnivelakScene {
 } SnivelakScene;
 extern SnivelakScene g_snivelak_scene;
 extern float g_snivelak_room_fade;
-/* Partial view of the position and transform used by the scene effect. */
-typedef struct {
-    float position[4];
-    unsigned char pad10[0x220];
-    float matrix[16];
-} SceneEffectTransform;
-extern SceneEffectTransform g_camera_l16_position;
+extern CameraPositionData g_camera_l16_position;
 extern char g_particle_template[] __attribute__((sda));
-typedef struct { unsigned char prefix[0xD4]; u8 *material; } SceneEffectMaterial;
-extern SceneEffectMaterial g_part_tex_l16_by_type;
+extern PartTexByTypeData g_part_tex_l16_by_type;
 extern void update_equipment_pieces_pal(char *);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, u8);
 

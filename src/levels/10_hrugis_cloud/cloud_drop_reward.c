@@ -1,12 +1,12 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "pvars/cloud_object.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
-typedef struct { char pad[16]; int limit, value; char tail[16]; } RewardSlot;
-extern RewardSlot g_reward_slot_table[];
+extern ShipItem g_ship_items_l10[];
 extern int g_mission_state[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
@@ -25,32 +25,32 @@ void cloud_drop_reward(Moby *object, int bonus)
         g_cloud_reward_dropped = 1;
         switch (slot) {
         case 0: case 1: case 2: case 3:
-            slot = table_find_last_used_entry(6);
-            if (slot < 0 || g_reward_slot_table[slot].value == g_reward_slot_table[slot].limit)
+            slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+            if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto ordinary;
             space_pickup_spawn(object);
             g_mission_state[24]++;
             g_mission_state[28]++;
             break;
         case 5:
-            slot = table_find_last_used_entry(2);
-            if (slot < 0 || g_reward_slot_table[slot].value == g_reward_slot_table[slot].limit)
+            slot = ship_item_get_owned_level(SHIP_ITEM_TORPEDO);
+            if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_a(object);
             g_mission_state[26]++;
             g_mission_state[28]++;
             break;
         case 6:
-            slot = table_find_last_used_entry(3);
-            if (slot < 0 || g_reward_slot_table[slot].value == g_reward_slot_table[slot].limit)
+            slot = ship_item_get_owned_level(SHIP_ITEM_MINE);
+            if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_b(object);
             g_mission_state[22]++;
             g_mission_state[28]++;
             break;
         case 7:
-            slot = table_find_last_used_entry(4);
-            if (slot < 0 || g_reward_slot_table[slot].value == g_reward_slot_table[slot].limit) {
+            slot = ship_item_get_owned_level(SHIP_ITEM_NUKE);
+            if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo) {
         case 4:
         fallback:
                 moby_spawn_and_count(object);

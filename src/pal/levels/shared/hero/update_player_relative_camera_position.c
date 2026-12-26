@@ -2,6 +2,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "globals/moby_definition_entry.h"
+#include "structs/collision.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -24,15 +26,8 @@ typedef struct {
     int count;
     Vec4 point, position;
 } CameraCollision;
-typedef struct {
-    char pad[0x1C];
-    char *definition;
-} CameraEntry;
-typedef struct {
-    char bytes[0x100];
-} CameraRecord;
-extern CameraEntry *g_moby_definition_table;
-extern CameraRecord *g_moby_l04_pool;
+extern MobyDefinitionEntry *g_moby_definition_table;
+extern Moby *g_moby_l04_pool;
 extern float g_cam_offset_x __attribute__((sda));
 extern float g_cam_offset_y __attribute__((sda));
 extern float g_cam_offset_z __attribute__((sda));
@@ -40,7 +35,7 @@ extern float g_cam_smoothing __attribute__((sda));
 extern int g_cam_side_flip __attribute__((sda));
 extern int g_cam_boost_timer __attribute__((sda));
 extern float g_cam_boost_zoom __attribute__((sda));
-extern CameraCollision g_probe_hit;
+extern CollisionHit g_probe_hit;
 
 /* Smooth a player-relative camera offset, then resolve movement collisions.
  * Debug line labels preserve the horizontal scaling division's padding. */
@@ -96,23 +91,23 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
     }
     FastVecAdd(&obj->position, (Vec4 *)g_hero.motion.pos, &velocity);
     if (CollLine(&old, &obj->position, 4, 0, 0)) {
-        hit = g_probe_hit.hit;
+        hit = g_probe_hit.moby;
         if (!hit || (hit->oclass != 0xB2D && hit->oclass != 0xBBC && hit->oclass != 0xA1F)) {
-            FastVecSub(&rotated, &g_probe_hit.point, &old);
+            FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, &old);
             FastVecScale(&velocity, &rotated, 0.95f);
             FastVecAdd(&obj->position, &old, &velocity);
         }
     }
     if (CollLine((Vec4 *)g_hero.motion.pos, &obj->position, 2, 0, 0)) {
-        hit = g_probe_hit.hit;
+        hit = g_probe_hit.moby;
         if (!hit || (hit->oclass != 0xB2D && hit->oclass != 0xBBC && hit->oclass != 0xA1F)) {
-            FastVecSub(&rotated, &g_probe_hit.point, (Vec4 *)g_hero.motion.pos);
+            FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, (Vec4 *)g_hero.motion.pos);
             FastVecScale(&velocity, &rotated, 0.95f);
             FastVecAdd(&obj->position, (Vec4 *)g_hero.motion.pos, &velocity);
         }
     }
     if (coll_test_point(&obj->position, 4, 0, 0.15f)) {
-        hit = g_probe_hit.hit;
-        if (!hit || (hit->oclass != 0xB2D && hit->oclass != 0xBBC)) obj->position.q = (VecQuad)g_probe_hit.position.q;
+        hit = g_probe_hit.moby;
+        if (!hit || (hit->oclass != 0xB2D && hit->oclass != 0xBBC)) obj->position.q = (VecQuad)g_probe_hit.pushed.q;
     }
 }

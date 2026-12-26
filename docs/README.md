@@ -32,6 +32,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [pvars.md](game/pvars.md) | The private data of each kind of moby, and where its struct is |
 | [moby-classes.md](game/moby-classes.md) | Every kind of object: its name, update function, levels, count, and struct |
 | [audio.md](game/audio.md) | Sounds, music and speech: voices, volumes, the three streams |
+| [disc.md](game/disc.md) | How the game starts, the table of contents of the disc, and how files are read |
 | [memory_card.md](game/memory_card.md) | Saving and loading, and the weapons from a save of the first game |
 | [weapons.md](game/weapons.md) | The table of weapons and items: prices, ammo, levels, damage, and where each one is in the code |
 | [camera.md](game/camera.md) | The cameras: who takes over, the one behind the hero, requests, blends |

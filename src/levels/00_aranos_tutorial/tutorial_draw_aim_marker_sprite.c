@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/aranos.h"
 #include "pvars/particle_burst_emitter.h"
 #include "pvars/tutorial_prompt_trigger.h"
@@ -15,13 +14,16 @@
 #include "structs/particle.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "structs/camera.h"
+#include "globals/tutorial_probe_context.h"
+#include "globals/tutorial_prompt_state.h"
+#include "globals/controller_level_state.h"
 
 /* EE integer and floating-point argument banks retain their independent order. */
 extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
 
-
 extern void gfx_init_large_sprite_packet_b(char *);
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 /* Draws a two-layer glowing sprite stretched between a point and the hero, used for the tutorial aim marker. */
 void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first, int second, float scale)
 {
@@ -46,19 +48,19 @@ void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first
     *(long long *)(sprite + 120) = texture;
     *(long long *)(sprite + 128) = 0xFF9000000260LL;
     *(long long *)(sprite + 136) = 0x8000000048LL;
-    dx = g_camera_l00_state.position[0] - *(float *)pos;
-    dy = g_camera_l00_state.position[1] - *(float *)(pos + 4);
+    dx = g_camera_l00_state.pos[0] - *(float *)pos;
+    dy = g_camera_l00_state.pos[1] - *(float *)(pos + 4);
     *(int *)(sprite + 0x4C) = color + first;
     *(int *)(sprite + 0x48) = color + first;
     *(int *)(sprite + 0x44) = color + first;
     *(int *)(sprite + 0x40) = color + first;
     rotation[3] = 0;
     rotation[2] = fast_arc_tan(dx, dy);
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
-                              g_camera_l00_state.position[2] - *(float *)(pos + 8));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
+                              g_camera_l00_state.pos[2] - *(float *)(pos + 8));
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix, rotation);
-    FastVecSub(mid_offset, &g_camera_l00_state.position[0], pos);
+    FastVecSub(mid_offset, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(mid_offset, mid_offset, 0.5f);
     matrix[12] = *(float *)(pos) + mid_offset[0];
     matrix[13] = *(float *)(pos + 4) + mid_offset[1];
@@ -80,13 +82,11 @@ void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first
     draw_world_quad(sprite, matrix, 0);
 }
 
-
 /* Tutorial prompts, interaction locks and traversal visibility. */
 extern unsigned short g_subtitle_history[];
 extern unsigned short g_tutorial_flag_third[],g_tutorial_flag_first[],g_tutorial_flag_second[];
 extern int g_player_stats __attribute__((sda)),g_menu_choice_table __attribute__((sda));
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
-typedef struct {int active;char pad[0x20];int id;} TutorialPromptState;
 extern TutorialPromptState g_tutorial_prompt_state;
 /* Shows tutorial help prompts when the hero reaches the matching trigger area, and locks interaction while a prompt is up. */
 void tutorial_prompt_trigger_update(Moby *object) {
@@ -98,23 +98,23 @@ void tutorial_prompt_trigger_update(Moby *object) {
     case 1:
         if(!g_subtitle_history[0x48/2]) {
             for(nearby=g_moby_l00_list_head;nearby;nearby=nearby->next) {
-                if(nearby->oclass==0x326 && fast_vec_dist(nearby->position,g_hero.motion.pos)<10.0f && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x48/2] && !moby_is_state_one(nearby)) {
+                if(nearby->oclass==0x326 && fast_vec_dist(nearby->position,g_hero.motion.pos)<10.0f && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1 && !g_subtitle_history[0x48/2] && !moby_is_state_one(nearby)) {
                     if(g_hero.health.hp<g_player_stats) subtitle_request_voice_line(0x9af,6);
                     else if(fast_vec_dist(nearby->position,g_hero.motion.pos)<1.0f && !g_subtitle_history[0x2e8/2]) subtitle_request_voice_line(0x9e7,0x3e);
                 }
             }
         }
-        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_00) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x18/2]) subtitle_request_voice_line(0x9ab,2);
-        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_04) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x24/2] && !g_subtitle_history[0x30/2]) {
+        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_00) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1 && !g_subtitle_history[0x18/2]) subtitle_request_voice_line(0x9ab,2);
+        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_04) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1 && !g_subtitle_history[0x24/2] && !g_subtitle_history[0x30/2]) {
             if(g_menu_choice_table==30) subtitle_request_voice_line(0x9ac,3);
             else if(g_menu_choice_table==42) subtitle_request_voice_line(0x9ad,4);
         }
-        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_0C) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x54/2] && !g_subtitle_history[0x60/2] && !g_subtitle_history[0x6c/2] && moby_count_group_not_in_state(zones->watched_group,-1)) {
+        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_0C) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1 && !g_subtitle_history[0x54/2] && !g_subtitle_history[0x60/2] && !g_subtitle_history[0x6c/2] && moby_count_group_not_in_state(zones->watched_group,-1)) {
             if(g_menu_choice_table==42) subtitle_request_voice_line(0x9b0,7);
             else if(g_tutorial_flag_third[0]) subtitle_request_voice_line(0x9b1,8);
             else subtitle_request_voice_line(0x9b2,9);
         }
-        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_08) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1) {
+        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_08) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1) {
             if(flag_is_byte_set() && !g_subtitle_history[0x5a0/2]) {
                 int first,second;
                 g_subtitle_history[0x5a0/2]=1;
@@ -122,7 +122,7 @@ void tutorial_prompt_trigger_update(Moby *object) {
                 settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);request_begin_slot(4,1,10,0,0);
             } else if(!flag_is_byte_set() && !g_subtitle_history[0x3c/2] && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }
-        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x78/2]) subtitle_request_voice_line(0x9b3,10);
+        if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1 && !g_subtitle_history[0x78/2]) subtitle_request_voice_line(0x9b3,10);
         break;
     }
     g_hero.moby->unk_7E|=1;
@@ -189,7 +189,6 @@ void hero_proximity_value_update(Moby *moby) {
     }
 }
 
-
 /* EE integer and floating-point argument banks retain their independent order. */
 extern unsigned char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 /* Spawns three particle bursts at the object. The second burst updates the first
@@ -246,9 +245,6 @@ void part_spawn_three_bursts(unsigned char *moby)
     }
 }
 
-
-/* Aranos controller: initialize linked objects and drive the two scripted sequences. */
-typedef struct { char pad[0x464]; unsigned char collected[0]; } ControllerLevelState;
 extern ControllerLevelState g_controller_level_state;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
@@ -256,8 +252,7 @@ extern int g_game_l00_mode __attribute__((sda));
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern char g_default_vector[] __attribute__((sda));
 extern char g_str_aranos_debug_message[];
-typedef struct { char pad[0x30]; int phase, frame; char pad2[0x15c]; int first, second; } Controller10;
-extern Controller10 g_tutorial_probe_context;
+extern TutorialProbeContext g_tutorial_probe_context;
 extern void enemy_attach_turn_child_parts(float, int, void *, int, void *);
 extern void STUB_printf(void *);
 /* Updates the Aranos controller object, which runs the two scripted camera and object sequences. */
@@ -274,7 +269,7 @@ void aranos_controller_update(Moby *object)
         vars->second_part_2 = 0;
         object->update_dist = 255;
         object->state = 1;
-        if (!g_controller_level_state.collected[(short)(u16)object->uid]) {
+        if (!g_controller_level_state.by_uid[(short)(u16)object->uid]) {
             int count_byte = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
             if (!(((u16)object->uid & 1) ? (count_byte >> 4) & 7 : count_byte & 7)) {
@@ -294,8 +289,8 @@ void aranos_controller_update(Moby *object)
             other->flags = (other->flags & 0xffbe) | 0x1000;
             other->collision = other->pclass->collision;
         }
-        if (g_tutorial_probe_context.phase == 1 && g_game_l00_mode == 2) {
-            if (g_tutorial_probe_context.frame == 0) {
+        if (g_tutorial_probe_context.state == 1 && g_game_l00_mode == 2) {
+            if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (vars->second_moby << 8));
                 other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
@@ -319,14 +314,14 @@ void aranos_controller_update(Moby *object)
                 enemy_spawn_child_parts(g_tutorial_probe_context.first, (int *)&vars->first_part, 0, 2);
             } else {
                 int first = g_tutorial_probe_context.first;
-                if (g_tutorial_probe_context.frame >= 1976) {
+                if (g_tutorial_probe_context.timer >= 1976) {
                     vars->first_angle = FastAddRotations(vars->first_angle, 0.436332345f);
                     enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 1, g_default_vector);
                 } else {
                     enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 0, g_default_vector);
                 }
             }
-            if (g_tutorial_probe_context.frame == 223) {
+            if (g_tutorial_probe_context.timer == 223) {
                 int i;
                 for (i = 0; i < 2; i++) {
                     Moby *other = (Moby *)(g_moby_array_base + (((int *)vars)[i] << 8));
@@ -336,7 +331,7 @@ void aranos_controller_update(Moby *object)
                     }
                 }
             }
-            if (g_tutorial_probe_context.frame == 226) {
+            if (g_tutorial_probe_context.timer == 226) {
                 STUB_printf(g_str_aranos_debug_message);
             }
         }
@@ -354,8 +349,8 @@ void aranos_controller_update(Moby *object)
                 vars->second_part_2 = 0;
             }
         }
-        if (g_tutorial_probe_context.phase == 2 && g_game_l00_mode == 2) {
-            if (g_tutorial_probe_context.frame == 0) {
+        if (g_tutorial_probe_context.state == 2 && g_game_l00_mode == 2) {
+            if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (vars->first_moby << 8));
                 other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
@@ -371,7 +366,7 @@ void aranos_controller_update(Moby *object)
                 enemy_spawn_child_parts(g_tutorial_probe_context.second, (int *)&vars->second_part, 0, 2);
             } else {
                 int first = g_tutorial_probe_context.first, second = g_tutorial_probe_context.second;
-                if (g_tutorial_probe_context.frame < 780) {
+                if (g_tutorial_probe_context.timer < 780) {
                     vars->first_angle = FastAddRotations(vars->first_angle, 0.261799425f);
                     vars->second_angle = FastAddRotations(vars->second_angle, 0.261799425f);
                     enemy_attach_turn_child_parts(vars->first_angle, first, (int *)&vars->first_part, 1, g_default_vector);
@@ -387,7 +382,6 @@ void aranos_controller_update(Moby *object)
         break;
     }
 }
-
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_a(void *moby) {

@@ -4,17 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
-typedef struct SetupOwnerView {
-    unsigned char prefix[0x194];
-    unsigned char *matrix;
-    unsigned char gap198[0x290-0x198];
-    short value290;
-    unsigned char value292;
-    unsigned char value293;
-    unsigned char gap294[0x314-0x294];
-    int value314;
-} SetupOwnerView;
-extern SetupOwnerView g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 typedef struct SetupBlendView {
     unsigned int word0;
     float value4;
@@ -66,7 +56,7 @@ void cam_swingshot_init_pal(unsigned char *object)
     updated=*(unsigned char **)(object+0x70);
     tracking=&updated->yaw;
     *(int *)(tracking+4)=0;
-    matrix=g_camera_l00_state.matrix;
+    matrix=g_camera_l00_state.previous;
     translation=object+0x30;
     qcopy(translation,matrix+0x30);
     qcopy(object,matrix);
@@ -89,7 +79,7 @@ void cam_swingshot_init_pal(unsigned char *object)
         updated->yaw=fast_arc_tan(*(float *)(part+0x30),*(float *)(part+0x34));
         *(void **)(tracking+8)=(void *)hero->grapple_target;
     }
-    g_camera_l00_state.value293=2;
-    g_camera_l00_state.value290=1;
-    g_camera_l00_state.value314=50;
+    g_camera_l00_state.blend.next_kind=2;
+    g_camera_l00_state.blend.phase=1;
+    g_camera_l00_state.blend.orbit.frames=50;
 }

@@ -11,6 +11,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "structs/camera.h"
 /* hero_l07_set_move_state (07_siberius): the hero's state entry, family F3. It changes the action at 0x2294, initialises the
  * movement parameters of the new state and picks its animation: a jump table on the new state id.
  * Ported from hero_l19_set_move_state (src/levels/19_grelbin/hero_set_move_state.c, whose header explains how the parameter
@@ -42,8 +43,7 @@ extern f32 g_hero_l07_state_float_a __attribute__((sda));
 extern f32 g_hero_l07_state_float_b __attribute__((sda));
 extern s32 g_hero_l07_animation_ids[2] __attribute__((sda));
 extern f32 g_hero_height_table[][25];
-typedef struct { u8 pad0[0x148]; f32 f148; u8 pad14C[0x400 - 0x14C]; s32 i400; } LevelState;
-extern LevelState g_hero_l07_state_block;
+extern CameraSystem g_camera_l07_state;
 
 /* All resident fields below are views of the single player-state object. */
 
@@ -804,7 +804,7 @@ finish:
         g_hero.items[1].item_id == ITEM_GRINDBOOTS && g_hero.saved_item[1]) g_hero.restore_item[1] = ITEM_PLAIN_PACK;
     if (g_hero.state.control_mode == HERO_MODE_DYING) { cancel_hero_item_animation(); g_hero.item_use_locked = 1; }
     if ((!hero_is_in_special_kind_or_mode() || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) &&
-        (g_hero.water_surface_z < g_hero_l07_state_block.f148 || g_hero.state.control_mode == HERO_MODE_IDLE)) g_hero_l07_state_block.i400 = 0;
+        (g_hero.water_surface_z < g_camera_l07_state.pos[2] || g_hero.state.control_mode == HERO_MODE_IDLE)) g_camera_l07_state.in_water = 0;
     if (g_hero.state.control_mode != g_hero.state.prev_control_mode) hero_clear_tracked_slots();
     g_hero.state_timer = 0;
     g_hero.step_frames = 0;

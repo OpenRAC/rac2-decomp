@@ -8,6 +8,7 @@
 #include "game/animation.h"
 #include "game/ui.h"
 #include "game/text.h"
+#include "globals/game_flag_table.h"
 
 #include "pvars/parts_purchase_npc.h"
 #include "structs/weapon_row.h"
@@ -15,11 +16,10 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-typedef struct { u8 pad[0x84]; u8 first; u8 pad85; u8 second; u8 pad87[2]; u8 third; } PurchaseParts;
 typedef struct { u8 pad[0xE0]; float x; float y; } PurchaseHero;
 extern WeaponRow g_weapon_l18_table[];
 extern u8 g_request_l18_queue[];
-extern PurchaseParts g_game_flag_table;
+extern GameFlagTable g_game_flag_table;
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
 extern int g_pad_held_flags NOT_SDA;
@@ -77,16 +77,16 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         }
         break;
     case 3:
-        if (g_game_flag_table.first && g_game_flag_table.second && g_game_flag_table.third) {
+        if (g_game_flag_table.first_084 && g_game_flag_table.second_086 && g_game_flag_table.third) {
             if (g_player_bolts >= (&g_weapon_l18_table[g_purchase_level_index])->price)
                 moby_set_state(obj, 5, -1);
             else
                 moby_set_state(obj, 4, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             int count = 3;
-            if (g_game_flag_table.first)
+            if (g_game_flag_table.first_084)
                 count = 2;
-            if (g_game_flag_table.second)
+            if (g_game_flag_table.second_086)
                 count--;
             if (g_game_flag_table.third)
                 count--;

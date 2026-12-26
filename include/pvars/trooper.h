@@ -6,6 +6,7 @@
 /*
  * A Megacorp trooper is four mobys: the legs (MOBY_CLASS_MEGACORP_TROOPER_LEGS), which think and walk, the torso
  * (MOBY_CLASS_MEGACORP_TROOPER_TORSO), which turns to the hero, and two arms (class 3430), which shoot.
+ * The ones on Todano (legs 3889, torso 4427) are older copies of the same code.
  */
 
 /* Moby.behavior of the legs */
@@ -103,7 +104,13 @@ typedef struct TrooperVars {
     /* 0x424 */ s32 squad_id;
     /* 0x428 */ s32 ride_state; /* 0: it does not ride, 2: it stands on the thing */
     /* 0x42C */ s32 min_squad; /* it stays hidden until so many of its squad are awake */
-    /* 0x430 */ JointTurn torso_joint; /* a joint of the torso (assumed) */
+    /* 0x430 */ union {
+        JointTurn torso_joint; /* a joint of the torso (assumed) */
+        struct {
+            u8 unk_00[0x70];
+            Moby *tinter; /* the trooper gets its own colour back when this one is gone (assumed) */
+        } todano; /* class 3889 */
+    } more;
     /* 0x4B0 */ s32 waits_for_moby; /* it sleeps until this place of the moby table is free, -1: none */
     /* 0x4B4 */ f32 turn_velocity;
     /* 0x4B8 */ f32 step_velocity;

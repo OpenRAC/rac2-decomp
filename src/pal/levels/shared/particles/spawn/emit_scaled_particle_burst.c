@@ -1,8 +1,8 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
@@ -12,7 +12,7 @@
 
 extern char *part_spawn_fading_particle(void *, void *, int, int, int, int, int, int, float, float, float);
 extern char *part_spawn_spinning_spark_pal(void *, int, void *, int, float, float, float, float, int);
-extern CameraPosition g_camera_l05_state;
+extern CameraSystem g_camera_l05_state;
 extern unsigned char *g_part_tex_l05_by_type[];
 typedef struct {
     int v[2];
@@ -57,7 +57,7 @@ void emit_scaled_particle_burst_pal(Moby *obj)
         part_spawn_fading_particle(pos, vel, (life * 5 + 2) / 6, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, vars->spread * 2100.0f, 0.00584f);
     }
 
-    angle = fast_arc_tan(g_camera_l05_state.position[0] - obj->position[0], g_camera_l05_state.position[1] - obj->position[1]);
+    angle = fast_arc_tan(g_camera_l05_state.pos[0] - obj->position[0], g_camera_l05_state.pos[1] - obj->position[1]);
     sign = 1;
     for (k = 0; (float)k < (float)vars->c2c * 3.0f + (float)(vars->is_bright * 10); k++) {
         float scale, a, b;

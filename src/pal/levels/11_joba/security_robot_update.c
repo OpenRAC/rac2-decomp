@@ -135,9 +135,9 @@ void security_robot_update_pal(Moby *self)
             FastMemSet(&state->part_2B0,0,0x40);
             AttachManipulator(self,3,&state->part_2B0);
             state->part_2B0.scale_on=1;
-            state->part_2B0.scale[2]=0.0001f;
-            state->part_2B0.scale[1]=0.0001f;
-            state->part_2B0.scale[0]=0.0001f;
+            state->part_2B0.scale.f[2]=0.0001f;
+            state->part_2B0.scale.f[1]=0.0001f;
+            state->part_2B0.scale.f[0]=0.0001f;
             vec_random_direction(temp,0.020000001f,0.060000002f);
             part_spawn_masked_debris_pal(self,0x20,temp,3.0f,6.0f,3.0f,6.0f,255);
             if (state->active && !math_random_int_below(2)) {

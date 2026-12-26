@@ -85,11 +85,11 @@ extern char g_str_burst_index_format[];
  * (docs/build/compiler-notes.md, "reorg: which global loads may fill a slot"). */
 extern int g_burst_text_params_a[] MACRO_ADDR;
 
-extern int D_L00_001AEE98_gp SDATA(D_L00_001AEE98);
+extern int g_burst_text_params_a_gp SDATA(D_L00_001AEE98);
 
 extern int g_burst_text_params_b[] MACRO_ADDR;
 
-extern int D_L00_001AEEB0_gp SDATA(D_L00_001AEEB0);
+extern int g_burst_text_params_b_gp SDATA(D_L00_001AEEB0);
 
 /* Draws "Score: %d" (data+0x60), "Level: %d" (data+0x70 plus one) and "Score: %d"
  * (data+0x64) from the object's data (object+0x68), each at its own position and
@@ -100,11 +100,11 @@ void DrawThreeObjectCounters(Moby *object)
     DrawThreeObjectCountersVars *state = object->pvars;
 
     sprintf(buffer, g_str_burst_value_format, state->unk_60);
-    text_draw_coloured(D_L00_001AEE98_gp, g_burst_text_params_a[1], g_burst_text_params_b[2], buffer, -1);
+    text_draw_coloured(g_burst_text_params_a_gp, g_burst_text_params_a[1], g_burst_text_params_b[2], buffer, -1);
     sprintf(buffer, g_str_burst_index_format, state->unk_70 + 1);
     text_draw_coloured(g_burst_text_params_a[2], g_burst_text_params_a[3], g_burst_text_params_b[1], buffer, -1);
     sprintf(buffer, g_str_burst_value_format, state->unk_64);
-    text_draw_coloured(g_burst_text_params_a[4], g_burst_text_params_a[5], D_L00_001AEEB0_gp, buffer, -1);
+    text_draw_coloured(g_burst_text_params_a[4], g_burst_text_params_a[5], g_burst_text_params_b_gp, buffer, -1);
 }
 
 /* 128-bit stack vectors reach lq/sq only through TImode. */

@@ -8,6 +8,7 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/ui.h"
+#include "globals/hero_item_ease_entry.h"
 
 extern void cam_scale_view_space_height(void *dst, void *src, float k);
 extern void cam_set_view_space_height(void *dst, void *src, float k);
@@ -30,14 +31,12 @@ extern void update_hero_held_items_and_orientation(void);
 
 extern void hero_update_status_icon_overlay(void);
 
-
 #ifndef RAC2_T_ROW_F3392E4BC
 #define RAC2_T_ROW_F3392E4BC
 typedef float MatrixRow[4];
 #endif
 
 extern char g_hero_state_slot_chars[];
-
 
 #ifndef RAC2_T_V4_FA012328C
 #define RAC2_T_V4_FA012328C
@@ -49,12 +48,9 @@ extern char g_hero_zero_vector[] __attribute__((sda));
 
 extern void hero_clear_speeds(void);
 
-
 extern void cam_scale_view_space_sideways(int, int);
 
-
 extern void cam_set_view_space_vector_length(int, int);
-
 
 extern u8 g_hero_state_byte_view[];
 
@@ -73,7 +69,6 @@ typedef struct {
 
 extern Vec4f g_hero_position_vectors[];
 
-
 extern void func_L00_002B3DC0_1(float, float, float);
 
 extern char g_hero_steer_block[];
@@ -84,12 +79,10 @@ extern char g_hero_steer_block[];
 
 extern Vec4f g_hero_state_vectors[];
 
-
 typedef struct {
     char pad0[6];
     unsigned char flag;
 } HeroItemMobyClass;
-
 
 /* One of the hero's item slots, 0x50 bytes each. */
 typedef struct {
@@ -128,12 +121,7 @@ extern unsigned char g_player_stats[] __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_item_ammo_counts[];
 extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
-typedef struct {
-    char pad0[0xA0];
-    short joint;
-    char padA2[14];
-} HeroItemEase;
-extern HeroItemEase g_hero_item_ease_table[];
+extern HeroItemEaseEntry g_hero_item_eases[];
 typedef struct {
     char pad0[0x14];
     int object;
@@ -176,8 +164,8 @@ void SpawnHeroItemMobies(void)
         }
         SwitchCachedDiscAsset(ITEM_DEF(id)->object);
         for (i = 0; i < 3; i++) {
-            FastMemSet(&g_hero_item_ease_table[i], 0, sizeof(HeroItemEase));
-            g_hero_item_ease_table[i].joint = -1;
+            FastMemSet(&g_hero_item_eases[i], 0, sizeof(HeroItemEaseEntry));
+            g_hero_item_eases[i].joint = -1;
         }
         HERO_ITEMS->slots[0].id = id;
         moby = CreateMoby(ITEM_DEF(id)->object);
@@ -369,7 +357,6 @@ void SpawnHeroItemMobies(void)
 #undef HERO_ITEMS
 #undef ITEM_DEF
 
-
 /* Nested 3x3 sweep over two rows-of-four arrays: sums the results of calling the same routine with the difference of each of the nine element pairs, returns the sum. */
 /* Measures how different two sets of rotation numbers are by adding up the gaps between matching entries. */
 float mat_measure_difference(MatrixRow *matrixA, MatrixRow *matrixB)
@@ -452,7 +439,6 @@ typedef struct {
 } HeroStateView;
 
 extern HeroStateView g_hero;
-
 
 /* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
  * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
@@ -539,7 +525,6 @@ void UpdateHeroSlotCallbacks(void)
     }
 }
 
-
 /* Reset the hero update state, install the requested mode and object, and update the mode-one counters. */
 void SetHeroMode(int mode, int value, char *object)
 {
@@ -616,7 +601,6 @@ void hero_reset_speeds_and_vectors(void)
     *(int *)(block + 0x170) = 0;
     pad_clear_port_state();
 }
-
 
 /* dispatch on the second integer argument: each arm runs a pair of sub-calls passing the first argument twice, the second call also forwarding the float argument */
 /* Flattens a push vector in one of two ways and then sets its strength. */
@@ -695,7 +679,6 @@ extern float g_camera_target_rotation;
 
 extern float hero_get_direction_angle_delta(char *, int);
 
-
 /* Checks whether the hero is turned far enough away (at least the given angle) while a button is held. */
 int hero_is_turned_past_angle(float minAngle) {
     float angle;
@@ -713,7 +696,6 @@ int hero_is_turned_past_angle(float minAngle) {
 }
 
 extern char g_player_state[];
-
 
 /* Works out how hard the player is pushing the stick, from 0 to 1. */
 float hero_get_stick_magnitude(void) {
@@ -792,7 +774,6 @@ void hero_steer_heading(int index, float first, float second, float third) {
         g_hero.f1A8 = math_approach_with_velocity(&g_hero.f98, g_hero.f1A0, (char *)&g_hero.f1A4, first, second, third, index);
 }
 
-
 /* Moves the hero current speed toward the wanted speed, faster when speeding up than when slowing down. */
 void hero_approach_speed(float riseRate, float fallRate) {
     if (g_hero.current_speed < g_hero.target_speed)
@@ -801,15 +782,12 @@ void hero_approach_speed(float riseRate, float fallRate) {
         ApproachValue(&g_hero.current_speed, g_hero.target_speed, fallRate);
 }
 
-
 extern char g_drive_velocity_view[];
-
 
 /* Copies a direction into the hero push vector and gives it the stored push length. */
 void hero_set_push_direction(void *direction) {
     vec_scale_to_length(g_drive_velocity_view, direction, *(float *)(g_drive_velocity_view + 0xC4));
 }
-
 
 /* Builds the hero movement push from the stick values and shrinks it, or clears it when it is very small. */
 void hero_build_move_impulse(float scale, float deadZone) {
@@ -824,7 +802,6 @@ void hero_build_move_impulse(float scale, float deadZone) {
     else
         vec_scale_to_length(impulse, impulse, length - deadZone);
 }
-
 
 /* scales four 16-byte records of a static table in place by a scalar, then multiplies one float field of a later record by the same scalar */
 /* Scales a few saved hero vectors by the same amount. */

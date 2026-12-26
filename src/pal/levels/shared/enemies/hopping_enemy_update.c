@@ -17,7 +17,7 @@ extern float g_hopping_enemy_alt_hop_rate __attribute__((sda));
  * stays ahead of the call while the lower bound takes the delay slot. The SDATA view gives the
  * $gp lower bound. */
 extern float g_hopping_enemy_random_range[] __attribute__((sda));
-extern float D_L12_001B21C8_gp[] SDATA(D_L12_001B21C8);
+extern float g_hopping_enemy_random_range_gp[] SDATA(D_L12_001B21C8);
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern void hopping_enemy_init_react_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -130,7 +130,7 @@ void hopping_enemy_update_pal(Moby *obj) {
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq!=math_random_int_below(2)+4) anim_start_blended_pal(obj,math_random_int_below(2)+4,0,8);
         }
-        if (fast_vec_dist(obj->position,g_hero.motion.pos)<D_L12_001B21C8_gp[0]) moby_set_state(obj,HOPPING_ENEMY_BACKS_OFF,-1);
+        if (fast_vec_dist(obj->position,g_hero.motion.pos)<g_hopping_enemy_random_range_gp[0]) moby_set_state(obj,HOPPING_ENEMY_BACKS_OFF,-1);
         else if (obj->anim_flags&2) {
             switch (math_random_int_below(3)) {
             case 0:moby_set_state(obj,HOPPING_ENEMY_LOOKS,-1);break;
@@ -154,7 +154,7 @@ void hopping_enemy_update_pal(Moby *obj) {
     case HOPPING_ENEMY_BACKS_OFF:
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq!=6) anim_start_blended_pal(obj,6,0,8);
-            vars->hop_distance=math_random_float_range(D_L12_001B21C8_gp[0],g_hopping_enemy_random_range[1])+0.5f;
+            vars->hop_distance=math_random_float_range(g_hopping_enemy_random_range_gp[0],g_hopping_enemy_random_range[1])+0.5f;
         }
         if ((moby_step_shared_movement_pal(obj,vars->home,0)&128) || vec_distance_xy(obj->position,g_hero.motion.pos)>vars->hop_distance) {
             if (math_random_int_below(2)) moby_set_state(obj,HOPPING_ENEMY_LOOKS,-1);

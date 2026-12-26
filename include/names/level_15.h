@@ -137,7 +137,7 @@
 #define g_part_channel_timers                  D_L15_001B36A8
 #define g_part_channel_counters                D_L15_001B36B0
 #define g_part_channel_reload_values           D_L15_001B36B8
-#define g_hero_l15_state_floats                D_L15_001B9680
+#define g_camera_l15_state                     D_L15_001B9680
 #define g_camera_l15_position                  D_L15_001B97C0
 #define g_backdrop_basis_vectors               D_L15_001B99F0
 #define g_gorn_stage_state                     D_L15_001BD4C0
@@ -169,7 +169,7 @@
 #define g_weapon_l15_table                     D_L15_00276FF0
 #define g_effect_row_table                     D_L15_00293010
 #define g_menu_l15_row_payload                 D_L15_0029BAC0
-#define g_item_l15_record_table                D_L15_0029FD80
+#define g_ship_items_l15                       D_L15_0029FD80
 #define g_menu_source_table                    D_L15_002A0020
 #define g_trigger_pickup_table                 D_L15_002B6840
 #define g_ship_route_points                    D_L15_002B6CF0

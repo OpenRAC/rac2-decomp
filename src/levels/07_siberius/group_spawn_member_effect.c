@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "globals/shooter_mount_entry.h"
 /* group_spawn_member_effect (152 bytes): finds the controller's group member, takes the object's
    frame position, and hands both to homing_bomb_init with the record's scale + 0.5. The
    record table pointer is read with the absolute macro (MACRO_ADDR), and PlayMobySound
@@ -8,8 +9,7 @@
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 
-typedef struct { u8 pad38[0x38]; f32 f38; u8 rest[128 - 0x3C]; } SibRec128;
-extern SibRec128 *g_shooter_mount_table MACRO_ADDR;
+extern ShooterMountEntry *g_shooter_mount_table MACRO_ADDR;
 extern void homing_bomb_init(u8 *a, u8 *b, void *c, f32 d);
 
 /* Picks an active moby from the group at pvars +0x184 and, if there is one, plays sound 5 and
@@ -26,5 +26,5 @@ void group_spawn_member_effect(Moby *moby)
         return;
     moby_transform_joint_to_world(moby, 0, launch_pos);
     PlayMobySound(5, 0, (char *)moby);
-    homing_bomb_init(bomb, moby, launch_pos, g_shooter_mount_table[pvars->mount_index].f38 + 0.5f);
+    homing_bomb_init(bomb, moby, launch_pos, g_shooter_mount_table[pvars->mount_index].unk_038 + 0.5f);
 }

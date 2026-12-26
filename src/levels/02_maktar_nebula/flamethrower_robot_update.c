@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/chain_link_palette.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
@@ -35,8 +36,7 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
     u8 reserved_1b[0x65]; u8 payload[1];
 } SDataCallDispatchContext;
-typedef struct { u8 pad00[0x5C]; u8 *ids; } L02_Palette;
-extern L02_Palette g_chain_link_palette;
+extern ChainLinkPalette g_chain_link_palette;
 extern void flamethrower_robot_update_common(u8 *);
 extern char *arena_get_camera_point(char *);
 extern void robot_pick_random_walk_target(u8 *, void *);

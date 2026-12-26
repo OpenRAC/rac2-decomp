@@ -13,27 +13,20 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/collision.h"
+#include "globals/gravity_bomb_aim_config.h"
+#include "globals/gravity_bomb_rumble_waves.h"
 
-/* gravity_bomb_launcher_update: aim-assist target query for the held weapon. HeroView fields go through the
- * union view; the cooldown lookup takes its table entry through a pointer local. Its own unit
- * for -g: the line label before the cooldown division gives retail's pre-div.s nop. */
-typedef struct { unsigned int words[5]; } AimQueryConfig;
 typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
 #define PAD ((HeroView *)g_pad_state)
-typedef struct RumbleWave {
-    unsigned char b0,b1,b2,b3;
-    unsigned short s4,s6,s8,s10,s12;
-    unsigned char e,f;
-} RumbleWave;
-extern AimQueryConfig g_gravity_bomb_aim_config;
-extern RumbleWave g_gravity_bomb_rumble_waves[];
+extern GravityBombAimConfig g_gravity_bomb_aim_config;
+extern GravityBombRumbleWaves g_gravity_bomb_rumble_waves[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_gravity_bomb_aim_param_a __attribute__((sda));
 extern float g_gravity_bomb_aim_param_b __attribute__((sda));
 extern float g_gravity_bomb_speed __attribute__((sda));
 extern float g_gravity_bomb_launch_time __attribute__((sda));
 extern int g_gravity_bomb_fire_held;
-extern unsigned char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, AimQueryConfig *);
+extern unsigned char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, GravityBombAimConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
 extern char *gravity_bomb_spawn_projectile(int, char *, char *);
 extern void weapon_draw_aim_effect(void *);
@@ -45,7 +38,7 @@ void gravity_bomb_launcher_update(Moby *object) {
     unsigned char *target;
     char *info;
     Vec4 position;
-    AimQueryConfig config;
+    GravityBombAimConfig config;
     Vec4 scratch;
     int allowed;
     moby_transform_joint_to_world((char *)object, 0, (char *)&position);

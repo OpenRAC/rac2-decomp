@@ -40,7 +40,7 @@ typedef struct BarlowItemVendorUpdateVars {
 
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
 extern unsigned g_pad_held_flags NOT_SDA;
-extern u32 g_request_flag_table[];
+extern u32 g_scene_played_bits[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
@@ -96,7 +96,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        if (g_request_flag_table[0x38 / sizeof(u32)] & 0x8000000) {
+        if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
             if (((u8 *)moby)[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
             moby_set_state(moby,2,-1);
         }
@@ -111,7 +111,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             moby_copy_hero_light((u8 *)vars->child);
         }
         moby_set_state(moby,1,-1);
-        if (g_request_flag_table[0x38 / sizeof(u32)] & 0x8000000) {
+        if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
             if (((u8 *)moby)[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
             moby_set_state(moby,4,-1);
             if (vars->unk_12C != -1)

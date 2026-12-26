@@ -203,19 +203,19 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
             first = &parentVars->manips[2];
             second = &parentVars->manips[3];
         }
-        moby_transform_joint_to_world(moby, 0, first->offset);
-        moby_transform_joint_to_world(moby, 1, second->offset);
-        FastVecSub(first->offset, first->offset, moby->position);
-        FastVecSub(second->offset, second->offset, moby->position);
-        FastVecSub(second->offset, second->offset, first->offset);
-        FastVecScale(first->offset, first->offset, (1.0f / moby->scale) * 1024.0f);
-        FastVecScale(second->offset, second->offset, (1.0f / moby->scale) * 1024.0f);
+        moby_transform_joint_to_world(moby, 0, first->offset.f);
+        moby_transform_joint_to_world(moby, 1, second->offset.f);
+        FastVecSub(first->offset.f, first->offset.f, moby->position);
+        FastVecSub(second->offset.f, second->offset.f, moby->position);
+        FastVecSub(second->offset.f, second->offset.f, first->offset.f);
+        FastVecScale(first->offset.f, first->offset.f, (1.0f / moby->scale) * 1024.0f);
+        FastVecScale(second->offset.f, second->offset.f, (1.0f / moby->scale) * 1024.0f);
         AttachManipulator(moby, 0, first);
         AttachManipulator(moby, 1, second);
-        first->offset[3] = 1.0f;
+        first->offset.f[3] = 1.0f;
         first->blend = 1.0f;
         first->absolute = 1;
-        second->offset[3] = 1.0f;
+        second->offset.f[3] = 1.0f;
         second->blend = 1.0f;
         second->absolute = 1;
 

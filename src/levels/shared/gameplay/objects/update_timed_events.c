@@ -1,9 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/ring_entry.h"
 
-typedef struct { int time; short counter,delay,active,pad; } Event;
-extern Event g_ring_table[];
+extern RingEntry g_ring_table[];
 extern int g_orb_burst_pending __attribute__((sda));
 extern int g_orb_delay_time __attribute__((sda));
 extern float g_orb_speed_param __attribute__((sda));
@@ -13,7 +13,6 @@ extern int g_ring_timer MACRO_ADDR;
 extern int g_ring_blocked;
 extern int g_ring_growth_frames;
 extern float g_ring_growth_rate;
-
 
 /* Runs the ten timed ring events. A pending burst request clears all slots and works out the
    event length in frames from the orb speed and rate. Unless blocked, each expiry of the ring
@@ -34,7 +33,7 @@ void UpdateTimedEvents(void)
         unsigned short start_alpha=g_ring_start_alpha;
         int new_timer=g_ring_timer;
         {
-        Event *event=g_ring_table;
+        RingEntry *event=g_ring_table;
         do {
             if(!event->active) {
                 event->active=1;

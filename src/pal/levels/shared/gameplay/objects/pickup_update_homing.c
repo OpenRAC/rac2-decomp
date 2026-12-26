@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -9,15 +10,7 @@
 
 extern int g_current_map_index;
 extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
-typedef struct L05Slot40 {
-    int state;
-    int next;
-    int pad08[2];
-    int limit;
-    int value;
-    int pad18[4];
-} L05Slot40;
-extern L05Slot40 g_slot_value_table[];
+extern ShipItem g_ship_items_space[];
 extern int g_active_effect_moby __attribute__((sda));
 extern void pickup_draw_glow_sprites_pal(char *);
 
@@ -49,8 +42,8 @@ void pickup_update_homing_pal(Moby *object)
                          0.008f, 0.0024f, 0.6f);
         }
         if (scale < 0.5f) {
-            int slot = table_find_last_used_entry(6);
-            int add = g_slot_value_table[slot].limit;
+            int slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+            int add = g_ship_items_space[slot].max_ammo;
 
             if (math_random_int_below(4) != 0) {
                 level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x1283), -1);
@@ -59,9 +52,9 @@ void pickup_update_homing_pal(Moby *object)
                 level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x1284), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
-            g_slot_value_table[slot].value += add;
-            if (g_slot_value_table[slot].limit < g_slot_value_table[slot].value)
-                g_slot_value_table[slot].value = g_slot_value_table[slot].limit;
+            g_ship_items_space[slot].ammo += add;
+            if (g_ship_items_space[slot].max_ammo < g_ship_items_space[slot].ammo)
+                g_ship_items_space[slot].ammo = g_ship_items_space[slot].max_ammo;
             DeleteMoby(object);
             return;
         }

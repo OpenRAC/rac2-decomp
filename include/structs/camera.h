@@ -131,13 +131,17 @@ typedef struct CameraFollow {
     /* 0xAC */ f32 yaw_hist[5]; /* hero yaw (motion.rot.z), oldest first */
     /* 0xC0 */ s32 coll_bits; /* added to what the camera collides with */
     /* 0xC4 */ struct Moby *hero_coll_moby; /* 0 none */
-    /* 0xC8 */ f32 fade_rate; /* how fast the picture fades */
-    /* 0xCC */ struct Moby *look_moby; /* the follow camera turns to it, 0 none */
-    /* 0xD0 */ s32 look_frames; /* how long it has done that; the turn gets faster until 400 ticks */
-    /* 0xD4 */ struct Moby *ground_moby; /* the moby the hero stands on */
-    /* 0xD8 */ f32 ground_z; /* its z last frame */
-    /* 0xDC */ f32 ground_dz; /* its z change this frame (0 under 0.001) */
-} CameraFollow;
+    /* 0xC8 */ f32 black_fade_rate; /* per frame, 0: no fade (cam_update_black_fade) */
+    /* 0xCC */ f32 black_fade_goal;
+    /* 0xD0 */ s32 black_fade_hold; /* frames at the goal before it goes back to 0 */
+    /* 0xD4 */ f32 white_fade_rate; /* the same for the white fade (cam_update_white_fade) */
+    /* 0xD8 */ f32 white_fade_back_rate; /* on the way back to 0 */
+    /* 0xDC */ f32 white_fade_goal;
+    /* 0xE0 */ s32 white_fade_hold;
+    /* 0xE4 */ struct Moby *look_moby; /* the follow camera turns to it, 0 none */
+    /* 0xE8 */ s32 look_frames; /* how long it has done that; the turn gets faster until 400 ticks */
+    /* 0xEC */ u8 pad_EC[0x4];
+} CameraFollow; /* 0xF0 bytes */
 
 /* The eased blend that moves the view (CameraSystem.blend.lerp). */
 typedef struct CamBlendLerp {
@@ -204,17 +208,26 @@ typedef struct CameraSystem {
     /* 0x194 */ Camera *previous;
     /* 0x198 */ u8 pad_198[0x8];
     /* 0x1A0 */ CameraFollow follow;
-    /* 0x280 */ u8 pad_280[0x10];
     /* 0x290 */ CamBlend blend;
     /* 0x370 */ f32 matrix[3][4]; /* rows of the view's rotation; the first is where it looks */
     /* 0x3A0 */ TargetLook target_look;
-    /* 0x3B4 */ u8 pad_3B4[0x1C];
+    /* 0x3B4 */ u8 pad_3B4[0x14];
+    /* 0x3C8 */ f32 water_offset; /* height of the eye above the water surface (assumed) */
+    /* 0x3CC */ u8 pad_3CC[0x4];
     /* 0x3D0 */ s32 unk_3D0;
     /* 0x3D4 */ f32 unk_3D4;
     /* 0x3D8 */ f32 unk_3D8;
     /* 0x3DC */ f32 unk_3DC;
     /* 0x3E0 */ f32 unk_3E0;
     /* 0x3E4 */ s32 unk_3E4;
+    /* 0x3E8 */ u8 mode;
+    /* 0x3E9 */ u8 active;
+    /* 0x3EA */ s16 unk_3EA;
+    /* 0x3EC */ f32 unk_3EC;
+    /* 0x3F0 */ f32 unk_3F0;
+    /* 0x3F4 */ u8 pad_3F4[0xC];
+    /* 0x400 */ s32 in_water; /* the eye is under the water surface */
+    /* 0x404 */ s32 water_frames; /* counts up; starts at 0 when in_water changes (assumed) */
 } CameraSystem;
 
 /* The states that Camera.state_buf points to. Each kind of camera has its own. */

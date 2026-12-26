@@ -9,16 +9,13 @@
 #include "game/save.h"
 #include "game/render.h"
 #include "game/text.h"
+#include "structs/usage_stat.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
 extern int g_hero_l19_mode[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
-typedef struct {
-    char pad[0x73C];
-    unsigned int time;
-} GrelbinTimestamp;
-extern GrelbinTimestamp g_subtitle_history;
+extern UsageStat g_subtitle_history[];
 extern int g_pad_held_flags NOT_SDA;
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
 extern char g_infiltrator_ball_value[] __attribute__((sda));
@@ -73,10 +70,10 @@ void infiltrator_ball_update(Moby *moby)
         moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
         break;
     case 1:
-        if (g_frame_counter[0] - g_subtitle_history.time > 1080 || !g_subtitle_history.time)
+        if (g_frame_counter[0] - g_subtitle_history[154].last_time > 1080 || !g_subtitle_history[154].last_time)
             subtitle_request_voice_line(0xA43, 0x9A);
-        else if (g_subtitle_history.time < g_frame_counter[0])
-            g_subtitle_history.time = g_frame_counter[0];
+        else if (g_subtitle_history[154].last_time < g_frame_counter[0])
+            g_subtitle_history[154].last_time = g_frame_counter[0];
         moby_set_state(moby, 3, -1);
         break;
     case 2:

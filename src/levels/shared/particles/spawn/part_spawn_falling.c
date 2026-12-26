@@ -235,7 +235,7 @@ void trooper_rearm_spawn_timers(Moby *moby)
     if (moby->state_time <= 0xFFFE) {
         moby->state_time = moby->state_time + 1;
     }
-    joint_turn_set_cheat_scale(vars->torso, &vars->torso_joint, 4, 1, 1.9f);
+    joint_turn_set_cheat_scale(vars->torso, &vars->more.torso_joint, 4, 1, 1.9f);
 }
 
 /* ---- A projectile ---- */

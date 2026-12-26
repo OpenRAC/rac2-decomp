@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "structs/collision.h"
 
 #include "pvars/siberius_entity_sender.h"
 #include "structs/moby.h"
@@ -19,11 +19,10 @@ extern int coll_test_point(void *, float, int, void *);
 extern void entity_send_and_shrink(void *, void *, void *, int);
 extern void entity_draw_glow_disc(char *);
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
-typedef struct Collision1310 { char pad[0x18]; void *object; } Collision1310;
-extern Collision1310 g_collision_l07_result;
+extern CollisionHit g_collision_l07_result;
 extern float g_sender_delta_param __attribute__((sda));
 extern int g_sender_color_pair[] __attribute__((sda));
-extern int D_L07_001B0A48_gp[] SDATA(D_L07_001B0A48);
+extern int g_sender_color_pair_gp[] SDATA(D_L07_001B0A48);
 extern float g_sender_size_range[] __attribute__((sda));
 
 /* Update the launcher state, dispatch its target effect and emit particles. */
@@ -42,7 +41,7 @@ void entity_sender_update_pal(Moby *moby)
     int color, life;
     switch (moby->state) {
     case 0:
-        g_collision_l07_result.object=0;
+        g_collision_l07_result.moby=0;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
         {
             float height = moby->position[2];
@@ -50,8 +49,8 @@ void entity_sender_update_pal(Moby *moby)
             moby->position[2] = height;
         }
         vars->unk_20=-1;
-        if (g_collision_l07_result.object && moby_get_ride(g_collision_l07_result.object))
-            vars->platform=(int)g_collision_l07_result.object;
+        if (g_collision_l07_result.moby && moby_get_ride(g_collision_l07_result.moby))
+            vars->platform=(int)g_collision_l07_result.moby;
         moby_set_state(moby,1,-1);
         break;
     case 1:
@@ -95,7 +94,7 @@ void entity_sender_update_pal(Moby *moby)
             particle_pos[2]=0;
             FastVecAdd(particle_pos,particle_pos,moby->position);
             size=math_random_float_range(g_sender_size_range[0],g_sender_size_range[1]);
-            color=FastTweenColor(D_L07_001B0A48_gp[0],g_sender_color_pair[1],math_random_float_range(0,1));
+            color=FastTweenColor(g_sender_color_pair_gp[0],g_sender_color_pair[1],math_random_float_range(0,1));
             speed=math_random_float_range(1,2);
             life=((s32)(math_random_int_range(30,60)) * 5 + 2) / 6;
             qcopy(particle_vel,point_b);

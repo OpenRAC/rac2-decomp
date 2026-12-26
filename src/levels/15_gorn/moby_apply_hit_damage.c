@@ -23,7 +23,6 @@ extern int g_cutscene_l15_started_flag __attribute__((sda));
 extern int g_gorn_enabled_flag __attribute__((sda));
 
 extern unsigned char g_gorn_challenge_vars[];
-extern unsigned char g_item_l15_record_table[];
 
 extern int func_80381310(int a0);
 extern void func_80380770(int a0, void *a1);

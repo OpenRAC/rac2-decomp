@@ -1,20 +1,16 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/modal_state.h"
 
 /* lot10: privately byte-gated bodies. */
 extern s32 sceGsSetDefStoreImage(u8 *, s32, s32, s32, s32, s32, s32, s32);
-
 
 extern s32 sceGsExecStoreImage(u8 *, u8 *);
 
 extern s32 g_vram_zbuffer_address[] __attribute__((sda));
 
 extern s32 g_screen_width[] __attribute__((sda));
-
-
-extern void func_00284000_1(void);
-
 
 /* Copies a rectangle of the screen picture into the given buffer. */
 void gfx_capture_screen_rect(s32 left, s32 top, s32 width, s32 height, u8 *destination) {
@@ -25,11 +21,7 @@ void gfx_capture_screen_rect(s32 left, s32 top, s32 width, s32 height, u8 *desti
     sceGsExecStoreImage(image,destination);
 }
 
-typedef struct {
-    char reserved[0x8C];
-    int first, second;
-} Limits;
-extern Limits g_modal_state;
+extern ModalState g_modal_state;
 
 /* Sets two size limits, using the defaults 64 and 16 when a value is zero. */
 void menu_set_size_limits(int first, int second) {
@@ -37,8 +29,8 @@ void menu_set_size_limits(int first, int second) {
     int second_limit = 16;
     if (first != 0) first_limit = first;
     if (second != 0) second_limit = second;
-    g_modal_state.first = first_limit;
-    g_modal_state.second = second_limit;
+    g_modal_state.accept_mask = first_limit;
+    g_modal_state.cancel_mask = second_limit;
 }
 
 extern int g_menu_mode __attribute__((sda));

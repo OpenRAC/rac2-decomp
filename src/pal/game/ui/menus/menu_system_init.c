@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "game/gameplay.h"
+#include "structs/disc_table.h"
 
 extern void *ui_return_self(void *);
 extern void image_table_relocate(void *);
 extern void pool_init_cells(void *, int, void *, int);
 extern int load_read_disc_with_pause_pal(void *, void *, int);
 extern UiState *g_ui[] __attribute__((sda));
-typedef struct { char pad0[0x36C]; int offset; char pad370[0x1348]; char *data; int size; } InitData;
-extern InitData g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern char *choice_list_construct_pal(void *);
 extern void *weapon_screen_construct_pal(void *);
 extern char *gadget_screen_construct_pal(void *);
@@ -183,7 +183,7 @@ char *ui_init_pal(UiState *menu)
     g_ui[0] = menu;
     *(char **)&menu->end = (char *)(((int)end + 3) & -4);
     menu->size = size;
-    load_read_disc_with_pause_pal(menu->images, g_copy_setup_data.data + g_copy_setup_data.offset, g_copy_setup_data.size);
+    load_read_disc_with_pause_pal(menu->images, g_disc_table.menu_images.sector + g_disc_table.menu_base, g_disc_table.menu_images.size);
     image_table_relocate(menu->images);
     pool_init_cells(pool_root, 16, menu->cells, 0x8700);
     hud_parts_init(part0, menu, pool_root);

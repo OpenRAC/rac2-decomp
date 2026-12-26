@@ -15,8 +15,8 @@ extern s32 g_mission_reward_state;
 extern s32 g_hud_sprite_table_base __attribute__((sda));
 extern s32 g_reward_active_flag __attribute__((sda));
 extern s32 g_mission_completion_counts[] __attribute__((sda));
-extern s32 D_L10_001B1390_gp[] SDATA(D_L10_001B1390);
-extern s32 D_L10_001B1448_gp[][3] SDATA(D_L10_001B1448);
+extern s32 g_mission_completion_counts_gp[] SDATA(D_L10_001B1390);
+extern s32 g_reward_table_first_gp[][3] SDATA(D_L10_001B1448);
 extern s32 g_reward_kind;
 extern s32 g_hud_state_flag __attribute__((sda));
 extern s32 g_hud_setup_done __attribute__((sda));
@@ -58,17 +58,17 @@ void hrugis_finish_mission_reward_pal(Moby *obj, s32 kind) {
     if (g_hud_sprite_table_base && !g_reward_active_flag) {
         FadeToBlack(25);
         level_store_value_pair_pal(0, menu_draw_reward_panel_pal);
-        n = D_L10_001B1390_gp[kind];
+        n = g_mission_completion_counts_gp[kind];
         capped = n < 3 ? n : 2;
         multiplier = g_extras_unlocked_flag;
         g_reward_active_flag = 1;
         g_reward_kind = kind;
         g_hud_state_flag = 0;
         g_hud_setup_done = 0;
-        reward = D_L10_001B1448_gp[kind][capped];
+        reward = g_reward_table_first_gp[kind][capped];
         if (multiplier)
             reward *= 10;
-        D_L10_001B1390_gp[kind] = n + 1;
+        g_mission_completion_counts_gp[kind] = n + 1;
         g_player_bolts = g_player_bolts + reward;
         mission_store_completion_counts();
         MemcardSave(0, -1);
@@ -83,11 +83,11 @@ void hrugis_finish_mission_reward_pal(Moby *obj, s32 kind) {
             hero_set_state_value_c(0);
             s->timer_58 = 100;
             s->unk_48 = 0x2328;
-            if (D_L10_001B1390_gp[0] && g_mission_completion_counts[1] && g_mission_completion_counts[2])
+            if (g_mission_completion_counts_gp[0] && g_mission_completion_counts[1] && g_mission_completion_counts[2])
                 g_selected_mission_index = 3;
-            else if (D_L10_001B1390_gp[0] && g_mission_completion_counts[1])
+            else if (g_mission_completion_counts_gp[0] && g_mission_completion_counts[1])
                 g_selected_mission_index = 2;
-            else if (D_L10_001B1390_gp[0])
+            else if (g_mission_completion_counts_gp[0])
                 g_selected_mission_index = 1;
             hrugis_reset_mission_state(obj);
         } else if (g_pad_held_flags & 0x10)

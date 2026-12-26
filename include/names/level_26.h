@@ -84,7 +84,7 @@
 #define g_lock_l26_on_tether_fades          D_L26_001B24D0
 #define g_lock_l26_on_tether_timer_starts   D_L26_001B24D8
 #define g_lock_l26_on_tether_x_offsets      D_L26_001B24E0
-#define g_hero_l26_state                    D_L26_001B8A40
+#define g_camera_l26_state                  D_L26_001B8A40
 #define g_hero_l26_origin                   D_L26_001B8B80
 #define g_hero_part_state                   D_L26_001BC880
 #define g_projectile_l26_collision          D_L26_001BEFC0

@@ -35,7 +35,7 @@ extern u8 g_hero_l01_state_block[];
 
 /* The same object as plain g_hero_l01_control_mode above: that use stays absolute, this one is the
    $gp form the reach test reads. */
-extern int D_L01_001A8F40_gp __asm__("D_L01_001A8F40") __attribute__((sda));
+extern int g_hero_l01_control_mode_gp __asm__("D_L01_001A8F40") __attribute__((sda));
 
 
 /* Reach test against the level's live record: rejects the two "gone" states, an empty
@@ -61,7 +61,7 @@ int hero_is_reachable_for_count(u8 *target, int minCount, f32 radius) {
         return 0;
     if (*(int *)(hero + 0x229C) == 3)
         return 0;
-    if (D_L01_001A8F40_gp != 0)
+    if (g_hero_l01_control_mode_gp != 0)
         return 0;
     distance = fast_vec_dist(target + 0x10, hero + 0x80);
     if (radiusCopy + radiusCopy < distance)

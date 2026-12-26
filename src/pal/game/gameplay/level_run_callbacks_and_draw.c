@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "globals/ref_l000030cfe001.h"
 
 /* level_run_callbacks_and_draw_pal, the PAL copy of level_run_callbacks_and_draw: the same C, where the callback tables move
    up by 0x738 and the camera scale moves. */
@@ -28,10 +29,8 @@ typedef struct {
 /* The same table seen from its other end: the callback pointer is the second word. */
 typedef struct { int pad; void *fn; } FnBf;
 
-typedef struct { char pad[0xB0]; float scale; } CamBf;
-
 /* The camera object: its projection scale is at +0xB0. */
-extern CamBf ref_L00_0030CFE0_01;
+extern RefL000030cfe001 ref_L00_0030CFE0_01;
 
 void level_run_callbacks_and_draw_pal(void)
 {

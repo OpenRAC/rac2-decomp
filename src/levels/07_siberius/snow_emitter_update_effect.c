@@ -1,14 +1,13 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "globals/followed_points_state.h"
 
 #include "structs/moby.h"
 
 extern char *g_snowfall_moby __attribute__((sda));
 
-
 extern int table_run_entry_by_index(int offset, int a1, char *a2, void *a3, int a4, float f12);
-
 
 /* Moves the snowfall effect along with a path rider: samples a path (index at pvars +0x14 of the
    snowfall object) 45 units past `path_distance` (probably wrapped at 1000) and hands that point
@@ -29,19 +28,7 @@ typedef struct {
     double y;
 } Vec2;
 
-/* The level object this function drives. */
-typedef struct {
-    u8 pad00[0x30];
-    s32 type;
-    s32 timer;
-    u8 pad38[0x18];
-    void *f50;
-    u8 pad54[0x138];
-    s32 slot[4];
-    void *obj;
-} L07Base;
-
-extern L07Base g_followed_points_state;
+extern FollowedPointsState g_followed_points_state;
 
 /* The matrix the level object points at. */
 typedef struct {
@@ -57,7 +44,6 @@ extern L07Mat g_followed_points_matrix;
 extern int g_followed_point_vec __attribute__((sda));
 
 /* The object the level object names. */
-
 
 /* Places four marker points around the level object, scaled and turned to match the object it follows. */
 void moby_build_followed_points(void) {
@@ -87,9 +73,9 @@ void moby_build_followed_points(void) {
         break;
     }
     if (idx != -1 && obj != 0) {
-        if (g_followed_points_state.slot[idx] != 0) {
+        if (g_followed_points_state.unk_18C[idx] != 0) {
             g = &g_followed_points_matrix;
-            g_followed_points_state.f50 = g;
+            g_followed_points_state.unk_050 = g;
             p = g->m;
             q = (Vec2 *)&g_followed_point_vec;
 
@@ -105,15 +91,15 @@ void moby_build_followed_points(void) {
                 q++;
             }
 
-            ((L07Mat *)g_followed_points_state.f50)->f68 = g_followed_points_state.slot[idx];
+            ((L07Mat *)g_followed_points_state.unk_050)->f68 = g_followed_points_state.unk_18C[idx];
         }
     }
     if (g_followed_points_state.type == 2) {
         if (g_followed_points_state.timer >= 0x62D)
-            g_followed_points_state.f50 = 0;
+            g_followed_points_state.unk_050 = 0;
     }
     if (g_followed_points_state.type == 3) {
         if (g_followed_points_state.timer < 0x50)
-            g_followed_points_state.f50 = 0;
+            g_followed_points_state.unk_050 = 0;
     }
 }

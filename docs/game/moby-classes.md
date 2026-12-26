@@ -773,7 +773,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3885 |  | `route_init_pool_record` | 3, 14 | 5 | 0x4A0 |  |
 | 3886 |  | `breakable_object_update_burst` | 1 | 22 | 0x10 | [breakable_object_burst.h](../../include/pvars/breakable_object_burst.h) |
 | 3887 |  | `MuseumVehicleUpdate` | 30 | 1 | 0xA0 |  |
-| 3889 | Megacorp Trooper | `todano_guard_update` | 12 | 50 | 0x4B0 |  |
+| 3889 | Megacorp Trooper | `todano_guard_update` | 12 | 50 | 0x4B0 | [trooper.h](../../include/pvars/trooper.h) |
 | 3890 |  | `breakable_l01_debris_update_2` | 1 | 4 | 0x10 | [breakable_debris3890.h](../../include/pvars/breakable_debris3890.h) |
 | 3891 |  | `breakable_l01_object_update_2` | 1 | 28 | 0x10 |  |
 | 3893 | Megacorp Hover Tank v2.0 | `UpdateSnivelakActivationAndDebris` | 16 | 4 | 0x360 | [snivelak_activation.h](../../include/pvars/snivelak_activation.h) |

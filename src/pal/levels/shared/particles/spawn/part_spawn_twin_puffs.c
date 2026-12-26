@@ -3,13 +3,13 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "structs/particles/owner_following_spark.h"
 
 extern float g_twin_puff_height_offset_b __attribute__((sda)),g_twin_puff_direction_length __attribute__((sda));
 extern float g_twin_puff_speed_b_min __attribute__((sda)),g_twin_puff_speed_b_max __attribute__((sda));
 extern float g_twin_puff_height_offset_a __attribute__((sda)),g_twin_puff_origin_offset __attribute__((sda));
 extern float g_twin_puff_speed_a_min __attribute__((sda)),g_twin_puff_speed_a_max __attribute__((sda));
-typedef struct { unsigned int colour, field04, field08; unsigned short lifetime, reserved; } EffectParameters16;
-extern EffectParameters16 g_twin_puff_params_b __attribute__((sda)),g_twin_puff_params_a __attribute__((sda));
+extern SparkDef g_twin_puff_params_b __attribute__((sda)),g_twin_puff_params_a __attribute__((sda));
 extern char g_camera_l02_position[];
 
 /* The child consumes five GPR inputs and deliberately returns a pointer. */

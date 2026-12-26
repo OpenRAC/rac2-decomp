@@ -3,22 +3,21 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "globals/render_scales.h"
+#include "globals/camera_path_configs.h"
 
 typedef struct { f32 stiffness, damping; u8 pad[8]; Vec4 value; } PathSpring;
 typedef struct { s32 a, b; f32 distance, angleDistance; s32 c; s16 d, duration; } PathMotion;
 typedef struct { PathSpring position, rotation; PathMotion motion; PathCameraZoom marks; } PathState;
 typedef struct { s32 count; u8 pad[12]; Vec4 points[1]; } PathRecord;
-typedef struct { u8 pad[0xB0]; f32 value; } PathGlobals;
-typedef struct { u8 pad[0x194]; u8 *transform; } PathTransformGlobal;
 typedef struct {
     u8 pad[0x20]; s32 positionPath, rotationPath; u8 pad28[0x10];
     u8 state, pad39; s16 duration; f32 speed; u8 pad40[0x14]; s32 camera;
 } PathSettings;
 typedef struct { Vec4 transform[4]; u8 pad40[0x30]; PathState *state; u8 pad74[0x10]; s16 config; } PathObject;
-typedef struct { u8 pad[0x1C]; PathSettings *settings; } PathConfig;
-extern PathConfig *g_camera_path_configs;
-extern PathGlobals g_render_scales;
-extern PathTransformGlobal g_camera_l01_state;
+extern CameraPathConfigs *g_camera_path_configs;
+extern RenderScales g_render_scales;
+extern CameraSystem g_camera_l01_state;
 extern PathRecord *g_path_l01_table[];
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 /* Starts a camera path: resets its motion and mark records, measures both
@@ -47,7 +46,7 @@ void ActivateSplinePathCamera(void *arg) {
         marks->fov[i]=0;
         marks->point[i]=-1;
     }
-    factor=g_render_scales.value;
+    factor=g_render_scales.unk_0B0;
     scale=&obj->transform[3]; pos=&obj->transform[1]; angles=&obj->transform[2];
     marks->old_fov=fast_arc_tan(1.0f,factor)*2.0f;
     if(settings->positionPath>=0) {
@@ -81,7 +80,7 @@ void ActivateSplinePathCamera(void *arg) {
     spring=&obj->state->rotation;
     spring->stiffness=0.03f; spring->damping=0.2f;
     vec_clear_128(&spring->value);
-    { u8 *template=g_camera_l01_state.transform;
+    { u8 *template=g_camera_l01_state.previous;
     qcopy(scale,template+0x30);
     qcopy(obj,template);
     qcopy(pos,template+0x10);

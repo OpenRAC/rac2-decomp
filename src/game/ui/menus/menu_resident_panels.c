@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/ui.h"
+#include "globals/map_marker_entry.h"
 
 extern int g_menu_level_choice;
 
@@ -22,14 +23,14 @@ void resident_hud_update_subobject_alt(void) {
         hud_update_subobject_alt(&g_ui->hud);
 }
 
-extern int g_mission_menu_depth __attribute__((sda));
-extern int g_mission_select_enabled __attribute__((sda));
+extern int g_ship_weapon_menu_depth __attribute__((sda));
+extern int g_ship_weapon_menu_enabled __attribute__((sda));
 extern int g_notice_owner;
 extern void circle_menu_draw(void *);
 
 /* Draws a menu panel, but only when the menu system exists and the game is in the right state. */
 void resident_circle_menu_draw(void) {
-    if (g_mission_menu_depth != 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_ui != 0)
+    if (g_ship_weapon_menu_depth != 0 && g_notice_owner == 0 && g_ship_weapon_menu_enabled != 0 && g_ui != 0)
         circle_menu_draw(&g_ui->circle_menu);
 }
 
@@ -60,7 +61,6 @@ void resident_choice_list_draw(void) {
     if (g_ui != 0)
         choice_list_draw(&g_ui->choice_list);
 }
-
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_choice_list_update(int value) {
@@ -121,7 +121,6 @@ void resident_mission_screen_draw_parts(void) {
         mission_screen_draw_parts(&g_ui->mission_screen);
 }
 
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_screen_layout(int value) {
     if (g_ui != 0)
@@ -145,7 +144,6 @@ void resident_map_screen_draw(void) {
         map_screen_draw(&g_ui->map_screen);
 }
 
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_map_screen_update_layout(int value) {
     if (g_ui != 0)
@@ -161,7 +159,6 @@ void resident_planet_screen_draw(void) {
         planet_screen_draw(&g_ui->planet_screen);
 }
 
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_planet_screen_update(int value) {
     if (g_ui != 0)
@@ -176,7 +173,6 @@ void resident_item_screen_draw(void) {
     if (g_ui != 0)
         item_screen_draw(&g_ui->item_screen);
 }
-
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_item_screen_update(int value) {
@@ -223,7 +219,6 @@ void resident_item_list_screen_draw(void) {
         item_list_screen_draw(&g_ui->item_list_screen);
 }
 
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_item_list_screen_update(int value) {
     if (g_ui != 0)
@@ -238,7 +233,6 @@ void resident_help_log_screen_draw(void) {
     if (g_ui != 0)
         help_log_screen_draw(&g_ui->help_log_screen);
 }
-
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_help_log_screen_update(int value) {
@@ -263,7 +257,6 @@ int resident_controls_screen_update(int value) {
         return controls_screen_update(&g_ui->controls_screen, value);
     return 0;
 }
-
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_update_camera_screen_input(int value) {
@@ -314,7 +307,6 @@ void resident_subtitles_screen_draw(void) {
         subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_progressive_scan_screen_update(int value) {
     if (g_ui != 0)
@@ -329,7 +321,6 @@ void resident_progressive_scan_screen_draw(void) {
     if (g_ui != 0)
         progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
-
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_widescreen_screen_update(int value) {
@@ -346,7 +337,6 @@ void resident_widescreen_screen_draw(void) {
         widescreen_screen_draw(&g_ui->widescreen_screen);
 }
 
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_page_update(int value) {
     if (g_ui != 0)
@@ -361,7 +351,6 @@ void resident_list_page_draw(void) {
     if (g_ui != 0)
         list_page_draw(&g_ui->list_page);
 }
-
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_sound_screen_update(int value) {
@@ -412,7 +401,6 @@ void resident_menu_draw_if_active_alt(void) {
         menu_draw_if_active(&g_ui->list_menu);
 }
 
-
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_menu_set_selection_alt(int value) {
     if (g_ui != 0)
@@ -427,7 +415,6 @@ void resident_small_list_menu_draw_rows_alt(void) {
     if (g_ui != 0)
         small_list_menu_draw_rows(&g_ui->small_list_menu);
 }
-
 
 extern void UpdateBoltCounter(void);
 
@@ -452,7 +439,6 @@ void resident_hud_set_bolt_counter(int value) {
     if (g_ui != 0)
         hud_set_bolt_counter(&g_ui->hud.hud, value);
 }
-
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_quick_select_screen_update(int value) {
@@ -513,7 +499,6 @@ void menu_start_notice_if_unpaused(void)
     }
 }
 
-
 extern void popup_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
@@ -532,45 +517,43 @@ int resident_popup_update_position_alt(int value) {
 }
 
 /* Original assembly: RAC1 game/render/miscproc.c, func_0020C210. */
-ASM_FUNC("asm/game", func_0029CF58);
+ASM_FUNC("asm/game", DmaToSpr);
 
 /* Original assembly: RAC1 game/render/miscproc.c, func_0020C230. */
-ASM_FUNC("asm/game", func_0029CF78);
+ASM_FUNC("asm/game", DmaToSprSync);
 
 /* Original assembly: $at as a working register and trapping addi/add/sub; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_0029CFB0);
+ASM_FUNC("asm/game", dma_copy_through_scratchpad);
 
-ASM_FUNC("asm/game", func_0029D050);
+ASM_FUNC("asm/game", init_dma);
 
 /* Original assembly: $at as a working register and trapping addi/add; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_0029D0E0);
+ASM_FUNC("asm/game", flush_pending_texture_uploads);
 
 /* Original assembly: lqc2/qmtc2/qmfc2 VU0 ops, $at as a working register and trapping addi/add. */
-ASM_FUNC("asm/game", func_0029D258);
+ASM_FUNC("asm/game", draw_native_quad_vertices);
 
 /* Original assembly: lqc2/qmtc2/qmfc2 VU0 ops, $at as a working register and trapping addi/add. */
-ASM_FUNC("asm/game", func_0029D398);
+ASM_FUNC("asm/game", draw_packed_native_quad_vertices);
 
-ASM_FUNC("asm/game", func_0029D4D0);
+ASM_FUNC("asm/game", fast_decompress);
 
-ASM_FUNC("asm/game", func_0029D7A0);
+ASM_FUNC("asm/game", fast_decompress_spr_dma_start);
 
 /* Original assembly: RAC1 game/render/miscproc.c, func_0020C758 (live-in $v1, unconditional `teq` traps; one more nop before the final return). */
-ASM_FUNC("asm/game", func_0029D7C0);
-
+ASM_FUNC("asm/game", fast_decompress_spr_dma_wait);
 
 extern void *g_progress_condition_jumps[];
 extern unsigned char g_map_visited_flags[];
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_help_unlocked_flags[];
 extern unsigned char g_game_flag_table[];
-extern unsigned int g_request_flag_table[];
+extern unsigned int g_scene_played_bits[];
 extern unsigned char g_level_progress_flags[];
 extern int g_selected_map_index[];
 extern int save_test_flag_bit_2(int, int);
 
-typedef struct { int first, second, third, fourth; } ProgressBand;
-extern ProgressBand g_map_marker_table[];
+extern MapMarkerEntry g_map_marker_table[];
 
 /* Progress-condition dispatcher. The retail dispatch reads the code-address table it
    already has at g_progress_condition_jumps (twelve entries, one per condition) and jumps through it;
@@ -607,7 +590,7 @@ call_function:
     return ((int (*)(void))arg)() != 0;
 request_bit: {
     unsigned int mask = 1u << (arg & 0x1F);
-    return (g_request_flag_table[(unsigned)arg >> 2] & mask) != 0;
+    return (g_scene_played_bits[(unsigned)arg >> 2] & mask) != 0;
 }
 level_progress:
     return g_level_progress_flags[(arg & 0xFFFF) + (arg >> 16) * 4] != 0;
@@ -616,7 +599,6 @@ save_bit:
 not_met:
     return 0;
 }
-
 
 extern int g_subtitle_pending_word[];
 extern unsigned char g_menu_status_flag[];

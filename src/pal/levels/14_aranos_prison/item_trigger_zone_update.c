@@ -1,3 +1,4 @@
+#include "names.h"
 /* item_trigger_zone_update_l14_pal, the PAL copy of trigger_l00_zone_update: the same C, where game_set_slowdown_factor
    becomes game_set_slowdown_factor_pal; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; snd_play_indexed
    becomes snd_play_indexed_pal. */
@@ -16,7 +17,7 @@ extern void snd_play_indexed_pal(int);
 extern void game_set_slowdown_factor_pal(void);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 
-extern unsigned int g_request_flag_table[];
+extern unsigned int g_scene_played_bits[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
@@ -71,7 +72,7 @@ void item_trigger_zone_update_l14_pal(Moby *moby)
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
                     int entry_bit = 1 << (entry_id & 0x1F);
-                    if (g_request_flag_table[(unsigned int)entry_id >> 2] & entry_bit)
+                    if (g_scene_played_bits[(unsigned int)entry_id >> 2] & entry_bit)
                         continue;
                 }
                 if (req_push_queue(g_request_l06_queue, entry_id) == 0 && i == 0) {

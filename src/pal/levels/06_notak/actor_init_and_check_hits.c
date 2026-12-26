@@ -2,19 +2,14 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "globals/gate_arm_flags.h"
 /* actor_init_and_check_hits_pal, the PAL copy of actor_init_and_check_hits: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename SetDeathBits becomes SetDeathBits_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal. */
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 
 /* EE argument banks preserve position/count/velocity/color/flags and four floats. */
-/* The two flags the re-arm sets, at 0x001395B8. */
-typedef struct {
-    char pad_000[0x13];
-    char flag_013;
-    char flag_014;
-} L06ArmFlags;
 
-extern L06ArmFlags g_gate_arm_flags;
+extern GateArmFlags g_gate_arm_flags;
 
 extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
 extern int func_32E728(float);

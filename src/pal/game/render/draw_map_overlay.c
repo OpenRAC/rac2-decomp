@@ -14,18 +14,12 @@
 #include "game/ui.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "globals/screen_width.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
 typedef struct DmaTag { u32 tag, addr, vif0, vif1; } DmaTag;
 typedef struct TagPtr { DmaTag *p; } TagPtr;
 typedef struct { s32 flags; u8 pad4[12]; } MapIdFlags;
-
-typedef struct ScreenOffsets {
-    s32 width, height;
-    u8 pad8[8];
-    s32 x;
-    s32 y;
-} ScreenOffsets;
 
 typedef struct {
     s16 id; /* 0x00 */
@@ -71,7 +65,6 @@ typedef struct {
     s32 texture_address; /* 0x24C */
 } MapOverlayState;
 
-
 typedef struct {
     s16 pad0;
     s16 image_index;
@@ -89,7 +82,6 @@ typedef struct {
     MapTextureInfo *textures;        /* 0x24 */
 } MapTextureTables;
 
-
 typedef struct {
     s32 x0;
     s32 y0;
@@ -97,9 +89,8 @@ typedef struct {
     s32 y1;
 } MapIconBounds;
 
-
 extern TagPtr g_dma_packet_cursor MACRO_ADDR;
-extern ScreenOffsets g_screen_width MACRO_ADDR;
+extern ScreenWidth g_screen_width MACRO_ADDR;
 extern MapOverlayState g_map_overlay_state NOT_SDA;
 extern MapTextureTables g_hud_state MACRO_ADDR;
 extern MapIdFlags g_map_id_flags[] NOT_SDA;
@@ -247,10 +238,10 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     packet_words[3] = 0x156;
     packet_words[4] = 0x80808080;
     packet_words[5] = 0;
-    packet_words[6] = ((x0 + g_screen_width.x) - 8) | ((u64)((y0 + g_screen_width.y) - 8) << 16) |
+    packet_words[6] = ((x0 + g_screen_width.left) - 8) | ((u64)((y0 + g_screen_width.top) - 8) << 16) |
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[7] = u | ((u64)v << 16);
-    packet_words[8] = ((x1 + g_screen_width.x) - 8) | ((u64)((y1 + g_screen_width.y) - 8) << 16) |
+    packet_words[8] = ((x1 + g_screen_width.left) - 8) | ((u64)((y1 + g_screen_width.top) - 8) << 16) |
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[9] = 0;
     g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
@@ -274,10 +265,10 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     packet_words[3] = 0x156;
     packet_words[4] = 0x80808080;
     packet_words[5] = 0;
-    packet_words[6] = ((rx0 + g_screen_width.x) - 8) | ((u64)((ry0 + g_screen_width.y) - 8) << 16) |
+    packet_words[6] = ((rx0 + g_screen_width.left) - 8) | ((u64)((ry0 + g_screen_width.top) - 8) << 16) |
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[7] = 0x20002000;
-    packet_words[8] = ((rx1 + g_screen_width.x) - 8) | ((u64)((ry1 + g_screen_width.y) - 8) << 16) |
+    packet_words[8] = ((rx1 + g_screen_width.left) - 8) | ((u64)((ry1 + g_screen_width.top) - 8) << 16) |
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[9] = 0;
     g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);

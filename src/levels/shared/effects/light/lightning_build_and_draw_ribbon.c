@@ -10,12 +10,11 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "globals/spark_slot_entry.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
-
 extern void ref_L00_003BCE28_00(void *out, void *a, void *b, void *c, void *d, float f);
-
 
 extern void DrawTaperedTwoLayerRibbon(void *a0, unsigned int a1, void *a2, int a3);
 
@@ -58,29 +57,7 @@ void lightning_build_and_draw_ribbon(char *moby, char *state)
         DrawTaperedTwoLayerRibbon(moby, math_random_int_range(0, 0x40), points, 9);
 }
 
-/* One of the thirty 0xA0-byte records at g_spark_slot_records that effect_update_spark_slots updates for
-   its owner. Measured layout; the field roles are inferred from this function alone. */
-typedef struct {
-    float out0[4];          /* 0x00: ang0 through the two angle helpers, times amp0 */
-    float out1[4];          /* 0x10: the same for ang1 */
-    VecQuad start;        /* 0x20: copied from the owner's position each frame */
-    VecQuad pos;          /* 0x30: follows the target */
-    float ang0[3];          /* 0x40 */
-    float rate0[3];         /* 0x4C */
-    float amp0[3];          /* 0x58 */
-    float ang1[3];          /* 0x64 */
-    float rate1[3];         /* 0x70 */
-    float amp1[3];          /* 0x7C */
-    int life;               /* 0x88: timer, frees the record when it expires */
-    char *owner;            /* 0x8C */
-    char *target;           /* 0x90 */
-    int time;               /* 0x94: timer, also counts the approach */
-    int duration;           /* 0x98 */
-    int hit;                /* 0x9C */
-} Slot;
-
-extern Slot g_spark_slot_records[];
-
+extern SparkSlotEntry g_spark_slot_records[];
 
 /* Returns the weapon table record at the given index. */
 static inline WeaponRow *Class3BBB68At(int index)
@@ -106,7 +83,7 @@ void effect_update_spark_slots(Moby *owner)
         char pad_1c[0x14];
     } packet;
     MovingEffectVars *ctx = owner->pvars;
-    Slot *slot;
+    SparkSlotEntry *slot;
     char *other;
     float ratio;
     int i;

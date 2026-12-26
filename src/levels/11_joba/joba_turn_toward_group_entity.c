@@ -12,13 +12,6 @@
  * block merge it leaves the CSE block boundary that keeps the second saved copy of the target
  * position and the 0x80 frame. */
 
-
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0xE0];
-} Entity;
-
 typedef struct {
     u8 pad000[0x134];
     float turnRate;
@@ -26,10 +19,9 @@ typedef struct {
     s32 group;
 } AimState;
 
-
 /* Encoded entity id lists per group, the entity pool pointer and the group count. */
 extern u16 *g_group_id_lists[];
-extern Entity *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit __attribute__((sda));
 
 /* Range, cone angle and turn angle (degrees) of this variant. */
@@ -47,7 +39,7 @@ s32 joba_turn_toward_group_entity(Moby *obj)
     float copy[4];
     float vec[4];
     u16 *ids;
-    Entity *entity;
+    Moby *entity;
     float savedTurnRate;
     float angle;
     float turn;

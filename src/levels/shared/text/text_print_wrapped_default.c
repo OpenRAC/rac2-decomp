@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
 #include "game/gameplay.h"
 
-
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern int g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 
 extern int GetEffectTextureDescriptor(int);
 
@@ -24,7 +24,6 @@ int text_print_wrapped_default(int x, int y, int width, int height, unsigned lon
     return FontPrintWrapped(x, y, width, height, color, text, count, step, g_font_glyph_table);
 }
 
-
 extern int g_level_pair_store[];
 
 /* Stores the pair and steps the second half of the counter. */
@@ -35,122 +34,120 @@ void level_store_pair_with_increment(int first, int second) {
     pair[0x10] = first;
 }
 
-
 /* Fills the slot table from the hero's equipment bits (the word SpawnEquipmentPieces reads).
  * The table holds 15 entries of 0x28 bytes; each bit group sets the +0x00 and +0x18
  * words of a few entries; bits 7-8, 10-11 and 14-15 are read as two-bit fields. */
 void InitSlotFlagsFromEquipment(void)
 {
     if (g_equipment_bits & 0x40) {
-        g_spawn_entry_table[0x158/4] = 1;
-        g_spawn_entry_table[0x140/4] = 1;
-        g_spawn_entry_table[0] = 0;
+        g_ship_items_l05[SHIP_ITEM_LASER_2].is_owned = 1;
+        g_ship_items_l05[SHIP_ITEM_LASER_2].is_active = 1;
+        g_ship_items_l05[SHIP_ITEM_LASER].is_active = 0;
     } else {
-        g_spawn_entry_table[0] = 1;
-        g_spawn_entry_table[0x140/4] = 0;
+        g_ship_items_l05[SHIP_ITEM_LASER].is_active = 1;
+        g_ship_items_l05[SHIP_ITEM_LASER_2].is_active = 0;
     }
     {
-        int *state = g_spawn_entry_table;
+        ShipItem *items = g_ship_items_l05;
         int flags;
-        state[0x18/4] = 1;
+        items[SHIP_ITEM_LASER].is_owned = 1;
         flags = g_equipment_bits;
         if (flags & 0x100) {
-            state[0x1D0/4] = 1;
-            state[0x90/4] = 1;
+            items[SHIP_ITEM_MINE_2].is_owned = 1;
+            items[SHIP_ITEM_MINE].is_owned = 1;
         } else if (flags & 0x80) {
-            state[0x1D0/4] = 0;
-            state[0x90/4] = 1;
+            items[SHIP_ITEM_MINE_2].is_owned = 0;
+            items[SHIP_ITEM_MINE].is_owned = 1;
         } else {
-            state[0x1D0/4] = 0;
-            state[0x90/4] = 0;
+            items[SHIP_ITEM_MINE_2].is_owned = 0;
+            items[SHIP_ITEM_MINE].is_owned = 0;
         }
     }
     {
-        int *state = g_spawn_entry_table;
+        ShipItem *items = g_ship_items_l05;
         int flags = g_equipment_bits;
-        state[0x78/4] = 0;
-        state[0x1B8/4] = 0;
+        items[SHIP_ITEM_MINE].is_active = 0;
+        items[SHIP_ITEM_MINE_2].is_active = 0;
         if (flags & 0x200) {
-            state[0x28/4] = 0;
-            state[0x180/4] = 1;
-            state[0x168/4] = 1;
+            items[SHIP_ITEM_MISSILE].is_active = 0;
+            items[SHIP_ITEM_MISSILE_2].is_owned = 1;
+            items[SHIP_ITEM_MISSILE_2].is_active = 1;
         } else {
-            state[0x168/4] = 0;
-            state[0x28/4] = 1;
+            items[SHIP_ITEM_MISSILE_2].is_active = 0;
+            items[SHIP_ITEM_MISSILE].is_active = 1;
         }
     }
     {
-        int *state = g_spawn_entry_table;
+        ShipItem *items = g_ship_items_l05;
         int flags;
-        state[0x40/4] = 1;
+        items[SHIP_ITEM_MISSILE].is_owned = 1;
         flags = g_equipment_bits;
         if (flags & 0x800) {
-            state[0x1A8/4] = 1;
-            state[0x68/4] = 1;
+            items[SHIP_ITEM_TORPEDO_2].is_owned = 1;
+            items[SHIP_ITEM_TORPEDO].is_owned = 1;
         } else if (flags & 0x400) {
-            state[0x1A8/4] = 0;
-            state[0x68/4] = 1;
+            items[SHIP_ITEM_TORPEDO_2].is_owned = 0;
+            items[SHIP_ITEM_TORPEDO].is_owned = 1;
         } else {
-            state[0x1A8/4] = 0;
-            state[0x68/4] = 0;
+            items[SHIP_ITEM_TORPEDO_2].is_owned = 0;
+            items[SHIP_ITEM_TORPEDO].is_owned = 0;
         }
     }
     {
-        int *state = g_spawn_entry_table;
+        ShipItem *items = g_ship_items_l05;
         int flags = g_equipment_bits;
-        state[0x50/4] = 0;
-        state[0x190/4] = 0;
-        if (flags & 0x1000) state[0xB8/4] = 1;
-        else state[0xB8/4] = 0;
+        items[SHIP_ITEM_TORPEDO].is_active = 0;
+        items[SHIP_ITEM_TORPEDO_2].is_active = 0;
+        if (flags & 0x1000) items[SHIP_ITEM_NUKE].is_owned = 1;
+        else items[SHIP_ITEM_NUKE].is_owned = 0;
     }
     {
-        int *state = g_spawn_entry_table;
+        ShipItem *items = g_ship_items_l05;
         int flags = g_equipment_bits;
-        state[0xA0/4] = 0;
-        if (flags & 0x2000) state[0xE0/4] = 1;
-        else state[0xE0/4] = 0;
+        items[SHIP_ITEM_NUKE].is_active = 0;
+        if (flags & 0x2000) items[SHIP_ITEM_HYPERSPACE].is_owned = 1;
+        else items[SHIP_ITEM_HYPERSPACE].is_owned = 0;
     }
     {
-        int *state = g_spawn_entry_table;
+        ShipItem *items = g_ship_items_l05;
         int flags = g_equipment_bits;
-        state[0xC8/4] = 0;
+        items[SHIP_ITEM_HYPERSPACE].is_active = 0;
         if (flags & 0x8000) {
-            state[0x1E0/4] = 0;
-            state[0x230/4] = 1;
-            state[0xF0/4] = 0;
-            state[0x248/4] = 1;
-            state[0x1F8/4] = 1;
+            items[SHIP_ITEM_SHIELD_2].is_active = 0;
+            items[SHIP_ITEM_SHIELD_3].is_active = 1;
+            items[SHIP_ITEM_SHIELD].is_active = 0;
+            items[SHIP_ITEM_SHIELD_3].is_owned = 1;
+            items[SHIP_ITEM_SHIELD_2].is_owned = 1;
         } else if (flags & 0x4000) {
-            state[0x1E0/4] = 1;
-            state[0x1F8/4] = 1;
-            state[0xF0/4] = 0;
-            state[0x248/4] = 0;
-            state[0x230/4] = 0;
+            items[SHIP_ITEM_SHIELD_2].is_active = 1;
+            items[SHIP_ITEM_SHIELD_2].is_owned = 1;
+            items[SHIP_ITEM_SHIELD].is_active = 0;
+            items[SHIP_ITEM_SHIELD_3].is_owned = 0;
+            items[SHIP_ITEM_SHIELD_3].is_active = 0;
         } else {
-            state[0xF0/4] = 1;
-            state[0x230/4] = 0;
-            state[0x1E0/4] = 0;
-            state[0x248/4] = 0;
-            state[0x1F8/4] = 0;
+            items[SHIP_ITEM_SHIELD].is_active = 1;
+            items[SHIP_ITEM_SHIELD_3].is_active = 0;
+            items[SHIP_ITEM_SHIELD_2].is_active = 0;
+            items[SHIP_ITEM_SHIELD_3].is_owned = 0;
+            items[SHIP_ITEM_SHIELD_2].is_owned = 0;
         }
     }
     {
-        int *state = g_spawn_entry_table;
+        ShipItem *items = g_ship_items_l05;
         int flags;
-        state[0x108/4] = 1;
+        items[SHIP_ITEM_SHIELD].is_owned = 1;
         flags = g_equipment_bits;
         if (flags & 0x10) {
-            state[0x118/4] = 0;
-            state[0x220/4] = 1;
-            state[0x208/4] = 1;
+            items[SHIP_ITEM_BOOST].is_active = 0;
+            items[SHIP_ITEM_BOOST_2].is_owned = 1;
+            items[SHIP_ITEM_BOOST_2].is_active = 1;
         } else {
-            state[0x118/4] = 1;
-            state[0x208/4] = 0;
+            items[SHIP_ITEM_BOOST].is_active = 1;
+            items[SHIP_ITEM_BOOST_2].is_active = 0;
         }
     }
-    g_spawn_entry_table[0x130/4] = 1;
+    g_ship_items_l05[SHIP_ITEM_BOOST].is_owned = 1;
 }
-
 
 /* Finds an object's state and stores a value in it. */
 void level_set_object_state_field(int objectId, int value) {
@@ -205,18 +202,7 @@ void level_clear_object_records(void) {
     } while (i >= 0);
 }
 
-
-typedef struct L05Slot40 {
-    int state;      /* 0x00 */
-    int next;       /* 0x04, the index the chain moves to */
-    int pad08[2];
-    int limit;      /* 0x10 */
-    int value;      /* 0x14 */
-    int pad18[4];
-} L05Slot40;
-
-extern L05Slot40 g_slot_value_table[];
-
+extern ShipItem g_ship_items_space[];
 
 /* Takes a step off the stored value, never below zero. */
 void slot_subtract_value_clamped(int index, int step)
@@ -224,10 +210,10 @@ void slot_subtract_value_clamped(int index, int step)
     int slot = slot_find_active_in_chain(index);
 
     if (slot < 0)
-        slot = table_find_last_used_entry(index);
-    g_slot_value_table[slot].value -= step;
-    if (g_slot_value_table[slot].value <= 0)
-        g_slot_value_table[slot].value = 0;
+        slot = ship_item_get_owned_level(index);
+    g_ship_items_space[slot].ammo -= step;
+    if (g_ship_items_space[slot].ammo <= 0)
+        g_ship_items_space[slot].ammo = 0;
 }
 
 /* Adds a step to the stored value, never above the stored limit. */
@@ -236,10 +222,10 @@ void slot_add_value_clamped(int index, int step)
     int slot = slot_find_active_in_chain(index);
 
     if (slot < 0)
-        slot = table_find_last_used_entry(index);
-    g_slot_value_table[slot].value += step;
-    if (g_slot_value_table[slot].limit < g_slot_value_table[slot].value)
-        g_slot_value_table[slot].value = g_slot_value_table[slot].limit;
+        slot = ship_item_get_owned_level(index);
+    g_ship_items_space[slot].ammo += step;
+    if (g_ship_items_space[slot].max_ammo < g_ship_items_space[slot].ammo)
+        g_ship_items_space[slot].ammo = g_ship_items_space[slot].max_ammo;
 }
 
 /* Add an argument to the stored value and clamp it into [8, 15]. */
@@ -264,7 +250,6 @@ void hero_add_clamped_stat(float amount)
 float hero_get_clamped_stat(void) {
     return ((float *)g_feltzin_challenge_state)[12];
 }
-
 
 extern char *moby_get_motion_data(char *);
 

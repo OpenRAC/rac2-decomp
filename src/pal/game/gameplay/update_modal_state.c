@@ -22,35 +22,8 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/ui.h"
-
-/* Modal state observed by the menu and camera transition handlers. */
-typedef struct {
-    float camera_position[4];
-    float camera_angles[4];
-    float return_position[4];
-    float return_angles[4];
-    int mode;
-    int countdown;
-    char reserved48[12];
-    int selection;
-    int phase;
-    int elapsed;
-    int input_delay;
-    int reserved64;
-    int pending;
-    float fraction;
-    float angle;
-    char reserved74[8];
-    short timer;
-    short camera_active;
-    int saved_value;
-    short result;
-    short reserved86;
-    int enabled;
-    unsigned int accept_mask;
-    unsigned int cancel_mask;
-    int game_state;
-} ModalState;
+#include "structs/menu.h"
+#include "globals/modal_state.h"
 
 typedef struct {
     char reserved00[0x100];
@@ -81,13 +54,7 @@ extern int g_save_menu_flags;
 extern int g_menu_panel_active;
 extern int g_menu_panel_flag;
 extern int g_message_panel_flags NOT_SDA;
-typedef struct {
-    char reserved00[0x18];
-    int selection;
-    char reserved1C[0xE4];
-    int saved_selection;
-} ModalSelection;
-extern ModalSelection g_menu_system;
+extern MenuSystem g_menu_system;
 extern int *g_save_packet_buffer NOT_SDA;
 extern unsigned short g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
@@ -353,8 +320,8 @@ void UpdateModalState_pal(void)
         case 1:
         case 16:
             request_end_slot(0, 0);
-            g_menu_system.selection = g_modal_state.selection;
-            g_menu_system.saved_selection = g_modal_state.selection;
+            g_menu_system.next = g_modal_state.selection;
+            g_menu_system.return_page = g_modal_state.selection;
             break;
         case 12:
             if (!g_message_panel_flags)

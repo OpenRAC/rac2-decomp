@@ -18,12 +18,10 @@
 #include "game/moby.h"
 #include "game/animation.h"
 
-extern void func_31A718(u8 *);
 extern char g_hero_position[];
 extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u32 g_object_table_base[] __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
-extern void func_2F8A20(u8 *, u8 *, f32);
 extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_slot_table __attribute__((sda));

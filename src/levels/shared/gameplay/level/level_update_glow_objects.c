@@ -3,11 +3,11 @@
 #include "structs/hero.h"
 #include "game/particles.h"
 #include "game/hero.h"
+#include "globals/tutorial_probe_context.h"
 
 extern int g_game_l00_mode __attribute__((sda));
 
 extern void SpawnHeroItemMobies(void);
-
 
 extern void level_fade_glow_colors(void);
 
@@ -17,15 +17,9 @@ extern void level_fade_glow_colors(void);
 
 #ifndef RAC2_T_REC_1BCAC0
 #define RAC2_T_REC_1BCAC0
-typedef struct {
-    unsigned char pad0[0x44];
-    short count;
-    unsigned char pad1[0x18C - 0x46];
-    void *list[1];
-} RecordView;
 #endif
 
-extern RecordView g_tutorial_probe_context;
+extern TutorialProbeContext g_tutorial_probe_context;
 
 /* Set bit 0x800 on list objects of either supported kind, dispatch the level
    updates, then clear bit 0 on the six resident object slots. */
@@ -43,7 +37,7 @@ void level_update_glow_objects(char *object)
         SpawnHeroItemMobies();
 
     for (i = 0; i < g_tutorial_probe_context.count; i++) {
-        listObject = g_tutorial_probe_context.list[i];
+        listObject = g_tutorial_probe_context.objects[i];
         if (listObject != 0 && (listObject->oclass == 0x50A /* moby class 1290 */ ||
                           listObject->oclass == 0xD54 /* moby class 3412 */)) {
             flags = listObject->flags;

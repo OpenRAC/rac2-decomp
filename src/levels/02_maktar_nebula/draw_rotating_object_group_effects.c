@@ -11,16 +11,16 @@ extern int g_frame_l02_counter;
 extern char *g_moby_l02_pool;
 extern unsigned short *g_entity_group_lists[];
 extern int g_quad_packet_texture_ids[] __attribute__((sda)), g_quad_packet_colors[] __attribute__((sda));
-extern int D_L02_001B0A68_gp SDATA(D_L02_001B0A68), D_L02_001B0A98_gp SDATA(D_L02_001B0A98);
+extern int g_quad_packet_texture_ids_gp SDATA(D_L02_001B0A68), g_quad_packet_colors_gp SDATA(D_L02_001B0A98);
 extern float g_quad_packet_uv_pairs[][2] SDATA(D_L02_001B0A78);
 extern float g_quad_packet_extents[][4] MACRO_ADDR;
-extern float D_L02_001B0AB0_gp[][4] SDATA(D_L02_001B0AB0);
-extern float D_L02_001B0AF0_gp[][4] SDATA(D_L02_001B0AF0);
+extern float g_quad_packet_extents_gp[][4] SDATA(D_L02_001B0AB0);
+extern float g_quad_packet_extents_alt_gp[][4] SDATA(D_L02_001B0AF0);
 extern int g_quad_l02_packet_texture_id __attribute__((sda));
 extern unsigned int g_quad_packet_color_pair[] SDATA(D_L02_001B0B38);
 extern float g_quad_packet_extent_step __attribute__((sda));
 extern float g_quad_packet_uv_table[][2] MACRO_ADDR;
-extern float D_L02_001B0B48_gp[][2] SDATA(D_L02_001B0B48);
+extern float g_quad_packet_uv_table_gp[][2] SDATA(D_L02_001B0B48);
 extern char g_camera_l02_position[];
 
 /* Draws the actor's object group as rotating quads, then a mirrored quad and three effects per
@@ -68,8 +68,8 @@ void DrawRotatingObjectGroupEffects(Moby *actor) {
         }
         if ((short)*entry++ < 0) break;
     }
-    FillQuadPacket(packet, D_L02_001B0A68_gp, D_L02_001B0A98_gp, g_quad_packet_uv_pairs, D_L02_001B0AB0_gp, 1);
-    FillQuadPacket(packet + 1, g_quad_packet_texture_ids[1], g_quad_packet_colors[2], g_quad_packet_uv_pairs, D_L02_001B0AF0_gp, 1);
+    FillQuadPacket(packet, g_quad_packet_texture_ids_gp, g_quad_packet_colors_gp, g_quad_packet_uv_pairs, g_quad_packet_extents_gp, 1);
+    FillQuadPacket(packet + 1, g_quad_packet_texture_ids[1], g_quad_packet_colors[2], g_quad_packet_uv_pairs, g_quad_packet_extents_alt_gp, 1);
     packet[0].color[1] = packet[0].color[3] = g_quad_packet_colors[1];
     packet[1].color[1] = packet[1].color[3] = g_quad_packet_colors[3];
     vec_clear_128(angles);
@@ -94,7 +94,7 @@ void DrawRotatingObjectGroupEffects(Moby *actor) {
     }
     packet[0].state[1] = GetEffectTextureDescriptor(g_quad_l02_packet_texture_id);
     for (uvIndex = 0; uvIndex < 4; uvIndex++) {
-        packet[0].uv[uvIndex][0] = D_L02_001B0B48_gp[uvIndex][0];
+        packet[0].uv[uvIndex][0] = g_quad_packet_uv_table_gp[uvIndex][0];
         packet[0].uv[uvIndex][1] = g_quad_packet_uv_table[uvIndex][1];
         packet[0].color[uvIndex] = g_quad_packet_color_pair[uvIndex & 1];
     }
@@ -109,7 +109,7 @@ void DrawRotatingObjectGroupEffects(Moby *actor) {
         FastVecCross(normal, matrices[objectIndex], point);
         normal[3] = 1.0f;
         qcopy(identity + 12, matrices[objectIndex] + 12);
-        geometry = (float *)D_L02_001B0AB0_gp;
+        geometry = (float *)g_quad_packet_extents_gp;
         {
             float *g = geometry;
             float (*v)[4] = packet[0].vertex;
@@ -144,7 +144,7 @@ void DrawRotatingObjectGroupEffects(Moby *actor) {
         offset[3] = 1.0f;
         transform_vector(offset, offsetAddress, matrices[objectIndex]);
         frame = math_random_float_range(0.0f, 1.0f);
-        color = FastTweenColor(D_L02_001B0A98_gp, g_quad_packet_colors[1], frame);
+        color = FastTweenColor(g_quad_packet_colors_gp, g_quad_packet_colors[1], frame);
         frame = math_random_angle();
         gfx_draw_billboard_quad(offset, 11, color, 1, 2.0f, 0.0f, frame);
         frame = math_random_float_range(0.0f, 1.0f);

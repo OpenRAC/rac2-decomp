@@ -1,6 +1,5 @@
 /* KEPT: built with -G8 for the settings below and with -g, which gives retail's order of the loops. */
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,7 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-
+#include "structs/camera.h"
 
 #define PER_FRAME 0.016666668f /* 1/60: from a speed in a second to one in a frame */
 #define PER_FRAME_TWICE 0.00027777778f /* 1/3600: the same for a gravity */
@@ -16,7 +15,7 @@
 #define QUARTER_TURN 1.5707964897155762f
 #define SMOKE_TEXTURE_OFFSET 0xD4 /* entry 53 of the texture tables */
 
-extern CameraShake g_active_camera;
+extern CameraSystem g_active_camera;
 extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void cam_set_zoom_effect(float distance);
@@ -63,19 +62,19 @@ void part_emit_blast_and_shake(Moby *moby)
     qcopy(sphere, moby->position);
     sphere[3] = 2;
     if (fast_bsphere_check(sphere, 48) == 1) {
-        cam_set_zoom_effect(fast_vec_dist(moby->position, g_active_camera.position));
-        g_active_camera.shake_timer = 0;
-        g_active_camera.shake_duration = 40;
-        g_active_camera.shake = 0.1f;
+        cam_set_zoom_effect(fast_vec_dist(moby->position, g_active_camera.pos));
+        g_active_camera.shake[0].frames_max = 0;
+        g_active_camera.shake[0].frames = 40;
+        g_active_camera.shake[0].amplitude = 0.1f;
     }
-    eye = g_active_camera.position;
+    eye = g_active_camera.pos;
     SpawnExplosionEffects(moby, g_default_effect_vector, moby->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
     /* The moby itself moves towards the camera, so that it is in front of what it stands in. */
     FastVecSub(to_camera, eye, moby->position);
     vec_scale_to_length(to_camera, to_camera, g_blast_delta_length);
     FastVecAdd(center, moby->position, to_camera);
     qcopy(moby->position, center);
-    angle = fast_arc_tan(g_active_camera.position[0] - moby->position[0], g_active_camera.position[1] - moby->position[1]);
+    angle = fast_arc_tan(g_active_camera.pos[0] - moby->position[0], g_active_camera.pos[1] - moby->position[1]);
 
     /* Sparks, towards the camera's side. */
     spin_speed = 1;
@@ -136,7 +135,7 @@ void part_emit_blast_and_shake(Moby *moby)
     }
 
     /* Smoke, from a point one unit nearer to the camera. */
-    FastVecSub(position, g_active_camera.position, center);
+    FastVecSub(position, g_active_camera.pos, center);
     vec_scale_to_length(position, position, 1);
     FastVecAdd(center, center, position);
     {

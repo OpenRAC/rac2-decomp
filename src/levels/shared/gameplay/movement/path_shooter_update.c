@@ -7,14 +7,10 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/path_shooter_state.h"
 extern int g_robot_kill_counter MACRO_ADDR;
 extern int g_hero_l12_control_mode MACRO_ADDR;
-typedef struct L12GlobalState {
-    char pad0[0x24]; int f24;
-    char pad28[0x40]; int f68; short f6C;
-    char pad6E[4]; short f72;
-} L12GlobalState;
-extern L12GlobalState g_path_shooter_state;
+extern PathShooterState g_path_shooter_state;
 extern char *g_path_zone_table[];
 extern void path_enemy_init_scale(void *);
 extern int enemy_claim_attack_turn(void *,int);
@@ -59,12 +55,12 @@ void path_shooter_update(Moby *obj) {
         break;
     case 8:
         moby_step_at_own_position_factor(obj,vars->back_heading);
-        if(g_path_shooter_state.f72==3 && g_path_shooter_state.f6C<6000) {
+        if(g_path_shooter_state.unk_072==3 && g_path_shooter_state.f6_c<6000) {
             snd_resume_music_stream(); moby_set_state(obj,5,-1);
         }
         break;
     case 5:
-        if(!g_path_shooter_state.f68 && g_path_shooter_state.f24==-1) {
+        if(!g_path_shooter_state.unk_068 && g_path_shooter_state.unk_024==-1) {
             tourist_increment_counters(vars->group_id);
             moby_set_state(obj,6,-1);
             if(obj->next_seq) anim_start_blended(obj,0,0,20);

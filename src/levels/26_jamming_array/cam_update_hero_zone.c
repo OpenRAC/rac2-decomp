@@ -75,7 +75,7 @@ extern s32 g_hero_tether_enabled;
 extern s32 g_current_map_index;
 
 
-extern CameraSystem g_hero_l26_state;
+extern CameraSystem g_camera_l26_state;
 
 extern s32 g_cam_zone_mode;
 
@@ -130,9 +130,9 @@ void cam_update_hero_zone(MobyView *moby)
         }
         return;
     }
-    if (((CameraView *)g_hero_l26_state.current)->f86 != 0
+    if (((CameraView *)g_camera_l26_state.current)->f86 != 0
         || (g_hero_tether_enabled == 0 && (g_current_map_index != 16 || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
-        if (g_cam_zone_gravity_distance < gravity_get_center_distance(g_hero_l26_state.pos)) {
+        if (g_cam_zone_gravity_distance < gravity_get_center_distance(g_camera_l26_state.pos)) {
             g_cam_zone_mode = 3;
         } else {
             g_cam_zone_mode = 0;
@@ -177,7 +177,7 @@ void cam_update_hero_zone(MobyView *moby)
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         s32 frames;
 
-        ((CameraView *)g_hero_l26_state.current)->f70->f250 = 2;
+        ((CameraView *)g_camera_l26_state.current)->f70->f250 = 2;
         frames = 0;
         if (g_hero.past_jump_apex != 0) {
             frames = FloatToInt(hero_find_collision_time(90.0f, g_hero.jump_gravity, -1.0f));
@@ -215,7 +215,7 @@ void cam_update_hero_zone(MobyView *moby)
             follow_camera_set_distance(1, distance, 0.005f);
             follow_camera_set_height(height, 0.005f);
         }
-        if (g_cam_zone_gravity_distance < gravity_get_center_distance(g_hero_l26_state.pos)) {
+        if (g_cam_zone_gravity_distance < gravity_get_center_distance(g_camera_l26_state.pos)) {
             g_cam_zone_mode = 3;
         } else {
             g_cam_zone_mode = 0;

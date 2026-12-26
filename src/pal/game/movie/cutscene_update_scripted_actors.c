@@ -5,29 +5,13 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "globals/scene_playback_state.h"
+#include "globals/player_stats.h"
+#include "globals/scene_music_state.h"
 
 #include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
-typedef struct {
-    char pad0[0x30];
-    int selected;                    
-    int frame;                       
-    int tick;                        
-    int chunk;                       
-    short end;                       
-    short pad42;
-    short count;                     
-    short pad46;
-    short wait;                      
-    char pad4A[0x0E];
-    int done;                        
-    char pad5C[0x10];
-    int start;                       
-    int destination;                 
-    char pad74[0x118];
-    Moby *actors[17];          
-} Scene;
 typedef struct {
     char pad0[0x1A0];
     union {
@@ -35,18 +19,11 @@ typedef struct {
         unsigned int words[2];
     } buttons;                       
 } Input;
-typedef struct {
-    unsigned char pad0[0x0A];
-    unsigned char x0A;
-    unsigned char x0B;
-    unsigned char pad0C[0x08];
-    int x14;
-} Global;
-extern Scene g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 #define INPUT ((Input *)g_pad_state)
-extern char g_scene_music_state[];
+extern SceneMusicState g_scene_music_state;
 extern Moby *g_transition_effect_list;
-extern Global g_player_stats MACRO_ADDR;
+extern PlayerStats g_player_stats MACRO_ADDR;
 extern int g_loader_state_word MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
@@ -93,7 +70,7 @@ int cutscene_update_scripted_actors_pal(void)
     skip = 0;
     done = g_scene_playback_state.frame >= g_scene_playback_state.end;
     if (g_scene_playback_state.frame >= 15 && g_screen_fade == 0.0f) {
-        if ((g_player_stats.x0A || g_player_stats.x0B || g_loader_state_word || g_current_map_index <= 0)
+        if ((g_player_stats.enabled || g_player_stats.has_double_bolts_2 || g_loader_state_word || g_current_map_index <= 0)
             && (g_pad_state.pressed & PAD_START))
             skip = 1;
         else if ((((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) == 0x8000000000FULL)
@@ -107,7 +84,7 @@ int cutscene_update_scripted_actors_pal(void)
         int ticks = g_is_pal_video ? 80 : 96;
         if (g_scene_playback_state.tick >= ticks) {
             g_scene_playback_state.chunk++;
-            if (*(short *)(g_scene_music_state + 4))
+            if (g_scene_music_state.mode)
                 snd_pump_music_and_disc_read_pal(1);
             moby_spawn_model_parts();
             scene_load_chunk_data_pal(g_scene_playback_state.chunk + 1);
@@ -117,7 +94,7 @@ int cutscene_update_scripted_actors_pal(void)
             char *keys;
             int key, type;
 
-            actor = g_scene_playback_state.actors[i];
+            actor = g_scene_playback_state.objects[i];
             key = g_scene_playback_state.tick >> 1;
             actor->next_frame = key + 1;
             actor->frame = key;

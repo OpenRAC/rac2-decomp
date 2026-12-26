@@ -3,6 +3,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "globals/loader_archives.h"
+#include "structs/disc_table.h"
 
 extern void gfx_wait_for_dma_status_bits(int);
 extern int gfx_wait_paths_idle(int, int);
@@ -21,7 +23,6 @@ extern int g_tex_pack_range_index __attribute__((sda));
 extern char g_tex_pack_data_buffer[];
 extern int g_particle_texture_table[];
 
-
 extern void build_indexed_resident_render_packet(void *, void *, int, int, int, int, int);
 
 extern void gfx_flush_light_part_indices(int);
@@ -30,28 +31,7 @@ extern void CreatePointLight(int);
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
-/* The disc table of contents: sectors are relative to base. */
-typedef struct { int sector, size, sector2, size2; } DiscPack;
-typedef struct { int sector, size; } DiscFile;
-typedef struct { int id, sector, size, sector2, size2; } DiscSlot;
-typedef struct {
-    char pad0[0x32C];
-    int level_base;           /* 0x32C */
-    char pad330[0x348 - 0x330];
-    DiscFile level;           /* 0x348 */
-    char pad350[0x4B40 - 0x350];
-    DiscSlot slots[48];       /* 0x4B40 */
-    int pad_4F00;
-    int base;                 /* 0x4F04: of the packs */
-    DiscPack packs[9];        /* 0x4F08 */
-    char pad_4F98[0x529C - 0x4F98];
-    int archive_base;         /* 0x529C */
-    int pad2[2];
-    DiscFile archive0;        /* 0x52A8 */
-    int pad3[2];
-    DiscFile archive1;        /* 0x52B8 */
-} DiscToc;
-extern DiscToc g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern unsigned long long g_tex_fill_table[] __attribute__((sda));
 
 extern int snd_StreamSafeCdBreak(void);
@@ -65,10 +45,7 @@ extern void snd_load_bank_entry(int);
 extern int g_cd_error_retry_count __attribute__((sda));
 extern int g_cd_error_seen __attribute__((sda));
 extern int g_load_read_mode __attribute__((sda));
-/* The level archive load: stage, busy flag and the two archive buffers
-   (archive0 is the level data g_level_data_ptr points at). */
-typedef struct { int stage, busy, archive0, archive1; } ArchiveLoad;
-extern ArchiveLoad g_loader_archives __attribute__((sda));
+extern LoaderArchives g_loader_archives __attribute__((sda));
 extern int g_archive_end_address;
 extern short g_load_header_flag[];
 /* The two sound bank statuses: -1 while a load is pending. */
@@ -116,7 +93,6 @@ typedef int BatchA_A02_s32;
 
 typedef struct { char _0[0x10]; BatchA_A02_u8 n; char _11[3]; BatchA_A02_s32 off; char _18[4]; BatchA_A02_s32 ent[1]; } BatchA_A02_Blk;
 
-
 extern int F46b43b72_FUN_002B7B18(int value, char *target);
 
 extern short F46b43b72_FUN_002B7CE0(int value);
@@ -125,9 +101,7 @@ extern int F46b43b72_D_001B8840[];
 
 extern int F46b43b72_D_0014B540[];
 
-typedef struct Slot { s32 w; s32 rest[4]; } Slot;
-
-typedef struct Table1 { char pad[19264]; Slot slots[48]; } Table1;
+typedef struct Table1 { char pad[19264]; DiscHeldItem slots[48]; } Table1;
 
 typedef struct Table2 { char pad[52]; s32 slots[4]; } Table2;
 
@@ -183,7 +157,6 @@ void gfx_flush_light_part_indices(int index)
     }
 }
 
-
 /* Texture ranges: the particle renderer (part_draw_all) hands this table to
    the toSPR DMA channel; C only ever writes it. */
 typedef struct { int a, b; } TextureRange;
@@ -217,7 +190,6 @@ void tex_rebase_pack_fill_ranges(int *hdr, int base, int *list, int count)
         g_texture_ranges[g_tex_pack_range_index].b = (dst_page << 4) + log2dim(dst_size);
     }
 }
-
 
 /* Boot data words reached at their fixed addresses, which gives the retail
    code's absolute (lui) addressing. */
@@ -283,8 +255,8 @@ void tex_load_pack_to_vram(int pack)
         pack = 5;
 
     cursor = buffer + 1;
-    load_read_disc_with_pause(buffer, g_copy_setup_data.packs[pack].sector2 + g_copy_setup_data.base,
-                  g_copy_setup_data.packs[pack].size2);
+    load_read_disc_with_pause(buffer, g_disc_table.armor[pack].textures.sector + g_disc_table.skins_base,
+                  g_disc_table.armor[pack].textures.size);
 
     image_vram = IMAGE_VRAM;
     LOAD_COUNT = buffer[0];
@@ -319,10 +291,9 @@ void tex_load_pack_to_vram(int pack)
         cursor++;
     }
 
-    load_read_disc_with_pause(buffer, g_copy_setup_data.packs[pack].sector + g_copy_setup_data.base,
-                  g_copy_setup_data.packs[pack].size);
+    load_read_disc_with_pause(buffer, g_disc_table.armor[pack].model.sector + g_disc_table.skins_base,
+                  g_disc_table.armor[pack].model.size);
 }
-
 
 extern void tex_load_pack_to_vram(int);
 extern void tex_build_draw_packets(void *);
@@ -338,7 +309,6 @@ void tex_load_level_pack(void *level)
     load_copy_header_relocate_pointers((u8 *)g_object_l03_pointer_table[0], g_level_pack_data);
     *(int *)0x001A7290 = (int)level;
 }
-
 
 typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
@@ -397,7 +367,6 @@ void LoadDiscTableTexture(int index)
         state->word = word;
     }
 }
-
 
 extern long r1_D_0019E7C0[];
 
@@ -468,7 +437,6 @@ void relocate_asset_entry_pointers(int *table, int index){
   for (i = 0; i < block->n; i++) block->ent[i] = (int)block + block->ent[i];
 }
 
-
 /* Relocate render groups and remap each run's texture selectors. */
 void tex_relocate_render_groups(RenderHeader *base, char *textures, unsigned char *map)
 {
@@ -508,7 +476,6 @@ void tex_relocate_render_groups(RenderHeader *base, char *textures, unsigned cha
     tex_draw_batches(groups, textures, map, count);
 }
 
-
 /* Copies four header bytes and turns two stored offsets into real addresses. */
 void load_copy_header_relocate_pointers(u8 *dest, u8 *src) {
     *(u8 *)(dest + 4) = *(u8 *)(src + 0);
@@ -519,23 +486,21 @@ void load_copy_header_relocate_pointers(u8 *dest, u8 *src) {
     *(u8 **)(dest + 0x20) = src + *(s32 *)(src + 8);
 }
 
-
 /* RAC1 loaders.c: load_level_chunk_from_disc. Reads the level's data from the
    disc table into the top of memory, below g_load_memory_ceiling; the ceiling is a linker
    address, so alignment is applied after subtracting the read size. */
 int LoadLevelChunkFromDisc(void)
 {
-    DiscToc *toc = &g_copy_setup_data;
-    int sectors = toc->level.size;
+    DiscTable *toc = &g_disc_table;
+    int sectors = toc->level_common.size;
     int bytes = ((sectors << 11) + 0x1057) & 0xFFFFF000;
     int addr = ((int)g_load_memory_ceiling - bytes) & -16;
 
     g_level_data_ptr = (int *)addr;
     *(unsigned int *)addr = 0x60;
-    load_read_disc_sectors_blocking((int)g_level_data_ptr + *g_level_data_ptr, toc->level.sector + toc->level_base, toc->level.size);
+    load_read_disc_sectors_blocking((int)g_level_data_ptr + *g_level_data_ptr, toc->level_common.sector + toc->misc_base, toc->level_common.size);
     return 1;
 }
-
 
 /* RAC1 loaders.c: service_level_archive_load. One step of the level archive
    load: while the disc is busy, counts frames and after 720 at full speed
@@ -567,21 +532,21 @@ int ServiceLevelArchiveLoad(void)
     }
     switch (g_loader_archives.stage) {
     case 0: {
-        DiscToc *toc = &g_copy_setup_data;
+        DiscTable *toc = &g_disc_table;
         unsigned int bytes;
 
-        bytes = ((toc->archive1.size << 11) + 4095) & 0xFFFFF000;
+        bytes = ((toc->level_gameplay.size << 11) + 4095) & 0xFFFFF000;
         g_loader_archives.archive1 = g_archive_end_address - bytes;
-        bytes = ((toc->archive0.size << 11) + 4095) & 0xFFFFF000;
+        bytes = ((toc->level_core.size << 11) + 4095) & 0xFFFFF000;
         g_loader_archives.archive0 = g_loader_archives.archive1 - bytes;
         g_load_header_flag[0] = 0;
-        load_read_disc_sectors_blocking(g_loader_archives.archive0, toc->archive0.sector + toc->archive_base, toc->archive0.size);
+        load_read_disc_sectors_blocking(g_loader_archives.archive0, toc->level_core.sector + toc->level_base, toc->level_core.size);
         g_loader_archives.stage++;
         break;
     }
     case 1:
-        load_read_disc_sectors_blocking(g_loader_archives.archive1, g_copy_setup_data.archive1.sector + g_copy_setup_data.archive_base,
-                      g_copy_setup_data.archive1.size);
+        load_read_disc_sectors_blocking(g_loader_archives.archive1, g_disc_table.level_gameplay.sector + g_disc_table.level_base,
+                      g_disc_table.level_gameplay.size);
         g_loader_archives.stage++;
         break;
     case 2:
@@ -610,7 +575,6 @@ int ServiceLevelArchiveLoad(void)
     }
     return 0;
 }
-
 
 /* Reads the part of the current chunk between this entry and the next one from the disc, when it is not empty. Always returns 1. */
 int load_chunk_part_from_disc(int index)
@@ -705,23 +669,21 @@ void load_clear_class_cache_table(void)
         table->slots[i] = -1;
 }
 
-
 extern s32 load_start_disc_entry(int, int, int, int);
 
 /* Looks the id up in the class table and starts loading it into the given cache slot if it is not already there. */
 void load_class_into_cache_slot(int id, int index)
 {
     int i = 0;
-    if (Fee2b87d1_D_0014B540.slots[0].w != id) {
+    if (Fee2b87d1_D_0014B540.slots[0].oclass != id) {
         while (++i < 48) {
-            if (Fee2b87d1_D_0014B540.slots[i].w == id) break;
+            if (Fee2b87d1_D_0014B540.slots[i].oclass == id) break;
         }
     }
     if (i == 48) return;
     if (Fee2b87d1_D_00152CD0.slots[index] == i) return;
     load_start_disc_entry(i, index, (int)((char *)&Fee2b87d1_D_00152CD0 + 0x40 + index * 0xC800), 0);
 }
-
 
 extern void load_class_into_cache_slot(int a0, int a1);
 
@@ -737,9 +699,9 @@ void load_class_into_cache_slot_synced(void *id, void *slotIndex)
 s32 load_is_class_cached(s32 value) {
     s32 i = 0;
     s32 *q;
-    if (Fee2b87d1_D_0014B540.slots[0].w != value) {
+    if (Fee2b87d1_D_0014B540.slots[0].oclass != value) {
         while (++i < 48) {
-            if (Fee2b87d1_D_0014B540.slots[i].w == value) break;
+            if (Fee2b87d1_D_0014B540.slots[i].oclass == value) break;
         }
     }
     if (i == 48) return 1;
@@ -768,7 +730,7 @@ void load_cached_moby_class(int id, int index, int *data)
     MobyClass *loaded;
 
     if (data[3]) {
-        char *src = (char *)data + data[2] - (g_copy_setup_data.slots[index].sector << 11);
+        char *src = (char *)data + data[2] - (g_disc_table.held_items[index].model.sector << 11);
 
         FlushCache(0);
         fast_decompress(src, &g_decode_header);
@@ -794,7 +756,7 @@ void load_cached_moby_class(int id, int index, int *data)
         }
     }
     {
-        char *src = (char *)data + data[0] - (g_copy_setup_data.slots[index].sector << 11);
+        char *src = (char *)data + data[0] - (g_disc_table.held_items[index].model.sector << 11);
 
         FlushCache(0);
         fast_decompress(src, &g_decode_header);

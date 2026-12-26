@@ -6,6 +6,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/water_header_slots.h"
 
 /* Counts and masks have unknown owning extents; these GP address views do not
  * give them invented small array bounds. The initializer consumes six masks. */
@@ -17,8 +18,7 @@ extern u8 *g_group_l20_member_table __attribute__((sda));
 extern u8 g_water_tile_grid[];
 extern u8 g_water_patch_parameters[];
 extern int g_water_patch_buffer[];
-typedef struct { int id, offsets[2], size; } WaterHeaderSlot;
-extern WaterHeaderSlot g_water_header_slots[];
+extern WaterHeaderSlots g_water_header_slots[];
 extern void level_start_fixed_effect(void);
 
 typedef struct {
@@ -28,7 +28,7 @@ typedef struct {
     u16 *masks;
     int *counts;
     int *buffer;
-    WaterHeaderSlot *slots;
+    WaterHeaderSlots *slots;
     int *slotCount, *used;
     u8 *owner;
     void (*draw)(void);

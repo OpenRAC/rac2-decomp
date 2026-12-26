@@ -6,18 +6,13 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
-
+#include "structs/collision.h"
 
 extern int game_is_id_in_list(int);
 
-typedef struct SelectionState {
-    char pad[0x18];
-    char *target;
-} SelectionState;
-
 extern int g_ground_check_inhibit __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern SelectionState g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern char *g_target_moby_list[];
 
 /* Walks the object list, rejects entries by type, range and the two angle limits around
@@ -141,14 +136,14 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
             if (!CollLine(origin, pos, 18, node, 0))
                 goto found;
             if (g_current_map_index == 11) {
-                Moby *target = g_collision_hit.target;
+                Moby *target = g_collision_hit.moby;
                 if (!target)
                     continue;
                 if (target->oclass == MOBY_CLASS_TURRET)
                     goto found;
             }
             {
-                Moby *target = g_collision_hit.target;
+                Moby *target = g_collision_hit.moby;
                 if (!target || !game_is_id_in_list(target->oclass)) continue;
             }
         found:

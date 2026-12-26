@@ -12,7 +12,7 @@ typedef struct { float u, v; } ScrollLayer;
 extern float g_frame_delta_scale;
 extern int g_dobbo_limits[];
 extern VecQuad g_water_sheet_prev_pos SDATA(D_L09_001B3100);
-extern u8 g_camera_l09_position[];
+extern Vec4 g_camera_l09_position[];
 extern u8 *g_dobbo_point_table;
 extern ScrollLayer g_water_layer_uv_offsets[] MACRO_ADDR;
 extern float g_water_sheet_uv_scales[] SDATA(D_L09_001AEC38);
@@ -45,7 +45,7 @@ void water_sheet_update(Moby *object)
                 g_water_layer_uv_offsets[i].v = 0.0f;
             }
         }
-        qcopy(&g_water_sheet_prev_pos, g_camera_l09_position);
+        qcopy(&g_water_sheet_prev_pos, (u8 *)g_camera_l09_position);
         g_water_sheet_base_z = state->base_height;
         return;
     }
@@ -72,9 +72,9 @@ void water_sheet_update(Moby *object)
         }
     }
     { Hero *h = &g_hero; h->dive_lockout = 2; }
-    FastVecSub(delta, g_camera_l09_position, &g_water_sheet_prev_pos);
-    qcopy(&g_water_sheet_prev_pos, g_camera_l09_position);
-    if (!(state->lowest_camera_z < *(float *)(g_camera_l09_position + 8)))
+    FastVecSub(delta, (u8 *)g_camera_l09_position, &g_water_sheet_prev_pos);
+    qcopy(&g_water_sheet_prev_pos, (u8 *)g_camera_l09_position);
+    if (!(state->lowest_camera_z < g_camera_l09_position[0].f[2]))
         return;
 
     for (i = 0; i < 2; i++) {

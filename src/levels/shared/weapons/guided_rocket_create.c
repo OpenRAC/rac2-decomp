@@ -8,8 +8,8 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/collision.h"
 
-typedef struct { char pad0[0x18]; char *moby; } Hit;
 typedef struct {
     float vel[4];
     s16 life;
@@ -46,7 +46,7 @@ extern int g_active_tether_object MACRO_ADDR;
 extern unsigned int g_guided_rocket_slot MACRO_ADDR;
 extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
-extern Hit g_collision_result;
+extern CollisionHit g_collision_result;
 typedef struct { char pad[0x150]; float v[4]; } View;
 #define VIEW (((View *)g_camera_l00_state)->v)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up. */

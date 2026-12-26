@@ -8,16 +8,14 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "globals/player_stats.h"
+#include "globals/loader_archives.h"
+#include "globals/slot_entry.h"
+#include "globals/scene_trigger.h"
 
 typedef union { unsigned char b[0x400]; short h[0x200]; unsigned short uh[0x200]; int i[0x100];
                 char *p[0x100]; unsigned long long d[0x80]; VecQuad q[0x40]; } Blk;
 typedef struct { int i[0x40]; } Hdr;
-typedef struct {
-    unsigned char pad0[0x1A];
-    short h1A;
-    int i1C;
-} Slot32;
 typedef struct { char *data; int count; int pad8[2]; } Frame;
 typedef struct {
     Frame *frames;
@@ -28,15 +26,14 @@ typedef struct {
     unsigned char sequence_count;
     unsigned char slot_count;
     unsigned char padE[0x28 - 0xE];
-    Slot32 *slots;
+    SlotEntry *slots;
     unsigned char pad2C[0x48 - 0x2C];
     int sequences[1];
 } Bank;
 
 extern int g_level_load_context[];
 extern int g_tutorial_points[];
-typedef struct { int stage, busy; int *archive0; int archive1; } ArchiveLoad;
-extern ArchiveLoad g_loader_archives MACRO_ADDR;
+extern LoaderArchives g_loader_archives MACRO_ADDR;
 typedef struct { int offset; unsigned short kind; unsigned short pad6; int pad8[2]; } TexRef;
 typedef struct { short off; short count; } Span;
 extern int g_current_map_index;
@@ -77,14 +74,12 @@ extern int g_level_chunk_base;
 extern VecQuad g_level_quad_first MACRO_ADDR, g_level_quad_second MACRO_ADDR, g_level_quad_third MACRO_ADDR, g_level_quad_fourth MACRO_ADDR;
 extern int g_level_quad_source;
 extern int g_tfrag_count;
-extern Slot32 *g_slot_table;
+extern SlotEntry *g_slot_table;
 extern int g_slot_count;
 extern char g_str_register_class_debug[];
 extern char g_str_register_class_span_format[];
 extern short g_load_entry_index[];
-typedef struct { unsigned char pad0[0xA]; unsigned char enabled; } Global;
-extern Global g_player_stats MACRO_ADDR;
-typedef struct { int pad[2]; int f8; } SceneTrigger;
+extern PlayerStats g_player_stats MACRO_ADDR;
 extern SceneTrigger g_scene_trigger MACRO_ADDR;
 extern int g_moby_array_base __attribute__((sda));
 extern int g_moby_array_end_sentinel[] MACRO_ADDR;
@@ -334,7 +329,7 @@ int LoadLevelArchiveResources_us2(int load, int resume)
         span = (Span *)remap_table;
         {
             int nslots = span->count;
-            g_slot_table = (Slot32 *)base;
+            g_slot_table = (SlotEntry *)base;
             g_slot_count = nslots;
             mem_copy_aligned(base, remap_table + span->off, nslots * 32);
             span++;
@@ -342,13 +337,13 @@ int LoadLevelArchiveResources_us2(int load, int resume)
         }
         remap_entry = remap_table + span->off;
         for (def_index = 0; def_index < g_slot_count; def_index++) {
-            if (g_slot_table[def_index].h1A >= span->count) {
+            if (g_slot_table[def_index].h1_a >= span->count) {
                 STUB_printf(g_str_register_class_debug);
-                g_slot_table[def_index].h1A = -1;
+                g_slot_table[def_index].h1_a = -1;
             } else {
-                g_slot_table[def_index].h1A = *(unsigned short *)(remap_entry + g_slot_table[def_index].h1A * 4);
+                g_slot_table[def_index].h1_a = *(unsigned short *)(remap_entry + g_slot_table[def_index].h1_a * 4);
             }
-            g_slot_table[def_index].i1C = 0;
+            g_slot_table[def_index].i1_c = 0;
         }
         end = base + 0x3F;
         span++;
@@ -363,8 +358,8 @@ int LoadLevelArchiveResources_us2(int load, int resume)
                     first = *(int *)remap_entry;
                     remap_entry += 4;
                     for (k = 0; k < g_sound_bank_table[cls]->slot_count; k++, remap_entry += 4) {
-                        g_sound_bank_table[cls]->slots[k].h1A = *(unsigned short *)remap_entry;
-                        g_sound_bank_table[cls]->slots[k].i1C = first + 1;
+                        g_sound_bank_table[cls]->slots[k].h1_a = *(unsigned short *)remap_entry;
+                        g_sound_bank_table[cls]->slots[k].i1_c = first + 1;
                     }
                 }
             }
@@ -384,7 +379,7 @@ int LoadLevelArchiveResources_us2(int load, int resume)
         RestoreSavedHeroState();
     else
         mem_clear_work_areas();
-    g_scene_trigger.f8 = 0;
+    g_scene_trigger.unk_008 = 0;
     if (g_player_stats.enabled != 0) {
         int m;
         for (m = g_moby_array_base; m != g_moby_array_end_sentinel[0]; m += 0x100)

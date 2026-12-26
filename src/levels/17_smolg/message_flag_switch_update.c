@@ -12,9 +12,9 @@ extern u8 g_game_flag_table[];
    expands an access to an object of unknown size (the incomplete sda arrays), and
    through $gp (the SDATA views of the same storage). */
 extern s32 g_message_switch_state[] __attribute__((sda));
-extern s32 D_L17_001B27CC_gp SDATA(D_L17_001B27CC);
+extern s32 g_message_switch_state_gp SDATA(D_L17_001B27CC);
 extern f32 g_message_switch_float_param[] __attribute__((sda));
-extern f32 D_L17_001B2868_gp SDATA(D_L17_001B2868);
+extern f32 g_message_switch_float_param_gp SDATA(D_L17_001B2868);
 
 
 /* Switches between two settings depending on a player message flag and sets two level
@@ -26,9 +26,9 @@ void message_flag_switch_update(Moby *self) {
     self->update_dist = 0xFF;
     if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_00) != 0) {
         g_message_switch_state[0] = 2;
-        D_L17_001B2868_gp = 55.0f;
+        g_message_switch_float_param_gp = 55.0f;
     } else if (g_message_switch_state[0] == 2) {
-        D_L17_001B27CC_gp = 0;
+        g_message_switch_state_gp = 0;
     }
 
     mode = self->state;

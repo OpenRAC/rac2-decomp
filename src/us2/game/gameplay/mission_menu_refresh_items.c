@@ -1,61 +1,39 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
+#include "globals/ship_weapon_menu_items.h"
 
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
-extern int g_mission_menu_depth __attribute__((sda)), g_mission_select_enabled __attribute__((sda)), g_mission_menu_result __attribute__((sda));
-extern int g_mission_menu_flag __attribute__((sda));
-extern int g_mission_menu_ids[4] __attribute__((sda));
+extern int g_ship_weapon_menu_depth __attribute__((sda)), g_ship_weapon_menu_enabled __attribute__((sda)), g_ship_weapon_menu_result __attribute__((sda));
+extern int g_ship_weapon_menu_held __attribute__((sda));
+extern int g_ship_weapon_menu_slots[4] __attribute__((sda));
 extern int g_notice_owner MACRO_ADDR;
 extern UiState *g_ui MACRO_ADDR;
-extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
+extern char *g_ui_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
-extern void mission_select_refresh_us2(void), mission_menu_refresh_items_us2(void);
+extern void update_ship_weapon_menu_enable_us2(void), refresh_ship_weapon_menu_items_us2(void);
 extern void circle_menu_position_label_us2(void *), circle_menu_set_enabled_us2(void *, int), circle_menu_set_selection_us2(void *, int);
 extern int direction_list_update(void *, void *);
 extern void direction_list_reset(void *);
 
 extern void circle_menu_set_entry_mode_us2(char *, int, int);
 
-/* Mission record table entry (0x28 bytes). */
-typedef struct {
-    unsigned short id;           /* +0x00 */
-    short pad02;
-    int next;                    /* +0x04 */
-    int pad08[4];
-    int state;                   /* +0x18 */
-    short count;                 /* +0x1C */
-    short pad1E;
-    int level;                   /* +0x20 */
-    int flag;                    /* +0x24 */
-} MissionRecord;
+extern ShipItem g_ship_items[];
+extern ShipWeaponMenuItems g_ship_weapon_menu_items[];
 
-/* Item of the mission selection menu (0x18 bytes). */
-typedef struct {
-    int first;                   /* +0x00 */
-    int second;                  /* +0x04 */
-    int color;                   /* +0x08 */
-    float angle;                 /* +0x0C */
-    short id;                    /* +0x10 */
-    short pad12;
-    int text;                    /* +0x14 */
-} MissionMenuItem;
-
-extern MissionRecord g_mission_records[];
-extern MissionMenuItem g_mission_menu_items[];
-
-/* mission_menu_refresh_items_us2, the v2.00 copy of RefreshMissionMenuItems: the same refresh of the four mission menu
-   items, without the item id store. */
-void mission_menu_refresh_items_us2(void) {
+/* refresh_ship_weapon_menu_items_us2, the v2.00 copy of refresh_ship_weapon_menu_items: the same four entries of the weapon
+   wheel, without the name. */
+void refresh_ship_weapon_menu_items_us2(void) {
     int i;
     int *ids;
     if (g_ui != 0) {
-        ids = g_mission_menu_ids;
+        ids = g_ship_weapon_menu_slots;
         for (i = 0; i < 4; i++) {
-            int idx = table_find_last_used_entry(ids[i]);
+            int idx = ship_item_get_owned_level(ids[i]);
             if (idx >= 0) {
-                g_mission_menu_items[i].second = g_mission_records[idx].count;
-                g_mission_menu_items[i].color = g_mission_records[idx].flag >= 1 ? 0x6029A1FF : 0x60F0F0B0;
+                g_ship_weapon_menu_items[i].second = g_ship_items[idx].icon;
+                g_ship_weapon_menu_items[i].color = g_ship_items[idx].level >= 1 ? 0x6029A1FF : 0x60F0F0B0;
                 circle_menu_set_entry_mode_us2(&g_ui->circle_menu, i, 0);
             } else {
                 circle_menu_set_entry_mode_us2(&g_ui->circle_menu, i, 2);
@@ -64,44 +42,44 @@ void mission_menu_refresh_items_us2(void) {
     }
 }
 
-/* Runs the mission select menu: handles the button, picks an item and updates the circle menu. Returns the chosen item or -1. */
-int mission_menu_update_us2(void) {
+/* Runs the ship's weapon wheel: handles the button, picks a weapon and updates the circle menu. Returns the chosen item or -1. */
+int update_ship_weapon_menu_us2(void) {
  int result, changed;
- if (g_mission_menu_depth == 0) return -1;
+ if (g_ship_weapon_menu_depth == 0) return -1;
  if (g_notice_owner != 0) return -1;
- if (D_001A8CFC_gp != 0) {
-  mission_select_refresh_us2();
+ if (g_ui_gp != 0) {
+  update_ship_weapon_menu_enable_us2();
   {
    int enabled = 0;
-   switch (g_mission_select_enabled) {
+   switch (g_ship_weapon_menu_enabled) {
     case 0: return -1;
     case 1:
      changed = 0;
-     mission_menu_refresh_items_us2();
+     refresh_ship_weapon_menu_items_us2();
      if (g_pad_state.held_unmasked & PAD_TRIANGLE) {
-      g_mission_menu_flag = 1;
+      g_ship_weapon_menu_held = 1;
       g_pad_state.mode = 2;
-     } else if (g_mission_menu_flag != 0) {
-      g_mission_menu_flag = 0;
+     } else if (g_ship_weapon_menu_held != 0) {
+      g_ship_weapon_menu_held = 0;
       changed = 1;
      }
      circle_menu_position_label_us2(&g_ui->circle_menu);
-     enabled = g_mission_menu_flag;
+     enabled = g_ship_weapon_menu_held;
      break;
     default: changed = 0; break;
    }
    circle_menu_set_enabled_us2(&g_ui->circle_menu, enabled);
   }
   result = direction_list_update(&g_ui->direction_list, (MenuInput *)&g_pad_state);
-  if (result >= 0 && table_find_last_used_entry(g_mission_menu_ids[result]) < 0) result = -1;
+  if (result >= 0 && ship_item_get_owned_level(g_ship_weapon_menu_slots[result]) < 0) result = -1;
   if (changed) {
-   direction_list_reset(D_001A8CFC_gp + 0x3CD48);
-   if (g_mission_menu_result < 0) g_mission_menu_result = result;
+   direction_list_reset(g_ui_gp + 0x3CD48);
+   if (g_ship_weapon_menu_result < 0) g_ship_weapon_menu_result = result;
   }
   circle_menu_set_selection_us2(&g_ui->circle_menu, result);
   return changed ? result : -1;
  }
- g_mission_menu_depth--;
- if (g_mission_menu_depth < 0) g_mission_menu_depth = 0;
+ g_ship_weapon_menu_depth--;
+ if (g_ship_weapon_menu_depth < 0) g_ship_weapon_menu_depth = 0;
  return 0;
 }

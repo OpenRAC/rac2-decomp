@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
+#include "globals/menu_source_entry_data.h"
+#include "globals/menu_entry_entry_data.h"
 
 /* the level's table of two floats */
 typedef struct {
@@ -36,7 +38,6 @@ extern f32 ref_L04_003A1868_05 __attribute__((sda));
 extern u32 ref_L04_003A1868_06 __attribute__((sda));
 extern void *g_water_lighting_setup_args[3] MACRO_ADDR;
 
-
 /* Sets the level's lighting values: the light direction comes from the angle
    fast_arc_tan gives for the table's two floats, scaled by 1/sqrt(3). Stores
    its three arguments in the level's pointer table. */
@@ -72,12 +73,10 @@ void level_setup_lighting(void *first, void *second, void *third) {
     g_water_lighting_setup_args[2] = third;
 }
 
-typedef struct { unsigned short id, kind; void *callback; unsigned short value, pad; } InitEntry12;
 extern int g_menu_entry_ids[];
-typedef struct { unsigned short id, pad, value; char rest[6]; } SourceEntry12;
-extern SourceEntry12 g_menu_l04_source_entries[];
+extern MenuSourceEntryData g_menu_l04_source_entries[];
 extern char g_menu_l04_entry_callback[];
-extern InitEntry12 g_menu_l04_entry_list[];
+extern MenuEntryEntryData g_menu_l04_entry_list[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_menu_volatile_ptr __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_menu_l04_state;

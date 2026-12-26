@@ -13,7 +13,7 @@
 extern char g_spawn_point[];
 extern float g_pickup_pull_distance;
 extern float g_enemy_random_scale;
-extern float D_L22_001AF308_gp SDATA(D_L22_001AF308);
+extern float g_enemy_random_scale_gp SDATA(D_L22_001AF308);
 extern float g_spin_effect_rate __attribute__((sda));
 extern float g_spin_effect_offset_a __attribute__((sda));
 extern float g_spin_effect_offset_b __attribute__((sda));
@@ -122,7 +122,7 @@ void spinning_effect_update_alt_pal(Moby *moby) {
             float *random = scratch.late.random;
             char *dir = (char *)moby + 0xc0 + math_random_int_below(2) * 16;
             float f;
-            if (math_random_int_below(2)) f = D_L22_001AF308_gp;
+            if (math_random_int_below(2)) f = g_enemy_random_scale_gp;
             else f = -g_enemy_random_scale;
             FastVecScale(random, dir, f);
             FastVecAdd(moby->position, moby->position, scratch.late.random);

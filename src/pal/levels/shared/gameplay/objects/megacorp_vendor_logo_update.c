@@ -25,7 +25,7 @@ void megacorp_vendor_logo_update_pal(Moby *moby)
 
         moby->rot[2] = FastAddRotations(moby->rot[2], spin);
         vars->angle = FastAddRotations(vars->angle, spin * -2.0f);
-        build_axis_rotation_quaternion(vars->joint.quat, 2, vars->angle);
+        build_axis_rotation_quaternion(vars->joint.quat.f, 2, vars->angle);
         break;
     }
     }

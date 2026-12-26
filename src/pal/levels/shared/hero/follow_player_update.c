@@ -11,10 +11,9 @@
 #include "game/text.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "structs/usage_stat.h"
 
-typedef struct { char pad[0x168]; u16 sentinel; } HudResident;
-extern HudResident g_subtitle_history;
-
+extern UsageStat g_subtitle_history[];
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_follow_state_words[];
@@ -61,9 +60,9 @@ void follow_player_update_pal(u8 *object)
         FastVecAdd(object+0x10,position,vars->last_position);
         if (fast_dec_word_timer((int *)&vars->hop_delay) && fast_vec_dist(object+0x10,g_hero.motion.pos)<1.75f) {
             if (!g_hero.items[0].thrown && !g_hero.vehicle_mode) {
-                if (g_subtitle_history.sentinel<65535 && *(int *)((u8 *)g_follow_state_words + 0)==0 && *(int *)((u8 *)g_follow_state_words + 0x24)==-1) {
+                if (g_subtitle_history[30].count<65535 && *(int *)((u8 *)g_follow_state_words + 0)==0 && *(int *)((u8 *)g_follow_state_words + 0x24)==-1) {
                     subtitle_request_voice_line(0x9C7,30);
-                    g_subtitle_history.sentinel=-1;
+                    g_subtitle_history[30].count=-1;
                 }
                 if (g_hero.items[0].item_id == ITEM_WRENCH) {
                     if ((int)g_hero.items[0].moby) {
@@ -106,7 +105,7 @@ leaveActive:
         (vars->line_kind)++;
         if (vars->line_kind==3 || vars->line_kind==6) subtitle_request_voice_line(0x9C7,30);
         if (vars->roll>=1.0f) {
-            if (g_current_map_index==26) g_subtitle_history.sentinel=-1;
+            if (g_current_map_index==26) g_subtitle_history[30].count=-1;
             vars->roll=1.0f;
             moby_set_state(object,4,-1);
         } else {

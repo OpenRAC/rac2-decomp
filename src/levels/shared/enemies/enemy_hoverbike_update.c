@@ -8,13 +8,12 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/math.h"
-
-typedef struct { VecQuad v[3]; } __attribute__((aligned(16))) Axes4045E0;
+#include "globals/hoverbike_axes.h"
 
 extern char g_camera_l04_position[];
 extern VecQuad g_collision_quad;
 /* const: retail loads the three rows past the flag stores before them. */
-extern const Axes4045E0 g_hoverbike_axes;
+extern const HoverbikeAxes g_hoverbike_axes;
 
 extern void racer_compute_route_lengths(u8 *);
 extern void UpdateRouteFollowerPace(u8 *, u8 *);
@@ -39,7 +38,7 @@ void enemy_hoverbike_update(Moby *bike)
     u8 *src;
     f32 *phases;
     union {
-        Axes4045E0 axes;
+        HoverbikeAxes axes;
         f32 d[4];
     } u;
     f32 scale;
@@ -74,14 +73,14 @@ void enemy_hoverbike_update(Moby *bike)
         racer_compute_route_lengths(bike);
         bike->state = 1;
         *(s32 *)&vars->info.aim_height = 0;
-        axis_row0 = g_hoverbike_axes.v[0];
-        axis_row1 = g_hoverbike_axes.v[1];
-        axis_row2 = g_hoverbike_axes.v[2];
+        axis_row0 = g_hoverbike_axes.unk_000[0];
+        axis_row1 = g_hoverbike_axes.unk_000[1];
+        axis_row2 = g_hoverbike_axes.unk_000[2];
         bike->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         bike->lod_dist = 1;
-        u.axes.v[0] = axis_row0;
-        u.axes.v[1] = axis_row1;
-        u.axes.v[2] = axis_row2;
+        u.axes.unk_000[0] = axis_row0;
+        u.axes.unk_000[1] = axis_row1;
+        u.axes.unk_000[2] = axis_row2;
         scale = bike->scale / bike->pclass->scale;
         src = (u8 *)&u.axes;
         for (i = 2; i >= 0; i--) {

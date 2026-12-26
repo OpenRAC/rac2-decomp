@@ -1,16 +1,9 @@
 #include "common.h"
 #include "game/render.h"
+#include "globals/screen_adjust_offsets.h"
 
-/* Separate from the SDK unit; -fno-strength-reduce preserves the two
- * eight-byte cursor advances for each sprite's corner pair. */
-typedef struct {
-    char pad[0x150];
-    short x;
-    short y;
-} ScreenDF838;
-extern ScreenDF838 g_screen_adjust_offsets;
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern int *volatile g_dma_packet_cursor MACRO_ADDR;
-
 
 /* Draws a screen-wide set of thin sprite strips that prepare the buffer used for shadows. */
 void gfx_shadow_buffer_init_strips_draw(void)
@@ -25,8 +18,8 @@ void gfx_shadow_buffer_init_strips_draw(void)
     int step;
     long *corners;
 
-    screen_width = g_screen_adjust_offsets.x;
-    screen_height = g_screen_adjust_offsets.y;
+    screen_width = g_screen_adjust_offsets.width;
+    screen_height = g_screen_adjust_offsets.height;
     strip_count = screen_width / 32;
 
     VU1_addGSregister(0x42, 0x64);

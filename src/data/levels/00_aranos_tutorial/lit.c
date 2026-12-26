@@ -47,7 +47,7 @@ f32 g_glow_angle_a DATA_SECTION(D_L00_001A7CF4) = {
 #include "data_inc/D_L00_001A7CF4.inc"
 };
 
-f32 g_glow_scale DATA_SECTION(D_L00_001A7CF8) = {
+f32 D_L00_001A7CF8 DATA_SECTION(D_L00_001A7CF8) = {
 #include "data_inc/D_L00_001A7CF8.inc"
 };
 
@@ -99,27 +99,27 @@ u8 g_hero_l00_action_data[8] DATA_SECTION(D_L00_001A7E00) = {
 #include "data_inc/D_L00_001A7E00.inc"
 };
 
-f32 g_hero_effect_fade_table[12] DATA_SECTION(D_L00_001A7E10) = {
+f32 D_L00_001A7E10[12] DATA_SECTION(D_L00_001A7E10) = {
 #include "data_inc/D_L00_001A7E10.inc"
 };
 
-s32 g_hero_manipulator_ids[7] DATA_SECTION(D_L00_001A7E40) = {
+s32 D_L00_001A7E40[7] DATA_SECTION(D_L00_001A7E40) = {
 #include "data_inc/D_L00_001A7E40.inc"
 };
 
-Words128 g_hero_effect_quat_table[4] DATA_SECTION(D_L00_001A7E60) = {
+Words128 D_L00_001A7E60[4] DATA_SECTION(D_L00_001A7E60) = {
 #include "data_inc/D_L00_001A7E60.inc"
 };
 
-Words128 g_hero_effect_scale_table[4] DATA_SECTION(D_L00_001A7EA0) = {
+Words128 D_L00_001A7EA0[4] DATA_SECTION(D_L00_001A7EA0) = {
 #include "data_inc/D_L00_001A7EA0.inc"
 };
 
-Words128 g_hero_effect_translation_table[4] DATA_SECTION(D_L00_001A7EE0) = {
+Words128 D_L00_001A7EE0[4] DATA_SECTION(D_L00_001A7EE0) = {
 #include "data_inc/D_L00_001A7EE0.inc"
 };
 
-s32 g_hero_effect_manipulator_ids[4] DATA_SECTION(D_L00_001A7F20) = {
+s32 D_L00_001A7F20[4] DATA_SECTION(D_L00_001A7F20) = {
 #include "data_inc/D_L00_001A7F20.inc"
 };
 

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/effect_record.h"
 #include "pvars/falling_chunk.h"
 #include "pvars/thrown_burst.h"
@@ -14,27 +13,18 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "structs/camera.h"
+#include "globals/health_drain_slots.h"
 
 extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *p, float *v);
 
-
 extern void FastVecSub(float *off, float *v, char *p);
-
 
 #define RAC2_T_VEC16_FC936841D
 
-
-typedef struct {
-    u8 field00[0x14];
-    void *field14;
-    u8 field18[8];
-} NativeObjectSearchRecord32;
-
-extern CameraShake g_active_camera;
-
+extern CameraSystem g_active_camera;
 
 extern void F8411efa9_FUN_00328CA8(char *pkt);
 
@@ -54,7 +44,6 @@ extern void F8411efa9_FUN_00280B90(char *pkt, float *matrix, int mode);
 
 extern float math_random_angle(void);
 
-
 extern float FastCos(float a);
 
 extern float FastSin(float a);
@@ -63,14 +52,11 @@ extern int math_random_int_range(int a, int b);
 
 extern int math_random_int_below(int a);
 
-
-extern NativeObjectSearchRecord32 g_health_l00_drain_slots[];
+extern HealthDrainSlots g_health_l00_drain_slots[];
 
 extern unsigned char *g_hit_result[];
 
-
 extern char g_str_hero_hit_by_object_debug[];
-
 
 extern void STUB_printf(const char *, ...);
 
@@ -92,11 +78,9 @@ extern void vec_build_spherical_offset(void *, float, float, float);
 
 extern void FastVecAdd(void *, void *, void *);
 
-
 extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *p, float *v);
-
 
 #ifndef RAC2_T_VEC16_FC936841D
 #endif
@@ -282,7 +266,6 @@ typedef struct {
     int pad3C;
 } F328Tail;
 
-
 typedef struct {
     char pad[0x4C];
     int count;
@@ -350,10 +333,10 @@ void part_draw_object_particle(char *self)
     *(int *)(packet + 0x40) = color;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.position[0] - *(float *)(self + 0),
-                            g_active_camera.position[1] - *(float *)(self + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(self, &g_active_camera.position[0]),
-                             g_active_camera.position[2] - *(float *)(self + 8));
+    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(self + 0),
+                            g_active_camera.pos[1] - *(float *)(self + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(self, &g_active_camera.pos[0]),
+                             g_active_camera.pos[2] - *(float *)(self + 8));
     rotation[0] = *(float *)(self + 0x24);
 
     euler_to_matrix(matrix, rotation);
@@ -547,14 +530,14 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
     *(long long *)(packet + 120) = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.position[0] - *(float *)(pos + 0),
-                            g_active_camera.position[1] - *(float *)(pos + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.position[0]),
-                             g_active_camera.position[2] - *(float *)(pos + 8));
+    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(pos + 0),
+                            g_active_camera.pos[1] - *(float *)(pos + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
+                             g_active_camera.pos[2] - *(float *)(pos + 8));
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
-    FastVecSub(offset, &g_active_camera.position[0], pos);
+    FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -589,14 +572,14 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     *(long long *)(packet + 120) = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.position[0] - *(float *)(pos + 0),
-                            g_active_camera.position[1] - *(float *)(pos + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.position[0]),
-                             g_active_camera.position[2] - *(float *)(pos + 8));
+    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(pos + 0),
+                            g_active_camera.pos[1] - *(float *)(pos + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
+                             g_active_camera.pos[2] - *(float *)(pos + 8));
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
-    FastVecSub(offset, &g_active_camera.position[0], pos);
+    FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -622,7 +605,7 @@ s32 part_find_effect_slot_by_object(void *object) {
     s32 result = -1;
     s32 index;
     for (index = 0; index < 30; index++) {
-        if (g_health_l00_drain_slots[index].field14 == object) {
+        if (g_health_l00_drain_slots[index].object == object) {
             result = index;
             break;
         }

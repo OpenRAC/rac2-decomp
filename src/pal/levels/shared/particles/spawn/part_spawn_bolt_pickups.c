@@ -2,21 +2,13 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/player_stats.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_overlay_bolt_limit_flags[] __attribute__((section(".sdata")));
 extern char g_overlay_bolt_target_rate[];
 extern int g_overlay_bolt_limit_enabled;
-typedef struct {
-    unsigned char pad0[0x0A];
-    unsigned char x0A;
-    unsigned char x0B;
-    unsigned char pad0C[0x08];
-    int x14;
-    unsigned char pad18[0x1A];
-    unsigned char x32;
-} Global;
-extern Global g_player_stats __attribute__((section(".sdata")));
+extern PlayerStats g_player_stats __attribute__((section(".sdata")));
 extern int g_level_idle_frame_counts[], g_level_bolt_scores[];
 extern char *g_overlay_path_table[];
 extern char g_overlay_str_bolt_rate_very_low[], g_overlay_str_bolt_rate_low[], g_overlay_str_bolt_rate_high[], g_overlay_str_bolt_count_negative[];
@@ -49,10 +41,10 @@ void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
     if (!flags || (!low && !high)) return;
     if (low <= 0) low=1;
     value=math_random_int_below(high-low+1)+low;
-    if (g_player_stats.x0A || g_player_stats.x0B) value*=2;
+    if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) value*=2;
     if (value<500 && enabled && g_level_idle_frame_counts[g_current_map_index]) {
         int rate=g_level_bolt_scores[g_current_map_index]*3000/g_level_idle_frame_counts[g_current_map_index];
-        if (g_player_stats.x0A || g_player_stats.x0B) rate/=2;
+        if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) rate/=2;
         #define limit ((int)g_overlay_bolt_target_rate)
         if (rate<limit/2) {
             if (rate<=limit*3/10) {
@@ -62,7 +54,7 @@ void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
                 STUB_printf(g_overlay_str_bolt_rate_low,(limit*19/30-rate)/(limit/15));
                 value=value*(limit*19/30-rate)/(limit/15);
             }
-            if (g_player_stats.x0B) {
+            if (g_player_stats.has_double_bolts_2) {
                 if(value>limit*10/3) value=limit*10/3;
             } else if(value>limit*5/3) value=limit*5/3;
         } else if (limit<rate) {
@@ -94,8 +86,8 @@ void part_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
         }}}}}
 #undef TAKE
 #undef TAKE_MIN
-        if (g_player_stats.x32) remaining /= g_player_stats.x32;
-        g_player_stats.x14 += remaining;
+        if (g_player_stats.multiplier) remaining /= g_player_stats.multiplier;
+        g_player_stats.extra += remaining;
     } else {
 #define SPLIT(n, denom) if (remaining >= denom) { q = remaining / denom; n = q; remaining -= n * denom; }
         SPLIT(thousands, 1000); SPLIT(fivehundreds, 500); SPLIT(hundreds, 100);

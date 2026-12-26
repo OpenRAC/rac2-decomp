@@ -16,8 +16,8 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/camera.h"
-typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
-extern RumbleWave g_blitz_gun_rumble_waves[];
+#include "globals/blitz_gun_rumble_waves.h"
+extern BlitzGunRumbleWaves g_blitz_gun_rumble_waves[];
 extern float g_blitz_gun_euler_angles[4] __attribute__((sda));
 extern unsigned int g_blitz_startup_ticks __attribute__((sda));
 extern unsigned int g_blitz_delay_ticks_a __attribute__((sda));

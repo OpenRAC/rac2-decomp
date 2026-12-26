@@ -8,10 +8,10 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "globals/hero_state_fields.h"
+#include "globals/d_l000025be101.h"
 
 extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
-
 
 extern void DrawHeroGlowQuads();
 
@@ -19,70 +19,38 @@ extern int math_is_below_plane_within_depth(float value);
 
 #ifndef RAC2_T_RESIDENTSTATE_FD160FB9C
 #define RAC2_T_RESIDENTSTATE_FD160FB9C
-typedef struct {
-    u8 pad000[0x1b8];
-    int f1B8;
-    u8 pad1bc[0x222 - 0x1bc];
-    short s222;
-    u8 pad224[0xc2c - 0x224];
-    int fC2C;
-    u8 padc30[0x149d - 0xc30];
-    u8 b149D;
-    u8 pad149e[0x2290 - 0x149e];
-    u8 *p2290;
-    int f2294;
-    u8 pad2298[0x22b8 - 0x2298];
-    u8 b22B8;
-    u8 pad22b9[0x22bb - 0x22b9];
-    u8 b22BB;
-    u8 pad22bc[0x22bf - 0x22bc];
-    u8 b22BF;
-    u8 pad22c0[0x24ec - 0x22c0];
-    short s24EC;
-} ResidentState;
 #endif
 
-extern ResidentState g_hero_state_fields;
+extern HeroStateFields g_hero_state_fields;
 
 extern int g_current_map_index_small __attribute__((sda));
 
-
 extern float ApproachValue(float *p, float a, float b);
-
 
 #ifndef RAC2_T_V4_FBFDC087A
 #define RAC2_T_V4_FBFDC087A
 #endif
 
-
 extern void euler_to_matrix(float *m, char *p);
-
 
 extern void multiply_matrix(float *m, float *m2, float *e);
 
-
 extern void mat_get_euler_angles(float *m, char *p);
 
-
 extern void func_L00_002A9FE8_1(void *, float, float, float);
-
 
 #ifndef RAC2_T_S36_F39E097FB
 #define RAC2_T_S36_F39E097FB
 typedef struct { int w[9]; } S36;
 #endif
 
-
 extern S36 g_effect_l00_record_buffer;
 
 extern void mat_transform_array(int, int, S36 *, char *);
 
-
 extern void *part_spawn_ripple(float *a0, float *a1, int a2, float a3, float a4);
 
-
 extern void hero_build_relative_offset(char *target, float value, float zero, float scale, int mode);
-
 
 extern int hero_slot_item_id(int index);
 
@@ -96,12 +64,9 @@ typedef struct {
 } HeroBlock;
 #endif
 
-
 extern short D_L00_001BF220_2[];
 
-
 extern void hero_build_relative_point(f32 *, s32, f32, f32, f32);
-
 
 typedef struct {
     u8 prefix[0x1220];
@@ -110,27 +75,26 @@ typedef struct {
     s32 field1244, field1248;
 } NativeIndexedFieldsView;
 
-
 /* Reads a resident mode word and the kind byte of a pointer field, then for kind 3, 4 or 20 tests two float thresholds through a predicate and triggers a four-argument action with selector zero or one. */
 void hero_check_targeting_triggers(void)
 {
     int selector;
 
-    if (g_hero_state_fields.f2294 == 2) {
-        if (g_hero_state_fields.f1B8 < 15)
+    if (g_hero_state_fields.unk_2294 == 2) {
+        if (g_hero_state_fields.f1_b8 < 15)
             return;
     }
 
-    selector = g_hero_state_fields.b149D;
+    selector = g_hero_state_fields.b149_d;
 
-    if (g_hero_state_fields.f2294 == 2) {
-        if (g_hero_state_fields.f1B8 == 22)
+    if (g_hero_state_fields.unk_2294 == 2) {
+        if (g_hero_state_fields.f1_b8 == 22)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
     }
 
-    switch (g_hero_state_fields.p2290[67]) {
+    switch (g_hero_state_fields.unk_2290[67]) {
     case 3:
-        if (g_hero_state_fields.fC2C != 0)
+        if (g_hero_state_fields.f_c2_c != 0)
             return;
         if (math_is_below_plane_within_depth(49.5f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
@@ -138,7 +102,7 @@ void hero_check_targeting_triggers(void)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     case 4:
-        if (g_hero_state_fields.fC2C != 0)
+        if (g_hero_state_fields.f_c2_c != 0)
             return;
         if (math_is_below_plane_within_depth(12.5f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
@@ -146,7 +110,7 @@ void hero_check_targeting_triggers(void)
             hero_play_footstep_sound_dust(selector, 1, 1, 30);
         return;
     case 20:
-        if (g_hero_state_fields.fC2C != 0)
+        if (g_hero_state_fields.f_c2_c != 0)
             return;
         if (math_is_below_plane_within_depth(8.0f) != 0)
             hero_play_footstep_sound_dust(selector, 0, 1, 30);
@@ -155,7 +119,6 @@ void hero_check_targeting_triggers(void)
         return;
     }
 }
-
 
 /* reads a global mode value; for 8, 9 or 19 probes two engine queries and returns 1 if either reports true, else 0 */
 int hero_is_in_swing_or_grind_mode(void)
@@ -196,7 +159,6 @@ void hero_copy_color_to_slot_objects(void)
 void hero_empty_hook(void)
 {
 }
-
 
 /* runs a three-float setup over two resident blocks when the mode is 124, then publishes a
    height once two resident flags are clear */
@@ -337,58 +299,36 @@ void part_spawn_jittered_after_delay(char *owner, int threshold)
     }
 }
 
-/* Near miss: nonmatching/levels/func_L00_002AA570.c - 472/480 bytes; retail
-   keeps the base's %hi in $s5 and re-materialises it inside the loop. */
-typedef struct {
-    char reserved00[0xA4];
-    float first;
-    float second;
-    int reservedAC;
-} FloatPairRow;
-extern FloatPairRow g_hero_item_attach_records[4];
+extern HeroEase g_hero_joint_eases[HERO_JOINT_FOOT_1];
 
 #ifndef RAC2_T_FLOATBLOCK_2AB1D8
 #define RAC2_T_FLOATBLOCK_2AB1D8
-typedef struct {
-    u8 pad000[0x5e0];
-    float f5E0;
-    float f5E4;
-    u8 pad5e8[0x624 - 0x5e8];
-    float f624;
-    float f628;
-    u8 pad62c[0x690 - 0x62c];
-    float f690;
-    float f694;
-    u8 pad698[0x6d4 - 0x698];
-    float f6D4;
-    float f6D8;
-} FloatBlock;
 #endif
 
-extern FloatBlock D_L00_0025BE10_1;
+extern DL000025be101 D_L00_0025BE10_1;
 
 /* Stores two values in the first entry of a small table. */
 void cam_set_limits_first(float first, float second) {
-    g_hero_item_attach_records[0].first = first;
-    g_hero_item_attach_records[0].second = second;
+    g_hero_joint_eases[HERO_JOINT_BASE].accel = first;
+    g_hero_joint_eases[HERO_JOINT_BASE].max_speed = second;
 }
 
 /* Stores two values in the second entry of a small table. */
 void cam_set_limits_second(float first, float second) {
-    g_hero_item_attach_records[1].first = first;
-    g_hero_item_attach_records[1].second = second;
+    g_hero_joint_eases[HERO_JOINT_NECK].accel = first;
+    g_hero_joint_eases[HERO_JOINT_NECK].max_speed = second;
 }
 
 /* Stores two values in the third entry of a small table. */
 void cam_set_limits_third(float first, float second) {
-    g_hero_item_attach_records[2].first = first;
-    g_hero_item_attach_records[2].second = second;
+    g_hero_joint_eases[HERO_JOINT_HEAD_BASE].accel = first;
+    g_hero_joint_eases[HERO_JOINT_HEAD_BASE].max_speed = second;
 }
 
 /* Stores two values in the fourth entry of a small table. */
 void cam_set_limits_fourth(float first, float second) {
-    g_hero_item_attach_records[3].first = first;
-    g_hero_item_attach_records[3].second = second;
+    g_hero_joint_eases[HERO_JOINT_HEAD].accel = first;
+    g_hero_joint_eases[HERO_JOINT_HEAD].max_speed = second;
 }
 
 /* scales and blends two 16-byte samples through a helper, and on a successful comparison writes a table-derived value to the caller's output */
@@ -417,27 +357,27 @@ void cam_update_blend_angles(void)
     float closeness, pitch_angle, yaw_angle, strength;
     int item_id;
 
-    g_hero_state_fields.s24EC = 0;
+    g_hero_state_fields.s24_ec = 0;
 
-    if (g_hero_state_fields.b22BB == 0)
+    if (g_hero_state_fields.b22_bb == 0)
         return;
 
-    if (g_hero_state_fields.s222 != 0)
+    if (g_hero_state_fields.unk_222 != 0)
         return;
 
-    if (g_hero_state_fields.b22BF != 0)
+    if (g_hero_state_fields.b22_bf != 0)
         return;
 
-    if (hero_test_reach_blend(0, g_hero_state_fields.b22B8 != 0 ? 0.7f : 0.57f, 1.3f) == 0)
+    if (hero_test_reach_blend(0, g_hero_state_fields.b22_b8 != 0 ? 0.7f : 0.57f, 1.3f) == 0)
         return;
 
-    if (g_hero_state_fields.b22B8 != 0 && g_hit_l00_result != 0) {
+    if (g_hero_state_fields.b22_b8 != 0 && g_hit_l00_result != 0) {
         if (moby_is_in_special_class_range(g_hit_l00_result) != 0)
             return;
     }
 
-    D_L00_0025BE10_1.f6D4 = 0.05f;
-    D_L00_0025BE10_1.f6D8 = 0.3f;
+    D_L00_0025BE10_1.f6_d4 = 0.05f;
+    D_L00_0025BE10_1.f6_d8 = 0.3f;
 
     surface_distance = fast_vec_dist(((HeroBlock *)g_hero.motion.pos), D_L00_001BF220_2);
     closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
@@ -458,17 +398,17 @@ void cam_update_blend_angles(void)
             yaw_angle = max_yaw;
     }
 
-    D_L00_0025BE10_1.f694 = pitch_angle;
-    D_L00_0025BE10_1.f690 = yaw_angle;
+    D_L00_0025BE10_1.unk_694 = pitch_angle;
+    D_L00_0025BE10_1.unk_690 = yaw_angle;
 
-    if (g_hero_state_fields.b22BB == 2) {
-        D_L00_0025BE10_1.f624 = D_L00_0025BE10_1.f6D4;
-        D_L00_0025BE10_1.f628 = D_L00_0025BE10_1.f6D8;
-        D_L00_0025BE10_1.f5E4 = pitch_angle;
-        D_L00_0025BE10_1.f5E0 = yaw_angle;
+    if (g_hero_state_fields.b22_bb == 2) {
+        D_L00_0025BE10_1.unk_624 = D_L00_0025BE10_1.f6_d4;
+        D_L00_0025BE10_1.unk_628 = D_L00_0025BE10_1.f6_d8;
+        D_L00_0025BE10_1.f5_e4 = pitch_angle;
+        D_L00_0025BE10_1.f5_e0 = yaw_angle;
     }
 
-    g_hero_state_fields.s24EC = 1;
+    g_hero_state_fields.s24_ec = 1;
 }
 
 /* Clears the hero's saved values for the first slot and four more small records. */
@@ -488,7 +428,6 @@ void hero_clear_slot_records(void)
         entry += 0x10;
     }
 }
-
 
 /* forwards an output pointer, three pinned floating constants and selector one to the typed helper */
 void hero_get_overhead_hand_pos(f32 *output) {
@@ -531,7 +470,6 @@ s32 hero_is_slot_item_one_of_four(s32 index)
     return 0;
 }
 
-
 /* tests the measured unsigned resident kind and mode alternatives */
 s32 hero_is_in_special_kind_or_mode(void)
 {
@@ -550,7 +488,6 @@ u32 hero_get_value_or_default(u8 *object,u32 value) {
     if(value==255) value=object[0xa9];
     return value;
 }
-
 
 /* Returns a saved value from a ring of the last 32 float values, going back by the given number of steps. */
 float hero_get_recent_float(int count)

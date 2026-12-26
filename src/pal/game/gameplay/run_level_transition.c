@@ -6,15 +6,16 @@
 #include "game/text.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "globals/fog_color.h"
 /* RunLevelTransition_pal, the PAL copy of RunLevelTransition: the same C, where rename mc_update_state becomes mc_update_state_pal; rename snd_pump_music_and_disc_read becomes snd_pump_music_and_disc_read_pal; rename InitializeLevelRuntime becomes InitializeLevelRuntime_pal; rename pad_poll_ports becomes pad_poll_ports_pal; rename UpdatePlaybackScene becomes update_playback_scene_pal; rename transition_draw_background becomes transition_draw_background_pal; rename func_00133710 becomes snd_set_reverb_ex; rename func_00132828 becomes snd_ResolveBankXREFS; rename func_001336D0 becomes snd_StreamSafeCdCallback. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
-extern char D_00188660[], g_scene_music_state[], D_00152C00[], D_001393E0[], D_001B9040[], D_001BAF80[], D_001BADC0[], D_001AC1E0[], D_001C5540[], D_00240450[], D_001B8840_raw[] __asm__("D_001B8840");
+extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], g_setup_entry_buffer[], g_effect_record_table_2[], D_001B8840_raw[] __asm__("D_001B8840");
 extern int g_equipment_pieces[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
 extern s16 snd_pump_music_and_disc_read_pal(int);
 extern void *snd_StreamSafeCdCallback(void (*)(s32));
 extern int sceGsSyncV(int), update_playback_scene_pal(void), ServiceLevelArchiveLoad(void);
-extern void moby_clear_object_slots(), STUB_printf(), mc_update_state_pal(), gfx_remove_dma_handlers(), load_copy_setup_entry(), pad_poll_ports_pal(), InitializeLevelRuntime_pal(), transition_draw_background_pal();
+extern void moby_clear_object_slots(), STUB_printf(), mc_update_state_pal(), gfx_remove_dma_handlers(), load_level_disc_table(), pad_poll_ports_pal(), InitializeLevelRuntime_pal(), transition_draw_background_pal();
 extern int LoadLevelChunkFromDisc();
 extern int g_small_data_value[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
@@ -33,8 +34,7 @@ extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern int g_scene_sound_block_a[] MACRO_ADDR __attribute__((sda));
 extern int g_frame_counter_3[] __attribute__((sda));
 
-typedef struct { unsigned char a,b,c,pad; float x,y,z,w; } Config;
-extern Config g_fog_color __attribute__((sda));
+extern FogColor g_fog_color __attribute__((sda));
 typedef struct { char pad[0x17a0]; int handles[6]; } TransitionEngine;
 typedef struct { char pad[0x2c]; short phase, scene; } TransitionState;
 typedef struct { char pad[0x18]; short requested; char pad1[0x142]; int state; int pad2; int request; char pad3[0x14]; int playing; } TransitionAudio;
@@ -84,13 +84,13 @@ void RunLevelTransition_pal(void)
     ((TransitionFog *)g_view_params)->far_plane=524288.0f;
     ((TransitionFog *)g_view_params)->near_intensity=255.0f;
     ((TransitionFog *)g_view_params)->far_intensity=128.0f;
-    g_fog_color.a=*(unsigned char *)&((TransitionFog *)g_view_params)->red;
-    g_fog_color.b=*(unsigned char *)&((TransitionFog *)g_view_params)->green;
-    g_fog_color.c=*(unsigned char *)&((TransitionFog *)g_view_params)->blue;
-    g_fog_color.x=((TransitionFog *)g_view_params)->near_plane;
-    g_fog_color.y=((TransitionFog *)g_view_params)->far_plane;
-    g_fog_color.z=((TransitionFog *)g_view_params)->near_intensity;
-    g_fog_color.w=((TransitionFog *)g_view_params)->far_intensity;
+    g_fog_color.unk_000=*(unsigned char *)&((TransitionFog *)g_view_params)->red;
+    g_fog_color.unk_001=*(unsigned char *)&((TransitionFog *)g_view_params)->green;
+    g_fog_color.unk_002=*(unsigned char *)&((TransitionFog *)g_view_params)->blue;
+    g_fog_color.unk_004=((TransitionFog *)g_view_params)->near_plane;
+    g_fog_color.unk_008=((TransitionFog *)g_view_params)->far_plane;
+    g_fog_color.unk_00C=((TransitionFog *)g_view_params)->near_intensity;
+    g_fog_color.unk_010=((TransitionFog *)g_view_params)->far_intensity;
     SetBackgroundColor(0,0,0);
     if(g_small_data_value[0]<0) {
         while(((TransitionAudio *)g_memcard_state)->state>=3 || ((TransitionAudio *)g_memcard_state)->request>=0){
@@ -122,7 +122,7 @@ void RunLevelTransition_pal(void)
     ((TransitionArchive *)g_collision_hit)->flags|=0x80000000;
     ready=0;
     InitializeLevelRuntime_pal();
-    load_copy_setup_entry(g_current_map_index[0],g_setup_entry_buffer);
+    load_level_disc_table(g_current_map_index[0],g_setup_entry_buffer);
     scene_kind=((TransitionState *)g_hero_moby_default)->scene;
     if(scene_kind==3){
         g_transition_effect_list[0]=CreateMoby(0x1342);

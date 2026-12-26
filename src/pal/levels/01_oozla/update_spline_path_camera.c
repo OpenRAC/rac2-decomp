@@ -15,7 +15,7 @@ extern unsigned char *g_path_l01_table[];
 extern unsigned char *g_moby_l01_table;
 extern unsigned char g_water_view_matrix[];
 extern int g_camera_lock_flag;
-extern int D_L01_001B1FA8_gp SDATA(D_L01_001B1FA8);
+extern int g_camera_lock_flag_gp SDATA(D_L01_001B1FA8);
 extern s32 SetHeroMoveState_pal(int, int);
 
 /* Moves a spline-path camera along its path each frame, steering it at a target or a look path, and ends the shot when the path is done (PAL: 50 Hz speed). */
@@ -62,7 +62,7 @@ void UpdateSplinePathCamera_pal(Camera *camera)
         cam_set_value_target(0, 3, keys->old_fov, 0.005f, 0.2f, 0.0f);
         cam_set_transition_frames(4.0f);
         camera->transition_state = 4;
-        if (path_config->lock) D_L01_001B1FA8_gp = 0;
+        if (path_config->lock) g_camera_lock_flag_gp = 0;
         SetHeroMoveState_pal(0, 1);
         return;
     }

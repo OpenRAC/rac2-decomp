@@ -1,8 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/hero.h"
 
-extern u8 g_hero[];
+extern Hero g_hero;
 
 /* Sets the target values for the hero's three blend channels from what the hero is doing, then eases the channels toward those targets. */
 void hero_l01_update_blend_channels(void) {
@@ -10,39 +11,39 @@ void hero_l01_update_blend_channels(void) {
     int hero_state;
     float dist;
 
-    if (g_hero[0x22B4] == 0) {
-        *(float *)(g_hero + 0x258) = 0.8f;
-        *(float *)(g_hero + 0x25C) = 0.7f;
-        *(float *)(g_hero + 0x260) = 0.45f;
+    if (g_hero.vehicle_mode == 0) {
+        g_hero.capsule_top_target = 0.8f;
+        g_hero.capsule_bottom_target = 0.7f;
+        g_hero.capsule_radius_target = 0.45f;
     }
 
-    previous_state = *(int *)(g_hero + 0x229C);
+    previous_state = g_hero.state.control_mode;
     if (previous_state == 4) {
-        if (*(short *)(g_hero + 0x4AC) < *(int *)(g_hero + 0x1B8)) {
-            if (g_hero[0x49E] == 0) {
-                *(float *)(g_hero + 0x25C) = *(float *)(g_hero + 0x4B8);
+        if (g_hero.takeoff_frame < g_hero.state_timer) {
+            if (g_hero.past_jump_apex == 0) {
+                g_hero.capsule_bottom_target = g_hero.jump_capsule_bottom;
             }
         }
     } else {
-        hero_state = *(int *)(g_hero + 0x2294);
+        hero_state = g_hero.state.current;
         if (hero_state == 6) {
-            *(float *)(g_hero + 0x25C) = 0.5f;
+            g_hero.capsule_bottom_target = 0.5f;
         } else if (hero_state == 4) {
-            *(float *)(g_hero + 0x258) = 0.35000002384185791f;
+            g_hero.capsule_top_target = 0.35000002384185791f;
         } else if (hero_state == 0x7C) {
-            *(float *)(g_hero + 0x260) = 0.8f;
+            g_hero.capsule_radius_target = 0.8f;
         }
     }
 
-    if (g_hero[0x287] == 0 || *(int *)(g_hero + 0x22A4) == 0x12 || *(int *)(g_hero + 0x22B0) == 0x12) goto slow;
-    if (g_hero[0x22B4] == 0) {
-        if (*(float *)(g_hero + 0x254) < 0.53f)
+    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == 0x12 || g_hero.state.prev2_control_mode == 0x12) goto slow;
+    if (g_hero.vehicle_mode == 0) {
+        if (g_hero.capsule_bottom < 0.53f)
             goto slow;
     }
-    if (*(int *)(g_hero + 0x229C) == 0x11 || g_hero[0x1494] != 0) goto slow;
+    if (g_hero.state.control_mode == 0x11 || g_hero.in_water != 0) goto slow;
 
-    dist = vec_distance_xy(g_hero + 0x240, g_hero + 0x80);
-    if (dist > *(float *)(g_hero + 0x264) * 0.5f)
+    dist = vec_distance_xy((u8 *)&g_hero + 0x240, (u8 *)&g_hero + 0x80);
+    if (dist > g_hero.capsule_radius * 0.5f)
         goto slow;
     return;
 
@@ -50,7 +51,7 @@ slow:
     {
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
-        u8 *channels = g_hero + 0x250;
+        u8 *channels = (u8 *)&g_hero + 0x250;
         u8 *hero_base = channels - 0x250;
         float step = 0.02f;
         ApproachValue((float *)channels, *(float *)(hero_base + 0x258), step);

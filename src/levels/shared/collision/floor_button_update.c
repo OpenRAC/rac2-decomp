@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "globals/controller_level_state.h"
 
 /* The moby fields this unit reads. */
 
@@ -23,21 +24,14 @@ typedef union {
     } point;
 } PathSlot;
 
-typedef struct {
-    u8 pad000[0x464];
-    u8 byUid[0];                /* 0x464: nonzero starts the button pressed */
-} ProgressFlags;
-
-
 /* 0x400 bytes per level: three-bit press counts, two to a byte (low bits for an even uid),
    at uid / 2. Indexed by hand: a [][0x400] view adds the two offsets in the other order. */
 extern u8 g_moby_nibble_table[];
 /* 16 missions per level: bit 0x80 is set once the mission is complete. */
 extern u8 g_moby_group_flags[][16];
-extern ProgressFlags g_controller_level_state;
+extern ControllerLevelState g_controller_level_state;
 extern int g_current_map_index __attribute__((sda));       /* the current level */
 extern PathSlot *g_launch_path_table[];                /* the level's paths */
-
 
 /* Clears the tag of each point of the button's path that carries the button's tag. */
 static __inline__ void ClearPathTags(ButtonVars *vars)
@@ -82,7 +76,7 @@ void FloorButtonUpdate(Moby *moby)
         vars->phase = math_random_angle();
         id = (u16)moby->uid;
         moby->position[2] -= 0.35f;
-        if (!g_controller_level_state.byUid[id]) {
+        if (!g_controller_level_state.by_uid[id]) {
             count = g_moby_nibble_table[(id >> 1) + g_current_map_index * 0x400];
             if ((u16)moby->uid & 1)
                 count = (count >> 4) & 7;

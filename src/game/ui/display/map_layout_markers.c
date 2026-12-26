@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/ui.h"
+#include "globals/menu_active_entry.h"
 
 /* Only measured fields are named. The terminated entry list advances by 0x28. */
 typedef struct MapEntry {
@@ -23,14 +24,13 @@ typedef struct {
     int cachedX[21],cachedY[21];
 } MapEntryState;
 typedef struct { float x,y,z; unsigned int flags; } MapDefinition;
-typedef struct { u8 reserved00[0x24]; s16 enabled; u8 reserved26[2]; } MapParent;
 
 /* These objects move between the boot and level placements (the levels read theirs
    from the bytes). The fallback position is two adjacent small-data floats. */
 extern MapEntryState g_map_overlay_state;
-extern MapEntry *g_map_selector_entries[];
+extern MapEntry *g_map_marker_lists[];
 extern Moby *g_map_targets[];
-extern MapParent *g_menu_active_entries;
+extern MenuActiveEntry *g_menu_active_entries;
 extern int g_map_selector_locked __attribute__((sda));
 extern int g_map_selector_enabled __attribute__((sda));
 extern float g_map_fallback_x __attribute__((sda));
@@ -48,7 +48,7 @@ void map_layout_markers(int map_index,int track_hero)
     float hero_map_x,hero_map_y,fallbackX,fallbackY;
     MapEntry *entry,*visible_entry;
     int entry_index,visible_index,convert_map_index;
-    if (map_index<21 && g_map_unlocked_flags[map_index]) g_map_overlay_state.entries=g_map_selector_entries[map_index];
+    if (map_index<21 && g_map_unlocked_flags[map_index]) g_map_overlay_state.entries=g_map_marker_lists[map_index];
     else g_map_overlay_state.entries=0;
     if (g_hero.motion.pos[2]!=0.0f && map_index==g_current_map_index && track_hero) {
         convert_map_index=map_index+100;
@@ -179,7 +179,7 @@ void map_layout_markers(int map_index,int track_hero)
         (visible_entry->visible)=0;
         (visible_entry->flags)&=~0x10;
         if ((visible_entry->parent)==-1) (visible_entry->visible)=1;
-        else (visible_entry->visible)=g_menu_active_entries[(visible_entry->parent)].enabled==1;
+        else (visible_entry->visible)=g_menu_active_entries[(visible_entry->parent)].kind==1;
         if (((visible_entry->flags)&0x1000) && ((g_map_marker_table[(*(short *)visible_entry)].flags^1)&1)) (*(int *)((u8 *)visible_entry+0x24))=0;
         if (g_map_overlay_state.entries[visible_index].state) g_map_overlay_state.entries[visible_index].flags|=0x10;
         visible_index++;

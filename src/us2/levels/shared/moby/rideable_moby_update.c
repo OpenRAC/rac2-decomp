@@ -1,3 +1,4 @@
+#include "names.h"
 /* RideableMobyUpdate_us2, the USA v2.00 copy of RideableMobyUpdate: the same C, where rename hero_l08_set_move_state becomes hero_l08_set_move_state_us2. */
 /* RideableMobyUpdate_us2: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
  * state switch on moby+0x20, then a byte state on pvars+0x8A when the level flag is 8.
@@ -204,7 +205,7 @@ extern f32 g_hover_emit_c_color_a __attribute__((sda));
 extern u8 g_hover_byte_param __attribute__((sda));
 extern f32 g_hud_l08_bar_threshold MACRO_ADDR;
 extern u8 *g_effect_row_buffer MACRO_ADDR;
-extern u8 g_hero_l08_extra_state[];
+extern u8 g_camera_l08_state[];
 extern u8 g_hero_position_vec[];
 extern u8 g_row_index_table[];
 extern u8 g_collision_l08_result[];
@@ -559,7 +560,7 @@ void RideableMobyUpdate_us2(RideMoby *moby)
                         g_hover_emit_b_color_rg, g_hover_emit_b_color_rg, g_hover_emit_b_color_b, g_hover_emit_b_color_a);
                     if (math_random_int_below(9) == 0) {
                         f32 amount = (1.0f - vars->x78) * 0.1f;
-                        u8 *shake = g_hero_l08_extra_state;
+                        u8 *shake = g_camera_l08_state;
                         *(s32 *)(shake + 0x168) = 0x14;
                         *(s32 *)(shake + 0x16C) = 0;
                         *(f32 *)(shake + 0x160) = amount;

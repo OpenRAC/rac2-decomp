@@ -23,7 +23,7 @@ extern char g_trigger_l03_flags[];
 extern WeaponRow g_weapon_l03_table[];
 extern int g_infiltrator_lock_timer;
 extern char *g_moby_record_base;
-extern char D_L03_001B0C70_gp[] SDATA(D_L03_001B0C70), D_L03_001B0C80_gp[] SDATA(D_L03_001B0C80), D_L03_001B0C90_gp[] SDATA(D_L03_001B0C90);
+extern char g_level_data_block_d_gp[] SDATA(D_L03_001B0C70), g_level_data_block_e_gp[] SDATA(D_L03_001B0C80), g_level_data_block_f_gp[] SDATA(D_L03_001B0C90);
 extern char g_camera_pose_buffer[], g_moby_basis_matrix[];
 extern float g_infiltrator_lock_angle NOT_SDA, g_infiltrator_lock_fade MACRO_ADDR;
 extern int g_hero_l03_mode;
@@ -100,7 +100,7 @@ void infiltrator_lock_update(Moby *obj) {
     case 2: {
         unsigned int cameraState;
         if (flag_set_first_pending(obj)) {
-            matrix_mul_vec3(vec,D_L03_001B0C70_gp,obj->rot_rows);
+            matrix_mul_vec3(vec,g_level_data_block_d_gp,obj->rot_rows);
             FastVecAdd(vec,vec,obj->position);
             hero_start_target_state(vec,0,FastAddRotations(obj->rot[2],3.1415927f));
         }
@@ -119,7 +119,7 @@ void infiltrator_lock_update(Moby *obj) {
             SetCamera5Pose(g_camera_pose_buffer,g_camera_pose_buffer,3,120,0);
             lock_vars->fade=0;
         }
-        matrix_mul_vec3(vec,D_L03_001B0C70_gp,obj->rot_rows);
+        matrix_mul_vec3(vec,g_level_data_block_d_gp,obj->rot_rows);
         FastVecAdd(vec,vec,obj->position);
         FastVecSub((g_hero.motion.platform_delta),vec,(g_hero.motion.pos));
         g_hero.motion.platform_delta[2]=0;
@@ -128,10 +128,10 @@ void infiltrator_lock_update(Moby *obj) {
         g_hero.gadget_hold_timer=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,1,-1);}
-        matrix_mul_vec3(pos,D_L03_001B0C80_gp,((Hero *)&g_hero));
+        matrix_mul_vec3(pos,g_level_data_block_e_gp,((Hero *)&g_hero));
         FastVecAdd(pos,pos,(g_hero.motion.pos));
         qzero_nc(rot);
-        matrix_mul_vec3(target,D_L03_001B0C90_gp,((Hero *)&g_hero));
+        matrix_mul_vec3(target,g_level_data_block_f_gp,((Hero *)&g_hero));
         FastVecAdd(target,target,(g_hero.motion.pos));
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);

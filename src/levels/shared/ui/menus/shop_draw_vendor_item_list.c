@@ -2,6 +2,7 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "structs/vendor.h"
 
 /* shop_draw_vendor_item_list: vendor list rows with a colour search. Own unit, default
  * -O2 -G0 -ffunction-sections. The search's do/while(0) group starts with the
@@ -14,11 +15,9 @@ extern float g_menu_slide_scale[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern int g_screen_width[] __attribute__((sda));
 extern int g_screen_height[] __attribute__((sda));
-typedef struct { int words[0x744/4]; } Menu705;
-extern Menu705 g_purchase_menu_model[];
+extern VendorState g_level_vendor_state;
 typedef struct { int key; unsigned int color; } MenuColor;
 extern MenuColor g_menu_color_table[];
-#define MW(o) (g_purchase_menu_model[0].words[(o)/4])
 #define MY(y) ((int)(g_menu_slide_scale[0]*(y)+0.5f)+(g_is_pal_video[0]?4:0))
 /* Returns an alpha value for a list row from how far its y position is from 256: 128 at 256,
    falling by 0.75 per unit of distance. */
@@ -40,28 +39,29 @@ void shop_draw_vendor_item_list(void)
     bottom=MY(382.0f);
     top=(int)(g_menu_slide_scale[0]*320.0f+0.5f);
     gfx_set_scissor_clamped(58,456,top,bottom);
-    if (MW(0x6c)<0) MW(0x6c)+=4;
-    else if(MW(0x6c)>0) MW(0x6c)-=4;
+    if (g_level_vendor_state.row_scroll<0) g_level_vendor_state.row_scroll+=4;
+    else if(g_level_vendor_state.row_scroll>0) g_level_vendor_state.row_scroll-=4;
     color=0xf0f0b0;
-    pulse=(subtract_integer_with_clamp(((MW(4)<<2)&63)-32)+64)*0x10202;
+    pulse=(subtract_integer_with_clamp(((g_level_vendor_state.timer<<2)&63)-32)+64)*0x10202;
     DrawFramebufferRect(229,MY(325.0f),285,MY(381.0f),g_screen_width[0],g_screen_height[0],0x80000000|pulse);
     DrawFramebufferRect(231,MY(327.0f),283,MY(379.0f),g_screen_width[0],g_screen_height[0],0x80442d00);
-    y=MW(0x6c)-47;
+    y=g_level_vendor_state.row_scroll-47;
     { int i;
     for(i=-5;i<7;i++,y+=56) {
         int item_index, top_alpha,bottom_alpha;
         double d;
-        char *text, *row;
-        item_index=i+MW(0x80);
-        if(item_index<0 || item_index>=MW(0x740)) continue;
-        row=(char *)g_purchase_menu_model+0x140+item_index*28;
-        text=GetIconFrame(0xea97,*(int *)row);
+        char *text;
+        VendorShipRow *row;
+        item_index=i+g_level_vendor_state.selected;
+        if(item_index<0 || item_index>=g_level_vendor_state.row_count) continue;
+        row=&g_level_vendor_state.rows.ship_parts[item_index];
+        text=GetIconFrame(0xea97,row->icon_frame);
         top_alpha=fade(y+2);
         bottom_alpha=fade(y+40);
         if(top_alpha<0) top_alpha=0;
         if(bottom_alpha<0) bottom_alpha=0;
         top_alpha<<=24; bottom_alpha<<=24;
-        if(*(int *)row==0) {
+        if(row->icon_frame==0) {
             char *label;
             int key;
             int off;
@@ -77,7 +77,7 @@ void shop_draw_vendor_item_list(void)
                 key=*(int *)((char *)g_menu_color_table+off);
                 if(key) {
                     j++;
-                    wanted=(int *)((char *)g_purchase_menu_model+0x158+item_index*28);
+                    wanted=&g_level_vendor_state.rows.ship_parts[item_index].text;
                     if(*wanted!=key) goto top;
                     color=*(unsigned int *)((char *)g_menu_color_table+(off+4));
                 }
@@ -94,5 +94,4 @@ void shop_draw_vendor_item_list(void)
     }
     }
 }
-#undef MW
 #undef MY

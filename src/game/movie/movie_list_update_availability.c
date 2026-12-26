@@ -12,7 +12,7 @@ extern int g_menu_unlock_flags[];
 
 extern short g_movie_availability_table[];
 
-extern unsigned int g_request_flag_table[];
+extern unsigned int g_scene_played_bits[];
 
 extern unsigned char g_extras_unlocked_flag;
 
@@ -32,7 +32,7 @@ int cinematics_page_enter(void)
     if (g_ui != 0) {
         g_menu_unlock_flags[0] = 1;
         entry_table = (char *)g_movie_availability_table;
-        seen_mask = g_request_flag_table;
+        seen_mask = g_scene_played_bits;
         all_unlocked = g_extras_unlocked_flag;
         clear_base = (int)entry_table + 2;
         one = 1;

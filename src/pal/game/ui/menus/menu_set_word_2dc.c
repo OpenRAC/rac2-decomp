@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/math.h"
+#include "globals/menu_item_table_first.h"
 
 /* menu_set_word_2dc_pal, the PAL copy of hud_set_bolt_counter: the same C. */
 
 extern unsigned long long option_list_construct(unsigned long long);
-
 
 extern void option_list_set_rows(unsigned char *owner, float *records);
 
@@ -19,8 +19,7 @@ extern int option_list_get_selected(unsigned char *);
 /* The two menu labels at +0x2E8 and +0x330: shown according to the flags of the highlighted
    grid entry, and placed relative to the owner's position record. */
 typedef struct { int x; int y; } MenuLabelOffset;
-typedef struct { short a, b, c, id, e; } MenuGridEntry;
-extern MenuGridEntry g_menu_item_table_first[];
+extern MenuItemTableFirst g_menu_item_table_first[];
 extern MenuLabelOffset g_menu_grid_movie_label_offset;
 extern void widget_set_visible(void *, int);
 

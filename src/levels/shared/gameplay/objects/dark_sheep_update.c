@@ -6,6 +6,7 @@
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 /* dark_sheep_update has its own unit for -frac2-hazard-labels; it is the level
  * copy of creature_update_target_seeking (src/game/gameplay/creature_update_target_seeking.c). MobySpringTurn is void here
  * as it is there; the evidence for that is in that file's header. */
@@ -16,10 +17,9 @@
 
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
-extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
+extern CollisionHit g_collision_result;
 extern void *FindBestTargetByReach(void *, float, float, float, float);
 extern void MobySpringTurn(void *, float, void *, float, float, float);
-
 
 /* Updates a Dark Sheep (moby class 3760): it wanders, chases nearby targets, and is removed if it cannot move. */
 void dark_sheep_update(Moby *object)
@@ -138,7 +138,7 @@ void dark_sheep_update(Moby *object)
         vec_scale_to_length(scratch,scratch,-1.0f);
         FastVecAdd(back,object->position,scratch);
         if (CollLine(back,front,0,object,0)) {
-            if (g_collision_result.surface!=(int)g_hero.moby) qcopy(object->position,g_collision_result.point);
+            if (g_collision_result.moby!=(int)g_hero.moby) qcopy(object->position,g_collision_result.point.f);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_action_blocked_flag) {moby_explode_and_hurt_nearby(object);return;}

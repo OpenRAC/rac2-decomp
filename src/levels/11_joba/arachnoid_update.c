@@ -37,7 +37,7 @@ extern s32 g_hero_control_locked __attribute__((sda));
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 
 
-extern u8 g_hero_l11_state_data[];
+extern u8 g_hero_l11_position[];
 
 extern void joba_beams_draw(u8 *arg0);
 

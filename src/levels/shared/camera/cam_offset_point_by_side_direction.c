@@ -7,6 +7,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/hero.h"
 
 extern f32 ApproachValue(void *value, float target, float step);
 extern void euler_to_matrix(void *, void *);
@@ -761,7 +762,7 @@ int math_sum_table_entries_under_limit(int *last_sum_out, int *total_out, int *b
 
 extern int g_menu_toggle_option __attribute__((sda));
 extern char *g_follow_camera_object;
-extern unsigned char g_hero[];
+extern Hero g_hero;
 
 /* Returns 1 when a hero action is allowed right now. Returns 0 in several special modes and hero states. */
 int hero_is_action_allowed(void)
@@ -775,10 +776,10 @@ int hero_is_action_allowed(void)
         return 0;
     if (g_follow_camera_object != 0 && *(short *)(g_follow_camera_object + 0x86) == 5)
         return 0;
-    if (g_hero[0x22B4] != 0 || *(int *)(g_hero + 0x229C) == 0x14 ||
-        *(int *)(g_hero + 0x24CC) == 0)
+    if (g_hero.vehicle_mode != 0 || g_hero.state.control_mode == 0x14 ||
+        g_hero.health.hp == 0)
         return 0;
-    value = *(int *)(g_hero + 0x2294);
+    value = g_hero.state.current;
     if (value == 0x6F || value == 0x31 || value == 0x1C || value == 0x8C)
         return 0;
     return 1;

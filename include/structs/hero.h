@@ -2,6 +2,8 @@
 #define STRUCTS_HERO_H
 
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby_trail.h"
 #include "enums/ground_type.h"
 #include "enums/hero_state.h"
@@ -97,20 +99,45 @@ typedef struct HeroItemSlot {
     /* 0x4C */ f32 glow_phase;
 } HeroItemSlot;
 
+/* What the records of g_hero_joint_eases are for, as far as known (rac1-decomp's names; the order is the same). */
+enum HeroJoint {
+    HERO_JOINT_BASE = 0,
+    HERO_JOINT_NECK = 1,
+    HERO_JOINT_HEAD_BASE = 2,
+    HERO_JOINT_HEAD = 3,
+    HERO_JOINT_FOOT_1 = 4,
+    HERO_JOINT_FOOT_2 = 5,
+    HERO_JOINT_LEG_1 = 6,
+    HERO_JOINT_LEG_2 = 7,
+    HERO_JOINT_ARM_1 = 8,
+    HERO_JOINT_ARM_2 = 9,
+    HERO_JOINT_BODY = 12,
+    HERO_JOINT_TAIL_1 = 13, /* the tail is (assumed): four joints that trail behind a turn */
+    HERO_JOINT_TAIL_2 = 14,
+    HERO_JOINT_TAIL_3 = 15,
+    HERO_JOINT_TAIL_4 = 16,
+    HERO_JOINT_BIG_HEAD = 17,
+    HERO_JOINT_PACK = 18, /* the pack, or Clank, on Ratchet's back */
+    CLANK_JOINT_NECK = 24,
+    CLANK_JOINT_HEAD = 25,
+    CLANK_JOINT_BASE = 26,
+    CLANK_JOINT_BIG_HEAD = 28
+};
+
 /* A joint that is eased toward a turn and a place of its own. */
 typedef struct HeroEase {
     /* 0x00 */ u8 joint;
     /* 0x01 */ u8 attached;
     /* 0x02 */ u8 pad_02[14];
-    /* 0x10 */ f32 quat[4];
-    /* 0x20 */ f32 scale3[4];
-    /* 0x30 */ f32 translation[4];
-    /* 0x40 */ f32 rot[4]; /* eased toward rot_target */
-    /* 0x50 */ f32 rot_vel[4];
-    /* 0x60 */ f32 rot_target[4]; /* cleared every frame */
-    /* 0x70 */ f32 pos[4];
-    /* 0x80 */ f32 pos_vel[4];
-    /* 0x90 */ f32 pos_target[4];
+    /* 0x10 */ Vec4 quat;
+    /* 0x20 */ Vec4 scale3;
+    /* 0x30 */ Vec4 translation;
+    /* 0x40 */ Vec4 rot; /* eased toward rot_target */
+    /* 0x50 */ Vec4 rot_vel;
+    /* 0x60 */ Vec4 rot_target; /* cleared every frame */
+    /* 0x70 */ Vec4 pos;
+    /* 0x80 */ Vec4 pos_vel;
+    /* 0x90 */ Vec4 pos_target;
     /* 0xA0 */ s16 attach_joint; /* -1: unused */
     /* 0xA2 */ s16 kind;
     /* 0xA4 */ f32 accel;
@@ -171,8 +198,8 @@ typedef struct Hero {
     /* 0x0222 */ s16 gadget_hold_timer; /* a lock or a gadget holds the hero; nothing reads it */
     /* 0x0224 */ s16 charge_hit_timer; /* hits the enemies nearby while it runs */
     /* 0x0226 */ s16 grapple_pull_timer; /* the Swingshot pulls the hero; nothing reads it */
-    /* 0x0228 */ s16 right_reach_frames; /* the arm goes back when it has reached out for 120 frames (assumed) */
-    /* 0x022A */ s16 left_reach_frames;
+    /* 0x0228 */ s16 white_fade_frames; /* a white picture is given up after 120 frames */
+    /* 0x022A */ s16 black_fade_frames; /* a black picture is given up after 120 frames */
     /* 0x022C */ u8 pad_022C[0x4];
     /* 0x0230 */ f32 wall_contact_normal[4]; /* of the wall that stopped the hero */
     /* 0x0240 */ f32 wall_contact_point[4];
@@ -526,7 +553,9 @@ typedef struct Hero {
     /* 0x0EA4 */ s32 item_anim_fade; /* 1 fades held_item_anim_blend out, 2 does it fast */
     /* 0x0EA8 */ u8 pad_0EA8[0x8];
     /* 0x0EB0 */ f32 height_probe_pitch;
-    /* 0x0EB4 */ u8 pad_0EB4[0x2CC];
+    /* 0x0EB4 */ u8 pad_0EB4[0xC];
+    /* 0x0EC0 */ Manipulator manipulators[7]; /* on the face while the hero blinks */
+    /* 0x1080 */ Manipulator clank_manipulators[4]; /* the same for Clank on the back */
     /* 0x1180 */ s32 blink_fired; /* the hero blinks when blink_deadline has passed */
     /* 0x1184 */ s32 blink_deadline;
     /* 0x1188 */ s32 blink_range; /* random span; 0 holds it off */

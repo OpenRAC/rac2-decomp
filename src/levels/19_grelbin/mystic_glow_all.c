@@ -9,7 +9,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/save.h"
-
+#include "globals/cutscene_state.h"
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -17,15 +17,7 @@ typedef struct L19Thing {
     s16 kind;
 } L19Thing;
 
-/* The group: the count is at 0x44, the list of entities at 0x18C. */
-typedef struct L19Group {
-    u8 pad0[0x44];
-    s16 count;
-    u8 pad1[0x18C - 0x46];
-    L19Thing *items[1];     /* bounded by count */
-} L19Group;
-
-extern L19Group g_cutscene_l19_state;
+extern CutsceneState g_cutscene_l19_state;
 extern s32 g_hero_l19_mode[] __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_glow_manipulator_data[] __attribute__((sda));

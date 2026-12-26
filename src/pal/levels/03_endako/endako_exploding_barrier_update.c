@@ -3,13 +3,14 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/vector.h"
+#include "structs/usage_stat.h"
 /* endako_exploding_barrier_update_pal, the PAL copy of endako_exploding_barrier_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename ScatterObjectPieces becomes ScatterObjectPieces_pal. */
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
 
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
-typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
-extern VecF720 g_collision_start_point, g_camera_pose_buffer;
+extern Vec4 g_collision_start_point, g_camera_pose_buffer;
 extern float g_laser_beam_uv_v[] MACRO_ADDR;
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void fading_effect_update(void);
@@ -20,8 +21,7 @@ typedef struct { u8 header[0x464]; u8 entries[0]; } TriggerTable;
 extern TriggerTable g_trigger_l03_flags;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
-typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;
-extern SelectorRow g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern int g_object_group_count;
 extern u8 *g_moby_record_base;
 extern u16 *g_entity_id_lists[];
@@ -42,7 +42,7 @@ void endako_exploding_barrier_update_pal(Moby *moby)
     u16 *cursor;
     int i, j, index, bits;
     u8 *counter;
-    SelectorRow *rows;
+    UsageStat *rows;
 
     if (!state) {
         DeleteMoby(moby);
@@ -118,7 +118,7 @@ void endako_exploding_barrier_update_pal(Moby *moby)
             if ((*counter & 7) != 7) *counter += 1;
         }
         rows = g_subtitle_history;
-        rows[60].key = 0xFFFF;
+        rows[60].count = 0xFFFF;
         if (state->is_exploded)
             ScatterObjectPieces_pal(moby, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, fading_effect_update);

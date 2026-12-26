@@ -7,9 +7,9 @@
 
 #include "pvars/zone_color_pulse.h"
 #include "structs/moby.h"
-extern f32 g_burst_piece_params_a[] SDATA(D_L12_001B1F50);
-extern f32 g_burst_piece_params_b[] SDATA(D_L12_001B1F58);
-extern f32 g_burst_piece_params_c[] SDATA(D_L12_001B1F60);
+extern f32 g_burst_piece_params_a[] SDATA(g_burst_piece_params_a);
+extern f32 g_burst_piece_params_b[] SDATA(g_burst_piece_params_b);
+extern f32 g_burst_piece_params_c[] SDATA(g_burst_piece_params_c);
 extern s32 g_burst_piece_effect_id __attribute__((sda));
 extern f32 g_burst_offset_x __attribute__((sda));
 extern f32 g_burst_offset_y __attribute__((nosda));
@@ -20,9 +20,9 @@ extern u8 *g_tracked_object_ptr __attribute__((nosda));
 extern u8 *g_second_tracked_object __attribute__((nosda));
 extern int second_tracked_object_is_open(void);
 extern s32 g_explosion_piece_effect __attribute__((sda));
-extern f32 g_explosion_piece_table_c[] SDATA(D_L12_001B2280);
-extern f32 g_explosion_piece_table_b[] SDATA(D_L12_001B2288);
-extern f32 g_explosion_piece_offsets[] SDATA(D_L12_001B22B0);
+extern f32 g_explosion_piece_table_c[] SDATA(g_explosion_piece_table_c);
+extern f32 g_explosion_piece_table_b[] SDATA(g_explosion_piece_table_b);
+extern f32 g_explosion_piece_offsets[] SDATA(g_explosion_piece_offsets);
 
 /* Pulses the colour of a linked moby. When the hero walks into its zone, it turns the linked moby off and wakes up a third one (PAL: 50 Hz timings). */
 void zone_color_pulse_update_pal(Moby *moby)

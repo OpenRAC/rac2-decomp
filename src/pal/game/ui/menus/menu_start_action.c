@@ -2,7 +2,8 @@
 #include "structs/menu.h"
 #include "structs/music.h"
 #include "game/gameplay.h"
-
+#include "globals/map_overlay_state.h"
+#include "globals/page_preview.h"
 
 int menu_process_request_pal(short request, int param_2, int *param_3);
 
@@ -16,9 +17,8 @@ void menu_start_action_pal(int request)
   return;
 }
 
-typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
-extern Map g_map_overlay_state;
+extern MapOverlayState g_map_overlay_state;
 extern MenuSystem g_menu_system;
 extern unsigned char g_map_selection_flag;
 
@@ -26,7 +26,7 @@ extern unsigned char g_map_selection_flag;
 int map_page_leave_pal(void)
 {
     if (g_music_state.read_state == CD_READ_IDLE) {
-        Map *map = &g_map_overlay_state;
+        MapOverlayState *map = &g_map_overlay_state;
         int index = map->selected;
         if (index != -1) {
             g_map_selection_flag = 0;
@@ -37,7 +37,7 @@ int map_page_leave_pal(void)
     if (g_music_state.read_state != CD_READ_IDLE) {
         MenuSystem *state = &g_menu_system;
         if (state->map_is_read != 0) {
-            Map *map;
+            MapOverlayState *map;
             load_request_disc_read_break();
             state->map_is_read = 0;
             map = &g_map_overlay_state;
@@ -51,8 +51,7 @@ int map_page_leave_pal(void)
 extern int menu_update_entry_states(int *);
 extern int menu_list_active_entries(unsigned int, unsigned int, unsigned int, int);
 extern int g_selected_map_index;
-typedef struct { char pad[0x34]; int f34; int f38; int f3C; } Base;
-extern Base g_page_preview;
+extern PagePreview g_page_preview;
 extern int g_level_page_entry_value[];
 
 /* Refreshes the entry states of a level page and copies the selected map target values to the page preview (PAL). */
@@ -65,8 +64,8 @@ int mission_list_enter_pal(int *menu)
         int index = g_selected_map_index;
 
         if (*(int *)(base + (index << 2)) != -1) {
-            g_page_preview.f3C = -0x240;
-            g_page_preview.f34 = *(int *)(0x70000000 + 4 * *(int *)(base + (index << 2)));
+            g_page_preview.timer = -0x240;
+            g_page_preview.item = *(int *)(0x70000000 + 4 * *(int *)(base + (index << 2)));
             *(int *)g_level_page_entry_value = *(int *)(0x70000100 + 4 * *(int *)(base + (index << 2)));
         }
     }

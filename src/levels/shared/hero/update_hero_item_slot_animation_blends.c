@@ -3,6 +3,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "globals/item_large_anim_buffers.h"
+#include "globals/item_small_anim_buffers.h"
 typedef struct ItemAnimSlot {
  unsigned char pad0[6];
  unsigned char flags[2];
@@ -49,14 +51,12 @@ extern struct {
  char pad698[60];
  float f6d4;
  float f6d8;
-} D_L00_0025BE10;
+} g_hero_joint_eases;
 extern int g_hero_item_anim_ids[2] __attribute__((sda));
 extern unsigned char g_class_slot_indices[];
 extern int g_sound_bank_table[];
-typedef struct { char data[0x600]; } LargeBufferAED68;
-typedef struct { char data[0x400]; } SmallBufferAED68;
-extern LargeBufferAED68 g_item_large_anim_buffers[];
-extern SmallBufferAED68 g_item_small_anim_buffers[];
+extern ItemLargeAnimBuffers g_item_large_anim_buffers[];
+extern ItemSmallAnimBuffers g_item_small_anim_buffers[];
 extern int hero_get_item_aim_adjustment(int,float *);
 extern int hero_get_value_or_default(void *,int);
 /* Maintains the two extra animation slots the hero layers on for held items: each fades in or
@@ -108,9 +108,9 @@ void update_hero_item_slot_animation_blends(void)
   needs_aim_adjustment=hero_get_item_aim_adjustment(state->moby->modes[1],&aim_adjustment);
   if(needs_aim_adjustment || slot->active) {
    if(aim_adjustment!=0.0f) {
-    g_hero_item_attach_records.f6d4=0.05f; g_hero_item_attach_records.f6d8=0.3f;
-    g_hero_item_attach_records.f694=aim_adjustment; g_hero_item_attach_records.f5e4=aim_adjustment;
-    g_hero_item_attach_records.f624=0.05f; g_hero_item_attach_records.f628=0.3f;
+    g_hero_joint_eases.f6d4=0.05f; g_hero_joint_eases.f6d8=0.3f;
+    g_hero_joint_eases.f694=aim_adjustment; g_hero_joint_eases.f5e4=aim_adjustment;
+    g_hero_joint_eases.f624=0.05f; g_hero_joint_eases.f628=0.3f;
    }
    if(needs_aim_adjustment && (!slot->active || slot->modes[1])) {
      if(slot->modes[0]==slot->modes[1] || slot->progress>0.5f) { slot->modes[0]=slot->modes[1]; slot->ids[0]=slot->ids[1]; }

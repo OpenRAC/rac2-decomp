@@ -62,10 +62,6 @@ extern float g_pair_game_wrap_half_width __attribute__((sda));
 
 extern float g_pair_game_wrap_half_height __attribute__((sda));
 
-extern NODE *func_3100D8();
-
-extern void func_31A658();
-
 
 extern void UpdatePairedActorMovement();
 extern void pair_game_resolve_collisions();

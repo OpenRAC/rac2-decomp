@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/gorn_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,13 +11,13 @@
 #include "game/gameplay.h"
 #include "structs/flight_motion.h"
 #include "game/particles.h"
+#include "structs/camera.h"
 
 extern void moby_set_record_callback(int, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
 typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
-
 
 extern char g_camera_l15_position[];
 
@@ -46,15 +45,15 @@ extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
-extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
-extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
+extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
+extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 extern u8 g_ship_sound_slots[];
 extern void *CreateEnergyStrip(void *a, void *b, s32 c, s32 d, f32 e, f32 f, f32 g, f32 h, s32 i, s32 j, s32 k, s32 l);
 extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
 /* The particle helper has a different catalogue body in PAL. */
 extern void ref_L15_00434D28_00(char *object, int joint, int unused, float radius);
 
-extern CameraPosition g_hero_l15_state_floats;
+extern CameraSystem g_camera_l15_state;
 extern unsigned char *g_particle_l15_byte_ptr;
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                    void *, int, void *, int, int);
@@ -117,42 +116,42 @@ void gorn_ship_init_pal(Moby *object)
     AttachManipulator((unsigned char *)object, 17, (unsigned char *)(&state->joint17_part));
     AttachManipulator((unsigned char *)object, 18, (unsigned char *)(&state->joint18_part));
     AttachManipulator((unsigned char *)object, 19, (unsigned char *)(&state->joint19_part));
-    (state->joint14_part.offset[0]) = (state->joint14_matrix[12]) * 1024.0f;
-    (state->joint14_part.offset[1]) = (state->joint14_matrix[13]) * 1024.0f;
-    (state->joint14_part.offset[2]) = (state->joint14_matrix[14]) * 1024.0f;
-    (state->joint15_part.offset[0]) = (state->joint15_matrix[12]) * 1024.0f;
-    (state->joint15_part.offset[1]) = (state->joint15_matrix[13]) * 1024.0f;
-    (state->joint15_part.offset[2]) = (state->joint15_matrix[14]) * 1024.0f;
-    (state->joint16_part.offset[0]) = (state->joint16_matrix[12]) * 1024.0f;
-    (state->joint16_part.offset[1]) = (state->joint16_matrix[13]) * 1024.0f;
-    (state->joint16_part.offset[2]) = (state->joint16_matrix[14]) * 1024.0f;
-    (state->joint17_part.offset[0]) = (state->joint17_matrix[12]) * 1024.0f;
-    (state->joint17_part.offset[1]) = (state->joint17_matrix[13]) * 1024.0f;
+    (state->joint14_part.offset.f[0]) = (state->joint14_matrix[12]) * 1024.0f;
+    (state->joint14_part.offset.f[1]) = (state->joint14_matrix[13]) * 1024.0f;
+    (state->joint14_part.offset.f[2]) = (state->joint14_matrix[14]) * 1024.0f;
+    (state->joint15_part.offset.f[0]) = (state->joint15_matrix[12]) * 1024.0f;
+    (state->joint15_part.offset.f[1]) = (state->joint15_matrix[13]) * 1024.0f;
+    (state->joint15_part.offset.f[2]) = (state->joint15_matrix[14]) * 1024.0f;
+    (state->joint16_part.offset.f[0]) = (state->joint16_matrix[12]) * 1024.0f;
+    (state->joint16_part.offset.f[1]) = (state->joint16_matrix[13]) * 1024.0f;
+    (state->joint16_part.offset.f[2]) = (state->joint16_matrix[14]) * 1024.0f;
+    (state->joint17_part.offset.f[0]) = (state->joint17_matrix[12]) * 1024.0f;
+    (state->joint17_part.offset.f[1]) = (state->joint17_matrix[13]) * 1024.0f;
     state->joint14_part.absolute = 1;
     state->joint15_part.absolute = 1;
     state->joint16_part.absolute = 1;
     state->joint17_part.absolute = 1;
     (state->joint14_part.blend) = 1.0f;
-    (state->joint14_part.offset[3]) = 1.0f;
+    (state->joint14_part.offset.f[3]) = 1.0f;
     (state->joint15_part.blend) = 1.0f;
-    (state->joint15_part.offset[3]) = 1.0f;
+    (state->joint15_part.offset.f[3]) = 1.0f;
     (state->joint16_part.blend) = 1.0f;
-    (state->joint16_part.offset[3]) = 1.0f;
+    (state->joint16_part.offset.f[3]) = 1.0f;
     (state->joint17_part.blend) = 1.0f;
-    (state->joint17_part.offset[2]) = (state->joint17_matrix[14]) * 1024.0f;
-    (state->joint17_part.offset[3]) = 1.0f;
+    (state->joint17_part.offset.f[2]) = (state->joint17_matrix[14]) * 1024.0f;
+    (state->joint17_part.offset.f[3]) = 1.0f;
     state->joint18_part.absolute = 1;
-    (state->joint18_part.offset[0]) = (state->joint18_matrix[12]) * 1024.0f;
-    (state->joint18_part.offset[1]) = (state->joint18_matrix[13]) * 1024.0f;
-    (state->joint18_part.offset[2]) = (state->joint18_matrix[14]) * 1024.0f;
-    (state->joint19_part.offset[0]) = (state->joint19_matrix[12]) * 1024.0f;
-    (state->joint19_part.offset[1]) = (state->joint19_matrix[13]) * 1024.0f;
-    (state->joint19_part.offset[2]) = (state->joint19_matrix[14]) * 1024.0f;
+    (state->joint18_part.offset.f[0]) = (state->joint18_matrix[12]) * 1024.0f;
+    (state->joint18_part.offset.f[1]) = (state->joint18_matrix[13]) * 1024.0f;
+    (state->joint18_part.offset.f[2]) = (state->joint18_matrix[14]) * 1024.0f;
+    (state->joint19_part.offset.f[0]) = (state->joint19_matrix[12]) * 1024.0f;
+    (state->joint19_part.offset.f[1]) = (state->joint19_matrix[13]) * 1024.0f;
+    (state->joint19_part.offset.f[2]) = (state->joint19_matrix[14]) * 1024.0f;
     state->joint19_part.absolute = 1;
     (state->joint18_part.blend) = 1.0f;
-    (state->joint18_part.offset[3]) = 1.0f;
+    (state->joint18_part.offset.f[3]) = 1.0f;
     (state->joint19_part.blend) = 1.0f;
-    (state->joint19_part.offset[3]) = 1.0f;
+    (state->joint19_part.offset.f[3]) = 1.0f;
     (state->timer_444) = 250;
     (state->gun_side) = 0;
     level_set_object_state_field((int)object, 0xFFFF);

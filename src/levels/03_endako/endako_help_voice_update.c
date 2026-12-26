@@ -7,6 +7,8 @@
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/player_bolts.h"
+#include "globals/help_voice_state.h"
 /* endako_help_voice_update needs its own unit: -G8 for the $gp-relative words and -frac2-zero-ti-por
  * (config/cflags.txt) for the local quadword clear, which retail keeps as `por` + `sq`.
  *
@@ -24,13 +26,9 @@ typedef union {
     struct { u8 pad[0x78]; unsigned char bit0:1; unsigned char other:7; } bits;
 } Flags;
 extern Flags g_game_flag_table;
-typedef struct { u8 pad00[0x70]; u32 field70; u8 pad74[0x7C]; u16 fieldF0; u16 padF2; u32 fieldF4; } HelpState;
-extern HelpState g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern UsageStat g_subtitle_history[];
-typedef struct {
-    int active; u8 pad04[0x20]; int key; int type;
-} VoiceState;
-extern VoiceState g_help_voice_state;
+extern HelpVoiceState g_help_voice_state;
 extern u8 g_str_clank_scene_key[];
 extern u8 *g_linked_effect_records[] __attribute__((sda));
 extern u8 *g_moby_record_base[] __attribute__((sda));
@@ -40,9 +38,7 @@ extern int g_help_voice_draw_flag __attribute__((sda));
 extern u32 g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index;
 extern int g_frame_l03_counter __attribute__((nosda));
-/* The published map identifies the persistent save block at this base. */
-typedef struct { u8 pad00[0x12]; u8 field12; u8 pad13[0xFA]; u8 mapDataSet; u8 pad10E[0xD804 - 0x10E]; } PlayerProgress;
-extern PlayerProgress g_player_bolts __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern u8 g_help_voice_suppress_flags[] __attribute__((sda));
 extern void game_set_stored_value_pair(void *,void *);
 extern void endako_boss_start_area_objects(void *);
@@ -60,7 +56,7 @@ void endako_help_voice_update(Moby *moby) {
     case 0:
         moby->update_dist = 0xFF;
         vars->unk_74 = 0;
-        if (g_player_bolts.mapDataSet) {
+        if (g_player_bolts.map_data_set) {
             if (!g_game_flag_table.bytes[0xD]) {
                 u8 *reset_point;
                 state_set_flag_one();
@@ -68,7 +64,7 @@ void endako_help_voice_update(Moby *moby) {
                 hero_reset_position_and_direction(reset_point+0x30,reset_point+0x70,0,1);
                 moby_handle_request_slot_state(13);
             }
-            if (g_player_bolts.mapDataSet) {
+            if (g_player_bolts.map_data_set) {
                 for(id_cursor=g_entity_id_lists[vars->condition_list];
                     (vars->condition_list&255)!=255 && vars->condition_list<=g_object_group_count && id_cursor &&
                     ((id_cursor != 0 && (short)id_cursor[-1]>=0) || id_cursor==g_entity_id_lists[vars->condition_list]); id_cursor++) {
@@ -149,19 +145,19 @@ void endako_help_voice_update(Moby *moby) {
         TriggerSubtitleInCuboid(0x9CE,0x25,1,vars->area_28,vars->exclude);
         TriggerSubtitleInCuboid(0x9CE,0x25,3,vars->area_28,vars->exclude);
         if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_7C)) {
-            if(!g_progress_statistics.fieldF0 || g_frame_counter[0]-g_progress_statistics.fieldF4>72000) {
+            if(!g_progress_statistics[20].count || g_frame_counter[0]-g_progress_statistics[20].last_time>72000) {
                 u32 seen = g_subtitle_history[32].level_mask & (1 << g_current_map_index);
                 if (!seen) subtitle_request_voice_line(0x9C9,0x20);
             }
         }
-        if(!g_player_bolts.field12 && g_frame_l03_counter>0 && !(g_frame_l03_counter&0x7F) && !g_help_voice_suppress_flags[0] && !level_count_active_entries()) {
+        if(!g_player_bolts.keep_progress_restart_count && g_frame_l03_counter>0 && !(g_frame_l03_counter&0x7F) && !g_help_voice_suppress_flags[0] && !level_count_active_entries()) {
             u32 count = g_subtitle_history[138].count;
             if (count < 3) {
                 if (!count && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_78)) subtitle_request_voice_line(0xA33,0x8A);
                 else if (g_frame_counter[0] - g_subtitle_history[138].last_time > 36000) subtitle_request_voice_line(0xA33,0x8A);
             }
         }
-        if(g_frame_counter[0]-g_progress_statistics.field70>108000 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_78)) {
+        if(g_frame_counter[0]-g_progress_statistics[9].last_time>108000 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_78)) {
             u32 seen = g_subtitle_history[12].level_mask & (1 << g_current_map_index);
             if (!seen) subtitle_request_voice_line(0x9B5,0xC);
         }

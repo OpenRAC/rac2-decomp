@@ -2,15 +2,15 @@
 #include "pvars/rise_slam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "structs/camera_view.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 /* The resident position is copied as a complete 16-byte vector elsewhere. */
-extern CameraShake g_hero_l19_state_block;
+extern CameraSystem g_camera_l19_state;
 extern void part_spawn_dust_puffs(void *);
 
 /* Trigger the rise, wait and fall cycle while maintaining the attached effects. */
@@ -59,9 +59,9 @@ void rise_slam_object_update(Moby *moby)
     case 4:
         if (flag_set_first_pending(moby)) {
             PlayMobySound(1,0,(char *)moby);
-            g_hero_l19_state_block.shake=1.0f;
-            g_hero_l19_state_block.shake_duration=20;
-            g_hero_l19_state_block.shake_timer=0;
+            g_camera_l19_state.shake[0].amplitude=1.0f;
+            g_camera_l19_state.shake[0].frames=20;
+            g_camera_l19_state.shake[0].frames_max=0;
         }
         if (math_fabs((moby->position[2]-vars->base_z)+vars->rise_height)<0.03f)
             moby_set_state(moby,5,-1);

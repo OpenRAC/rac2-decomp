@@ -21,7 +21,7 @@ extern int g_beam_pair_draw_count __attribute__((sda));
 extern float g_beam_vertical_offset __attribute__((sda));
 extern float g_beam_phase_scale __attribute__((sda));
 extern int g_fading_beam_color_pair[] __attribute__((sda));
-extern int D_L07_001AFF30_gp[] SDATA(D_L07_001AFF30);
+extern int g_fading_beam_color_pair_gp[] SDATA(D_L07_001AFF30);
 /* Emits four particles at the actor, then builds two quads and draws them once per g_beam_pair_draw_count
    step, fading between the state's two phase colours. `alpha` also supplies the w of both end vectors. */
 /* Draws a glowing beam effect that fades its colours over time, with a few sparks at the
@@ -82,8 +82,8 @@ void gfx_draw_fading_beam_pair(Moby *moby)
     }
     alpha=1;
     step=alpha/IntToFloat(g_beam_pair_draw_count);
-    ((int *)temp)[0]=FastTweenColor(D_L07_001AFF30_gp[0],g_fading_beam_color_pair[1],phase[0]);
-    ((int *)temp)[1]=FastTweenColor(D_L07_001AFF30_gp[0],g_fading_beam_color_pair[1],phase[1]);
+    ((int *)temp)[0]=FastTweenColor(g_fading_beam_color_pair_gp[0],g_fading_beam_color_pair[1],phase[0]);
+    ((int *)temp)[1]=FastTweenColor(g_fading_beam_color_pair_gp[0],g_fading_beam_color_pair[1],phase[1]);
     if(vars->unk_34<alpha) {
         ((int *)temp)[0]=FastTweenColor(((int *)temp)[0]&0xFFFFFF,((int *)temp)[0],vars->unk_34);
         ((int *)temp)[1]=FastTweenColor(((int *)temp)[1]&0xFFFFFF,((int *)temp)[1],vars->unk_34);

@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 /* guard_init_state_with_partner_pal, the PAL copy of InitStateDataWithPartner: the same C, where rename part_spawn_flying_fragment becomes part_spawn_flying_fragment_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename guard_switch_animation becomes guard_switch_animation_pal. */
-#include "pvars/guard.h"
+#include "pvars/trooper.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 typedef struct { u8 bytes[16]; } InitBytes;
@@ -18,36 +18,36 @@ extern int rand(void);
 extern u8 *part_spawn_flying_fragment_pal(void *,int,void *,void *,int,int,void *,void *,void *,float);
 extern int part_spawn_damage_debris_pal(void *,void *,void *);
 extern void guard_switch_animation_pal(void *,int,int,int);
-/* Sets up a guard: fills its movement and animation tuning, creates its flame partner object and the two hand children, picks its path and puts it in its first state (PAL: 50 Hz rates). */
+/* Sets up a guard: fills its movement and animation tuning, creates its torso and the two arms, picks its path and puts it in its first state (PAL: 50 Hz rates). */
 void guard_init_state_with_partner_pal(Moby *moby) {
-    GuardVars *vars=moby->pvars, *flame,*flame_vars; InitBytes bytes=g_guard_init_bytes; float pos[4]; int i,j; u8 *parameters; float acceleration; int animation=9; float slow=0.006f;
+    TrooperVars *vars=moby->pvars; Moby *torso; TrooperTorsoVars *torso_vars; InitBytes bytes=g_guard_init_bytes; float pos[4]; int i,j; u8 *parameters; float acceleration; int animation=9; float slow=0.006f;
     moby->scale*=g_guard_child_scale;
-    *(u8 *)&vars->move.max_slope=14;
-    *(int *)vars->move.body_turns=animation;
-    *(u8 *)((u8 *)vars + 0x61)=18;
-    *(u8 *)((u8 *)vars + 0x62)=17;
-    *(u8 *)((u8 *)vars + 0x66)=20;
-    *(u8 *)((u8 *)vars + 0x67)=255;
-    vars->move.max_turn_speed=0.44000003f;
-    vars->move.accel=0.14000002f;
-    vars->move.braking=slow;
-    vars->move.max_speed=0.012f;
-    vars->move.gravity=slow;
-    *(float *)&vars->move.area_path=0.4f;
-    *(u8 *)&vars->move.wall_point[3]=5;
-    *(u8 *)((u8 *)vars + 0xBD)=animation;
-    *(u8 *)((u8 *)vars + 0xBE)=4;
-    *(u8 *)((u8 *)vars + 0xBF)=7;
-    *(u8 *)((u8 *)vars + 0xC2)=10;
-    *(u8 *)((u8 *)vars + 0xC3)=17;
-    *(float *)vars->move.unk_40=vars->head_turn.manip.offset[0];
-    vars->move.velocity[2]=0.45f;
+    *(u8 *)&vars->reaction.state=14;
+    vars->reaction.behavior=animation;
+    vars->reaction.small_anim=18;
+    vars->reaction.big_anim=17;
+    vars->reaction.death_anim=20;
+    vars->reaction.tumble_anim=255;
+    vars->reaction.speed=0.44000003f;
+    vars->reaction.rise_speed=0.14000002f;
+    vars->reaction.gravity=slow;
+    vars->reaction.fall_gravity=0.012f;
+    vars->reaction.drag=slow;
+    *(float *)&vars->reaction.bounce=0.4f;
+    *(u8 *)&vars->reaction.small_top_time=5;
+    vars->reaction.small_land_time=animation;
+    vars->reaction.big_top_time=4;
+    vars->reaction.big_land_time=7;
+    vars->reaction.death_top_time=10;
+    vars->reaction.death_land_time=17;
+    vars->reaction.min_height=vars->hit_height;
+    vars->reaction.own_class_damage=0.45f;
     vars->info.weight=3;
-    *(u8 **)&vars->head_turn.manip.quat[2]=0;
-    *(u8 **)vars->head_turn.manip.quat=0;
-    *(u8 **)&vars->head_turn.manip.quat[1]=0;
-    vars->move.walk_angle=0.7f;
-    vars->move.arrive_distance=0.7f;
+    vars->torso=0;
+    vars->arms[0]=0;
+    *(u8 **)&vars->arms[1]=0;
+    vars->reaction.radius=0.7f;
+    vars->reaction.height=0.7f;
     vars->info.aim_height=1.7f;
     vars->info.radius=2;
     vars->info.morph=1;
@@ -56,53 +56,53 @@ void guard_init_state_with_partner_pal(Moby *moby) {
     vars->info.look_range=FloatToInt(25.0f);vars->info.look_height=FloatToInt(16.0f);
     { float first,second,third,fourth;
     acceleration=g_guard_acceleration*0.00040000002f;
-    *(u8 *)&vars->reaction.own_class_damage=12;*(u8 *)((u8 *)vars + 0x1E9)=11;
+    *(u8 *)&vars->move.walk_anim=12;vars->move.run_anim=11;
     second=g_guard_anim_rate_b*0.020000001f;third=g_guard_anim_rate_c*6.981318e-06f;
     fourth=g_guard_anim_rate_d*0.0003490659f;first=g_guard_anim_rate_a*0.00040000002f;
-    vars->move.speed=0.7f;vars->move.turn_velocity=0.5f;*(float *)&vars->move.unk_B8=0.5f;*(float *)&vars->move.last_frame=0.5f;
-    *(float *)&vars->move.ground_frames=0.7853982448577881f;*(float *)&vars->move.weave_timer=0.349065899848938f;
-    vars->move.weave_angle=acceleration;
+    vars->move.radius=0.7f;vars->move.clearance=0.5f;*(float *)&vars->move.max_step_up=0.5f;*(float *)&vars->move.max_step_down=0.5f;
+    *(float *)&vars->move.max_slope=0.7853982448577881f;*(float *)&vars->move.walk_angle=0.349065899848938f;
+    vars->move.gravity=acceleration;
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
-    *(int *)&vars->move.walk_anim|=0x80;vars->reaction.spin[3]=0;vars->reaction.spin[1]=3.0f;
-    *(u16 *)&vars->reaction.unk_A0[4]=0;*(u16 *)&vars->reaction.unk_A0[2]=0;vars->reaction.spin[0]=0;
-    if(vars->follows_shield!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->follows_shield]);
-    if(vars->leave_area!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->leave_area]);
-    if(vars->target_in_leave_area!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->target_in_leave_area]);
-    flame=CreateMoby(0x114B);
-    if(flame) {
-        *(u8 **)&vars->head_turn.manip.quat[2]=flame;((Moby *)flame)->draw_dist=(u16)moby->draw_dist;((Moby *)flame)->update_dist=moby->update_dist;
-        ((Moby *)flame)->light=moby->light;((Moby *)flame)->glow_color=moby->glow_color;((Moby *)flame)->in_view=1;
-        ((Moby *)flame)->scale*=g_guard_child_scale;
-        moby_transform_joint_to_world(moby,0,((Moby *)flame)->position);qcopy(((Moby *)flame)->rot,moby->rot);
-        flame_vars=((Moby *)flame)->pvars;*(InitBlock *)&((TrooperTorsoVars *)flame_vars)->info.health=*(InitBlock *)&vars->info.health;
-        ((TrooperTorsoVars *)flame_vars)->info.health=vars->info.health;((TrooperTorsoVars *)flame_vars)->info.max_health=*(u16 *)&vars->info.max_health;((TrooperTorsoVars *)flame_vars)->info.weight=vars->info.weight;
-        ((TrooperTorsoVars *)flame_vars)->info.aim_height=0.7f;((TrooperTorsoVars *)flame_vars)->info.unk_0F=4;((TrooperTorsoVars *)flame_vars)->info.radius=2;((TrooperTorsoVars *)flame_vars)->info.look_height=3;((TrooperTorsoVars *)flame_vars)->info.unk_2D=1;((TrooperTorsoVars *)flame_vars)->legs=moby;
+    *(int *)&vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
+    *(u16 *)&vars->move.weave_max_frames=0;*(u16 *)&vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
+    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->after_entry_path]);
+    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->start_path]);
+    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->fight_path]);
+    torso=CreateMoby(0x114B);
+    if(torso) {
+        vars->torso=torso;torso->draw_dist=(u16)moby->draw_dist;torso->update_dist=moby->update_dist;
+        torso->light=moby->light;torso->glow_color=moby->glow_color;torso->in_view=1;
+        torso->scale*=g_guard_child_scale;
+        moby_transform_joint_to_world(moby,0,torso->position);qcopy(torso->rot,moby->rot);
+        torso_vars=torso->pvars;*(InitBlock *)&torso_vars->info.health=*(InitBlock *)&vars->info.health;
+        torso_vars->info.health=vars->info.health;torso_vars->info.max_health=*(u16 *)&vars->info.max_health;torso_vars->info.weight=vars->info.weight;
+        torso_vars->info.aim_height=0.7f;torso_vars->info.unk_0F=4;torso_vars->info.radius=2;torso_vars->info.look_height=3;torso_vars->info.unk_2D=1;torso_vars->legs=moby;
         for(i=0;i<2;i++) {
             Moby *child;
-            moby_transform_joint_to_world(*(u8 **)&vars->head_turn.manip.quat[2],i,pos);FastVecSub(pos,pos,*(u8 **)&vars->head_turn.manip.quat[2]+0x10);
-            child=part_spawn_flying_fragment_pal(*(u8 **)&vars->head_turn.manip.quat[2],0xD66,pos,g_zero_l12_vec,0,0,g_zero_l12_vec,g_zero_l12_vec,g_zero_l12_vec,0);
+            moby_transform_joint_to_world(vars->torso,i,pos);FastVecSub(pos,pos,vars->torso->position);
+            child=part_spawn_flying_fragment_pal(vars->torso,0xD66,pos,g_zero_l12_vec,0,0,g_zero_l12_vec,g_zero_l12_vec,g_zero_l12_vec,0);
             if(child && child->oclass==0xD66 && child->state!=254 && child->state!=253) {
-                child->draw_dist=(u16)moby->draw_dist;*(u8 **)(((u8 *)vars->head_turn.manip.quat)+i*4)=child;child->flags|=2;
+                child->draw_dist=(u16)moby->draw_dist;*(u8 **)(((u8 *)vars->arms)+i*4)=child;child->flags|=2;
             }
         }
-        parameters=((u8 *)((TrooperTorsoVars *)flame_vars)->parts.thresholds);
+        parameters=((u8 *)torso_vars->parts.thresholds);
         for(j=0;j<10;j++)parameters[j]=bytes.bytes[j];
         switch(rand()%3) {
         case 0:parameters[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 1:parameters[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 2:parameters[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
         }
-        part_spawn_damage_debris_pal(*(u8 **)&vars->head_turn.manip.quat[2],((TrooperTorsoVars *)flame_vars)->parts.thresholds,&((TrooperTorsoVars *)flame_vars)->info.health);{ u8 *partner=*(u8 **)&vars->head_turn.manip.quat[2];*(u16 *)(partner+0x7C)&=0xFCFF; }
+        part_spawn_damage_debris_pal(vars->torso,torso_vars->parts.thresholds,&torso_vars->info.health);{ u8 *partner=vars->torso;*(u16 *)(partner+0x7C)&=0xFCFF; }
     }
-    if(*(u8 *)((u8 *)vars + 0x302) && !(*(u8 *)((u8 *)vars + 0x302)&2))*(u8 *)((u8 *)vars + 0x302)=1;
-    enemy_select_path(moby,vars->leave_area,-1);shared_counter_release(moby);**(int **)&vars->head_turn.manip.scale[1]=0;
-    if(vars->walk_path!=-1) {
-        *(int *)&vars->charge_angle=vars->walk_path;*(int *)&vars->move.walk_anim|=4;moby_set_state(moby,1,1);
+    if(vars->wake_flags && !(vars->wake_flags&2))vars->wake_flags=1;
+    enemy_select_path(moby,vars->start_path,-1);shared_counter_release(moby);**(int **)&vars->shooters=0;
+    if(vars->entry_path!=-1) {
+        *(int *)&vars->path=vars->entry_path;*(int *)&vars->move.flags|=4;moby_set_state(moby, 1, TROOPER_SLEEPS);
         guard_switch_animation_pal(moby,13,0,math_random_int_range(10,20));
-        vars->charges=vars->starts_absent;
+        vars->area=vars->sleep_area;
     } else {
-        int state;moby_set_state(moby,5,1);state=rand()&1;
+        int state;moby_set_state(moby, TROOPER_STANDS, TROOPER_SLEEPS);state=rand()&1;
         guard_switch_animation_pal(moby,state,0,math_random_int_range(10,20));
-        vars->charges=vars->starts_absent;
+        vars->area=vars->sleep_area;
     }
 }

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/render.h"
 #include "game/text.h"
-typedef struct { int count, selection; int *strings; int enabled[25]; } MenuList;
-extern MenuList g_pause_cinema_controller;
+#include "globals/pause_cinema_controller.h"
+extern PauseCinemaController g_pause_cinema_controller;
 extern char g_str_level_select_row_fmt[];
 extern int g_level_select_row_height __attribute__((sda));
 extern int g_level_select_list_top __attribute__((sda));
@@ -17,13 +17,13 @@ void menu_draw_level_select_list(void)
     int row;
     char *first;
     unsigned int colour;
-    MenuList *list;
+    PauseCinemaController *list;
     int *item;
     text[255] = 0;
     gfx_set_clear_color_packet(0, 0, 0, 0x60);
     for (; i <= g_pause_cinema_controller.count * 2; i += 2, entry++) {
         list = &g_pause_cinema_controller;
-        item = list->enabled + entry;
+        item = list->state + entry;
         if (*item) {
             row = entry == 24 ? 36 : i;
             first = GetLocalizedString(list->strings[i + 1]);

@@ -13,13 +13,13 @@
 #include "structs/camera.h"
 
 extern u8 *g_moby_record_base[] MACRO_ADDR;
-extern u8 *D_L03_001B2A1C_gp SDATA(D_L03_001B2A1C);
+extern u8 *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
 extern u8 g_game_flag_table[];
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_hero_l03_mode[] MACRO_ADDR;
 extern u8 g_str_clank_scene_key[];
-extern CameraSystem g_hero_l03_state_alias;
+extern CameraSystem g_camera_l03_state;
 extern void level_set_bit_in_flag_table(int,int);
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 extern void moby_start_drop(u8 *,int);
@@ -59,13 +59,13 @@ void slim_cognito_button_update(Moby *moby) {
    vec_scale_to_length(vec,moby->rot_rows,3.0f);FastVecAdd(vec,vec,moby->position);
    angle=FastAddRotations(moby->rot[2],3.1415927f);hero_start_target_state(vec,0,angle);
   }
-  camera_record=g_hero_l03_state_alias.current->state_buf;camera_block=camera_record+0x1c0;
+  camera_record=g_camera_l03_state.current->state_buf;camera_block=camera_record+0x1c0;
   *(int *)(camera_block+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated, 0.0f, &vars->camera_turn, 0.00096962746f, 0.00096962746f, 0.05817765f, 0);
   *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-vars->camera_turn;
-  delta=FastDiffRots(g_hero_l03_state_alias.rot[2],moby->rot[2]);
+  delta=FastDiffRots(g_camera_l03_state.rot[2],moby->rot[2]);
   other=g_moby_record_base[0]+(vars->linked_moby<<8);
   if(delta>1.5707964f)moby_start_drop(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
@@ -85,7 +85,7 @@ void slim_cognito_button_update(Moby *moby) {
  }
  link_index=vars->link_index;
  if(link_index!=-1 && g_hero.state.current!=HERO_STATE_RIDE) {
-  other=D_L03_001B2A1C_gp+(link_index<<8)+0x10;
+  other=g_moby_record_base_gp+(link_index<<8)+0x10;
   FastVecSub(vec,other,moby->position);
   if(FastVecLength(vec)<20.0f){if(vec[0]!=0.0f)vec[0]=20.0f/vec[0];if(vec[1]!=0.0f)vec[1]=20.0f/vec[1];vec[2]=0.0f;clamp_vector_length(vec,vec,1.0f/6.0f);FastVecAdd(other,other,vec);}
  }

@@ -3,15 +3,8 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "globals/camera_move_state.h"
 
-typedef struct {
-    char pad0[0x30];
-    VecQuad axis;                    
-    char pad40[0x40];
-    VecQuad v80;                     
-    char pad90[0x14];
-    float fA4;                     
-} CamMove;
 typedef struct {
     VecQuad v00;                     
     VecQuad v10;                     
@@ -40,7 +33,7 @@ typedef struct {
     MoveState *state;              
 } MoveObject;
 extern int g_hero_locked_flag[] __attribute__((sda));
-extern CamMove g_camera_move_state;
+extern CameraMoveState g_camera_move_state;
 extern int g_coll_grid_limit;
 
 /* Moves the object, its state's vectors and the view by the input step. While the hero
@@ -52,7 +45,7 @@ void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
 {
     VecQuad delta, projected, correction, remainder;
     VecQuad *step = &delta;
-    CamMove *cam = &g_camera_move_state;
+    CameraMoveState *cam = &g_camera_move_state;
     MoveState *state = object->state;
     MoveView *view = &state->view;
     Moby *ground;
@@ -96,7 +89,7 @@ void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
         MoveState *next = object->state;
 
         next->h10 = 0;
-        FastVecScale(&correction, &cam->v80, cam->fA4);
+        FastVecScale(&correction, &cam->unk_080, cam->unk_0A4);
         along = FastVecDot(&cam->axis, step);
         FastVecScale(&remainder, &cam->axis, along);
         FastVecSub(&remainder, step, &remainder);

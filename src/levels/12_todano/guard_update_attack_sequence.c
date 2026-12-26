@@ -1,5 +1,5 @@
 #include "common.h"
-#include "pvars/guard.h"
+#include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -15,33 +15,33 @@ extern s32 path_toggle_handle_cache(void *);
    and it keeps the held partner object in the right pose. */
 void guard_update_attack_sequence(Moby *moby)
 {
-    GuardVars *vars=moby->pvars;
+    TrooperVars *vars=moby->pvars;
     s32 ready=1;
-    if (*(s32 *)&vars->charge_angle!=-1) ready=path_is_entry_reachable(moby,*(s32 *)&vars->charge_angle)!=0;
+    if (vars->path!=-1) ready=path_is_entry_reachable(moby,vars->path)!=0;
     if (ready) {
         switch(moby->behavior) {
-        case 3:
-            *(s32 *)&vars->move.walk_anim&=~4;
-            if (*(u8 *)((u8 *)vars + 0x302)&2) *(u8 *)((u8 *)vars + 0x302)=0;
-            enemy_select_path(moby,vars->follows_shield,-1);
-            if (*(u8 *)((u8 *)vars + 0x30E)) {
+        case TROOPER_COMES:
+            vars->move.flags&=~4;
+            if (vars->wake_flags&2) vars->wake_flags=0;
+            enemy_select_path(moby,vars->after_entry_path,-1);
+            if (vars->leaves_entry) {
                 guard_switch_animation(moby,4,0,math_random_int_range(7,12));
-                moby_set_state(moby,4,5);
+                moby_set_state(moby, TROOPER_TURNS_TO_PATH, TROOPER_FIGHTS);
             } else {
                 guard_switch_animation(moby,12,0,math_random_int_range(7,12));
-                moby_set_state(moby,8,5);
+                moby_set_state(moby, TROOPER_TURNS_TO_HERO, TROOPER_FIGHTS);
             }
             break;
-        case 4:
-            enemy_select_path(moby,vars->leave_area,-1);
-            moby_set_state(moby,5,1);
+        case TROOPER_GOES_HOME:
+            enemy_select_path(moby,vars->start_path,-1);
+            moby_set_state(moby, TROOPER_STANDS, TROOPER_SLEEPS);
             break;
-        case 5: {
+        case TROOPER_FIGHTS: {
             s32 grab_done=path_toggle_handle_cache(moby);
-            if (!*(u8 *)((u8 *)vars + 0x303) || grab_done) {
+            if (!vars->keeps_moving || grab_done) {
                 guard_switch_animation(moby,12,0,math_random_int_range(7,12));
-                moby_set_state(moby,8,5);
-                *(u16 *)&vars->head_turn.manip.joint_id=g_guard_attack_sequence_value;
+                moby_set_state(moby, TROOPER_TURNS_TO_HERO, TROOPER_FIGHTS);
+                vars->shot_timer=g_guard_attack_sequence_value;
             }
             break;
         }
@@ -51,15 +51,15 @@ void guard_update_attack_sequence(Moby *moby)
             if(moby->anim_flags&MOBY_ANIM_ENDED) {
                 s32 side=rand()&1;
                 guard_switch_animation(moby,side,0,math_random_int_range(10,20));
-                moby_set_state(moby,5,-1);
+                moby_set_state(moby, TROOPER_STANDS, -1);
             }
             break;
         }
-    } else if(*(u8 *)((u8 *)vars + 0x303) && moby->behavior==5) {
-        Moby *partner=*(void **)&vars->head_turn.manip.quat[2];
+    } else if(vars->keeps_moving && moby->behavior==TROOPER_FIGHTS) {
+        Moby *partner=vars->torso;
         if(partner && partner->oclass==0x114B /* moby class 4427 */ && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
-            *(u8 *)&vars->head_turn.manip.scale[3]=0;
-            *(u8 *)((u8 *)vars + 0x30D)=1;
+            vars->checks_other_arm=0;
+            vars->shoots_up=1;
             if(partner->seq==10) guard_aim_hand_helper_at_target(moby);
             else if(partner->next_seq!=10) anim_start_blended(partner,10,0,10);
         }

@@ -5,8 +5,7 @@
 #include "game/render.h"
 
 extern int g_current_map_index;
-typedef struct { char pad[0x68]; char *state; char rest[0x94]; } EffectOwner;
-extern EffectOwner *g_feltzin_target_mobys;
+extern Moby *g_feltzin_target_mobys;
 extern int g_level_effect_enabled __attribute__((sda));
 /* The resident level index is also read through its GP address view. */
 extern int current_level_gp SDATA(D_001A79F0);
@@ -25,7 +24,7 @@ void UpdateBeamTrailParticles(Moby *object)
     int kind;
 
     if (g_current_map_index == 5 || g_current_map_index == 25) {
-        other_vars = ((EffectOwner *)((char *)g_feltzin_target_mobys + (*(int *)(state + 0xA4) << 8)))->state;
+        other_vars = ((Moby *)((char *)g_feltzin_target_mobys + (*(int *)(state + 0xA4) << 8)))->pvars;
         if (g_current_map_index == 25 ||
             (!coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 4)) &&
              !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 8)) &&

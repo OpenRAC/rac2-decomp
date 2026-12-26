@@ -9,8 +9,9 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/animation.h"
+#include "globals/moby_spawn_state_flags_b.h"
 extern void crawler_update_hits_aim(void *), herd_animal_init(void *), crawler_choose_goal(void *), crawler_tick_timers(void *), crawler_spawn_spit_effect(void *);
-extern int func_001163B0(void);
+extern int rand(void);
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
 extern void STUB_printf(void *,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
@@ -22,8 +23,7 @@ extern CollisionHit g_collision_l08_result;
 extern u8 *g_path_list_table[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
 extern u8 g_str_effect_name[] MACRO_ADDR;
-typedef struct { u8 pad[0x464]; u8 flags[0]; } MobyFlags;
-extern MobyFlags g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern u8 g_moby_group_flags[],g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;

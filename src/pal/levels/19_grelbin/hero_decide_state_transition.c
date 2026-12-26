@@ -23,10 +23,10 @@ extern u8 g_hero_particle_template_a[16] __attribute__((sda));
 extern u8 g_hero_particle_template_b[16] __attribute__((sda));
 extern s32 g_hero_l19_animation_ids[2] __attribute__((sda));
 extern char g_hero_l19_slot_records[];
-extern char g_hero_l19_motion_params[];
+extern char g_hero_joint_eases_l19[];
 extern char g_hero_l19_state_table[];
 extern WeaponRow g_weapon_l19_table[];
-extern char g_hero_l19_state_block[];
+extern char g_camera_l19_state[];
 s32 CollLine(void *, void *, s32, void *, s32);
 s32 coll_test_point(void *, s32, void *, f32);
 s32 fast_dec_word_timer(void *);
@@ -215,7 +215,7 @@ void hero_l19_decide_state_transition_pal(void) {
             }
         }
         }
-        if ((FLD(g_hero_l19_motion_params, f32, 0x258) > 0.6108653f) || (FLD(g_hero_l19_motion_params, f32, 0x254) > 0.43633235f)) {
+        if ((FLD(g_hero_joint_eases_l19, f32, 0x258) > 0.6108653f) || (FLD(g_hero_joint_eases_l19, f32, 0x254) > 0.43633235f)) {
             obj = g_hero.items[3].moby;
             if ((obj != NULL) && (((Moby *)obj)->next_seq != 1)) {
                 anim_start_blended_pal(obj, 1, 0, 0xA);
@@ -255,7 +255,7 @@ void hero_l19_decide_state_transition_pal(void) {
         }
         if (g_hero.state_timer >= 0x9) {
             u8 *o2 = g_hero.items[3].moby2;
-            if ((o2 != NULL) && (FLD(o2, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_l19_motion_params, f32, 0x258) < 0.5585054f) && (FLD(g_hero_l19_motion_params, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
+            if ((o2 != NULL) && (FLD(o2, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_joint_eases_l19, f32, 0x258) < 0.5585054f) && (FLD(g_hero_joint_eases_l19, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
                 g_hero.slot3_anim_timer = math_random_int_range(0x5C, 0xE1);
                 hero_set_linked_objects_anim_pal();
             }
@@ -317,7 +317,7 @@ void hero_l19_decide_state_transition_pal(void) {
             s32 turned;
             if (((g_hero.state.prev == HERO_STATE_LOOK) || (g_hero.state.prev == HERO_STATE_LOOK_WITH_WEAPON)) && (g_hero.state_timer < 0x14) && (g_hero.magnet_mode != 1)) {
                 hero_resolve_stick_direction(0, 1.0f);
-                if ((FastDiffRots(g_hero.motion.move_yaw, FLD(g_hero_l19_state_block, f32, 0x158)) > 1.2217306f) && (fast_vec_dist(g_hero.motion.pos, g_hero_l19_state_block + 0x140) < 2.5f)) {
+                if ((FastDiffRots(g_hero.motion.move_yaw, FLD(g_camera_l19_state, f32, 0x158)) > 1.2217306f) && (fast_vec_dist(g_hero.motion.pos, g_camera_l19_state + 0x140) < 2.5f)) {
                     go = 0;
                 }
             }

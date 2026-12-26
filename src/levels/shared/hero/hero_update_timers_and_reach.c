@@ -13,7 +13,7 @@ extern int g_frame_l22_counter;
 
 extern unsigned char *g_nearby_l22_moby_list[];
 extern unsigned char g_hero_l22_timer_records[];
-extern int D_L22_001A8F00_abs __asm__("D_L22_001A8F00");
+extern int g_hero_l22_mode_state_abs __asm__("D_L22_001A8F00");
 extern float g_hero_reach_timer_left, g_hero_reach_timer_right;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
@@ -86,17 +86,17 @@ void hero_update_timers_and_reach(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.0016666668f && g_hero.motion.platform_speed<0.0016666668f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (!D_L22_001A8F00_abs) {
-        if (g_hero_reach_timer_left>0) g_hero.left_reach_frames++;
-        else g_hero.left_reach_frames = 0;
-        if (g_hero.left_reach_frames>120) {
+    if (!g_hero_l22_mode_state_abs) {
+        if (g_hero_reach_timer_left>0) g_hero.black_fade_frames++;
+        else g_hero.black_fade_frames = 0;
+        if (g_hero.black_fade_frames>120) {
             g_hero_reach_timer_left = 0;
-            g_hero.left_reach_frames = 0;
+            g_hero.black_fade_frames = 0;
         }
-        if (g_hero_reach_timer_right>0) g_hero.right_reach_frames++;
-        else g_hero.right_reach_frames = 0;
-        if (g_hero.right_reach_frames>120) {
-            g_hero.right_reach_frames = 0;
+        if (g_hero_reach_timer_right>0) g_hero.white_fade_frames++;
+        else g_hero.white_fade_frames = 0;
+        if (g_hero.white_fade_frames>120) {
+            g_hero.white_fade_frames = 0;
             g_hero_reach_timer_right = 0;
         }
     }

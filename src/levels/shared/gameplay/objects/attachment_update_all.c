@@ -8,16 +8,11 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/hero.h"
-
 extern u8 g_attachment_records[];
-
 extern void hero_ease_update(u8 *);
-
 /* Measured partial layouts; original type and game roles are unknown. */
 
-
 extern void hero_queue_delayed_event(short, short, short);
-
 
 /* calls the measured element helper over a 0x1b80-byte array in 0xb0-byte steps */
 void attachment_update_all(void) {
@@ -25,39 +20,22 @@ void attachment_update_all(void) {
  u8 *end=p+0x1b80;
  do {hero_ease_update(p);p+=0xb0;}while((s32)p<(s32)end);
 }
-
 /* walks the 0x1b80-byte array in 0xb0-byte steps: a per-element callback, three
    sub-object walks and a 1.0f stamp (near miss: nonmatching/levels/func_L00_002A53B8.c) */
 /* hero_update_effect_delay_timer is built in its G8 unit. */
-
-
-/* The hero block fields this body reads. */
-typedef struct {
-    u8 pad000[0x80];
-    VecQuad q080;
-    VecQuad q090;
-    u8 pad0a0[0x1860 - 0xa0];
-    u8 *p1860;
-    u8 pad1864[0x2290 - 0x1864];
-    u8 *p2290;
-    s32 f2294;
-} HeroView;
-
 
 typedef struct {
     float matrix[4][4];
     float euler[4];
     float rotation[4][4];
 } Scratch;
-
 /* Keeps the hero's held object: creates it at the hero's position the first time,
    then poses it on the hand joint and picks its animation from the hero's state. */
 void hero_update_held_object(void) {
     Scratch s;
     Moby *obj;
     u8 *p;
-
-    if (((HeroView *)&g_hero)->p1860 == 0) {
+    if (g_hero.clank_pack_moby == 0) {
         obj = CreateMoby(0x47A /* moby class 1146 */);
         g_hero.clank_pack_moby = obj;
         if (obj == 0) {
@@ -77,7 +55,6 @@ void hero_update_held_object(void) {
     }
     {
         u8 *held;
-
         moby_transform_joint_point(g_hero.moby, 5, s.matrix);
         held = g_hero.clank_pack_moby;
         qcopy(held + 0x10, s.matrix[3]);
@@ -100,7 +77,6 @@ void hero_update_held_object(void) {
         }
     }
 }
-
 /* passes the measured byte and constants to two callees */
 void hero_play_footstep_effect(void) {
  hero_play_footstep_sound_dust(g_hero.ground_sound_class,0,1,0x32);

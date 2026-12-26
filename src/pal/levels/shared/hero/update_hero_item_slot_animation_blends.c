@@ -3,6 +3,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
+#include "globals/item_large_anim_buffers.h"
+#include "globals/item_small_anim_buffers.h"
 /* update_hero_item_slot_animation_blends_pal, the PAL copy of update_hero_item_slot_animation_blends: the same C. */
 typedef struct SlotAED68 {
  unsigned char pad0[6];
@@ -50,14 +52,12 @@ extern struct {
  char pad698[60];
  float f6d4;
  float f6d8;
-} D_L00_0025BE10;
+} g_hero_joint_eases;
 extern int g_hero_item_anim_ids[2] __attribute__((sda));
 extern unsigned char g_class_slot_indices[];
 extern int g_sound_bank_table[];
-typedef struct { char data[0x600]; } LargeBufferAED68;
-typedef struct { char data[0x400]; } SmallBufferAED68;
-extern LargeBufferAED68 g_item_large_anim_buffers[];
-extern SmallBufferAED68 g_item_small_anim_buffers[];
+extern ItemLargeAnimBuffers g_item_large_anim_buffers[];
+extern ItemSmallAnimBuffers g_item_small_anim_buffers[];
 extern int hero_get_item_aim_adjustment(int,float *);
 extern int hero_get_value_or_default(void *,int);
 /* Fades the two on-screen hero item slots in and out, tracks the equipped item ids and modes, and
@@ -108,9 +108,9 @@ void update_hero_item_slot_animation_blends_pal(void)
   active=hero_get_item_aim_adjustment(g->f2290->modes[1],&amount);
   if(active || p->active) {
    if(amount!=0.0f) {
-    g_hero_item_attach_records.f6d4=0.072000004f; g_hero_item_attach_records.f6d8=0.43200004f;
-    g_hero_item_attach_records.f694=amount; g_hero_item_attach_records.f5e4=amount;
-    g_hero_item_attach_records.f624=0.072000004f; g_hero_item_attach_records.f628=0.43200004f;
+    g_hero_joint_eases.f6d4=0.072000004f; g_hero_joint_eases.f6d8=0.43200004f;
+    g_hero_joint_eases.f694=amount; g_hero_joint_eases.f5e4=amount;
+    g_hero_joint_eases.f624=0.072000004f; g_hero_joint_eases.f628=0.43200004f;
    }
    if(active && (!p->active || p->modes[1])) {
      if(p->modes[0]==p->modes[1] || p->progress>0.5f) { p->modes[0]=p->modes[1]; p->ids[0]=p->ids[1]; }

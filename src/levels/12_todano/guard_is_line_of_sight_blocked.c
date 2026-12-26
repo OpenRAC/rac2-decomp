@@ -1,35 +1,11 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "game/collision.h"
+#include "pvars/trooper.h"
+#include "structs/moby.h"
 
 
 extern s32 *g_path_zone_table[];
-
-typedef struct {
-    char pad0[0x10];
-    VecQuad f10;
-} Todano_Pos;
-
-typedef struct {
-    char pad0[0x1CA];
-    s16 f1CA;
-    char pad1[0x200 - 0x1CC];
-    Todano_Pos *f200;
-    char pad2[0x2DC - 0x204];
-    s32 f2DC;
-    char pad3[0x30F - 0x2E0];
-    u8 f30F;
-} Todano_Owned;
-
-typedef struct {
-    char pad0[0x24];
-    char *f24;
-} Todano_Hit;
-
-typedef struct {
-    char pad0[0x68];
-    Todano_Owned *f68;
-} Todano_Obj;
 
 extern char g_str_guard_line_of_sight[];
 extern char g_hit_l12_result[];
@@ -37,34 +13,34 @@ extern void STUB_printf(void *);
 
 /* Checks whether the guard's line of sight to its target is blocked. Returns 1 when something
    is in the way. */
-s32 guard_is_line_of_sight_blocked(Todano_Obj *moby, s32 checkHitKind, s32 useAnchor, s32 crouched)
+s32 guard_is_line_of_sight_blocked(Moby *moby, s32 checkHitKind, s32 useAnchor, s32 crouched)
 {
-    Todano_Owned *vars = moby->f68;
+    TrooperVars *vars = moby->pvars;
     VecQuad pos[1];
     VecQuad aim[1];
     VecQuad probe[1];
     s32 blocked;
 
-    if (vars->f30F != 0)
+    if (vars->is_blind != 0)
         return 1;
-    pos[0] = *(VecQuad *)((char *)moby + 0x10);
-    if (useAnchor != 0 && vars->f2DC != -1 && vars->f1CA != -1)
-        pos[0] = *(VecQuad *)((char *)g_path_zone_table[vars->f2DC] + vars->f1CA * 16 + 0x10);
+    pos[0] = *(VecQuad *)moby->position;
+    if (useAnchor != 0 && vars->path != -1 && vars->move.path_goal != -1)
+        pos[0] = *(VecQuad *)((char *)g_path_zone_table[vars->path] + vars->move.path_goal * 16 + 0x10);
     if (crouched != 0)
         ((float *)pos)[2] += 1.0f;
     else
         ((float *)pos)[2] += 1.76f;
-    aim[0] = vars->f200->f10;
+    aim[0] = *(VecQuad *)vars->aim.moby->position;
     blocked = 0;
     ((float *)aim)[2] += 1.18f;
-    if (CollLine(pos, aim, 0, moby, 0) == 0 || *(Todano_Hit **)g_hit_l12_result == (Todano_Hit *)vars->f200)
+    if (CollLine(pos, aim, 0, moby, 0) == 0 || *(Moby **)g_hit_l12_result == vars->aim.moby)
         blocked = 1;
     STUB_printf(g_str_guard_line_of_sight);
     if (checkHitKind != 0 && blocked == 0) {
         probe[0] = *(VecQuad *)(g_hit_l12_result + 8);
         if (coll_test_point(probe, 1, moby, 0.5f) != 0) {
-            Todano_Hit *h = *(Todano_Hit **)g_hit_l12_result;
-            if (h == 0 || h->f24 == 0 || *(s16 *)(h->f24 + 0x46) != 5)
+            Moby *h = *(Moby **)g_hit_l12_result;
+            if (h == 0 || h->pclass == 0 || *(s16 *)((char *)h->pclass + 0x46) != 5)
                 blocked = 1;
         }
     }

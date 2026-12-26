@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -32,11 +33,11 @@ struct ActiveCamera {
     s32 progress;
 };
 
-extern struct ActiveCamera g_active_camera;
+extern CameraSystem g_active_camera;
 
 /* Sets how many frames a camera transition takes and restarts it. */
 void cam_set_transition_frames(f32 frames) {
     g_screen_fade[0] = 1.0f;
-    g_active_camera.progress = 0;
-    g_active_camera.rate = 1.0f / frames;
+    g_active_camera.follow.black_fade_goal = 0.0f;
+    g_active_camera.follow.black_fade_rate = 1.0f / frames;
 }

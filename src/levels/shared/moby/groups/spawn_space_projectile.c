@@ -2,19 +2,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "globals/projectile_entry.h"
 
-
-/* One entry of the space-level projectile pool (see UpdateSpaceProjectilePool). */
-typedef struct {
-    float position[4], previous[4], origin[4], target[4], velocity[4];
-    u8 *object;
-    float distance;
-    int flags, color, effect, mode;
-    float rate, spin, life;
-    u8 pad74[12];
-} L05Projectile;
-
-extern L05Projectile g_projectile_table[];
+extern ProjectileEntry g_projectile_table[];
 extern void EmitParticlePairBurst(void *, int, int, int);
 
 /* Takes the first free pool entry for OBJECT: its target is joint JOINT of OTHER (or of
@@ -26,9 +16,9 @@ void SpawnSpaceProjectile(u8 *object, int color, int mode, float rate, int effec
                        float spin, float life, int emit, int joint, u8 *other)
 {
     float direction[4], point[4];
-    L05Projectile *base = g_projectile_table;
+    ProjectileEntry *base = g_projectile_table;
     u8 *position = object + 0x10;
-    L05Projectile *p;
+    ProjectileEntry *p;
     u8 *state;
     int i;
 

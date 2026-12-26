@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "globals/music_stream_state_data.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,8 +19,7 @@ typedef struct AnimChooseNextVars {
     /* 0x4E0 */ s32 unk_4E0;
 } AnimChooseNextVars;
 
-typedef struct { u8 pad[0x6c]; short time; u8 pad2[4]; short mode; } Animation;
-extern Animation g_music_stream_state;
+extern MusicStreamStateData g_music_stream_state;
 extern int g_anim_choose_next_disabled __attribute__((sda));
 extern int g_frame_l22_counter;
 extern void anim_start_free_slot_in_range_pal(void *,int,int), anim_start_slot_pal(void *,int);

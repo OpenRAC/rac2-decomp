@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "globals/water_camera.h"
 /* DrawRaceStandingsHud (the race HUD: lap panels, record time and the ranking list) needs -G8,
  * so it has a unit of its own.
  * label_y and hud_coord are the HUD rounding helpers with dead display-mode tests (allowed by
@@ -28,8 +29,7 @@ extern s32 g_race_time_ticks;
 extern s32 g_screen_width, g_is_pal_video;
 extern u8 g_extras_unlocked_flag;
 extern u8 *g_popup_resource_table;
-typedef struct { u8 pad[0xB0]; f32 tangent; } HudCamera;
-extern HudCamera g_water_camera;
+extern WaterCamera g_water_camera;
 typedef struct { s32 pad[2]; s32 times[14]; } RecordRow;
 extern RecordRow g_race_challenge_table[] NOT_SDA;
 extern s32 g_race_rank_string_ids[] NOT_SDA;

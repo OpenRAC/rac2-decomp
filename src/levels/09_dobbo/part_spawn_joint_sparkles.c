@@ -18,24 +18,17 @@
 #include "game/audio.h"
 #include "game/save.h"
 #include "game/animation.h"
-
+#include "globals/scene_played_bits.h"
 
 extern void moby_set_group_flags();
-
 
 extern char *g_moby_record_table __attribute__((sda));
 
 extern char *D_L09_001FFFB560[];
 
-
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
 extern void dobbo_apply_setting_linked(char *a0, Moby *a1, s32 a2, s32 a3, s32 a4);
-
-extern s32 func_325E78(char *a0, s32 a1);
-
-extern void func_318450(char *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5,
-                        f32 f12, f32 f13, f32 f14);
 
 extern char g_dobbo_target_point[];
 
@@ -43,9 +36,7 @@ extern void dobbo_set_linked_state(s32 a0, u8 a1);
 
 extern char g_camera_matrix[];
 
-
 extern void dobbo_set_mode_flags(char *a0, s32 a1, s32 a2, s32 a3);
-
 
 extern void part_l00_spawn_spark_burst(char *a0, float *a1, float f12, float *a2, float f13, int a3, int a4, float f14, float f15, float f16);
 
@@ -108,7 +99,6 @@ void dobbo_alert_path_enemies(Moby *obj) {
         }
     } while (*(s16 *)list++ >= 0);
 }
-
 
 /* Alerts the group, and for modes 4 and 5 also makes the first idle group member start its next action. */
 void dobbo_alert_group_wake_first(char *obj, s32 mode) {
@@ -332,8 +322,7 @@ void dobbo_apply_setting_group(char *controller, char *settings, s32 group, s32 
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
 extern u8 g_dobbo_setting_flag_b[];
-typedef struct { char pad[0x5c]; int state; int flags; } DobboPlayerFlags;
-extern DobboPlayerFlags g_request_flag_table;
+extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
 extern int g_pad_held_flags;
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
@@ -364,7 +353,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
             moby_set_state(obj, 9, -1);
             break;
         }
-        if (g_request_flag_table.flags & 1) {
+        if (g_scene_played_bits.flags_060 & 1) {
             STUB_printf(g_str_dobbo_setting_a);
             startCurrency = g_player_bolts;
             if (g_item_owned_flags[0x197]) {
@@ -379,7 +368,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
                 } else
                     moby_set_state(obj, 7, 1);
             }
-        } else if (g_request_flag_table.state < 0) {
+        } else if (g_scene_played_bits.state < 0) {
             STUB_printf(g_str_dobbo_setting_b);
             if (g_dobbo_setting_flag_a[0]) {
                 obj->update_dist = 0xff;

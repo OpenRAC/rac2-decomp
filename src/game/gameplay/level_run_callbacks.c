@@ -1,9 +1,11 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "globals/map_overlay_state.h"
+#include "globals/ref_l000030cfe001.h"
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern char *g_ui[] __attribute__((sda));
-extern int UpdateMissionSelectionMenu(void);
+extern int update_ship_weapon_menu(void);
 extern unsigned int menu_get_saved_state(void);
 extern void level_run_update(void);
 
@@ -34,7 +36,7 @@ void level_run_callbacks(void)
         return;
 
     if (g_ui[0] != 0) {
-        UpdateMissionSelectionMenu();
+        update_ship_weapon_menu();
         fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
         if (fn != 0) {
             if (fn() != 0)
@@ -94,10 +96,8 @@ typedef struct {
 /* The same table seen from its other end: the callback pointer is the second word. */
 typedef struct { int pad; void *fn; } FnBf;
 
-typedef struct { char pad[0xB0]; float scale; } CamBf;
-
 /* The camera object: its projection scale is at +0xB0. */
-extern CamBf ref_L00_0030CFE0_01;
+extern RefL000030cfe001 ref_L00_0030CFE0_01;
 
 /* Like the previous routine, but also draws the level with a temporary camera scale. */
 void level_run_callbacks_and_draw(void)
@@ -157,7 +157,6 @@ void level_run_callbacks_and_draw(void)
     }
 }
 
-
 typedef struct Entry {
     short id;
     short a;
@@ -172,9 +171,8 @@ typedef struct Entry {
     short state;
     short result;
 } Entry;
-typedef struct { char pad[0x230]; int index; } Base;
-extern Base g_map_overlay_state;
-extern Entry *g_map_entry_lists[];
+extern MapOverlayState g_map_overlay_state;
+extern Entry *g_level_mission_lists[];
 typedef struct { int unused; int count; Entry *list; } State;
 extern State g_menu_entry_list_state[] __attribute__((sda));
 extern unsigned char g_map_unlocked_flags[] MACRO_ADDR;
@@ -185,12 +183,12 @@ int menu_update_entry_states(void)
 {
     Entry *e;
 
-    g_menu_entry_list_state[0].list = g_map_entry_lists[g_map_overlay_state.index];
+    g_menu_entry_list_state[0].list = g_level_mission_lists[g_map_overlay_state.level];
     if (g_menu_entry_list_state[0].list == 0)
         return 0;
     e = g_menu_entry_list_state[0].list;
     for (; e->id != 0; e++) {
-        if ((e->flags & 4) && g_map_unlocked_flags[g_map_overlay_state.index] == 0) {
+        if ((e->flags & 4) && g_map_unlocked_flags[g_map_overlay_state.level] == 0) {
             e->state = 0;
             continue;
         }

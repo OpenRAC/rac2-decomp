@@ -11,14 +11,12 @@ extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, s32, f32);
 extern s32 FloatToInt(f32);
 extern f32 IntToFloat(s32);
-extern void *func_32F2B0(void *);
-extern void func_32F7A8(void *, void *, void *, void *, s32);
 extern void *part_alloc(s32);
 
 extern u8 *g_part_glow_record_byte;
 
 /* VU0 macro-op helper (lqc2/sdc2 + a COP2 op): hand-written assembly. */
-ASM_FUNC("asm/levels", func_L22_002F3B38);
+ASM_FUNC("asm/levels", multiply_vectors_xyz);
 
 /* Early-outs when the third float argument is positive; otherwise bends the first angle
    through one helper, feeds the second angle and the angle at the fourth pointer through

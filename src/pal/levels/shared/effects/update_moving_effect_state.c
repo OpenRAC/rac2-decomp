@@ -4,6 +4,7 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "globals/effect_angles.h"
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
@@ -12,7 +13,6 @@ extern void moby_get_facing_direction(void *object, void *destination);
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
-typedef struct { int x, y, z; } EffectAngles;
 typedef struct {
     char pad00[0x34];
     int timer;

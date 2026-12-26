@@ -10,22 +10,11 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
-
-/* The twenty-four 0xB0-byte records at g_effect_records (the layout moby_start_movement_state.c uses). */
-typedef struct {
-    float f[38];
-    int timer;
-    char *owner;
-    int active;
-    int pad;
-    int dying;
-    int pad2;
-} Record;
+#include "globals/effect_entry.h"
 
 /* The hit record coll_process_hit submits (SubmitFlightStateHitRecord builds the same one). */
 
-extern Record g_effect_records[24];
+extern EffectEntry g_effect_records[24];
 extern char g_projectile_target_pos[];
 extern char g_projectile_pos_scratch[];
 extern float g_homing_hit_value_b __attribute__((sda));

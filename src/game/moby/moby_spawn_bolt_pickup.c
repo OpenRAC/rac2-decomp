@@ -17,7 +17,6 @@ extern float g_bolt_pickup_scale_1000 SDATA(ref_00302470_09);
 extern int g_bolt_pickup_light_color SDATA(ref_00302470_01);
 extern Vec4 g_bolt_spawn_cull_origin __attribute__((nosda));
 extern int g_player_state_shorts[] MACRO_ADDR;
-extern char *CreateMoby(int);
 extern void moby_set_light_color(void *, int);
 extern void refresh_moby_spatial_bounds(void *);
 

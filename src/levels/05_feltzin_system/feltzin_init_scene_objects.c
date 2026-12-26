@@ -23,6 +23,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "globals/scene_objects.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingShotVars {
@@ -45,25 +46,11 @@ typedef struct { float v[4]; } RibbonVector __attribute__((aligned(16)));
 
 /* Quadword copies, the spelling that reaches lq/sq. */
 
-
-extern void func_3066A0(char *dst, char *src, float value);
-
-extern void func_306AD8(char *dst, char *src, char *object);
-
-
 extern char *feltzin_helper_create(char *a0, int a1);
-
-
-extern int func_32E728(char *object, int flag, int *mode, char *out);
-
 
 extern void SpawnSpaceProjectile(char *object, int a1, int a2, float f0, int a3, float f1, float f2, float f3, int a8, int a9, int a10);
 
-
 extern void donor_transform_copy(char *object);
-
-extern int func_379860(char *object);
-
 
 extern void blast_call_helper_no_args(void);
 
@@ -97,7 +84,6 @@ extern void tail_trail_spawn_marks_a(char *obj);
 
 extern void feltzin_enemy_init_position_fast(Moby *obj);
 
-
 extern char g_collision_l05_result[];
 
 extern char g_camera_l05_state[];
@@ -108,16 +94,7 @@ extern int g_feltzin_challenge_state[];
 
 extern char *g_feltzin_enemy_table __attribute__((sda));
 
-
-typedef struct {
-    char pad[0x30];
-    int mode, timer;
-    char gap[0xC];
-    short count;
-    char gap2[0x146];
-    char *objects[3];
-} Scene05;
-extern Scene05 g_scene_objects;
+extern SceneObjects g_scene_objects;
 extern char g_scene_spawn_entries[];
 extern int g_current_map_index __attribute__((sda));
 
@@ -364,7 +341,7 @@ void feltzin_enemy_a_update(Moby *object)
 
     if (object->state == 0) {
         object->update_dist = 0xFF;
-        if (func_379860(object) == 0)
+        if (((int (*)(char *object))state_get_stored_pointer_value)(object) == 0)
             return;
         feltzin_enemy_init_position(object);
         vec_clear_128(buf);
@@ -463,7 +440,7 @@ void feltzin_enemy_b_update(Moby *object)
 
     if (object->state == 0) {
         object->update_dist = 0xFF;
-        if (func_379860(object) == 0)
+        if (((int (*)(char *object))state_get_stored_pointer_value)(object) == 0)
             return;
         feltzin_enemy_init_with_helpers(object);
         vec_clear_128(buf);
@@ -679,7 +656,7 @@ void feltzin_enemy_c_update(Moby *object)
 
     if (object->state == 0) {
         object->update_dist = 0xFF;
-        if (func_379860(object) == 0)
+        if (((int (*)(char *object))state_get_stored_pointer_value)(object) == 0)
             return;
         feltzin_enemy_init_position_fast(object);
         anim_start_blended(object, 1, 0, 0);

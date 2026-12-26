@@ -3,19 +3,9 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "globals/swamp_patrol_positions.h"
+#include "globals/moby_entry.h"
 
-/* move_to_pose_update, in a unit of its own: retail reaches its globals with
-   assembler macro loads (-mno-split-addresses), which keep its branches from
-   taking the loads into their delay slots. The pose types are those of
-   pose_ease_update (muckdweller_fire_spit_shot.c); struct (not cast) accesses matter there
-   too, for the order of the table and index loads. */
-
-typedef struct {
-    unsigned char pad00[0x30];
-    float position[4];              /* 0x30 */
-    unsigned char pad40[0x30];
-    float rotation[4];              /* 0x70 */
-} PoseRecord;
 typedef struct {
     unsigned char pad00[0x20];
     float track[4];                 /* 0x20 */
@@ -29,10 +19,9 @@ typedef struct {
     int link;                       /* 0x8C */
     int sound;                      /* 0x90 */
 } PoseMotion;
-typedef struct { unsigned char data[256]; } AttachObject;
 
-extern AttachObject *g_moby_l01_table __attribute__((sda));
-extern PoseRecord *g_swamp_patrol_positions MACRO_ADDR;
+extern MobyEntry *g_moby_l01_table __attribute__((sda));
+extern SwampPatrolPositions *g_swamp_patrol_positions MACRO_ADDR;
 extern unsigned char g_hero_input_enabled[];
 extern unsigned char g_hero_override_flag[];
 
@@ -58,8 +47,8 @@ void move_to_pose_update(Moby *moby)
         break;
     case 1:
         if (moby->command || p->link == -1 ||
-            g_moby_l01_table[p->link].data[0x20] == 0xfe ||
-            g_moby_l01_table[p->link].data[0x20] == 0xfd ||
+            g_moby_l01_table[p->link].unk_000[0x20] == 0xfe ||
+            g_moby_l01_table[p->link].unk_000[0x20] == 0xfd ||
             !g_hero_input_enabled[0] || g_hero_override_flag[0])
             moby_set_state(moby, 2, -1);
         moby->hit_slot = 255;
@@ -71,9 +60,9 @@ void move_to_pose_update(Moby *moby)
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(moby->position, p->start_position, delta);
-        moby->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].rotation[2], blend);
-        moby->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].rotation[1], blend);
-        moby->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].rotation[0], blend);
+        moby->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].inverse[3].f[2], blend);
+        moby->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].inverse[3].f[1], blend);
+        moby->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].inverse[3].f[0], blend);
         if (p->t >= 1.0f) moby_set_state(moby, 3, -1);
         break;
     case 3:

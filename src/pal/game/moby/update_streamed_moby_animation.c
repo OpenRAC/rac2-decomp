@@ -10,14 +10,13 @@ typedef struct {
     int offset;
     Moby *moby;
 } AnimationStream;
-typedef struct { u8 pad[0x48]; u8 *tables[4]; } AnimationClass;
 extern short g_sequence_active_flag;
 extern u8 g_map_selection_flag;
 extern u8 g_streamed_anim_slot;
-extern AnimationClass *g_class_cache_objects[];
+extern MobyClass *g_class_cache_objects[];
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
 extern int fast_decompress_pal(void *, void *);
-extern void relocate_asset_entry_pointers(AnimationClass *, int);
+extern void relocate_asset_entry_pointers(MobyClass *, int);
 extern void anim_start_blended_pal(Moby *, int, int, int);
 
 /* Corresponds to RAC1 update_streamed_moby_animation. */
@@ -25,7 +24,7 @@ int update_streamed_moby_animation_pal(AnimationStream *stream)
 {
     Moby *moby;
     u8 *header;
-    AnimationClass **resource;
+    MobyClass **resource;
     int i, animation;
     u8 *table;
     MusicStreamState *dialogue;
@@ -42,7 +41,7 @@ int update_streamed_moby_animation_pal(AnimationStream *stream)
         header = stream->buffer;
         for (i = 0; i < 3; i++) {
             table = stream->buffer + *(int *)(header + (i << 3));
-            (*resource)->tables[i + 1] = table;
+            (*resource)->seqs[i + 1] = table;
             relocate_asset_entry_pointers(*resource, i + 1);
         }
         stream->state = 2;

@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 
 /* IsPathClear is a unit of its own: it reads $gp data. */
 
@@ -13,8 +14,7 @@ extern float g_vec_scale_length_limit __attribute__((sda));
 
 extern void mothership_project_point_onto_surface(void *, float);
 
-typedef struct { u8 pad[0x18]; char *hit; } VisibilityCollision;
-extern VisibilityCollision g_last_ray_hit;
+extern CollisionHit g_last_ray_hit;
 
 /* Checks that nothing solid blocks the straight route from the enemy to its target, stepping along it. */
 int IsPathClear(Moby *moby, VecQuad *start_pos, VecQuad *target_pos) {
@@ -48,7 +48,7 @@ int IsPathClear(Moby *moby, VecQuad *start_pos, VecQuad *target_pos) {
             mothership_project_point_onto_surface(&loc[3], vars->move.clearance + vars->move.radius);
         }
         if (CollLine(&loc[2], &loc[3], 0x10, 0, 0)) {
-            hit = g_last_ray_hit.hit;
+            hit = g_last_ray_hit.moby;
             if (hit != moby && hit != g_hero.moby)
                 return 0;
         }

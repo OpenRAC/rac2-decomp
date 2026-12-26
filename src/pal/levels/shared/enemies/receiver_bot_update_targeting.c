@@ -28,7 +28,7 @@ extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern PositionView g_camera_l18_position;
 extern int g_hero_frozen_flag __attribute__((sda));
-extern int D_001A79F0_gp SDATA(D_001A79F0);
+extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern int g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
 extern float g_enemy_smooth_time;
@@ -110,7 +110,7 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
     moby->hit_slot = MOBY_NO_HIT;
     if (!vars->move.ground_material)
         moby_set_state(moby, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
-    if (vars->dies_with_mission && (g_moby_group_flags[moby->mission+(D_001A79F0_gp<<4)] & 0x80))
+    if (vars->dies_with_mission && (g_moby_group_flags[moby->mission+(g_current_map_index_gp<<4)] & 0x80))
         moby_set_state(moby, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
     if (vars->info.morph == 2) {
         moby_apply_pending_speed_limits_pal(moby);

@@ -7,6 +7,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "globals/trigger_active_table.h"
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern u8 g_moby_group_flags[];
@@ -14,9 +15,8 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 g_level_marker_flags[] MACRO_ADDR;
-typedef struct { u8 pad[0x464]; u8 slot[1]; } SlotTable;
-extern SlotTable g_marker_slot_table;
-extern SlotTable g_trigger_active_table;
+extern TriggerActiveTable g_marker_slot_table;
+extern TriggerActiveTable g_trigger_active_table;
 
 /* Shows a glowing level marker that fades out when its linked object is activated, then removes itself (PAL). */
 void level_marker_update_fading_pal(Moby *moby)
@@ -90,10 +90,10 @@ void level_marker_update_fading_pal(Moby *moby)
             gfx_free_point_light(vars->light);
             vars->light = -1;
         }
-        g_marker_slot_table.slot[moby->uid] = moby->mission + 2;
+        g_marker_slot_table.entries[moby->uid] = moby->mission + 2;
         if (moby->mission == MISSION_NONE || (!(*(g_level_marker_flags + moby->mission) & 0x80) &&
                 (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)))
-            g_trigger_active_table.slot[moby->uid] = moby->mission + 2;
+            g_trigger_active_table.entries[moby->uid] = moby->mission + 2;
         DeleteMoby(moby);
         return;
     }

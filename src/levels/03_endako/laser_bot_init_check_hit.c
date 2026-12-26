@@ -20,7 +20,7 @@ extern float g_robot_turn_scale __attribute__((sda));
 extern float g_laser_bot_damage_scale __attribute__((sda));
 extern float g_laser_bot_beam_point[4] SDATA(D_L03_001B1C30) __attribute__((sda));
 extern int g_bot_hit_count[] NOT_SDA __attribute__((sda));
-extern int D_L03_001A9044_gp SDATA(D_L03_001A9044) __attribute__((sda));
+extern int g_bot_hit_count_gp SDATA(D_L03_001A9044) __attribute__((sda));
 extern int g_bot_hit_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern float g_camera_pose_buffer[] NOT_SDA;
@@ -156,8 +156,8 @@ void laser_bot_init_check_hit(Moby *entity) {
         vec_scale_to_length(velocity,st->fE0,0.06666667f);
         part_spawn_masked_debris(entity,31,velocity,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
-            D_L03_001A9044_gp=g_bot_hit_count[0]+1;
-            if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
+            g_bot_hit_count_gp=g_bot_hit_count[0]+1;
+            if(g_bot_hit_count_gp>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
                 g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
                 msg_box_show_short_text_id(0x1233,-1);

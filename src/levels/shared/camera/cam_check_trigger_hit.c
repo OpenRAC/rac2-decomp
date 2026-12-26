@@ -6,17 +6,16 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "globals/d_l00001b8c806c78.h"
+#include "globals/d0018c7506c78.h"
 typedef struct { char *table; } Table_b0898;
 extern Table_b0898 g_camera_def_table[] __attribute__((section(".sdata")));
 extern int g_cam_trigger_skip_once __attribute__((sda));
 extern char *g_follow_camera_object __attribute__((section(".data")));
 extern unsigned int g_frame_counter[] __attribute__((section(".sdata")));
 extern int g_current_map_index[] __attribute__((section(".sdata")));
-typedef struct { char pad[0x190]; char *owner; char pad194[0x3C]; char axis[16]; } Global_6C78B;
-extern Global_6C78B D_L00_001B8C80_6C78;
-typedef struct { char pad[0x198]; unsigned short count; char pad19a[2]; unsigned int time; unsigned int flags; } Global_6C78C;
-extern Global_6C78C D_0018C750_6C78;
-
+extern DL00001b8c806c78 D_L00_001B8C80_6C78;
+extern D0018c7506c78 D_0018C750_6C78;
 
 typedef struct { char pad[0x20]; short count, active, timer; } TransitionState;
 /* Checks every frame whether the hero is hitting a trigger the right way. Counts the hits, and after 7 in a row it fires the trigger. It also nudges the camera while a hit is in progress. */

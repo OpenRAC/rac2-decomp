@@ -12,7 +12,9 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "structs/vector.h"
+#include "globals/part_tex_by_type.h"
+#include "globals/help_entry_state.h"
 
 /* tesla_barrier_update_pal, the PAL copy of tesla_barrier_update: the same C, where the timer reload and the
    ratio's divisor, the particle id, the lock timer and the ribbon timer take the 50 Hz scale
@@ -22,12 +24,10 @@
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
    ribbon point givs); flags in config/cflags.txt. */
 extern int g_game_l00_mode;
-typedef struct { char pad[0xb4]; int changed; } ChangedState;
-extern ChangedState g_help_entry_state;
+extern HelpEntryState g_help_entry_state;
 extern char g_camera_l00_position[];
-typedef struct { float v[4]; } __attribute__((aligned(16))) EffectVector;
-extern EffectVector g_tesla_barrier_points[][10];
-extern EffectVector D_L00_00240080_1[][10];
+extern Vec4 g_tesla_barrier_points[][10];
+extern Vec4 D_L00_00240080_1[][10];
 extern int g_tesla_barrier_effects[] MACRO_ADDR;
 extern int g_tesla_barrier_timers[] MACRO_ADDR;
 /* Ribbon state, one short per ribbon in three parallel arrays (as upstream's L25 tether declares
@@ -36,8 +36,7 @@ extern short g_tesla_ribbon_ids[] MACRO_ADDR;
 extern short g_electric_ribbon_alphas[] MACRO_ADDR;
 extern short g_electric_ribbon_lengths[] MACRO_ADDR;
 
-typedef struct { char pad[0xf8]; unsigned char *f8; } ParticleDefs;
-extern ParticleDefs g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 extern int g_trail_owner __attribute__((sda));
 extern int g_tesla_hit_counter __attribute__((sda));
 extern int g_tesla_timer_length __attribute__((sda));
@@ -156,7 +155,7 @@ void tesla_barrier_update_pal(Moby *self)
                 sub->moby=self;
                 effect->colour=g_tesla_effect_color|ctx->colour;
                 effect->size=g_tesla_effect_size*210000.0f;
-                effect->sprite=g_part_tex_l00_by_type.f8[1];
+                effect->sprite=g_part_tex_l00_by_type.unk_0F8[1];
                 g_tesla_barrier_timers[i]=id;
             }
             effect=(Particle *)part_spawn_bluish_fade(position,id,2,1);
@@ -168,7 +167,7 @@ void tesla_barrier_update_pal(Moby *self)
                 sub->moby=self;
                 effect->colour=0x307f7f7f;
                 effect->size=g_tesla_effect_size*63000.00390625f;
-                effect->sprite=g_part_tex_l00_by_type.f8[1];
+                effect->sprite=g_part_tex_l00_by_type.unk_0F8[1];
             }
         } else if(fast_dec_word_timer(g_tesla_barrier_timers+i)) g_tesla_barrier_effects[i]=0;
     }
@@ -259,17 +258,17 @@ void tesla_barrier_update_pal(Moby *self)
             g_electric_ribbon_alphas[r]=64;
             part_spawn_random_direction_effect(velocity,g_tesla_ribbon_spread,g_tesla_ribbon_spread);
             qcopy(g_tesla_barrier_points[r],position);
-            g_tesla_barrier_points[r]->v[3]=0.04f;
+            g_tesla_barrier_points[r]->f[3]=0.04f;
             sign=1.0f;
             {
             int n;
             for(n=1;n<10;n++) {
                 float width=0.04f;
-                FastVecSub(scaled,D_L00_00240080_1[r][n-1].v,g_camera_l00_position);
+                FastVecSub(scaled,D_L00_00240080_1[r][n-1].f,g_camera_l00_position);
                 math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(0.0872664749622345f,1.3089970350265503f)*sign);
                 sign=-sign;
-                FastVecAdd(g_tesla_barrier_points[r][n].v,D_L00_00240080_1[r][n-1].v,velocity);
-                g_tesla_barrier_points[r][n].v[3]=width;
+                FastVecAdd(g_tesla_barrier_points[r][n].f,D_L00_00240080_1[r][n-1].f,velocity);
+                g_tesla_barrier_points[r][n].f[3]=width;
             }
             }
         }

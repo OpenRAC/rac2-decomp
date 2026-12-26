@@ -30,7 +30,6 @@ extern f32 g_robot_turn_scale __attribute__((sda));
 extern s32 flag_is_third_pending_set();
 extern u8 *g_entity_id_lists[];
 extern s32 g_hero_l03_mode __attribute__((sda));
-extern s32 func_3240F0(u8 *a0);
 
 /* Sets the entity up for a shot: the state's own counter, its two blend rates and the
  * frame the shot was prepared on. */

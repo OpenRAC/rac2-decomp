@@ -9,7 +9,7 @@ extern void part_l18_spawn_random_burst(void *);
 extern float g_fade_angle_start __attribute__((sda)), g_fade_angle_end __attribute__((sda)), g_fade_saved_scale __attribute__((sda));
 extern int g_fade_duration_frames __attribute__((sda));
 extern int g_fade_color_start[] __attribute__((sda)), g_fade_color_end[] __attribute__((sda));
-extern int D_L18_001B1668_GP SDATA(D_L18_001B1668), D_L18_001B1670_GP SDATA(D_L18_001B1670);
+extern int g_fade_color_start_gp SDATA(D_L18_001B1668), g_fade_color_end_gp SDATA(D_L18_001B1670);
 extern u8 g_fade_alpha_start __attribute__((sda)), g_fade_alpha_end __attribute__((sda));
 extern u8 *g_moby_l18_table;
 extern float g_burst_origin_position[] MACRO_ADDR;
@@ -58,7 +58,7 @@ void two_child_fade_update(DamoselObject *moby) {
             moby->alpha=g_fade_alpha_start;
             if(ACTIVE(4)) CHILD(4)->command=25;
             if(ACTIVE(0)) CHILD(0)->command=25;
-            s->color[0]=D_L18_001B1668_GP; s->color[1]=g_fade_color_start[1];
+            s->color[0]=g_fade_color_start_gp; s->color[1]=g_fade_color_start[1];
         } else if(ACTIVE(0)||ACTIVE(4)) moby_set_state(moby,2,-1);
         part_l18_spawn_random_burst(moby);
         break;
@@ -72,7 +72,7 @@ void two_child_fade_update(DamoselObject *moby) {
         progress /= (float)g_fade_duration_frames;
         moby->angle=FastAddRotations(moby->angle,s->step);
         moby->alpha=math_lerp_int_fraction(g_fade_alpha_start,g_fade_alpha_end,progress);
-        s->color[0]=math_lerp_int_fraction(D_L18_001B1668_GP,D_L18_001B1670_GP,progress);
+        s->color[0]=math_lerp_int_fraction(g_fade_color_start_gp,g_fade_color_end_gp,progress);
         s->color[1]=math_lerp_int_fraction(g_fade_color_start[1],g_fade_color_end[1],progress);
         part_l18_spawn_random_burst(moby);
         if(moby->timer>g_fade_duration_frames) moby_set_state(moby,3,-1);
@@ -81,7 +81,7 @@ void two_child_fade_update(DamoselObject *moby) {
         if(flag_set_first_pending(moby)) {
             int sound_id;
             moby->angle=g_fade_angle_end; moby->alpha=g_fade_alpha_end;
-            s->color[0]=D_L18_001B1670_GP; s->color[1]=g_fade_color_end[1];
+            s->color[0]=g_fade_color_end_gp; s->color[1]=g_fade_color_end[1];
             moby->animation=(*(int *)(moby->config+16));
             if(!ACTIVE(4)) CHILD(4)->command=25;
             if(!ACTIVE(0)) CHILD(0)->command=25;
@@ -104,7 +104,7 @@ void two_child_fade_update(DamoselObject *moby) {
         progress /= (float)g_fade_duration_frames;
         moby->angle=FastAddRotations(moby->angle,s->step);
         moby->alpha=math_lerp_int_fraction(g_fade_alpha_end,g_fade_alpha_start,progress);
-        s->color[0]=math_lerp_int_fraction(D_L18_001B1670_GP,D_L18_001B1668_GP,progress);
+        s->color[0]=math_lerp_int_fraction(g_fade_color_end_gp,g_fade_color_start_gp,progress);
         s->color[1]=math_lerp_int_fraction(g_fade_color_end[1],g_fade_color_start[1],progress);
         part_l18_spawn_random_burst(moby);
         if(moby->timer>g_fade_duration_frames) moby_set_state(moby,1,-1);

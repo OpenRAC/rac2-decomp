@@ -12,6 +12,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/collision.h"
 typedef struct { Vec4f rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
 typedef struct {
     Vec4f goals[2];
@@ -25,19 +26,18 @@ typedef struct {
     unsigned char gap10[0x220];
     ControllerMatrix basis;
 } ControllerCamera;
-typedef struct { unsigned char prefix[0x18]; char *object; } ControllerContact;
 extern int g_game_l00_mode;
-extern int D_L00_001A8F00_gp SDATA(D_L00_001A8F00);
+extern int g_game_l00_mode_gp SDATA(D_L00_001A8F00);
 extern int g_goal_trail_flags[] __attribute__((sda));
-extern int D_L00_001AEDD0_gp[2] SDATA(D_L00_001AEDD0);
+extern int g_goal_trail_flags_gp[2] SDATA(D_L00_001AEDD0);
 extern int g_goal_limit_a __attribute__((sda)),g_goal_limit_b __attribute__((sda));
 extern float g_goal_local_z_max __attribute__((sda));
 extern int g_cinematic_phase_flag MACRO_ADDR;
-extern float g_hero_second_scalar_transition_value,g_hero_scalar_transition_value;
+extern float g_level_white_fade,g_level_black_fade;
 extern int g_pad_held_flags NOT_SDA,g_pad_held_flags_alt NOT_SDA;
 extern char *g_goal_object_list;
 extern char g_default_vector[] MACRO_ADDR;
-extern ControllerContact g_collision_result;
+extern CollisionHit g_collision_result;
 extern ControllerCamera g_camera_l00_position;
 extern int sheep_board_create_objects(char *);
 extern void DrawThreeObjectCounters(void *);
@@ -46,7 +46,7 @@ extern void twin_guns_update_and_fire(void *),sheep_board_update(void *);
 extern void sheep_board_update_same_class(void *),part_l00_spawn_random_burst(void *),sheep_board_destroy_objects(void *);
 extern void part_spawn_goal_hit(unsigned char *,void *);
 extern int coll_process_hit(void *,float,int,char *,void *);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 extern void part_spawn_goal_score(void *,void *);
 
 /* Update the two-player goal controller and its moving scoring objects. */
@@ -60,9 +60,9 @@ void goal_controller_update(Moby *object)
     switch (phase) {
     case 0:
         {
-            int mode=D_L00_001A8F00_gp;
+            int mode=g_game_l00_mode_gp;
             if (g_game_l00_mode==0) {
-                D_L00_001AEDD0_gp[0]=0;
+                g_goal_trail_flags_gp[0]=0;
                 g_goal_trail_flags[1]=0;
                 request_begin_slot(7,1,(int)object,3,0);
                 mode=g_game_l00_mode;
@@ -85,8 +85,8 @@ void goal_controller_update(Moby *object)
             g_cinematic_phase_flag=phase;
             gfx_add_draw_callback_first(DrawThreeObjectCounters,object);
             step=0.13333334028720856f;
-            ApproachValue(&g_hero_second_scalar_transition_value,zero,step);
-            ApproachValue(&g_hero_scalar_transition_value,zero,step);
+            ApproachValue(&g_level_white_fade,zero,step);
+            ApproachValue(&g_level_black_fade,zero,step);
             twin_guns_update_and_fire(object);
             sheep_board_update(object);
             sheep_board_update_same_class(object);
@@ -96,7 +96,7 @@ void goal_controller_update(Moby *object)
                 goto destroy;
             }
             if ((g_pad_held_flags&0x810) || (g_pad_held_flags_alt&0x810) ||
-                (D_L00_001AEDD0_gp[0] && g_goal_trail_flags[1]))
+                (g_goal_trail_flags_gp[0] && g_goal_trail_flags[1]))
                 request_end_slot(0,0);
         }
         break;
@@ -105,11 +105,11 @@ void goal_controller_update(Moby *object)
         FastVecAdd(position,position,object->pvars);
         part_spawn_goal_hit(object,position);
         if (coll_process_hit(position,0.01f,0,object->parent,0) &&
-            g_collision_result.object) {
-            FastVecSub(&workspace.local,position,g_collision_result.object+0x10);
-            vec_transform_by_object_or_given(g_collision_result.object,&workspace.local,&workspace.local,0);
+            g_collision_result.moby) {
+            FastVecSub(&workspace.local,position,g_collision_result.moby+0x10);
+            vec_transform_by_object_or_given(g_collision_result.moby,&workspace.local,&workspace.local,0);
             if (workspace.local.z>=0.0f && workspace.local.z<=g_goal_local_z_max) {
-                moby_queue_hit(g_collision_result.object,(int)object,0x10000,position,g_default_vector,1.0f);
+                moby_queue_hit(g_collision_result.moby,(int)object,0x10000,position,g_default_vector,1.0f);
                 {
                     ControllerOwnerState *state=*(ControllerOwnerState **)(g_goal_object_list+0x68);
                     state->scores[object->command]+=10;
@@ -145,7 +145,7 @@ destroy:
                 for (index=0,goal=&owner->goals[0].z;index<2;index++) {
                     if (math_fabs((workspace.local.z-*(float *)goal)-0.045f)<0.05f) {
                         part_spawn_goal_score(object,object->position);
-                        D_L00_001AEDD0_gp[index]=240;
+                        g_goal_trail_flags_gp[index]=240;
                         PlayMobySound(2,0,owner->targets[index]);
                         math_step_int_toward_target(&owner->scores[index],0,100);
                         goto destroy;

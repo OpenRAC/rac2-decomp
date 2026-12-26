@@ -7,6 +7,8 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "structs/camera.h"
+#include "structs/usage_stat.h"
 
 extern int moby_is_in_special_class_range(struct Moby *moby);
 extern void moby_trail_start(void *target, struct MobyTrail *object);
@@ -26,7 +28,7 @@ extern f32 g_hero_speed_by_step[];
 extern u8 g_hero_state_flags[];
 extern u8 g_item_slot_to_record[];
 extern char g_drive_velocity_view[];
-extern char g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 extern u8 g_hero_state_machine_word[];
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
@@ -40,11 +42,11 @@ extern s32 g_level_misc_word MACRO_ADDR;
 extern s32 g_level_misc_word_b MACRO_ADDR;
 extern s32 g_level_misc_word_c MACRO_ADDR;
 extern s32 g_arena_progress_level MACRO_ADDR;
-extern u8 g_camera_l11_state[];
+extern CameraSystem g_camera_l11_state;
 extern u8 g_camera_l11_yaw[];
 extern u8 g_hero_l11_view_space_height[];
 extern u8 g_damage_target_list[];
-extern u8 g_hero_alt_state[];
+extern HeroEase g_hero_joint_eases_l11[];
 extern Rec2C g_hero_action_param_table[];
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern void make_hit_descriptor(s32, s32, s32, f32, s32);
@@ -502,13 +504,13 @@ void hero_l11_update_state_machine_pal(void) {
                 g_hero.motion.move_yaw = ((HeroView *)g_camera_l11_yaw)->f[0];
                 hero_steer_heading(0, 1.44f, 0.0f, 3.4906592f);
                 if ((g_hero.item_hands != 0) && (g_hero.state_timer == 0x64)) {
-                    if (((HeroView *)g_progress_statistics)->uh[0xD8/2] < 0xFFFF) {
-                        ((HeroView *)g_progress_statistics)->uh[0xD8/2]++;
+                    if (g_progress_statistics[18].count < 0xFFFF) {
+                        g_progress_statistics[18].count++;
                     }
-                    if (((s32)g_frame_counter * 5 + 2) / 6 > ((HeroView *)g_progress_statistics)->u[0xDC/4]) {
-                        ((HeroView *)g_progress_statistics)->u[0xDC/4] = ((s32)g_frame_counter * 5 + 2) / 6;
+                    if (((s32)g_frame_counter * 5 + 2) / 6 > g_progress_statistics[18].last_time) {
+                        g_progress_statistics[18].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
                     }
-                    ((HeroView *)g_progress_statistics)->u[0xE0/4] = ((HeroView *)g_progress_statistics)->u[0xE0/4] | (1 << g_current_map_index) | 0x80000000;
+                    g_progress_statistics[18].level_mask = g_progress_statistics[18].level_mask | (1 << g_current_map_index) | 0x80000000;
                 }
             }
         }
@@ -945,10 +947,10 @@ void hero_l11_update_state_machine_pal(void) {
             actuator_play_pattern(0x19);
             g_hero.item_hold_up_timer = 0x2a;
             if (g_hero_override_flag != 0) {
-                ((HeroView *)g_camera_l11_state)->f[0x180/4] = 0.1f;
-                ((HeroView *)g_camera_l11_state)->i[0x188/4] = 0x19;
+                g_camera_l11_state.shake[2].amplitude = 0.1f;
+                g_camera_l11_state.shake[2].frames = 0x19;
                 g_hero.charge_hit_timer = 0x1d;
-                ((HeroView *)g_camera_l11_state)->i[0x16C/4] = 0;
+                g_camera_l11_state.shake[0].frames_max = 0;
             }
         }
         temp_v1_18 = g_hero.state_timer;
@@ -1434,9 +1436,9 @@ void hero_l11_update_state_machine_pal(void) {
             var_f2_3 = -1.7f;
         }
         temp_f0_20 = var_f2_3 * 0.5f;
-        ((HeroView *)g_hero_alt_state)->f[0x60/4] = (f32) -var_f2_3;
-        ((HeroView *)g_hero_alt_state)->f[0x278/4] = temp_f0_20;
-        ((HeroView *)g_hero_alt_state)->f[0x1C8/4] = temp_f0_20;
+        g_hero_joint_eases_l11[HERO_JOINT_BASE].rot_target.f[0] = (f32) -var_f2_3;
+        g_hero_joint_eases_l11[HERO_JOINT_HEAD].rot_target.f[2] = temp_f0_20;
+        g_hero_joint_eases_l11[HERO_JOINT_HEAD_BASE].rot_target.f[2] = temp_f0_20;
         break;
     case HERO_STATE_ZIPLINE:
         hero_get_overhead_hand_pos((s32)v0);

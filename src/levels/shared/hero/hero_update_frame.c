@@ -12,7 +12,7 @@
 
 /* The float the frame publishes, and its source in the level's literal pool, read through
    $gp. The published one is materialised absolutely in the retail bytes. */
-extern float g_glow_scale __attribute__((sda));
+extern float g_big_head_clank_scale __attribute__((sda));
 extern float g_hero_frame_float __attribute__((nosda));
 
 extern void func_2ACA08(void);
@@ -54,7 +54,7 @@ void hero_l00_update_frame(void)
     if (base->vehicle_mode == HERO_AS_CLANK) {
         int record;
 
-        g_hero_frame_float = g_glow_scale;
+        g_hero_frame_float = g_big_head_clank_scale;
         UpdateHeroGlowAndExtraManipulators();
         UpdateHeroJointEffect();
         hero_update_held_object();

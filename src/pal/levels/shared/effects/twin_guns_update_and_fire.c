@@ -8,15 +8,14 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "structs/pad.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
-
 extern unsigned char g_miniturret_weapon_index[];
 extern int g_megaturret_shot_value __attribute__((sda));
 extern int g_miniturret_shot_value __attribute__((sda));
-
 
 /* Fields of objects whose layouts are not identified yet. */
 #define FIELD(type, p, off) (*(type *)((char *)(p) + (off)))
@@ -34,16 +33,7 @@ extern int g_goal_trail_flags[2] __attribute__((sda));
 extern Vec4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
 extern int g_frame_l00_counter;
 
-/* Measured input fields; other fields are not yet identified. */
-typedef struct {
-    char pad[0x10C];
-    float axis;
-    char pad110[8];
-    float negative, positive;
-    char pad120[0x80];
-    int buttons;
-} PlayerControl;
-extern PlayerControl g_pad_device_state, g_pad_state;
+extern PadState g_pad_device_state, g_pad_state;
 
 typedef struct {
     Vec4 basis[2];
@@ -56,8 +46,8 @@ typedef struct {
 static inline int pad_buttons(int i)
 {
     if (i)
-        return g_pad_state.buttons;
-    return g_pad_device_state.buttons;
+        return g_pad_state.held;
+    return g_pad_device_state.held;
 }
 
 /* Updates two objects held in the owner's work area: places them from their basis
@@ -89,14 +79,14 @@ void twin_guns_update_and_fire_pal(char *owner)
     source = &g_twin_guns_source_vector;
     for (i = 0; i < 2; ++i) {
         if (i)
-            input = g_pad_state.axis;
+            input = g_pad_state.analog[3];
         else
-            input = g_pad_device_state.axis;
+            input = g_pad_device_state.analog[3];
         if (input == 0.0f) {
             if (i)
-                input = g_pad_state.positive - g_pad_state.negative;
+                input = g_pad_state.analog[7] - g_pad_state.analog[6];
             else
-                input = g_pad_device_state.positive - g_pad_device_state.negative;
+                input = g_pad_device_state.analog[7] - g_pad_device_state.analog[6];
         }
         target = -input * scale;
         if (target != 0.0f)

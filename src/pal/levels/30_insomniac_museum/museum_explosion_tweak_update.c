@@ -88,7 +88,7 @@ extern struct Player153 {
     int shake_duration, shake_timer;
     char pad4[0x200];
     float forward[4];
-} D_L30_001B9C80;
+} g_camera_l30_state;
 typedef struct {
     short life, initial_life, duration;
     short pad;

@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "globals/weather_camera_step.h"
 /* update_weather_particles_pal, the PAL copy of UpdateWeatherParticles: the same C, where 0.01666666753590107f
    becomes 0.020000001f; 0.033333335070610046f becomes 0.040000003f; part_pick_random_wind_and_count becomes
    part_pick_random_wind_and_count_pal; part_spawn_weather becomes part_l01_spawn_burst_2_pal. */
@@ -30,13 +31,11 @@ extern float g_wind_y[] __attribute__((sda));
 extern float g_breakable_alpha_check_b[] __attribute__((sda));
 extern float g_breakable_alpha_check_a[] __attribute__((sda));
 extern char g_camera_l01_position[];
-typedef struct { VecQuad vec; } WeatherWind;
-extern WeatherWind g_weather_l01_camera_step __attribute__((sda));
+extern WeatherCameraStep g_weather_l01_camera_step __attribute__((sda));
 extern void part_pick_random_wind_and_count_pal(int);
 extern void part_spawn_ground_impact_effect(void *);
 extern void SpawnSpanParticle(void *, int, float, void *);
 extern void part_l01_spawn_burst_2_pal(void *, int, void *, float);
-
 
 /* Spawns the falling rain or snow particles around the hero and the ground impacts, and follows the wind (PAL: 50 Hz speeds). */
 void update_weather_particles_pal(Moby *moby)

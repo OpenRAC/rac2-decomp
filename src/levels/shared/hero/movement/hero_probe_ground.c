@@ -7,6 +7,8 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* Adapted from public OpenRAC/rac1-decomp hero_collision.c (GPL-3.0),
  * with the measured Going Commando fields and additional gravity probes. */
@@ -14,7 +16,6 @@ typedef int Q __attribute__((mode(TI)));
 typedef union { float F; int I; } U32;
 typedef union { short H; unsigned short U; } U16;
 typedef union { float f[2]; int i[2]; } PAIR;
-typedef union { float f[4]; int i[4]; } Vec4;
 typedef struct {
     u8 pad0[136];
     float xF88;
@@ -62,7 +63,7 @@ typedef struct {
     u8 xB20b3;
 } HeroGround;
 typedef struct { u8 pad[24]; int moby, i1C; Vec4 point; u8 pad30[16]; float f40, f44; } Hit;
-extern Hit g_collision_l09_result;
+extern CollisionHit g_collision_l09_result;
 extern char g_collision_l09_hit_point[];
 extern int g_current_map_index;
 extern int g_hero_height_zone_active MACRO_ADDR;
@@ -150,15 +151,15 @@ void hero_probe_ground(void) {
         moby_data = moby_get_ride(g_collision_l09_result.moby);
         if (moby_data != 0 && (*(int *)(moby_data + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
     }
-    if (g_collision_l09_result.i1C > 0) {
-        qcopy(g_hero.ground_point, &g_collision_l09_result.point);
+    if (g_collision_l09_result.surface > 0) {
+        qcopy(g_hero.ground_point, (Hit *)&g_collision_l09_result.point);
         g_hero.ground_z = g_collision_l09_result.point.f[2];
-        if (g_hero_height_zone_active) g_hero.ground_z = gravity_get_center_distance(&g_collision_l09_result.point);
+        if (g_hero_height_zone_active) g_hero.ground_z = gravity_get_center_distance((Hit *)&g_collision_l09_result.point);
         g_hero.ground_distance = fast_vec_dist(g_hero.motion.pos, g_hero.ground_point);
         *(int *)&g_hero.ground_moby = g_collision_l09_result.moby;
-        sceVu0Normalize(g_hero.ground_normal, (u8 *)&g_collision_l09_result.f40);
-        g_hero.ground_slope = cam_get_view_space_angle((u8 *)&g_collision_l09_result.f40);
-        g_hero.downhill_yaw = fast_arc_tan(g_collision_l09_result.f40, g_collision_l09_result.f44);
+        sceVu0Normalize(g_hero.ground_normal, (u8 *)&g_collision_l09_result.normal.f[0]);
+        g_hero.ground_slope = cam_get_view_space_angle((u8 *)&g_collision_l09_result.normal.f[0]);
+        g_hero.downhill_yaw = fast_arc_tan(g_collision_l09_result.normal.f[0], g_collision_l09_result.normal.f[1]);
         FastVecSub(&local_vector, g_hero.ground_point, g_hero.motion.pos);
         if (0.0f < FastVecDot(&local_vector, g_hero.ground_normal)) {
             g_hero.ground_distance = -g_hero.ground_distance;
@@ -235,12 +236,12 @@ tail:
         hero_build_relative_offset(&side_top, 0.2f, side_value, 0.45f, 1);
         hero_build_relative_offset(&side_bottom, 0.2f, side_value, -0.45f, 1);
         if (CollLine(&side_top, &side_bottom, 0x22, (int)g_hero.moby, 0)) {
-            if (g_hero_height_zone_active) (g_hero.foot_height)[i] = gravity_get_center_distance(&g_collision_l09_result.point) - gravity_get_center_distance(g_hero.ground_point);
+            if (g_hero_height_zone_active) (g_hero.foot_height)[i] = gravity_get_center_distance((Hit *)&g_collision_l09_result.point) - gravity_get_center_distance(g_hero.ground_point);
             else (g_hero.foot_height)[i] = g_collision_l09_result.point.f[2] - g_hero.ground_z;
             if (0.4f < math_fabs((g_hero.foot_height)[i])) {
                 (g_hero.foot_height)[i] = 0.0f;
             }
-            sceVu0Normalize(&side_normal, (u8 *)&g_collision_l09_result.f40);
+            sceVu0Normalize(&side_normal, (u8 *)&g_collision_l09_result.normal.f[0]);
             hero_compute_angles_to_local_dir(&side_normal, &side_angles);
             if (-0.785398244f < side_angles.f[1] && side_angles.f[1] < 0.785398244f) {
                 (g_hero.foot_pitch)[i] = side_angles.f[1];

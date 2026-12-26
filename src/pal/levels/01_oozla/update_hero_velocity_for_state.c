@@ -3,6 +3,7 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -37,11 +38,7 @@ typedef struct PlayerDriveView {
 } PlayerDriveView;
 extern int g_hero_input_lock MACRO_ADDR;
 extern float g_hero_l01_speed_threshold MACRO_ADDR;
-typedef struct DriveSettings {
-    unsigned char pad0[0x158]; float heading;
-    unsigned char pad15C[0x370 - 0x15C]; VecQuad direction;
-} DriveSettings;
-extern DriveSettings g_camera_l01_state;
+extern CameraSystem g_camera_l01_state;
 extern void hero_approach_velocity_pal(float);
 
 /* Update directional movement for the active player locomotion state. */
@@ -144,8 +141,8 @@ void UpdateHeroVelocityForState_pal(void)
         old_heading = g_hero.motion.move_yaw;
         qcopy(&local, (VecQuad *)g_hero.motion.move_dir);
         if (g_hero.locked_on != 0) {
-            g_hero.motion.move_yaw = g_camera_l01_state.heading;
-            qcopy((VecQuad *)g_hero.motion.move_dir, &g_camera_l01_state.direction);
+            g_hero.motion.move_yaw = g_camera_l01_state.rot[2];
+            qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l01_state.matrix[0]);
         }
         hero_steer_heading(0, 0.057600003f, 0.28800002f, g_hero.air_turn_rate);
         if (g_hero.locked_on != 0) {

@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "structs/disc_table.h"
 
 extern char *func_L00_0042BCF8_1(void *p);
 
@@ -43,7 +43,6 @@ extern void F0a76d85b_FUN_00279D18(void);
 extern void UpdateItemStatusHud(void *);
 extern void resident_update_bolt_counter(void);
 
-
 /* lot15 -- first CALL-BEARING body: the call family is now open. */
 extern void RotateThreadReadyQueue(s32);
 
@@ -51,11 +50,9 @@ extern void RotateThreadReadyQueue(s32);
    The matched wrappers use a `nop` delay slot and return 1; the slot alone does not establish the callee parameter list. */
 extern void snd_close_movie_sound();
 
-
 extern void snd_StartMovieSound(s32, s32, s32, s32, s32);
 
 extern s32 snd_ResetMovieSound(void);
-
 
 extern s32 snd_UpdateMovieADPCM(s32, s32);
 
@@ -67,8 +64,7 @@ extern void *ui_return_self(void *);
 extern void image_table_relocate(void *);
 extern void pool_init_cells(void *, int, void *, int);
 extern UiState *g_ui[] __attribute__((sda));
-typedef struct { char pad0[0x36C]; int offset; char pad370[0x1348]; char *data; int size; } InitData;
-extern InitData g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern char *choice_list_construct(void *);
 extern void *weapon_screen_construct(void *);
 extern char *gadget_screen_construct(void *);
@@ -130,7 +126,6 @@ extern void single_toggle_d_init(void *, void *);
 extern void single_toggle_e_init(void *, void *);
 extern void list_page_init(void *, void *);
 
-
 /* Initializes 26 consecutive item records and the trailing menu components, then returns the
    original buffer. */
 unsigned char *hud_parts_construct(UiHudParts *parts)
@@ -149,7 +144,6 @@ unsigned char *hud_parts_construct(UiHudParts *parts)
     text_panel_shutdown(&parts->message_box);
     return parts;
 }
-
 
 /* Does nothing. */
 void menu_noop_hook(void)
@@ -174,7 +168,6 @@ void radial_menu_place_item(UiHudParts *menu, int index, int x, int y, int alpha
     (*(void (**)(char *))(vtable + 12))((char *)item + *(short *)(vtable + 8));
 }
 
-
 /* Updates a part of the HUD stored inside this object. */
 void hud_update_subobject_primary(int hud)
 {
@@ -187,7 +180,6 @@ void hud_update_subobject_alt(UiHudParts *hud)
   text_panel_draw_scaled(&hud->help_box);
   return;
 }
-
 
 /* Returns the object it was given, unchanged. */
 void *menu_return_object_unchanged(UiHudParts *object) {
@@ -306,7 +298,7 @@ char *ui_init(UiState *menu_block)
     g_ui[0] = menu_block;
     *(char **)&menu_block->end = (char *)(((int)block_end + 3) & -4);
     menu_block->size = used_size;
-    load_read_disc_with_pause(menu_block->images, g_copy_setup_data.data + g_copy_setup_data.offset, g_copy_setup_data.size);
+    load_read_disc_with_pause(menu_block->images, g_disc_table.menu_images.sector + g_disc_table.menu_base, g_disc_table.menu_images.size);
     image_table_relocate(menu_block->images);
     pool_init_cells(pool, 16, menu_block->cells, 0x8700);
     hud_parts_init(level_parts, menu_block, pool);
@@ -384,7 +376,6 @@ void hud_reset_render_state(void *owner)
     F0a76d85b_FUN_00279D18();
 }
 
-
 /* The two "slot" sub-objects of a level object: each holds an index into the
    entry table, and the entry gives the packet the slot writes to. */
 
@@ -403,7 +394,6 @@ typedef struct {
     u8 pad14[8];
     u32 f1c[8];
 } Entry;
-
 
 /* Links two menu slots to their picture data so they can be drawn. */
 void menu_attach_slot_packets(char *menu)
@@ -449,7 +439,6 @@ void gfx_draw_shadowed_sprite(void *unused, char *sprite)
     g_render_list_tail[0] += 48;
 }
 
-
 /* Starts the movie sound transfer. */
 void mpeg_start_decoder_dma(void) {
     RotateThreadReadyQueue(1);
@@ -479,13 +468,11 @@ void proceedAudio(void) {
     mpeg_update_audio_if_active((int *)(g_movie_player_state[0] + 0xD9100));
 }
 
-
 /* Resets the movie sound transfer and reports success. */
 s32 mpeg_reset_audio_dma(void) {
     snd_close_movie_sound();
     return 1;
 }
-
 
 /* Starts playing the movie sound. */
 void mpeg_start_audio_playback(u8 *decoder) {
@@ -644,7 +631,6 @@ void mpeg_wait_for_field_start(int value)
 /* Clears a movie flag. */
 void mpeg_clear_flag(void) { g_mpeg_field_flag = 0; }
 
-
 /* Copies a chunk of movie sound data into the sound buffer. */
 int mpeg_copy_packet_to_audio_buffer(void *unused, int *packet, char *read_buffer)
 {
@@ -669,7 +655,6 @@ int mpeg_copy_packet_to_audio_buffer(void *unused, int *packet, char *read_buffe
     audioDecEndPut((s32 *)(g_movie_player_state[0] + 0xD9100), copied);
     return copied > 0;
 }
-
 
 /* Sets up an empty read buffer. */
 void readBufCreate(u8 *ring) {

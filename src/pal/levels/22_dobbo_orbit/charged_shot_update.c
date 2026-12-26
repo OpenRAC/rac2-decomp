@@ -15,6 +15,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/charged_shot_screen_effect.h"
 
 extern void part_spawn_random_direction_effect(void *, float, float);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -27,8 +28,7 @@ extern float g_charged_shot_turn_normal __attribute__((sda)), g_charged_shot_tur
 extern float g_charged_shot_vec_scale __attribute__((sda)), g_charged_shot_turn_arg __attribute__((sda));
 extern float g_charged_shot_turn_limit __attribute__((sda)), g_charged_shot_speed __attribute__((sda)), g_charged_shot_hero_range __attribute__((sda));
 extern int g_hero_flag_a MACRO_ADDR, g_charged_shot_active MACRO_ADDR;
-typedef struct { int enabled; unsigned int color; unsigned long long command; } ScreenEffect;
-extern ScreenEffect g_charged_shot_screen_effect MACRO_ADDR;
+extern ChargedShotScreenEffect g_charged_shot_screen_effect MACRO_ADDR;
 extern int g_frame_l22_counter MACRO_ADDR;
 extern PointLight g_effect_l22_light_table[];
 extern char g_hit_l22_moby_list[], g_effect_position_params[] MACRO_ADDR;

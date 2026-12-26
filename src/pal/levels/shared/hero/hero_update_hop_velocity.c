@@ -78,7 +78,7 @@ typedef struct {
     unsigned char pad_22C4[0x1f4];
     float field_24B8;
 } HopPlayer;
-#define HOP_PLAYER (*(HopPlayer *)g_hero_l03_state_block)
+#define HOP_PLAYER (*(HopPlayer *)g_hero_l03)
 extern int g_hero_l03_block_flag[] __attribute__((sda));
 extern float g_hero_camera_speed_params[] __attribute__((sda));
 typedef struct {
@@ -87,8 +87,8 @@ typedef struct {
     unsigned char pad_15C[0x214];
     HopVector basis;
 } HopSavedState;
-extern unsigned char g_hero_l03_state_alias[];
-#define HOP_SAVED (*(HopSavedState *)g_hero_l03_state_alias)
+extern unsigned char g_camera_l03_state[];
+#define HOP_SAVED (*(HopSavedState *)g_camera_l03_state)
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
 extern void cam_set_view_space_vector_length(float, void *, void *);
@@ -99,7 +99,7 @@ extern void cam_set_view_space_height(float, void *, void *);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
 extern void hero_start_pose_offset(float, float, float);
 extern float cam_get_view_space_vector_length(void *);
-extern unsigned char g_hero_l03_state_block[];
+extern unsigned char g_hero_l03[];
 
 /* Per-state airborne steering of the player: velocity, facing and speed targets. */
 void hero_update_hop_velocity_pal(void) {

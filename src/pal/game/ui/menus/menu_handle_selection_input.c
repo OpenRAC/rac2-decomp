@@ -3,20 +3,14 @@
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
 #include "game/ui.h"
-
-/* weapons_page_update_pal (368 bytes, boot + 27 levels): Europe/Australia v1.00 (PAL)'s copy of v1.01's weapons_page_update
-   (src/game/ui/menus/weapons_page_update.c, where its notes are). The field it reads at g_ui + 0x3F364 in
-   v1.01 sits at 0x3FA9C here (a field of the large object moved), so v1.01's C cannot build to both
-   and tools/carry.py --demote lists weapons_page_update in config/pal/not_carried.tsv. Every other word
-   is v1.01's. Compiled at -G32 like v1.01's unit (config/cflags.txt). */
-typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
+#include "globals/menu_flag_target_entry.h"
 
 extern MenuSystem g_menu_system;
 extern UiState *g_ui;
 extern short g_sequence_active_flag[];
 extern char g_page_start[];
 extern MenuGrid g_menu_cursor_fields;
-extern FlagTarget *g_menu_flag_target_list[];
+extern MenuFlagTargetEntry *g_menu_flag_target_list[];
 extern void tex_upload_queued_blocks(void *);
 extern int resident_weapon_screen_update(int);
 

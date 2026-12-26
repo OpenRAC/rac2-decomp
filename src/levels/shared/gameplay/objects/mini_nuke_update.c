@@ -13,27 +13,20 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/collision.h"
+#include "globals/nuke_aim_query_config.h"
+#include "globals/mini_nuke_rumble_waves.h"
 
-/* mini_l00_nuke_update: the twin of gravity_bomb_launcher_update (aim-assist target query) with its own
- * tuning block; the fire test checks the allowed flag first, state+0x28 is cleared on arming
- * and the state byte is not re-stored. Same -g unit reasons as the twin. */
-typedef struct { unsigned int words[5]; } AimQueryConfig;
 typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
 #define PAD ((HeroView *)g_pad_state)
-typedef struct RumbleWave {
-    unsigned char b0,b1,b2,b3;
-    unsigned short s4,s6,s8,s10,s12;
-    unsigned char e,f;
-} RumbleWave;
-extern AimQueryConfig g_nuke_l00_aim_query_config;
-extern RumbleWave g_mini_nuke_rumble_waves[];
+extern NukeAimQueryConfig g_nuke_l00_aim_query_config;
+extern MiniNukeRumbleWaves g_mini_nuke_rumble_waves[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_nuke_l00_launch_speed __attribute__((sda));
 extern float g_nuke_launch_angle __attribute__((sda));
 extern float g_nuke_move_speed __attribute__((sda));
 extern float g_nuke_fall_speed __attribute__((sda));
 extern int g_nuke_fire_held;
-extern unsigned char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, AimQueryConfig *);
+extern unsigned char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, NukeAimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
 extern char *mini_nuke_projectile_spawn(int, char *, char *);
 extern void moby_apply_active_effect(void *);
@@ -45,7 +38,7 @@ void mini_l00_nuke_update(Moby *object) {
     unsigned char *target;
     char *info;
     Vec4 position;
-    AimQueryConfig config;
+    NukeAimQueryConfig config;
     Vec4 scratch;
     int allowed;
     moby_transform_joint_to_world((char *)object, 0, (char *)&position);

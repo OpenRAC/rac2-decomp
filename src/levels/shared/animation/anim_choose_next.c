@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "pvars/space_ship.h"
 #include "vector_math.h"
+#include "globals/music_stream_state_data.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AnimChooseVars {
@@ -17,8 +18,7 @@ typedef struct AnimChooseVars {
     /* 0x4E0 */ s32 unk_4E0;
 } AnimChooseVars;
 
-typedef struct { u8 pad[0x6c]; short time; u8 pad2[4]; short mode; } Animation;
-extern Animation g_music_stream_state;
+extern MusicStreamStateData g_music_stream_state;
 extern int g_anim_choose_next_disabled __attribute__((sda));
 extern int g_frame_l22_counter;
 extern void anim_start_free_slot_in_range(void *,int,int), anim_start_slot(void *,int);

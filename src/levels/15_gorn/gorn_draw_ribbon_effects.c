@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/gorn_group.h"
 #include "pvars/gorn_path_mover.h"
@@ -14,14 +13,13 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "structs/camera.h"
 
 extern void moby_set_record_callback(int, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
 typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
-
 
 extern char g_camera_l15_position[];
 
@@ -218,11 +216,9 @@ void gorn_ship_spawn_damage_effects(void *object)
     }
 }
 
-
-extern CameraPosition g_hero_l15_state_floats;
+extern CameraSystem g_camera_l15_state;
 extern unsigned char *g_particle_l15_byte_ptr;
 extern unsigned char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
-
 
 /* Spawns one drifting smoke particle near a joint of the object. */
 void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
@@ -232,8 +228,8 @@ void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
     unsigned char *data;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = fast_arc_tan(g_hero_l15_state_floats.position[0] - *(float *)(object + 0x10),
-                            g_hero_l15_state_floats.position[1] - *(float *)(object + 0x14));
+    heading = fast_arc_tan(g_camera_l15_state.pos[0] - *(float *)(object + 0x10),
+                            g_camera_l15_state.pos[1] - *(float *)(object + 0x14));
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
@@ -317,42 +313,42 @@ void gorn_ship_init(Moby *moby)
     AttachManipulator((unsigned char *)moby, 18, (unsigned char *)(&state->joint18_part));
     AttachManipulator((unsigned char *)moby, 19, (unsigned char *)(&state->joint19_part));
     /* Copy each joint offset, times 1024, into the translation of that joint's manipulator. */
-    (state->joint14_part.offset[0]) = (state->joint14_matrix[12]) * 1024.0f;
-    (state->joint14_part.offset[1]) = (state->joint14_matrix[13]) * 1024.0f;
-    (state->joint14_part.offset[2]) = (state->joint14_matrix[14]) * 1024.0f;
-    (state->joint15_part.offset[0]) = (state->joint15_matrix[12]) * 1024.0f;
-    (state->joint15_part.offset[1]) = (state->joint15_matrix[13]) * 1024.0f;
-    (state->joint15_part.offset[2]) = (state->joint15_matrix[14]) * 1024.0f;
-    (state->joint16_part.offset[0]) = (state->joint16_matrix[12]) * 1024.0f;
-    (state->joint16_part.offset[1]) = (state->joint16_matrix[13]) * 1024.0f;
-    (state->joint16_part.offset[2]) = (state->joint16_matrix[14]) * 1024.0f;
-    (state->joint17_part.offset[0]) = (state->joint17_matrix[12]) * 1024.0f;
-    (state->joint17_part.offset[1]) = (state->joint17_matrix[13]) * 1024.0f;
+    (state->joint14_part.offset.f[0]) = (state->joint14_matrix[12]) * 1024.0f;
+    (state->joint14_part.offset.f[1]) = (state->joint14_matrix[13]) * 1024.0f;
+    (state->joint14_part.offset.f[2]) = (state->joint14_matrix[14]) * 1024.0f;
+    (state->joint15_part.offset.f[0]) = (state->joint15_matrix[12]) * 1024.0f;
+    (state->joint15_part.offset.f[1]) = (state->joint15_matrix[13]) * 1024.0f;
+    (state->joint15_part.offset.f[2]) = (state->joint15_matrix[14]) * 1024.0f;
+    (state->joint16_part.offset.f[0]) = (state->joint16_matrix[12]) * 1024.0f;
+    (state->joint16_part.offset.f[1]) = (state->joint16_matrix[13]) * 1024.0f;
+    (state->joint16_part.offset.f[2]) = (state->joint16_matrix[14]) * 1024.0f;
+    (state->joint17_part.offset.f[0]) = (state->joint17_matrix[12]) * 1024.0f;
+    (state->joint17_part.offset.f[1]) = (state->joint17_matrix[13]) * 1024.0f;
     state->joint14_part.absolute = 1;
     state->joint15_part.absolute = 1;
     state->joint16_part.absolute = 1;
     state->joint17_part.absolute = 1;
     (state->joint14_part.blend) = 1.0f;
-    (state->joint14_part.offset[3]) = 1.0f;
+    (state->joint14_part.offset.f[3]) = 1.0f;
     (state->joint15_part.blend) = 1.0f;
-    (state->joint15_part.offset[3]) = 1.0f;
+    (state->joint15_part.offset.f[3]) = 1.0f;
     (state->joint16_part.blend) = 1.0f;
-    (state->joint16_part.offset[3]) = 1.0f;
+    (state->joint16_part.offset.f[3]) = 1.0f;
     (state->joint17_part.blend) = 1.0f;
-    (state->joint17_part.offset[2]) = (state->joint17_matrix[14]) * 1024.0f;
-    (state->joint17_part.offset[3]) = 1.0f;
+    (state->joint17_part.offset.f[2]) = (state->joint17_matrix[14]) * 1024.0f;
+    (state->joint17_part.offset.f[3]) = 1.0f;
     state->joint18_part.absolute = 1;
-    (state->joint18_part.offset[0]) = (state->joint18_matrix[12]) * 1024.0f;
-    (state->joint18_part.offset[1]) = (state->joint18_matrix[13]) * 1024.0f;
-    (state->joint18_part.offset[2]) = (state->joint18_matrix[14]) * 1024.0f;
-    (state->joint19_part.offset[0]) = (state->joint19_matrix[12]) * 1024.0f;
-    (state->joint19_part.offset[1]) = (state->joint19_matrix[13]) * 1024.0f;
-    (state->joint19_part.offset[2]) = (state->joint19_matrix[14]) * 1024.0f;
+    (state->joint18_part.offset.f[0]) = (state->joint18_matrix[12]) * 1024.0f;
+    (state->joint18_part.offset.f[1]) = (state->joint18_matrix[13]) * 1024.0f;
+    (state->joint18_part.offset.f[2]) = (state->joint18_matrix[14]) * 1024.0f;
+    (state->joint19_part.offset.f[0]) = (state->joint19_matrix[12]) * 1024.0f;
+    (state->joint19_part.offset.f[1]) = (state->joint19_matrix[13]) * 1024.0f;
+    (state->joint19_part.offset.f[2]) = (state->joint19_matrix[14]) * 1024.0f;
     state->joint19_part.absolute = 1;
     (state->joint18_part.blend) = 1.0f;
-    (state->joint18_part.offset[3]) = 1.0f;
+    (state->joint18_part.offset.f[3]) = 1.0f;
     (state->joint19_part.blend) = 1.0f;
-    (state->joint19_part.offset[3]) = 1.0f;
+    (state->joint19_part.offset.f[3]) = 1.0f;
     state->timer_444 = 300;
     state->gun_side = 0;
     level_set_object_state_field((int)moby, 0xFFFF);
@@ -383,8 +379,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, side) > 0.0f) angle = -angle;
-    FastVecScale(state->joint14_part.quat, axis1, FastSin(angle));
-    state->joint14_part.quat[3] = FastCos(angle);
+    FastVecScale(state->joint14_part.quat.f, axis1, FastSin(angle));
+    state->joint14_part.quat.f[3] = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, up, FastVecDot(to_camera, up));
     FastVecSub(to_camera, to_camera, projection);
@@ -394,8 +390,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     dot = FastVecDot(to_camera, up);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
     angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
-    FastVecScale(state->joint15_part.quat, axis2, -FastSin(angle));
-    state->joint15_part.quat[3] = FastCos(angle);
+    FastVecScale(state->joint15_part.quat.f, axis2, -FastSin(angle));
+    state->joint15_part.quat.f[3] = FastCos(angle);
     moby_transform_joint_point(moby, 16, matrix1);
     moby_transform_joint_point(moby, 17, matrix2);
     FastVecSub(to_camera, g_camera_l15_position, matrix1 + 12);
@@ -404,8 +400,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, up) > 0.0f) angle = -angle;
-    FastVecScale(state->joint16_part.quat, axis2, -FastSin(angle));
-    state->joint16_part.quat[3] = FastCos(angle);
+    FastVecScale(state->joint16_part.quat.f, axis2, -FastSin(angle));
+    state->joint16_part.quat.f[3] = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
@@ -415,8 +411,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     dot = FastVecDot(to_camera, side);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
     angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
-    FastVecScale(state->joint17_part.quat, axis1, FastSin(angle));
-    state->joint17_part.quat[3] = FastCos(angle);
+    FastVecScale(state->joint17_part.quat.f, axis1, FastSin(angle));
+    state->joint17_part.quat.f[3] = FastCos(angle);
     moby_transform_joint_point(moby, 18, matrix1);
     moby_transform_joint_point(moby, 19, matrix2);
     FastVecScale(side, side, -1.0f);
@@ -426,8 +422,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, up) > 0.0f) angle = -angle;
-    FastVecScale(state->joint18_part.quat, axis2, -FastSin(angle));
-    state->joint18_part.quat[3] = FastCos(angle);
+    FastVecScale(state->joint18_part.quat.f, axis2, -FastSin(angle));
+    state->joint18_part.quat.f[3] = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
@@ -437,10 +433,9 @@ void gorn_ship_aim_parts(Moby *moby) {
     dot = FastVecDot(to_camera, side);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
     angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
-    FastVecScale(state->joint19_part.quat, axis1, -FastSin(angle));
-    state->joint19_part.quat[3] = FastCos(angle);
+    FastVecScale(state->joint19_part.quat.f, axis1, -FastSin(angle));
+    state->joint19_part.quat.f[3] = FastCos(angle);
 }
-
 
 /* Puts the object into its falling state with a long timer and full health value. */
 void gorn_ship_start_falling(Moby *moby) {
@@ -548,7 +543,6 @@ void UpdateGornPathMover(char *object) {
     }
 }
 
-
 /* Sets up the Gorn path mover the first time: health, size and starting path counters. */
 void gorn_path_mover_init(char *moby) {
     Moby *mover = moby;
@@ -570,7 +564,6 @@ void gorn_path_mover_init(char *moby) {
     owner->path_speed = (int)&vars->target_distance;
     level_set_object_state_field((int)mover, 0xFFFF);
 }
-
 
 /* Registers the three scrolling grid draw callbacks for the object. */
 void gorn_register_grid_draw_callbacks(void *moby) {
@@ -653,7 +646,6 @@ void gorn_part_spawn_spark_burst(char *pos, int count, int mode) {
             particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-
 
 /* The level's id lists: the number of groups, the table of the groups' lists (a pointer, read
    through $gp in a branch delay slot and as a bare lui/lw elsewhere: `sda` arrays of unknown size

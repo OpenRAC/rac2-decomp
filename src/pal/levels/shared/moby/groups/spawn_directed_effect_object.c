@@ -29,7 +29,6 @@ typedef struct {
     int fF0;                       
     float fF4, fF8;                
 } MobyView;
-extern MobyView *CreateMoby(int);
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void refresh_moby_spatial_bounds(void *);
 extern f32 g_saved_hold_float;

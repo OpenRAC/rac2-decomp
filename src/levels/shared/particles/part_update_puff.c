@@ -8,7 +8,6 @@
 
 /* Aliases that are part of the object. */
 /* FastTweenColor. KEPT: the float first: retail sets it up before the colours. */
-extern int func_00283D38_1(float amount, int from, int to);
 
 
 /* Hand-adapted from part_update_flying. */
@@ -29,7 +28,7 @@ void part_update_puff(Particle *particle)
     time_left = IntToFloat(particle->timer) / IntToFloat(puff->duration);
     progress = 1.0f - time_left;
     if (puff->is_fading == 0) {
-        color = func_00283D38_1(progress, PUFF_START_COLOR, puff->color);
+        color = ((int (*)(float amount, int from, int to))FastTweenColor)(progress, PUFF_START_COLOR, puff->color);
         particle->color = color | (puff->alpha << 24);
         particle->size = puff->size_start + (puff->size_end - puff->size_start) * progress;
         FastVecScale(step, direction, puff->speed * math_ease_out_quad(progress));

@@ -3,17 +3,15 @@
 #include "enums/item_id.h"
 #include "game/moby.h"
 #include "game/text.h"
-
+#include "globals/help_message_id_tables.h"
 
 typedef struct { int id; int value; } MappingEntry;
 
 typedef struct { int v[12]; } Blob;
 
-
 extern MappingEntry g_help_mapping_table[];
 
 extern Blob g_help_fixed_id_list;
-
 
 extern void *memset(u8 *, s32, s32);
 
@@ -45,7 +43,6 @@ typedef struct {
     short pad2;
 } PendingEntry;
 
-
 extern int g_weapon_menu_slots[] __attribute__((section(".sdata")));
 
 extern PendingEntry g_help_pending_entries[];
@@ -68,7 +65,6 @@ int help_is_id_in_fixed_list(int helpId)
             return 1;
     return 0;
 }
-
 
 /* Adds a help id to the small list of waiting help ids, unless it is already handled or blocked. */
 void help_queue_pending_id(int helpId)
@@ -100,7 +96,6 @@ void help_queue_pending_id(int helpId)
         g_weapon_menu_slots[i] = helpId;
 }
 
-
 /* search56 byte-mapped E0 records by U16class3C, return opaque32 marker0 elsezero */
 /* Looks through the 56 help records for one with the given class code and returns its first word, or 0. */
 unsigned int help_find_record_marker_by_class(unsigned int key)
@@ -114,21 +109,14 @@ unsigned int help_find_record_marker_by_class(unsigned int key)
     return 0;
 }
 
-/* the six action tables of the selector and its flag */
-typedef struct {
-    void *slot[6];
-    int flag;
-} SlotTable;
-
-extern SlotTable g_help_message_id_tables;
+extern HelpMessageIdTables g_help_message_id_tables;
 
 extern unsigned short g_help_message_flag;
-
 
 /* Pick the action of the mapped class of PARAM, then hand it to the game. */
 void help_show_message_for_id(int helpId)
 {
-    SlotTable table;
+    HelpMessageIdTables table;
     int messageId;
     int i;
 
@@ -146,7 +134,7 @@ void help_show_message_for_id(int helpId)
         WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[helpId]].is_weapon;
         int *actionList = 0;
         if (entry->level < 6) {
-            actionList = (int *)table.slot[((u8 *)entry)[4]];
+            actionList = (int *)table.unk_000[((u8 *)entry)[4]];
         }
         if (actionList) {
             for (i = 0; actionList[i] != -1; i += 2) {
@@ -193,7 +181,6 @@ int help_is_id_in_mapping_table(int id) {
     return 0;
 }
 
-
 /* Walks to the root of the chain index is in, then depth links down it, and
    copies that entry to dst when its kind byte equals depth.  Returns 1 when
    copied. */
@@ -216,7 +203,6 @@ int help_copy_record_at_depth(ClassRecord *dst, int index, int depth)
     }
     return ret;
 }
-
 
 /* Resets a request queue: empties it and fills its slots with the "none" value. */
 void req_reset_queue(u8 *queue) {

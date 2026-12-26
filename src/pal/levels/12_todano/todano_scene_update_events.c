@@ -5,6 +5,8 @@
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/trail_slice_state.h"
+#include "structs/camera.h"
 /* todano_scene_update_events_pal, the PAL copy of todano_scene_update_events: the same C, with a level test of 0x33
    around the 0xFA0 objects' update, 1/60 becoming 0.02, the emitters' spawn counts and the
    event timers scaled to 50 Hz and the 0xFA0 update's float going to 0.07330384f (x 6/5).
@@ -20,32 +22,9 @@
    sched1 keeps its set after the call (its anti-dependence persists into sched2), and the
    block-local emitter object in the loop gives it a preference for $s0. */
 
+extern TrailSliceState g_trail_slice_state;
 
-typedef struct {
-    char p[0x30];
-    int mode;
-    int event;
-    char p2[0xC];
-    short count;
-    char p3[0x146];
-    char *objects[5];
-    char *emitters[2];
-} State;
-extern State g_trail_slice_state;
-
-typedef struct {
-    char p[0x140];
-    Vec4 pos;
-    char p2[0x1C];
-    int flag;
-    char p3[0x10];
-    float fade;
-    int p4;
-    int time;
-    char p5[0x1E4];
-    Vec4 rot;
-} Scene;
-extern Scene g_hero_state_copy_a;
+extern CameraSystem g_camera_l12_state;
 
 extern char *g_moby_list_start[] __attribute__((sda));
 extern char *g_moby_list_end_alt[] __attribute__((sda));
@@ -75,12 +54,12 @@ void todano_scene_update_events_pal(void)
     Vec4 *velocity;
     int i, emitter_index, spark_index;
     char *moby;
-    State *state;
+    TrailSliceState *state;
     char **emitter_list;
 
     anim_start_startup_animations();
     for (i = 0; i < g_trail_slice_state.count; i++) {
-        moby = ((State *)((char *)&g_trail_slice_state + i * 4))->objects[0];
+        moby = ((TrailSliceState *)((char *)&g_trail_slice_state + i * 4))->objects[0];
         if (moby && *(short *)(moby + 0xAA) == 0xE29) {
             *(unsigned short *)(moby + 0x34) |= 0x800;
         }
@@ -133,31 +112,31 @@ void todano_scene_update_events_pal(void)
         }
         break;
     case 0x603:
-        g_hero_state_copy_a.fade = 0.5f;
-        g_hero_state_copy_a.time = 37;
-        g_hero_state_copy_a.flag = 0;
+        g_camera_l12_state.shake[2].amplitude = 0.5f;
+        g_camera_l12_state.shake[2].frames = 37;
+        g_camera_l12_state.shake[0].frames_max = 0;
         moby_transform_joint_to_world(g_trail_slice_state.objects[4], 0, &point_a);
         SpawnExplosion_pal(&point_a, 1, 25, 20, 20, 20, 45, 1, 0.666f, 20.0f, 1, 1, 0, 0);
         break;
     case 0x6F5:
-        g_hero_state_copy_a.fade = 0.5f;
-        g_hero_state_copy_a.time = 50;
-        g_hero_state_copy_a.flag = 0;
-        vec_scale_to_length(&point_a, &g_hero_state_copy_a.rot, 4.0f);
-        FastVecAdd(&point_a, &point_a, &g_hero_state_copy_a.pos);
-        vec_scale_to_length(&point_b, &g_hero_state_copy_a.rot, -1.0f);
+        g_camera_l12_state.shake[2].amplitude = 0.5f;
+        g_camera_l12_state.shake[2].frames = 50;
+        g_camera_l12_state.shake[0].frames_max = 0;
+        vec_scale_to_length(&point_a, g_camera_l12_state.matrix[0], 4.0f);
+        FastVecAdd(&point_a, &point_a, g_camera_l12_state.pos);
+        vec_scale_to_length(&point_b, g_camera_l12_state.matrix[0], -1.0f);
         part_spawn_blast_effect_moby_pal(g_trail_slice_state.objects[2], &point_a, &point_b, 0.0f);
         break;
     case 0x8D2:
-        g_hero_state_copy_a.fade = 0.5f;
+        g_camera_l12_state.shake[2].amplitude = 0.5f;
         point_a.q = 0;
         point_a.f[0] = 4.0f;
         point_a.f[1] = -1.0f;
         point_a.f[2] = 1.0f;
-        g_hero_state_copy_a.time = 37;
-        g_hero_state_copy_a.flag = 0;
-        matrix_mul_vec3(&point_a, &point_a, &g_hero_state_copy_a.rot);
-        FastVecAdd(&point_a, &point_a, &g_hero_state_copy_a.pos);
+        g_camera_l12_state.shake[2].frames = 37;
+        g_camera_l12_state.shake[0].frames_max = 0;
+        matrix_mul_vec3(&point_a, &point_a, g_camera_l12_state.matrix[0]);
+        FastVecAdd(&point_a, &point_a, g_camera_l12_state.pos);
         SpawnExplosion_pal(&point_a, 1, 25, 20, 20, 20, 45, 1, 0.666f, 20.0f, 1, 1, 0, 0);
         for (spark_index = 24; spark_index >= 0; spark_index--) {
             qcopy(&point_b, &point_a);

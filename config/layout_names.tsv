@@ -1,6 +1,6 @@
 # Link symbol	readable name	evidence
 D_001393E0_1	g_memcard_state_entry_select	alias of 0x1393E0 (g_memcard_state): mode 0x15C and selection 0x164 are tested and written
-D_0014B540_1	g_copy_setup_data_bytes	Same address as g_copy_setup_data, byte-array form searched as 48 records of 20 bytes for an id
+D_0014B540_1	g_disc_table_bytes	Same address as g_disc_table, byte-array form searched as 48 records of 20 bytes for an id
 D_00188660_1	g_sound_voice_records	indexed with a 112-byte stride as sound voices in snd_find_free_voice and as result slots in request_store_result_and_advance
 D_00188660_2	g_sound_state_params	record at g_sound_state with values at +0x60..0x6A and a dirty bit byte at +0x6B
 D_00188660_3	g_sound_slots	112-byte records indexed by the slot returned by AllocateSoundVoice
@@ -481,7 +481,7 @@ ref_L00_002F7738_01	g_vendor_entry_ids	stored in the id field of the first thirt
 ref_L00_002F7738_02	g_vendor_entry_flag_masks	each word masks g_equipment_bits to test the entry and is stored as its mask
 ref_L00_002F7738_03	g_vendor_entry_owned_values	an entry from 13 up is listed only when the masked equipment bits differ from this word
 ref_L00_002F7738_05	g_vendor_entry_required_skill_points	an entry from 13 up is listed only when save_count_nonzero_flags reaches this count
-ref_L00_002F7738_08	g_localized_entry_list	Count and entries populated with GetLocalizedString
+ref_L00_002F7738_08	g_shop_list_vendor_state	the VendorState that shop_build_vendor_list_by_flags fills
 ref_L00_002F88D8_00	g_shop_message_box	shop_set_message_text prints into its text pointer and clears a field
 ref_L00_002F9D30_00	g_hud_countdown_timer	counted down to zero by hud_tick_countdown
 ref_L00_002FA150_00	g_hud_gradient_packet_body	set to the body of the gradient GS packet being written

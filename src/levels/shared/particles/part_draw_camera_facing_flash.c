@@ -1,13 +1,13 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 #define FLASH_TEXTURE 44
 
-extern CameraPosition g_camera_target_view;
+extern CameraSystem g_camera_target_view;
 
 /* Draws a flash at a position, facing the camera and turned at random: three glows over each other, each half as big as
    the one before. They go from faint to white. */
@@ -28,13 +28,13 @@ void part_l00_draw_camera_facing_flash(void *unused, f32 *position)
     color = ((u32)math_random_int_range(48, 64) << 24) + 0x08183F;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color;
     angles[3] = 0;
-    angles[2] = fast_arc_tan(g_camera_target_view.position[0] - position[0],
-                                  g_camera_target_view.position[1] - position[1]);
-    angles[1] = -fast_arc_tan(vec_distance_xy(position, g_camera_target_view.position),
-                                   g_camera_target_view.position[2] - position[2]);
+    angles[2] = fast_arc_tan(g_camera_target_view.pos[0] - position[0],
+                                  g_camera_target_view.pos[1] - position[1]);
+    angles[1] = -fast_arc_tan(vec_distance_xy(position, g_camera_target_view.pos),
+                                   g_camera_target_view.pos[2] - position[2]);
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
-    FastVecSub(to_camera, g_camera_target_view.position, position);
+    FastVecSub(to_camera, g_camera_target_view.pos, position);
     vec_scale_to_length(to_camera, to_camera, 0.25f);
     matrix[3][0] = position[0] + to_camera[0];
     matrix[3][1] = position[1] + to_camera[1];

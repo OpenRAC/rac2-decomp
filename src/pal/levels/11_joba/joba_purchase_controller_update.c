@@ -9,6 +9,7 @@
 #include "game/ui.h"
 #include "game/save.h"
 #include "game/animation.h"
+#include "globals/arena_camera_entry.h"
 /* joba_purchase_controller_update_pal, the PAL copy of UpdateJobaPurchaseController: the same C with 50 Hz timers, sound ids and
    both look rates scaled by 1.44 (1.2 squared), which the two calls at the end share. */
 #include "structs/weapon_row.h"
@@ -20,13 +21,7 @@ extern u32 g_object_state_flags_d NOT_SDA;
 extern u32 g_pad_held_flags NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_request_l11_queue[];
-typedef struct {
-    u8 pad[0x30];
-    float position[4];
-    u8 pad40[0x30];
-    float rotation[4];
-} VendorRecord;
-extern VendorRecord *g_arena_camera_table[] MACRO_ADDR;
+extern ArenaCameraEntry *g_arena_camera_table[] MACRO_ADDR;
 extern WeaponRow g_weapon_l11_table[];
 extern int g_level_state_flags[] __attribute__((sda));
 extern int g_arena_state[] MACRO_ADDR;
@@ -66,9 +61,9 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            VendorRecord *record;
+            ArenaCameraEntry *record;
             g_level_state_flags[2] = 0;
-            record = (VendorRecord *)((u32)g_arena_camera_table[0] + *(int *)(vars + 0x120) * sizeof(VendorRecord));
+            record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + *(int *)(vars + 0x120) * sizeof(ArenaCameraEntry));
             hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             moby->in_view = 1;
             *(u16 *)((char *)moby + 0x34) &= 0xFFFE;
@@ -117,7 +112,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             }
             record_index = *(int *)(vars + 0x124);
             if (record_index != -1) {
-                VendorRecord *record = (VendorRecord *)((u32)g_arena_camera_table[0] + record_index * sizeof(VendorRecord));
+                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + record_index * sizeof(ArenaCameraEntry));
                 hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             }
             value_set_entry_by_index_pal(0x1230, -1);

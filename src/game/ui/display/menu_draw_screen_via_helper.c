@@ -34,7 +34,7 @@ extern char g_options_rows[];
 
 extern char g_special_rows[];
 
-extern int g_item_list_cursor __attribute__((sda));
+extern int g_monsterpedia_cursor __attribute__((sda));
 
 extern UiState *g_ui[] __attribute__((sda));
 
@@ -120,7 +120,7 @@ int help_page_enter(void)
 
 /* Marks the menu cursor as reset. */
 int monsterpedia_page_enter(void) {
-    g_item_list_cursor = 1;
+    g_monsterpedia_cursor = 1;
     return 0;
 }
 
@@ -166,8 +166,8 @@ extern int g_player_stats[] __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern unsigned char g_special_items_flag;
 extern unsigned char g_game_flag_table[];
-extern int D_001AA438 __asm__("D_001AA438__gp") __attribute__((section(".sdata")));
-extern unsigned char D_001ABA30 __asm__("D_001ABA30__gp") __attribute__((section(".sdata")));
+extern int g_special_items_unlock_flag __asm__("D_001AA438__gp") __attribute__((section(".sdata")));
+extern unsigned char g_special_item_collected_flags __asm__("D_001ABA30__gp") __attribute__((section(".sdata")));
 extern unsigned char g_special_item_collected_b[] __attribute__((sda));
 extern unsigned char g_special_item_collected_c[] __attribute__((sda));
 extern unsigned char g_special_item_collected_d[] __attribute__((sda));

@@ -1,11 +1,10 @@
 #include "common.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "structs/disc_table.h"
 
 #include "structs/voice.h"
-typedef struct { int id, sector, a, b, sound; } Slot;
-typedef struct { char pad[0x4b40]; Slot slots[48]; } Disc;
-extern Disc g_copy_setup_data;
+extern DiscTable g_disc_table;
 typedef struct { char pad[20]; short current, active; char pad24[24]; int sound; int slots[3]; } Cache;
 extern Cache g_load_slots NOT_SDA;
 extern SoundVoices g_sound_state NOT_SDA;
@@ -24,9 +23,9 @@ void SwitchCachedDiscAsset_pal(int id)
     int index=0,slot;
     char *data;
     int i;
-    if (g_copy_setup_data.slots[0].id != id) {
+    if (g_disc_table.held_items[0].oclass != id) {
         while(++index<48) {
-            if(g_copy_setup_data.slots[index].id==id) break;
+            if(g_disc_table.held_items[index].oclass==id) break;
         }
     }
     if(index==48)return;
@@ -60,7 +59,7 @@ void SwitchCachedDiscAsset_pal(int id)
         snd_UnloadBank(g_load_slots.sound);
         while(snd_Pump()) {}
     }
-    if(g_copy_setup_data.slots[index].sound) {
+    if(g_disc_table.held_items[index].sound.size) {
         g_load_slots.sound=snd_BankLoadFromIOP(g_sound_bank_buffer[0]+slot*0xc800);
         g_sound_state.banks[4]=g_load_slots.sound;
     } else g_load_slots.sound=0;

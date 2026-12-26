@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/part_tex_by_type.h"
 /* weapon_spawn_muzzle_burst_pal, the PAL copy of weapon_spawn_muzzle_burst: the same C at 50 Hz, where the speeds
  * and rates scale by 6/5 and the count by 5/6.  A unit of its own for -fno-sched-interblock (retail
  * has no interblock motion in the first loop).  tailW has a lifetime of more than one insn, so
@@ -12,8 +13,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct { float x,y,z,w; } BurstVec __attribute__((aligned(16)));
-typedef struct { char pad[0x16C]; unsigned char *burstColors; } BurstTables;
-extern BurstTables g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 extern float g_muzzle_burst_rotation_degrees __attribute__((sda));
 extern float g_muzzle_burst_jitter __attribute__((sda));
 extern int g_muzzle_burst_count __attribute__((sda));
@@ -86,7 +86,7 @@ void weapon_spawn_muzzle_burst_pal(Moby *object)
         life=math_random_float_range(g_muzzle_burst_life_min,g_muzzle_burst_life_max)*210000.0f;
         FastVecSub(&temp,&temp,&velocity);
         p=part_spawn_cloud_pal(&temp,&velocity,kind,g_muzzle_burst_count,0x505050,mode,life,g_muzzle_burst_size,g_muzzle_burst_param,0.0f,0.0f);
-        if(p) p[2]=g_part_tex_l00_by_type.burstColors[1];
+        if(p) p[2]=g_part_tex_l00_by_type.burst_colors[1];
         if(math_fabs(angle)>0.00001f) {
             math_build_axis_angle_quat(&matrix,g_hero.basis,angle);
             vec_rotate_by_quaternion(&start,&saved,&matrix);

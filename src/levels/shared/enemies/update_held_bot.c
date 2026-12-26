@@ -2,7 +2,6 @@
    idle effects and self-destruct burst. Own unit: it reaches the level's globals through $gp. */
 #include "common.h"
 #include "structs/weapon_row.h"
-#include "structs/camera_view.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -17,7 +16,8 @@
 #include "game/animation.h"
 #include "game/render.h"
 #include "structs/impact.h"
-
+#include "structs/camera.h"
+#include "globals/big_effect_template.h"
 
 /* One frame at 60 Hz, and degrees to radians, as the retail constants fold. */
 #define FRAME_AE900 0.016666668f
@@ -80,7 +80,6 @@ typedef struct VarsAE900 {
     int i78;                      /* 0x78 */
 } VarsAE900;
 
-
 typedef struct {
     char pad00[0x18];
     MobyAE900 *hit;               /* 0x18 */
@@ -106,21 +105,17 @@ typedef struct {
 typedef struct { char header[0x70]; SlotAE900 slots[52]; } SoundVoiceTable;
 #define SLOT_AE900(i) (g_sound_state.slots[(i)])
 
-/* 0x50-byte effect template copied to the stack for moby_spawn_template_effect. */
-typedef struct { Vec4 v; char rest[0x40]; } EffectTemplate;
-
 /* Four per-kind rates, 4-byte aligned: copied with unaligned doubleword moves. */
 typedef struct { float v[4]; } RatesAE900;
 
 /* Camera shake record: +0x160 amount, +0x168 frames, +0x16C counter. */
 
-
 extern Hero g_hero;
 extern WeaponRow g_weapon_table_2[];
 extern SoundVoiceTable g_sound_state;
 extern CollAE900 g_collision_result;
-extern EffectTemplate g_small_effect_template;
-extern EffectTemplate g_big_effect_template;
+extern BigEffectTemplate g_small_effect_template;
+extern BigEffectTemplate g_big_effect_template;
 extern RatesAE900 g_effect_default_rates;
 extern int g_frame_l00_counter MACRO_ADDR;
 extern float g_effect_duration_frames __attribute__((sda));
@@ -128,7 +123,7 @@ extern int g_effect_skip_flag __attribute__((sda));
 extern int g_ripple_object __attribute__((sda));
 extern int g_ripple_param __attribute__((sda));
 extern Vec4 g_camera_l00_position;
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern char g_area_hit_targets[];
 extern MobyAE900 *g_target_l00_list[];
 extern char g_moby_index_list_head[];
@@ -193,8 +188,8 @@ static __inline__ void AlignToOwnerAE900(MobyAE900 *moby, VarsAE900 *vars)
    target, and explodes on contact or when something comes close after it has armed. */
 void UpdateHeldBot(MobyAE900 *moby)
 {
-    EffectTemplate explosion_small;
-    EffectTemplate explosion_large;
+    BigEffectTemplate explosion_small;
+    BigEffectTemplate explosion_large;
     Vec4 impulse;
     Vec4 prev;
     Vec4 up;
@@ -747,15 +742,15 @@ void UpdateHeldBot(MobyAE900 *moby)
             else
                 PlayMobySound(2, 0, moby);
             {
-                CameraShake *shake = &g_camera_l00_state;
+                CameraSystem *shake = &g_camera_l00_state;
 
                 if (dist < 20.0f)
-                    shake->shake = 0.4f - dist * 0.0175f;
+                    shake->shake[0].amplitude = 0.4f - dist * 0.0175f;
                 else
-                    shake->shake = 0.4f - 20.0f * 0.0175f;
+                    shake->shake[0].amplitude = 0.4f - 20.0f * 0.0175f;
             }
-            g_camera_l00_state.shake_timer = 0;
-            g_camera_l00_state.shake_duration = 25;
+            g_camera_l00_state.shake[0].frames_max = 0;
+            g_camera_l00_state.shake[0].frames = 25;
             if ((&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level)
                 moby_spawn_template_effect(&explosion_large, &moby->pos, 0, 0);
             else

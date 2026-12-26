@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/hud_float_params.h"
 
 /* The counter pair gives a ratio; the three bytes and four floats are interpolated with it and
    stored in the record. Retail reaches the byte and float tables through the assembler's
@@ -19,16 +20,7 @@ extern float g_fog_far[] MACRO_ADDR;
 extern float g_fog_near_intensity[] MACRO_ADDR;
 extern float g_fog_far_intensity[] MACRO_ADDR;
 
-/* Measured fields of the record the fade writes. */
-typedef struct {
-    char pad_00[0x218];
-    float fog_near, fog_far;
-    char pad_220[8];
-    float fog_near_intensity, fog_far_intensity;
-    int fog_color_r, fog_color_g, fog_color_b;
-} ViewFogParams;
-extern ViewFogParams g_hud_float_params;
-
+extern HudFloatParams g_hud_float_params;
 
 /* Fades the screen settings toward their end values while a countdown runs. */
 void cam_update_screen_fade(void)

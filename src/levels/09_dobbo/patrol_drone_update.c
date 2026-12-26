@@ -11,6 +11,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/dobbo_limits.h"
 
 extern int fast_bsphere_check(void *, float);
 extern void lerp_vector(void *, void *, void *, float);
@@ -18,17 +19,7 @@ extern float math_wrap_angle_to_pi(float);
 extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
     int has_trail, float size);
 
-/* The gate suppresses updates between its two height bands. */
-typedef struct {
-    int state;
-    char pad04[8];
-    int active;
-    char pad10[0x18];
-    float low;
-    char pad2c[0xC];
-    float high;
-} DobboUpdateGate;
-extern DobboUpdateGate g_dobbo_limits;
+extern DobboLimits g_dobbo_limits;
 extern char g_default_particle_vec[] __attribute__((sda));
 extern char *g_patrol_drone_sound_primary __attribute__((sda));
 extern char *g_patrol_drone_sound_secondary __attribute__((sda));
@@ -63,12 +54,12 @@ void patrol_drone_update(Moby *obj)
 {
     float a[4], b[4], previous[4];
     PatrolDroneVars *data = obj->pvars;
-    if (g_dobbo_limits.active) {
-        if (obj->position[2] < g_dobbo_limits.low && g_dobbo_limits.state == 1) return;
-        if (g_dobbo_limits.low < obj->position[2] && g_dobbo_limits.state == 0) return;
-        if (g_dobbo_limits.active == 2) {
-            if (g_dobbo_limits.high < obj->position[2] && g_dobbo_limits.state == 1) return;
-            if (obj->position[2] < g_dobbo_limits.high && g_dobbo_limits.state == 2) return;
+    if (g_dobbo_limits.mode) {
+        if (obj->position[2] < g_dobbo_limits.low && g_dobbo_limits.side == 1) return;
+        if (g_dobbo_limits.low < obj->position[2] && g_dobbo_limits.side == 0) return;
+        if (g_dobbo_limits.mode == 2) {
+            if (g_dobbo_limits.high < obj->position[2] && g_dobbo_limits.side == 1) return;
+            if (obj->position[2] < g_dobbo_limits.high && g_dobbo_limits.side == 2) return;
         }
     }
     if (obj->state == 0) patrol_drone_init(obj);

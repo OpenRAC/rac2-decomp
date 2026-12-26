@@ -3,16 +3,17 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/pad.h"
 
-extern struct { u8 pad[0x148]; f32 x, y; } g_pad_state;
+extern PadState g_pad_state;
 extern f32 g_puzzle_node_directions[][4];
 extern f32 g_path_puzzle_stick_axes[][4];
 /* Reads the stick direction and picks the open node that lies closest to it; returns 1 when one was chosen. */
 int path_puzzle_select_node_from_stick(Moby *moby) {
     f32 node_dir[4] __attribute__((aligned(16)));
     TimedPathPuzzleVars *vars = moby->pvars;
-    f32 x = -g_pad_state.x;
-    f32 y = -g_pad_state.y;
+    f32 x = -g_pad_state.analog_unmasked[2];
+    f32 y = -g_pad_state.analog_unmasked[3];
     f32 angle, best, dot_x, dot_y, node_angle, angle_diff;
     int selected, i, index;
     if (x*x + y*y < 0.9f) return 0;

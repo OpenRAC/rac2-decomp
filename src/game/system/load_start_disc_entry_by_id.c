@@ -4,6 +4,8 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/math.h"
+#include "globals/upload_slots.h"
+#include "structs/disc_table.h"
 
 extern int g_menu_panel_active[] __attribute__((sda));
 extern int g_menu_panel_flag[] __attribute__((sda));
@@ -13,12 +15,11 @@ extern int *g_map_select_list_entries __attribute__((sda));
 extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
 extern int map_is_entry_available(int);
 
-extern char g_copy_setup_data_bytes[];
+extern DiscTable g_disc_table_bytes;
 
 extern short g_load_entry_index[];
 
 int load_start_disc_entry(int, int, int, int);
-
 
 /* --- verbatim preprocessed fp-bit.c ends here --- */
 
@@ -53,7 +54,6 @@ extern int g_map_overlay_state[];
 
 extern void F6df9730c_FUN_00282B50(char *dst, int *src, int count);
 
-
 /* Substitute the first percent selector in a record's localized text. */
 typedef struct {
     unsigned char gap0[10];
@@ -67,13 +67,11 @@ typedef struct {
     DobboFormatRow396 *rows;
 } DobboFormatRoot396;
 
-
 extern DobboFormatRoot396 g_format_root;
 
 extern const char g_str_amount_format[];
 
 extern const char g_str_amount_plain[];
-
 
 extern int sprintf(char *, const char *, ...);
 
@@ -81,10 +79,10 @@ extern int sprintf(char *, const char *, ...);
 void load_start_disc_entry_by_id(int id, int destBuffer)
 {
     int i;
-    int *table = (int *)g_copy_setup_data_bytes;
+    DiscTable *table = &g_disc_table_bytes;
 
     for (i = 0; i < 48; i++) {
-        if (table[i * 5 + 4816] == id)
+        if (table->held_items[i].oclass == id)
             break;
     }
     if (i != 48) {
@@ -93,22 +91,11 @@ void load_start_disc_entry_by_id(int id, int destBuffer)
     }
 }
 
-
 extern int g_vram_cursor[] __attribute__((sda));
 
 extern int g_palette_upload_count[] __attribute__((sda));
 
-typedef struct {
-    int addr;
-    short unk4;
-    short cbp;
-    int unk8;
-    unsigned char tw;
-    unsigned char th;
-    short tbp;
-} TexSlot;
-
-extern TexSlot g_upload_slots[];
+extern UploadSlots g_upload_slots[];
 
 typedef struct {
     char *clut;
@@ -156,18 +143,17 @@ long load_texture_file(char *p)
                  | ((unsigned long)cbp << 37))
         | ((long)4 << 61);
     if (g_palette_upload_count[0] < 0x40) {
-        g_upload_slots[g_palette_upload_count[0]].addr = (int)t.clut;
-        g_upload_slots[g_palette_upload_count[0]].cbp = cbp;
-        g_upload_slots[g_palette_upload_count[0]].unk4 = 0;
-        g_upload_slots[g_palette_upload_count[0]].unk8 = (int)t.pix;
-        g_upload_slots[g_palette_upload_count[0]].tw = t.tw;
-        g_upload_slots[g_palette_upload_count[0]].th = t.th;
-        g_upload_slots[g_palette_upload_count[0]].tbp = tbp;
+        g_upload_slots[g_palette_upload_count[0]].palette = (int)t.clut;
+        g_upload_slots[g_palette_upload_count[0]].palette_address = cbp;
+        g_upload_slots[g_palette_upload_count[0]].zero = 0;
+        g_upload_slots[g_palette_upload_count[0]].image = (int)t.pix;
+        g_upload_slots[g_palette_upload_count[0]].width = t.tw;
+        g_upload_slots[g_palette_upload_count[0]].height = t.th;
+        g_upload_slots[g_palette_upload_count[0]].image_address = tbp;
         g_palette_upload_count[0]++;
     }
     return reg;
 }
-
 
 /* Sets one bit in the saved-flags bitmap and returns whether it was already set. */
 s32 save_test_and_set_flag_bit(s32 index)
@@ -217,7 +203,6 @@ int map_find_free_slot(int reverse)
     }
     return -1;
 }
-
 
 /* Moves the cached map data from one of the five slots into another and frees the first one. */
 void map_move_cache_slot(int dstSlot, int srcSlot)
@@ -316,7 +301,6 @@ int map_find_table_index(int mapId)
     return index;
 }
 
-
 /* Chooses which of the five map cache slots to reuse: a free one if there is one, otherwise the one farthest from the current map. */
 int map_choose_slot_to_reuse(void)
 {
@@ -362,7 +346,6 @@ int map_choose_slot_to_reuse(void)
     }
     return best;
 }
-
 
 /* Builds a bitmap by taking each byte from one of two sources depending on the bits of a mask. */
 void compose_bitmap_from_mask(u8 *out,u8 *sourceSet,u8 *sourceClear,u8 *maskBits) {
@@ -488,11 +471,9 @@ void decode_map_rle_row(u8 *out,s32 index,u8 *base,short *offsets) {
     }
 }
 
-
 extern int g_current_map_index_elements[] __attribute__((sda));
 
 extern int g_map_fill_max_counts[];
-
 
 extern int compress_map_coverage(void *, int, int, int);
 
@@ -520,7 +501,6 @@ void map_fill_buffer(void *buffer)
     if (g_map_fill_max_counts[g_current_map_index_elements[0]] < count)
         g_map_fill_max_counts[g_current_map_index_elements[0]] = count;
 }
-
 
 /* Expands a 1-bit mask picture into 4-bit pixels and writes it out in repeated 64-byte pieces. */
 void map_expand_mask_to_pixels(char *dst, unsigned char *src)
@@ -559,7 +539,6 @@ void map_expand_mask_to_pixels(char *dst, unsigned char *src)
     }
 }
 
-
 /* localized row40 textID10 firstpercent selector b formats signedmappedword80 with original decimalformatter; other selector formats original error string, preserve prefix/tail */
 void text_format_localized_amount(int index, unsigned char *output)
 {
@@ -589,7 +568,6 @@ void text_format_localized_amount(int index, unsigned char *output)
         *output++ = *source++;
     *output = 0;
 }
-
 
 extern int g_map_band_offsets[];
 extern void *g_map_band_colours[];
@@ -729,7 +707,6 @@ void map_resolve_state_requests(void)
     g_save_menu_flags[0] = new_flags;
     g_save_menu_screen[0] = new_screen;
 }
-
 
 extern unsigned int g_save_menu_flags[] __attribute__((sda));
 extern int g_save_menu_screen[] __attribute__((sda));

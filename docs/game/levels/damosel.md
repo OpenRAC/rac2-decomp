@@ -23,6 +23,21 @@ The code is in [`src/levels/18_damosel/`](../../../src/levels/18_damosel) (47 fi
 | Receiver Bot v1.0 | 3776 | 14 |
 | Receiver Bot v3.0 | 3809 | 2 |
 
+## Extermibot (3850)
+
+`extermibot_update_states`. It fights the player and the protopets: with no player near it goes to the nearest protopet.
+
+| State | What it does |
+| --- | --- |
+| 3 | jumps to its place |
+| 4, 5 | stands; now and then another idle animation |
+| 6 | picks a target: the player (8), or the nearest protopet (7) |
+| 7 | protopet: walk to it (9), hit it when it is near (11), else shoot (10) |
+| 8 | player: the same three choices |
+| 9 | goes to the target. It runs from 7 metres on and walks from 4 metres |
+| 10 | shoots |
+| 11 | hits |
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

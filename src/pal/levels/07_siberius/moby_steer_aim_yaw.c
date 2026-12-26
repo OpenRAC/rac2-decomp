@@ -7,12 +7,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
 extern u8 *g_moby_l07_array __attribute__((sda));
-extern u8 *func_2CD050(s32 a);
-extern s32 func_312FA8(u8 *a, s32 b, s32 c);
-extern f32 func_313008(u8 *a, s32 b);
 extern f32 g_boss_cam_distance __attribute__((sda));
 extern f32 g_boss_cam_height __attribute__((sda));
 extern u32 g_boss_screen_color __attribute__((sda));

@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "globals/item_matrix_buffers.h"
 
 extern void set_hero_animation_pal(void *a, void *b, float f);
 typedef struct {
@@ -21,12 +22,8 @@ typedef struct {
     unsigned char *firstMatrices;
     unsigned char *secondMatrices;
 } HeldAnimationSlot;
-typedef struct {
-    unsigned char first[0x600];
-    unsigned char second[0x600];
-} HeldMatrixBuffers;
-extern HeldMatrixBuffers g_item_matrix_buffers[];
-extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
+extern ItemMatrixBuffers g_item_matrix_buffers[];
+extern int g_hero_item_anim_ids[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
 
 /* starts the equipped item's animation: the hero's own animation in the default control mode,
  * otherwise a held animation in one slot (two for a dual item) with its matrix workspaces */

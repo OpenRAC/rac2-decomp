@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/world_quad.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "pvars/miniturret.h"
@@ -19,14 +18,16 @@
 #include "game/hero.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "pvars/animated_point_light.h"
+#include "structs/camera.h"
+#include "globals/big_explosion_table_a.h"
+#include "globals/extra_reset_entry.h"
+#include "globals/moby_pool_entries.h"
 
-
-typedef struct { int entry[6]; } V1306Table;
-typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
-extern V1306Packet g_particle_packet_template;
-extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
+extern LightTemplate g_particle_packet_template;
+extern BigExplosionTableA g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern int coll_process_hit(char *, float, int, char *, int);
 extern char *part_spawn_spinning_debris(char *, char *, int, int, int);
 extern int gfx_swap_packed_color_channels(int, int);
@@ -35,11 +36,9 @@ extern char *part_create_explosion(char *, char *, char *, int, int, int, int, i
 /* Returns the weapon table record that belongs to item 12. */
 static inline WeaponRow *V1306Current(void) { return (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 
-
 extern void *part_spawn_bubble(char *object, char *local, float amount, float base);
 
 /* Measured partial layouts; original type and game roles are unknown. */
-
 
 #ifndef RAC2_T_WORKER_F9E2CD219
 #define RAC2_T_WORKER_F9E2CD219
@@ -61,23 +60,13 @@ typedef struct {
 } Owner;
 #endif
 
-
 extern void moby_l00_place_part_from_direction(void *owner, void *out);
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
-
-/* Minimum external views; neither declaration allocates original game storage. */
-typedef struct {
-    u8 prefix[0x24];
-    u32 word;
-    u8 tail[8];
-} ResetRecord;
-
-extern ResetRecord g_extra_reset_records[100];
+extern ExtraResetEntry g_extra_reset_records[100];
 
 extern u32 g_state_reset_words_a[139];
-
 
 extern void moby_l00_place_part_from_direction_2(void *owner, void *out);
 
@@ -89,9 +78,7 @@ extern void projectile_bouncing_update(char *object);
 
 extern void projectile_falling_update(char *object);
 
-
 extern void moby_fade_colour_by_countdown(char *object);
-
 
 extern void weapon_update_hit_sweep(char *object);
 
@@ -104,22 +91,18 @@ void stub_l00_nop_3(void)
  * g_moby_l00_list_head, with a per-class dispatch. */
 /* Runs the level's per-frame update: goes through every object and updates a few special kinds, then runs the shared effect updates. */
 
-
 /* The empty method this call reaches sits in a different copy in each level
  * (the catalogue splits the identical bodies), so the callee takes a ref_ name:
  * its value is read from the retail bytes at every place. */
 extern unsigned int ref_L00_0036F480_00(void);
 
-
 extern u8 *build_resident_visibility_list(void);
 
 extern u8 *g_moby_l00_list_head __attribute__((sda));
 
-
 extern void UpdateObjectPreviewSequence(void);
 
 extern void part_update_all(void);
-
 
 extern u32 g_save_menu_flags __attribute__((sda));
 
@@ -179,14 +162,7 @@ void moby_update_level_objects(void)
     game_update_idle_frame_counters();
 }
 
-typedef struct {
-    char *entry[64][4];
-    int count;
-    int best;
-} Pool;
-
-extern Pool g_moby_pool_entries;
-
+extern MobyPoolEntries g_moby_pool_entries;
 
 /* Keep the pool entry nearest to the fixed origin: the count is re-read every
  * pass, so the loop bound stays live in memory. */
@@ -208,7 +184,6 @@ void moby_find_nearest_pool_entry(void)
         }
     }
 }
-
 
 extern int FindSurfaceGridCell(int object, char *name, int first, int second);
 
@@ -253,7 +228,6 @@ void moby_update_via_shared_handler(void)
 {
     ref_L00_003827C0_00();
 }
-
 
 /* Family 6eb4f363e5305bed: seed body at part_l00_spawn_object_effect_burst. */
 /* Throws out a small burst of effect at the object's position. */
@@ -332,7 +306,7 @@ void state_reset_records(void)
 {
     int i;
     for (i = 99; i >= 0; --i)
-        g_extra_reset_records[i].word = 0;
+        g_extra_reset_records[i].unk_024 = 0;
     g_state_reset_words_a[138] = 5;
     g_state_reset_words_a[137] = 0;
     g_state_reset_words_a[136] = 0;
@@ -511,7 +485,6 @@ void gfx_l00_init_default_block_2(WorldQuad *block)
     block->corners[3][3] = 1.0f;
 }
 
-
 extern void *g_hit_l00_result;
 
 extern void *ref_L00_0038B848_00(void *arg);
@@ -546,7 +519,6 @@ int record_is_current_flag_set(void)
     return 0;
 }
 
-
 extern unsigned char g_hero_override_flag __attribute__((sda));
 
 /* Measured partial layouts; the original types and game roles are unknown. */
@@ -562,7 +534,6 @@ typedef struct Node {
     Kind *kind;
     struct Node *next;
 } Node;
-
 
 extern int moby_is_ammo(char *object);
 
@@ -629,7 +600,6 @@ next:
     }
 }
 
-
 /* Fold an angle into the measured 1.8325959 ceiling, ease the remaining gap and
  * hand the result to the setter. */
 /* Shrinks the object's vector depending on an angle, so it gets shorter when the angle is small. */
@@ -646,7 +616,6 @@ void vec_scale_by_angle_limit(char *object)
     vec_scale_to_length(object, object,
         angle * ((limit - scaled) * 0.1637022197246551513671875f + 0.699999988079071044921875f));
 }
-
 
 /* Dispatches on a byte mode at object+32: mode 0 updates two float angles from a linked node and runs a follow-up call; mode 1 refreshes a 16-byte block and a node copy then calls a final update. */
 /* Updates this object each frame: in the first state it turns and fades, in the second it refreshes its position. */
@@ -678,13 +647,12 @@ void turning_fading_moby_update(char *object)
     }
 }
 
-
 /* Makes a big explosion with sparks, smoke and glow at the object, and shakes the camera more when the player is close. */
 void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
 {
-    V1306Packet packet;
+    LightTemplate packet;
     Vec4 delta, temp, vector, random;
-    V1306Table first, second;
+    BigExplosionTableA first, second;
     int red, green, blue, red2, green2, blue2;
     int *child;
     int i, n, counter, asset1, asset2, life1, life2;
@@ -781,11 +749,11 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     object->command = 0;
     if ((V1306Current()->level != 0)) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { CameraShake *camera = &g_camera_l00_state;
-    if (length < 20.0f) camera->shake = 0.4f - length * 0.0175f;
-    else camera->shake = 0.050000011920928955f;
+    { CameraSystem *camera = &g_camera_l00_state;
+    if (length < 20.0f) camera->shake[0].amplitude = 0.4f - length * 0.0175f;
+    else camera->shake[0].amplitude = 0.050000011920928955f;
     }
-    g_camera_l00_state.shake_duration=25;
-    g_camera_l00_state.shake_timer=0;
+    g_camera_l00_state.shake[0].frames=25;
+    g_camera_l00_state.shake[0].frames_max=0;
     moby_spawn_template_effect(&packet,object->position,0,0);
 }

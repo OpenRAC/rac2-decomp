@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "globals/trigger_active_table.h"
 
 extern u16 *g_group_ptr_table[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
@@ -13,8 +14,7 @@ extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-
-extern struct { u8 header[0x464]; u8 entries[0]; } g_trigger_active_table;
+extern TriggerActiveTable g_trigger_active_table;
 extern s32 g_active_yeti_count __attribute__((sda));
 extern s32 g_max_active_yetis __attribute__((sda));
 

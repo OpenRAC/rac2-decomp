@@ -1,15 +1,13 @@
 #include "common.h"
+#include "globals/health_drain_slots.h"
 
-/* One of the 30 slots of the level's attached-effect table, as in update_health_drain_slots.c, and one entry of
-   the per-kind tuning table that follows it: two banks of 119 kinds. */
-typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 typedef struct {
     float weight;
     int count;
     char remainder[8];
 } EffectTuning;
 
-extern Slot g_health_l00_drain_slots[30];
+extern HealthDrainSlots g_health_l00_drain_slots[30];
 extern EffectTuning g_effect_tuning_table[];
 extern unsigned char *g_health_drain_moby __attribute__((sda));
 extern char g_effect_data_block_a[8] __attribute__((sda));

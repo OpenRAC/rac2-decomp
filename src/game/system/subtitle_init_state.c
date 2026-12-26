@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "globals/subtitle_state.h"
+#include "globals/subtitle_entry.h"
 
 extern int g_current_game_mode;
 extern int g_hud_state __attribute__((section(".sdata")));
@@ -10,25 +12,8 @@ extern void hud_finish_element_setup(char *);
 /* The subtitle counters are small data reached through $gp in retail, so this unit is -G8. */
 extern int g_subtitle_y_by_video_mode[2] __attribute__((sda));
 
-typedef struct {
-    int active;
-    int timer;
-    int halfWidth;
-    int halfHeight;
-    int x;
-    int y;
-    int boxHalfWidth;
-    int boxHalfHeight;
-    int entryIndex;
-    int unk24;
-    int pad28[8];
-    int unk48;
-} SubtitleState;
-
-typedef struct { int unk00; int unk04; int id; int unk0C; } TextEntry;
-
 extern SubtitleState g_subtitle_state;
-extern TextEntry *g_subtitle_entries;
+extern SubtitleEntry *g_subtitle_entries;
 extern unsigned short g_subtitles_option;
 extern int g_screen_height;
 extern int g_is_pal_video;
@@ -40,27 +25,27 @@ void subtitle_init_state(void)
     int textId;
     int screenHeight;
 
-    g_subtitle_state.active = 1;
+    g_subtitle_state.state = 1;
     g_subtitle_state.timer = 0;
     if (g_subtitles_option != 0)
         snd_play_from_global_bank(0, 1, 0);
-    textId = g_subtitle_entries[g_subtitle_state.entryIndex].unk00;
+    textId = g_subtitle_entries[g_subtitle_state.entry].text;
     FontSetWindow(metrics, 0xF0, 0x1E0, 0x2C, 0x1D4, 0x100, 0x168, 0x10, 7);
     text_draw_window_medium(metrics, 0x80FFA888LL, textId, -1);
-    g_subtitle_state.halfWidth = ((short)metrics[6] >> 1) + 10;
-    g_subtitle_state.halfHeight = ((short)metrics[7] >> 1) + 5;
-    g_subtitle_state.x = 0x100;
-    g_subtitle_state.y = g_subtitle_y_by_video_mode[g_is_pal_video];
-    g_subtitle_state.boxHalfWidth = 8;
-    g_subtitle_state.boxHalfHeight = 8;
-    g_subtitle_state.unk48 = 0;
+    g_subtitle_state.half_width = ((short)metrics[6] >> 1) + 10;
+    g_subtitle_state.half_height = ((short)metrics[7] >> 1) + 5;
+    g_subtitle_state.unk_010 = 0x100;
+    g_subtitle_state.unk_014 = g_subtitle_y_by_video_mode[g_is_pal_video];
+    g_subtitle_state.box_half_width = 8;
+    g_subtitle_state.box_half_height = 8;
+    g_subtitle_state.duration = 0;
     if (textId != 0)
-        g_subtitle_state.unk48 = strlen(textId) * 7;
+        g_subtitle_state.duration = strlen(textId) * 7;
     screenHeight = g_screen_height;
-    g_subtitle_state.y = screenHeight - 0x3C;
-    if (screenHeight - 0xC < g_subtitle_state.y + g_subtitle_state.halfHeight) {
-        int boxBottom = g_subtitle_state.halfHeight + 0xC;
-        g_subtitle_state.y = screenHeight - boxBottom;
+    g_subtitle_state.unk_014 = screenHeight - 0x3C;
+    if (screenHeight - 0xC < g_subtitle_state.unk_014 + g_subtitle_state.half_height) {
+        int boxBottom = g_subtitle_state.half_height + 0xC;
+        g_subtitle_state.unk_014 = screenHeight - boxBottom;
     }
 }
 

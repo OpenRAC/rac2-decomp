@@ -33,13 +33,6 @@ typedef struct {
 } RadialLabels;
 
 typedef struct {
-    s32 active;
-    s32 selected;
-    s32 handle;
-    s32 busy;
-} MapMenuGlobals;
-
-typedef struct {
     f32 ax, bx, ay, by;
 } UiMapCoefficients;
 
@@ -124,11 +117,6 @@ typedef struct {
 } ShopEntry;
 
 typedef struct {
-    s16 text;
-    s16 pad;
-} MenuText;
-
-typedef struct {
     f32 u, v;
 } EffectUV;
 
@@ -147,11 +135,6 @@ typedef struct {
 typedef struct {
     s32 ids[5];
 } PreviewClasses;
-
-typedef struct {
-    u8 a, b, c, pad;
-    f32 x, y, z, w;
-} Config;
 
 typedef struct {
     f32 x, y;
@@ -200,101 +183,9 @@ typedef struct {
 } QuadEntry;
 
 typedef struct {
-    s32 word00;
-    u8 byte04;
-    u8 pad05[7];
-    s32 word0C;
-    u8 pad10[0x3A];
-    s16 child;
-    s16 parent;
-    u8 pad4E[0x32];
-    s32 word80;
-    u8 pad84[4];
-    u16 half88;
-    u8 pad8A[8];
-    u16 half92;
-    u8 pad94[0x4C];
-} ClassRecord;
-
-typedef struct {
-    char pad0[4];
-    u8 byte04;
-    char pad5;
-    s16 material;
-    s32 name;
-    char pad0C[0x7C];
-    u16 usesAmmo;
-    char pad8A[4];
-    u16 maxAmmo;
-    char tail[0x50];
-} ItemRecord;
-
-typedef struct {
-    char pad00[4];
-    u8 color;
-    char pad05[0x37];
-    u16 icon;
-    char pad3e[0xa2];
-} IconInfo;
-
-typedef struct {
-    char reserved00[0x3C];
-    u16 label;
-    char reserved3E[0xA2];
-} ItemDefinition;
-
-typedef struct {
-    char pad0[0x88];
-    u16 price;
-    char pad8A[4];
-    u16 capacity;
-    char pad90[0x50];
-} PurchaseItem;
-
-typedef struct {
     s32 id;
     s32 value;
 } MappingEntry;
-
-typedef struct {
-    s32 reserved;
-    s32 value;
-    char remainder[0xA428];
-} Record_2B4038;
-
-typedef struct {
-    char pad[0x2C];
-    s32 count;
-} LoaderTables;
-
-typedef struct {
-    s32 state, timer, halfWidth, halfHeight, x, y, boxHalfWidth, boxHalfHeight;
-    s32 entry, pending, selection, unk2C, enabled, wait;
-    s16 flag38, flag3A;
-    s32 countdown, offset, offsetTimer;
-} SubtitleBoxState;
-
-typedef struct {
-    s32 active;
-    s32 timer;
-    s32 halfWidth;
-    s32 halfHeight;
-    s32 x;
-    s32 y;
-    s32 boxHalfWidth;
-    s32 boxHalfHeight;
-    s32 entryIndex;
-    s32 unk24;
-    s32 pad28[8];
-    s32 unk48;
-} SubtitleState;
-
-typedef struct {
-    s32 state, timer, width, height, y, x, drawWidth, drawHeight;
-    s32 entry, pending, selection, unk2C, enabled, wait;
-    s16 flag38, flag3A;
-    s32 countdown, offset, shake, duration;
-} SubtitleStateUpdate;
 
 typedef struct {
     s32 active;
@@ -328,23 +219,6 @@ typedef struct {
 typedef struct {
     f32 x0, y0, x1, y1, u0, v0, u1, v1;
 } UiMapEndpoints;
-
-typedef struct {
-    s32 field00;
-    s32 field04;
-    s32 field08;
-    s32 field0c;
-} Quad16;
-
-typedef struct {
-    s32 first;
-    s32 second;
-    s32 color;
-    f32 angle;
-    s16 id;
-    s16 pad12;
-    s32 text;
-} MissionMenuItem;
 
 typedef struct {
     char unknown[32];
@@ -416,13 +290,6 @@ typedef struct {
 } MenuSlot;
 
 typedef struct {
-    char reserved00[0x34];
-    s32 text;
-    s32 f38;
-    s32 timer;
-} MenuPanel;
-
-typedef struct {
     char pad0[0x3C];
     s32 w3C;
 } PreviewDisplay;
@@ -435,27 +302,6 @@ typedef struct {
     s32 f54;
     s32 f58;
 } MenuHighlightState;
-
-typedef struct {
-    s16 id;
-    s16 pad0;
-    s16 pad1;
-    s16 value;
-    s16 pad2;
-} PendingEntry;
-
-typedef struct {
-    char p00[0x12C];
-    s32 f12c;
-    char p130[0x40];
-    s32 f170;
-} SaveScreen;
-
-typedef struct {
-    s16 f0;
-    s16 f2;
-    char pad4[8];
-} Slot;
 
 typedef struct {
     s32 value;
@@ -482,24 +328,6 @@ typedef struct {
     char header[0x40];
     MenuEntry entries[3];
 } Menu;
-
-typedef struct {
-    s16 f0;
-    s16 text;
-    s16 enabled;
-} MenuEntry_2;
-
-typedef struct {
-    u16 id;
-    s16 pad02;
-    s32 next;
-    s32 pad08[4];
-    s32 state;
-    s16 count;
-    s16 pad1E;
-    s32 level;
-    s32 flag;
-} MissionRecord;
 
 typedef struct {
     u16 id, reserved, value;
@@ -545,14 +373,6 @@ typedef struct {
     s16 text;
     s16 f4;
 } TextEntry;
-
-typedef struct {
-    s32 a;
-    s32 b;
-    u32 mask;
-    u32 value;
-    s32 data;
-} OptionPreset_002D4948;
 
 typedef struct {
     s32 value, displayChoice, selectionMask, requiredBits, unused;
@@ -606,22 +426,10 @@ typedef struct {
 } Table13_7738;
 
 typedef struct {
-    u8 pad_0[8];
-    f32 origin_x;
-    f32 origin_y;
-    f32 cell_width;
-    f32 cell_height;
-} SurfaceHeightGrid;
-
-typedef struct {
     s16 key;
     u8 a;
     u8 b;
 } TableEntry;
-
-typedef struct {
-    f32 start, end, reserved0, reserved1;
-} AnimationRange;
 
 typedef struct {
     f32 scale[5];
@@ -636,13 +444,6 @@ typedef struct {
 } NativeTable20;
 
 typedef struct {
-    s32 p14;
-    s32 i18;
-    s32 p1C;
-    s32 i20;
-} Reloc00618;
-
-typedef struct {
     s32 x[4];
 } IndexMap;
 
@@ -653,10 +454,6 @@ typedef struct {
 typedef struct {
     s32 words[2];
 } Pair;
-
-typedef struct {
-    s32 entry[6];
-} V1306Table;
 
 typedef struct {
     s32 color[4];
@@ -743,120 +540,6 @@ typedef struct {
 } BlendPrefix;
 
 typedef struct {
-    u8 pad0[0x50];
-    s32 selector;
-    u8 pad1[4];
-    f32 weight;
-    u8 pad2[4];
-    s32 inactive;
-    u8 pad3[12];
-} ChoiceRecord;
-
-typedef struct {
-    char reserved00[0xA4];
-    f32 first;
-    f32 second;
-    s32 reservedAC;
-} FloatPairRow;
-
-typedef struct {
-    char pad0;
-    u8 attached;
-    char pad2[0x3E];
-    Vec rot;
-    Vec rot_vel;
-    Vec rot_target;
-    Vec pos;
-    Vec pos_vel;
-    Vec pos_target;
-    char padA0[0x10];
-} Record;
-
-typedef struct {
-    u8 pad[0x274];
-    f32 pitch;
-    f32 yaw;
-    u8 pad27c[0x8A4 - 0x27C];
-    f32 out_pitch;
-    f32 out_yaw;
-} Control5518;
-
-typedef struct {
-    char pad[0x114];
-    f32 pitch114;
-    char gap[0x1c8 - 0x118];
-    f32 yaw1c8;
-    char gap2[0x274 - 0x1cc];
-    f32 pitch274, yaw278;
-} CameraAngles;
-
-typedef struct {
-    u8 pad0[0x114];
-    f32 f114;
-    f32 f118;
-    u8 pad11c[0x158];
-    f32 f274;
-    f32 f278;
-    u8 pad27c[0x9E0];
-    f32 fc5c;
-    u8 padc60[0xAC];
-    f32 fd0c;
-} HeroRotationBlends;
-
-typedef struct {
-    u8 pad0[0x320];
-    f32 f320;
-    f32 f324;
-    u8 pad328[0x44];
-    f32 f36C;
-    u8 pad370[0x60];
-    f32 f3D0;
-    f32 f3D4;
-    u8 pad3d8[0x44];
-    f32 f41C;
-    u8 pad420[0x60];
-    f32 f480;
-    u8 pad484[0xac];
-    f32 f530;
-} PointEffectJoints;
-
-typedef struct {
-    u8 pad110[272];
-    f32 f110;
-    f32 f114;
-    u8 pad270[344];
-    f32 f270;
-    f32 f274;
-    u8 pad5e4[876];
-    f32 f5e4;
-    u8 pad624[60];
-    f32 f624;
-    f32 f628;
-    u8 pad694[104];
-    f32 f694;
-    u8 pad6d4[60];
-    f32 f6d4;
-    f32 f6d8;
-    u8 pad950[628];
-    f32 f950;
-    f32 f954;
-    u8 pada00[168];
-    f32 fa00;
-    f32 fa04;
-    u8 padab0[168];
-    f32 fab0;
-    f32 fab4;
-    u8 padb60[168];
-    f32 fb60;
-    f32 fb64;
-} Pose;
-
-typedef struct {
-    u8 pad0[0x1924];
-    f32 pitch, yaw;
-} AimAlternateAngles;
-
-typedef struct {
     s32 w[11];
 } Rec2C;
 
@@ -865,10 +548,6 @@ typedef struct {
     u8 col;
     s16 weight;
 } WeightTap;
-
-typedef struct {
-    s32 words[10];
-} ResetRow;
 
 typedef struct {
     Vec rotation, position, alternate_rotation, alternate_position;
@@ -942,14 +621,6 @@ typedef struct {
 } MenuLabelOffset;
 
 typedef struct {
-    f32 rates[2];
-    f32 speed[2];
-    s32 alpha[2];
-    s32 colors[2];
-    f32 sizes[2];
-} Tuning;
-
-typedef struct {
     f32 a, b;
 } Pair_2;
 
@@ -1006,66 +677,8 @@ typedef struct {
 } WaterAlphaState;
 
 typedef struct {
-    s32 state;
-    s32 next;
-    s32 pad08[2];
-    s32 limit;
-    s32 value;
-    s32 pad18[4];
-} L05Slot40;
-
-typedef struct {
-    char pad0[0x10];
-    s32 limit;
-    char pad14[0x14];
-} E;
-
-typedef struct {
     s16 vertex, texture;
 } SpriteIndex;
-
-typedef struct {
-    s32 active;
-    u8 pad04[8];
-    s32 maxLevel;
-    s32 maxAmmo;
-    s32 value;
-    u8 pad18[4];
-    s16 icon;
-    u8 pad1E[10];
-} HudWeapon;
-
-typedef struct {
-    char pad[16];
-    s32 limit,value;
-    char tail[16];
-} RewardSlot;
-
-typedef struct {
-    s32 state,next,pad08[2],limit,value,pad18[4];
-} L05Slot40_2;
-
-typedef struct {
-    char pad0[0xC];
-    s32 f0C;
-    s32 f10;
-    s32 f14;
-    char pad1[0x10];
-} S_L05_002A1800;
-
-typedef struct {
-    s32 upgrade;
-    char pad[12];
-    s32 maximum, ammo;
-    char tail[16];
-} WeaponSlot;
-
-typedef struct {
-    s32 state, next, pad08[2];
-    s32 limit;
-    s32 value;
-    s32 pad18[4];
-} L05Slot40_00421860;
 
 typedef struct {
     s32 object_class, screen_range;
@@ -1092,10 +705,6 @@ typedef struct {
 typedef struct {
     f32 x,y,z,w;
 } RenderVec;
-
-typedef struct {
-    f32 f0,f4,f8,fC,f10,f14,f18;
-} MotionDefaults;
 
 typedef union {
     u8 b[0x48];
@@ -1148,44 +757,6 @@ typedef struct {
 } InitValues;
 
 typedef struct {
-    s32 name, flags, rewards[3];
-    u8 reserved[44];
-} RaceChallenge;
-
-typedef struct {
-    s32 pad[2];
-    s32 times[14];
-} RecordRow;
-
-typedef struct {
-    s32 a;
-    s32 flags;
-    char pad[56];
-} Rec;
-
-typedef struct {
-    s32 unused, flags;
-    u8 pad8[0x38];
-} AttackSettings;
-
-typedef struct {
-    s32 value;
-    s32 flags;
-    u8 pad[0x38];
-} RouteFlags;
-
-typedef struct {
-    s32 reserved[2];
-    s32 reward[3];
-    u8 pad14[0x40-0x14];
-} RaceReward;
-
-typedef struct {
-    s32 delay;
-    char pad[0x3c];
-} L04RaceDelay;
-
-typedef struct {
     Words128 rotation;
     f32 pad[2];
     f32 fov;
@@ -1223,51 +794,6 @@ typedef struct {
 } ParticleSettings_3;
 
 typedef struct {
-    char reserved[0x1C4];
-    s32 flags;
-} CallbackMenuState;
-
-typedef struct {
-    char pad000[0x1B4];
-    s32 rawPressed;
-    char pad1B8[0xC];
-    s32 pressed;
-} PadState;
-
-typedef struct {
-    char pad0[0x140];
-    f32 analogX, analogY;
-    char pad148[0x7C];
-    s32 flags;
-} InputState;
-
-typedef struct {
-    u8 pad[0x1A0];
-    s32 held;
-    s32 pressed;
-    u8 pad1[0x2C];
-    s32 no_direction;
-} TimerPadState;
-
-typedef struct {
-    char reserved00[0x1C4];
-    s32 flags;
-} MenuGameState;
-
-typedef union {
-    struct {
-    u32 buffered;
-    u32 pressed;
-} word;
-    u64 both;
-} ButtonPair;
-
-typedef struct {
-    u8 prefix[0x1A0];
-    ButtonPair buttons;
-} InputView;
-
-typedef struct {
     u8 pad000[0x100];
     f32 f100;
     f32 f104;
@@ -1302,16 +828,6 @@ typedef struct {
 } GsDrawEnvRegs;
 
 typedef struct {
-    s32 state;
-    s32 score;
-    s32 extra;
-    s32 ticks;
-    u8 pad[4];
-    u8 date[4];
-    s32 unknown;
-} SaveRow;
-
-typedef struct {
     char pad0[0x12];
     u8 cur;
 } Level;
@@ -1322,166 +838,9 @@ typedef struct {
 } LoaderSelection;
 
 typedef struct {
-    u8 pad00[0x66];
-    u8 completions[4];
-} SaveGame;
-
-typedef struct {
-    char pad[0x1D];
-    u8 unlocked;
-    char pad1[0xF];
-    u8 started;
-    u8 completed;
-} DobboProgress;
-
-typedef struct {
-    u8 pad[0x84];
-    u8 first;
-    u8 pad85;
-    u8 second;
-    u8 pad87[2];
-    u8 third;
-} PurchaseParts;
-
-typedef struct {
     u8 pad[3];
     u8 active;
 } OwnerFlagView;
-
-typedef struct {
-    char pad[0x5c];
-    s32 state;
-    s32 flags;
-} DobboPlayerFlags;
-
-typedef struct {
-    u32 f00;
-    u8 pad00[0x14];
-    u32 f18;
-    u32 f1c;
-    u8 pad01[0x88];
-    u32 fa8;
-    u32 fac;
-    u32 fb0;
-} SelectionFlags;
-
-typedef struct {
-    u8 pad[0x50];
-    s32 flags[2];
-} TaboraProgress;
-
-typedef struct {
-    char pad[0x60];
-    s32 flags;
-    u8 status;
-} DobboInput;
-
-typedef struct {
-    u8 unknown_00[0x90];
-    u32 flags_90;
-    u32 unknown_94;
-    u32 flags_98;
-} FallbackPredicateLayout;
-
-typedef struct {
-    char pad[0xb4];
-    s32 changed;
-} ChangedState;
-
-typedef struct {
-    s32 first, second, third, fourth;
-} ProgressBand;
-
-typedef struct {
-    f32 x,y,z;
-    u32 flags;
-} MapDefinition;
-
-typedef struct {
-    s32 flags;
-    u8 pad4[12];
-} MapIdFlags_205E70;
-
-typedef struct {
-    char pad0[0x20];
-    s16 level;
-    char pad22[0x1E];
-} Settings_002F9198;
-
-typedef struct {
-    char pad[0x20];
-    s16 level;
-} Settings_002F8178;
-
-typedef struct {
-    u8 pad00[0x12];
-    u8 field12;
-    u8 pad13[0xFA];
-    u8 mapDataSet;
-    u8 pad10E[0xD804 - 0x10E];
-} PlayerProgress;
-
-typedef struct {
-    s32 bolts;
-    s32 counter;
-    u8 suffix[0x38];
-} PlayerStatBlock;
-
-typedef struct {
-    s32 f0[4];
-    s16 f10;
-    u8 f12;
-    u8 f13;
-    s32 f14;
-    s32 f18, f1c;
-    s16 f20, f22;
-    s32 f24;
-    char f28[0x12];
-    u8 f3a, f3b;
-    s32 f3c;
-} StateDE990;
-
-typedef struct {
-    s32 bolts;
-    u8 prefix[0x18];
-    s32 pendingBolts;
-    u8 suffix[0x20];
-} BoltPlayerStats;
-
-typedef struct {
-    u8 pad0[0x0A];
-    u8 enabled;
-    u8 pad0B[0x27];
-    u8 limit;
-    u8 count;
-} Global001A7A00;
-
-typedef struct {
-    u8 pad[12];
-    s32 earned, reserve, extra;
-    u8 pad18[26];
-    u8 multiplier;
-} RewardState;
-
-typedef struct {
-    u8 pad0[0x1C];
-    s32 pendingBolts;
-} PlayerStats;
-
-typedef struct {
-    u8 pad00[0x24];
-    u8 language;
-    u8 pad25[3];
-} Settings;
-
-typedef struct {
-    s32 f00;
-    char pad[0x24];
-} L04Settings;
-
-typedef struct {
-    u8 value;
-} ResidentFlag_2CCF68;
 
 typedef struct {
     s32 color;
@@ -1540,11 +899,6 @@ typedef struct {
 } StripGeometry;
 
 typedef struct {
-    f32 v;
-    f32 w;
-} L03_Pair;
-
-typedef struct {
     ScreenPoint p[2];
 } WaveRates;
 
@@ -1581,12 +935,6 @@ typedef struct {
     f32 scale[3];
 } BurstSphere;
 
-typedef struct {
-    s32 unused;
-    s32 flags;
-    char pad[56];
-} Entry61308;
-
 typedef union {
     Words128 q;
     struct {
@@ -1614,12 +962,6 @@ typedef struct {
 } Record_2;
 
 typedef struct {
-    char pad[0x28];
-    s32 lo;
-    s32 hi;
-} PriceTable;
-
-typedef struct {
     s16 position,uv,color;
 } GornCorner;
 
@@ -1630,18 +972,6 @@ typedef struct {
 typedef struct {
     f32 lowAcceleration, highAcceleration, lowSpeed, highSpeed, deceleration;
 } SteeringRateSettings;
-
-typedef struct {
-    f32 minAngle;
-    char reserved[8];
-    f32 filteredX, filteredY;
-} SteeringAngleSettings;
-
-typedef struct {
-    char pad[0x30];
-    s32 lo;
-    s32 hi;
-} PriceTable_2;
 
 typedef struct {
     s32 *colorRange;
@@ -1678,26 +1008,8 @@ typedef struct {
 } L23Corner;
 
 typedef struct {
-    s16 a;
-    s16 b;
-    s16 c;
-    s16 d;
-} Edge_0042A8C0;
-
-typedef struct {
-    s16 a;
-    s16 b;
-    s32 c;
-} Edge;
-
-typedef struct {
     s32 action[4];
 } ActionChoices;
-
-typedef struct {
-    char pad[8];
-    s64 extra;
-} Tbl16;
 
 typedef struct {
     char b[0xC];

@@ -301,32 +301,32 @@ void pad_poll_ports(void) {
 
 /* Original assembly: a `j` with a trapping `addi $a1,$zero,0` in its delay slot; the compiler emits only addiu. */
 /* Gets a free particle of the given kind from the particle pool. */
-ASM_FUNC("asm/game", func_002B9030);
+ASM_FUNC("asm/game", part_alloc);
 
-ASM_FUNC("asm/game", func_002B9038);
+ASM_FUNC("asm/game", part_alloc_from_pool);
 
 /* Original assembly: RAC1 overlays/shared/particle_create_kill.c, func_L00_002688A8. */
 /* Removes a particle and gives its slot back to the pool. */
-ASM_FUNC("asm/game", func_002B9180);
+ASM_FUNC("asm/game", part_kill);
 
 /* Original assembly: lqc2/qmtc2/vitof VU0 ops and trapping addi; the compiler cannot emit them. */
 /* Updates a particle with the vector unit, moving it by its velocity. */
-ASM_FUNC("asm/game", func_002B9288);
+ASM_FUNC("asm/game", part_update_vector);
 
 /* Original assembly: `lw; nop; jr $v0` keeps a load-delay nop before an indirect tail jump; cc1 never emits the nop and has no indirect sibling call (MATCHING-BLOCKERS 4). */
 /* Jumps to the update function for a particle kind. */
-ASM_FUNC("asm/game", func_002B9380);
+ASM_FUNC("asm/game", part_dispatch_update);
 
 /* Original assembly: RAC1 game/render/partproc.c, func_00218A80; $ra saved at $gp+0x2DB8, $at as a working register and trapping add/addi. */
 /* Updates every live particle once per frame. */
-ASM_FUNC("asm/game", func_002B9390);
+ASM_FUNC("asm/game", part_update_all);
 
 /* Draws all the live particles. */
-ASM_FUNC("asm/game", func_002B9420);
+ASM_FUNC("asm/game", part_draw_all);
 
 /* Original assembly: qmfc2 VU0 op and trapping add/addi; the compiler cannot emit them. */
 /* Processes a batch of particles with the vector unit. */
-ASM_FUNC("asm/game", func_002BA048);
+ASM_FUNC("asm/game", part_process_batch);
 
 /* Moves a falling particle and removes it when it sinks below its floor or leaves the map. */
 void part_update_falling(Particle *particle)

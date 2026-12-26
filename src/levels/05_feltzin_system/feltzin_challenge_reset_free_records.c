@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
@@ -72,13 +73,10 @@ extern int g_feltzin_menu_started __attribute__((sda));
 
 extern unsigned char g_level_l05_byte_flag __attribute__((sda));
 
-
 extern int g_feltzin_challenge_data __attribute__((sda));
-
 
 extern char *space_explosion_emit_burst(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
                               float f8);
-
 
 /* Same reset, plus the shutdown of the two cached records. */
 void feltzin_challenge_reset_free_records(void)
@@ -217,8 +215,7 @@ void feltzin_challenge_reset(void)
     g_ship_settings_word = g_feltzin_record_word;
 }
 
-typedef struct { int words[10]; } SpawnEntry;
-extern SpawnEntry g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 
 /* Resets the shared spawn table, frees the two cached records and copies the mode record into the live one. */
 void feltzin_challenge_shutdown(void)
@@ -237,9 +234,9 @@ void feltzin_challenge_shutdown(void)
     *(int *)(p + 0x28) = 100;
     g_feltzin_challenge_active = 0;
     *(int *)(p + 0x14) = 0;
-    i = table_find_last_used_entry(6);
+    i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_feltzin_menu_started = 0;
-    g_spawn_entry_table[i].words[5] = g_spawn_entry_table[i].words[4];
+    g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
     table_reset_working_values();
     level_clear_object_records();
     ship_save_transform_state();

@@ -17,7 +17,7 @@ typedef struct {
     s32 field34;
 } BarlowUtilityQueueRing;
 
-extern u32 g_request_flag_table[];
+extern u32 g_scene_played_bits[];
 
 /* Resets the request queue of the given owner. */
 void req_reset_owner_queue(void *owner)
@@ -26,7 +26,7 @@ void req_reset_owner_queue(void *owner)
 }
 
 /* Walks the ring from its current index to its end index and marks every request below
-   0xB1 in the shared table of flags: bit (value & 0x1F) of the word at g_request_flag_table[value >> 2]. */
+   0xB1 in the shared table of flags: bit (value & 0x1F) of the word at g_scene_played_bits[value >> 2]. */
 void req_mark_queued_in_flag_table(BarlowUtilityQueueRing *ring)
 {
     s32 i = ring->field34;
@@ -35,7 +35,7 @@ void req_mark_queued_in_flag_table(BarlowUtilityQueueRing *ring)
         u32 value = ring->slots[i].value;
 
         if (value < 0xB1) {
-            g_request_flag_table[value >> 2] |= 1u << (value & 0x1F);
+            g_scene_played_bits[value >> 2] |= 1u << (value & 0x1F);
         }
 
         i = (i + 1 == 5) ? 0 : i + 1;

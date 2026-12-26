@@ -1,14 +1,13 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 
 /* Four position vectors, colours and UV pairs, followed by GS register words. */
-
 
 extern WorldQuad g_effect_quad_packets_c[], g_effect_quad_packets_a[], g_effect_quad_packets_b[];
 extern float g_flare_z_offset __attribute__((sda));
@@ -19,11 +18,10 @@ extern float g_flare_quad_size __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern int g_flare_quad_count __attribute__((sda));
 extern int g_frame_l08_counter;
-extern CameraPosition g_hero_l08_extra_state;
+extern CameraSystem g_camera_l08_state;
 extern float g_normalize_length_vec[4][4] MACRO_ADDR;
 extern float g_hero_position_vec[4] NOT_SDA;
 extern u8 *g_moby_pointer_table[];
-
 
 /* Draws the tiled door overlay and the collected doors' layered quads.
  * Keep the diameter live before testing the camera side. The first two passes
@@ -40,7 +38,7 @@ void DrawLayeredDoorQuads(Moby *moby)
     float side_sign;
     int i, j;
     {
-        int is_below = moby->position[2] < g_hero_l08_extra_state.position[2];
+        int is_below = moby->position[2] < g_camera_l08_state.pos[2];
         side_sign = is_below ? -1.0f : 1.0f;
     }
 
@@ -105,7 +103,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
         {
-            int is_below = moby->position[2] < g_hero_l08_extra_state.position[2];
+            int is_below = moby->position[2] < g_camera_l08_state.pos[2];
             position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }
@@ -130,7 +128,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
         {
-            int is_below = moby->position[2] < g_hero_l08_extra_state.position[2];
+            int is_below = moby->position[2] < g_camera_l08_state.pos[2];
             position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }

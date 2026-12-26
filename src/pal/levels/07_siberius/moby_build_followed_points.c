@@ -2,22 +2,13 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/followed_points_state.h"
 extern int g_current_map_index;
 typedef struct {
     double x;
     double y;
 } Vec2;
-typedef struct {
-    u8 pad00[0x30];
-    s32 type;
-    s32 timer;
-    u8 pad38[0x18];
-    void *f50;
-    u8 pad54[0x138];
-    s32 slot[4];
-    void *obj;
-} L07Base;
-extern L07Base g_followed_points_state;
+extern FollowedPointsState g_followed_points_state;
 typedef struct {
     u8 pad00[0x20];
     Vec2 m[4];
@@ -55,9 +46,9 @@ void moby_build_followed_points_pal(void) {
         break;
     }
     if (slot_index != -1 && followed_obj != 0) {
-        if (g_followed_points_state.slot[slot_index] != 0) {
+        if (g_followed_points_state.unk_18C[slot_index] != 0) {
             points_matrix = &g_followed_points_matrix;
-            g_followed_points_state.f50 = points_matrix;
+            g_followed_points_state.unk_050 = points_matrix;
             point = points_matrix->m;
             base_point = (Vec2 *)&g_followed_point_vec;
 
@@ -73,15 +64,15 @@ void moby_build_followed_points_pal(void) {
                 base_point++;
             }
 
-            ((L07Mat *)g_followed_points_state.f50)->f68 = g_followed_points_state.slot[slot_index];
+            ((L07Mat *)g_followed_points_state.unk_050)->f68 = g_followed_points_state.unk_18C[slot_index];
         }
     }
     if (g_followed_points_state.type == 2) {
         if (g_followed_points_state.timer >= 0x526)
-            g_followed_points_state.f50 = 0;
+            g_followed_points_state.unk_050 = 0;
     }
     if (g_followed_points_state.type == 3) {
         if (g_followed_points_state.timer < 0x43)
-            g_followed_points_state.f50 = 0;
+            g_followed_points_state.unk_050 = 0;
     }
 }

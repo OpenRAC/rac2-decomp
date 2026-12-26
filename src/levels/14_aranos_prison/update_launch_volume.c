@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "globals/platform_projection_entry.h"
 /* Project group members and the player through a launch volume.
  * The flight-time stages share source lines to preserve the measured -g division padding.
  */
@@ -14,8 +15,7 @@ extern void entity_start_launch_to_target(char *e, void *v, float a, float b, fl
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool MACRO_ADDR;
 extern int g_group_link_limit __attribute__((sda));
-typedef struct Projection { char pad[0x38]; float height; char tail[0x44]; } Projection;
-extern Projection *g_platform_projection_table MACRO_ADDR;
+extern PlatformProjectionEntry *g_platform_projection_table MACRO_ADDR;
 
 /* Only the observed table/group fields are described. */
 typedef struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; } OwnerPrefix;

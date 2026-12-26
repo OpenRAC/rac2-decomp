@@ -15,8 +15,6 @@ extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 extern s32 g_unused_l22_level_word __attribute__((sda));
-extern s32 func_2F36F0(s32);
-extern f32 func_2F4AD0(f32, f32);
 extern void text_show_message_with_sound(s32, s32, s32);
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));

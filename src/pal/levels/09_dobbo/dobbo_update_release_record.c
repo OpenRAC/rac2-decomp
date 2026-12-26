@@ -8,7 +8,6 @@ extern f32 g_dobbo_slow_move_speed __attribute__((sda));
 extern s32 g_release_effect_state __attribute__((sda));
 extern s32 g_release_busy_flag __attribute__((sda));
 extern char *g_moby_record_table __attribute__((sda));
-extern s32 func_323340(char *moby, char *a1, s32 a2);
 extern s32 g_current_map_index;
 extern void dobbo_wandering_init_vars(void);
 extern void dobbo_alert_wandering_group(char *moby);

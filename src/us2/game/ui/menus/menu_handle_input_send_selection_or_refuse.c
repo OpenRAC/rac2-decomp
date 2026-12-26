@@ -58,7 +58,7 @@ extern int g_extras_unlock_flag_b __attribute__((sda));
 extern int g_special_items_unlock_flag __attribute__((sda));
 extern unsigned char g_extras_unlocked_flag;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern unsigned char g_movie_seen_flags[] __attribute__((sda));
+extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern Menu g_special_rows;
 extern char g_help_rows[], g_options_rows[];
 extern char g_page_short_cuts[], g_page_random_stuff[], g_page_first_person[];
@@ -101,7 +101,7 @@ int special_page_enter_us2(void)
                             value = 0;
                             break;
                         }
-                        if (value && !((unsigned long)g_movie_seen_flags[i] & ((1U << (j * 2)) & 255UL))) {
+                        if (value && !((unsigned long)g_weapon_mods_owned[i] & ((1U << (j * 2)) & 255UL))) {
                             g_extras_unlock_flag_b = 0;
                             g_special_items_unlock_flag = 0;
                         }

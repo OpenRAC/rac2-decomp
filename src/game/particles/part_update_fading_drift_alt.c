@@ -22,6 +22,7 @@
 #include "game/text.h"
 #include "game/save.h"
 #include "game/moby.h"
+#include "globals/menu_flag_target.h"
 
 /* ---- Particles ---- */
 
@@ -49,7 +50,6 @@ extern int Fbdd4a4aa_FUN_00283D38(u32 from, int to, float amount); /* FastTweenC
 extern float Fbdd4a4aa_FUN_002A89A8(void *position, int arg, float height); /* coll_probe_ground_height_below */
 extern void Fbdd4a4aa_FUN_002FE8D8(void *position, void *out); /* moby_get_facing_direction */
 extern void Fbdd4a4aa_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
-
 
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
@@ -346,7 +346,6 @@ typedef struct {
 } LevelPath;
 
 #define PATH_ONLY_POSITION 1
-
 
 /* Finds the point at place t of a path: the whole part is the number of a point, the rest is how far it is to the
    next one. Unless flags has PATH_ONLY_POSITION it also gives the direction there as angles (pitch in 1, yaw in 2)
@@ -647,7 +646,6 @@ void menu_restore_saved_screen_image(int from_end)
 
 /* ---- Pause menu: one frame ---- */
 
-
 #define COUNT_MAX 32000 /* where update_count stops */
 
 extern int g_save_menu_flags __attribute__((sda));
@@ -742,7 +740,6 @@ void menu_enter_pause_mode_four(void)
     menu->next = 0;
     menu->page_frames = 0;
 }
-
 
 extern s16 g_sequence_active_flag;
 extern int g_selected_map_index;
@@ -1000,12 +997,6 @@ int start_page_draw(void)
     DoGifPaging();
     return 0;
 }
-
-
-typedef struct {
-    u8 unk_00[0x10];
-    /* 0x10 */ s32 flags;
-} MenuFlagTarget;
 
 #define TARGET_HIDDEN 4 /* MenuFlagTarget.flags (assumed) */
 

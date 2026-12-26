@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vendor.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,29 +24,29 @@
  * SOFTWARE.
  */
 
-extern s8 g_vendor_menu_state[];
+extern VendorState g_vendor_menu_state;
 
 /* Marks every entry for the given item in the shop list as owned. */
 void shop_mark_item_owned(s32 item_id) {
     s32 i;
     s32 count;
     s32 owned_value;
-    s8 *shop;
-    s8 *shop_base;
-    s8 *row;
+    VendorState *shop;
+    VendorState *shop_base;
+    s32 *is_free;
 
-    shop = g_vendor_menu_state;
-    if ((*(s32 *)((s8 *)(shop) + (0x740))) > 0) {
+    shop = &g_vendor_menu_state;
+    if (shop->row_count > 0) {
         i = 0;
         shop_base = shop;
         owned_value = 1;
-        row = shop_base + 0x150;
+        is_free = &shop_base->rows.items[0].is_free;
         do {
-            if ((*(s32 *)((s8 *)(row) + (-0x10))) == item_id) {
-                (*(s32 *)((s8 *)(row) + (0))) = owned_value;
+            if (is_free[-4] == item_id) { /* .item of the same row */
+                *is_free = owned_value;
             }
-            row += 0x18;
-            count = (*(s32 *)((s8 *)(shop_base) + (0x740)));
+            is_free += sizeof(VendorItemRow) / 4;
+            count = shop_base->row_count;
             i++;
         } while (i < count);
     }

@@ -13,13 +13,13 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/ui.h"
+#include "globals/game_flag_table.h"
 
-typedef struct { u8 pad[0x84]; u8 first; u8 pad85; u8 second; u8 pad87[2]; u8 third; } PurchaseParts;
 typedef struct { u8 pad[0xE0]; float x; float y; } PurchaseHero;
 
 extern WeaponRow g_weapon_l18_table[];
 extern u8 g_request_l18_queue[];
-extern PurchaseParts g_game_flag_table;
+extern GameFlagTable g_game_flag_table;
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
 extern int g_pad_held_flags NOT_SDA;
@@ -29,7 +29,6 @@ extern u8 g_cheats;
 extern int g_game_l18_mode_state;
 extern int g_door_trigger_flags[] __attribute__((sda));
 extern u8 *g_waypoint_table, *g_moby_l18_table;
-
 
 /* Updates the ship parts shop character (moby class 4754): it checks which parts the player has, talks about the price, takes the bolts when the player buys, and turns its head toward the player. */
 void UpdatePartsPurchaseNpc(Moby *obj)
@@ -76,16 +75,16 @@ void UpdatePartsPurchaseNpc(Moby *obj)
         }
         break;
     case 3:
-        if (g_game_flag_table.first && g_game_flag_table.second && g_game_flag_table.third) {
+        if (g_game_flag_table.first_084 && g_game_flag_table.second_086 && g_game_flag_table.third) {
             if (g_player_bolts >= (&g_weapon_l18_table[g_purchase_level_index])->price)
                 moby_set_state(obj, 5, -1);
             else
                 moby_set_state(obj, 4, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             int count = 3;
-            if (g_game_flag_table.first)
+            if (g_game_flag_table.first_084)
                 count = 2;
-            if (g_game_flag_table.second)
+            if (g_game_flag_table.second_086)
                 count--;
             if (g_game_flag_table.third)
                 count--;

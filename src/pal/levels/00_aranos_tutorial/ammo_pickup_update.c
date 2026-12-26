@@ -21,10 +21,9 @@ typedef struct {
 extern s32 g_item_ammo_counts[];
 extern s32 g_game_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
-extern s32 D_001B24A8_gp SDATA(D_001B24A8);
+extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
 extern u32 weapon_add_ammo(s32, s32);
 extern void value_forward_three_args_pal(s32, s32, s32);
-
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL). */
 void ammo_pickup_update_pal(Moby *moby)
 {
@@ -67,8 +66,8 @@ void ammo_pickup_update_pal(Moby *moby)
         if (vars->timer>0) break;
         if (FastVecLength(vars->velocity) != 0.0f) break;
         eligible=1;
-        if (math_fabs(moby->position[2]-((Hero *)&g_hero)->motion.pos[2]) > ((Hero *)&g_hero)->reach_height) eligible=0;
-        else if (vec_distance_xy(moby->position,((Hero *)&g_hero)->motion.pos)>((Hero *)&g_hero)->reach_distance) eligible=0;
+        if (math_fabs(moby->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
+        else if (vec_distance_xy(moby->position,((Hero *)&g_hero)->motion.pos)>g_hero.reach_distance) eligible=0;
         item=vars->sound_item;
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -77,7 +76,7 @@ void ammo_pickup_update_pal(Moby *moby)
         old=counts[item];
         if (old >= entry->max_ammo) eligible=0;
         if (moby->position[2]<vars->ground_z-2.0f) eligible=1;
-        if (!((Hero *)&g_hero)->health.hp) eligible=0;
+        if (!g_hero.health.hp) eligible=0;
         if (eligible) {
             weapon_add_ammo(item,vars->unk_00);
             sound_item=vars->sound_item;
@@ -96,11 +95,11 @@ void ammo_pickup_update_pal(Moby *moby)
             if (subtract_integer_with_clamp(elapsed)>=9) {
                 snd_play_from_class_bank(0,0,moby,0xD5);
                 /* Last pickup-sound frame. */
-                D_001B24A8_gp=g_game_time[0];
+                g_ammo_pickup_time_gp=g_game_time[0];
             }
         } else {
             if (moby->alpha<255) moby->alpha++;
-            if (moby_bounds_distance(moby,((Hero *)&g_hero)->moby)<=-0.2f) {
+            if (moby_bounds_distance(moby,g_hero.moby)<=-0.2f) {
                 moby->state=3;
                 vars->delay=50;
             }

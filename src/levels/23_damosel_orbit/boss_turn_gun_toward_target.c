@@ -32,7 +32,7 @@ void boss_turn_gun_toward_target(Moby *moby) {
     if (state->was_active != 0) {
         if (state->joint22_part.attached == 0)
             AttachManipulator(moby, 0x22, &state->joint22_part);
-        build_axis_rotation_quaternion(state->joint22_part.quat, 2, state->gun_turn);
+        build_axis_rotation_quaternion(state->joint22_part.quat.f, 2, state->gun_turn);
         state->gun_turn = fast_subtract_rotations(state->gun_turn, g_gun_turn_speed_degrees * 0.00029088825f);
     } else if (state->hatch_index != -1) {
         FastVecSub((char *)aimDir, state->aim_end, state->aim_start);
@@ -52,7 +52,7 @@ void boss_turn_gun_toward_target(Moby *moby) {
                 turnSpeed = -g_gun_turn_speed_degrees;
             if (state->joint22_part.attached == 0)
                 AttachManipulator(moby, 0x22, &state->joint22_part);
-            build_axis_rotation_quaternion(state->joint22_part.quat, 2, state->gun_turn);
+            build_axis_rotation_quaternion(state->joint22_part.quat.f, 2, state->gun_turn);
             state->gun_turn = fast_subtract_rotations(state->gun_turn, -(turnSpeed * 0.00029088825f));
         }
     }

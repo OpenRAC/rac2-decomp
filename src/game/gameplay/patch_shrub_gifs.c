@@ -9,7 +9,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "globals/sky_shell_definition.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
@@ -66,14 +66,11 @@ extern float F391de845_FUN_00282E48(char *a, char *b);
 
 extern int snd_compute_falloff(void *curve, float distance, float near_distance, float far_distance);
 
-
 extern u8 g_sound_voice_records[];
-
 
 extern int F29eece9b_FUN_002E5AD0(char *p, int a1, char *a2, int a3, int a4);
 
 extern char F29eece9b_D_00188660[];
-
 
 extern void snd_release_command_batches(void);
 
@@ -113,18 +110,17 @@ void patch_shrub_gifs(void)
     }
 }
 
-ASM_FUNC("asm/game", func_002E1228);
+ASM_FUNC("asm/game", gfx_init_render_setup_state);
 
-ASM_FUNC("asm/game", func_002E2988);
+ASM_FUNC("asm/game", BuildShrubTextureDma);
 
-ASM_FUNC("asm/game", func_002E2C38);
+ASM_FUNC("asm/game", shrub_process_render_data);
 
 /* Original assembly: lqc2/qmfc2 VU0 ops, $at as a working register and trapping addi. */
-ASM_FUNC("asm/game", func_002E31E8);
+ASM_FUNC("asm/game", list_shrubs_in_light);
 
 /* Original assembly: $at as a working register and trapping add/addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002E3360);
-
+ASM_FUNC("asm/game", vec_process_vectors_vu0);
 
 extern char *g_sky_update_definition __attribute__((sda));
 extern float g_sky_spare_shell_matrix[16] __attribute__((sda));
@@ -142,7 +138,6 @@ void gfx_update_all_view_transforms(void)
     }
 }
 
-
 /* shared native body of family 060b9f2017649e67 */
 /* Starts a new buffer block and clears every entry of the resident table. */
 void gfx_resident_table_reset(void)
@@ -159,20 +154,12 @@ void gfx_resident_table_reset(void)
         *(long long *)((char *)resident->table + index * 16) = 0;
 }
 
-
 typedef struct {
     int field0;
     int field4;
 } Entry3940;
 
-typedef struct {
-    char pad0[6];
-    short count;
-    char pad1[24];
-    Entry3940 *entries[1];
-} Table3940;
-
-extern Table3940 *g_sky_shell_definition __attribute__((sda));
+extern SkyShellDefinition *g_sky_shell_definition __attribute__((sda));
 
 extern void gfx_sky_gouraud_pieces_draw(void *);
 
@@ -182,7 +169,7 @@ extern void gfx_sky_textured_pieces_draw(void *);
    set and textured pieces otherwise. */
 void gfx_process_view_entry(int index)
 {
-    Table3940 *sky = g_sky_shell_definition;
+    SkyShellDefinition *sky = g_sky_shell_definition;
 
     if (index < sky->count) {
         Entry3940 *shell = sky->entries[index];
@@ -194,16 +181,16 @@ void gfx_process_view_entry(int index)
     }
 }
 
-ASM_FUNC("asm/game", func_002E3E54);
+ASM_FUNC("asm/game", gfx_process_render_entry_a);
 
-ASM_FUNC("asm/game", func_002E3FA0);
+ASM_FUNC("asm/game", gfx_process_render_entry_b);
 
-ASM_FUNC("asm/game", func_002E40C8);
+ASM_FUNC("asm/game", gfx_process_render_entry_c);
 
-ASM_FUNC("asm/game", func_002E425C);
+ASM_FUNC("asm/game", sky_queue_texture_upload);
 
 /* Original assembly: lqc2/qmfc2 VU0 ops and trapping addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002E4388);
+ASM_FUNC("asm/game", vec_transform_vectors_vu0_alt);
 
 /* Finds a spot near the listener by testing the ground and nearby walls, and pulls it back from a wall hit. */
 void snd_probe_listener_occlusion_point(void *object)
@@ -217,7 +204,6 @@ void snd_probe_listener_occlusion_point(void *object)
     }
 }
 
-
 /* Works out how loud a sound should be from its distance to the listener. */
 int snd_compute_voice_volume_from_distance(SoundVoice *voice, char *position)
 {
@@ -228,7 +214,6 @@ int snd_compute_voice_volume_from_distance(SoundVoice *voice, char *position)
 }
 
 extern float g_camera_l00_position[];
-
 
 /* Works out the left-right pan of a sound from its direction, smoothing the angle between frames. */
 int snd_compute_voice_pan(void *voice, void *position)
@@ -276,7 +261,6 @@ void snd_print_status(void)
     snd_PreAllocReverbWorkArea(2, g_snd_status_value);
     STUB_printf(g_str_sound_status, g_current_map_index, snd_send_cmd4a(), snd_send_cmd4b());
 }
-
 
 /* Tells whether a sound voice belongs to the given owner and is starting or playing. */
 s32 snd_is_voice_playing_for_owner(s32 owner,s32 voiceIndex) {
@@ -410,7 +394,6 @@ int snd_play_from_global_bank(int index, int value, void *object)
     return result;
 }
 
-
 /* Sets the pitch bend of one sound voice. */
 s32 snd_set_voice_pitch_bend(s32 index, s32 pitchBend) {
     VoicePoolRow *voice = VOICE_ROW(index);
@@ -436,7 +419,6 @@ void snd_clear_all_voices(void) {
     while (snd_Pump() != 0) {}
     p=&g_sound_state; count=3;
     do { ((SoundVoices *)p)->listener_history[0].q = 0; count--; p += 16; } while (count >= 0);
-
 
     p=&g_sound_state;
     ((SoundVoices *)p)->listener_history_position=0;
@@ -484,7 +466,6 @@ void voice_update_callback(int result, long slotAddress) {
         }
     }
 }
-
 
 extern void *g_equipment_pieces[];
 

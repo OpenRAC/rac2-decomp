@@ -10,7 +10,7 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/math.h"
-
+#include "globals/ship_trail_state.h"
 
 extern unsigned char *g_burst_particle_color_table;
 extern void cancel_hero_item_animation(void);
@@ -27,7 +27,6 @@ extern void gfx_init_quad_packet_state(void *, int, int, int);
 
 extern char *g_moby_l01_table MACRO_ADDR;
 extern unsigned char *g_particle_l01_texture_table;
-
 
 typedef struct {
     Vec4 motion;
@@ -66,7 +65,6 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 extern int coll_capsule(float, void *, int, void *, float);
 extern int moby_push_out_of_wall(void *, void *, void *, void *);
 
-
 typedef struct { char *p[6]; } Sep6;
 
 extern Sep6 g_number_separators;
@@ -99,7 +97,6 @@ extern void RebuildRegionObjectMembership(void);
 
 extern void UpdateDelayedSounds(void);
 
-
 extern void hero_update_moby_from_hero(void);
 
 extern void gfx_fade_screen_effect(void);
@@ -109,7 +106,6 @@ extern void ApplyHeroAxisScales(void);
 extern void coll_clear_map_bits_around_pos(void *a0);
 
 extern void UpdateHeroMobyProbedHeightBounds(void);
-
 
 extern char g_hero_l01_state_block[];
 
@@ -152,25 +148,19 @@ extern char g_hero_l01_velocity[];
 
 extern int g_collision_hit_count;
 
-
 extern void hero_build_relative_point(void *, float, float, float, int);
 
-
 extern int CollLine(void *, void *, int, void *, int);
-
 
 extern char g_camera_l01_position[];
 
 extern char g_hero_position[];
 
-
 extern int coll_is_point_inside_unit_sphere(char *a0, void *a1);
 
 extern int coll_point_inside_record_volume(char *a0, void *a1);
 
-
 extern void moby_set_light_color(void *a0, int a1);
-
 
 extern int moby_step_controller(char *a0, char *a1, float f12);
 
@@ -180,7 +170,6 @@ extern float math_approach_target_with_direction_mode(char *a0, float f12, char 
 
 extern char g_map_marker_table[];
 
-
 extern int g_level_group_index;
 
 extern int g_pair_table_group_offsets[];
@@ -189,16 +178,13 @@ extern int g_pair_table_keys[];
 
 extern void STUB_printf(int a0);
 
-
 extern unsigned char g_path_segment_data[];
-
 
 extern int game_lookup_table_value_by_key(int a0);
 
 extern unsigned char g_level_flag_table[];
 
 extern void func_003907B8(int a0, int a1, int a2);
-
 
 /* Runs the hero's per-frame updates, and the extra ones only while the hero is in a mode that needs them. */
 void hero_update_subsystems(void) {
@@ -224,7 +210,6 @@ void hero_update_subsystems(void) {
     }
 }
 
-
 /* Starts the effect of the equipped weapon when that weapon has one and the hero holds a target. */
 void weapon_update_equipped_effect(void) {
     char *hero = g_hero_l01_state_block;
@@ -242,7 +227,6 @@ void weapon_update_equipped_effect(void) {
         return;
     hero_empty_hook(*(int *)(hero + 0x1220), *(int *)(hero + 0x2290));
 }
-
 
 typedef struct {
 unsigned char pad0[464];
@@ -437,7 +421,6 @@ typedef struct Moby {
     char padF0[0x10];
 } Moby;
 
-
 /* The hero block (g_hero), the fields hero_update_attached_mobys uses. */
 typedef struct HeroState {
     char pad00[0x90];
@@ -594,7 +577,6 @@ void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
     SetHeroMoveState(move_state, 2);
 }
 
-
 /* Stops the hero against a wall: casts two rays along the movement direction (or the vector at
    the start of the hero's data when forced or nearly still), keeps the moby it hit and takes the
    velocity component into the wall's flattened normal away. */
@@ -686,7 +668,6 @@ void hero_set_move_state_by_speed(void) {
         func_002BEB90(3, 1);
 }
 
-
 /* Transforms each entry of a list by a matrix and then redraws the list several times with a growing matrix. */
 void gfx_transform_and_draw_entries(char *entries, int entry_count, char *matrix, int passes, char *draw_arg) {
     float step_matrix[12];
@@ -727,7 +708,6 @@ void gfx_transform_and_draw_entries(char *entries, int entry_count, char *matrix
         }
     }
 }
-
 
 /* Draws a textured quad with the given corners and colour; rotate turns the texture
    coordinates by that many quarter turns. */
@@ -771,9 +751,8 @@ void DrawQuadWithRotatedUVs(Vec4 *corners, int texture, int kind, int color, int
     draw_world_quad(&packet, 0, 0);
 }
 
-
 /* Original assembly: level copy of func_0029D7C0 (RAC1 miscproc func_0020C758): live-in $v1 and unconditional `teq` traps. */
-ASM_FUNC("asm/levels", func_L01_00304270);
+ASM_FUNC("asm/levels", math_divide_with_zero_trap);
 
 /* rac1-decomp src/overlays/shared/mobyutil_0026E8E0.c: func_L01_0026F090 */
 // Walks a list of moby indices and sets the state byte of each one that is non-negative.
@@ -798,7 +777,6 @@ void moby_reset_vars_defaults(char *vars) {
     *(int *)(vars + 0x70) = 0;
     *(float *)(vars + 0x74) = 0.2f;
 }
-
 
 /* chain of four probes on the same object; the first that reports a hit picks the code */
 /* Tests a point against four shapes in turn and says which one it is inside of, or 0 if none. */
@@ -1012,7 +990,6 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     }
 }
 
-
 /* Casts a short ray for a moby and, if it hits a wall, pushes the moby back out of it. */
 int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
     Vec4 to_hit, normal;
@@ -1047,13 +1024,11 @@ int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
     return 0;
 }
 
-
 /* Returns the color a sine wave at the given phase picks between the two colors. */
 int PulseColor(int color_a, int color_b, float phase) {
     float wave = FastSin(phase);
     return FastTweenColor(color_a, color_b, wave * 0.5f + 0.5f);
 }
-
 
 /* Makes a glow flicker with a changing colour and fades its brightness up or down. */
 void glow_flicker_update(void *moby, float *phase, int active) {
@@ -1091,15 +1066,7 @@ typedef struct L01Thing {
     s16 kind;
 } L01Thing;
 
-/* The group: the count is at 0x44, the list of entities at 0x18C. */
-typedef struct L01Group {
-    u8 pad[0x44];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    L01Thing *items[1];     /* bounded by count */
-} L01Group;
-
-extern L01Group g_ship_trail_state;
+extern ShipTrailState g_ship_trail_state;
 extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_effect_match_flags[] __attribute__((sda));
 extern f32 g_effect_match_values[] __attribute__((sda));
@@ -1120,7 +1087,7 @@ void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 v
     if (id != -1)
         wanted = id;
     for (i = 0; i < g_ship_trail_state.count; i++) {
-        thing = g_ship_trail_state.items[i];
+        thing = g_ship_trail_state.entries[i];
         if (thing->kind != wanted)
             continue;
         if (g_effect_match_flags[1] != 0)
@@ -1148,7 +1115,6 @@ int moby_start_effect_from_entry(int moby, float value) {
     return 1;
 }
 
-
 /* shared native body of family d1b66aa7f0ecd20d */
 /* Writes a number as text with thousands separators, such as 1,234,567. */
 void text_format_number_separators(char *dst, int number, int idx)
@@ -1166,7 +1132,6 @@ void text_format_number_separators(char *dst, int number, int idx)
     else
         sprintf(dst, g_str_number_format_plain, number);
 }
-
 
 /* Expands a template: copies src into the scratchpad, then writes it to out, replacing %d (next number) and %<n>d (n-th number) with the numbers listed in nums (every second int, up to ten, stopped by -1). */
 void text_expand_number_template(char *out, char *src, int *nums)
@@ -1229,7 +1194,6 @@ void text_expand_number_template(char *out, char *src, int *nums)
     *write_ptr = 0;
 }
 
-
 /* Marks an entry of the table as used if it is not already. */
 void level_mark_table_entry_used(int index) {
     char *table = g_map_marker_table;
@@ -1254,7 +1218,6 @@ int level_find_key_in_pair_table(int key) {
  }
  return -1;
 }
-
 
 typedef struct SpanParticle {
     unsigned char f0;
@@ -1369,7 +1332,6 @@ void part_spawn_weather(VecQuad *position, int kind, VecQuad *velocity, float sc
     }
 }
 
-
 /* Stores in each point of a closed path the length of the segment to the next point and returns
    the total length. A null path reports an error and returns -1. */
 float path_l01_compute_segment_lengths(unsigned char *path) {
@@ -1470,7 +1432,6 @@ int snd_set_slot_field(int index, int value) {
     return 1;
 }
 
-
 /* Sets one bit in the flag table for the entry found for a key. */
 void level_set_bit_in_flag_table(int key, int bit) {
     int slot = game_lookup_table_value_by_key(key);
@@ -1547,7 +1508,6 @@ void moby_apply_trigger_settings_to_list(int trigger, int settings, int list_ind
         } while (*(short *)cursor++ >= 0);
     }
 }
-
 
 /* Updates an area trigger: tests the hero's position (or another point, if a switch is set)
    against a radius, a flat polygon and up to six cuboids, unless the moby forces the result.
@@ -1658,7 +1618,7 @@ void cutscene_scale_big_heads(void)
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
     for (i = 0; i < g_ship_trail_state.count; i++) {
-        thing = g_ship_trail_state.items[i];
+        thing = g_ship_trail_state.entries[i];
         if (thing->kind != 0x398 /* moby class 920 */ && thing->kind != 0x1BF /* moby class 447 */)
             continue;
         if (g_effect_match_flags[1] != 0)

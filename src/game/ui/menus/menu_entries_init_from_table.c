@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/map_overlay_state.h"
 
 typedef struct {
     unsigned short id, kind;
@@ -12,7 +13,7 @@ extern char g_page_planet_missions[];
 extern MenuEntry g_menu_entry_table[];
 /* Retail rereads the list pointer at each search step. */
 extern int * volatile g_map_select_list __attribute__((sda));
-extern struct { char unknown00[0x230]; int selected; } g_map_overlay_state;
+extern MapOverlayState g_map_overlay_state;
 
 /* Builds the menu entries from a table and puts the cursor on the entry matching the current selection. */
 int menu_entries_init_from_table(char *object)
@@ -30,7 +31,7 @@ int menu_entries_init_from_table(char *object)
     *(int *)(object + 0x40) = 0;
     *(unsigned int *)(object + 0x30) |= 0x8000;
     for (i = 0, entry = list[0]; entry; entry = g_map_select_list[++i]) {
-        if (g_map_overlay_state.selected == entry) {
+        if (g_map_overlay_state.level == entry) {
             *(int *)(object + 0x40) = i;
             break;
         }

@@ -2,28 +2,21 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "globals/map_coefficient_table2.h"
+#include "globals/map_endpoint_entry.h"
+#include "structs/disc_table.h"
 /* Map screen setup: UI map coefficients, then load and unpack the level map.
  * Own unit for -G64 small data and the SN la-addend assembler option. */
 #include "enums/item_id.h"
 extern unsigned int save_test_flag_bit(int);
 extern int g_map_overlay_state[];
 extern int g_current_map_index_small[] __attribute__((sda));
-typedef struct { int sector, size; } MapFile;
-typedef struct {
-    char pad0[0x36C];
-    int base;           /* 0x36C */
-    char pad370[0x14F0 - 0x370];
-    MapFile files0[28]; /* 0x14F0 */
-    MapFile files1[28]; /* 0x15D0 */
-} MapToc;
-extern char g_copy_setup_data_bytes[];
-typedef struct { float x0, y0, x1, y1, u0, v0, u1, v1; } UiMapEndpoints;
-typedef struct { float ax, bx, ay, by; } UiMapCoefficients;
+extern char g_disc_table_bytes[];
 extern int g_map_overlay_pairs[][2];
-extern UiMapEndpoints g_map_endpoint_table[];
-extern UiMapCoefficients g_map_coefficient_table_2[];
-extern UiMapEndpoints D_001A93D0_gp[2] SDATA(D_001A93D0);
-extern UiMapCoefficients D_001A9428_gp[2] SDATA(D_001A9428);
+extern MapEndpointEntry g_map_endpoint_table[];
+extern MapCoefficientTable2 g_map_coefficient_table_2[];
+extern MapEndpointEntry g_ui_map_endpoints_gp[2] SDATA(D_001A93D0);
+extern MapCoefficientTable2 g_map_coefficient_table_gp[2] SDATA(D_001A9428);
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern char *g_map_scratch_buffer __attribute__((nosda));
 extern char g_str_map_gfx_alloc_name[], g_str_map_hud_alloc_name[];
@@ -51,52 +44,52 @@ void map_setup_screen(void)
     map_set_current_and_refresh(g_current_map_index_small[0]);
     { int i; for (i = 0; i < 21; i++) {
         float scale_x, scale_y;
-        x0 = g_map_endpoint_table[i].x0;
-        y0 = g_map_endpoint_table[i].y0;
-        x1 = g_map_endpoint_table[i].x1;
-        y1 = g_map_endpoint_table[i].y1;
-        u0 = g_map_endpoint_table[i].u0;
-        v0 = g_map_endpoint_table[i].v0;
-        u1 = g_map_endpoint_table[i].u1;
-        v1 = g_map_endpoint_table[i].v1;
+        x0 = g_map_endpoint_table[i].unk_000;
+        y0 = g_map_endpoint_table[i].unk_004;
+        x1 = g_map_endpoint_table[i].unk_008;
+        y1 = g_map_endpoint_table[i].unk_00C;
+        u0 = g_map_endpoint_table[i].unk_010;
+        v0 = g_map_endpoint_table[i].unk_014;
+        u1 = g_map_endpoint_table[i].unk_018;
+        v1 = g_map_endpoint_table[i].unk_01C;
         scale_x = (u0 - u1) / (x0 - x1);
         scale_y = (v0 - v1) / (y0 - y1);
-        g_map_coefficient_table_2[i].bx = scale_x;
-        g_map_coefficient_table_2[i].ax = u0 - scale_x * x0;
-        g_map_coefficient_table_2[i].by = scale_y;
-        g_map_coefficient_table_2[i].ay = v0 - scale_y * y0;
+        g_map_coefficient_table_2[i].unk_004 = scale_x;
+        g_map_coefficient_table_2[i].unk_000 = u0 - scale_x * x0;
+        g_map_coefficient_table_2[i].unk_00C = scale_y;
+        g_map_coefficient_table_2[i].unk_008 = v0 - scale_y * y0;
     } }
     { int i; for (i = 0; i < 2; i++) {
         float scale_x, scale_y;
-        x0 = D_001A93D0_gp[i].x0;
-        y0 = D_001A93D0_gp[i].y0;
-        x1 = D_001A93D0_gp[i].x1;
-        y1 = D_001A93D0_gp[i].y1;
-        u0 = D_001A93D0_gp[i].u0;
-        v0 = D_001A93D0_gp[i].v0;
-        u1 = D_001A93D0_gp[i].u1;
-        v1 = D_001A93D0_gp[i].v1;
+        x0 = g_ui_map_endpoints_gp[i].unk_000;
+        y0 = g_ui_map_endpoints_gp[i].unk_004;
+        x1 = g_ui_map_endpoints_gp[i].unk_008;
+        y1 = g_ui_map_endpoints_gp[i].unk_00C;
+        u0 = g_ui_map_endpoints_gp[i].unk_010;
+        v0 = g_ui_map_endpoints_gp[i].unk_014;
+        u1 = g_ui_map_endpoints_gp[i].unk_018;
+        v1 = g_ui_map_endpoints_gp[i].unk_01C;
         scale_x = (u0 - u1) / (x0 - x1);
-        D_001A9428_gp[i].bx = scale_x;
-        D_001A9428_gp[i].ax = u0 - scale_x * x0;
+        g_map_coefficient_table_gp[i].unk_004 = scale_x;
+        g_map_coefficient_table_gp[i].unk_000 = u0 - scale_x * x0;
         scale_y = (v0 - v1) / (y0 - y1);
-        D_001A9428_gp[i].by = scale_y;
-        D_001A9428_gp[i].ay = v0 - scale_y * y0;
+        g_map_coefficient_table_gp[i].unk_00C = scale_y;
+        g_map_coefficient_table_gp[i].unk_008 = v0 - scale_y * y0;
     } }
-    if ((((MapToc *)g_copy_setup_data_bytes)->files0[g_map_overlay_state[0x230 / 4]].size != 0 && !g_item_owned_flags[ITEM_MAPPER])
-        || (((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].size != 0 && g_item_owned_flags[ITEM_MAPPER])) {
+    if ((((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].size != 0 && !g_item_owned_flags[ITEM_MAPPER])
+        || (((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].size != 0 && g_item_owned_flags[ITEM_MAPPER])) {
         g_map_overlay_state[0x28 / 4] = 1;
         if (g_item_owned_flags[ITEM_MAPPER])
-            record_count = ((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].size << 7;
+            record_count = ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].size << 7;
         else
-            record_count = ((MapToc *)g_copy_setup_data_bytes)->files0[g_map_overlay_state[0x230 / 4]].size << 7;
+            record_count = ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].size << 7;
         scratch = g_map_scratch_buffer;
         packed = scratch + 0x9A800;
         if (g_item_owned_flags[ITEM_MAPPER]) {
-            load_read_disc_with_pause(packed, ((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].sector + ((MapToc *)g_copy_setup_data_bytes)->base, ((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].size);
+            load_read_disc_with_pause(packed, ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].sector + ((DiscTable *)g_disc_table_bytes)->menu_base, ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].size);
             g_map_overlay_state[0x23C / 4] = 1;
         } else {
-            load_read_disc_with_pause(packed, ((MapToc *)g_copy_setup_data_bytes)->files0[g_map_overlay_state[0x230 / 4]].sector + ((MapToc *)g_copy_setup_data_bytes)->base, ((MapToc *)g_copy_setup_data_bytes)->files0[g_map_overlay_state[0x230 / 4]].size);
+            load_read_disc_with_pause(packed, ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].sector + ((DiscTable *)g_disc_table_bytes)->menu_base, ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].size);
             g_map_overlay_state[0x23C / 4] = 0;
         }
         g_map_overlay_state[0x238 / 4] = gfx_alloc_buffer_slot(packed, record_count, 0x3C00, g_str_map_gfx_alloc_name);

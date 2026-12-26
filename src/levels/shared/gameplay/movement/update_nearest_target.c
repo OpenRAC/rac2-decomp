@@ -15,7 +15,8 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/save.h"
-
+#include "globals/tabora_scene.h"
+#include "globals/lock_on_targets.h"
 
 extern void *SpawnDirectedEffectObject(void *, void *, void *, int);
 
@@ -24,7 +25,6 @@ extern void *SpawnDirectedEffectObject(void *, void *, void *, int);
 
    Fills five output floats from two pinned tables and a resident flag word,
    then clamps the three still free outputs to [-1, 1]. */
-
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
@@ -36,19 +36,7 @@ extern s32 g_current_map_index __attribute__((sda));
 
 /* shared callee, named by its catalogue row (08:003289D0, 19:00319288) */
 
-
-/* Two 0x30-byte target records: [0] the tracked owner, [1] the nearest one seen. */
-typedef struct {
-    VecQuad pos;      /* 0x00 */
-    void *owner;    /* 0x10 */
-    float dist;     /* 0x14 */
-    s32 unk18;      /* 0x18 */
-    s32 unk1C;      /* 0x1C */
-    s32 valid;      /* 0x20 */
-    s32 pad[3];
-} L08Target;
-
-extern L08Target g_lock_on_targets[] __attribute__((sda));
+extern LockOnTargets g_lock_on_targets[] __attribute__((sda));
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L08Thing {
@@ -56,20 +44,11 @@ typedef struct L08Thing {
     s16 kind;
 } L08Thing;
 
-/* The group: the count is at 0x44, the list of entities at 0x18C. */
-typedef struct L08Group {
-    u8 pad0[0x44];
-    s16 count;
-    u8 pad1[0x18C - 0x46];
-    L08Thing *items[1];     /* bounded by count */
-} L08Group;
-
-extern L08Group g_tabora_scene;
+extern TaboraScene g_tabora_scene;
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_mystic_manipulator_data[] __attribute__((sda));
 extern f32 g_mystic_scale_vec[] __attribute__((sda));
-
 
 /* For UpdateItemTraderNpc. */
 extern s32 level_get_saved_count(void);
@@ -104,9 +83,9 @@ void UpdateNearestTarget(void *owner, void *pos)
     float distance = vec_distance_xy(g_hero.motion.pos, pos);
 
     if (distance < g_lock_on_targets[1].dist) {
-        g_lock_on_targets[1].unk1C = 0;
+        g_lock_on_targets[1].unk1_C = 0;
         g_lock_on_targets[1].owner = owner;
-        g_lock_on_targets[1].unk18 = 0;
+        g_lock_on_targets[1].unk_018 = 0;
         g_lock_on_targets[1].dist = distance;
         qcopy(&g_lock_on_targets[1].pos, pos);
         g_lock_on_targets[1].valid = 1;

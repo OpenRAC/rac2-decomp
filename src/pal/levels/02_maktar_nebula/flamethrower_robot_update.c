@@ -16,6 +16,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/chain_link_palette.h"
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
@@ -23,8 +24,7 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
     u8 reserved_1b[0x65]; u8 payload[1];
 } SDataCallDispatchContext;
-typedef struct { u8 pad00[0x5C]; u8 *ids; } L02_Palette;
-extern L02_Palette g_chain_link_palette;
+extern ChainLinkPalette g_chain_link_palette;
 extern void flamethrower_robot_update_common_pal(u8 *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern int moby_l01_turn_toward_target_pal(char *, char *);

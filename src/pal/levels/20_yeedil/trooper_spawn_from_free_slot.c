@@ -1,15 +1,13 @@
 #include "common.h"
 #include "vector_math.h"
+#include "structs/hero.h"
 
 #include "structs/vector.h"
 #include "structs/moby.h"
 extern unsigned short *g_group_l20_id_lists[];
 extern int g_group_count;
 extern Moby *g_group_l20_member_table;
-extern struct {
-    char reserved00[0x80];
-    float position[4];
-} g_hero;
+extern Hero g_hero;
 extern int trooper_init_spawned_pal(void *, const void *, void *);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and
@@ -47,8 +45,8 @@ end:
 
         qzero(&buf);
 
-        ((float *)&buf)[2] = fast_arc_tan(g_hero.position[0] - pos[0],
-                                           g_hero.position[1] - pos[1]);
+        ((float *)&buf)[2] = fast_arc_tan(g_hero.motion.pos[0] - pos[0],
+                                           g_hero.motion.pos[1] - pos[1]);
         if (trooper_init_spawned_pal(found, pos, &buf) == 0) {
             found = 0;
         }

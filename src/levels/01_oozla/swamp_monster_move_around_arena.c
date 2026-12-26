@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "globals/swamp_patrol_positions.h"
 /* swamp_monster_move_around_arena (Oozla): steer a moby around its arena centre towards its target.
    Each mode-1 branch stores the height itself and `return distance` follows the inner
    if/else, so the return-value copy is a block of its own: the scheduler cannot hoist
@@ -13,18 +14,10 @@
 #include "structs/hero.h"
 #include "pvars/swamp_monster.h"
 
-/* 128-byte arena rows with a full 16-byte centre at +0x30. */
-typedef struct {
-    u8 prefix[0x30];
-    float centre[4];
-    u8 rest[0x40];
-} L01ArenaRow;
-
 /* The table pointer, read with retail's absolute macro load at each use
    (docs/build/compiler-notes.md, incomplete sda array read as element 0). */
-extern L01ArenaRow *g_swamp_patrol_positions[] __attribute__((sda));
+extern SwampPatrolPositions *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_swamp_monster_arena_turn_angle __attribute__((sda));
-
 
 /* Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target. */
 float swamp_monster_move_around_arena(Moby *moby)
@@ -35,12 +28,12 @@ float swamp_monster_move_around_arena(Moby *moby)
     if (vars->aim.found == 1) {
         distance = vec_distance_xy(moby->position, vars->aim.moby->position);
         angle = fast_arc_tan(
-            moby->position[0] - g_swamp_patrol_positions[0][vars->patrol_index].centre[0],
-            moby->position[1] - g_swamp_patrol_positions[0][vars->patrol_index].centre[1]);
+            moby->position[0] - g_swamp_patrol_positions[0][vars->patrol_index].position[0],
+            moby->position[1] - g_swamp_patrol_positions[0][vars->patrol_index].position[1]);
         delta = fast_subtract_rotations(
             fast_arc_tan(
-                vars->aim.moby->position[0] - g_swamp_patrol_positions[0][vars->patrol_index].centre[0],
-                vars->aim.moby->position[1] - g_swamp_patrol_positions[0][vars->patrol_index].centre[1]),
+                vars->aim.moby->position[0] - g_swamp_patrol_positions[0][vars->patrol_index].position[0],
+                vars->aim.moby->position[1] - g_swamp_patrol_positions[0][vars->patrol_index].position[1]),
             angle);
         magnitude = math_fabs(delta);
         if (distance > vars->near_distance) {
@@ -51,7 +44,7 @@ float swamp_monster_move_around_arena(Moby *moby)
             } else {
                 delta = delta / magnitude;
                 delta = delta * 0.087266474f;
-                qcopy(vars->target, g_swamp_patrol_positions[0][vars->patrol_index].centre);
+                qcopy(vars->target, g_swamp_patrol_positions[0][vars->patrol_index].position);
                 vars->target[0] += FastCos(FastAddRotations(angle, delta)) * 38.0f;
                 vars->target[1] += FastSin(FastAddRotations(angle, delta)) * 38.0f;
             }

@@ -1,26 +1,20 @@
 #include "common.h"
+#include "globals/upload_slots.h"
 
 typedef struct {
     u32 data;
     u16 address;
     u8 width, height;
 } TextureEntry;
-typedef struct {
-    u32 palette;
-    u16 zero, paletteAddress;
-    u32 image;
-    u8 width, height;
-    u16 imageAddress;
-} Upload;
 
 extern short *g_hud_texture_pair_table;
 extern TextureEntry *g_hud_group_entries_b, *g_hud_group_entries_a;
 extern int g_palette_upload_count;
-extern Upload g_upload_slots[];
+extern UploadSlots g_upload_slots[];
 /* Retail reads the allocation cursor absolutely, then updates the same word
    through small data, as in RAC1's GetFrameTex. */
 extern int g_vram_cursor;
-extern int D_001A72D0_gp SDATA(D_001A72D0);
+extern int g_vram_cursor_gp SDATA(D_001A72D0);
 extern int g_vram_display_address;
 
 /* Finds a picture in video memory, sending it there first if it is not loaded yet, and gives the drawing setting for it. */
@@ -35,42 +29,42 @@ u64 GetFrameTexture(int index)
     u64 paletteWord;
 
     if (!palette->address || !image->address) {
-        Upload *slot = g_upload_slots + g_palette_upload_count;
+        UploadSlots *slot = g_upload_slots + g_palette_upload_count;
         slot->palette = palette->data;
         slot->zero = 0;
-        slot->paletteAddress = 0x3ff0;
+        slot->palette_address = 0x3ff0;
         g_upload_slots[g_palette_upload_count].image = palette->data;
         slot->width = 5;
         slot->height = 5;
-        slot->imageAddress = 0x3ff0;
+        slot->image_address = 0x3ff0;
     }
     if (!palette->address) {
         palette->address = g_vram_cursor >> 8;
-        D_001A72D0_gp = g_vram_cursor + 0x400;
+        g_vram_cursor_gp = g_vram_cursor + 0x400;
         if (g_palette_upload_count < 64) {
-            Upload *slot = g_upload_slots + g_palette_upload_count;
+            UploadSlots *slot = g_upload_slots + g_palette_upload_count;
             queued = 1;
             slot->palette = palette->data;
             slot->zero = 0;
-            slot->paletteAddress = palette->address;
+            slot->palette_address = palette->address;
         }
     }
     if (!image->address) {
-        int base = D_001A72D0_gp;
+        int base = g_vram_cursor_gp;
         u8 ih = image->height;
         u8 iw = image->width;
         image->address = base >> 8;
         if (ih < iw) {
             ih += iw - ih;
         }
-        D_001A72D0_gp = base + (1 << (ih * 2));
+        g_vram_cursor_gp = base + (1 << (ih * 2));
         if (g_palette_upload_count < 64) {
-            Upload *slot = g_upload_slots + g_palette_upload_count;
+            UploadSlots *slot = g_upload_slots + g_palette_upload_count;
             queued = 1;
             *(u32 *)((u8 *)g_upload_slots + g_palette_upload_count * 16 + 8) = image->data;
             slot->width = image->width;
             slot->height = image->height;
-            slot->imageAddress = image->address;
+            slot->image_address = image->address;
         }
     }
     if (queued)

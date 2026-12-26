@@ -2,9 +2,6 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern f32 func_002A7940_5(void);
-extern f32 func_002A7878_10(f32, f32);
-extern f32 func_00283180_3 (f32);
 extern s32 g_collision_hit[];
 typedef struct RecordView {
     char pad0[4];

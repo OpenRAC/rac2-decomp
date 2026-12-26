@@ -2,9 +2,9 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "globals/loader_memory.h"
 
-typedef struct { char prefix[20]; int *data; } SplashState;
-extern SplashState g_loader_memory;
+extern LoaderMemory g_loader_memory;
 extern int g_vram_display_address[] __attribute__((sda));
 extern int sceGsSyncV(int);
 
@@ -14,11 +14,11 @@ void ShowSplashImage(int arg)
     int *data;
     int count;
 
-    fast_decompress(arg, g_loader_memory.data);
+    fast_decompress(arg, g_loader_memory.unk_014);
     FlushCache(0);
     for (count = 0x80; count >= 0; count -= 2) {
         gfx_reset_packet_buffer();
-        data = g_loader_memory.data;
+        data = g_loader_memory.unk_014;
         tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
         gfx_write_clear_color_packets();
         gfx_set_clear_color_packet(0, 0, 0, count);

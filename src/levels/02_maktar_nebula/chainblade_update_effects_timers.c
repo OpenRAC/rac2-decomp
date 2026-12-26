@@ -212,14 +212,14 @@ void chainblade_start_chain_throw(Moby *self, int side) {
 
     if (side == 1) {
         state->right_block.scale_on = side;
-        state->right_block.scale[2] = 0.0001f;
-        state->right_block.scale[1] = 0.0001f;
-        state->right_block.scale[0] = 0.0001f;
+        state->right_block.scale.f[2] = 0.0001f;
+        state->right_block.scale.f[1] = 0.0001f;
+        state->right_block.scale.f[0] = 0.0001f;
     } else {
         state->left_block.scale_on = 1;
-        state->left_block.scale[2] = 0.0001f;
-        state->left_block.scale[1] = 0.0001f;
-        state->left_block.scale[0] = 0.0001f;
+        state->left_block.scale.f[2] = 0.0001f;
+        state->left_block.scale.f[1] = 0.0001f;
+        state->left_block.scale.f[0] = 0.0001f;
     }
     state->has_hit = 0;
     {
@@ -252,12 +252,12 @@ void chainblade_end_chain_throw(Moby *self) {
         *(int *)&state->child = 0;
     }
     state->left_block.scale_on = 0;
-    state->left_block.scale[2] = 1.0f;
-    state->left_block.scale[1] = 1.0f;
-    state->left_block.scale[0] = 1.0f;
-    state->right_block.scale[2] = 1.0f;
-    state->right_block.scale[1] = 1.0f;
-    state->right_block.scale[0] = 1.0f;
+    state->left_block.scale.f[2] = 1.0f;
+    state->left_block.scale.f[1] = 1.0f;
+    state->left_block.scale.f[0] = 1.0f;
+    state->right_block.scale.f[2] = 1.0f;
+    state->right_block.scale.f[1] = 1.0f;
+    state->right_block.scale.f[0] = 1.0f;
     state->right_block.scale_on = 0;
     slots = (char **)&state->links;
     for (i = 4; i >= 0; i--) {

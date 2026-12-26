@@ -9,20 +9,11 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/save.h"
+#include "globals/yeedil_state_prefix.h"
 
-typedef struct YeedilEffectState {
-    char pad00[0x30];
-    int mode;
-    int frame;
-    char pad38[0x154];
-    char *first;
-    int unused190;
-    char *second;
-} YeedilEffectState;
-extern YeedilEffectState g_yeedil_state_prefix;
+extern YeedilStatePrefix g_yeedil_state_prefix;
 extern int g_hero_vehicle_mode[] __attribute__((sda));
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-
 
 /* Updates a spark-spraying effect (moby class 3882) during a Yeedil scene. At a set moment it fires a burst, then it keeps
  * shooting sparks from a scene object while the scene runs. */
@@ -30,7 +21,7 @@ void spark_l20_burst_update(Moby *object)
 {
     float position[4], velocity[4];
     float speed, heading, tilt;
-    YeedilEffectState *state;
+    YeedilStatePrefix *state;
 
     switch (object->state) {
     case 0:
@@ -43,9 +34,9 @@ void spark_l20_burst_update(Moby *object)
         state = &g_yeedil_state_prefix;
         if (state->mode != 7)
             break;
-        if (state->frame == 157)
+        if (state->state == 157)
             SpawnExplosion(state->second + 0x10, 1.5f, 1, 40, 20, 30, 40, 50, 1, 1, 1, 0, 0, 20.0f);
-        if ((unsigned int)(state->frame - 171) < 149) {
+        if ((unsigned int)(state->state - 171) < 149) {
             moby_transform_joint_to_world(state->first, 0, position);
             position[2] += 0.03f;
             speed = math_random_float_range(0.028333336114883423f, 0.05000000447034836f);
@@ -62,7 +53,6 @@ void spark_l20_burst_update(Moby *object)
 extern unsigned char g_class_index_table[];
 
 extern void *g_class_info_table[];
-
 
 /* Turns a moby into another class: copies the new class settings (animation, size, collision) from the class tables. */
 void moby_change_class_from_tables(Moby *moby, int class_id)
@@ -112,7 +102,6 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
    `jr $ra` at 0x0036AF80.  It reaches data through $gp twice (0x0036AF0C
    and 0x0036AF58, both `lw $a0,-0x4800($gp)` -> 0x001AA7F0), so it belongs
    in the -G8 unit once the row is split. */
-
 
 extern int g_cutscene_table[];
 

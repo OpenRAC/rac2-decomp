@@ -1,8 +1,8 @@
 #include "common.h"
 #include "vector_math.h"
+#include "globals/sparkle_triangle.h"
 /* part_spawn_sparkle_in_triangle_pal, the PAL copy of part_spawn_sparkle_in_triangle: the same C, where rename part_spawn_trail_2 becomes part_spawn_trail_2_pal; wrap math_random_int_range(g_sparkle_lifetime_min,g_sparkle_lifetime_max[0]) (((int). */
 #include "structs/vector.h"
-typedef struct { VecQuad rows[3]; } Triangle;
 extern char *part_spawn_trail_2_pal(void *,void *,int,float);
 extern float g_sparkle_l16_speed_min __attribute__((sda));
 extern float g_sparkle_l16_speed_max[] __attribute__((sda));
@@ -10,14 +10,14 @@ extern int g_sparkle_lifetime_min __attribute__((sda));
 extern int g_sparkle_lifetime_max[] __attribute__((sda));
 extern int g_sparkle_l16_color __attribute__((sda));
 extern int g_sparkle_field_b[] __attribute__((sda));
-extern Triangle g_sparkle_triangle;
+extern SparkleTriangle g_sparkle_triangle;
 extern char g_particle_template[] __attribute__((sda));
 /* Spawns one sparkle at a random point inside a triangle around the object (PAL: 50 Hz lifetime). */
 void part_spawn_sparkle_in_triangle_pal(char *object)
 {
     float weights[4];
     VecQuad point[1],temporary[1];
-    Triangle triangle;
+    SparkleTriangle triangle;
     int lifetime;
     float amount,reciprocal;
     char *effect;
@@ -37,13 +37,13 @@ void part_spawn_sparkle_in_triangle_pal(char *object)
         int i;
         for(i=2;i>=0;i--,weight++) *weight *= reciprocal;
     }
-    triangle.rows[0]=g_sparkle_triangle.rows[0];
-    triangle.rows[1]=g_sparkle_triangle.rows[1];
-    triangle.rows[2]=g_sparkle_triangle.rows[2];
-    FastVecScale(point,triangle.rows,weights[0]);
-    FastVecScale(temporary,&triangle.rows[1],weights[1]);
+    triangle.corners[0]=g_sparkle_triangle.corners[0];
+    triangle.corners[1]=g_sparkle_triangle.corners[1];
+    triangle.corners[2]=g_sparkle_triangle.corners[2];
+    FastVecScale(point,triangle.corners,weights[0]);
+    FastVecScale(temporary,&triangle.corners[1],weights[1]);
     FastVecAdd(point,point,temporary);
-    FastVecScale(temporary,&triangle.rows[2],weights[2]);
+    FastVecScale(temporary,&triangle.corners[2],weights[2]);
     FastVecAdd(point,point,temporary);
     matrix_mul_vec3(point,point,matrix);
     FastVecAdd(point,point,translation);

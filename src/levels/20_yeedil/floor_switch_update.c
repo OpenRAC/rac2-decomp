@@ -5,15 +5,8 @@
 #include "game/moby.h"
 #include "game/hero.h"
 
-/* The level's object table: 0x100 bytes per object. */
-typedef struct {
-    char reserved00[0xBC];
-    unsigned char enabled;
-    char reservedBD[0x100 - 0xBD];
-} YeedilObject;
-
-extern YeedilObject *g_group_l20_member_table;
-extern YeedilObject *yeedilObjectsGp SDATA(D_L20_001B2F9C);
+extern Moby *g_group_l20_member_table;
+extern Moby *yeedilObjectsGp SDATA(D_L20_001B2F9C);
 
 typedef struct {
     int objects[4];
@@ -58,7 +51,7 @@ void floor_l20_switch_update(Moby *object)
                     if (entry[4]) {
                         moby_set_flag_bit((unsigned char *)&yeedilObjectsGp[index], enabled);
                     } else {
-                        g_group_l20_member_table[index].enabled = enabled;
+                        g_group_l20_member_table[index].command = enabled;
                     }
                 }
             }

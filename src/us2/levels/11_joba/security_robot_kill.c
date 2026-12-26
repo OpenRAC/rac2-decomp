@@ -38,9 +38,9 @@ void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
         AttachManipulator(object, 3, rig);
         epsilon = 1.0e-4f;
         state->part_2B0.scale_on = 1;
-        state->part_2B0.scale[2] = epsilon;
-        state->part_2B0.scale[1] = epsilon;
-        state->part_2B0.scale[0] = epsilon;
+        state->part_2B0.scale.f[2] = epsilon;
+        state->part_2B0.scale.f[1] = epsilon;
+        state->part_2B0.scale.f[0] = epsilon;
         vec_random_direction((char *)&vec, 1.0f / 60.0f, 0.0500000045f);
         part_spawn_masked_debris(object, 0x20, (char *)&vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

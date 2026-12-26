@@ -5,6 +5,8 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "structs/hero.h"
+#include "structs/collision.h"
 /* wandering_creature_update_pal, the PAL copy of wandering_creature_update: the same C at 50 Hz, where
  * the math_random_int_range timers take the scale, anim_start_blended_pal's last argument
  * 10 becomes 8 and the speeds and turn rates change.
@@ -23,14 +25,13 @@ typedef struct WanderingCreatureVars {
     /* 0x70 */ s32 timer;
 } WanderingCreatureVars;
 
-extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero;
-extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
+extern Hero g_hero;
+extern CollisionHit g_collision_hit;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
 extern void explosion_effect_update_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
-
 
 /* Wandering creature AI: picks a state (idle, walk, run, flee), steers along the ground and
  * explodes when it falls or is hit (PAL: 50 Hz timings). */
@@ -54,7 +55,7 @@ void wandering_creature_update_pal(Moby *object)
         qcopy(object->rot,temp);
     }
     if (moby_get_hit(object,0x4010000,0)) explosion_effect_update_pal(object);
-    fast_arc_tan(object->position[0]-g_hero.pos[0],object->position[1]-g_hero.pos[1]);
+    fast_arc_tan(object->position[0]-g_hero.motion.pos[0],object->position[1]-g_hero.motion.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (object->state) {
     case 0:
@@ -67,7 +68,7 @@ void wandering_creature_update_pal(Moby *object)
             if (r>=20 && r<50) anim_start_blended_pal(object,4,0,8);
             if (r>=50 && r<100) anim_start_blended_pal(object,1,0,8);
         }
-        if (vec_distance_xy(object->position,g_hero.pos)<2 && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,2,0,8);
             object->anim_speed=0.75f;
@@ -102,7 +103,7 @@ void wandering_creature_update_pal(Moby *object)
             object->anim_speed=0.75f;
         }
         position=object->position;
-        if (vec_distance_xy(position,g_hero.pos)<2) {
+        if (vec_distance_xy(position,g_hero.motion.pos)<2) {
             moby_set_state(object,2,-1);
             object->anim_speed=0.1f;
             anim_start_blended_pal(object,2,0,8);
@@ -118,7 +119,7 @@ void wandering_creature_update_pal(Moby *object)
         saved=work.matrix;
         qcopy_nc(saved,position);
         if (moby_move_over_ground(object,position,dest,0.1f,0.7f,0.25f,0.52359885f,2)) {
-            if (coll_test_point(position,1,object,0.5f) && g_collision_hit.surface) qcopy(position,saved);
+            if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*0.017453294f);
             MobySpringTurn(angle,object,(char *)state+0x58,6.9813184e-05f,0.00062831864f,0.015707966f);
@@ -126,7 +127,7 @@ void wandering_creature_update_pal(Moby *object)
         break;
     case 2:
         position=object->position;
-        if (vec_distance_xy(position,g_hero.pos)<2) {
+        if (vec_distance_xy(position,g_hero.motion.pos)<2) {
             angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
             MobySpringTurn(angle,object,(char *)state+0x58,0.00020943955f,0.00062831864f,0.015707966f);
             vec_scale_to_length(temp,object->rot_rows,0.0050000004f);
@@ -134,7 +135,7 @@ void wandering_creature_update_pal(Moby *object)
             saved=work.matrix;
             qcopy_nc(saved,position);
             if (moby_move_over_ground(object,position,dest,0.5f,0.7f,0.25f,0.52359885f,2)) {
-                if (coll_test_point(position,1,object,0.5f) && g_collision_hit.surface) qcopy(position,saved);
+                if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*0.017453294f);
                 MobySpringTurn(angle,object,(char *)state+0x58,8.377582e-05f,0.00062831864f,0.015707966f);
@@ -151,7 +152,7 @@ void wandering_creature_update_pal(Moby *object)
         vec_scale_to_length(work.matrix,work.matrix,-1);
         FastVecAdd(work.v.near,object->position,work.matrix);
         if (CollLine(work.v.near,work.v.far,0,object,0)) {
-            if (g_collision_hit.surface!=g_hero.surface) qcopy(object->position,g_collision_hit.point);
+            if (g_collision_hit.moby!=g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {explosion_effect_update_pal(object);return;}

@@ -11,29 +11,9 @@
 #include "game/animation.h"
 #include "game/camera.h"
 #include "game/math.h"
+#include "globals/pool_effect_slots.h"
 
-
-/* One of the three 0xA0-byte effect slots of g_pool_effect_slots, filled by AllocEffectSlot. */
-typedef struct {
-    float offset[4];            /* 0x00 */
-    float rotation[4];          /* 0x10 */
-    float origin[4];            /* 0x20 */
-    float position[4];          /* 0x30 */
-    float angle[3];             /* 0x40 */
-    float speed[3];             /* 0x4C */
-    float amplitude[3];         /* 0x58 */
-    float angle2[3];            /* 0x64 */
-    float speed2[3];            /* 0x70 */
-    float amplitude2[3];        /* 0x7C */
-    int fade;                   /* 0x88 */
-    void *owner;                /* 0x8C: 0 for a free slot */
-    char *object;               /* 0x90 */
-    int timer;                  /* 0x94 */
-    int duration;               /* 0x98 */
-    int expired;                /* 0x9C */
-} PoolEffect;
-
-extern PoolEffect g_pool_effect_slots[3];
+extern PoolEffectSlots g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
 extern char *moby_get_target_info(void *object);
 
@@ -56,11 +36,9 @@ typedef struct {
     unsigned char state;
 } Level16VendorMoby;
 
-
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
-
 
 extern int D_L00_002A27F0[];
 extern void DeleteMoby(void *);
@@ -182,7 +160,6 @@ void moby_fade_out_update(Moby *moby)
         break;
     }
 }
-
 
 /* Moves the first object along with the moving surface the second one stands on, so it keeps its place on it. */
 void moby_carry_with_surface(Moby *moby, char *surface_moby)
@@ -456,16 +433,13 @@ void GroundAttachedUpdate(SupportMoby *moby) {
     }
 }
 
-
 /* Returns 1 when the object is in state 6. */
 int moby_is_state_six(Level16VendorMoby *moby) {
     return moby->state == 6;
 }
 
-
 /* Returns 1 when the object is in state 1. */
 int moby_is_state_one(Moby *p) { return (p->state) == 1; }
-
 
 extern char g_nanotech_ball_axes[][16];
 
@@ -485,15 +459,14 @@ void emitter_get_slot_position(Moby *emitter, float *position, int index)
     position[2] += pvars->rise_speed;
 }
 
-
 /* Fills the first free effect slot for owner: random angles, speeds and amplitudes, a timer
  * of duration frames, and the object's position as the start (offset when it has a record). */
 void AllocEffectSlot(void *owner, Moby *target, int duration)
 {
-    PoolEffect *pool = g_pool_effect_slots;
+    PoolEffectSlots *pool = g_pool_effect_slots;
     int i = 0;
     const char *origin = g_emitter_origin;
-    PoolEffect *effect;
+    PoolEffectSlots *effect;
     float displacement[4] __attribute__((aligned(16)));
     TargetInfo *pvars;
 
@@ -513,9 +486,9 @@ void AllocEffectSlot(void *owner, Moby *target, int duration)
         effect->speed[0] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[1] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[2] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->speed2[0] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->speed2[1] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->speed2[2] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->unk_070[0] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->unk_070[1] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->unk_070[2] = math_random_signed_float_range(0.001f, 0.005f);
         effect->amplitude[0] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[1] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[2] = math_random_float_range(3.25f, 4.75f) * 0.5f;
@@ -544,14 +517,13 @@ void AllocEffectSlot(void *owner, Moby *target, int duration)
     }
 }
 
-
 /* Advances the owner's effect slots. p is set only after the owner test, in the block of the
  * origin copy: there p + 0x20 is not anticipatable, so gcse leaves the last call's own address
  * instead of keeping it in a saved register. */
 void UpdateEffectSlots(void *owner)
 {
     int i;
-    PoolEffect *effect, *slot;
+    PoolEffectSlots *effect, *slot;
     char *pvars;
     char up_offset[16] __attribute__((aligned(16)));
     float time_left_fraction;
@@ -564,16 +536,16 @@ void UpdateEffectSlots(void *owner)
             effect->angle[0] = FastAddRotations(effect->angle[0], effect->speed[0] * 100.0f);
             effect->angle[1] = FastAddRotations(effect->angle[1], effect->speed[1] * 100.0f);
             effect->angle[2] = FastAddRotations(effect->angle[2], effect->speed[2] * 100.0f);
-            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->speed2[0] * 100.0f);
-            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->speed2[1] * 100.0f);
-            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->speed2[2] * 100.0f);
+            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->unk_070[0] * 100.0f);
+            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->unk_070[1] * 100.0f);
+            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->unk_070[2] * 100.0f);
         } else {
             effect->angle[0] = FastAddRotations(effect->angle[0], effect->speed[0] * 50.0f);
             effect->angle[1] = FastAddRotations(effect->angle[1], effect->speed[1] * 50.0f);
             effect->angle[2] = FastAddRotations(effect->angle[2], effect->speed[2] * 50.0f);
-            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->speed2[0] * 50.0f);
-            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->speed2[1] * 50.0f);
-            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->speed2[2] * 50.0f);
+            effect->angle2[0] = FastAddRotations(effect->angle2[0], effect->unk_070[0] * 50.0f);
+            effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->unk_070[1] * 50.0f);
+            effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->unk_070[2] * 50.0f);
         }
         effect->offset[0] = FastCos(effect->angle[0]) * effect->amplitude[0];
         effect->offset[1] = FastSin(effect->angle[1]) * effect->amplitude[1];
@@ -600,7 +572,6 @@ void UpdateEffectSlots(void *owner)
         }
     }
 }
-
 
 /* Fills a draw packet with its default corner positions, colors and settings. */
 void gfx_init_draw_packet_defaults(WorldQuad *packet)

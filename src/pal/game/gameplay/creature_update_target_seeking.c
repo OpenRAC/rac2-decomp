@@ -5,15 +5,17 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "structs/hero.h"
+#include "structs/collision.h"
 /* creature_update_target_seeking_pal, the PAL copy of creature_update_target_seeking: the same C, where the timers take the 50 Hz
  * scale, the per-frame rates are rescaled and the animation calls blend over 8 frames instead of 10.
  * MobySpringTurn is void: see src/game/gameplay/creature_update_target_seeking.c. */
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero;
+extern Hero g_hero;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
-extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern void moby_explode_and_hurt_nearby_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void *FindBestTargetByReach(void *, float, float, float, float);
@@ -38,7 +40,7 @@ void creature_update_target_seeking_pal(Moby *object)
     }
     if (moby_get_hit(object,0x4010000,0)) moby_explode_and_hurt_nearby_pal(object);
     (*(int *)((u8 *)state + 0x78))++;
-    angle=fast_arc_tan(object->position[0]-g_hero.pos[0],object->position[1]-g_hero.pos[1]);
+    angle=fast_arc_tan(object->position[0]-g_hero.motion.pos[0],object->position[1]-g_hero.motion.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (object->state) {
     case 0:
@@ -60,7 +62,7 @@ void creature_update_target_seeking_pal(Moby *object)
                 }
             }
         }
-        if (vec_distance_xy(object->position,g_hero.pos)<2.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,5,0,1);
             object->anim_speed=1.7f;
@@ -98,7 +100,7 @@ void creature_update_target_seeking_pal(Moby *object)
         break;
     case 5:
         if (object->anim_flags&2) anim_start_blended_pal(object,2,0,2);
-        if (vec_distance_xy(object->position,g_hero.pos)<2.0f) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,5,0,1);
         }
@@ -137,7 +139,7 @@ void creature_update_target_seeking_pal(Moby *object)
         vec_scale_to_length(scratch,scratch,-1.0f);
         FastVecAdd(back,object->position,scratch);
         if (CollLine(back,front,0,object,0)) {
-            if (g_collision_hit.surface!=g_hero.surface) qcopy(object->position,g_collision_hit.point);
+            if (g_collision_hit.moby!=g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {moby_explode_and_hurt_nearby_pal(object);return;}

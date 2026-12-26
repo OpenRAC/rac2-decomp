@@ -7,6 +7,7 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 extern f32 ApproachValue(void *value, float target, float step);
 extern float FastDiffRots(float, float);
 extern int fast_dec_word_timer(void *);
@@ -79,16 +80,10 @@ typedef struct PlayerDriveView {
 } PlayerDriveView;
 extern int g_hero_l07_lock_flag MACRO_ADDR;
 extern float g_hero_speed_scale MACRO_ADDR;
-/* The settings prefix ends at the observed direction vector. */
-typedef struct DriveSettings {
-    unsigned char pad0[0x158]; float heading;
-    unsigned char pad15C[0x370 - 0x15C]; VecQuad direction;
-} DriveSettings;
-extern DriveSettings g_hero_l07_state_block;
+extern CameraSystem g_camera_l07_state;
 extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
 extern void cam_set_view_space_vector_length(void *, const void *, float);
 extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
-
 
 /* Update directional movement, including the state-44 yaw spring.
  * Shares the resident views and locomotion arms with UpdateHeroVelocityForState. */
@@ -198,8 +193,8 @@ void UpdateHeroVelocityForStateWithYawSpring(void)
             oldHeading = g_hero.motion.move_yaw;
             qcopy(&local, (VecQuad *)g_hero.motion.move_dir);
             if (g_hero.locked_on != 0) {
-                g_hero.motion.move_yaw = g_hero_l07_state_block.heading;
-                qcopy((VecQuad *)g_hero.motion.move_dir, &g_hero_l07_state_block.direction);
+                g_hero.motion.move_yaw = g_camera_l07_state.rot[2];
+                qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l07_state.matrix[0]);
             }
             hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
             if (g_hero.locked_on != 0) {
@@ -232,7 +227,6 @@ void UpdateHeroVelocityForStateWithYawSpring(void)
 
 /* hero_set_control_motion_and_step is in its qualified quadword-copy unit. */
 
-
 /* Looks up an entry by index and runs its handler. Returns -1 when the index is missing. */
 int table_run_entry_by_index(int index)
 {
@@ -246,7 +240,6 @@ int table_run_entry_by_index(int index)
     path_sample_position(entry);
     return 0;
 }
-
 
 /* Moves a bouncing projectile one step. On a hit it splashes or bounces, and when it ends it sets off its explosion. */
 void bouncing_l07_projectile_update(Moby *obj) {
@@ -353,7 +346,6 @@ void bouncing_l07_projectile_update(Moby *obj) {
     }
 }
 
-
 /* Moves a bouncing projectile one step, like the other one, but counts steps and picks between two explosions. */
 void bouncing_projectile_update_counted(Moby *obj) {
     struct {
@@ -431,7 +423,6 @@ void bouncing_projectile_update_counted(Moby *obj) {
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
     }
 }
-
 
 extern unsigned short *g_moby_l07_group_lists[];
 

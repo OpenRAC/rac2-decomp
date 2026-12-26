@@ -26,7 +26,7 @@ extern int g_trail_flags_a __attribute__((sda));
 extern int g_trail_flags_b __attribute__((sda));
 /* KEPT: retail reads the u and the v of this table in two ways, so it has two declarations. */
 extern TexCoord g_trail_uv_table[] __attribute__((sda));
-extern TexCoord D_001A89E0_gp[] SDATA(D_001A89E0);
+extern TexCoord g_trail_uv_table_gp[] SDATA(D_001A89E0);
 
 /* Draws the ribbon that a moving outline leaves behind it. Each quad joins a pair of the outline's points in one past
    pose to the same pair in the pose before; step_count poses are kept in a ring, the newest at newest. */
@@ -58,7 +58,7 @@ void part_draw_trail_ribbon(Vec4 *points, int point_count, Vec4 *positions, Vec4
         quads[i].colors[0] = color;
         quads[i].colors[1] = color;
         for (j = 0; j < 4; j++) {
-            quads[i].uv[j][0] = D_001A89E0_gp[j].u;
+            quads[i].uv[j][0] = g_trail_uv_table_gp[j].u;
             quads[i].uv[j][1] = g_trail_uv_table[j].v;
         }
     }

@@ -234,9 +234,9 @@
 #define g_beam_slot_third_value              D_L09_001B3760
 #define g_beam_slot_flag                     D_L09_001B37A0
 #define g_beam_slot_uv_scroll                D_L09_001B37E0
-#define g_hero_l09_aux_state                 D_L09_001B98C0
+#define g_camera_l09_state                   D_L09_001B98C0
 #define g_camera_l09_position                D_L09_001B9A00
-#define g_hero_camera_state                  D_L09_001B9A18
+#define g_camera_l09_yaw                     D_L09_001B9A18
 #define g_camera_matrix                      D_L09_001B9C30
 #define g_hero_l09_view_height               D_L09_001B9C88
 #define g_glow_context                       D_L09_001BD700
@@ -281,7 +281,7 @@
 #define g_beam_strip_buffers                 D_L09_00256510
 #define g_track_entry_ids                    D_L09_00257110
 #define g_hero_l09_state_records             D_L09_0025E880
-#define g_hero_l09_state_block               D_L09_0025EA90
+#define g_hero_joint_eases_l09               D_L09_0025EA90
 #define g_hero_state_def_table               D_L09_00260610
 #define g_hero_state_float_sequences         D_L09_002607A0
 #define g_hero_state_data_block              D_L09_00260930

@@ -5,6 +5,8 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/ui.h"
+#include "globals/game_flag_table.h"
+#include "structs/usage_stat.h"
 /* Per-frame update of a Maktar Nebula object. State 0 sets up its timers; state 1 runs a
    series of tests on its state record and two global records, calling hud_queue_hint_message,
    subtitle_request_voice_line and TriggerSubtitleInCuboid with the ids listed below.
@@ -16,8 +18,7 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 extern char g_hero_state_ptr[];
-typedef struct HintFlags { u8 pad[0x75]; u8 intro, timers; u8 pad77[5]; u8 hint; } HintFlags;
-extern HintFlags g_game_flag_table;
+extern GameFlagTable g_game_flag_table;
 typedef struct HintHistory {
     char pad0[0xf0];
     u16 countF0; char padF2[2]; u32 timeF4; u32 levelsF8;
@@ -28,13 +29,6 @@ typedef struct HintHistory {
     char pad15E[0x162]; s32 value2C0;
     char pad2C4[0x358]; u32 time61C;
 } HintHistory;
-typedef struct PlayerHistory {
-    char pad0[0x54]; u16 count54;
-    char pad56[0x9a]; u16 countF0; char padF2[2]; u32 timeF4;
-    char padF8[0xb0]; u32 time1A8;
-    char pad1AC[0x10]; u16 count1BC; char pad1BE[2]; u32 time1C0;
-    char pad1C4[4]; u16 count1C8; char pad1CA[2]; u32 time1CC;
-} PlayerHistory;
 typedef struct HintState {
     char pad0[0x10];
     s32 value10;
@@ -71,7 +65,7 @@ typedef struct HintState {
     s32 value9C;
 } HintState;
 extern HintHistory g_subtitle_history;
-extern PlayerHistory g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern u32 g_current_map_index[] __attribute__((sda));
 extern u32 g_frame_counter[] __attribute__((sda));
 extern u32 timer_sda SDATA(D_001A7390);
@@ -98,8 +92,8 @@ void hint_trigger_update(Moby *moby) {
         int mode=level_get_table_entry_short(2);
         if(mode==2 && level_get_table_entry_short(0)!=mode) {
             base=(HintHistory *)&g_game_flag_table;
-            if(!(((HintFlags *)base)->intro&4) && IsPointInCuboid(g_hero.motion.pos,hints->value9C) && (g_frame_counter[0]-g_progress_statistics.time1CC>432000 || !g_progress_statistics.count1C8)) {
-                ((HintFlags *)base)->intro|=4;hud_queue_hint_message(0xa3c,0x93);
+            if(!(((GameFlagTable *)base)->intro&4) && IsPointInCuboid(g_hero.motion.pos,hints->value9C) && (g_frame_counter[0]-g_progress_statistics[38].last_time>432000 || !g_progress_statistics[38].count)) {
+                ((GameFlagTable *)base)->intro|=4;hud_queue_hint_message(0xa3c,0x93);
             }
         }
         base=&g_subtitle_history;
@@ -126,7 +120,7 @@ void hint_trigger_update(Moby *moby) {
         }
         TriggerSubtitleInCuboid(0x9bf,0x16,2,hints->value10,hints->value14);
         if(g_subtitle_history.count120<65535) {
-            if(g_progress_statistics.count54>=3 || IsPointInCuboid(g_hero.motion.pos,hints->value24))g_subtitle_history.count120=65535;
+            if(g_progress_statistics[7].count>=3 || IsPointInCuboid(g_hero.motion.pos,hints->value24))g_subtitle_history.count120=65535;
             else if(IsPointInCuboid(g_hero.motion.pos,hints->value20)) {
                 if(timer_sda-g_subtitle_history.time124>1080 || !g_subtitle_history.time124)subtitle_request_voice_line(0x9c1,0x18);
                 else if(g_subtitle_history.time124<timer_sda)g_subtitle_history.time124=timer_sda;
@@ -141,17 +135,17 @@ void hint_trigger_update(Moby *moby) {
         TriggerSubtitleInCuboid(0x9c4,0x1b,0,hints->value44,-1);
         if(arena_is_challenge_running(g_moby_l02_pool+(hints->value68<<8))) {
             if(fast_dec_word_timer(&hints->value94) && (((g_game_flag_table.timers>>g_current_map_index[0])^1)&1)) {
-                if(!g_progress_statistics.countF0 || g_frame_counter[0]-g_progress_statistics.timeF4>42000)hud_queue_hint_message(0x9c9,0x20);
+                if(!g_progress_statistics[20].count || g_frame_counter[0]-g_progress_statistics[20].last_time>42000)hud_queue_hint_message(0x9c9,0x20);
                 g_game_flag_table.timers|=1<<g_current_map_index[0];
             }
-            if(chainblade_is_state_active(g_moby_l02_pool+(hints->value6C<<8)) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && fast_dec_word_timer(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
+            if(chainblade_is_state_active(g_moby_l02_pool+(hints->value6C<<8)) && (!g_progress_statistics[37].count || g_frame_counter[0]-g_progress_statistics[37].last_time>72000) && fast_dec_word_timer(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
         }
         if(g_tether_lock_active) {
             if(IsPointInCuboid(g_hero.motion.pos,hints->value4C) && !g_subtitle_history.count15C) {hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
             if(fast_dec_word_timer(&hints->value90)){hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
-            if(g_frame_counter[0]-g_progress_statistics.time1A8<60)hints->value90=216000;
+            if(g_frame_counter[0]-g_progress_statistics[35].last_time<60)hints->value90=216000;
         }
-        if(IsPointInCuboid(g_hero.motion.pos,hints->value78) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
+        if(IsPointInCuboid(g_hero.motion.pos,hints->value78) && (!g_progress_statistics[37].count || g_frame_counter[0]-g_progress_statistics[37].last_time>72000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
         if(IsPointInCuboid(g_hero.motion.pos,hints->value38))g_game_flag_table.hint=1;
         if(g_item_owned_flags[ITEM_TRACTOR_BEAM])TriggerSubtitleInCuboid(0x9f1,0x48,2,hints->value7C,-1);
         if(g_frame_l02_counter<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(g_hero.motion.pos,hints->value80)) {

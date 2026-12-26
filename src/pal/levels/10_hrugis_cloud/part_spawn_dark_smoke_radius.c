@@ -1,14 +1,13 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 /* part_spawn_dark_smoke_radius_pal, the PAL copy of part_spawn_dark_smoke_radius: the same C, where rename-macro SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; scale (func_00335200(1, 10)); scale func_00335200(40, 70); rename func_003091E8 becomes fast_arc_tan; rename func_003352B8 becomes math_random_signed_float_range; rename func_00335258 becomes math_random_float_range; rename func_00309B38 becomes FastAddRotations; rename func_0033D090 becomes vec_build_spherical_offset; rename func_00348DA0 becomes part_spawn_spinning_spark_pal; rename func_00335200 becomes math_random_int_range; rename func_00309C90 becomes FloatToInt; rename func_00309C80 becomes IntToFloat. */
 
-
-extern CameraPosition g_effect_camera;
+extern CameraSystem g_camera_l10_state;
 extern unsigned char *g_smoke_particle_colors;
 extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
                                     void *, int, void *, int, int);
@@ -21,8 +20,8 @@ void part_spawn_dark_smoke_radius_pal(Moby *object, int joint, float radius) {
     unsigned char *data;
 
     *(VecQuad *)initial = *(VecQuad *)object->position;
-    heading = fast_arc_tan(g_effect_camera.position[0] - object->position[0],
-                            g_effect_camera.position[1] - object->position[1]);
+    heading = fast_arc_tan(g_camera_l10_state.pos[0] - object->position[0],
+                            g_camera_l10_state.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,7 +11,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/particles.h"
-
+#include "structs/camera.h"
 
 typedef struct {
     char pad_00[0x60];
@@ -24,7 +23,6 @@ typedef struct {
     char pad_78[0x14];
 } L00PickupState;
 
-
 extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
 extern void part_reset_effects(int, int, int);
@@ -32,7 +30,6 @@ extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_pickup_sound_last_frame[] __attribute__((sda));
 
 #define RAC2_T_VEC16_FC936841D
-
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -46,18 +43,15 @@ typedef struct AnalysisConditionalContext {
     unsigned int active_24;
 } AnalysisConditionalContext;
 
-
 typedef struct ClearedRecord {
     unsigned char prefix_00[0x48];
     unsigned int field_48;
     unsigned char suffix_4C[4];
 } ClearedRecord;
 
-extern CameraShake g_camera_l00_state;
-
+extern CameraSystem g_camera_l00_state;
 
 extern ClearedRecord g_spark_record_table[];
-
 
 extern void ref_L00_003CC030_00(char *);
 
@@ -67,7 +61,6 @@ extern void ref_L00_003CC030_00(char *);
 #endif
 
 /* Measured partial layout; original type and game role are unknown. */
-
 
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Draws the owner's effect while it is active. */
@@ -79,7 +72,6 @@ void owner_effect_draw_active(AnalysisOwner *owner)
     }
 }
 
-
 /* Clears one word of each of three hundred 80-byte records, from the last one down. */
 void part_clear_spark_records(void)
 {
@@ -88,7 +80,6 @@ void part_clear_spark_records(void)
     for (i = 299; i >= 0; i--)
         g_spark_record_table[i].field_48 = 0;
 }
-
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void gfx_reset_render_state(WorldQuad *record)
@@ -158,12 +149,12 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(position + 0),
-                                g_camera_l00_state.position[1] - *(float *)(position + 4));
+    first_angle = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(position + 0),
+                                g_camera_l00_state.pos[1] - *(float *)(position + 4));
     *(float *)(work + 0xD8) = first_angle;
 
-    distance = vec_distance_xy(position, &g_camera_l00_state.position[0]);
-    second_angle = fast_arc_tan(distance, g_camera_l00_state.position[2] - *(float *)(position + 8));
+    distance = vec_distance_xy(position, &g_camera_l00_state.pos[0]);
+    second_angle = fast_arc_tan(distance, g_camera_l00_state.pos[2] - *(float *)(position + 8));
     *(float *)(work + 0xD0) = alpha;
     *(float *)(work + 0xD4) = -second_angle;
 
@@ -217,7 +208,6 @@ void proximity_trigger_update(char *object)
         }
     }
 }
-
 
 /* Checks whether a pickup object has just added to the stock counter of its item kind: plays the
    single or multiple pickup sound, and when the amount exceeds the limit marks the object as

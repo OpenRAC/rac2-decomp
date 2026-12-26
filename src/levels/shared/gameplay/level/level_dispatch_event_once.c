@@ -1,10 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
+#include "globals/game_flag_table.h"
 
-/* The first table column uses a GP address; the other columns use absolute
- * addresses. Keep the compiler at -G8 and assemble with -G64 for this table. */
-typedef struct { unsigned char pad[0x9C]; unsigned char bits; } Flags;
-extern Flags g_game_flag_table;
+extern GameFlagTable g_game_flag_table;
 extern int g_current_map_index __attribute__((section(".sdata")));
 extern int g_map_event_flag __attribute__((section(".sdata")));
 extern int g_grid_clear_rect_a[] __attribute__((section(".sdata")));

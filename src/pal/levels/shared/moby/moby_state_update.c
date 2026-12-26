@@ -6,6 +6,7 @@
 #include "game/text.h"
 #include "game/hero.h"
 #include "game/render.h"
+#include "structs/camera.h"
 /* moby_state_update_pal, the PAL copy of moby_state_update: the same C, where rename part_spawn_spark_side becomes part_spawn_spark_side_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename part_spawn_blast_effect_moby becomes part_spawn_blast_effect_moby_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_pal. */
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -28,12 +29,7 @@ extern float g_moby_pulse_speed_b MACRO_ADDR;
 extern char g_str_moby_format[];
 extern int g_frame_l16_counter MACRO_ADDR;
 extern int g_last_frame_counter MACRO_ADDR;
-typedef struct {
-    u8 pad[0x160]; float strength; int pad164;
-    int duration, timer; u8 pad170[0x10];
-    float damping; int pad184, lifetime;
-} EffectControls;
-extern EffectControls g_camera_l16_state;
+extern CameraSystem g_camera_l16_state;
 extern u8 g_particle_template[] MACRO_ADDR;
 extern float g_camera_l16_position[4];
 extern float moby_get_linked_float(const u8 *);
@@ -125,11 +121,11 @@ void moby_state_update_pal(Moby *object)
                 part_spawn_blast_effect_moby_pal(object,point,normal,0.0f);
                 FastVecAdd(point,point,step);
             }
-            g_camera_l16_state.damping=0.1f;
-            g_camera_l16_state.lifetime=75;
-            g_camera_l16_state.strength=0.2f;
-            g_camera_l16_state.duration=50;
-            g_camera_l16_state.timer=0;
+            g_camera_l16_state.shake[2].amplitude=0.1f;
+            g_camera_l16_state.shake[2].frames=75;
+            g_camera_l16_state.shake[0].amplitude=0.2f;
+            g_camera_l16_state.shake[0].frames=50;
+            g_camera_l16_state.shake[0].frames_max=0;
             mat_get_euler_angles(object->rot_rows,object->rot);
             part_spawn_masked_debris_pal((char *)object,0xFFF,(float *)g_particle_template,255,2.0f,4.0f,10.0f,20.0f);
             state->counter=0;

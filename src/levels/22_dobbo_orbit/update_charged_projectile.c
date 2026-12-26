@@ -8,6 +8,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/charged_shot_screen_effect.h"
 
 extern void part_spawn_random_direction_effect(void *, float, float);
 extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
@@ -28,8 +29,7 @@ extern int g_homing_handle_hero __attribute__((sda)), g_homing_handle_other __at
 extern int g_homing_voice_player __attribute__((sda)), g_homing_voice_other __attribute__((sda));
 extern float g_homing_factor_normal __attribute__((sda)), g_homing_factor_charged __attribute__((sda));
 extern int g_hero_flag_a MACRO_ADDR;
-typedef struct { int enabled; unsigned int color; unsigned long long counter; } ChargeFx413;
-extern ChargeFx413 g_charged_shot_screen_effect[] __attribute__((sda));
+extern ChargedShotScreenEffect g_charged_shot_screen_effect[] __attribute__((sda));
 extern int g_charged_shot_active;
 extern int g_frame_l22_counter;
 extern float g_homing_shot_knockback_value;
@@ -94,9 +94,9 @@ void UpdateChargedProjectile(Moby *moby)
             }
             if (pvars->charge_frames<50) {
                 int alpha=g_charged_shot_screen_effect[0].color>>24;
-                if (!g_charged_shot_screen_effect[0].counter && alpha==255) alpha=37;
+                if (!g_charged_shot_screen_effect[0].command && alpha==255) alpha=37;
                 if (alpha<36) alpha++; else alpha=37;
-                g_charged_shot_screen_effect[0].counter=0x1F00000042ULL;
+                g_charged_shot_screen_effect[0].command=0x1F00000042ULL;
                 g_charged_shot_screen_effect[0].color=(g_charged_shot_screen_effect[0].color&0xFFFF00)|(alpha<<24);
             } else g_charged_shot_screen_effect[0].color |= 0xFF000000;
             if (pvars->light != -1) {

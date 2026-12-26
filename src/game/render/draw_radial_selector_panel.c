@@ -4,6 +4,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/radial_menu_pages.h"
+#include "globals/radial_positions.h"
+#include "globals/radial_labels.h"
 /* DrawRadialSelectorPanel (3,056 bytes, 28 places): the radial weapon-select panel. Own unit:
  * -O2 -G8 -ffunction-sections -frac2-cse2-keep-const-vars -frac2-sched-barrier-anti
  * (config/cflags.txt; docs/build/compiler-notes.md). b1/b2 keep their own 0x8710 copies in
@@ -12,14 +15,11 @@
  */
 #include "structs/ui.h"
 
-typedef struct { int xy[8][2]; } RadialPositions;
-typedef struct { int ids[8]; } RadialLabels;
-typedef struct { int icon, frame; int rest[5]; } RadialItem;
 extern RadialPositions g_radial_positions;
 extern RadialLabels g_radial_labels;
 extern short g_weapon_wheel_slot_state[] __attribute__((sda));
 extern int g_radial_slot_count;
-extern RadialItem **g_radial_menu_pages;
+extern RadialMenuPages **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern UiState *g_ui;
 extern float g_hud_scale;
@@ -94,8 +94,8 @@ int DrawRadialSelectorPanel(unsigned char *menu)
         draw_background((char *)image_table_find((char *)g_ui + b3, 16), colors[0], one, one, (float)previous, scale, half);
         {
             int k = *(int *)(menu+0x74);
-            AppendScreenRectPacket(positions.xy[k][0],(int)((float)positions.xy[k][1]*g_hud_scale+half),
-                positions.xy[k][0]+33,(int)((float)(positions.xy[k][1]+7)*g_hud_scale+half),colors[0],0);
+            AppendScreenRectPacket(positions.unk_000[k][0],(int)((float)positions.unk_000[k][1]*g_hud_scale+half),
+                positions.unk_000[k][0]+33,(int)((float)(positions.unk_000[k][1]+7)*g_hud_scale+half),colors[0],0);
         }
     }
     selectedAvailable = 0;

@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/camera.h"
 
 /* UpdateOceanWaterSheet updates the level's water sheet; RAC1's ocean_pokitaru_update
  * (homing_missile_and_water_sheet.c) is its counterpart. Its draw callback is
@@ -36,7 +37,7 @@ typedef struct {
 
 extern void DrawOceanWaterSheet(void *);
 
-extern OceanCamera g_camera_state;
+extern CameraSystem g_camera_l06_state;
 extern int g_water_state_word;
 extern int g_current_map_index __attribute__((sda));
 extern float g_frame_delta_scale __attribute__((sda));
@@ -53,7 +54,7 @@ extern float g_ocean_layer_scales[] SDATA(D_L06_001B0060);
 /* Layer scroll speeds: retail reads the u column through $gp and the v column
  * (0x001B0074) through an absolute address, so the table has both views. */
 extern OceanUV g_ocean_uv_speeds[] __attribute__((sda));
-extern OceanUV D_L06_001B0070_gp[] SDATA(D_L06_001B0070);
+extern OceanUV g_ocean_uv_speeds_gp[] SDATA(D_L06_001B0070);
 
 /* Per-frame update of a water sheet moby: sets up its layer offsets on the first call, tells the
    hero state whether the sheet's water applies to him, scrolls the two texture layers with
@@ -82,7 +83,7 @@ void UpdateOceanWaterSheet(Moby *moby)
             g_water_layer_offsets[i].u = 0.0f;
             g_water_layer_offsets[i].v = 0.0f;
         }
-        qcopy(&g_water_prev_camera_pos, &g_camera_state.pos);
+        qcopy(&g_water_prev_camera_pos, (OceanCamera *)&g_camera_l06_state.pos);
         g_water_l06_base_height = vars->level;
         return;
     }
@@ -91,7 +92,7 @@ void UpdateOceanWaterSheet(Moby *moby)
         return;
     }
     if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea) && g_current_map_index != 13 &&
-        (vars->water_id != 0 || g_camera_state.angle > 0.031f || g_camera_state.angle < -1.62f ||
+        (vars->water_id != 0 || g_camera_l06_state.rot[2] > 0.031f || g_camera_l06_state.rot[2] < -1.62f ||
          (unsigned int)(g_hero.state.control_mode - 17) < 2)) {
         g_hero.dive_lockout = 0;
         return;
@@ -106,9 +107,9 @@ void UpdateOceanWaterSheet(Moby *moby)
             scroll_range = 32.0f;
     }
     g_hero.dive_lockout = 2;
-    FastVecSub(&camera_motion, &g_camera_state.pos, &g_water_prev_camera_pos);
-    qcopy(&g_water_prev_camera_pos, &g_camera_state.pos);
-    if (!(g_camera_state.pos.f[2] > vars->limit))
+    FastVecSub(&camera_motion, (OceanCamera *)&g_camera_l06_state.pos, &g_water_prev_camera_pos);
+    qcopy(&g_water_prev_camera_pos, (OceanCamera *)&g_camera_l06_state.pos);
+    if (!(g_camera_l06_state.pos[2] > vars->limit))
         return;
     for (i = 0; i < 2; i++) {
         float layer_scale = g_ocean_layer_scales[i] + g_ocean_layer_scales[i];
@@ -131,7 +132,7 @@ void UpdateOceanWaterSheet(Moby *moby)
     wave_angle = IntToFloat(g_game_l06_frame_counter % 360) * 0.017444445f - 3.14f;
     g_water_surface_height = g_water_l06_base_height + FastSin(wave_angle) * vars->amplitude;
     for (i = 0; i < 2; i++) {
-        g_water_layer_offsets[i].u += D_L06_001B0070_gp[i].u * g_frame_delta_scale;
+        g_water_layer_offsets[i].u += g_ocean_uv_speeds_gp[i].u * g_frame_delta_scale;
         if (g_water_layer_offsets[i].u > 1.0f)
             g_water_layer_offsets[i].u -= 1.0f;
         if (g_water_layer_offsets[i].u < -1.0f)

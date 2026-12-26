@@ -1,11 +1,11 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 
 /* In its own unit: level 00's copy calls heavy_lancer_update where the boot calls
    flyer_alert_group_on_death, so that callee must stay an external here. */
@@ -14,7 +14,7 @@
 #define RAC2_T_STATE_001B5200
 #endif
 
-extern CameraShake g_active_camera;
+extern CameraSystem g_active_camera;
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
@@ -77,7 +77,7 @@ int flyer_init_check_death(Moby *self)
         moby_set_state(self, 2, 0);
         if (self->next_seq) anim_start_blended(self, 0, 0, 0);
     }
-    if (self->in_view && fast_vec_dist(self->position, g_active_camera.position) < 48.0f) {
+    if (self->in_view && fast_vec_dist(self->position, g_active_camera.pos) < 48.0f) {
         moby_update_ground_check(self); self->shadow_range = 45;
     }
     dead = (unsigned char)*(char *)&data->info.morph == 2;

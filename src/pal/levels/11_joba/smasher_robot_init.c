@@ -95,8 +95,6 @@ void smasher_robot_init_pal(Moby *object, int mode, int active) {
 
 
 extern void arena_add_waiting_fighter(s32 a0, int a1);
-extern s32 func_441868(s32 a0, s32 a1);
-extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 extern s32 g_tribe_group_limit[] __attribute__((sda));
 extern s32 arena_consume_waiting_fighter(u8 *, s32);
 extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);

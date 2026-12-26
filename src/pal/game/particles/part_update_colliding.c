@@ -6,20 +6,19 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct { float x, y, z, w; } Vec4_BE400 __attribute__((aligned(16)));
-typedef struct { Vec4_BE400 motion; float r, g, b, alpha; } State_BE400;
+typedef struct { Vec4 motion; float r, g, b, alpha; } State_BE400;
 typedef struct {
     unsigned char pad0[4]; int colour; unsigned char ticks, pad9; short timer;
     float size; VecQuad position; State_BE400 state;
 } Particle_BE400;
-extern Vec4_BE400 g_coll_hit_position;
+extern Vec4 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));
 
 /* Updates a hot colliding particle: it moves, stops on hitting a wall, cools its colour toward black and dies when faded out (PAL: 50 Hz timings). */
 void part_update_colliding_pal(Particle_BE400 *particle)
 {
-    Vec4_BE400 next, correction;
-    Vec4_BE400 *position, *collisionPosition, *direction;
+    Vec4 next, correction;
+    Vec4 *position, *collisionPosition, *direction;
     State_BE400 *state;
     float r, g, b;
     int negative;
@@ -35,12 +34,12 @@ void part_update_colliding_pal(Particle_BE400 *particle)
         g = -g;
         b = -b;
     }
-    position = (Vec4_BE400 *)&particle->position;
+    position = (Vec4 *)&particle->position;
     vec_transform_or_copy(position, position);
     particle->size += -120.00001f;
     FastVecAdd(&next, position, &state->motion);
     collisionPosition = position;
-    if (state->motion.x != 0.0f || state->motion.y != 0.0f || state->motion.z != 0.0f) {
+    if (state->motion.f[0] != 0.0f || state->motion.f[1] != 0.0f || state->motion.f[2] != 0.0f) {
         if (CollLine(collisionPosition, &next, 2, (int)g_hero.moby, 0)) {
             particle->position = *(VecQuad *)&g_coll_hit_position;
             vec_clear_128(&state->motion);
@@ -51,22 +50,22 @@ void part_update_colliding_pal(Particle_BE400 *particle)
                 float scale;
                 direction = &correction;
                 gravity_get_up_direction((char *)collisionPosition, (char *)direction, 0);
-                scale = state->motion.w;
+                scale = state->motion.f[3];
                 if (scale != 0.0f) scale = -scale;
                 else scale = 0.009072f;
                 FastVecScale(direction, direction, scale);
                 FastVecAdd(&state->motion, &state->motion, direction);
             } else {
-                float acceleration = state->motion.w;
-                if (acceleration != 0.0f) state->motion.z += acceleration;
-                else state->motion.z += -0.009072f;
+                float acceleration = state->motion.f[3];
+                if (acceleration != 0.0f) state->motion.f[2] += acceleration;
+                else state->motion.f[2] += -0.009072f;
             }
         }
     }
     if (state->alpha <= 0.0f ||
         FastDecTimer(&particle->timer) ||
         particle->size < 0.0f ||
-        next.x < 0.01f || next.y < 0.01f || next.z < 0.01f) {
+        next.f[0] < 0.01f || next.f[1] < 0.01f || next.f[2] < 0.01f) {
         part_kill(particle);
         return;
     }

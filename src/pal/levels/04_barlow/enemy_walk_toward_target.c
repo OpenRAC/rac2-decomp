@@ -53,9 +53,6 @@ extern u8 g_barlow_path_vectors_c[];
 extern u8 g_barlow_l04_path_vectors_d_2[];
 extern u8 g_barlow_l04_path_points_a_2[];
 extern u8 g_barlow_l04_path_points_b_2[];
-extern f32 func_30F468(f32 a, f32 b);
-extern f32 func_30FE88(f32 a, f32 b);
-extern f32 func_30FE40(f32 a, f32 b);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
 
 /* Walks the object toward a target while turning to face it. Returns 1 when it has arrived and finished turning, or when it has been stuck for too long (PAL: 50 Hz timings). */
@@ -101,7 +98,6 @@ int enemy_walk_toward_target_pal(Moby *moby, void *target, f32 desired_heading, 
 extern void gfx_update_color_fade_pal(void *moby, void *a1);
 extern void value_set_and_smooth_pal(void *moby, void *a1, s32 a2, s32 a3, f32 f12);
 extern s32 g_game_tick_counter[] __attribute__((sda));
-extern s32 func_342228(void *moby, void *a1);
 extern u16 *g_moby_l04_group_lists[];
 
 /* Counts down the object's timers, ages the object by one tick and updates its animation blending (PAL: rates for 50 Hz). */

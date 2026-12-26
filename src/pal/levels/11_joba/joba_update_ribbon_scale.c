@@ -6,10 +6,10 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "globals/d_l11001b359c_gp.h"
 
-typedef struct { u8 pad0[0x10]; float position[4]; u8 pad20[0x11]; u8 enabled; u16 mask, flags; u8 rest[0xCA]; } JobaRecord461E8;
-extern JobaRecord461E8 *g_moby_l11_table __attribute__((section(".sdata")));
-extern JobaRecord461E8 *D_L11_001B359C_GP SDATA(D_L11_001B359C);
+extern DL11001b359cGp *g_moby_l11_table __attribute__((section(".sdata")));
+extern DL11001b359cGp *g_moby_l11_table_gp SDATA(D_L11_001B359C);
 extern u8 *g_path_l11_table[];
 extern float g_ribbon_scale_target_a __attribute__((sda)), g_ribbon_scale_target_b __attribute__((sda));
 extern float g_ribbon_scale_approach_rate __attribute__((sda)), g_ribbon_phase_speed __attribute__((sda));
@@ -45,8 +45,8 @@ void joba_update_ribbon_scale_pal(Moby *object)
     case 4:
         ApproachValue(&state->previous,g_ribbon_scale_target_a,g_ribbon_scale_approach_rate);
         if (math_fabs((state->previous)-g_ribbon_scale_target_a)<0.01f) {
-            D_L11_001B359C_GP[state->center_moby].flags|=1;
-            D_L11_001B359C_GP[state->center_moby].enabled=0;
+            g_moby_l11_table_gp[state->center_moby].flags|=1;
+            g_moby_l11_table_gp[state->center_moby].enabled=0;
             state->crowd_mood=0;
         }
         break;

@@ -10,16 +10,16 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/particle_template.h"
 
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
-typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { VecQuad position,offset; HitInfo request; VecQuad direction; } MarkerWorkspace;
-extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
+extern void make_hit_descriptor(char *,int,int,float,ParticleTemplate *);
 extern void gfx_draw_pulsing_glow_strip(void *);
 extern int g_current_map_index;
 
 extern char *g_aim_target_moby NOT_SDA;
-extern Quad16 g_particle_template MACRO_ADDR;
+extern ParticleTemplate g_particle_template MACRO_ADDR;
 extern float g_marker_spin_speed __attribute__((sda));
 extern float g_marker_l16_rise_speed __attribute__((sda));
 extern float g_marker_drift_rate __attribute__((sda));
@@ -60,7 +60,7 @@ active:
             ((float *)&local.direction)[2]=0.0f;
             ((float *)&local.direction)[3]=1.0f;
             vec_scale_to_length(&local.direction,&local.direction,10.0f);
-            make_hit_descriptor((char *)&local.request,(int)object,1,10.0f,(Quad16 *)&local.direction);
+            make_hit_descriptor((char *)&local.request,(int)object,1,10.0f,(ParticleTemplate *)&local.direction);
             local.request.source_class=(u16)object->oclass;
             hero_record_play_counters();
         }

@@ -51,12 +51,6 @@ void part_emit_object_sparks_pal(char *obj, s32 count)
 extern u16 g_timed_effect_duration __attribute__((sda));
 extern s32 g_timed_effect_chance __attribute__((sda));
 extern s32 g_level_global_word __attribute__((sda));
-extern s32 func_32CAB0(s32 a0);
-extern s32 func_301700(float f12);
-extern s32 func_3006B8(char *a0, s32 a1);
-extern s32 func_338F10(char *a0, char *a1, s32 a2);
-extern s32 func_4461C0(s32 a0, char *a1);
-extern s32 func_448CE0(char *a0);
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((sda));
 extern s32 g_scene_effect_param_a __attribute__((sda));

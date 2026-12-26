@@ -29,7 +29,7 @@ void enemy_release_effect_record(Moby *self) {
     *(s32 *)&state->partner = 0;
     if (state->joint3_part.attached != 0) {
         state->joint3_part.scale_on = 0;
-        state->joint3_part.scale[0] = state->joint3_part.scale[1] = state->joint3_part.scale[2] = 1.0f;
+        state->joint3_part.scale.f[0] = state->joint3_part.scale.f[1] = state->joint3_part.scale.f[2] = 1.0f;
         moby_detach_manipulator(self, &state->joint3_part);
         FastMemSet(&state->joint3_part, 0, 0x40);
     }

@@ -11,6 +11,7 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "globals/dobbo_flags.h"
 
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
@@ -197,7 +198,6 @@ extern char g_dobbo_glow_offset[1] __attribute__((sda));
 /* The colour pair FastTweenColor blends. */
 extern s32 g_dobbo_glow_colors[2];
 
-
 typedef struct {
     s32 a, b;
 } ColorPair;
@@ -212,7 +212,6 @@ typedef struct {
 extern ColorPair g_dobbo_tint_colors[2];
 
 extern s32 g_frame_l09_counter;
-
 
 void dobbo_draw_pulsing_glows(Moby *a0);
 
@@ -287,7 +286,7 @@ void dobbo_draw_pulsing_glows(Moby *moby) {
                 if (entity->state != MOBY_DELETED) {
                     entity_vars = entity->pvars;
                     FastVecScale((char *)point, g_dobbo_glow_offset, entity_vars->axis_x[1]);
-                    transform_vector((char *)point, (char *)point, (char *)(entity_vars->joint0_turn.manip.offset));
+                    transform_vector((char *)point, (char *)point, (char *)(entity_vars->joint0_turn.manip.offset.f));
                     color = FastTweenColor(g_dobbo_glow_colors[0], g_dobbo_glow_colors[1],
                                       entity_vars->axis_x[3]);
                     gfx_l00_draw_billboard_quad((char *)point, color, entity_vars->axis_x[1] * 0.2f, 0.08f);
@@ -297,7 +296,6 @@ void dobbo_draw_pulsing_glows(Moby *moby) {
     }
 }
 
-extern void func_2EA750(float f12, void *a0, void *a1);
 extern int g_dobbo_spin_anim_id __attribute__((sda));
 extern int D_L09_001B15B8_4[] MACRO_ADDR;
 extern float g_dobbo_spin_turn_rate __attribute__((sda));
@@ -331,12 +329,11 @@ void dobbo_update_spin_direction(Moby *moby) {
     moby->alpha = g_dobbo_spin_angle_base + frame_offset + math_random_int_range(-9, 9);
     moby->flags |= 0x800;
     euler_rotation_basis(velocity, moby->rot);
-    func_2EA750(vars->unk_00, velocity, velocity);
-    func_2EA750(vars->unk_04, moby->rot_rows[1], moby->rot_rows[1]);
+    ((void (*)(float f12, void *a0, void *a1))vec_scale_to_length)(vars->unk_00, velocity, velocity);
+    ((void (*)(float f12, void *a0, void *a1))vec_scale_to_length)(vars->unk_04, moby->rot_rows[1], moby->rot_rows[1]);
 }
 
-typedef struct { u8 pad[0x464]; u8 spent[1]; } L09_CellFlags;
-extern L09_CellFlags g_dobbo_flags;
+extern DobboFlags g_dobbo_flags;
 extern u8 g_moby_nibble_table[];
 extern char *g_dobbo_point_table[] __attribute__((sda));
 extern void moby_set_flags_by_index(int a0, int a1, int a2, int a3);

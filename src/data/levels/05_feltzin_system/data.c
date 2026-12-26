@@ -5,7 +5,7 @@ char g_scene_spawn_entries[96] DATA_SECTION(D_L05_00294A90) = {
 #include "data_inc/D_L05_00294A90.inc"
 };
 
-s32 g_spawn_entry_table[1] DATA_SECTION(D_L05_002A1800) = {
+s32 D_L05_002A1800[1] DATA_SECTION(D_L05_002A1800) = {
 #include "data_inc/D_L05_002A1800.inc"
 };
 

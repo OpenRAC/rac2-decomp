@@ -19,7 +19,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/hero.h"
-
+#include "globals/request_queue_data.h"
 
 /* Measured partial view of the boss's private record, through offset 0x36f. */
 typedef struct {
@@ -75,14 +75,9 @@ typedef union {
     struct { float position[4], offset[4]; } vectors;
 } BossWork;
 
-typedef struct {
-    u8 prefix[0x30];
-    int field30, field34, field38, field3c, field40, field44;
-} BarlowUtilityQueueView;
-
 /* These resident scalars/pointer are outside the GP-relative range. */
 extern u8 g_game_flag_table[];
-extern BarlowUtilityQueueView g_request_l16_queue;
+extern RequestQueueData g_request_l16_queue;
 extern int g_snivelak_state;
 extern u8 *g_snivelak_target __attribute__((sda));
 extern float g_snivelak_path_speed_a __attribute__((sda));
@@ -117,7 +112,7 @@ extern void snivelak_fire_lobbed_shot(u8 *);
 extern int coll_is_behind_surface(u8 *);
 extern void snivelak_attach_child_to_parent_pose(u8 *, u8 *);
 extern void snivelak_launch_projectile(u8 *, void *, float);
-extern void transition_arm_shared(int, float, float);
+extern void start_white_fade_l16(int, float, float);
 extern void SetMobyAndGroupsEnabled(u8 *, int);
 extern void snivelak_part_update(u8 *);
 extern void snivelak_copy_bones_to_children(u8 *);
@@ -483,7 +478,7 @@ void snivelak_update(Moby *moby)
             part_spawn_blast_effect_moby(moby, work.vectors.position, work.vectors.offset, 0.0f);
             snd_play_from_class_bank(6, 0, (char *)moby, 0xf78);
         }
-        if (state->body[0x42] == state->body[0x43] && state->body[0x41] > 29) transition_arm_shared(5, 5.0f, 15.0f);
+        if (state->body[0x42] == state->body[0x43] && state->body[0x41] > 29) start_white_fade_l16(5, 5.0f, 15.0f);
         if (g_snivelak_room_fade >= 1.0f) {
             moby_set_state(moby, 18, -1);
             moby->in_view = 0;

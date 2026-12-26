@@ -5,7 +5,7 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern char g_hero_l20_extra_state[];
+extern char g_camera_l20_state[];
 extern float g_yeedil_camera_small_angle __attribute__((sda));
 extern float g_yeedil_camera_angle __attribute__((sda));
 extern float g_yeedil_camera_distance __attribute__((sda));
@@ -17,7 +17,7 @@ extern float math_approach_target_with_direction_mode(void *, float, float, floa
 void yeedil_boss_update_camera_pal(Moby *moby)
 {
     char *work = moby;
-    char *hero_extra = g_hero_l20_extra_state;
+    char *hero_extra = g_camera_l20_state;
     char *vars;
     float *dir_vec;
     float hero_angle, dir_angle, angle_diff, dir_x;

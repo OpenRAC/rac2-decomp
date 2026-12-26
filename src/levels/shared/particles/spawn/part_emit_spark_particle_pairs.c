@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/particle.h"
-#include "structs/camera_view.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 #define ANGLE_60 1.0471977f /* 60 degrees */
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
@@ -11,7 +11,7 @@
 #define WHITE 0x7F7F7F7F
 
 /* One record. KEPT: an array, because the compiler writes the size of a plain one into its output. */
-extern CameraPosition g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state[];
 extern int g_hero_locked_flag; /* set on a round world (assumed) */
 extern float g_spark_l00_speed_min_3 __attribute__((sda));
 extern float g_spark_l00_speed_max_3 __attribute__((sda));
@@ -37,7 +37,7 @@ void part_emit_spark_particle_pairs(char *position, int count, int mode)
     Particle *particle;
 
     /* The way to the camera without its part along the axis, which is up (assumed). */
-    FastVecSub(direction, g_camera_l00_state->position, position);
+    FastVecSub(direction, g_camera_l00_state->pos, position);
     if (g_hero_locked_flag == 0) {
         direction[2] = 0.0f;
         axis[0] = 0.0f;
@@ -74,7 +74,7 @@ void part_emit_spark_particle_pairs(char *position, int count, int mode)
                 }
                 particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, WHITE, 1, -side, velocity, g_spark_ground_effect_gravity, 0);
             } else {
-                FastVecSub(offset, g_camera_l00_state->position, point);
+                FastVecSub(offset, g_camera_l00_state->pos, point);
                 vec_scale_to_length(offset, offset, speed);
                 FastVecAdd(velocity, velocity, offset);
                 particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, BLUE, 0, side, velocity, g_spark_ground_effect_gravity, 0);
@@ -92,7 +92,7 @@ void part_emit_spark_particle_pairs(char *position, int count, int mode)
                 }
                 particle = part_spawn_ground_effect(point, 60, size * 0.21000001f, size * 0.7f, WHITE, 1, -side, velocity, g_spark_ground_effect_gravity, 0);
             } else {
-                FastVecSub(offset, g_camera_l00_state->position, point);
+                FastVecSub(offset, g_camera_l00_state->pos, point);
                 vec_scale_to_length(offset, offset, speed);
                 FastVecAdd(velocity, velocity, offset);
                 particle = part_spawn_ground_effect(point, 40, size * 0.25f, size, BLUE, 0, side, velocity, g_spark_ground_effect_gravity, 0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -9,15 +10,9 @@
 #include "game/camera.h"
 #include "pvars/feltzin_challenge.h"
 #include "game/moby.h"
+#include "globals/feltzin_challenge_state.h"
 
-typedef struct {
-    int id, pad4[4], count, pad18[3], enabled, pad28, pending;
-    float radius;
-    int pad34[6]; void *callbacks[3]; int pad58[8];
-    char *object; int pad7C[5]; int mode; int pad94[2];
-    int settings[4];
-} Control05;
-extern Control05 g_feltzin_challenge_state;
+extern FeltzinChallengeState g_feltzin_challenge_state;
 typedef struct {
     int id, a4, a8, aC, a10;
     char pad14[0x28 - 0x14];
@@ -25,7 +20,7 @@ typedef struct {
     int warmup, delay, first, second, third, fourth, fifth, timeout;
 } State05;
 extern unsigned char g_game_flag_table[];
-extern char g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 extern unsigned char g_ship_settings_byte_a[] __attribute__((sda)), g_ship_settings_byte_b[] __attribute__((sda)), g_ship_settings_byte_c[] __attribute__((sda));
 extern float g_ship_settings_float_c[] __attribute__((sda)), g_ship_settings_float_a[] __attribute__((sda)), g_ship_settings_float_d[] __attribute__((sda)), g_ship_settings_float_b[] __attribute__((sda));
 extern int g_ship_settings_word[] __attribute__((sda));
@@ -64,7 +59,7 @@ extern int g_feltzin_init_flag_b __attribute__((sda));
 extern int g_feltzin_mission_index __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 /* Per-frame update. The first frame resets the control record, the timers in the moby's state and
-   the saved mode record, picks the first usable g_spawn_entry_table entry and sets flags on the hero's
+   the saved mode record, picks the first usable g_ship_items_l05 entry and sets flags on the hero's
    moby; later frames run level_select_random_object and, after five settled frames, put the hero in action
    0x31 and dispatch on the mode in g_feltzin_menu_mode. */
 void feltzin_challenge_controller_update(Moby *object)
@@ -78,7 +73,7 @@ void feltzin_challenge_controller_update(Moby *object)
         object->draw_dist = 0x1FF;
         object->update_dist = 0xFF;
         object->state = 1;
-        g_feltzin_challenge_state.id = sub->unk_00;
+        g_feltzin_challenge_state.count = sub->unk_00;
         g_feltzin_challenge_state.radius = 8.0f;
         g_feltzin_menu_mode = -2;
         g_feltzin_challenge_state.enabled = 1;
@@ -110,8 +105,8 @@ void feltzin_challenge_controller_update(Moby *object)
         g_feltzin_challenge_state.object = object;
         hero_set_state_value_a(1);
         hero_set_state_value_b(0);
-        while (!*(int *)((u8 *)(g_spawn_entry_table + slot_find_active_in_chain(g_feltzin_active_slot_index)*40) + 0) ||
-               !*(short *)(g_spawn_entry_table + slot_find_active_in_chain(g_feltzin_active_slot_index)*40 + 0x1E))
+        while (!g_ship_items_l05[slot_find_active_in_chain(g_feltzin_active_slot_index)].is_active ||
+               !g_ship_items_l05[slot_find_active_in_chain(g_feltzin_active_slot_index)].is_selectable)
             g_feltzin_active_slot_index++;
         g_feltzin_reset_callback[0] = (int)feltzin_challenge_reset_free_records;
         g_feltzin_shutdown_callback[0] = (int)feltzin_challenge_shutdown;
@@ -181,7 +176,7 @@ void feltzin_challenge_controller_update(Moby *object)
     case 3:
         if (!cam_is_mode_active()) {
             g_feltzin_challenge_state.pending = 0;
-            g_feltzin_challenge_state.count++;
+            g_feltzin_challenge_state.wave++;
             object->state = 1;
         }
         break;

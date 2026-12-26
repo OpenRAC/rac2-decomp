@@ -8,10 +8,9 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-/* update_commanded_moby_pal, the PAL copy of UpdateCommandedMoby: the same C, where g_frame_counter, g_bot_frame_threshold and the tilt timer
-   are scaled to 50 Hz and the frame counts and turn_step are PAL's literals. */
-typedef struct { u16 count, padding; u32 tick, flags; } ChallengeProgress;
-extern ChallengeProgress g_subtitle_history[];
+#include "structs/usage_stat.h"
+#include "globals/target_counters.h"
+extern UsageStat g_subtitle_history[];
 typedef struct {
     u8 padding_0[0x20];
     float movement_scale;
@@ -82,12 +81,6 @@ typedef struct {
 } TargetMoby;
 extern u32 g_frame_counter;
 extern int g_current_map_index;
-/* Level statistics block. L03 reads and writes ints at +0, +4 and +8 from other functions, then
-   these five halfwords. Every counter sits at a nonzero offset, so its macro access stays two words. */
-typedef struct {
-    int words[3];
-    u16 near_player, active, near_940, near_93C, near_A59;
-} TargetCounters;
 extern TargetCounters g_target_counters __attribute__((sda));
 extern float g_bot_move_speed __attribute__((sda));
 extern float g_bot_chase_distance __attribute__((sda));
@@ -114,7 +107,6 @@ extern void mat_compute_side_step_offset(void *, void *, void *);
 extern void moby_compute_point_ahead_scaled(void *, void *);
 extern int group_is_state_word_matching(void *);
 extern void moby_place_held_object(void *);
-
 
 /* Updates a bot moby (Bridgebot, Gadgebot and similar) that follows the hero's commands: sets it up, counts it for challenges and switches its state. (PAL: frame counts scaled to 50 Hz) */
 void update_commanded_moby_pal(Moby *object)
@@ -231,43 +223,43 @@ void update_commanded_moby_pal(Moby *object)
     if (mob->mode == 4) g_target_counters.active++;
     if (g_subtitle_history[39].count < 65535 && mob->type == MOBY_CLASS_BRIDGEBOT && mob->state != 1 && moby_find_entity_nearby(object)) {
         if (g_subtitle_history[39].count != 0) {
-            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[39].tick > 900 || g_subtitle_history[39].tick == 0)
+            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[39].last_time > 900 || g_subtitle_history[39].last_time == 0)
                 subtitle_request_voice_line(0x9D0, 0x27);
-            else if (g_subtitle_history[39].tick < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[39].tick = ((s32)g_frame_counter * 5 + 2) / 6;
+            else if (g_subtitle_history[39].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[39].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
         } else {
             g_subtitle_history[39].count++;
-            if (g_subtitle_history[39].tick < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[39].tick = ((s32)g_frame_counter * 5 + 2) / 6;
-            g_subtitle_history[39].flags = (g_subtitle_history[39].flags | (1U << g_current_map_index)) | 0x80000000U;
+            if (g_subtitle_history[39].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[39].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            g_subtitle_history[39].level_mask = (g_subtitle_history[39].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
     if (g_subtitle_history[128].count < 65535 && mob->type == 0x93C /* moby class 2364 */ && mob->state != 1 && moby_find_nearest_entity_b(object)) {
         if (g_subtitle_history[128].count != 0) {
-            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[128].tick > 900 || g_subtitle_history[128].tick == 0)
+            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[128].last_time > 900 || g_subtitle_history[128].last_time == 0)
                 subtitle_request_voice_line(0xA29, 0x80);
-            else if (g_subtitle_history[128].tick < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[128].tick = ((s32)g_frame_counter * 5 + 2) / 6;
+            else if (g_subtitle_history[128].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[128].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
         } else {
             g_subtitle_history[128].count++;
-            if (g_subtitle_history[128].tick < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[128].tick = ((s32)g_frame_counter * 5 + 2) / 6;
-            g_subtitle_history[128].flags = (g_subtitle_history[128].flags | (1U << g_current_map_index)) | 0x80000000U;
+            if (g_subtitle_history[128].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[128].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            g_subtitle_history[128].level_mask = (g_subtitle_history[128].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
     if (g_subtitle_history[97].count < 65535 && mob->type == 0xA59 /* moby class 2649 */ && mob->state != 1 && moby_find_nearest_pickup_target(object)) {
         if (g_subtitle_history[97].count != 0) {
-            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[97].tick > 900 || g_subtitle_history[97].tick == 0)
+            if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[97].last_time > 900 || g_subtitle_history[97].last_time == 0)
                 subtitle_request_voice_line(0xA0A, 0x61);
-            else if (g_subtitle_history[97].tick < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[97].tick = ((s32)g_frame_counter * 5 + 2) / 6;
+            else if (g_subtitle_history[97].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[97].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
         } else {
             g_subtitle_history[97].count++;
-            if (g_subtitle_history[97].tick < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[97].tick = ((s32)g_frame_counter * 5 + 2) / 6;
-            g_subtitle_history[97].flags = (g_subtitle_history[97].flags | (1U << g_current_map_index)) | 0x80000000U;
+            if (g_subtitle_history[97].last_time < ((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[97].last_time = ((s32)g_frame_counter * 5 + 2) / 6;
+            g_subtitle_history[97].level_mask = (g_subtitle_history[97].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
     if (mob->state != 1 && vec_distance_xy(mob->position, (g_hero.motion.pos)) < 16.0f) {
         g_target_counters.near_player++;
         switch (mob->type) {
         case MOBY_CLASS_BRIDGEBOT: g_target_counters.near_940++; break;
-        case 0x93C /* moby class 2364 */: g_target_counters.near_93C++; break;
-        case 0xA59 /* moby class 2649 */: g_target_counters.near_A59++; break;
+        case 0x93C /* moby class 2364 */: g_target_counters.near_93_c++; break;
+        case 0xA59 /* moby class 2649 */: g_target_counters.near_a59++; break;
         }
     }
     permitted = 1;

@@ -37,7 +37,7 @@ void patrol_shooter_update(Moby *moby)
     path_data = g_path_list[vars->path];
     switch (moby->behavior) {
     case 0:
-        if (vars->is_turning_left == 1) {
+        if (vars->sees_near == 1) {
             if (vars->is_startled) {
                 vars->is_startled = 0;
                 PlayMobySound(11, 0, moby);
@@ -52,14 +52,14 @@ void patrol_shooter_update(Moby *moby)
         }
         break;
     case 1:
-        if (vars->is_turning_left == 1 || vars->is_turning_right == 1)
+        if (vars->sees_near == 1 || vars->sees_far == 1)
             actor_choose_idle_anim(moby);
         else if (vars->attack_delay == 0)
             moby->behavior = 0;
         vars->was_hit = 0;
         break;
     case 2:
-        if (vars->is_turning_left != 1 && vars->is_turning_right != 1 && ((s8)moby->anim_flags & MOBY_ANIM_ENDED)) {
+        if (vars->sees_near != 1 && vars->sees_far != 1 && ((s8)moby->anim_flags & MOBY_ANIM_ENDED)) {
             if (vars->path != -1)
                 vars->path_point = path_data[0] - 1;
             vars->alert_scale = 2.0f;
@@ -75,7 +75,7 @@ void patrol_shooter_update(Moby *moby)
             return;
         }
         if (hit_flags & 2) {
-            if (vars->is_turning_left == 1 || vars->is_turning_right == 1) {
+            if (vars->sees_near == 1 || vars->sees_far == 1) {
                 if (FastDiffRots(moby->rot[2],
                         fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                     vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {

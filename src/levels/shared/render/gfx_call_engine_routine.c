@@ -5,20 +5,18 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/particle_effect_slots_data.h"
 
 extern void text_draw_line(int, int y, u64 color, void *text, int character_limit, u64 texture, void *metrics);
 
 extern void gfx_append_draw_list_header(void);
 
-
 extern void menu_draw_pause_panels(s64);
-
 
 /* Calls the engine routine at 0x00284EA8 with no arguments. */
 void gfx_call_engine_routine(void) {
  gfx_append_draw_list_header();
 }
-
 
 /* Calls an engine routine with zero. */
 void gfx_call_engine_routine_zero(void) {
@@ -156,7 +154,6 @@ void gfx_run_draw_callbacks_third(void) {
         g_draw_callbacks_third[i](g_draw_callback_args_third[i]);
 }
 
-
 extern int measure_text_width(char *text, int length, char *charset);
 extern char g_text_font_first_set[];
 
@@ -187,9 +184,7 @@ int text_measure_width_first_font(void *first, void *second) {
  return text_measure_width_scaled(first, second, g_text_font_first_set);
 }
 
-
 extern unsigned long GetEffectTextureDescriptor(int);
-
 
 /* Draws coloured text at a screen position using the third character set. */
 void text_draw_coloured(int x, int y, unsigned long colour, char *text, int length) {
@@ -197,9 +192,7 @@ void text_draw_coloured(int x, int y, unsigned long colour, char *text, int leng
  text_draw_line(x, y, colour, text, length, texture, g_text_font_third_set);
 }
 
-
 extern void gfx_init_view_context(void);
-
 
 /* Refreshes the engine state and the view. */
 void gfx_refresh_engine_and_view(void) {
@@ -207,7 +200,6 @@ void gfx_refresh_engine_and_view(void) {
  gfx_init_view_context();
  UpdateViewContext();
 }
-
 
 /* Spawns a burst of sparks around an object, with colours picked by the palette number. */
 void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *velocityOffset,
@@ -261,24 +253,12 @@ void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *veloci
     }
 }
 
-
 /* Does nothing. */
 void level_no_op(void)
 {
 }
 
-
-/* Measured partial layout of the 0x20-byte slots of g_particle_l00_effect_slots. */
-typedef struct {
-    char pad_00[0x10];
-    unsigned short f10;
-    unsigned short f12;
-    char pad_14[4];
-    float f18;
-    char pad_1c[4];
-} Entry;
-
-extern Entry g_particle_l00_effect_slots[];
+extern ParticleEffectSlotsData g_particle_l00_effect_slots[];
 
 extern float ref_L00_002ED808_00(float, float);
 
@@ -287,18 +267,18 @@ extern void ref_L00_002ED808_01(void *, int, int);
 /* Steps the sixteen slots: eases the angle down by five degrees a tick and drops a slot
    when its countdown reaches zero. 0.087266475f is 0x3DB2B8C4 as retail materialises it. */
 void part_l00_update_effect_slots(void) {
-    Entry *entry = g_particle_l00_effect_slots;
+    ParticleEffectSlotsData *entry = g_particle_l00_effect_slots;
     int i = 15;
 
     do {
-        if ((short)entry->f10 > 0) {
-            entry->f18 = ref_L00_002ED808_00(entry->f18, 0.087266475f);
-            if ((short)entry->f10 >= 13)
-                entry->f12 += 5;
+        if ((short)entry->unk_010 > 0) {
+            entry->unk_018 = ref_L00_002ED808_00(entry->unk_018, 0.087266475f);
+            if ((short)entry->unk_010 >= 13)
+                entry->unk_012 += 5;
             else
-                entry->f12 -= 5;
-            entry->f10--;
-            if ((short)entry->f10 <= 0)
+                entry->unk_012 -= 5;
+            entry->unk_010--;
+            if ((short)entry->unk_010 <= 0)
                 ref_L00_002ED808_01(entry, 0, 0x20);
         }
         i--;
@@ -307,44 +287,44 @@ void part_l00_update_effect_slots(void) {
 }
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9850. */
-ASM_FUNC("asm/levels", func_L00_002EDC90);
+ASM_FUNC("asm/levels", scale_ticks);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fast_vector_math original assembly. */
-ASM_FUNC("asm/levels", func_L00_002EDCB8);
+ASM_FUNC("asm/levels", scale_by_frame_scale_sq);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9850. */
-ASM_FUNC("asm/levels", func_L00_002EDCC8);
+ASM_FUNC("asm/levels", scale_ticks_by_frame_scale_sq);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fast_vector_math original assembly. */
-ASM_FUNC("asm/levels", func_L00_002EDCF0);
+ASM_FUNC("asm/levels", multiply_global_scale);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9850. */
-ASM_FUNC("asm/levels", func_L00_002EDD00);
+ASM_FUNC("asm/levels", scale_game_frame_count);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fast_vector_math original assembly. */
-ASM_FUNC("asm/levels", func_L00_002EDD28);
+ASM_FUNC("asm/levels", scale_by_frame_time_level);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fast_vector_math original assembly. */
-ASM_FUNC("asm/levels", func_L00_002EDD38);
+ASM_FUNC("asm/levels", scale_by_frame_time_sq);
 
 /* math_max_float (the two-argument float maximum) is matched in its own
    unit, src/levels/shared/math/math_max_float.c: it needs the -O1 -ffast-math
    profile, which changes the other bodies of this file. */
 
-ASM_FUNC("asm/levels", func_L00_002EE058);
+ASM_FUNC("asm/levels", vector_max);
 
-ASM_FUNC("asm/levels", func_L00_002EE078);
+ASM_FUNC("asm/levels", vector_min);
 
 /* Original assembly: `sd; nop; jr $ra; sw` keeps a nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fast_vector_math original assembly. */
-ASM_FUNC("asm/levels", func_L00_002EE0C0);
+ASM_FUNC("asm/levels", clear_vector_xyz);
 
-ASM_FUNC("asm/levels", func_L00_002EE290);
+ASM_FUNC("asm/levels", vector_length_sq);
 
-ASM_FUNC("asm/levels", func_L00_002EE340);
+ASM_FUNC("asm/levels", is_point_in_sphere);
 
-ASM_FUNC("asm/levels", func_L00_002EE4D8);
+ASM_FUNC("asm/levels", clamp_vec_length_xy);
 
-ASM_FUNC("asm/levels", func_L00_002EE660);
+ASM_FUNC("asm/levels", pack_vector_s16);
 
 /* Turns `angle` toward `target` by at most `step` without overshooting, and returns the new
    angle. */

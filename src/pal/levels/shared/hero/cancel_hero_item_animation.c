@@ -9,7 +9,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/moby.h"
-
+#include "globals/item_matrix_buffers.h"
 
 extern unsigned char g_hero_state_target_view[];
 
@@ -42,11 +42,7 @@ typedef struct {
     unsigned char *firstMatrices;
     unsigned char *secondMatrices;
 } HeldAnimationSlot;
-typedef struct {
-    unsigned char first[0x600];
-    unsigned char second[0x600];
-} HeldMatrixBuffers;
-extern HeldMatrixBuffers g_item_matrix_buffers[];
+extern ItemMatrixBuffers g_item_matrix_buffers[];
 
 /* advances the held-item slots (following the item's held animation, fading the weight in, or out
  * after a cancel and releasing the slot at zero), then rebuilds the hero's held-pose basis: from

@@ -2,6 +2,7 @@
 #include "structs/collision.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/matrixgp.h"
 /* water_wave_update_pal, the PAL copy of water_wave_update: the same C, where wrap state[5] (({e}) * 8.0f). */
 #include "pvars/water_wave.h"
 #include "structs/weapon_row.h"
@@ -9,10 +10,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct { float rows[4][4]; } TodanoMatrix;
-extern TodanoMatrix g_water_wave_matrix __attribute__((sda));
+extern Matrixgp g_water_wave_matrix __attribute__((sda));
 /* The initialization uses GP addressing; updates use absolute field addresses. */
-extern TodanoMatrix matrixGP SDATA(D_L12_001AEE40);
+extern Matrixgp matrixGP SDATA(D_L12_001AEE40);
 extern int g_water_wave_state_id __attribute__((sda));
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern float g_water_wave_position[4] __attribute__((aligned(16), sda));

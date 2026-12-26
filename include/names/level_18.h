@@ -375,9 +375,9 @@
 #define g_fade_child_value                    D_L18_001B3730
 #define g_anim_entry_table_a                  D_L18_001B4E00
 #define g_anim_entry_table_b                  D_L18_001B5400
-#define g_hero_l18_state_extra                D_L18_001B9680
+#define g_camera_l18_state                    D_L18_001B9680
 #define g_camera_l18_position                 D_L18_001B97C0
-#define g_hero_matrix_source                  D_L18_001B97D8
+#define g_camera_l18_yaw                      D_L18_001B97D8
 #define g_hero_l18_view_space_height          D_L18_001B9A48
 #define g_hero_l18_attached_flag              D_L18_001B9A80
 #define g_scene_movables_state                D_L18_001BD4C0
@@ -410,7 +410,7 @@
 #define g_effect_ring_data_b                  D_L18_00257DA0
 #define g_item_l18_record_table               D_L18_00265380
 #define g_item_timer_records                  D_L18_002653E0
-#define g_hero_l18_motion_params              D_L18_00265590
+#define g_hero_joint_eases_l18                D_L18_00265590
 #define g_hero_l18_speed_value                D_L18_002655F0
 #define g_hero_turn_value                     D_L18_002655F4
 #define g_hero_l18_state_records              D_L18_00267110

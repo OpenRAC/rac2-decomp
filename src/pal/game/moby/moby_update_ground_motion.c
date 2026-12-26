@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-
+#include "structs/collision.h"
 
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
@@ -15,8 +15,7 @@ extern int CollLine(void *,void *,int,void *,int);
 extern float math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
 extern int coll_sweep_from_object(void *,float,void *,int,float,float,int,int,int);
 extern int coll_test_point(void *,float,int,void *);
-typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
-extern ImpactQueueState g_collision_hit;
+extern CollisionHit g_collision_hit;
 
 /* Steps motion, animation speed and collision response; returns motion flags. */
 int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
@@ -110,7 +109,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
     FastVecAdd(start,start,destination);
     coll_sweep_from_object(object,state->radius,start,0x4000000,1.0f,1.0f,0,1,0);
     if (state->radius<FastVecLength(state->velocity)) {
-        if (CollLine(original,destination,0x24,object,0)) qcopy(destination,&g_collision_hit.point);
+        if (CollLine(original,destination,0x24,object,0)) qcopy(destination,&g_collision_hit.point.q);
     }
     fallback=0;
     if (!coll_test_point(destination,state->radius,0x24,object)) {
@@ -119,14 +118,14 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
         if (!hit) goto finish;
     }
     flags|=4;
-    if (fallback) qcopy(object->position,&g_collision_hit.point);
-    else FastVecSub(object->position,&g_collision_hit.offset,offset);
+    if (fallback) qcopy(object->position,&g_collision_hit.point.q);
+    else FastVecSub(object->position,&g_collision_hit.pushed.q,offset);
     response=1.0f;
-    vec_scale_to_length(scratch.collision.normal,&g_collision_hit.normal,response);
+    vec_scale_to_length(scratch.collision.normal,&g_collision_hit.normal.q,response);
     if (0.7070000171661377f<=scratch.collision.normal[2]) {
         float projection=FastVecDot(state->velocity,scratch.collision.normal);
         if (projection<0.0f) {
-            if (!g_collision_hit.hit || g_collision_hit.flags>0) {
+            if (!g_collision_hit.moby || g_collision_hit.surface>0) {
                 qcopy(scratch.collision.ray_start,object->position); scratch.collision.ray_start[2]+=0.2f;
                 qcopy(ray_end,object->position); ray_end[2]-=2.0f;
                 if (CollLine(scratch.collision.ray_start,ray_end,2,object,0)) {
@@ -143,7 +142,7 @@ int moby_update_ground_motion_pal(Moby *object,HitReaction *state)
             vec_scale_to_length(scratch.collision.work,scratch.collision.normal,projection);
             FastVecSub(state->velocity,state->velocity,scratch.collision.work);
             if (state->phase==2) {
-                if (g_collision_hit.hit && g_collision_hit.flags<0) flags|=state->flags&1;
+                if (g_collision_hit.moby && g_collision_hit.surface<0) flags|=state->flags&1;
                 length=FastVecLength(state->velocity);
                 ApproachValue(&length,0.0f,state->fall_gravity_now);
                 vec_scale_to_length(state->velocity,state->velocity,length);

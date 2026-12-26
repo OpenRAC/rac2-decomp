@@ -2,6 +2,8 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/audio.h"
+#include "globals/page_preview.h"
+#include "globals/map_overlay_state.h"
 /* mission_list_update_us2, the USA v2.00 copy of mission_list_update: the same C, where opening a page's
    special screen also requires the active menu to be g_page_planet_missions or g_page_map. */
 #include "structs/menu.h"
@@ -33,27 +35,19 @@ typedef struct {
     int page;               /* 0x230: current page, 0..27 */
 } PageMap;
 
-
 typedef struct {
     u8 pad[0x30];
     int selection[28];      /* 0x30: selected row per page */
     int count;              /* 0xA0: rows on the current page */
 } PageMenu;
 
-typedef struct {
-    char pad[0x34];
-    int item;               /* 0x34 */
-    int pad38;
-    int timer;              /* 0x3C */
-} PagePreview;
-
-extern char g_map_overlay_state[];
+extern MapOverlayState g_map_overlay_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_page_planet_missions[];
 extern u8 g_page_map[];
 extern u8 g_map_visited_flags[] MACRO_ADDR;  /* page available, one byte per page */
-extern int g_request_flag_table[];            /* flag bits: bit (n & 31) of word n >> 2 */
+extern int g_scene_played_bits[];            /* flag bits: bit (n & 31) of word n >> 2 */
 extern int g_level_page_entry_value[];
 extern int g_loader_state_word;
 extern int g_current_map_index __attribute__((sda));
@@ -68,10 +62,10 @@ int mission_list_update_us2(PageMenu *menu)
     int previous_page, row_count, old_selection, next_page, mapped;
     PageMap *map;
 
-    previous_page = ((PageMap *)g_map_overlay_state)->page;
+    previous_page = g_map_overlay_state.level;
     if (g_menu_system.current->focus != menu) {
-        if (((PageMap *)g_map_overlay_state)->page < 28)
-            menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
+        if (g_map_overlay_state.level < 28)
+            menu->selection[g_map_overlay_state.level] = -1;
         return 0;
     }
     if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_menu_system.close_locked && (s32)g_menu_system.current != g_page_planet_missions)
@@ -79,7 +73,7 @@ int mission_list_update_us2(PageMenu *menu)
 
     /* Next and previous_page available page. */
     if (g_pad_state.pressed_unmasked & PAD_R1) {
-        for (next_page = ((PageMap *)g_map_overlay_state)->page + 1; next_page < 28; next_page++) {
+        for (next_page = g_map_overlay_state.level + 1; next_page < 28; next_page++) {
             if (g_map_visited_flags[next_page] || g_current_map_index == next_page) {
                 if (map_find_table_index(next_page) < 0)
                     return 0;
@@ -89,7 +83,7 @@ int mission_list_update_us2(PageMenu *menu)
         }
     }
     if (g_pad_state.pressed_unmasked & PAD_L1) {
-        for (next_page = ((PageMap *)g_map_overlay_state)->page - 1; next_page >= 0; next_page--) {
+        for (next_page = g_map_overlay_state.level - 1; next_page >= 0; next_page--) {
             if (g_map_visited_flags[next_page] || g_current_map_index == next_page) {
                 if (map_find_table_index(next_page) < 0)
                     return 0;
@@ -98,7 +92,7 @@ int mission_list_update_us2(PageMenu *menu)
             }
         }
     }
-    if (((PageMap *)g_map_overlay_state)->page != previous_page) {
+    if (g_map_overlay_state.level != previous_page) {
         snd_play_from_global_bank(3, 0, 0);
         menu_update_entry_states();
     }
@@ -110,24 +104,24 @@ int mission_list_update_us2(PageMenu *menu)
         u32 buttons = g_pad_state.pressed_unmasked;
         int *selections = menu->selection;
         {
-            int *entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            int *entry = &selections[g_map_overlay_state.level];
             old_selection = *entry;
             if (buttons & 0x1000)
                 *entry = (old_selection + row_count - 1) % row_count;
         }
         if (buttons & 0x4000) {
-            int *entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            int *entry = &selections[g_map_overlay_state.level];
             *entry = (*entry + 1) % menu->count;
         }
         {
-            int *entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            int *entry = &selections[g_map_overlay_state.level];
             if (*entry != old_selection)
                 snd_play_from_global_bank(3, 0, 0);
         }
-        if ((buttons & 0x5000) || ((PageMap *)g_map_overlay_state)->page != previous_page) {
+        if ((buttons & 0x5000) || g_map_overlay_state.level != previous_page) {
             int *entry;
             g_page_preview.timer = -576;
-            entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            entry = &selections[g_map_overlay_state.level];
             g_page_preview.item = ((int *)0x70000000)[*entry];
             *g_level_page_entry_value = ((int *)0x70000100)[*entry];
         }
@@ -142,20 +136,20 @@ int mission_list_update_us2(PageMenu *menu)
     }
 
     /* Open the page's special screen. */
-    if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && ((PageMap *)g_map_overlay_state)->page >= 0) {
+    if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && g_map_overlay_state.level >= 0) {
         if (g_menu_system.map_is_read)
             return 0;
-        if (((PageMap *)g_map_overlay_state)->page == 0)
+        if (g_map_overlay_state.level == 0)
             mapped = 21;
-        else if (((PageMap *)g_map_overlay_state)->page == 24)
+        else if (g_map_overlay_state.level == 24)
             mapped = 0;
         else
-            mapped = ((PageMap *)g_map_overlay_state)->page;
-        map = ((PageMap *)g_map_overlay_state);
+            mapped = g_map_overlay_state.level;
+        map = ((PageMap *)&g_map_overlay_state);
         if (map->page >= 0) {
             unsigned int word = (unsigned)mapped >> 2;
             int bit = 1 << (mapped & 0x1F);
-            if (g_request_flag_table[word] & bit) {
+            if (g_scene_played_bits[word] & bit) {
                 PageRoot *root = ((PageRoot *)&g_menu_system);
                 if (root->owner != g_page_planet_missions && root->owner != g_page_map)
                     return 0;

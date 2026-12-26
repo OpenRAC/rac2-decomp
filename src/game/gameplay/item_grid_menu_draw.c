@@ -5,6 +5,7 @@
 #include "game/ui.h"
 #include "game/text.h"
 #include "game/moby.h"
+#include "globals/item_grid_entry.h"
 
 /* weapon_screen_draw (1,452 bytes, 28 places): the menu grid. The layout scalars are declared yb, xs,
  * xb, ys; the row address is `(short *)((row << 2) * 10 + (int)ids)`, a pointer cast that only
@@ -14,8 +15,7 @@
  * the switches.
  */
 typedef struct {int x,y;} MenuIntegerPair;
-typedef struct {short a,b,c,id,e;} MenuGridEntry;
-extern MenuGridEntry g_item_grid_entries[];
+extern ItemGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern int g_help_entry_state[],g_item_ammo_counts[];
 extern WeaponRow g_item_grid_weapon_records[];
@@ -32,11 +32,11 @@ void weapon_screen_draw(UiWeaponScreen *menu)
 {
  if(menu->enabled) {
   int row,col;
-  MenuGridEntry *gridEntries=g_item_grid_entries;
+  ItemGridEntry *gridEntries=g_item_grid_entries;
 
   sprite_draw(&menu->back);sprite_draw(&menu->inner);sprite_draw(&menu->border);
   for(row=0;row<6;row++) {
-   short *idField=&gridEntries->id;
+   short *idField=&gridEntries->unk_006;
    short *idPtr=(short *)((row<<2)*10+(int)idField);
    for(col=0;col<4;col++,idPtr+=5) {
 

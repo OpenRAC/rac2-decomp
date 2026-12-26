@@ -9,6 +9,7 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "globals/charge_weapon_effects.h"
 /* Shared weapon update (same code as UpdateMuseumChargedWeapon): initializes its effect
  * records, draws the aiming reticle, advances the charge/recovery cycle and spawns
  * a projectile toward a target.
@@ -25,10 +26,6 @@ typedef struct { float values[18]; char pad[8]; ChargeWeaponVec a, b; char tail[
 extern ChargeWeaponEffect g_charge_weapon_effect_table[];
 extern char g_camera_l00_position[0x100];
 extern unsigned char g_charged_beam_weapon_index NOT_SDA;
-/* These measured fields share one block. Its full 0x20-byte
- * extent keeps the reticle reset absolute while the small globals below use GP.
- */
-typedef struct { int active; char gap[0x18]; float reticle; } ChargeWeaponEffects;
 extern ChargeWeaponEffects g_charge_weapon_effects __attribute__((sda));
 extern char *g_area_hit_targets[];
 extern int g_charge_weapon_state __attribute__((sda)), g_charge_weapon_initialized __attribute__((sda)), g_charge_cooldown_timer __attribute__((sda));

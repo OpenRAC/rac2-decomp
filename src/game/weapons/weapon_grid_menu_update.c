@@ -5,15 +5,14 @@
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
 #include "game/audio.h"
+#include "structs/pad.h"
 
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x24]; int slots[4]; char p50[0xE4]; int fallback; char p138[0xC]; int wrap; int edge; char p14c[0xC]; int busy; } MenuRoot;
-typedef struct { char reserved[0x1C4]; int flags; } PadState;
 typedef struct { char p00[6]; short item; char p08[2]; } GridEntry;
 
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-
 
 /* Handles input for a grid of weapon slots: moves the cursor, jumps to neighbouring grids, and assigns the chosen weapon to a slot. */
 int weapon_grid_menu_update(MenuGrid *menu)
@@ -28,9 +27,9 @@ int weapon_grid_menu_update(MenuGrid *menu)
 
     if (g_menu_system.current->focus != menu)
         return 0;
-    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0)
+    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0)
         return 1;
-    flags = g_pad_state.flags;
+    flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
     }
@@ -80,7 +79,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
         } else if (!(menu->flags & 0x8000))
             menu->selected_cell = cols * (rows - 1) + old;
     }
-    if (g_pad_state.flags & 0x4000) {
+    if (g_pad_state.pressed_unmasked & 0x4000) {
         if (row + 1 < rows)
             menu->selected_cell = menu->selected_cell + cols;
         else if (menu->down != 0) {
@@ -114,7 +113,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
         } else if (!(menu->flags & 0x8000))
             menu->selected_cell = menu->selected_cell - menu->cols * (menu->rows - 1);
     }
-    if (g_pad_state.flags & 0x8000) {
+    if (g_pad_state.pressed_unmasked & 0x8000) {
         if (x != 0)
             menu->selected_cell = menu->selected_cell - 1;
         else if (menu->left != 0)
@@ -125,7 +124,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
             menu->selected_cell = index + menu->cols;
         }
     }
-    if (g_pad_state.flags & 0x2000) {
+    if (g_pad_state.pressed_unmasked & 0x2000) {
         if (x + 1 < cols)
             menu->selected_cell = menu->selected_cell + 1;
         else if (menu->right != 0)
@@ -138,7 +137,7 @@ int weapon_grid_menu_update(MenuGrid *menu)
     }
     if (menu->selected_cell != old || g_menu_system.current->pending_focus != 0)
         snd_play_menu_sound_if_enabled(1, 0x11);
-    if (g_pad_state.flags & 0x40) {
+    if (g_pad_state.pressed_unmasked & 0x40) {
         MenuSystem *root;
         GridEntry *entry;
         int slot;

@@ -11,13 +11,6 @@
 #include "game/moby.h"
 #include "game/ui.h"
 
-
-typedef struct {
-    unsigned char pad0[0x270]; int contact;
-    unsigned char pad274[0x2290-0x274]; void *object;
-    unsigned char pad2294[8]; int activity;
-    unsigned char pad22a0[0x14]; unsigned char state;
-} MotionView;
 typedef struct {
     unsigned char pad0[0x18]; int contact; int count;
     unsigned char pad20[0x20]; Vec4f normal;
@@ -27,11 +20,8 @@ extern unsigned char g_collision_contact[];
 /* EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_point(float *, float, float, int, float);
 
-
 extern WeaponRow g_weapon_l20_table[];
-
 extern s32 hero_slot_item_id(s32 index);
-
 extern void weapon_wheel_init(void);
 extern void UpdateRadialMenuSelection(void);
 extern int DrawRadialSelectorPanel(void);
@@ -45,9 +35,7 @@ extern void set_hero_animation(s32, s32, f32);
 extern s32 g_pad_pressed_flags[];
 extern void UpdateYeedilHeroCollisionCapsule(void);
 
-
 /*W23E*/
-
 /* Puts the hero into a new mode (on foot or riding) and attaches it to the given object. */
 void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
 {
@@ -56,7 +44,6 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     char *vehicle = attach_object;
     s32 state_id = move_state;
     Hero *block;
-
     cancel_hero_item_animation();
     hero->force_wrench = 1;
     UpdateHeroSlotCallbacks();
@@ -107,7 +94,6 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
         set_hero_animation(0xF, 0, 5.0f);
 }
 
-
 /* Grows or shrinks the hero collision capsule toward the size its current pose needs. */
 void UpdateYeedilHeroCollisionCapsule(void)
 {
@@ -153,7 +139,6 @@ void UpdateYeedilHeroCollisionCapsule(void)
                      g_hero.capsule_radius_target, 0.02f, 0.3f, 0.0666666701f);
     }
 }
-
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. */
 void hero_slide_along_wall(int force)
 {
@@ -192,7 +177,7 @@ void hero_slide_along_wall(int force)
         angle = cam_get_view_space_angle((char *)&CONTACT->normal);
     if (angle >= 0.8726647f || kind == 8 || kind == 12) {
         float dot;
-        ((MotionView *)&g_hero)->contact = CONTACT->contact;
+        g_hero.moby_ahead = CONTACT->contact;
         cam_set_view_space_height((VecQuad *)&CONTACT->normal, (VecQuad *)&CONTACT->normal, 0.0f);
         vec_scale_to_length(&CONTACT->normal, &CONTACT->normal, 1.0f);
         dot = FastVecDot(&CONTACT->normal, (g_hero.motion.velocity));

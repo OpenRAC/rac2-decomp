@@ -3,18 +3,15 @@
 #include "enums/item_id.h"
 #include "game/text.h"
 #include "game/moby.h"
+#include "globals/help_message_id_tables.h"
 
-typedef struct {
-    void *slot[6];
-    int flag;
-} SlotTable;
-extern SlotTable g_help_message_id_tables;
+extern HelpMessageIdTables g_help_message_id_tables;
 extern unsigned short g_help_message_flag;
 
 /* Pick the action of the mapped class of PARAM, then hand it to the game. */
 void help_show_message_for_id_us2(int param)
 {
-    SlotTable table;
+    HelpMessageIdTables table;
     int code;
     int i;
 
@@ -32,7 +29,7 @@ void help_show_message_for_id_us2(int param)
         WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[param]].is_weapon;
         int *p = 0;
         if (entry->level < 6) {
-            p = (int *)table.slot[((u8 *)entry)[4]];
+            p = (int *)table.unk_000[((u8 *)entry)[4]];
         }
         if (p) {
             for (i = 0; p[i] != -1; i += 2) {

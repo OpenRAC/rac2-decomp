@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "globals/cutscene_state_data.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -51,8 +52,7 @@ extern void part_spawn_big_explosion_pal(void *, void *, void *);
    16 frames becomes 13 and the second spark's spin stays a literal 16. */
 /* Read once as a GP macro load in a delay slot and otherwise as lui/lw, as at -G0 in retail. */
 extern int g_spark_effect_state __attribute__((sda));
-typedef struct { char pad[0x30]; int phase, frame; char gap[0x15C]; char *actor; } CutsceneState;
-extern CutsceneState g_cutscene_l17_state;
+extern CutsceneStateData g_cutscene_l17_state;
 extern Moby *g_effect_moby_list __attribute__((sda));
 typedef struct { char pad0[4]; int state; char pad1[2]; unsigned char opacity, age; } EffectTail;
 typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[0x14]; EffectTail tail; } CutsceneParticle;
@@ -261,7 +261,6 @@ void splash_projectile_update_pal(Moby *obj) {
     }
 }
 
-
 extern unsigned char g_bouncing_weapon_index;
 extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
@@ -344,7 +343,6 @@ void aging_projectile_update_pal(Moby *obj) {
             part_l00_spawn_impact_burst_pal(obj, &frame.velocity, &frame.normal);
     }
 }
-
 
 /* gfx_draw_fading_tile_grid_pal, the PAL copy of gfx_draw_fading_tile_grid: the same C, where the 90-tick fade
  * becomes 75. */

@@ -19,9 +19,6 @@ typedef struct EndakoObjectRestoreVars {
 } EndakoObjectRestoreVars;
 
 extern void part_start_record_effect_by_index_pal(s32 a0, s32 a1);
-extern s32  func_32AB10(char *a0);
-extern s32  func_360A80(s32 a0, s32 a1, char *a2);
-extern s32  func_312898(s32 a0, s32 a1, void *a2);
 
 /* Restores the linked object after the scene: puts the hero state back, shows the object again
    and clears its timer. */

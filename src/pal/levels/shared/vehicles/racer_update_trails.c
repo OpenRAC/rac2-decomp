@@ -4,28 +4,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/racer_trail_entry.h"
 
 /* racer_update_trails_pal, the PAL copy of racer_update_trails: the same C. */
-
 
 /* Collects the racers, sorts their recorded times, and records each rank and
    the next racer in the ordered list. */
 
-
-/* Eight-sample trail records; the retail loop visits 140 entries of stride 0x150. */
-typedef struct Trail {
-    float points[8][4];
-    float velocities[8][4];
-    float origin[4];
-    float *offset, *impulse;
-    short ages[8], landed[8];
-    int count, lifetime;
-    u32 colour;
-    int active;
-    char *owner;
-    int tail;
-} Trail;
-extern Trail g_racer_trail_pool[] __attribute__((sda));
+extern RacerTrailEntry g_racer_trail_pool[] __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
 extern void *g_race_controller __attribute__((sda));
 extern void trail_update_active_entries(void *);
@@ -34,7 +20,7 @@ void racer_update_trails_pal(void)
 {
     float local[4] __attribute__((aligned(16)));
     float floor_z, scale;
-    Trail *trail;
+    RacerTrailEntry *trail;
     float *point, *velocity;
     float gravity;
     short *age;

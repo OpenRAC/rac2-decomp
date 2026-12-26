@@ -7,6 +7,8 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* Adapted from public OpenRAC/rac1-decomp hero_collision.c (GPL-3.0),
  * with the measured Going Commando fields and additional gravity probes. */
@@ -14,7 +16,6 @@ typedef int Q __attribute__((mode(TI)));
 typedef union { float F; int I; } U32;
 typedef union { short H; unsigned short U; } U16;
 typedef union { float f[2]; int i[2]; } PAIR;
-typedef union { float f[4]; int i[4]; } Vec4;
 typedef struct {
     u8 pad0[136];
     float xF88;
@@ -61,8 +62,7 @@ typedef struct {
     u8 pad22a0[35];
     u8 xB20b3;
 } HeroGround;
-typedef struct { u8 pad[24]; int i18, i1C; Vec4 v20; u8 pad30[16]; float f40, f44; } Hit;
-extern Hit g_collision_result;
+extern CollisionHit g_collision_result;
 extern char g_hero_l00_position[];
 extern int g_current_map_index;
 extern int g_hero_height_zone_active MACRO_ADDR;
@@ -110,8 +110,8 @@ void hero_l00_update_ground_contact(void) {
     surface_type = get_coll_hit_surface_kind();
 
     g_hero.ground_sound_class = surface_type;
-    if (g_collision_result.i18 != 0) g_hero.ground_sound_class = 0;
-    if (g_current_map_index == 7 && g_collision_result.i18 != 0) g_hero.ground_sound_class = 1;
+    if (g_collision_result.moby != 0) g_hero.ground_sound_class = 0;
+    if (g_current_map_index == 7 && g_collision_result.moby != 0) g_hero.ground_sound_class = 1;
     g_hero.ground_type = GetCollHitMaterial();
     if (g_hero.ground_type == GROUND_WATER) {
         g_hero.water_surface_z = coll_get_ground_height_at_position(g_hero_l00_position, g_hero.water_surface_normal);
@@ -125,46 +125,46 @@ void hero_l00_update_ground_contact(void) {
         g_hero.ground_sound_class = surface_type;
     }
     if (g_hero.ground_type == GROUND_ICE_WATER) {
-        g_hero.water_surface_z = g_collision_result.v20.f[2];
-        ray_start.f[2] = g_collision_result.v20.f[2] - 0.01f;
+        g_hero.water_surface_z = g_collision_result.point.f[2];
+        ray_start.f[2] = g_collision_result.point.f[2] - 0.01f;
         if (CollLine(&ray_start, &ray_end, 4, (int)g_hero.moby, 0) == 0) {
             goto tail;
         }
     }
     if (g_hero.ground_type == GROUND_QUICKSAND) {
-        g_hero.sink_surface_z = g_collision_result.v20.f[2];
-        ray_start.f[2] = g_collision_result.v20.f[2] - 0.01f;
+        g_hero.sink_surface_z = g_collision_result.point.f[2];
+        ray_start.f[2] = g_collision_result.point.f[2] - 0.01f;
         if (CollLine(&ray_start, &ray_end, 4, (int)g_hero.moby, 0) == 0) {
             goto tail;
         }
     }
     if (g_hero.ground_type == GROUND_DEADLY) {
-        g_hero.sink_surface_z = g_collision_result.v20.f[2];
+        g_hero.sink_surface_z = g_collision_result.point.f[2];
         goto tail;
     }
     if (g_hero.ground_type == GROUND_BURNING && (u32)(g_hero.state.current - 0x79) < 2) {
         goto tail;
     }
-    if (g_collision_result.i18 != 0) {
-        if (moby_is_in_special_class_range(g_collision_result.i18)) {
+    if (g_collision_result.moby != 0) {
+        if (moby_is_in_special_class_range(g_collision_result.moby)) {
             g_hero.on_no_walk_moby = 1;
         }
-        data = moby_get_target_info(g_collision_result.i18);
+        data = moby_get_target_info(g_collision_result.moby);
         if (data != 0 && (*(u16 *)(data + 0x1E) & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
-        data = moby_get_ride(g_collision_result.i18);
+        data = moby_get_ride(g_collision_result.moby);
         if (data != 0 && (*(int *)(data + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
     }
-    if (g_collision_result.i1C > 0) {
-        qcopy(g_hero.ground_point, &g_collision_result.v20);
-        g_hero.ground_z = g_collision_result.v20.f[2];
-        if (g_hero_height_zone_active) g_hero.ground_z = gravity_get_center_distance(&g_collision_result.v20);
+    if (g_collision_result.surface > 0) {
+        qcopy(g_hero.ground_point, &g_collision_result.point);
+        g_hero.ground_z = g_collision_result.point.f[2];
+        if (g_hero_height_zone_active) g_hero.ground_z = gravity_get_center_distance(&g_collision_result.point);
         g_hero.ground_distance = fast_vec_dist(g_hero.motion.pos, g_hero.ground_point);
-        *(int *)&g_hero.ground_moby = g_collision_result.i18;
-        sceVu0Normalize(g_hero.ground_normal, (u8 *)&g_collision_result.f40);
-        g_hero.ground_slope = cam_get_view_space_angle((u8 *)&g_collision_result.f40);
-        g_hero.downhill_yaw = fast_arc_tan(g_collision_result.f40, g_collision_result.f44);
+        *(int *)&g_hero.ground_moby = g_collision_result.moby;
+        sceVu0Normalize(g_hero.ground_normal, (u8 *)&g_collision_result.normal.f[0]);
+        g_hero.ground_slope = cam_get_view_space_angle((u8 *)&g_collision_result.normal.f[0]);
+        g_hero.downhill_yaw = fast_arc_tan(g_collision_result.normal.f[0], g_collision_result.normal.f[1]);
         FastVecSub(&scratch_vec, g_hero.ground_point, g_hero.motion.pos);
         if (0.0f < FastVecDot(&scratch_vec, g_hero.ground_normal)) {
             g_hero.ground_distance = -g_hero.ground_distance;
@@ -173,7 +173,7 @@ void hero_l00_update_ground_contact(void) {
             g_hero.frames_off_ground = 0;
             if (g_hero.ground_slope <= 0.87266469f || g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
                 g_hero.air_frames = 0;
-                *(int *)&g_hero.last_landed_moby = g_collision_result.i18;
+                *(int *)&g_hero.last_landed_moby = g_collision_result.moby;
             }
         }
     }
@@ -238,12 +238,12 @@ tail:
         hero_build_relative_offset(&side_start, 0.2f, angle, 0.45f, 1);
         hero_build_relative_offset(&side_end, 0.2f, angle, -0.45f, 1);
         if (CollLine(&side_start, &side_end, 0x22, (int)g_hero.moby, 0)) {
-            if (g_hero_height_zone_active) (g_hero.foot_height)[i] = gravity_get_center_distance(&g_collision_result.v20) - gravity_get_center_distance(g_hero.ground_point);
-            else (g_hero.foot_height)[i] = g_collision_result.v20.f[2] - g_hero.ground_z;
+            if (g_hero_height_zone_active) (g_hero.foot_height)[i] = gravity_get_center_distance(&g_collision_result.point) - gravity_get_center_distance(g_hero.ground_point);
+            else (g_hero.foot_height)[i] = g_collision_result.point.f[2] - g_hero.ground_z;
             if (0.4f < math_fabs((g_hero.foot_height)[i])) {
                 (g_hero.foot_height)[i] = 0.0f;
             }
-            sceVu0Normalize(&side_normal, (u8 *)&g_collision_result.f40);
+            sceVu0Normalize(&side_normal, (u8 *)&g_collision_result.normal.f[0]);
             hero_compute_angles_to_local_dir(&side_normal, &side_slope);
             if (-0.785398244f < side_slope.f[1] && side_slope.f[1] < 0.785398244f) {
                 (g_hero.foot_pitch)[i] = side_slope.f[1];

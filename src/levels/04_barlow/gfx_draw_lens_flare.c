@@ -15,11 +15,11 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/hero.h"
+#include "globals/screen_width.h"
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
 
-extern int func_34C4C8(void);
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
 /* barlow_item_pickup_trigger_update: the sda incomplete arrays keep retail's absolute macro loads
@@ -28,7 +28,6 @@ extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
-
 
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -40,14 +39,10 @@ typedef struct {
     FlareMoby *moby; s32 state; f32 intensity; s32 pad_c;
     s16 alpha[16]; s16 tex[16]; s32 color[16]; f32 dist[16]; f32 scale[16];
 } LensFlare;
-typedef struct {
-    int width, height, half_width, half_height;
-    int left, top, right, bottom;
-} ScreenExtent;
 extern LensFlare g_lens_flare;
 extern u8 g_camera_l04_position[];
 extern int g_lens_l04_flare_base_size;
-extern ScreenExtent g_screen_width __attribute__((sda));
+extern ScreenWidth g_screen_width __attribute__((sda));
 
 /* Projects the flare object to the screen and draws its 14 sprites along the line
    through the screen centre, faded by distance and by how far off-centre it is
@@ -248,7 +243,7 @@ void barlow_init_animation_paths(void) {
 void barlow_start_trigger_update(Moby *object) {
     if (object->state != 0)
         return;
-    if (func_34C4C8() != 0) {
+    if (((int (*)(void))flag_is_third_pending_set)() != 0) {
         STUB_printf(&g_barlow_start_trigger_data);
         g_barlow_trigger_started = 1;
         moby_set_state(object, 1, -1);

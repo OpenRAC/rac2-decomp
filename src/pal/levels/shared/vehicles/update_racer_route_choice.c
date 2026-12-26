@@ -3,14 +3,14 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "globals/race_challenge_entry.h"
 /* UpdateRacerRouteChoice_pal, the PAL copy of UpdateRacerRouteChoice: the same C, where the sway timer of 60 frames
    per unit becomes (x * 300 + 2) / 6 and the branch cooldowns 180 and 120 become 150 and 100.
    In a unit of its own: it needs -frac2-gcse-unsplit-edges (config/cflags.txt), so gcse leaves the
    reload of the main route index at the label of the rejoin test. */
 
-
 extern u8 *g_route_path_table[];
-extern struct { s32 pad; s32 flags; u8 rest[56]; } g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 extern int g_current_race_index MACRO_ADDR;
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;

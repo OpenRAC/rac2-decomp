@@ -8,6 +8,7 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "structs/pad.h"
 /* level_update_game_frame_input_us2, the USA v2.00 copy of level_update_game_frame_input: the same C, with a second gate
  * after the first (level_get_int_value_b_us2, mode_is_two_us2), g_save_menu_flags's mask 1 becoming 0x600, and
  * game_mode_is_98_to_100_us2 added to the three hero-state tests; three callees are v2.00's own. */
@@ -20,7 +21,6 @@
  * both $gp-relative (in delay slots) and absolute are MACRO_ADDR. */
 
 typedef struct HeroObject { char pad00[0xAA]; short id; } HeroObject;
-typedef struct PadState { char pad000[0x1A4]; unsigned int pressed; } PadState;
 
 extern PadState g_pad_state;
 
@@ -37,7 +37,7 @@ extern unsigned char g_language_settings[] __attribute__((sda));
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_input_block_flag __attribute__((sda));
 extern int g_hero_action_blocked_flag __attribute__((sda));
-extern float g_hero_scalar_transition_value __attribute__((sda));
+extern float g_level_black_fade __attribute__((sda));
 
 extern int level_get_flag_b(void);
 /* The neighbouring stub in most programs; another function in six of them. */
@@ -97,7 +97,7 @@ void level_update_game_frame_input_us2(void)
     if (PadPressedWithin(16, g_pad_press_window, 0) && g_pad_hold_frame_count >= 8) {
         if (g_hero.state.current != HERO_STATE_STAND_STILL && !game_mode_is_98_to_100_us2() && g_hero.items[0].switch_lock != 2
             && g_hero.state.current != HERO_STATE_RIDE && blocked && g_hero.state.current != HERO_STATE_VISIBOMB && !g_game_l00_mode
-            && g_hero_scalar_transition_value < 0.2f && g_hero.vehicle_mode < 2 && !g_input_block_flag && g_language_settings[3]) {
+            && g_level_black_fade < 0.2f && g_hero.vehicle_mode < 2 && !g_input_block_flag && g_language_settings[3]) {
             hud_request_open();
             if (hud_is_open_done()) {
                 if (g_hero.vehicle_mode != HERO_AS_CLANK)

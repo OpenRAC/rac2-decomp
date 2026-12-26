@@ -124,7 +124,7 @@ extern unsigned char g_game_flag_table[];
 /* Measured partial layouts; original type and game roles are unknown. */
 
 
-ASM_FUNC("asm/levels", func_L00_00316F60);
+ASM_FUNC("asm/levels", compute_moby_joint_matrices_spr);
 
 /* computes a scalar complement-power curve by repeated multiplication */
 f32 math_complement_power(f32 amount, s32 steps) {

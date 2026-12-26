@@ -13,6 +13,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/moby.h"
+#include "structs/pad.h"
 
 extern void reflect_vector(void *,void *,void *);
 extern char *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
@@ -25,10 +26,6 @@ extern char g_default_vector[] MACRO_ADDR;
 extern char g_hero_l00_position[] MACRO_ADDR;
 extern CollisionHit g_collision_result;
 extern char g_scratch_vec_pair[];
-typedef struct {
- char pad0[0x108]; float axis_x,axis_y; char pad110[0x1A0-0x110];
- int held,pressed;
-} PadState;
 extern PadState g_pad_state;
 extern int g_active_tether_object __attribute__((sda));
 /* Updates the Hoverbomb projectile: it flies with a wobble, bounces off what it hits and can be
@@ -115,11 +112,11 @@ void hoverbomb_projectile_update(Moby *moby)
    vars->held_frames++;
    if(g_hero.state.current!=HERO_STATE_RIDE)g_hero.move_lock_timer=2;
    cam_flag_entry_for_hero_mode();
-   if(g_pad_state.axis_x!=0 || g_pad_state.axis_y!=0) {
+   if(g_pad_state.analog[2]!=0 || g_pad_state.analog[3]!=0) {
      float speed2=FastVecLength(vars);
      if(speed2!=0) {
-       FastVecScale(a,g_scratch_vec_pair,-g_pad_state.axis_x*0.004166667f);FastVecAdd(vars,vars,a);
-       FastVecScale(a,g_scratch_vec_pair+16,-g_pad_state.axis_y*0.00083333341f);FastVecAdd(vars,vars,a);
+       FastVecScale(a,g_scratch_vec_pair,-g_pad_state.analog[2]*0.004166667f);FastVecAdd(vars,vars,a);
+       FastVecScale(a,g_scratch_vec_pair+16,-g_pad_state.analog[3]*0.00083333341f);FastVecAdd(vars,vars,a);
        vec_scale_to_length(vars,vars,speed2);
      }
    }

@@ -9,6 +9,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "structs/hero.h"
 
 extern int g_spider_bot_moby __attribute__((sda));
 
@@ -62,7 +63,6 @@ extern char *g_moby_l00_list_head[] __attribute__((sda));
 
 extern float g_same_kind_min_distance __attribute__((sda));
 
-
 extern int pickup_start_fly_if_idle(char *a, char *b);
 
 /* walks the object list once the shared flag is set, stopping at either tracked state and
@@ -100,8 +100,7 @@ extern char *g_projectile_effect_buffer_b;
 extern char *g_projectile_effect_buffer_c;
 extern char *ref_L00_003DBF50_07(char *);
 extern void ref_L00_003DBF50_08(void);
-/* The resident block at 0x189E20 (hero position at +0x80, hero moby at +0x2290). */
-extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero NOT_SDA;
+extern Hero g_hero NOT_SDA;
 extern float ref_L00_003DBF50_10(char *);
 extern void ref_L00_003DBF50_11(char *, char *, char *, float);
 extern void ref_L00_003DBF50_12(char *, char *);
@@ -151,11 +150,11 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
                 g_projectile_buffers_ready = 1;
             }
         }
-        if (g_hero.target) {
+        if (g_hero.aim_target) {
             length = ref_L00_003DBF50_10(dir);
             if (length == 0.0f)
                 length = 1.0f;
-            ref_L00_003DBF50_11(g_hero.target, pos, dir, length);
+            ref_L00_003DBF50_11(g_hero.aim_target, pos, dir, length);
             qcopy(state, dir);
         } else {
             ref_L00_003DBF50_12(object, state);

@@ -7,6 +7,7 @@
 #include "game/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/vector.h"
 typedef struct {
     f32 swing; u8 pad04[4]; s32 volume_25faf0; s32 clip_volume; s32 volume_25fa38; s32 path; u8 pad18[8];
     f32 pitch; f32 distance; f32 height; s16 type; s16 timer; f32 offset_scale; s16 keep_unk10; s16 check_yaw;
@@ -22,7 +23,6 @@ typedef struct { u8 pad0[0x100]; f32 analog[4]; } PadSt;
  * follow_copy gives follow its two extra references.
  */
 typedef float CameraVec[4];
-typedef struct { float f[4]; } Vec4f;
 typedef struct {
  float focus[4], velocity[4]; u8 pad80[0x20]; float look_target[4], eye[4], offset[4], lateral_ease[4], up_ease[4], unkD0[4]; u8 pad100[0x10]; float look_height; u8 pad114[0x28]; float lateral_stiffness, lateral_damping; u8 pad144[0x1c];
 } FollowCamBlock;
@@ -31,7 +31,7 @@ typedef struct { u8 pad[0x20]; float unk1F0[4]; float unk200; u8 pad224[0x2c]; }
 typedef struct { float unk130[4], unk140[4]; u8 pad180[0xc]; float unk15C, distance; u8 pad194[0x2c]; FollowCamFlags ctl; u8 pad1d4[0x1c]; FollowCamSnap snap; s32 mode; } FollowCamTail;
 typedef struct { u8 pad[4]; float look_height, distance, unk2C, unk30, unk34, unk38; u8 pad3c[4]; } FollowCamReset;
 typedef struct { float position[4]; u8 pad10[0x10]; FollowCamReset reset; u8 pad40[0x20]; FollowCamBlock follow; FollowCamTail tail; } FollowCamState;
-typedef struct UpdateCam { u8 pad0[0x30]; Vec4f pos; u8 pad40[0x30]; void *saved_state; u8 pad74[0x10]; s16 descriptor_index; } UpdateCam;
+typedef struct UpdateCam { u8 pad0[0x30]; Vec4 pos; u8 pad40[0x30]; void *saved_state; u8 pad74[0x10]; s16 descriptor_index; } UpdateCam;
 #define FOLLOW_CAM_STATE(cam) ((FollowCamState *)(cam)->saved_state)
 extern char *g_swing_camera_def_table MACRO_ADDR;
 extern char *g_swing_follow_camera_ptr;
@@ -48,7 +48,7 @@ void volume_camera_swing_pal(char *volume) {
     CameraVec dir;
     SwingCameraParams *params;
     UpdateCam *rec;
-    Vec4f *pos;
+    Vec4 *pos;
     FollowCamState *rig;
     FollowCamState *state;
     FollowCamBlock *follow;

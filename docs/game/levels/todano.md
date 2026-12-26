@@ -23,6 +23,58 @@ The code is in [`src/levels/12_todano/`](../../../src/levels/12_todano) (70 file
 | Mutant Test-Squirrels | 4020 | 53 |
 | Thugs-4-Less Leader (Giant Mech) | 3690 | 1 |
 
+## Megacorp Trooper (3889)
+
+A trooper is four mobys: the legs (this class), the torso (4427) and two arms (3430). It works as the troopers of Dobbo and
+Yeedil do: see [shared-enemies.md](../shared-enemies.md#megacorp-trooper). The numbers are in
+[`trooper.h`](../../../include/pvars/trooper.h).
+
+| Behaviour | What it wants | Goes on when |
+|---|---|---|
+| 1 | sleeps | it sees the hero or is hit: 2; at once 5 when another moby has to wake it |
+| 2 | wakes | `wake_delay` is over: 3, along `entry_path` when it has one |
+| 3 | comes along its path | it is at the end: 5 |
+| 4 | goes home | it sees the hero: 3 |
+| 5 | fights | it lost the hero and `alert_timer` is over: 6 |
+| 6 | looks around | it sees the hero: 5; `look_timer` is over: 4 |
+| 8 | is blind and turns round and round | |
+| 9 | was hit | it dies, or fights on: 5, or 8 without its head |
+
+| State | What the body does |
+|---|---|
+| 2, 3 | jumps, follows its path |
+| 4, 5 | turns to its path, stands |
+| 6 | picks its next step |
+| 7, 8 | is at the end of its path, turns to the hero |
+| 9 | waits until it may shoot (`max_shooters` of a group at the same time) |
+| 10, 11 | aims, shoots |
+| 12, 13 | reacts to a hit, shoots wildly |
+| 15 | explodes |
+
+## Mutant Test-Squirrel (4020)
+
+| Behaviour | What it wants |
+|---|---|
+| 0 | walks around |
+| 1 | goes after the hero for `call_delay` more frames, because it was hit or lost sight |
+| 2 | attacks while it sees the hero |
+| 3 | was hit |
+| 4 | jumps out of its hiding place and throws a moby |
+| 5 | is not there yet: it waits until the mission of its moby is on |
+
+| State | What the body does | Goes on when |
+|---|---|---|
+| 1 | stands | `idle_frames` are over: 2 |
+| 2 | walks to a random point 3 to 5 metres from its start | it is there, or 600 frames: 1 |
+| 3 | looks around | |
+| 5 | notices its target, and calls the others of its group in frame 20 | the animation is over: 6 |
+| 6 | runs at it | it is there: 7 |
+| 7 | bites; frames 12 to 14 hurt | the animation is over: 6 |
+| 10 | jumps out and lands | the animation is over: 11 |
+| 11 | runs to the moby that it wants to throw | it is close: 12 |
+| 12 | picks it up and throws it in frame 14 | the animation is over: 13 |
+| 13 | watches | the animation is over: 1 |
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

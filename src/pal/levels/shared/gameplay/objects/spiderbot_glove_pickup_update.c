@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "globals/active_pickup_object.h"
 
 #include "pvars/spiderbot_glove.h"
 #include "structs/moby.h"
@@ -17,13 +18,7 @@ extern void cancel_hero_item_animation_pal(void);
 extern char *spider_bot_spawn(void *, void *);
 extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test_pal(void *);
-typedef struct OBJ2 {
-    char pad0[0x28];
-    int f28;
-    char pad1[0x68 - 0x2C];
-    struct OBJ2 *f68;
-} OBJ2;
-extern OBJ2 *g_active_pickup_object __attribute__((sda));
+extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_input_lock_state MACRO_ADDR;
 extern int g_hero_action_blocked_flag MACRO_ADDR;
@@ -90,7 +85,7 @@ timer:
     }
     switch (moby->state) {
     case 0:
-        g_active_pickup_object = (OBJ2 *)moby;
+        g_active_pickup_object = (ActivePickupObject *)moby;
         moby->state = 1;
         vars->is_valid = 1;
         vars->has_hit = 0;

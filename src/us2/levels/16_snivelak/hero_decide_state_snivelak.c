@@ -23,7 +23,7 @@ extern u8 g_hero_particle_a[16] __attribute__((sda));
 extern u8 g_hero_particle_b[16] __attribute__((sda));
 extern s32 g_hero_l16_animation_table[2] __attribute__((sda));
 extern char g_hero_record_table[];
-extern char g_hero_l16_state_alias[];
+extern char g_hero_joint_eases_l16[];
 extern WeaponRow g_weapon_l16_table[];
 extern char g_camera_l16_state[];
 s32 CollLine(void *, void *, s32, void *, s32);
@@ -209,7 +209,7 @@ void hero_decide_state_snivelak_us2(void) {
             }
         }
         }
-        if ((FLD(g_hero_l16_state_alias, f32, 0x258) > 0.6108653f) || (FLD(g_hero_l16_state_alias, f32, 0x254) > 0.43633235f)) {
+        if ((FLD(g_hero_joint_eases_l16, f32, 0x258) > 0.6108653f) || (FLD(g_hero_joint_eases_l16, f32, 0x254) > 0.43633235f)) {
             obj = g_hero.items[3].moby;
             if ((obj != NULL) && (((Moby *)obj)->next_seq != 1)) {
                 anim_start_blended(obj, 1, 0, 0xC);
@@ -249,7 +249,7 @@ void hero_decide_state_snivelak_us2(void) {
         }
         if (g_hero.state_timer >= 0xB) {
             u8 *o2 = g_hero.items[3].moby2;
-            if ((o2 != NULL) && (FLD(o2, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_l16_state_alias, f32, 0x258) < 0.5585054f) && (FLD(g_hero_l16_state_alias, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
+            if ((o2 != NULL) && (FLD(o2, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_joint_eases_l16, f32, 0x258) < 0.5585054f) && (FLD(g_hero_joint_eases_l16, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
                 g_hero.slot3_anim_timer = math_random_int_range(0x6E, 0x10E);
                 hero_set_linked_objects_anim();
             }

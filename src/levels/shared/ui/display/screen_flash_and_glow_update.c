@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/render.h"
+#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ScreenFlashVars {
@@ -15,7 +16,7 @@ typedef struct ScreenFlashVars {
     /* 0x1C */ s32 unk_1C;
 } ScreenFlashVars;
 
-extern struct { char pad[0x150]; short x, y; } g_screen_adjust_offsets;
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern void ref_L00_004143D0_00(void *, int, float, float, float, float, float, int);
 
 /* Flashes the screen at the start of the effect and draws a growing glow at the object while it builds up. */
@@ -24,7 +25,7 @@ void screen_flash_and_glow_update(Moby *moby) {
     if (vars->unk_02 - *(short *)vars < 2 && vars->unk_04) {
         if (vars->unk_1C) {
             VU1_addGSregister(0x42, 0x48);
-            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.y, 0, g_screen_adjust_offsets.x, (unsigned long)(int)0x80808080);
+            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (unsigned long)(int)0x80808080);
         }
     }
     if (vars->unk_18) {

@@ -2,27 +2,23 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/vector.h"
 
-/* Own unit: -fmove-all-movables lets loop.c hoist the second strip loop's
- * copy-destination address in its first pass (the default threshold leaves it
- * to the rerun pass), which gives retail's preheader order and allocation. */
-
-typedef struct { float f[4]; } Vector __attribute__((aligned(16)));
 typedef struct {
-    Vector vertex[4];
+    Vec4 vertex[4];
     unsigned int color[4];
     float uv[8];
     long reserved, texture, state, flags;
 } QuadPacket;
-extern Vector g_camera_l20_position;
+extern Vec4 g_camera_l20_position;
 
 /* Draws a ribbon along a loop of points, with a second narrower bevel strip drawn on the inside edge. */
-void gfx_draw_ribbon_along_points(Vector *points,int count,int texture1,int texture2,
+void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int texture2,
     unsigned int colorEnd1,unsigned int colorStart1,unsigned int colorEnd2,unsigned int colorStart2,
     int first,int last,int segments,float width1,float width2,float inset)
 {
     QuadPacket strip, bevel;
-    Vector cross, scaledCross, radial, tangent, left, right, nextRadial, previousRadial, scaledRadial, equalRadial1, equalRadial2, offset;
+    Vec4 cross, scaledCross, radial, tangent, left, right, nextRadial, previousRadial, scaledRadial, equalRadial1, equalRadial2, offset;
     float step, fraction, previousLength, nextLength;
     int current, previous, next;
     gfx_init_quad_packet_state(&strip,texture1,1,128);

@@ -6,6 +6,7 @@
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/text.h"
+#include "globals/request_queue.h"
 /* UpdateGrelbinCharacterLookAt_pal, the PAL copy of UpdateGrelbinCharacterLookAt: the same C, where the 10-tick blends
  * become 8, 120 becomes 100, the two random timers take the (x * 5 + 2) / 6 scale, blend is set
  * beside rate in both paths (retail loads 0.3f in each), and both final arguments are multiplied
@@ -16,14 +17,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct { u8 prefix[0x30]; int field30,field34,field38,field3c,field40,field44; } L19UtilityQueueView;
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
 extern int g_hero_l19_mode __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
-extern L19UtilityQueueView g_request_l19_queue;
+extern RequestQueue g_request_l19_queue;
 extern void mystic_glow_all(void);
 extern void anim_start_blended_pal(u8 *,int,int,int);
 

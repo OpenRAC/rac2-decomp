@@ -128,7 +128,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
         }
         if (state->info.health <= 0 && !state->joint3_part.attached) {
             FastMemSet(&state->joint3_part, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)(&state->joint3_part));
-            state->joint3_part.scale[2] = 0.0001f; state->joint3_part.scale[1] = 0.0001f; state->joint3_part.scale[0] = 0.0001f; state->joint3_part.scale_on = 1;
+            state->joint3_part.scale.f[2] = 0.0001f; state->joint3_part.scale.f[1] = 0.0001f; state->joint3_part.scale.f[0] = 0.0001f; state->joint3_part.scale_on = 1;
             vec_random_direction(scratch.f, 0.020000001416f, 0.060000002384f);
             part_spawn_masked_debris_pal(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }

@@ -200,9 +200,9 @@
 #define g_lock_tether_fades                 D_L19_001B32D0
 #define g_lock_tether_timer_resets          D_L19_001B32D8
 #define g_lock_tether_x_positions           D_L19_001B32E0
-#define g_hero_l19_state_block              D_L19_001B9900
+#define g_camera_l19_state                  D_L19_001B9900
 #define g_hero_origin_vec                   D_L19_001B9A40
-#define g_hero_l19_matrix_block             D_L19_001B9A58
+#define g_camera_l19_yaw                    D_L19_001B9A58
 #define g_hero_ptr_table                    D_L19_001B9A90
 #define g_camera_l19_view_height            D_L19_001B9CC8
 #define g_hero_l19_attached_flag            D_L19_001B9D00
@@ -231,7 +231,7 @@
 #define g_tether_spark_headers              D_L19_0023AA20
 #define g_tether_l19_spark_nodes            D_L19_0023AA30
 #define g_hero_l19_slot_records             D_L19_0025EF00
-#define g_hero_l19_motion_params            D_L19_0025F110
+#define g_hero_joint_eases_l19              D_L19_0025F110
 #define g_hero_l19_state_table              D_L19_00260C90
 #define g_hero_l19_float_sequences          D_L19_00260E20
 #define g_hero_l19_state_data               D_L19_00260FB0

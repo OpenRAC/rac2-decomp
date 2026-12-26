@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "globals/water_camera.h"
 /* DrawRaceStandingsHud_us2, the USA v2.00 copy of DrawRaceStandingsHud (the race HUD: lap panels, record
  * time and the ranking list): the same C, where the lap cap becomes 3, the text ids move
  * (0x2F93 -> 0x2E29, 0x2FC6 -> 0x2E5C, 0x2F7F/0x2F80/0x2F81 -> 0x2E15/0x2E16/0x2E17,
@@ -32,8 +33,7 @@ extern s32 g_race_time_ticks;
 extern s32 g_screen_width, g_is_pal_video;
 extern u8 g_extras_unlocked_flag;
 extern u8 *g_popup_resource_table;
-typedef struct { u8 pad[0xB0]; f32 tangent; } HudCamera;
-extern HudCamera g_water_camera;
+extern WaterCamera g_water_camera;
 typedef struct { s32 pad[2]; s32 times[14]; } RecordRow;
 extern RecordRow g_race_challenge_table[] NOT_SDA;
 extern s32 g_race_rank_string_ids[] NOT_SDA;

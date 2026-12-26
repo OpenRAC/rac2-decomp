@@ -11,6 +11,7 @@
 #include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "globals/projectile_hit_info.h"
 extern int fast_dec_word_timer(void *);
 extern float fast_subtract_rotations(float, float);
 extern void vec_add_object_direction_scaled(void *object, void *destination, float scale);
@@ -47,23 +48,19 @@ extern WeaponRow g_weapon_l22_table[];
 extern void RippleDisturb(int, int, int, float, float, float, float);
 extern char *moby_spawn_scaled_effect(void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern struct { char pad[0x18]; char *target; } g_collision_l22_result;
+extern CollisionHit g_collision_l22_result;
 extern void QueueMobyImpact(void *, void *);
 
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 
-extern void func_31FBB8();
 extern int moby_copy_vector_to_child();
 extern s32 g_unused_l22_level_word __attribute__((sda));
 
 extern int FastDecTimer();
-extern void func_2F9E20(s32, s32);
 extern int moby_check_target_point_from_offset(s32, s32);
 extern void AttachManipulator(s32, s32, s32);
-extern void func_362E98(s32, s32, s32);
-extern void func_32AE80(s32, s32);
 
 extern void text_show_message_at_moby(s32, s32, s32);
 extern void text_show_message_with_sound(s32, s32, s32);
@@ -385,7 +382,6 @@ void part_spawn_joint_trails(u8 *moby, f32 *origin, f32 size_arg) {
     part_spawn_trail_effect(joint_pos, velocity, &size);
 }
 
-typedef struct { u8 pad[0x18]; u8 *target; } ProjectileHitInfo;
 extern ProjectileHitInfo g_projectile_hit_info;
 extern int CollLine(void *, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, void *, f32);

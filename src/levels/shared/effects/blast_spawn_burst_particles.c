@@ -6,13 +6,13 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "globals/blast_burst_colors_a.h"
+#include "globals/blast_burst_light.h"
 
-typedef struct { unsigned int values[6]; } BurstColors;
 extern Vec4 g_camera_l00_position __attribute__((nosda));
-extern BurstColors g_blast_burst_colors_a __attribute__((nosda));
-extern BurstColors g_blast_burst_colors_b __attribute__((nosda));
-typedef struct { char pad[0x20]; float x, y, z; } BurstLight;
-extern BurstLight g_blast_burst_light __attribute__((nosda));
+extern BlastBurstColorsA g_blast_burst_colors_a __attribute__((nosda));
+extern BlastBurstColorsA g_blast_burst_colors_b __attribute__((nosda));
+extern BlastBurstLight g_blast_burst_light __attribute__((nosda));
 extern char *part_spawn_firework_spark(void *, void *, unsigned int, unsigned int, float, int, int, float, int, int);
 extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
@@ -21,8 +21,8 @@ extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, in
 void blast_spawn_burst_particles(Moby *object, Vec4 *position) {
     Vec4 delta, velocity, random;
     /* Both 24-byte local copies begin on observed 16-byte stack boundaries. */
-    BurstColors colorsA __attribute__((aligned(16)));
-    BurstColors colorsB __attribute__((aligned(16)));
+    BlastBurstColorsA colorsA __attribute__((aligned(16)));
+    BlastBurstColorsA colorsB __attribute__((aligned(16)));
     char *base;
     char *base2;
     Vec4 *vp;
@@ -72,7 +72,7 @@ void blast_spawn_burst_particles(Moby *object, Vec4 *position) {
         lifetimeB = math_random_int_range(50, 70);
         part_spawn_firework_spark(position, vp, *pa, *pb, 600000.0f, lifetimeA, lifetimeB, speed * 1.5f, 0, 0);
     } while (j >= 0);
-    g_blast_burst_light.x = g_blast_burst_light.z = g_blast_burst_light.y = 40.0f;
+    g_blast_burst_light.unk_020 = g_blast_burst_light.unk_028 = g_blast_burst_light.unk_024 = 40.0f;
     moby_spawn_template_effect(&g_blast_burst_light, position, 0, 0);
     base2 = object->rot_rows;
     k = 49;

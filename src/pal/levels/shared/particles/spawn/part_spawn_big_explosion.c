@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,16 +9,17 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "pvars/animated_point_light.h"
+#include "structs/camera.h"
+#include "globals/big_explosion_table_a.h"
+#include "globals/extra_reset_entry.h"
+#include "globals/moby_pool_entries.h"
 
-/* part_spawn_big_explosion_pal, the PAL copy of part_spawn_big_explosion: the same C, where rename part_spawn_spinning_debris becomes part_spawn_spinning_debris_pal; expr 0.016666668f becomes 0.020000001f; expr 0.16666667f becomes 0.20000002f; rename func_002A7878_1 becomes math_random_float_range. */
-
-typedef struct { int entry[6]; } V1306Table;
-typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
 typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char tail[108]; } V1306Material;
-extern V1306Packet g_particle_packet_template;
-extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
+extern LightTemplate g_particle_packet_template;
+extern BigExplosionTableA g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern int coll_process_hit(char *, int, char *, int, float);
 extern char *part_spawn_spinning_debris_pal(char *, char *, int, int, int);
 extern char *part_spawn_firework_spark(char *, char *, int, int, float, int, int, float, int, int);
@@ -27,21 +27,11 @@ extern char *part_create_explosion(char *, char *, char *, int, int, int, int, i
 static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 #define V1306_FLAG (V1306Current()->flag != 0)
 
-
 /* Measured partial layouts; original type and game roles are unknown. */
-
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
-
-/* Minimum external views; neither declaration allocates original game storage. */
-typedef struct {
-    u8 prefix[0x24];
-    u32 word;
-    u8 tail[8];
-} ResetRecord;
-
-extern ResetRecord g_extra_reset_records[100];
+extern ExtraResetEntry g_extra_reset_records[100];
 
 extern u32 g_state_reset_words_a[139];
 
@@ -67,13 +57,7 @@ extern u32 g_save_menu_flags __attribute__((sda));
  * in-place absolute load, which the sda attribute selects. */
 extern u8 g_level_update_enable_flags[] __attribute__((sda));
 
-typedef struct {
-    char *entry[64][4];
-    int count;
-    int best;
-} Pool;
-
-extern Pool g_moby_pool_entries;
+extern MobyPoolEntries g_moby_pool_entries;
 
 /* Keep the pool entry nearest to the fixed origin: the count is re-read every
  * pass, so the loop bound stays live in memory. */
@@ -99,12 +83,10 @@ extern void *g_hit_l00_result;
 
 extern void *ref_L00_0038B848_00(void *arg);
 
-
 /* Walk the level's node list from g_moby_l00_list_head: each node's own measure is
  * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
-
 
 /* Fold an angle into the measured 1.8325959 ceiling, ease the remaining gap and
  * hand the result to the setter. */
@@ -112,9 +94,9 @@ extern void *ref_L00_0038B848_00(void *arg);
 /* Makes a big explosion with sparks, smoke and glow at the object, and shakes the camera more when the player is close (PAL: 50 Hz timings). */
 void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
 {
-    V1306Packet packet;
+    LightTemplate packet;
     Vec4 delta, temp, vector, random;
-    V1306Table first, second;
+    BigExplosionTableA first, second;
     int red, green, blue, red2, green2, blue2;
     int *child;
     int i, n, counter, asset1, asset2, life1, life2;
@@ -211,11 +193,11 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     object->command = 0;
     if (V1306_FLAG) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { CameraShake *camera = &g_camera_l00_state;
-    if (length < 20.0f) camera->shake = 0.4f - length * 0.0175f;
-    else camera->shake = 0.050000011920928955f;
+    { CameraSystem *camera = &g_camera_l00_state;
+    if (length < 20.0f) camera->shake[0].amplitude = 0.4f - length * 0.0175f;
+    else camera->shake[0].amplitude = 0.050000011920928955f;
     }
-    g_camera_l00_state.shake_duration=21;
-    g_camera_l00_state.shake_timer=0;
+    g_camera_l00_state.shake[0].frames=21;
+    g_camera_l00_state.shake[0].frames_max=0;
     moby_spawn_template_effect(&packet,object->position,0,0);
 }

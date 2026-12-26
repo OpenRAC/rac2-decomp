@@ -2,6 +2,8 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "game/gameplay.h"
+#include "globals/disc_player_seq_state.h"
+#include "structs/disc_table.h"
 
 /* seq_update_disc_player_pal, the PAL copy of seq_update_disc_player (src/game/system/seq_update_disc_player.c): the same C, where case 0
    registers its rows with a running slot n, part of them chosen by the language byte, and the
@@ -18,31 +20,9 @@ typedef struct {
 } SeqTable;
 extern SeqTable g_disc_player_seq_table;
 
-/* State block at 0x1B7F80: disc buffers, the current row and frame, and the timing
-   parameters case 0 sets. */
-typedef struct {
-    int buffers[7];
-    short buffer_index, frame, row, subrow, ready, state;
-    int timer;
-    char pad2c[0x36C - 0x2C];
-    int step, base;
-    float duration, rate;
-    int repeats;
-    float speed;
-    int limit;
-} SeqState;
-extern SeqState g_disc_player_seq_state;
+extern DiscPlayerSeqState g_disc_player_seq_state;
 
-/* Part of the disc table of contents at 0x14B540: a base sector and sector/size pairs. */
-typedef struct { int offset, size; } TocFile;
-typedef struct {
-    char pad0[0x1BDC];
-    int base;
-    char pad1be0[0x2198 - 0x1BE0];
-    TocFile intro;
-    TocFile frames[20];
-} Toc;
-extern Toc g_copy_setup_data;
+extern DiscTable g_disc_table;
 
 extern int g_pad_held_flags;
 extern short g_sequence_active_flag;
@@ -144,8 +124,8 @@ void seq_update_disc_player_pal(void)
         g_disc_player_seq_state.repeats = 5;
         g_disc_player_seq_state.speed = 0.03f;
         g_disc_player_seq_state.limit = 18;
-        load_start_disc_read(g_disc_player_seq_state.buffers[2], g_copy_setup_data.intro.offset + g_copy_setup_data.base,
-                      g_copy_setup_data.intro.size);
+        load_start_disc_read(g_disc_player_seq_state.buffers[2], g_disc_table.slides_text.sector + g_disc_table.bonus_base,
+                      g_disc_table.slides_text.size);
         g_disc_player_seq_state.state = 1;
         break;
     case 1:
@@ -157,17 +137,17 @@ void seq_update_disc_player_pal(void)
         }
         break;
     case 2: {
-        SeqState *seq = &g_disc_player_seq_state;
+        DiscPlayerSeqState *seq = &g_disc_player_seq_state;
         if (seq->frame >= 20)
             seq->frame %= 20;
         load_start_disc_read(seq->buffers[seq->buffer_index],
-                      g_copy_setup_data.frames[seq->frame].offset + g_copy_setup_data.base,
-                      g_copy_setup_data.frames[seq->frame].size);
+                      g_disc_table.slides[seq->frame].sector + g_disc_table.bonus_base,
+                      g_disc_table.slides[seq->frame].size);
         seq->state = 3;
         break;
     }
     case 3: {
-        SeqState *seq;
+        DiscPlayerSeqState *seq;
         if (g_sequence_active_flag)
             break;
         seq = &g_disc_player_seq_state;
@@ -190,7 +170,7 @@ void seq_update_disc_player_pal(void)
         break;
     }
     case 4: {
-        SeqState *seq;
+        DiscPlayerSeqState *seq;
         ApproachValue(&g_screen_fade, 0.0f, 0.080000006f);
         if (data_query_shared_block()) {
             seq = &g_disc_player_seq_state;

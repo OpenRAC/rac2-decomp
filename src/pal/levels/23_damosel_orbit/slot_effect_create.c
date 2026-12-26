@@ -7,12 +7,12 @@
 #include "structs/vector.h"
 extern float g_active_slot_effect_count __attribute__((sda));
 extern s32 g_slot_effect_in_use[5] MACRO_ADDR;
-extern u8 g_hero_l23_state_block[];
+extern u8 g_camera_l23_state[];
 extern void part_spawn_blue_explosion_pal(void *);
 
 /* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
-   point at g_hero_l23_state_block + 0x140 */
+   point at g_camera_l23_state + 0x140 */
 void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 value3, s32 value4, s32 value5,
                         s32 value6, s32 value7, s32 value8, s32 value9, s32 value10, s32 value11, s32 value12) {
     VecQuad sphere;
@@ -72,16 +72,16 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             vars->delay = 0x15;
             vars->unk_10 = 0.04761905f;
-            if (fast_vec_dist(pos, g_hero_l23_state_block + 0x140) < 48.0f && flag != 0) {
-                u8 *ref = g_hero_l23_state_block;
+            if (fast_vec_dist(pos, g_camera_l23_state + 0x140) < 48.0f && flag != 0) {
+                u8 *ref = g_camera_l23_state;
                 *(s32 *)(ref + 0x16C) = 0;
                 *(s32 *)(ref + 0x168) = 0x21;
                 *(float *)(ref + 0x160) = 0.075f;
             }
             if (vars->aim_check != 0) {
-                FastVecSub(&dir, effect->position, g_hero_l23_state_block + 0x140);
+                FastVecSub(&dir, effect->position, g_camera_l23_state + 0x140);
                 vec_scale_to_length(&dir, &dir, 1.0f);
-                angle = FastArcSin(FastVecDot(&dir, g_hero_l23_state_block + 0x370));
+                angle = FastArcSin(FastVecDot(&dir, g_camera_l23_state + 0x370));
                 if (1.5707964f - angle < 0.45378566f) {
                     vars->aim_check = 1;
                 } else {

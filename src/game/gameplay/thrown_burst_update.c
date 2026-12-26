@@ -10,11 +10,11 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/particles.h"
+#include "globals/spark_entry.h"
 
 /* Advances a falling object through impact, particle emission and fade-out. */
 extern int g_thrown_burst_initialized __attribute__((sda));
-typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
-extern ParticleRecord g_spark_records[100];
+extern SparkEntry g_spark_records[100];
 extern char g_coll_hit_position[0x30];
 extern void DrawObjectSpriteEffects(void);
 /* Updates a thrown ball-like object: it flies and falls, bursts into sparks when it hits something, then fades away and is deleted. */

@@ -8,13 +8,6 @@
 #include "game/moby.h"
 #include "pvars/joba_enemy3.h"
 
-
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0xE0];
-} Entity;
-
 typedef struct {
     u8 pad000[0x134];
     float turn_rate;
@@ -22,9 +15,8 @@ typedef struct {
     s32 group;
 } AimState;
 
-
 extern u16 *g_group_id_lists[];
-extern Entity *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit __attribute__((sda));
 
 extern float g_enemy_aim_max_distance __attribute__((sda));
@@ -41,7 +33,7 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
     float copy[4];
     float vec[4];
     u16 *ids;
-    Entity *entity;
+    Moby *entity;
     float saved_turn_rate;
     float angle;
     float turn;

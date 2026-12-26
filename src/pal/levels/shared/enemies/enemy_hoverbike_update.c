@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "globals/hoverbike_axes.h"
 /* enemy_hoverbike_update_pal, the PAL copy of enemy_hoverbike_update: the same C, where UpdateRouteFollowerPace
    becomes UpdateRouteFollowerPace_pal; racer_update_boost_pad_contact becomes racer_update_boost_pad_contact_pal;
    hoverbike_update_racing_movement becomes hoverbike_update_racing_movement_pal; racer_update_checkpoint_progress becomes
@@ -13,11 +14,9 @@
 #include "pvars/enemy_hoverbike.h"
 #include "structs/vector.h"
 
-typedef struct { VecQuad v[3]; } __attribute__((aligned(16))) Axes4045E0;
-
 extern char g_camera_l04_position[];
 extern VecQuad g_collision_quad;
-extern const Axes4045E0 g_hoverbike_axes;
+extern const HoverbikeAxes g_hoverbike_axes;
 
 extern void racer_compute_route_lengths(u8 *);
 extern void UpdateRouteFollowerPace_pal(u8 *, u8 *);
@@ -41,7 +40,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
     u8 *src;
     f32 *ph;
     union {
-        Axes4045E0 axes;
+        HoverbikeAxes axes;
         f32 d[4];
     } u;
     f32 scale;
@@ -76,14 +75,14 @@ void enemy_hoverbike_update_pal(Moby *moby)
         racer_compute_route_lengths(moby);
         moby->state = 1;
         *(s32 *)&vars->info.aim_height = 0;
-        t0 = g_hoverbike_axes.v[0];
-        t1 = g_hoverbike_axes.v[1];
-        t2 = g_hoverbike_axes.v[2];
+        t0 = g_hoverbike_axes.unk_000[0];
+        t1 = g_hoverbike_axes.unk_000[1];
+        t2 = g_hoverbike_axes.unk_000[2];
         moby->flags |= 0x41;
         moby->lod_dist = 1;
-        u.axes.v[0] = t0;
-        u.axes.v[1] = t1;
-        u.axes.v[2] = t2;
+        u.axes.unk_000[0] = t0;
+        u.axes.unk_000[1] = t1;
+        u.axes.unk_000[2] = t2;
         scale = moby->scale / moby->pclass->scale;
         src = (u8 *)&u.axes;
         for (i = 2; i >= 0; i--) {

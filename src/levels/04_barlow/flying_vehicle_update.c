@@ -10,8 +10,7 @@
 #include "structs/particle.h"
 #include "game/math.h"
 
-typedef struct EntityEntry { char bytes[256]; } EntityEntry;
-extern EntityEntry *g_moby_l04_pool MACRO_ADDR;
+extern Moby *g_moby_l04_pool MACRO_ADDR;
 extern char *g_route_path_table[];
 extern float MobySpringTurn(void *, float, void *, float, float, float);
 extern void hovering_object_update_motion(void *);

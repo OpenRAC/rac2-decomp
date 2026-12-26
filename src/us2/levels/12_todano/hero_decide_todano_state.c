@@ -27,12 +27,12 @@ extern u8 g_hero_particle_offset_a[16] __attribute__((sda));
 extern u8 g_hero_particle_offset_b[16] __attribute__((sda));
 extern s32 g_hero_l12_animation_ids[2] __attribute__((sda));
 extern char g_item_l12_record_table[];
-extern char g_hero_camera_params[];
+extern char g_hero_joint_eases_l12[];
 #include "structs/record_2c.h"
 #include "structs/hero.h"
 extern Rec2C g_hero_l12_action_table[];
 extern WeaponRow g_weapon_l12_table[];
-extern char g_hero_state_copy_a[];
+extern char g_camera_l12_state[];
 s32 CollLine(void *, void *, s32, void *, s32);
 s32 coll_test_point(void *, s32, void *, f32);
 s32 fast_dec_word_timer(void *);
@@ -233,7 +233,7 @@ void hero_decide_todano_state_us2(void) {
             }
         }
         }
-        if ((FLD(g_hero_camera_params, f32, 0x258) > 0.6108653f) || (FLD(g_hero_camera_params, f32, 0x254) > 0.43633235f)) {
+        if ((FLD(g_hero_joint_eases_l12, f32, 0x258) > 0.6108653f) || (FLD(g_hero_joint_eases_l12, f32, 0x254) > 0.43633235f)) {
             moby = g_hero.items[3].moby;
             if ((moby != NULL) && (((Moby *)moby)->next_seq != 1)) {
                 anim_start_blended(moby, 1, 0, 0xC);
@@ -273,7 +273,7 @@ void hero_decide_todano_state_us2(void) {
         }
         if (g_hero.state_timer >= 0xB) {
             u8 *second_moby = g_hero.items[3].moby2;
-            if ((second_moby != NULL) && (FLD(second_moby, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_camera_params, f32, 0x258) < 0.5585054f) && (FLD(g_hero_camera_params, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
+            if ((second_moby != NULL) && (FLD(second_moby, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_joint_eases_l12, f32, 0x258) < 0.5585054f) && (FLD(g_hero_joint_eases_l12, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
                 g_hero.slot3_anim_timer = math_random_int_range(0x6E, 0x10E);
                 hero_set_linked_objects_anim();
             }
@@ -339,7 +339,7 @@ void hero_decide_todano_state_us2(void) {
             s32 turned;
             if (((g_hero.state.prev == HERO_STATE_LOOK) || (g_hero.state.prev == HERO_STATE_LOOK_WITH_WEAPON)) && (g_hero.state_timer < 0x18) && (g_hero.magnet_mode != 1)) {
                 hero_resolve_stick_direction(0, 1.0f);
-                if ((FastDiffRots(g_hero.motion.move_yaw, FLD(g_hero_state_copy_a, f32, 0x158)) > 1.2217306f) && (fast_vec_dist(g_hero.motion.pos, g_hero_state_copy_a + 0x140) < 2.5f)) {
+                if ((FastDiffRots(g_hero.motion.move_yaw, FLD(g_camera_l12_state, f32, 0x158)) > 1.2217306f) && (fast_vec_dist(g_hero.motion.pos, g_camera_l12_state + 0x140) < 2.5f)) {
                     go = 0;
                 }
             }

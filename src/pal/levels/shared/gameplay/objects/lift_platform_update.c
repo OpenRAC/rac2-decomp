@@ -9,6 +9,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
+#include "globals/level_save_state_backup.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x80]; Vec position; } PlayerView;
@@ -33,8 +34,7 @@ typedef struct { char pad[0x74]; unsigned char active; char pad75[0x13]; void *o
 extern struct { char pad[0x70]; } g_sound_state[];
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
-typedef struct { char pad[0x464]; unsigned char locked[1]; } Entry;
-extern Entry g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_save_state_backup;
 
 #define Z(o) (*(float *)((o) + 0x18))
 #define W(o) (*(unsigned short *)((o) + 0xB2))

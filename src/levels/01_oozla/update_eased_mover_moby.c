@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "globals/swamp_patrol_positions.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -43,15 +44,8 @@ typedef struct MoverState {
     u8 tailAC[1];
 } MoverState;
 
-typedef struct {
-    u8 pad00[0x30];
-    float pos[4];
-    u8 pad40[0x30];
-    float rot[4];
-} MoverTarget;
-
 extern u8 g_sound_state[];
-extern MoverTarget *g_swamp_patrol_positions __attribute__((sda));
+extern SwampPatrolPositions *g_swamp_patrol_positions __attribute__((sda));
 
 #define CLEAR_SOUND() { \
     int id = state->sound; \
@@ -72,12 +66,12 @@ extern MoverTarget *g_swamp_patrol_positions __attribute__((sda));
 #define INTERPOLATE() { \
     weight = 1.0f - FastCos(state->t * 3.1415927f); \
     weight *= 0.5f; \
-    FastVecSub(delta, g_swamp_patrol_positions[state->target].pos, state->homePos); \
+    FastVecSub(delta, g_swamp_patrol_positions[state->target].position, state->homePos); \
     FastVecScale(delta, delta, weight); \
     FastVecAdd(object->pos, state->homePos, delta); \
-    object->rot[2] = math_move_angle_toward_target(state->homeRot[2], g_swamp_patrol_positions[state->target].rot[2], weight); \
-    object->rot[1] = math_move_angle_toward_target(state->homeRot[1], g_swamp_patrol_positions[state->target].rot[1], weight); \
-    object->rot[0] = math_move_angle_toward_target(state->homeRot[0], g_swamp_patrol_positions[state->target].rot[0], weight); \
+    object->rot[2] = math_move_angle_toward_target(state->homeRot[2], g_swamp_patrol_positions[state->target].inverse[3].f[2], weight); \
+    object->rot[1] = math_move_angle_toward_target(state->homeRot[1], g_swamp_patrol_positions[state->target].inverse[3].f[1], weight); \
+    object->rot[0] = math_move_angle_toward_target(state->homeRot[0], g_swamp_patrol_positions[state->target].inverse[3].f[0], weight); \
 }
 
 /* Moves a platform between its home spot and a target spot. It waits, glides there, waits again and glides back, with a sound while it moves. */

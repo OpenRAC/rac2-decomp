@@ -15,6 +15,7 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "structs/camera.h"
 extern int coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern void cutscene_start_scene(void);
 extern void trooper_destroy_parts(char *arg0);
@@ -49,7 +50,7 @@ extern char *yeedil_enemy_spawn_shot(char *, char *, int, float, int, int);
 extern void gfx_start_screen_effect(void);
 extern s32 g_hero_vehicle_mode[] __attribute__((sda));
 /* The same word, read through $gp in some places and absolutely in others. */
-extern s32 D_L20_001A8F00_gp SDATA(D_L20_001A8F00);
+extern s32 g_hero_vehicle_mode_gp SDATA(D_L20_001A8F00);
 extern s32 g_boss_timer __attribute__((sda));
 extern f32 g_yeedil_boss_scale __attribute__((sda));
 extern f32 g_yeedil_boss_motion_range __attribute__((sda));
@@ -72,8 +73,7 @@ extern s32 g_yeedil_boss_flags[] MACRO_ADDR;
 extern f32 g_level_shared_float[] MACRO_ADDR;
 extern char * g_yeedil_moby_list_heads[] __attribute__((sda));
 extern char * g_linked_moby_table[] __attribute__((sda));
-typedef union { u8 b[0x200]; s32 i[0x80]; f32 f[0x80]; } Blk200;
-extern u8 g_hero_l20_extra_state[];
+extern CameraSystem g_camera_l20_state;
 extern s16 g_yeedil_boss_flag_shorts[];
 extern u8 g_request_l20_queue[];
 extern s32 g_level_mode[];
@@ -108,7 +108,7 @@ void yeedil_boss_update(Moby *self) {
                     moby_set_state(self, 1, 0);
                     mode_now = g_hero_vehicle_mode[0];
                 } else {
-                    mode_now = D_L20_001A8F00_gp;
+                    mode_now = g_hero_vehicle_mode_gp;
                 }
                 /* ctr is 2 here; retail compares against its saved copy. */
                 if (mode_now == level_mode) {
@@ -443,18 +443,18 @@ void yeedil_boss_update(Moby *self) {
                 }
             }
             if ((self->seq) == 8 && math_is_value_within_step((u8 *)self, 6.0f) != 0) {
-                ((Blk200 *)g_hero_l20_extra_state)->i[0x16C / 4] = 0;
-                ((Blk200 *)g_hero_l20_extra_state)->i[0x188 / 4] = 0x2D;
-                ((Blk200 *)g_hero_l20_extra_state)->f[0x180 / 4] = 0.05f;
+                g_camera_l20_state.shake[0].frames_max = 0;
+                g_camera_l20_state.shake[2].frames = 0x2D;
+                g_camera_l20_state.shake[2].amplitude = 0.05f;
             }
             if ((self->seq) == 9 && math_is_value_within_step((u8 *)self, 30.0f) != 0) {
                 if ((pvars->hit_count) >= 2 || g_hero.state.current == HERO_STATE_SURFACE_HURT) {
                     yeedil_boss_explode_death(self);
                     moby_set_state(self, 3, -1);
                 }
-                ((Blk200 *)g_hero_l20_extra_state)->f[0x180 / 4] = (f32)((pvars->hit_count) + 1) * 0.05f;
-                ((Blk200 *)g_hero_l20_extra_state)->i[0x16C / 4] = 0;
-                ((Blk200 *)g_hero_l20_extra_state)->i[0x188 / 4] = 0x2D;
+                g_camera_l20_state.shake[2].amplitude = (f32)((pvars->hit_count) + 1) * 0.05f;
+                g_camera_l20_state.shake[0].frames_max = 0;
+                g_camera_l20_state.shake[2].frames = 0x2D;
             }
             break;
         }
@@ -464,7 +464,7 @@ void yeedil_boss_update(Moby *self) {
                     anim_start_blended(self, 0x15, 0, 0xA);
                 }
                 iter = g_yeedil_moby_list_heads[0];
-                game_mode = D_L20_001A8F00_gp;
+                game_mode = g_hero_vehicle_mode_gp;
                 if (iter != 0) {
                     /* Retail keeps these four in saved registers; with literals cc1 folds the two state
                        tests into one range check. */

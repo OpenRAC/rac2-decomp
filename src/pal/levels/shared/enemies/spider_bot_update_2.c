@@ -5,7 +5,7 @@
 extern char g_spider_bot_vector[] __attribute__((section(".sdata")));
 extern int g_spider_bot_timer MACRO_ADDR;
 extern char *g_spider_bot_effect_slot[] MACRO_ADDR;
-extern char *D_L00_001B2B4C_gp SDATA(D_L00_001B2B4C);
+extern char *g_spider_bot_effect_slot_gp SDATA(D_L00_001B2B4C);
 extern int g_tracked_moby_flag;
 extern int g_spider_bot_state_flag;
 extern float g_spider_bot_timer_rate __attribute__((sda)), g_ground_probe_distance __attribute__((sda)), g_ground_probe_length __attribute__((sda));
@@ -246,7 +246,7 @@ void spider_l01_bot_update_pal(Moby *object)
         if (*(short *)(g_follow_camera_object[0] + 0x86) == 27) ref_L00_003DD6A8_11();
         g_spider_bot_moby = 0;
         ref_L00_003DD6A8_10(0, 0);
-        ref_L00_003DD6A8_33((int)D_L00_001B2B4C_gp);
+        ref_L00_003DD6A8_33((int)g_spider_bot_effect_slot_gp);
         ref_L00_003DD6A8_34(object);
         return;
     }

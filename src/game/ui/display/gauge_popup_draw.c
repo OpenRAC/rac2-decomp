@@ -3,6 +3,8 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "globals/view_params.h"
+#include "globals/subtitle_state.h"
 /* gauge_popup_draw (1,388 bytes, 28 places): a HUD panel with two scale bars and three text rows.
  * Own unit: -O2 -G8 -fno-expensive-optimizations -ffunction-sections -frac2-keep-block-order
  * -frac2-cse2-keep-multi-set-reg -frac2-cse-arg-hard-reg -frac2-reload-cse-branch-to-next
@@ -19,22 +21,9 @@ extern float g_gauge_popup_amount __attribute__((sda));
 extern int g_gauge_popup_color_a __attribute__((sda));
 extern int g_gauge_popup_color_b __attribute__((sda));
 
-typedef struct {
-    int active;
-    int timer;
-    char pad08[0x18];
-    int entryIndex;
-    int unk24;
-} Subtitle;
-
-typedef struct {
-    char pad[0xB0];
-    float opacity;
-} Hud;
-
 extern UiState *g_ui[] __attribute__((sda));
-extern Subtitle g_subtitle_state;
-extern Hud g_view_params;
+extern SubtitleState g_subtitle_state;
+extern ViewParams g_view_params;
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_gauge_popup_state __attribute__((sda));
 
@@ -91,11 +80,11 @@ int gauge_popup_draw(void)
     int one;
     float half;
 
-    if (g_ui[0] != 0 && g_subtitle_state.active == 0 && g_subtitle_state.unk24 == -1) {
+    if (g_ui[0] != 0 && g_subtitle_state.state == 0 && g_subtitle_state.pending == -1) {
         one = 1;
         half = 0.5f;
-        saved_opacity = g_view_params.opacity;
-        g_view_params.opacity = 0.62f;
+        saved_opacity = g_view_params.fov;
+        g_view_params.fov = 0.62f;
         UpdateViewContext();
         blend = IntToFloat(g_gauge_popup_blend) * 0.1f;
         back_color = FastTweenColor(0x442D00, 0x60442D00, blend);
@@ -187,7 +176,7 @@ int gauge_popup_draw(void)
             }
         }
         }
-        g_view_params.opacity = saved_opacity;
+        g_view_params.fov = saved_opacity;
         UpdateViewContext();
     }
     return g_gauge_popup_state;

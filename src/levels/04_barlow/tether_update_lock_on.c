@@ -11,10 +11,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "globals/tether_segment_headers.h"
 
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
-
 
 extern WeaponRow g_weapon_l04_table[];
 extern int g_hero_l04_lock_flag_a;
@@ -35,8 +35,7 @@ extern float g_tether_l04_old_heights[];
 extern Vec4 g_tether_l04_offsets[];
 extern float g_tether_l04_heights[];
 typedef struct { VecQuad v[5]; } Node5;
-typedef struct { VecQuad hdr; VecQuad p[4]; } Hdr5;
-extern Hdr5 g_tether_l04_segment_headers[];
+extern TetherSegmentHeaders g_tether_l04_segment_headers[];
 extern Node5 g_tether_l04_nodes[];
 
 extern float g_tether_lock_reach __attribute__((sda));
@@ -489,23 +488,23 @@ void tether_l04_update_lock_on(Moby *self)
             bend_sign = 1.0f;
             FastVecAdd(&g_tether_l04_nodes[k].v[1], hit_buf.q, scratch);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hit_buf.q + 4, &g_tether_l04_segment_headers[k].p[j1 - 1], g_camera_l04_position);
+                FastVecSub(hit_buf.q + 4, &g_tether_l04_segment_headers[k].unk_010[j1 - 1], g_camera_l04_position);
                 kf = math_random_float_range(0.17453295f, 0.9599312f) * bend_sign;
                 bend_sign = -bend_sign;
                 math_apply_axis_rotation_to_quat(scratch, scratch, hit_buf.q + 4, kf);
-                FastVecAdd(g_tether_l04_nodes[k].v + j1, &g_tether_l04_segment_headers[k].p[j1 - 1], scratch);
+                FastVecAdd(g_tether_l04_nodes[k].v + j1, &g_tether_l04_segment_headers[k].unk_010[j1 - 1], scratch);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 jitter_point = jitter[j2];
-                FastVecSub(jitter_point, g_tether_l04_nodes[k].v + j2, &g_tether_l04_segment_headers[k].p[j2 - 1]);
+                FastVecSub(jitter_point, g_tether_l04_nodes[k].v + j2, &g_tether_l04_segment_headers[k].unk_010[j2 - 1]);
                 jitter_point[0] = jitter_point[0] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_point[1] = jitter_point[1] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_point[2] = jitter_point[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
             qcopy(g_tether_l04_nodes[k].v, hit_buf.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_l04_nodes[k].v + j2, &g_tether_l04_segment_headers[k].p[j2 - 1], jitter[j2]);
+                FastVecAdd(g_tether_l04_nodes[k].v + j2, &g_tether_l04_segment_headers[k].unk_010[j2 - 1], jitter[j2]);
             {
                 int x = g_tether_l04_x_table[k];
                 int y = g_tether_l04_timer_table[k];

@@ -266,9 +266,9 @@
 #define g_tether_l20_x_positions           D_L20_001B3930
 #define g_anim_entry_buffer_low            D_L20_001B5600
 #define g_anim_entry_buffer_high           D_L20_001B5C00
-#define g_hero_l20_extra_state             D_L20_001B9E80
+#define g_camera_l20_state                 D_L20_001B9E80
 #define g_camera_l20_position              D_L20_001B9FC0
-#define g_hero_aim_data                    D_L20_001B9FD8
+#define g_camera_l20_yaw                   D_L20_001B9FD8
 #define g_level_script_matrix              D_L20_001BA1F0
 #define g_camera_l20_view_height           D_L20_001BA248
 #define g_yeedil_state_prefix              D_L20_001BDCC0
@@ -315,7 +315,7 @@
 #define g_water_patch_buffer               D_L20_0025DD60
 #define g_hero_decision_records            D_L20_00267000
 #define g_hero_l20_timer_records           D_L20_00267060
-#define g_hero_l20_state_alias             D_L20_00267210
+#define g_hero_joint_eases_l20             D_L20_00267210
 #define g_hero_speed_blend_value           D_L20_00267270
 #define g_hero_l20_signed_scalar           D_L20_00267274
 #define g_hero_l20_action_table            D_L20_00268D90

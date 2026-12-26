@@ -26,18 +26,6 @@ typedef union {
     VecQuad q[0x254];
 } HeroStateView;
 typedef struct { Vec4 pos, rot; } Placement;
-typedef struct {
-    char pad0;
-    unsigned char attached; /* 0x01 */
-    char pad2[0x3E];
-    Vec4 rot;             /* 0x40 */
-    Vec4 rot_vel;         /* 0x50 */
-    Vec4 rot_target;      /* 0x60 */
-    Vec4 pos;             /* 0x70 */
-    Vec4 pos_vel;         /* 0x80 */
-    Vec4 pos_target;      /* 0x90 */
-    char padA0[0x10];
-} Record;
 
 extern int g_current_map_index_word[] __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
@@ -49,10 +37,9 @@ extern int g_hero_locked_flag[] __attribute__((sda));
 extern VecQuad g_hero_l00_position;
 extern VecQuad g_camera_offset_vector[] __attribute__((sda));
 extern char g_hero_placement[];
-extern Record g_hero_item_attach_records[];
+extern HeroEase g_hero_joint_eases[];
 
 extern void anim_start_object_at_frame(int, int);
-
 
 /* Sets up the hero at level start: clears its state, finds the hero object and resets its aim, health and timers. */
 void InitializeHero(void)
@@ -98,13 +85,13 @@ void InitializeHero(void)
         g_menu_choice_table[0] = 30;
 
     for (i = 0; i < 40; i++) {
-        g_hero_item_attach_records[i].attached = 0;
-        vec_clear_128(&g_hero_item_attach_records[i].rot_target);
-        vec_clear_128(&g_hero_item_attach_records[i].rot);
-        vec_clear_128(&g_hero_item_attach_records[i].rot_vel);
-        vec_clear_128(&g_hero_item_attach_records[i].pos_target);
-        vec_clear_128(&g_hero_item_attach_records[i].pos);
-        vec_clear_128(&g_hero_item_attach_records[i].pos_vel);
+        g_hero_joint_eases[i].attached = 0;
+        vec_clear_128(&g_hero_joint_eases[i].rot_target);
+        vec_clear_128(&g_hero_joint_eases[i].rot);
+        vec_clear_128(&g_hero_joint_eases[i].rot_vel);
+        vec_clear_128(&g_hero_joint_eases[i].pos_target);
+        vec_clear_128(&g_hero_joint_eases[i].pos);
+        vec_clear_128(&g_hero_joint_eases[i].pos_vel);
     }
     for (i = 0; i < 9; i++)
         ((HeroStateView *)&g_hero)->i[0x242C / 4 + i] = -1;
@@ -148,7 +135,6 @@ void hero_reset_to_idle(void)
     hero_l00_set_move_state(HERO_STATE_IDLE, 1);
     trail_reset_slots();
 }
-
 
 /* walks one loaded entry of an owner's list and hands it to the vector routine when the
    tag bits are set, else to the count-driven copy, then polls and returns the caller's

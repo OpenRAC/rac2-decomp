@@ -6,6 +6,7 @@
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "globals/feltzin_challenge_state.h"
 
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
@@ -25,7 +26,6 @@ typedef struct {
     Vec4 up;
 } GateMoby;
 typedef struct { s32 count; s32 pad04[3]; Vec4 points[1]; } GatePath;
-typedef struct { s32 count; u8 pad04[0x28]; s32 reset; u8 pad30[8]; s32 path; } FeltzinState;
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern GateMoby *g_feltzin_record_a __attribute__((sda));
 extern GateMoby *g_feltzin_record_b __attribute__((sda));
@@ -37,7 +37,7 @@ extern s32 g_feltzin_path_index __attribute__((sda));
 extern s32 g_feltzin_countdown_timer __attribute__((sda));
 extern s32 g_feltzin_failure_flag __attribute__((sda));
 extern u8 g_feltzin_timer[] MACRO_ADDR;
-extern FeltzinState g_feltzin_challenge_state;
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern u8 g_camera_l05_position[];
 extern GatePath *g_gate_l05_path_table[];
 extern u8 *g_feltzin_target_mobys;
@@ -78,7 +78,7 @@ void UpdateFeltzinGateCourse_pal(Moby *actor)
         g_feltzin_countdown_timer = 0;
         g_feltzin_challenge_active = 1;
         *(s32 *)g_feltzin_timer = 0;
-        g_feltzin_challenge_state.reset = 0;
+        g_feltzin_challenge_state.pending = 0;
         music_Unpause();
         if (g_feltzin_record_c) {
             DeleteMoby((void *)g_feltzin_record_c);

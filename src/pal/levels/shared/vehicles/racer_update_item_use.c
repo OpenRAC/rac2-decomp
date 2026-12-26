@@ -4,6 +4,9 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "globals/race_challenge_entry.h"
+#include "globals/attack_choices.h"
+#include "structs/hero.h"
 /* racer_update_item_use_pal, the PAL copy of racer_update_item_use: the same C, where rename racer_update_boost becomes racer_update_boost_pal; rename part_l04_spawn_burst becomes part_l04_spawn_burst_pal; rename SpawnHomingShot becomes SpawnHomingShot_pal; rename homing_rocket_spawn becomes homing_rocket_spawn_pal; rename shield_dome_spawn becomes shield_dome_spawn_pal; lit 3 becomes 2. */
 
 /* Bodies whose retail bytes reach their globals through $gp: this file is built -G8.
@@ -26,9 +29,8 @@
    record has one and its counter runs, then advances the counter and the value. */
 #include "structs/moby.h"
 #include "structs/vector.h"
-typedef struct { int v[5]; } AttackChoices;
 extern AttackChoices g_attack_choices;
-extern struct { unsigned char pad[0x80]; float position[4]; unsigned char pad90[0x2290-0x90]; unsigned char *hero; } g_hero;
+extern Hero g_hero;
 typedef struct {
  unsigned char pad0[0x260]; int trigger_list;
  unsigned char pad264[0x10]; short elevated;
@@ -40,8 +42,7 @@ typedef struct {
  unsigned char pad36c[0x16c]; int alternate, alternate_timer;
  unsigned char pad4e0[0x284]; int cooldown, ready;
 } AttackState;
-typedef struct { int unused, flags; unsigned char pad8[0x38]; } AttackSettings;
-extern AttackSettings g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 
 extern unsigned char *g_special_moby_list[];
 extern int g_current_race_index __attribute__((sda));
@@ -63,11 +64,11 @@ void racer_update_item_use_pal(Moby *moby)
  choices=g_attack_choices;
  FastVecScale(probe,vars->offset,3);
  FastVecAdd(probe,probe,((unsigned char *)&g_hero + 0xe0));
- count=coll_process_hit(probe,0.7f,0,g_hero.hero,0);
+ count=coll_process_hit(probe,0.7f,0,g_hero.moby,0);
  if(count) {
   FastVecScale(delta,vars->offset,7);
   for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_special_moby_list[i]) || *(short *)((g_special_moby_list[i]) + 0xaa)==0x85)
-   moby_queue_hit(g_special_moby_list[i],g_hero.hero,0x10000,g_hero.position,delta,1);
+   moby_queue_hit(g_special_moby_list[i],g_hero.moby,0x10000,g_hero.motion.pos,delta,1);
  }
  racer_update_boost_pal(moby);
  if((g_race_challenge_table[g_current_race_index].flags&1) && vars->trigger_list!=-1) {
@@ -78,8 +79,8 @@ void racer_update_item_use_pal(Moby *moby)
     if(!*(int *)(item_box_vars + 0) && vector_length_sq(delta)<1) {
      choice=vars->state;state=choice;
      if(*(int *)(item_box_vars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(item_box_vars + 4)==-1);
-     if(choice==4) {vars->alternate=1;vars->alternate_timer=choices.v[4];}
-     else {int duration; vars->state=choice;duration=choices.v[choice];vars->timer=0;vars->duration=duration;}
+     if(choice==4) {vars->alternate=1;vars->alternate_timer=choices.unk_000[4];}
+     else {int duration; vars->state=choice;duration=choices.unk_000[choice];vars->timer=0;vars->duration=duration;}
      if(moby->state!=3)snd_play_from_class_bank(0,0,moby,0xab8);
      part_l04_spawn_burst_pal(target+16,vars->offset,8,0);*(int *)(item_box_vars + 0)=250;
     }

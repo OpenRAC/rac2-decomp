@@ -6,9 +6,6 @@
 #include "pvars/wandering.h"
 #include "structs/moby.h"
 
-extern s32 func_325E78(char *moby, s32 target);
-extern f32 func_2EA578(char *moby, char *target);
-extern f32 func_2EA3E0(f32 x);
 
 /* Moves the object toward a point, using one of two movement helpers depending on the mode. */
 int dobbo_move_toward_point_pal(Moby *moby, char *target, s32 use_speed) {

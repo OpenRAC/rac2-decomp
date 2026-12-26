@@ -7,11 +7,6 @@
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 
-extern f32 func_310648();
-extern f32 func_310580(f32 x, f32 y);
-extern s32 func_310528(s32 a, s32 b);
-extern f32 func_2E3A48(f32 x);
-extern f32 func_2E3A60(f32 x);
 extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
 extern u32 g_contact_moby_list[];
 extern u8 *g_camera_path_configs __attribute__((sda));

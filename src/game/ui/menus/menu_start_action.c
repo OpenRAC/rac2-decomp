@@ -9,7 +9,11 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/text.h"
-
+#include "globals/map_overlay_state.h"
+#include "globals/page_preview.h"
+#include "globals/is_pal_video.h"
+#include "globals/lock_update_pause_menu_state.h"
+#include "structs/disc_table.h"
 
 /* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 typedef struct {
@@ -44,7 +48,6 @@ typedef struct {
     int active;
 } CtxB6;
 
-
 /* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 int menu_process_request(short param_1, int param_2, int *param_3);
 
@@ -67,7 +70,6 @@ extern void F70997ba9_FUN_0027F110(void);
 
 extern void F70997ba9_FUN_0027C660(void);
 
-
 extern char *menu_stream_chunk_claim_free (s32);
 
 /* Qwen draft (branch qwen/autonomy, f0b23b24), checked by tools/check.py */
@@ -82,11 +84,9 @@ extern undefined4 release_menu_stream_buffer(undefined4);
 typedef struct { signed char a, b; } TWO;
 #endif
 
-
 extern int  GetIconFrame(int, int);
 
 extern int  GetFrameTexture(int);
-
 
 extern signed char g_menu_arrow_offset_a[];
 
@@ -94,10 +94,7 @@ extern signed char g_menu_arrow_offset_b[];
 
 extern void menu_stream_chunk_table_init(int);
 
-extern char *func_002DE550_1(int);
-
 extern void menu_clear_block_fields(void);
-
 
 extern void popup_set_flag_on(int);
 
@@ -113,16 +110,15 @@ void menu_start_action(int args)
   return;
 }
 
-typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
-extern Map g_map_overlay_state;
+extern MapOverlayState g_map_overlay_state;
 extern unsigned char g_map_selection_flag;
 
 /* Cancels a pending map choice by flipping its flag back and clearing the selection. */
 int map_page_leave(void)
 {
     if (g_music_state.read_state == CD_READ_IDLE) {
-        Map *map = &g_map_overlay_state;
+        MapOverlayState *map = &g_map_overlay_state;
         int index = map->selected;
         if (index != -1) {
             g_map_selection_flag = 0;
@@ -133,7 +129,7 @@ int map_page_leave(void)
     if (g_music_state.read_state != CD_READ_IDLE) {
         State *state = &g_menu_system;
         if (state->active != 0) {
-            Map *map;
+            MapOverlayState *map;
             load_request_disc_read_break();
             state->active = 0;
             map = &g_map_overlay_state;
@@ -147,8 +143,7 @@ int map_page_leave(void)
 extern int menu_update_entry_states(int *);
 extern int menu_list_active_entries(unsigned int, unsigned int, unsigned int, int);
 extern int g_selected_map_index;
-typedef struct { char pad[0x34]; int f34; int f38; int f3C; } Base;
-extern Base g_page_preview;
+extern PagePreview g_page_preview;
 extern int g_level_page_entry_value[];
 
 /* Sets up a preview of the selected entry by loading its two data words from the tables. */
@@ -161,15 +156,14 @@ int mission_list_enter(int *object)
         int index = g_selected_map_index;
 
         if (*(int *)(base + (index << 2)) != -1) {
-            g_page_preview.f3C = -0x240;
-            g_page_preview.f34 = *(int *)(0x70000000 + 4 * *(int *)(base + (index << 2)));
+            g_page_preview.timer = -0x240;
+            g_page_preview.item = *(int *)(0x70000000 + 4 * *(int *)(base + (index << 2)));
             *(int *)g_level_page_entry_value = *(int *)(0x70000100 + 4 * *(int *)(base + (index << 2)));
         }
     }
     *(int *)((char *)object + 0xA4) = 0;
     return 0;
 }
-
 
 /* Clears the saved selection by setting it to -1. */
 int map_page_frame_enter(void)
@@ -199,17 +193,7 @@ typedef struct {
     char pad34[0xC];
     int selection;
 } Menu;
-/* g_is_pal_video is the 40-byte saved settings block (save_load_game_data_reset_menu copies it whole). Read as
-   fields, its symbol+offset macro loads never fill a delay slot, as in retail. The two
-   sliders are numbered by the menu row that edits them. */
-typedef struct {
-    char pad00[8];
-    int mode;
-    int slider1;
-    int slider0;
-    char pad14[0x28 - 0x14];
-} Settings;
-extern Settings g_is_pal_video __attribute__((sda));
+extern IsPalVideo g_is_pal_video __attribute__((sda));
 extern int *g_map_select_list __attribute__((sda));
 
 /* Sound menu input: back and close, row navigation, volume sliders and the mode toggle. */
@@ -270,15 +254,13 @@ int menu_sound_list_update(Menu *menu)
     return 0;
 }
 
-
 /* Empty menu step that does nothing. */
 int help_log_list_leave(void) {
     return 0;
 }
 
-typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
 typedef struct { unsigned int key; unsigned int flags; } MenuChunkEntry;
-extern Stream g_copy_setup_data;
+extern DiscTable g_disc_table;
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern MenuChunkEntry g_menu_chunk_table[] MACRO_ADDR;
 extern int g_block_load_disc_handle;
@@ -295,8 +277,8 @@ int help_log_text_enter(char *object)
     menu_stream_chunk_table_init(1);
     *(int *)(object + 0x54) = 0;
     *(int *)(object + 0x38) = 0;
-    length = g_copy_setup_data.length;
-    g_copy_setup_data.length = length / 2;
+    length = g_disc_table.help_log_pictures.size;
+    g_disc_table.help_log_pictures.size = length / 2;
     flags = &g_menu_chunk_table[0].flags;
     key = &g_menu_chunk_table[0].key;
     for (i = 0; i < 5; i++) {
@@ -307,13 +289,13 @@ int help_log_text_enter(char *object)
     }
     *(int *)(object + 0x50) = 0;
     if (g_music_state.read_state == CD_READ_IDLE) {
-        if (load_start_disc_read(g_block_load_disc_handle, g_copy_setup_data.start + g_copy_setup_data.offset, g_copy_setup_data.length) != 0)
+        if (load_start_disc_read(g_block_load_disc_handle, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size) != 0)
             *(int *)(object + 0x50) = 1;
         else
             *(int *)(object + 0x50) = 3;
     }
     *(int *)(object + 0x10) |= 4;
-    g_copy_setup_data.length = length;
+    g_disc_table.help_log_pictures.size = length;
     return 0;
 }
 
@@ -361,9 +343,9 @@ int help_log_text_update(char *object)
         break;
     case 0:
         if (g_sequence_active_flag == 0) {
-            Stream *stream = &g_copy_setup_data;
+            DiscTable *stream = &g_disc_table;
 
-            if (load_start_disc_read(g_block_load_disc_handle, stream->start + stream->offset, stream->length))
+            if (load_start_disc_read(g_block_load_disc_handle, stream->help_log_pictures.sector + stream->menu_base, stream->help_log_pictures.size))
                 loader->state = 1;
             else
                 loader->state = 3;
@@ -415,7 +397,6 @@ void menu_row_icon_draw(char *source, short *row, int first, int second, int x, 
     }
     radial_menu_place_item(&g_ui[0]->hud, index, x, y, 0x80);
 }
-
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -554,7 +535,6 @@ int map_page_buttons_draw(int *object)
     return 2;
 }
 
-
 /* The screen position the object is drawn at, and the 64-bit packet its draw call carries. */
 typedef struct {
     char pad[0x160];
@@ -576,7 +556,6 @@ typedef struct {
     int count;
     int value;
 } Object;
-
 
 /* Draws the object at the screen position in g_screen_adjust_offsets, sized by the object's own width
    and height. The draw's colour is a grey 0x808080 whose top byte comes from the object's
@@ -641,7 +620,6 @@ typedef struct {
     int index, pending;
 } MenuStreamHandles;
 
-
 /* Resets the object stream handles and selection to -1 and starts a stream step. */
 int menu_picture_leave(MenuStreamHandles *object) {
     object->first = release_menu_stream_buffer(object->first);
@@ -684,7 +662,6 @@ typedef struct {
 typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
-
 
 /* g_menu_system seen through the fields this function reads. */
 typedef struct {
@@ -762,15 +739,12 @@ int menu_picture_draw(MenuPanel *menu)
     return 16;
 }
 
-/* The stream block g_copy_setup_data seen as its two tables of five {start, length} reads,
-   picked by g_language modulo 5. */
-typedef struct { int start, length; } StreamRead;
 typedef struct {
     char pad0[0x36C];
     int offset;
     char pad370[0xDD0 - 0x370];
-    StreamRead first[5];
-    StreamRead second[5];
+    DiscFile first[5];
+    DiscFile second[5];
 } StreamReads;
 
 /* Starts the read of the object's first, then its second stream once g_sequence_active_flag is clear:
@@ -783,12 +757,12 @@ int controls_help_pictures_update(MenuStreamHandles *object)
             if (g_sequence_active_flag != 0)
                 break;
             {
-                StreamReads *reads = (StreamReads *)&g_copy_setup_data;
+                StreamReads *reads = (StreamReads *)&g_disc_table;
                 int offset = reads->offset;
 
                 if (load_start_disc_read(object->first,
-                                  reads->first[g_language % 5].start + offset,
-                                  reads->first[g_language % 5].length) != 0)
+                                  reads->first[g_language % 5].sector + offset,
+                                  reads->first[g_language % 5].size) != 0)
                     object->state++;
                 else
                     object->state = -1;
@@ -805,12 +779,12 @@ int controls_help_pictures_update(MenuStreamHandles *object)
             if (g_sequence_active_flag != 0)
                 break;
             {
-                StreamReads *reads = (StreamReads *)&g_copy_setup_data;
+                StreamReads *reads = (StreamReads *)&g_disc_table;
                 int offset = reads->offset;
 
                 if (load_start_disc_read(object->second,
-                                  reads->second[g_language % 5].start + offset,
-                                  reads->second[g_language % 5].length) != 0)
+                                  reads->second[g_language % 5].sector + offset,
+                                  reads->second[g_language % 5].size) != 0)
                     object->state++;
                 else
                     object->state = -1;
@@ -857,9 +831,9 @@ int map_page_frame_draw(void)
     int page;
     Dialog *dialog;
 
-    if (((Dialog *)&g_map_overlay_state)->image < 0)
+    if (g_map_overlay_state.loaded < 0)
         return 0;
-    page = ((Dialog *)&g_map_overlay_state)->page;
+    page = g_map_overlay_state.level;
     if (page == 5 || page == 10 || page == 15)
         return 0;
     if (page >= 21 && page != 24)
@@ -988,23 +962,22 @@ undefined8 save_question_leave(int object)
 
 extern int g_save_menu_screen __attribute__((sda));
 extern unsigned int g_menu_input_flags;
-typedef struct { char reserved00[0x14]; char *object; int value; char reserved1C[0xC8]; int clear; } SceneState;
-extern SceneState g_lock_update_pause_menu_state;
+extern LockUpdatePauseMenuState g_lock_update_pause_menu_state;
 /* Updates the menu value from its owner and sets or clears the lock flag when certain buttons are held. */
 int save_question_update(void)
 {
     if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
-        g_lock_update_pause_menu_state.value = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
+        g_lock_update_pause_menu_state.unk_018 = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
         return 0;
     }
     {
         unsigned int flags = g_menu_input_flags;
         if (flags & 0x20) {
             g_lock_update_pause_menu_state.clear = 0;
-            g_lock_update_pause_menu_state.value = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
+            g_lock_update_pause_menu_state.unk_018 = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
             *(int *)(g_lock_update_pause_menu_state.object + 0x12C) = 1;
         } else if (flags & 0x10) {
-            g_lock_update_pause_menu_state.value = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
+            g_lock_update_pause_menu_state.unk_018 = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
             *(int *)(g_lock_update_pause_menu_state.object + 0x12C) = 0;
         }
     }
@@ -1060,7 +1033,6 @@ int sketchbook_list_update(char *object)
     return 0;
 }
 
-
 extern int g_menu_list_busy_flag;
 
 /* Handles input for a list of 12 entries: close, back, and stepping forward or back with wrap-around. */
@@ -1113,7 +1085,6 @@ int menu_side_arrow_draw(char *object)
     DoGifPaging();
     return 2;
 }
-
 
 /* Passes the first handle of the object through a conversion step. */
 int save_slot_list_leave(MenuStreamHandles *object) {

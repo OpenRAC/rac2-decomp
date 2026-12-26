@@ -23,7 +23,7 @@ extern L02Pair_C4ED8 g_spark_speed_pair NOT_SDA;
    absolute address, and flips the y of the last two through absolute (assembler
    macro) accesses: incomplete sda arrays for the absolute forms, SDATA views for $gp. */
 extern f32 g_spark_origin_vector[] SDATA(D_L02_001AFE60);
-extern f32 D_L02_001AFE70_gp[] SDATA(D_L02_001AFE70);
+extern f32 g_spark_dir_a_gp[] SDATA(D_L02_001AFE70);
 extern f32 g_spark_dir_a[] __attribute__((sda));
 extern f32 g_spark_dir_b[] __attribute__((sda));
 
@@ -47,7 +47,7 @@ void spark_emitter_update(Moby *self)
         matrix_mul_vec3(origin, g_spark_origin_vector, self->rot_rows);
         FastVecAdd(origin, origin, self->position);
     }
-    matrix_mul_vec3(dir0, D_L02_001AFE70_gp, self->rot_rows);
+    matrix_mul_vec3(dir0, g_spark_dir_a_gp, self->rot_rows);
     vec_scale_to_length(dir0, dir0, speed.a * 0.016666668f);
     matrix_mul_vec3(dir1, g_spark_dir_b, self->rot_rows);
     vec_scale_to_length(dir1, dir1, speed.b * 0.016666668f);

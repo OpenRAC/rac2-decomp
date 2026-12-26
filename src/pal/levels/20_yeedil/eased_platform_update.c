@@ -3,6 +3,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/linked_moby_entry.h"
 
 #include "pvars/eased_platform.h"
 #include "structs/moby.h"
@@ -13,8 +14,7 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_group_l20_member_table __attribute__((sda));
 extern u8 g_moby_group_flags[][16] __attribute__((nosda));
 extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
-typedef struct { u8 pad[0x30]; VecQuad pos; u8 pad2[0x30]; VecQuad rot; } PathPoint;
-extern PathPoint *g_linked_moby_table;
+extern LinkedMobyEntry *g_linked_moby_table;
 extern void hero_exit_vehicle_mode_pal(s32);
 
 /* Moves a platform (moby class 4687) smoothly from its start to the end of a path once it is triggered, then removes it. */

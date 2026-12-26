@@ -3,24 +3,23 @@
  * by 6/5 (0.0040555 by 36/25), 16 becomes 13, and the two fire loops count up.
  */
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
+#include "structs/camera.h"
+#include "globals/part_tex_by_type_data.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
-
-typedef struct { u8 pad[0xD4]; u8 *sparkColors; u8 pad2[0x98]; u8 *fireColors; } EffectTables;
 
 extern float g_explosion_l16_inner_scale __attribute__((sda));
 extern float g_explosion_l16_outer_scale __attribute__((sda));
 extern int g_explosion_l16_flash_life __attribute__((sda));
 extern float g_particle_template[4] MACRO_ADDR;
-extern CameraPosition g_camera_l16_state;
-extern EffectTables g_part_tex_l16_by_type;
+extern CameraSystem g_camera_l16_state;
+extern PartTexByTypeData g_part_tex_l16_by_type;
 
 extern u8 *part_spawn_trail_2_pal(void *, void *, int, float);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
@@ -42,24 +41,24 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     outer = g_explosion_l16_outer_scale * state->spread * 210000.0f;
     effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x388EF7, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
-        effect[2] = g_part_tex_l16_by_type.fireColors[0];
+        effect[2] = g_part_tex_l16_by_type.fire_colors[0];
     effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x14F700, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
-        effect[2] = g_part_tex_l16_by_type.fireColors[0];
+        effect[2] = g_part_tex_l16_by_type.fire_colors[0];
     for (na = 0; na < 2; na++) {
         effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
-            effect[2] = g_part_tex_l16_by_type.fireColors[5];
+            effect[2] = g_part_tex_l16_by_type.fire_colors[5];
     }
     for (nb = 0; nb < 2; nb++) {
         effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
-            effect[2] = g_part_tex_l16_by_type.fireColors[6];
+            effect[2] = g_part_tex_l16_by_type.fire_colors[6];
     }
     for (nc = 0; nc < state->ring_count; nc++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l16_state.pos[0] - object->position[0], g_camera_l16_state.pos[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -77,13 +76,13 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
         {
             u8 *effect = part_spawn_fading_drift(position, velocity, ((s32)(lifetime) * 5 + 2) / 6, 0x20FF00, -(phase * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.00584f, 0);
             if (effect)
-                effect[2] = g_part_tex_l16_by_type.sparkColors[0];
+                effect[2] = g_part_tex_l16_by_type.material[0];
         }
     }
     for (ne = 0; ne < state->ring_size; ne++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l16_state.pos[0] - object->position[0], g_camera_l16_state.pos[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -102,7 +101,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     for (ng = 0; ng < state->unk_28; ng++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l16_state.pos[0] - object->position[0], g_camera_l16_state.pos[1] - object->position[1]);
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -138,7 +137,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     }
     SpawnExplosionEffects_pal(object, g_particle_template, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, state->spread * 20.0f);
     sign = 1;
-    angle = fast_arc_tan(g_camera_l16_state.position[0] - object->position[0], g_camera_l16_state.position[1] - object->position[1]);
+    angle = fast_arc_tan(g_camera_l16_state.pos[0] - object->position[0], g_camera_l16_state.pos[1] - object->position[1]);
     for (nk = 0; nk < state->c2c; nk++) {
         float radius, roll, turn;
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;

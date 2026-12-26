@@ -8,6 +8,9 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/audio.h"
+#include "globals/page_preview.h"
+#include "globals/save_slot_rows.h"
+#include "globals/map_overlay_state.h"
 extern int g_menu_panel_fill_color __attribute__((sda));
 
 /* Draws a small check box at the given spot, with a tick mark inside when it is on. */
@@ -84,27 +87,16 @@ int controls_help_pictures_draw(char *object)
 
 extern int g_save_menu_screen;
 
-/* One save-slot summary row of the save context at g_memcard_state (28 bytes). */
-typedef struct {
-    int state;              /* -1: empty slot */
-    int score;
-    int extra;
-    int ticks;              /* play time, 60 per second */
-    unsigned char pad[4];
-    unsigned char date[4];
-    int unknown;
-} SaveRow;
-
 typedef struct {
     int head[12];
-    SaveRow records[4];     /* g_save_slot_rows */
+    SaveSlotRows records[4];     /* g_save_slot_rows */
     unsigned char gap[0x15C - 0xA0];
     int mode;
     int unknown160;
     int selected;
 } SaveData;
 
-extern SaveRow g_save_slot_rows[];
+extern SaveSlotRows g_save_slot_rows[];
 
 /* GP-relative layout coefficients of the save-slot panel. */
 extern int g_save_slot_line_height __attribute__((sda)); /* line height */
@@ -133,7 +125,7 @@ extern int sprintf(char *, char *, ...);
 int save_slot_list_draw(char *menu)
 {
     char text[80];
-    SaveRow *record;
+    SaveSlotRows *record;
     SaveData *context;
     int y, hours, minutes, score, extra, color, i;
 
@@ -208,69 +200,33 @@ int save_slot_list_draw(char *menu)
     return 2;
 }
 
-/* The game state at g_menu_system, as far as the page menu uses it. */
-typedef struct {
-    u8 pad0[8];
-    int field8;             /* 0x08 */
-    u8 padC[8];
-    u8 *owner;              /* 0x14: active menu screen */
-    int current;            /* 0x18 */
-    u8 pad1C[0xC];
-    int saved;              /* 0x28 */
-    u8 pad2C[0xAF];
-    u8 active;              /* 0xDB */
-    u8 padDC[0x18];
-    int page;               /* 0xF4 */
-    u8 padF8[8];
-    u8 *savedOwner;         /* 0x100 */
-    int savedCurrent;       /* 0x104 */
-    u8 pad108[0x2C];
-    int lock;               /* 0x134 */
-    u8 pad138[8];
-    int savedMode;          /* 0x140 */
-} PageRoot;
-
-typedef struct {
-    u8 pad[0x230];
-    int page;               /* 0x230: current page, 0..27 */
-} PageMap;
-
-
 typedef struct {
     u8 pad[0x30];
     int selection[28];      /* 0x30: selected row per page */
     int count;              /* 0xA0: rows on the current page */
 } PageMenu;
 
-typedef struct {
-    char pad[0x34];
-    int item;               /* 0x34 */
-    int pad38;
-    int timer;              /* 0x3C */
-} PagePreview;
-
-extern char g_map_overlay_state[];
+extern MapOverlayState g_map_overlay_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_page_planet_missions[];
 extern u8 g_map_visited_flags[] MACRO_ADDR;  /* page available, one byte per page */
-extern int g_request_flag_table[];            /* flag bits: bit (n & 31) of word n >> 2 */
+extern int g_scene_played_bits[];            /* flag bits: bit (n & 31) of word n >> 2 */
 extern int g_level_page_entry_value[];
 extern int g_loader_state_word;
 extern int g_current_map_index __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
 extern char g_loader_movie[];
 
-
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update(PageMenu *menu)
 {
     int previous, count, old, next, mapped;
 
-    previous = ((PageMap *)g_map_overlay_state)->page;
+    previous = g_map_overlay_state.level;
     if (g_menu_system.current->focus != menu) {
-        if (((PageMap *)g_map_overlay_state)->page < 28)
-            menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
+        if (g_map_overlay_state.level < 28)
+            menu->selection[g_map_overlay_state.level] = -1;
         return 0;
     }
     if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_menu_system.close_locked && (s32)g_menu_system.current != g_page_planet_missions)
@@ -278,7 +234,7 @@ int mission_list_update(PageMenu *menu)
 
     /* Next and previous available page. */
     if (g_pad_state.pressed_unmasked & PAD_R1) {
-        for (next = ((PageMap *)g_map_overlay_state)->page + 1; next < 28; next++) {
+        for (next = g_map_overlay_state.level + 1; next < 28; next++) {
             if (g_map_visited_flags[next] || g_current_map_index == next) {
                 if (map_find_table_index(next) < 0)
                     return 0;
@@ -288,7 +244,7 @@ int mission_list_update(PageMenu *menu)
         }
     }
     if (g_pad_state.pressed_unmasked & PAD_L1) {
-        for (next = ((PageMap *)g_map_overlay_state)->page - 1; next >= 0; next--) {
+        for (next = g_map_overlay_state.level - 1; next >= 0; next--) {
             if (g_map_visited_flags[next] || g_current_map_index == next) {
                 if (map_find_table_index(next) < 0)
                     return 0;
@@ -297,7 +253,7 @@ int mission_list_update(PageMenu *menu)
             }
         }
     }
-    if (((PageMap *)g_map_overlay_state)->page != previous) {
+    if (g_map_overlay_state.level != previous) {
         snd_play_from_global_bank(3, 0, 0);
         menu_update_entry_states();
     }
@@ -309,24 +265,24 @@ int mission_list_update(PageMenu *menu)
         u32 buttons = g_pad_state.pressed_unmasked;
         int *selections = menu->selection;
         {
-            int *entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            int *entry = &selections[g_map_overlay_state.level];
             old = *entry;
             if (buttons & 0x1000)
                 *entry = (old + count - 1) % count;
         }
         if (buttons & 0x4000) {
-            int *entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            int *entry = &selections[g_map_overlay_state.level];
             *entry = (*entry + 1) % menu->count;
         }
         {
-            int *entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            int *entry = &selections[g_map_overlay_state.level];
             if (*entry != old)
                 snd_play_from_global_bank(3, 0, 0);
         }
-        if ((buttons & 0x5000) || ((PageMap *)g_map_overlay_state)->page != previous) {
+        if ((buttons & 0x5000) || g_map_overlay_state.level != previous) {
             int *entry;
             g_page_preview.timer = -576;
-            entry = &selections[((PageMap *)g_map_overlay_state)->page];
+            entry = &selections[g_map_overlay_state.level];
             g_page_preview.item = ((int *)0x70000000)[*entry];
             *g_level_page_entry_value = ((int *)0x70000100)[*entry];
         }
@@ -341,24 +297,24 @@ int mission_list_update(PageMenu *menu)
     }
 
     /* Open the page's special screen. */
-    if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && ((PageMap *)g_map_overlay_state)->page >= 0) {
+    if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && g_map_overlay_state.level >= 0) {
         if (g_menu_system.map_is_read)
             return 0;
-        if (((PageMap *)g_map_overlay_state)->page == 0)
+        if (g_map_overlay_state.level == 0)
             mapped = 21;
-        else if (((PageMap *)g_map_overlay_state)->page == 24)
+        else if (g_map_overlay_state.level == 24)
             mapped = 0;
         else
-            mapped = ((PageMap *)g_map_overlay_state)->page;
-        if (((PageMap *)g_map_overlay_state)->page >= 0) {
+            mapped = g_map_overlay_state.level;
+        if (g_map_overlay_state.level >= 0) {
             unsigned int word = (unsigned)mapped >> 2;
             int bit = 1 << (mapped & 0x1F);
-            if (g_request_flag_table[word] & bit) {
+            if (g_scene_played_bits[word] & bit) {
                 g_vram_frame_base = g_menu_system.saved_texture_start;
                 menu_restore_saved_screen_image(0);
                 g_menu_system.saved_decode_mode = g_loader_state_word;
                 g_menu_system.return_page = (s32)g_menu_system.current;
-                g_menu_system.action_value = ((PageMap *)g_map_overlay_state)->page;
+                g_menu_system.action_value = g_map_overlay_state.level;
                 g_menu_system.return_kind = g_menu_system.opened_as;
                 g_loader_state_word = 2;
                 req_push_queue(g_loader_movie, mapped);

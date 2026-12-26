@@ -32,7 +32,7 @@ extern struct {
     float damping;
     u8 pad184[4];
     int lifetime;
-} D_L16_001B99C0;
+} g_camera_l16_state;
 
 /* Updates the object's activation states, death debris and timed aiming sequence. */
 void UpdateSnivelakActivationAndDebris_us2(Moby *moby)

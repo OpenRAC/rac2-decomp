@@ -1,19 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
+#include "globals/scene_marker_state.h"
 
-typedef struct Scene {
-    u8 pad00[0x30];
-    s32 mode;
-    s32 frame;
-    u8 pad38[12];
-    s16 count;
-    u8 pad46[10];
-    u8 *target;
-    u8 pad54[0x138];
-    u8 *objects[0];
-} Scene;
 extern s32 g_current_map_index;
-extern Scene g_scene_marker_state;
+extern SceneMarkerState g_scene_marker_state;
 extern u8 g_scene_target_data[];
 extern u8 g_scene_marker_dest[];
 extern u8 g_scene_marker_data[64] __attribute__((sda));

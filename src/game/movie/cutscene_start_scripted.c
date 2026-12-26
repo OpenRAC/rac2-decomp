@@ -3,7 +3,9 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-extern unsigned int g_request_flag_table[];
+#include "globals/scene_playback_state.h"
+#include "globals/loader_memory.h"
+extern unsigned int g_scene_played_bits[];
 extern char g_cutscene_scratch_d[] MACRO_ADDR;
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
 extern char g_cutscene_scratch_state[];
@@ -13,14 +15,12 @@ extern int g_current_game_mode MACRO_ADDR, g_cutscene_active_flag MACRO_ADDR, g_
 extern float g_screen_fade MACRO_ADDR, g_cutscene_camera_scale MACRO_ADDR, g_cutscene_camera_blend MACRO_ADDR;
 extern int g_screen_flash_alpha __attribute__((sda));
 extern void moby_spawn_model_parts(void), level_select_data_bank(void);
-typedef struct { char pad[0x30]; int selected, frame, tick, chunk; short end, h42, count, h46, wait; char pad4a[0x2]; int p4c; char pad50[8]; int done; char pad5c[0x10]; int start, dest; char pad74[0x118]; char *objects[17]; } Scene;
-extern Scene g_scene_playback_state;
-typedef struct { char pad[0x6C]; int arena; } Archive;
-extern Archive g_loader_memory;
+extern ScenePlaybackState g_scene_playback_state;
+extern LoaderMemory g_loader_memory;
 typedef struct { char pad0[4]; short mode; char pad6[0x1e]; int destination, count; char pad2c[0x40]; short progress; char pad6e[4]; short state; } Transition;
 extern Transition g_scene_music_state;
 extern int scene_load_chunk_data(int), sceGsSyncV(int);
-/* Scene start for `id`: sets its bit in g_request_flag_table, maps it to an index
+/* Scene start for `id`: sets its bit in g_scene_played_bits, maps it to an index
    (cutscene_map_id_to_index, nothing if negative), clears the scene buffers, places the
    start and destination windows 0x80000 and 0x100000 below the arena, resets
    the fade and control words, waits until the transition reaches state 3
@@ -38,8 +38,7 @@ extern int scene_load_chunk_data(int), sceGsSyncV(int);
 void cutscene_start_scripted(unsigned int id) {
  int index, count, dest, start;
 
-
- if (id < 0xB1) *(unsigned int *)((id >> 2) * 4 + (int)g_request_flag_table) |= 1 << (id & 31);
+ if (id < 0xB1) *(unsigned int *)((id >> 2) * 4 + (int)g_scene_played_bits) |= 1 << (id & 31);
  index = cutscene_map_id_to_index(id);
  if (index < 0) return;
  FastMemSet((g_hero.items),0,0x230);
@@ -58,7 +57,7 @@ void cutscene_start_scripted(unsigned int id) {
  g_scene_playback_state.chunk=0;
  g_scene_playback_state.selected=index;
  g_scene_playback_state.start=start;
- g_scene_playback_state.dest=dest;
+ g_scene_playback_state.destination=dest;
  g_screen_fade=1.0f;
  g_current_game_mode=2;
  g_cutscene_active_flag=1;

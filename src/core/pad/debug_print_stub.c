@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs.h"
-
+#include "globals/r1_d0015b640.h"
 
  /* exit */
 extern void debug_print_stub(void *, ...);
@@ -43,15 +43,7 @@ extern void debug_print_stub(void *, ...);
  */
 extern int r1_D_00132ED0;
 
-typedef struct {
-    char unk_00[4];
-    int  is_linked;
-    int  link_handle;
-    char *dma_buffer;
-    char button_slots[0x320];
-} Ent330;
-
-extern Ent330 r1_D_0015B640[];
+extern R1D0015b640 r1_D_0015B640[];
 
 extern void r1_func_001153FC(void *, int, int);
 

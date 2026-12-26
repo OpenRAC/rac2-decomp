@@ -1,14 +1,14 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 #include "pvars/color.h"
 #include "structs/moby.h"
 
-extern CameraShake g_camera_l00_state;
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern void set_shrub_color(char *, int, int, int);
 extern void ref_L00_003F3160_00(void *, void *);
 extern void gfx_draw_lit_group_points(char *);
@@ -77,7 +77,7 @@ void color_l00_fade_update_pal(Moby *obj)
         return;
     case 1:
         if (vars->cuboid_index != -1) {
-            if (IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) == 0)
+            if (IsPointInCuboid(&g_camera_l00_state.pos[0], vars->cuboid_index) == 0)
                 return;
         }
         angle = FastAddRotations(vars->angle, vars->angle_speed);
@@ -105,7 +105,7 @@ void color_l00_fade_update_pal(Moby *obj)
         return;
     case 2:
         if (vars->cuboid_index == -1 ||
-            IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) != 0)
+            IsPointInCuboid(&g_camera_l00_state.pos[0], vars->cuboid_index) != 0)
             ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, obj);
         return;
     }

@@ -1,13 +1,11 @@
 #include "common.h"
+#include "globals/buffer_slot_queue.h"
 
 extern void sceSifInitRpc(int);
 extern int sceSifBindRpc(void *, int, int);
 extern int sif_rpc_is_handle_valid(void *);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-typedef struct {
-    int base, size, cd[10], cursor, count, extra;
-} RpcBufferState;
-extern RpcBufferState g_buffer_slot_queue __attribute__((sda));
+extern BufferSlotQueue g_buffer_slot_queue __attribute__((sda));
 extern int g_gfx_buffer_slot_table[][4];
 
 /* Bind asynchronously, obtain the remote buffer descriptor and clear the slots. */
@@ -17,13 +15,13 @@ void iop_init_remote_buffer_server(void) {
     int i;
     sceSifInitRpc(0);
     for (;;) {
-        if (sceSifBindRpc(g_buffer_slot_queue.cd, 0x11, 1) < 0) {
+        if (sceSifBindRpc(g_buffer_slot_queue.unk_008, 0x11, 1) < 0) {
             for (;;) {
             }
         }
-        while (sif_rpc_is_handle_valid(g_buffer_slot_queue.cd) != 0) {
+        while (sif_rpc_is_handle_valid(g_buffer_slot_queue.unk_008) != 0) {
         }
-        if (g_buffer_slot_queue.cd[9] != 0) {
+        if (g_buffer_slot_queue.unk_008[9] != 0) {
             goto bound;
         }
         /* Retail waits this many iterations before retrying an unbound server. */
@@ -32,9 +30,9 @@ void iop_init_remote_buffer_server(void) {
         }
     }
 bound:
-    sceSifCallRpc(g_buffer_slot_queue.cd, 2, 0, 0, 0, reply, 16, 0, 0);
-    g_buffer_slot_queue.base = reply[0];
-    g_buffer_slot_queue.size = reply[1];
+    sceSifCallRpc(g_buffer_slot_queue.unk_008, 2, 0, 0, 0, reply, 16, 0, 0);
+    g_buffer_slot_queue.start = reply[0];
+    g_buffer_slot_queue.end = reply[1];
     g_buffer_slot_queue.cursor = reply[0];
     g_buffer_slot_queue.extra = reply[2];
     g_buffer_slot_queue.count = 0;

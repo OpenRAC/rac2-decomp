@@ -9,6 +9,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/vector.h"
+#include "structs/usage_stat.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawBeamQuadsAndRingTrailVars {
@@ -22,11 +24,10 @@ typedef struct DrawBeamQuadsAndRingTrailVars {
 } DrawBeamQuadsAndRingTrailVars;
 
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
-typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
-typedef struct { VecF720 v[4]; int color[4]; float uv[4][2]; u64 r70, tex, r80, r88; } BeamQuad;
+typedef struct { Vec4 v[4]; int color[4]; float uv[4][2]; u64 r70, tex, r80, r88; } BeamQuad;
 extern float g_laser_bot_beam_origin[4] __attribute__((sda));
 extern float g_laser_bot_beam_end[4] __attribute__((sda));
-extern VecF720 g_collision_start_point, g_camera_pose_buffer;
+extern Vec4 g_collision_start_point, g_camera_pose_buffer;
 extern int g_laser_beam_textures[2] __attribute__((sda));
 extern int g_laser_beam_draw_bits_a __attribute__((sda)), g_laser_beam_draw_bits_b __attribute__((sda));
 extern int g_laser_beam_color_start __attribute__((sda));
@@ -40,7 +41,7 @@ extern int g_frame_l03_counter, g_laser_beam_color_end;
 void DrawBeamQuadsAndRingTrail(Moby *obj)
 {
     BeamQuad q[2];
-    VecF720 cross, delta, side, start, end;
+    Vec4 cross, delta, side, start, end;
     u8 hit[0x30] __attribute__((aligned(16)));
     DrawBeamQuadsAndRingTrailVars *state = obj->pvars;
     int j, k, n, c, trail, mask;
@@ -52,7 +53,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
     matrix_mul_vec3(&end, &g_laser_bot_beam_end, obj->rot_rows);
     FastVecAdd(&end, &end, obj->position);
     {
-        VecF720 *verts = q[0].v;
+        Vec4 *verts = q[0].v;
         int i;
 
         mask = 1;
@@ -82,7 +83,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
                     } else {
                         FastVecAdd(&q[i].v[j], &q[i].v[j], &end);
                     }
-                    q[i].v[j].v[3] = w;
+                    q[i].v[j].f[3] = w;
                 }
                 q[i].tex = GetEffectTextureDescriptor(g_laser_beam_textures[i]);
                 q[i].r80 = 0xFF9000000260ULL;
@@ -137,8 +138,7 @@ typedef struct { u8 header[0x464]; u8 entries[0]; } TriggerTable;
 extern TriggerTable g_trigger_l03_flags;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
-typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;
-extern SelectorRow g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern int g_object_group_count;
 extern u8 *g_moby_record_base;
 extern u16 *g_entity_id_lists[];
@@ -159,7 +159,7 @@ void endako_exploding_barrier_update(Moby *obj)
     u16 *p;
     int i, j, index, bits;
     u8 *counter;
-    SelectorRow *rows;
+    UsageStat *rows;
 
     if (!state) {
         DeleteMoby(obj);
@@ -235,7 +235,7 @@ void endako_exploding_barrier_update(Moby *obj)
             if ((*counter & 7) != 7) *counter += 1;
         }
         rows = g_subtitle_history;
-        rows[60].key = 0xFFFF;
+        rows[60].count = 0xFFFF;
         if (state->is_exploded)
             ScatterObjectPieces(obj, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, fading_effect_update);

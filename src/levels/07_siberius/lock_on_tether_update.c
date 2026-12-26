@@ -11,10 +11,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "globals/tether_hit_headers_data.h"
 
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
-
 
 extern WeaponRow g_weapon_l07_table[];
 extern int g_hero_l07_lock_flag;
@@ -24,7 +24,7 @@ extern short g_tether_l07_countdown_table[] MACRO_ADDR;
 extern short g_tether_l07_fade_table[] MACRO_ADDR;
 extern short g_tether_reload_table[] MACRO_ADDR;
 extern short g_tether_l07_offset_table[] MACRO_ADDR;
-extern float g_hero_l07_state_block[];
+extern float g_camera_l07_state[];
 extern char g_hero_position_block[];
 extern CollisionHitPart g_hit_l07_result;
 extern Moby *g_target_l07_list[];
@@ -35,8 +35,7 @@ extern float g_tether_heights_a[];
 extern Vec4 g_tether_l07_side_shifts[];
 extern float g_tether_heights_b[];
 typedef struct { VecQuad v[5]; } Node5;
-typedef struct { VecQuad hdr; VecQuad p[4]; } Hdr5;
-extern Hdr5 g_tether_l07_hit_headers[];
+extern TetherHitHeadersData g_tether_l07_hit_headers[];
 extern Node5 g_tether_l07_nodes[];
 
 extern float g_tether_l07_reach __attribute__((sda));
@@ -149,7 +148,7 @@ void lock_l07_on_tether_update(Moby *moby)
                                     dist = vec_length_xy(first_target_pos);
                                 }
                                 if (!(g_tether_l07_reach < dist)) {
-                                    ang = FastDiffRots(g_hero_l07_state_block[0x158 / 4], fast_arc_tan(candidate->position[0] - g_hero_l07_state_block[0x140 / 4], candidate->position[1] - g_hero_l07_state_block[0x144 / 4]));
+                                    ang = FastDiffRots(g_camera_l07_state[0x158 / 4], fast_arc_tan(candidate->position[0] - g_camera_l07_state[0x140 / 4], candidate->position[1] - g_camera_l07_state[0x144 / 4]));
                                     if (!(g_tether_l07_angle_limit < ang)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `sm` test below ($f21, c.eq.s). */
@@ -490,23 +489,23 @@ void lock_l07_on_tether_update(Moby *moby)
             bend_sign = 1.0f;
             FastVecAdd(&g_tether_l07_nodes[k].v[1], hit_buf.q, temp_vec);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hit_buf.q + 4, &g_tether_l07_hit_headers[k].p[j1 - 1], g_hero_position_block);
+                FastVecSub(hit_buf.q + 4, &g_tether_l07_hit_headers[k].unk_010[j1 - 1], g_hero_position_block);
                 bend_angle = math_random_float_range(0.17453295f, 0.9599312f) * bend_sign;
                 bend_sign = -bend_sign;
                 math_apply_axis_rotation_to_quat(temp_vec, temp_vec, hit_buf.q + 4, bend_angle);
-                FastVecAdd(g_tether_l07_nodes[k].v + j1, &g_tether_l07_hit_headers[k].p[j1 - 1], temp_vec);
+                FastVecAdd(g_tether_l07_nodes[k].v + j1, &g_tether_l07_hit_headers[k].unk_010[j1 - 1], temp_vec);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 jitter_offset = jitter[j2];
-                FastVecSub(jitter_offset, g_tether_l07_nodes[k].v + j2, &g_tether_l07_hit_headers[k].p[j2 - 1]);
+                FastVecSub(jitter_offset, g_tether_l07_nodes[k].v + j2, &g_tether_l07_hit_headers[k].unk_010[j2 - 1]);
                 jitter_offset[0] = jitter_offset[0] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_offset[1] = jitter_offset[1] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_offset[2] = jitter_offset[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
             qcopy(g_tether_l07_nodes[k].v, hit_buf.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_l07_nodes[k].v + j2, &g_tether_l07_hit_headers[k].p[j2 - 1], jitter[j2]);
+                FastVecAdd(g_tether_l07_nodes[k].v + j2, &g_tether_l07_hit_headers[k].unk_010[j2 - 1], jitter[j2]);
             {
                 int x = g_tether_l07_offset_table[k];
                 int y = g_tether_l07_countdown_table[k];

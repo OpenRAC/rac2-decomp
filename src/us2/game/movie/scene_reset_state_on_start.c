@@ -3,6 +3,10 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/save.h"
+#include "globals/hero_moby_default.h"
+#include "globals/scene_playback_state.h"
+#include "globals/loader_memory.h"
+#include "structs/disc_table.h"
 
 extern char g_hero_state_scene_view[];
 extern char g_scene_music_state[];
@@ -34,15 +38,12 @@ void scene_reset_state_on_start_us2(void)
 
 extern void level_transition_scene_start_us2();
 #define MACRO_ADDR __attribute__((section(".sdata")))
-typedef struct { char pad[0x20]; short active; short slot; } Menu;
-typedef struct { char pad[0xC]; int start; int end; } Range;
-typedef struct { char pad[0x30]; int selected; int base; int page; int row; char pad40[0x6C - 0x40]; int start; int destination; } List;
 extern float g_screen_fade MACRO_ADDR;
 extern int g_screen_flash_alpha MACRO_ADDR;
-extern Menu g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_packet_buffer_size MACRO_ADDR;
-extern Range g_loader_memory;
-extern List g_scene_playback_state;
+extern LoaderMemory g_loader_memory;
+extern ScenePlaybackState g_scene_playback_state;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_small_data_value MACRO_ADDR;
@@ -51,14 +52,14 @@ extern int g_small_data_value MACRO_ADDR;
    out the first page (80 or 96 rows a page). */
 void scene_init_list_us2(int level)
 {
-    Menu *menu = &g_hero_moby_default;
+    HeroMobyDefault *menu = &g_hero_moby_default;
     short none = -1;
     int base;
 
     g_screen_fade = 1.0f;
     g_screen_flash_alpha = 0;
-    menu->active = 0;
-    menu->slot = none;
+    menu->mode = 0;
+    menu->frame = none;
     gfx_select_packet_buffer_setup();
     base = g_packet_buffer_size - 0x60000;
     g_scene_playback_state.start = g_loader_memory.start + base;
@@ -67,14 +68,14 @@ void scene_init_list_us2(int level)
     if (g_current_map_index == level) {
         level_transition_scene_start_us2(3);
         level = g_is_pal_video ? 0x50 : 0x60;
-        g_scene_playback_state.base = 0;
-        g_scene_playback_state.row = g_scene_playback_state.base / level;
-        load_select_segment_update_world(g_scene_playback_state.row);
-        g_scene_playback_state.page = g_scene_playback_state.base % level;
+        g_scene_playback_state.frame = 0;
+        g_scene_playback_state.chunk = g_scene_playback_state.frame / level;
+        load_select_segment_update_world(g_scene_playback_state.chunk);
+        g_scene_playback_state.tick = g_scene_playback_state.frame % level;
     } else {
         MemcardSave(0, level);
         g_small_data_value = level;
-        menu->active = 1;
-        menu->slot = none;
+        menu->mode = 1;
+        menu->frame = none;
     }
 }

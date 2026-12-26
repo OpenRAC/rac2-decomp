@@ -20,6 +20,8 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/ui.h"
+#include "globals/scene_playback_state.h"
+#include "globals/view_params.h"
 
 typedef struct {
     char pad00[0xC];
@@ -45,19 +47,9 @@ typedef struct {
     char pad70[0x20];
     float start_position[4], end_position[4], start_rotation[4], end_rotation[4];
 } PlaybackState;
-typedef struct {
-    char pad00[0x30];
-    int selected, frame, stream_frame, chunk;
-    short end_frame, unused42, object_count;
-    char pad46[0x22];
-    char *keys;
-    char pad6C[0x120];
-    Moby *objects[0];
-} PlaybackScene;
 extern PlaybackState g_hero_moby_default;
-extern PlaybackScene g_scene_playback_state;
-typedef struct { char pad[0xB0]; float field_of_view; } PlaybackScreen;
-extern PlaybackScreen g_view_params;
+extern ScenePlaybackState g_scene_playback_state;
+extern ViewParams g_view_params;
 extern CameraSystem g_active_camera;
 extern char g_hero_joint_buffer[];
 extern char g_scene_skip_table[], g_hero_class_slot_flags[];
@@ -106,7 +98,7 @@ int update_playback_scene_pal(void)
         snd_run_callbacks();
         stub_empty_2();
         part_update_all();
-        (&g_scene_playback_state)->stream_frame++;
+        (&g_scene_playback_state)->tick++;
         (&g_scene_playback_state)->frame++;
         {
             int skip_index, advance, chunk_length;
@@ -115,11 +107,11 @@ int update_playback_scene_pal(void)
                     advance=(*(int *)((u8 *)g_scene_skip_table + ((&g_scene_playback_state)->selected*32 + skip_index*8+4))*5+2)/6;
                     chunk_length=g_is_pal_video ? 80 : 96;
                     (&g_scene_playback_state)->frame+=advance;
-                    (&g_scene_playback_state)->stream_frame+=advance;
-                    if ((&g_scene_playback_state)->stream_frame>=chunk_length) {
+                    (&g_scene_playback_state)->tick+=advance;
+                    if ((&g_scene_playback_state)->tick>=chunk_length) {
                         (&g_scene_playback_state)->chunk=(&g_scene_playback_state)->frame/chunk_length;
                         load_select_segment_update_world((&g_scene_playback_state)->chunk);
-                        (&g_scene_playback_state)->stream_frame=(&g_scene_playback_state)->frame%chunk_length;
+                        (&g_scene_playback_state)->tick=(&g_scene_playback_state)->frame%chunk_length;
                     }
                     break;
                 }
@@ -131,14 +123,14 @@ int update_playback_scene_pal(void)
         int limit, skip;
         limit=g_is_pal_video ? 80 : 96;
         skip=(&g_hero_moby_default)->skip;
-        if (((unsigned int)g_pad_state.pressed&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1 | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE | PAD_SELECT | PAD_START)) && (&g_scene_playback_state)->frame>=11 && g_screen_fade==0.0f && (&g_scene_playback_state)->frame<(&g_scene_playback_state)->end_frame-25) skip=1;
+        if (((unsigned int)g_pad_state.pressed&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1 | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE | PAD_SELECT | PAD_START)) && (&g_scene_playback_state)->frame>=11 && g_screen_fade==0.0f && (&g_scene_playback_state)->frame<(&g_scene_playback_state)->end-25) skip=1;
         if (skip) {
             if ((unsigned short)((unsigned short)g_music_state.secondary.state-6)>=2) g_music_state.secondary.state=STREAM_STOP;
             if ((&g_hero_moby_default)->mode==0) {
-                (&g_scene_playback_state)->frame=(&g_scene_playback_state)->end_frame-25;
+                (&g_scene_playback_state)->frame=(&g_scene_playback_state)->end-25;
                 (&g_scene_playback_state)->chunk=(&g_scene_playback_state)->frame/limit;
                 load_select_segment_update_world((&g_scene_playback_state)->chunk);
-                (&g_scene_playback_state)->stream_frame=(&g_scene_playback_state)->frame%limit;
+                (&g_scene_playback_state)->tick=(&g_scene_playback_state)->frame%limit;
                 if ((&g_hero_moby_default)->skip) (&g_hero_moby_default)->skip=0;
                 else FadeToBlack(4);
                 g_screen_fade=1.0f;
@@ -152,21 +144,21 @@ int update_playback_scene_pal(void)
         if ((&g_hero_moby_default)->mode==3) {
             int j;
             j=(&g_hero_moby_default)->fade_start;
-            if (j==0) j=(&g_scene_playback_state)->end_frame-6;
+            if (j==0) j=(&g_scene_playback_state)->end-6;
             if ((&g_scene_playback_state)->frame>=j) {
                 g_screen_fade=((&g_scene_playback_state)->frame-j)*0.2f;
-                if (g_screen_fade>1.0f) (&g_scene_playback_state)->frame=(&g_scene_playback_state)->end_frame;
+                if (g_screen_fade>1.0f) (&g_scene_playback_state)->frame=(&g_scene_playback_state)->end;
                 if (g_screen_fade>1.0f) g_screen_fade=1.0f;
             }
         }
-        if ((&g_scene_playback_state)->frame>=(&g_scene_playback_state)->end_frame) {
+        if ((&g_scene_playback_state)->frame>=(&g_scene_playback_state)->end) {
             if ((unsigned short)((unsigned short)g_music_state.secondary.state-6)>=2) g_music_state.secondary.state=STREAM_STOP;
             gfx_select_packet_buffer_setup();
-            g_view_params.field_of_view=0.62f;
+            g_view_params.fov=0.62f;
             UpdateViewContext();
             {
                 int cleanup_index;
-                for (cleanup_index=0;cleanup_index<(&g_scene_playback_state)->object_count;cleanup_index++) {
+                for (cleanup_index=0;cleanup_index<(&g_scene_playback_state)->count;cleanup_index++) {
                     Moby *object=(&g_scene_playback_state)->objects[cleanup_index];
                     if (object) {
                         ((PlaybackClass *)object->pclass)->count--;
@@ -193,7 +185,7 @@ int update_playback_scene_pal(void)
         } else {
             {
                 int chunk_length=g_is_pal_video ? 80 : 96;
-                if ((&g_scene_playback_state)->stream_frame>=chunk_length) {
+                if ((&g_scene_playback_state)->tick>=chunk_length) {
                     (&g_scene_playback_state)->chunk++;
                     load_select_segment_update_world((&g_scene_playback_state)->chunk);
                 }
@@ -208,10 +200,10 @@ int update_playback_scene_pal(void)
             char *key, *rotation;
             int last, i;
             float angle;
-            key=(&g_scene_playback_state)->keys+(&g_scene_playback_state)->stream_frame*32;
+            key=(&g_scene_playback_state)->keys+(&g_scene_playback_state)->tick*32;
             last=*(unsigned char *)((u8 *)key + 0xC);
             rotation=key+0x10;
-            g_view_params.field_of_view=*(float *)((u8 *)rotation + 0xC);
+            g_view_params.fov=*(float *)((u8 *)rotation + 0xC);
             UpdateViewContext();
             qcopy(g_active_camera.pos,key);
             transform_vector(g_active_camera.pos,g_active_camera.pos,matrix);
@@ -225,15 +217,15 @@ int update_playback_scene_pal(void)
             g_active_camera.matrix[0][1]=-temp[9]; g_active_camera.matrix[1][1]=-temp[1]; g_active_camera.matrix[2][1]=temp[5];
             g_active_camera.matrix[0][2]=-temp[10]; g_active_camera.matrix[1][2]=-temp[2]; g_active_camera.matrix[2][2]=temp[6];
             {
-                for (i=0;i<(&g_scene_playback_state)->object_count;i++) {
+                for (i=0;i<(&g_scene_playback_state)->count;i++) {
                     char *p;
                     Moby *object=(&g_scene_playback_state)->objects[i];
-                    int half=(&g_scene_playback_state)->stream_frame>>1;
+                    int half=(&g_scene_playback_state)->tick>>1;
                     object->frame=half;
                     object->next_frame=half+1;
                     update_moby_animation_state(object);
-                    object->anim_time=IntToFloat((&g_scene_playback_state)->stream_frame&1)*0.5f;
-                    if (last && ((&g_scene_playback_state)->stream_frame&1)) object->anim_time=1.0f;
+                    object->anim_time=IntToFloat((&g_scene_playback_state)->tick&1)*0.5f;
+                    if (last && ((&g_scene_playback_state)->tick&1)) object->anim_time=1.0f;
                     p=object->pvars;
                     FastVecScale(temp,p+object->frame*16,1.0f-object->anim_time);
                     FastVecScale(temp+4,p+object->next_frame*16,object->anim_time);

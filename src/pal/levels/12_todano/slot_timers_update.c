@@ -1,5 +1,5 @@
 #include "common.h"
-#include "pvars/guard.h"
+#include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -22,21 +22,21 @@ extern void value_set_and_smooth_pal(void *arg0, void *arg1, s32 arg2, f32 x, s3
 
 /* Steps the measured slot timer and restarts the tracked sub-object. */
 void slot_timers_update_pal(Moby *moby) {
-    GuardVars *vars = moby->pvars;
+    TrooperVars *vars = moby->pvars;
     u16 counter;
 
-    if (*(u8 *)((u8 *)vars + 0x2EA) != 0) {
-        *(u8 *)((u8 *)vars + 0x2EA) = 0;
-        if (*(s16 *)&vars->head_turn.manip.joint < (g_slot_timer_threshold * 5 + 2) / 6)
-            *(s16 *)&vars->head_turn.manip.joint = ((s32)(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max)) * 5 + 2) / 6;
+    if (vars->was_woken != 0) {
+        vars->was_woken = 0;
+        if (*(s16 *)&vars->alert_timer < (g_slot_timer_threshold * 5 + 2) / 6)
+            *(s16 *)&vars->alert_timer = ((s32)(math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max)) * 5 + 2) / 6;
     }
-    if (FastDecTimer((s16 *)&vars->head_turn.manip.joint) == 0)
-        *(u16 *)&vars->head_turn.manip.next = (g_slot_timer_reset_value * 5 + 2) / 6;
-    FastDecTimer(&vars->head_turn.manip.scale_on);
+    if (FastDecTimer(&vars->alert_timer) == 0)
+        *(u16 *)&vars->look_timer = (g_slot_timer_reset_value * 5 + 2) / 6;
+    FastDecTimer(&vars->attack_delay);
     FastDecTimer((u8 *)vars + 0x2E6);
-    FastDecTimer((u16 *)&vars->head_turn.manip.next);
+    FastDecTimer(&vars->look_timer);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
-    value_set_and_smooth_pal(*(void **)&vars->head_turn.manip.quat[2], (u8 *)vars + 0x420, 3, g_slot_timer_effect_param, 1);
+    value_set_and_smooth_pal(*(void **)&vars->torso, (u8 *)vars + 0x420, 3, g_slot_timer_effect_param, 1);
 }

@@ -9,6 +9,9 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "globals/scene_playback_state.h"
+#include "globals/view_params.h"
+#include "globals/loader_memory.h"
 
 extern void snd_play_sound_vol_pan_pmpb(int, int, int, int, int, int, int, int);
 extern void scene_start_sequence_for_state_us2(void);
@@ -20,33 +23,25 @@ extern void UpdateEquipmentPieces_us2(int);
 
 extern float g_screen_fade MACRO_ADDR;
 typedef struct { char pad[0x24]; MobyClass *definition; } AnimationObject;
-typedef struct {
- char pad[0x34]; int frame, tick, page; short duration, pad42, count;
- char pad46[0xe]; int id; char pad58[0x14]; int start, end;
- int entries[70]; char *objects[17];
-} TransitionScene;
-extern TransitionScene g_scene_playback_state;        /* controller state */
+extern ScenePlaybackState g_scene_playback_state;        /* controller state */
 typedef struct {
  char pad[0x2c]; short flag; char pad2e[0x36]; int index, phase;
 } TransitionMenu;
 extern TransitionMenu g_hero_moby_default;        /* mode block: +0x64 index, +0x68 phase */
 extern int D_001B2130_first SDATA(D_001B2130);
 
-
 extern int g_scene_sound_block_a[] MACRO_ADDR __attribute__((sda));         /* [0] +0, [1] +4, [3] +0xC */
 extern int g_transition_effect_list[] __attribute__((sda));
 extern int D_001B2148_first[] __asm__("D_001B2148") __attribute__((sda));         /* null-terminated entity list */
 typedef struct { char pad[0x24]; float scale; } ScaleClass;
-typedef struct { char pad[0x24]; ScaleClass *definition; int pad28; float scale; } ScaleEntity;
-extern ScaleEntity *g_equipment_pieces[];         /* null-terminated entity list */
+extern Moby *g_equipment_pieces[];         /* null-terminated entity list */
 extern int g_transition_pending_sound __attribute__((sda));
 extern int g_loader_archives;
 extern int D_001A7280_block[] __asm__("D_001A7280") MACRO_ADDR __attribute__((sda));
 extern int g_packet_buffer_size;
 typedef struct { int pad, data_offset; char gap[0x48]; int scenes[5]; } TransitionHeader;
 typedef struct { int offset, size; } TransitionChunk;
-typedef struct { char pad[12]; int start, end, pad14; TransitionHeader *data; } TransitionArchive;
-extern TransitionArchive g_loader_memory;
+extern LoaderMemory g_loader_memory;
 extern int g_transition_sound_table[];
 extern char g_transition_vec_table[];        /* 16-byte entries */
 typedef struct { char pad[0xc0]; Vec4f basis[3]; } MatrixEntity;
@@ -58,8 +53,7 @@ extern float g_transition_fov_table[] SDATA(D_001AC150);
 extern float g_transition_min_fov_table[] SDATA(D_001AC168);
 extern float g_transition_fov_scale MACRO_ADDR;
 extern float g_transition_scale_factor __attribute__((sda));
-typedef struct { char pad[0xb0]; float fov; } TransitionView;
-extern TransitionView g_view_params;        /* view: +0xB0 float */
+extern ViewParams g_view_params;        /* view: +0xB0 float */
 
 /* Runs one frame of the transition scene: moves each object along its path and starts the next scene part when one ends. */
 int transition_update_scene_us2(void)
@@ -85,7 +79,7 @@ int transition_update_scene_us2(void)
         snd_release_command_batches();
         snd_Pump();
     }
-    if (g_scene_playback_state.frame >= g_scene_playback_state.duration) {
+    if (g_scene_playback_state.frame >= g_scene_playback_state.end) {
         /* the phase has ended */
         for (i = 0; i < g_scene_playback_state.count; i++) {
             AnimationObject *anim_object = (AnimationObject *)g_scene_playback_state.objects[i];
@@ -134,8 +128,8 @@ int transition_update_scene_us2(void)
                 int data_base;
                 int k;
                 g_scene_playback_state.start = g_loader_memory.start + workspace_offset;
-                g_scene_playback_state.end = g_loader_memory.end + workspace_offset;
-                header = g_loader_memory.data;
+                g_scene_playback_state.destination = g_loader_memory.end + workspace_offset;
+                header = g_loader_memory.archive;
                 data_base = (int)header + header->data_offset;
                 chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.index]);
                 for (k = 0; k < 70 && chunk->size != 0; k++) {
@@ -154,8 +148,8 @@ int transition_update_scene_us2(void)
         }
     }
     if (!(g_scene_playback_state.tick < 0x60)) {
-        g_scene_playback_state.page = g_scene_playback_state.page + 1;
-        load_select_segment_update_world(g_scene_playback_state.page);
+        g_scene_playback_state.chunk = g_scene_playback_state.chunk + 1;
+        load_select_segment_update_world(g_scene_playback_state.chunk);
     }
 after:
     cam_set_from_selected_record();
@@ -168,7 +162,7 @@ after:
     UpdateViewContext();
     fade_scale = 1.0f;
     if (g_hero_moby_default.index == 4) {
-        fade_scale = (float)(g_scene_playback_state.duration - g_scene_playback_state.frame) / (float)g_scene_playback_state.duration;
+        fade_scale = (float)(g_scene_playback_state.end - g_scene_playback_state.frame) / (float)g_scene_playback_state.end;
         FastVecScale(scratch_a, g_transition_fade_vec, fade_scale);
         FastVecAdd(g_transition_vec_b, g_transition_vec_b, scratch_a);
     }
@@ -222,7 +216,7 @@ after:
                     }
                 }
             } else {
-                UpdateEquipmentPieces_us2(g_scene_playback_state.id);
+                UpdateEquipmentPieces_us2(g_scene_playback_state.unk_054);
             }
             actor->behavior = 0xE8;
         }
@@ -238,7 +232,7 @@ after:
             actor->seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
             actor->next_seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
             if (g_hero_moby_default.index == 4) {
-                int duration = g_scene_playback_state.duration;
+                int duration = g_scene_playback_state.end;
                 int frame = g_scene_playback_state.frame;
                 if (duration - 0x28 < frame) {
                     float scale_factor = (float)(duration - frame - 4) * 0.027777778f;
@@ -258,9 +252,9 @@ after:
                             if (g_equipment_pieces[0] != 0) {
                                 j = 0;
                                 do {
-                                    ScaleEntity *entity = g_equipment_pieces[j];
+                                    Moby *entity = g_equipment_pieces[j];
                                     j++;
-                                    entity->scale = entity->definition->scale * scale_factor;
+                                    entity->scale = entity->pclass->scale * scale_factor;
                                 } while (g_equipment_pieces[j] != 0);
                             }
                         }

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
+#include "globals/moby_entry_data.h"
 /* initialize_path_moby_group_pal, the PAL copy of InitializePathMobyGroup: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state (((int)({e}) * 5 + 2) / 6); rewrap math_random_int_range(g_spawn_timer_min, g_spawn_timer_max). */
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "structs/moby.h"
 extern unsigned short *g_group_l06_id_lists[];
-typedef struct { char prefix[0x68]; char *state; char tail[0x94]; } PathMoby;
-extern PathMoby *g_moby_l06_table;
+extern MobyEntryData *g_moby_l06_table;
 extern char *g_path_list[];
 /* Tuning ranges, read only here. The upper bounds are read-only declarations: retail schedules
    their loads ahead of the stores before them and keeps them absolute; the lower bounds go to

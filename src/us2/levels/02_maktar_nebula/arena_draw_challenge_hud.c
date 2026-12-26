@@ -104,7 +104,7 @@ extern s32 sprintf(char *, char *, ...);
             fn((r), g_hud_text_color, str, strlen(str))
 #define DRAWBUF(fn, r) \
             { s32 c = g_hud_text_color; s32 n = strlen(buf); fn((r), c, buf, n); }
-#define sprintf_n func_00115DA8
+#define sprintf_n sprintf
 
 extern int g_hud_l02_mode;
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)

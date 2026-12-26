@@ -3,8 +3,8 @@
 #include "structs/vector.h"
 #include "game/hero.h"
 #include "game/math.h"
-typedef struct { u8 pad[0x158]; float value; u8 gap[0x370-0x15c]; VecQuad vector; } AnimBase;
-extern AnimBase g_camera_l00_state;
+#include "structs/camera.h"
+extern CameraSystem g_camera_l00_state;
 /* Copies the hero turning values from the animation data and slows the turn depending on which way the hero is leaning. */
 void hero_update_turn_from_anim(void)
 {
@@ -27,10 +27,10 @@ void hero_update_turn_from_anim(void)
     }
     {
         Hero *hero_block = &g_hero;
-        AnimBase *anim=&g_camera_l00_state;
-        hero_block->motion.move_yaw=anim->value;
+        CameraSystem *anim=&g_camera_l00_state;
+        hero_block->motion.move_yaw=anim->rot[2];
         hero_block->ground_speed*=factor;
-        qcopy_nc(hero_block->motion.move_dir,&anim->vector);
+        qcopy_nc(hero_block->motion.move_dir,anim->matrix[0]);
         hero_block->motion.yaw_rate=hero_block->saved_yaw_rate;
         hero_steer_heading(0,0.037f,0.25f,0.2036217749118805f);
         {

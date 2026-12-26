@@ -47,7 +47,7 @@ extern struct {
     float scale0[3];
     u8 gap[0x390 - 0x2EC];
     float scale1[3];
-} D_L00_0025BE10;
+} g_hero_joint_eases;
 
 /* Puts each item the hero carries on the right body joint every frame, and makes the glow on one of them. */
 void update_hero_item_mobys_pal(int value)
@@ -143,12 +143,12 @@ void update_hero_item_mobys_pal(int value)
                                     u8 *saved_pose = g_hero_item_saved_pose;
                                     scratch.saved[0] = *(VecQuad *)saved_pose;
                                     scratch.saved[1] = *(VecQuad *)(saved_pose + 0xB0);
-                                    g_hero_item_attach_records.scale0[0] = 1;
-                                    g_hero_item_attach_records.scale0[1] = 1;
-                                    g_hero_item_attach_records.scale0[2] = 1;
-                                    g_hero_item_attach_records.scale1[0] = 1;
-                                    g_hero_item_attach_records.scale1[1] = 1;
-                                    g_hero_item_attach_records.scale1[2] = 1;
+                                    g_hero_joint_eases.scale0[0] = 1;
+                                    g_hero_joint_eases.scale0[1] = 1;
+                                    g_hero_joint_eases.scale0[2] = 1;
+                                    g_hero_joint_eases.scale1[0] = 1;
+                                    g_hero_joint_eases.scale1[1] = 1;
+                                    g_hero_joint_eases.scale1[2] = 1;
                                 }
                                 if (!j) {
                                     PackPose(g_item_pose_template_b, g_hero_pose_buffer_c, ((int)moby->pclass), 0, value);

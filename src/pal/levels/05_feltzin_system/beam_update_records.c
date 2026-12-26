@@ -1,17 +1,18 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/camera.h"
+#include "globals/beam_entry.h"
+#include "structs/collision.h"
 
 #include "structs/vector.h"
 #include "structs/flight_motion.h"
-typedef struct { VecQuad position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
-extern Entry05 g_beam_records[];
-extern CameraShake g_camera_l05_state;
-extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
+extern BeamEntry g_beam_records[];
+extern CameraSystem g_camera_l05_state;
+extern CollisionHit g_collision_l05_result;
 extern int g_feltzin_challenge_state[];
 extern void hero_apply_damage_pal(float value);
 
@@ -23,7 +24,7 @@ void beam_update_records_pal(char *obj)
     int i;
     char *position;
     for (i = 0; i < 128; i++) {
-        Entry05 *rec = &g_beam_records[i];
+        BeamEntry *rec = &g_beam_records[i];
         FlightMotion *state;
         if (rec->owner != obj) continue;
         position = (char *)&rec->position;
@@ -60,11 +61,11 @@ void beam_update_records_pal(char *obj)
             break;
         }
         if (rec->hit == 0 && CollLine(rec, (char *)&rec->next, 4, obj, 0)) {
-            Moby *hit = g_collision_l05_result.hit;
+            Moby *hit = g_collision_l05_result.moby;
             if (hit && hit->oclass == 0xFBF) {
-                g_camera_l05_state.shake_duration = 25;
-                g_camera_l05_state.shake = 0.05f;
-                g_camera_l05_state.shake_timer = 0;
+                g_camera_l05_state.shake[0].frames = 25;
+                g_camera_l05_state.shake[0].amplitude = 0.05f;
+                g_camera_l05_state.shake[0].frames_max = 0;
                 hero_apply_damage_pal(1.0f);
                 rec->hit = 1;
             }

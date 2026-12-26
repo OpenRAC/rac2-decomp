@@ -623,9 +623,9 @@
 #define g_beam_targets                       D_L08_001B3A40
 #define g_beam_end_positions                 D_L08_001B3A70
 #define g_active_emitter_count               D_L08_001B3AA0
-#define g_hero_l08_extra_state               D_L08_001B99C0
+#define g_camera_l08_state                   D_L08_001B99C0
 #define g_hero_position_vec                  D_L08_001B9B00
-#define g_hero_l08_matrix_block              D_L08_001B9B18
+#define g_camera_l08_yaw                     D_L08_001B9B18
 #define g_camera_l08_state_ptr               D_L08_001B9B50
 #define g_hero_l08_matrix                    D_L08_001B9D30
 #define g_view_l08_space_height              D_L08_001B9D88
@@ -679,7 +679,7 @@
 #define g_effect_quad_packets_b              D_L08_00264FB0
 #define g_effect_quad_packets_c              D_L08_00265040
 #define g_hero_item_records                  D_L08_00266380
-#define g_hero_l08_state_copy                D_L08_00266590
+#define g_hero_joint_eases_l08               D_L08_00266590
 #define g_hero_l08_state_table               D_L08_00268110
 #define g_hero_anim_float_table              D_L08_002682A0
 #define g_hero_state_data_ptr                D_L08_00268430

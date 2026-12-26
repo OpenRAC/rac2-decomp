@@ -15,6 +15,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/matrixgp.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingSparkVars {
@@ -34,10 +35,9 @@ typedef struct ThrownShardVars {
     /* 0x1C */ s32 unk_1C;
 } ThrownShardVars;
 
-typedef struct { float rows[4][4]; } TodanoMatrix;
-extern TodanoMatrix g_water_wave_matrix __attribute__((sda));
+extern Matrixgp g_water_wave_matrix __attribute__((sda));
 /* The initialization uses GP addressing; updates use absolute field addresses. */
-extern TodanoMatrix matrixGP SDATA(D_L12_001AEE40);
+extern Matrixgp matrixGP SDATA(D_L12_001AEE40);
 extern int g_water_wave_state_id __attribute__((sda));
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
@@ -52,7 +52,6 @@ extern int g_shard_model_id __attribute__((sda));
 extern int g_water_l12_ripple_state __attribute__((sda)), g_water_l12_ripple_param __attribute__((sda));
 extern CollisionHit g_collision_l12_result;
 extern WeaponRow g_weapon_l12_table[];
-
 
 extern char *g_trail_slice_state;
 
@@ -127,7 +126,6 @@ void water_wave_update(Moby *object)
         break;
     }
 }
-
 
 /* Moves a falling spark one step, checks what it hits, and sprays small bits when it lands. */
 void falling_spark_update(Moby *obj) {
@@ -233,7 +231,6 @@ void falling_spark_update(Moby *obj) {
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
-
 
 /* Moves a thrown shard one step and blows it up or bounces it when it hits something. */
 void thrown_shard_update(Moby *obj) {

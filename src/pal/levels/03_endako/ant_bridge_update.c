@@ -4,6 +4,8 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/path_entry_entry.h"
+#include "globals/camera_override_slot.h"
 /* ant_bridge_update_pal, the PAL copy of ant_bridge_update: the same C, where scale g_ant_bridge_divisor; wrap g_ant_bridge_divisor (((int)({e}) * 5 + 2) / 6); lit 1.6964601f becomes 2.035752f. */
 
 #include "pvars/ant_bridge.h"
@@ -14,31 +16,11 @@
    offsets in its vars by the table's rates per frame (wrapping below -1) and queues
    its draw callback with the object as argument (AddDrawCallback in rac1-decomp) */
 /* spawns the actor and seeds its aim from the caller's vector */
-/* The object the level's state points at: the retail writes six floats, a run
-   of bytes and shorts, and two counters into it. */
-typedef struct {
-    f32 f00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    f32 f10;
-    f32 f14;
-    u8  b18;
-    u8  b19;
-    u16 h1A;
-    u16 pad1C;
-    u8  b1E;
-    u8  b1F;
-    u8  pad20[0x10];
-    u16 h30;
-    u16 h32;
-    s32 i34;
-} ObjectView;
 
 /* The object pointer is small data (the retail reaches it through $gp in
    ordinary flow, not only in a delay slot), the state word is not: the retail
    reads it with an absolute lui/%lo pair and clears it from a delay slot. */
-extern ObjectView *g_camera_override_slot __attribute__((sda));
+extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
 extern u8  *g_moby_record_base;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
@@ -142,11 +124,4 @@ void ant_bridge_update_pal(char *moby)
     }
 }
 
-/* case 0 spawns the object and points the actor at it; case 1 clears the
-   object while the state word still reads zero, and clears the word otherwise */
-typedef struct {
-    u32 field00;
-    u8 pad04[0xC];
-} L03_22C8Entry;
-
-extern L03_22C8Entry *g_path_l03_entry_table[];
+extern PathEntryEntry *g_path_l03_entry_table[];

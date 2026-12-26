@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "globals/level_collected_flags.h"
 
 #include "structs/hero.h"
 extern int g_current_map_index;
@@ -17,8 +18,7 @@ extern float g_path_wait_seconds __attribute__((sda));
 extern float g_path_pitch_rate __attribute__((sda));
 extern float g_path_roll_rate __attribute__((sda));
 extern char *g_path_list[];
-typedef struct { char pad0[0x464]; u8 collected[1]; } RouteLevelState;
-extern RouteLevelState g_level_collected_flags;
+extern LevelCollectedFlags g_level_collected_flags;
 extern int taxi_is_flying(void *);
 extern void table_set_entry_field(void *, int);
 extern float MobySpringTurn(void *, void *, float, float, float, float);

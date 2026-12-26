@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/vendor.h"
 
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
@@ -15,18 +16,10 @@ extern int g_bolt_count __attribute__((sda));
 extern int ref_PAL_L00_0037A4B0_00 __attribute__((sda));
 extern float ref_PAL_L00_0037A4B0_01 __attribute__((sda));
 
-/* Selected-item prompt and panel; the model has 28-byte trailing records. */
-typedef struct {
-    char pad00[0x80];
-    int index;
-    int state;
-    char pad88[0xBC];
-    struct { int price; int rest[6]; } cells[0]; /* Variable-length trailing table. */
-} UpgradeModel;
 extern void text_draw_centered_small_fitted(int, int, unsigned long long, unsigned char *, int, int, float);
 extern unsigned char g_language __attribute__((sda));
 
-extern char g_purchase_menu_model[];
+extern VendorState g_level_vendor_state;
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
@@ -37,8 +30,8 @@ extern unsigned int level_get_native_table_entry(int);
 void shop_draw_price_and_description_pal(void) {
     unsigned int colors[4];
     char text[256];
-    char *model = g_purchase_menu_model;
-    int price = *(int *)(model + 0x144 + *(int *)(model + 0x80) * 12);
+    VendorState *model = &g_level_vendor_state;
+    int price = model->rows.armor[model->selected].price;
     int y;
     unsigned long long color;
     if (price > 0) {
@@ -58,7 +51,7 @@ void shop_draw_price_and_description_pal(void) {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
         text_draw_centered_medium(256, y, 0x80F0F0F0ULL,
-            (unsigned char *)GetLocalizedString(level_get_native_table_entry(*(int *)(model + 0x148 + *(int *)(model + 0x80) * 12))), -1);
+            (unsigned char *)GetLocalizedString(level_get_native_table_entry(model->rows.armor[model->selected].armor)), -1);
     } else {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
@@ -66,14 +59,13 @@ void shop_draw_price_and_description_pal(void) {
     }
 }
 
-
 /* draw_selected_item_info_panel_pal, the PAL copy of DrawSelectedItemInfoPanel: the same C, where the top counter and
    its icon take PAL's vertical adjustments and the label text id becomes 0x10A0. */
 void draw_selected_item_info_panel_pal(void) {
     PanelColors colors;
     char text[256];
-    char *model = g_purchase_menu_model;
-    int index = *(int *)(model + 0x80);
+    VendorState *model = &g_level_vendor_state;
+    int index = model->selected;
     float v;
     int y;
     int h;
@@ -109,17 +101,16 @@ void draw_selected_item_info_panel_pal(void) {
     hud_draw_sprite_gradient(icon, 458, mode ? y - 3 : y, 32, mode ? h - 2 : h, colors.word);
 }
 
-
 /* draw_selected_item_purchase_panel_pal, the PAL copy of DrawSelectedItemPurchasePanel: the same panel, with its prompts drawn
    through text_draw_centered_small_fitted at scale 0.7 and moved up when g_is_pal_video is set. Retail really tests
    the language byte and carries both arms in full, although they draw the same two strings. */
 void draw_selected_item_purchase_panel_pal(void) {
-    UpgradeModel *model = (UpgradeModel *)g_purchase_menu_model;
-    int index = model->index;
+    VendorState *model = &g_level_vendor_state;
+    int index = model->selected;
     int mode;
     int y;
-    if (model->state != 0) {
-        if (model->cells[index].price <= g_bolt_count) {
+    if (model->buy_step != 0) {
+        if (model->rows.ship_parts[index].price <= g_bolt_count) {
             text_draw_centered_small_fitted(444, (int)(g_menu_slide_scale * 190.0f + 0.5f), 0x80F0F0F0ULL,
                               (unsigned char *)GetLocalizedString(0x113B), -1, 82, 0.7f);
             text_draw_centered_small_fitted(444, (int)(g_menu_slide_scale * 214.0f + 0.5f), 0x80F0F0F0ULL,

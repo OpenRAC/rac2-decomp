@@ -2,12 +2,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/particles/keyframes.h"
 
 extern int g_puff_skip_chance __attribute__((sda));
 extern float g_puff_height_offset __attribute__((sda)),g_puff_direction_length __attribute__((sda));
 extern float g_puff_origin_jitter __attribute__((sda)),g_puff_speed_min __attribute__((sda)),g_puff_speed_max __attribute__((sda));
-typedef struct { void *colours; void *sizes; void *lifetimes; int kind; int count; float acceleration; } EffectParameters24;
-extern EffectParameters24 g_puff_spawn_record __attribute__((sda));
+extern ParticleKeyframes g_puff_spawn_record __attribute__((sda));
 extern char g_camera_l02_position[];
 
 /* Sometimes spawns a smoke puff in front of the object, towards the camera (PAL: 50 Hz speed). */

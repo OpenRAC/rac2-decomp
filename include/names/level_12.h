@@ -371,9 +371,9 @@
 #define g_debris_sound_handle                   D_L12_001B3DA8
 #define g_debris_sound_owner                    D_L12_001B3DAC
 #define g_flying_boss_piece_counter             D_L12_001B3DB4
-#define g_hero_state_copy_a                     D_L12_001B9CC0
+#define g_camera_l12_state                      D_L12_001B9CC0
 #define g_hero_prev_position                    D_L12_001B9E00
-#define g_hero_state_copy_b                     D_L12_001B9E18
+#define g_camera_l12_yaw                        D_L12_001B9E18
 #define g_camera_l12_view_height                D_L12_001BA088
 #define g_trail_slice_state                     D_L12_001BDB00
 #define g_level_render_word                     D_L12_001BDB30
@@ -402,7 +402,7 @@
 #define g_tether_l12_hit_headers                D_L12_0023ADE0
 #define g_tether_l12_nodes                      D_L12_0023ADF0
 #define g_item_l12_record_table                 D_L12_0025CD80
-#define g_hero_camera_params                    D_L12_0025CF90
+#define g_hero_joint_eases_l12                  D_L12_0025CF90
 #define g_hero_l12_action_table                 D_L12_0025EB10
 #define g_hero_l12_action_float_table           D_L12_0025ECA0
 #define g_hero_l12_action_data                  D_L12_0025EE30

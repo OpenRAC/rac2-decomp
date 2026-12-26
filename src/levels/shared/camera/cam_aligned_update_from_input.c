@@ -3,10 +3,10 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
+#include "globals/d_l00001b8c801.h"
 
 typedef struct { float f[4]; } __attribute__((aligned(16))) V;
-typedef struct { u8 pad[0x290]; short phase; } CamGlobal;
-extern CamGlobal D_L00_001B8C80_1;
+extern DL00001b8c801 D_L00_001B8C80_1;
 extern char *g_camera_def_table;
 extern int g_effects_volume[] __attribute__((sda));
 extern int g_hero_height_zone_active __attribute__((sda));

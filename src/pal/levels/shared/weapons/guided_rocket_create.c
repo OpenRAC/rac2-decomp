@@ -8,8 +8,8 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/collision.h"
 
-typedef struct { char pad0[0x18]; char *who; } Hit;
 typedef struct {
     float vel[4];
     s16 life;
@@ -46,7 +46,7 @@ extern int g_active_tether_object MACRO_ADDR;
 extern unsigned int g_guided_rocket_slot MACRO_ADDR;
 extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
-extern Hit g_collision_result;
+extern CollisionHit g_collision_result;
 typedef struct { char pad[0x150]; float v[4]; } View;
 #define VIEW (((View *)g_camera_l00_state)->v)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up (PAL: 50 Hz speed and shorter life). */
@@ -129,10 +129,10 @@ char *guided_rocket_create_pal(Moby *owner, void *pos, int mode, int id, char *h
     rocket->flags |= MOBY_OWN_MATRIX;
     vars->scale = 1.0f;
     if (coll_process_hit(rocket->position, 1, g_hero.moby, 0, 1.0f) != 0
-        && ((g_collision_result.who != 0 && *(char **)(g_collision_result.who + 0x24) != 0
-             && *(s16 *)(*(char **)(g_collision_result.who + 0x24) + 0x46) == 5)
-            || moby_is_in_special_class_range(g_collision_result.who) != 0)) {
-        vars->target = g_collision_result.who;
+        && ((g_collision_result.moby != 0 && *(char **)(g_collision_result.moby + 0x24) != 0
+             && *(s16 *)(*(char **)(g_collision_result.moby + 0x24) + 0x46) == 5)
+            || moby_is_in_special_class_range(g_collision_result.moby) != 0)) {
+        vars->target = g_collision_result.moby;
         info = moby_get_target_info(vars->target);
         if (info) {
             gravity_get_up_direction(rocket->position, n, 1);

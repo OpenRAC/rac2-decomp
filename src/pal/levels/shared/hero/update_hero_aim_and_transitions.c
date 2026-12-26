@@ -8,43 +8,10 @@
 #include "game/collision.h"
 #include "game/camera.h"
 #include "game/hero.h"
-
-
-typedef struct {
-    char matrix[0x100];
-    char pad100[0x5C];
-    float heading;
-    char pad160[0x30];
-    VecQuad motion;
-    float motionHeight;
-    float motionTarget;
-    char pad1A8[0x10];
-    int timer;
-    char pad1BC[0x10C];
-    float groundNormalZ;
-    char pad2CC[0xF54];
-    char *targetObject;
-    char pad1224[0x230];
-    short mode;
-    char pad1456[0x6];
-    float targetHeight;
-    char pad1460[0x80];
-    float direction[4];
-    float pitchRate;
-    float yawRate;
-    union { float value; int bits; } blend;
-    int blendTime;
-    int active;
-    char pad1504[0x8];
-    int activeTime;
-    char pad1510[0xD80];
-    int probeFlags;
-    int state;
-} AimHero;
-typedef struct { char pad[0x18]; char *object; char unused[4]; float position[4]; } AimProbe;
-extern AimProbe g_collision_result;
-typedef struct { char pad[0x158]; float height; char pad15C[0x214]; VecQuad motion; } AimCamera;
-extern AimCamera g_camera_l00_state;
+#include "structs/camera.h"
+#include "structs/collision.h"
+extern CollisionHit g_collision_result;
+extern CameraSystem g_camera_l00_state;
 extern char g_cam_follow_matrix[];
 extern int g_invert_aim_option, g_hero_locked_flag;
 extern int g_hero_aim_min_timer __attribute__((sda));
@@ -89,9 +56,9 @@ void UpdateHeroAimAndTransitions_pal(void)
             hit = 0;
             FastVecAdd(direction, direction, g_cam_follow_matrix - 0x230);
             if (CollLine(g_cam_follow_matrix - 0x230, direction, 1, ((int)hero->moby), 0)) {
-                char *probe_object = g_collision_result.object;
+                char *probe_object = g_collision_result.moby;
                 if (probe_object && *(short *)(*(char **)(probe_object + 0x24) + 0x46) == 5) {
-                    distance = fast_vec_dist(g_cam_follow_matrix - 0x230, g_collision_result.position);
+                    distance = fast_vec_dist(g_cam_follow_matrix - 0x230, g_collision_result.point.f);
                     hit = 1;
                 }
             }
@@ -124,18 +91,18 @@ void UpdateHeroAimAndTransitions_pal(void)
                     else { rate -= correction; rate *= g_aim_damping_scale; rate += correction; }
                 }
             }
-            value = math_fabs(((AimHero *)&g_hero)->pitchRate);
-            if (math_fabs(rate) < value || ((AimHero *)&g_hero)->pitchRate * rate < 0.0f)
+            value = math_fabs(g_hero.view_pitch_rate);
+            if (math_fabs(rate) < value || g_hero.view_pitch_rate * rate < 0.0f)
                 ApproachValue((float *)(&g_hero.view_pitch_rate), rate, g_aim_rate_scale_b * 6.981318e-06f);
             else
                 ApproachValue((float *)(&g_hero.view_pitch_rate), rate, g_look_rate_scale_b * (yaw_scale * 6.981318e-06f));
-            value = math_fabs(((AimHero *)&g_hero)->yawRate);
-            if (math_fabs(limit) < value || ((AimHero *)&g_hero)->yawRate * limit < 0.0f)
+            value = math_fabs(g_hero.view_yaw_rate);
+            if (math_fabs(limit) < value || g_hero.view_yaw_rate * limit < 0.0f)
                 ApproachValue((float *)(&g_hero.view_yaw_rate), limit, g_aim_rate_scale_a * 6.981318e-06f);
             else
                 ApproachValue((float *)(&g_hero.view_yaw_rate), limit, g_look_rate_scale_a * (pitch_scale * 6.981318e-06f));
         }
-        yaw = FastAddRotations(yaw, ((AimHero *)&g_hero)->yawRate);
+        yaw = FastAddRotations(yaw, g_hero.view_yaw_rate);
         pitch = FastAddRotations(pitch, g_hero.view_pitch_rate);
         if (!g_hero_locked_flag) yaw = FastAddRotations(yaw, g_hero.motion.platform_carry[3]);
         pitch_bound = 1.483529999f;
@@ -147,10 +114,10 @@ void UpdateHeroAimAndTransitions_pal(void)
         if (g_hero.gravity_dir[2] > -0.99f) matrix_mul_vec3(aim, aim, hero);
         hero_update_camera_block_pal();
         if (!hero_get_camera_params_pal(0, 0, 0)) {
-            AimCamera *camera = &g_camera_l00_state;
+            CameraSystem *camera = &g_camera_l00_state;
             hero->locked_on = 2;
-            hero->motion.move_yaw = camera->height;
-            camera = (AimCamera *)(&camera->motion);
+            hero->motion.move_yaw = camera->rot[2];
+            camera = (CameraSystem *)(camera->matrix[0]);
             qcopy(aim - 0x1350, camera);
             hero->motion.yaw_rate = hero->saved_yaw_rate;
             hero_steer_heading(0, 0.053280003f, 0.36f, 0.24434614f);

@@ -7,6 +7,8 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/trail_slice_state.h"
+#include "structs/camera.h"
 
 /* Per-frame Todano scene update: flag, refresh or rotate the tracked objects, register the
    tuning callback, then, in mode 5, emit effects at the two emitters and run the current event.
@@ -14,32 +16,9 @@
    sched1 keeps its set after the call (its anti-dependence persists into sched2), and the
    block-local emitter object in the loop gives it a preference for $s0. */
 
+extern TrailSliceState g_trail_slice_state;
 
-typedef struct {
-    char p[0x30];
-    int mode;
-    int event;
-    char p2[0xC];
-    short count;
-    char p3[0x146];
-    char *objects[5];
-    char *emitters[2];
-} State;
-extern State g_trail_slice_state;
-
-typedef struct {
-    char p[0x140];
-    Vec4 pos;
-    char p2[0x1C];
-    int flag;
-    char p3[0x10];
-    float fade;
-    int p4;
-    int time;
-    char p5[0x1E4];
-    Vec4 rot;
-} Scene;
-extern Scene g_hero_state_copy_a;
+extern CameraSystem g_camera_l12_state;
 
 extern char *g_moby_list_start[] __attribute__((sda));
 extern char *g_moby_list_end_alt[] __attribute__((sda));
@@ -68,7 +47,7 @@ void todano_scene_update_events(void)
     Vec4 *vel_ptr;
     int obj_index, emitter_index, spark_index;
     char *obj;
-    State *scene;
+    TrailSliceState *scene;
     char **emitter_list;
 
     anim_start_startup_animations();
@@ -126,31 +105,31 @@ void todano_scene_update_events(void)
         }
         break;
     case 0x603:
-        g_hero_state_copy_a.fade = 0.5f;
-        g_hero_state_copy_a.time = 45;
-        g_hero_state_copy_a.flag = 0;
+        g_camera_l12_state.shake[2].amplitude = 0.5f;
+        g_camera_l12_state.shake[2].frames = 45;
+        g_camera_l12_state.shake[0].frames_max = 0;
         moby_transform_joint_to_world(g_trail_slice_state.objects[4], 0, &pos_a);
         SpawnExplosion(&pos_a, 0.666f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         break;
     case 0x6F5:
-        g_hero_state_copy_a.fade = 0.5f;
-        g_hero_state_copy_a.time = 60;
-        g_hero_state_copy_a.flag = 0;
-        vec_scale_to_length(&pos_a, &g_hero_state_copy_a.rot, 4.0f);
-        FastVecAdd(&pos_a, &pos_a, &g_hero_state_copy_a.pos);
-        vec_scale_to_length(&pos_b, &g_hero_state_copy_a.rot, -1.0f);
+        g_camera_l12_state.shake[2].amplitude = 0.5f;
+        g_camera_l12_state.shake[2].frames = 60;
+        g_camera_l12_state.shake[0].frames_max = 0;
+        vec_scale_to_length(&pos_a, g_camera_l12_state.matrix[0], 4.0f);
+        FastVecAdd(&pos_a, &pos_a, g_camera_l12_state.pos);
+        vec_scale_to_length(&pos_b, g_camera_l12_state.matrix[0], -1.0f);
         part_spawn_blast_effect_moby(g_trail_slice_state.objects[2], &pos_a, &pos_b, 0.0f);
         break;
     case 0x8D2:
-        g_hero_state_copy_a.fade = 0.5f;
+        g_camera_l12_state.shake[2].amplitude = 0.5f;
         pos_a.q = 0;
         pos_a.f[0] = 4.0f;
         pos_a.f[1] = -1.0f;
         pos_a.f[2] = 1.0f;
-        g_hero_state_copy_a.time = 45;
-        g_hero_state_copy_a.flag = 0;
-        matrix_mul_vec3(&pos_a, &pos_a, &g_hero_state_copy_a.rot);
-        FastVecAdd(&pos_a, &pos_a, &g_hero_state_copy_a.pos);
+        g_camera_l12_state.shake[2].frames = 45;
+        g_camera_l12_state.shake[0].frames_max = 0;
+        matrix_mul_vec3(&pos_a, &pos_a, g_camera_l12_state.matrix[0]);
+        FastVecAdd(&pos_a, &pos_a, g_camera_l12_state.pos);
         SpawnExplosion(&pos_a, 0.666f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         for (spark_index = 24; spark_index >= 0; spark_index--) {
             qcopy(&pos_b, &pos_a);

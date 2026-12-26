@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "vector_math.h"
@@ -6,6 +7,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "globals/mission_state.h"
 
 /* DrawHrugisMissionHud (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
@@ -16,22 +18,6 @@
    arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
 
 typedef struct { u8 bytes[16]; } Block;
-
-typedef struct {
-    s32 active;
-    u8 pad04[8];
-    s32 maxLevel;
-    s32 maxAmmo;
-    s32 value;
-    u8 pad18[4];
-    s16 icon;
-    u8 pad1E[10];
-} HudWeapon;
-
-typedef struct {
-    u8 pad00[0x28];
-    s32 health;
-} HudMissionState;
 
 /* The HUD object's variables: the health bar blinks while health is low. */
 typedef struct {
@@ -64,11 +50,11 @@ extern f32 g_screen_l10_scale;
 extern s32 g_screen_layout_mode MACRO_ADDR;
 extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_mission_time_value MACRO_ADDR;
-extern HudMissionState g_mission_state;
+extern MissionState g_mission_state;
 extern f32 g_hud_label_offset_x, g_hud_label_offset_y;
 extern char g_str_hud_score_format[], g_str_hud_time_format[], g_str_hud_value_format[];
 extern Block g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
-extern HudWeapon g_reward_slot_table[];
+extern ShipItem g_ship_items_l10[];
 
 extern void DrawFadingHudIconPairs(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
@@ -207,8 +193,8 @@ s32 DrawHrugisMissionHud(void) {
         gfx_draw_scaled_object(g_hud_label_sprite_second, x, y, 0x55f0c070, 1.0f, 0.0f);
 
         /* The weapon's level gauge, red to green in one, two or three segments. */
-        idx = table_find_last_used_entry(6);
-        ratio = IntToFloat(g_reward_slot_table[idx].value) / IntToFloat(g_reward_slot_table[idx].maxLevel);
+        idx = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+        ratio = IntToFloat(g_ship_items_l10[idx].ammo) / IntToFloat(g_ship_items_l10[idx].start_ammo);
         switch (idx) {
         case 6:
             if (ratio > 0.0f) {
@@ -261,9 +247,9 @@ s32 DrawHrugisMissionHud(void) {
             gfx_draw_screen_rectangle(156, 14, (s32)bar_right, 27, 1, colors);
 
         /* Ammo bar. */
-        idx = table_find_last_used_entry(7);
-        ratio = IntToFloat(g_reward_slot_table[idx].value);
-        fill = ratio / IntToFloat(g_reward_slot_table[idx].maxAmmo);
+        idx = ship_item_get_owned_level(SHIP_ITEM_BOOST);
+        ratio = IntToFloat(g_ship_items_l10[idx].ammo);
+        fill = ratio / IntToFloat(g_ship_items_l10[idx].max_ammo);
         color = FastTweenColor(0x800000ff, 0x8000ff00, fill);
         base = IntToFloat(450);
         end = IntToFloat(386);
@@ -281,20 +267,20 @@ s32 DrawHrugisMissionHud(void) {
         gradient_third = g_hud_color_block_third;
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &gradient_second);
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &gradient_first);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_reward_slot_table[table_find_last_used_entry(g_mission_record_index)].icon), 21, 7, 30, 30, &gradient_third);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].icon), 21, 7, 30, 30, &gradient_third);
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &gradient_second);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_reward_slot_table[table_find_last_used_entry(7)].icon), 462, 9, 30, 30, &gradient_third);
-        sprintf(text, g_str_hud_value_format, g_reward_slot_table[table_find_last_used_entry(g_mission_record_index)].value,
-                      g_reward_slot_table[table_find_last_used_entry(g_mission_record_index)].maxAmmo);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(SHIP_ITEM_BOOST)].icon), 462, 9, 30, 30, &gradient_third);
+        sprintf(text, g_str_hud_value_format, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].ammo,
+                      g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].max_ammo);
         text_draw_small(67, 5, 0x80808080, text, 128);
 
         /* Weapon switch. */
         level_set_counter_plus_one(2);
         newidx = level_lookup_step_table();
         if (newidx >= 0) {
-            g_reward_slot_table[table_find_last_used_entry(g_mission_record_index)].active = 0;
+            g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].is_active = 0;
             g_mission_record_index = newidx;
-            g_reward_slot_table[table_find_last_used_entry(newidx)].active = 1;
+            g_ship_items_l10[ship_item_get_owned_level(newidx)].is_active = 1;
         }
         gfx_draw_scaled_object(g_hud_label_sprite_third, x, y, 0x80f0f0f0, 1.0f, 0.0f);
     }

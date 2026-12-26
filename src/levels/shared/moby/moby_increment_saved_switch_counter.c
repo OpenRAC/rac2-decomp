@@ -12,6 +12,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/save.h"
+#include "globals/particle_effect_slots.h"
 
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
@@ -21,7 +22,6 @@ extern int rand(void);
 extern int g_current_map_index __attribute__((sda));
 
 extern char g_moby_nibble_table[];
-
 
 /* Counts one more press on the saved switch counter for this moby, then moves it to its next state. */
 void moby_increment_saved_switch_counter(Moby *moby)
@@ -127,7 +127,6 @@ void part_l01_spawn_ring_of_sparks(Moby *object, int count, float low, float hig
         SpawnTintedEffects(object, &position, 0.0f, 1, 1, &velocity, 0.0f, 1.0f, 0x50808040, 5.5f, 0);
     }
 }
-
 
 /* revives the round a moby belongs to and drops what it was carrying */
 void moby_release_and_reset_impact_slot(Moby *moby)
@@ -247,7 +246,6 @@ void activation_trigger_update(Moby *moby)
     }
 }
 
-
 extern void math_store_angle_update_result(char *, char *, int, int, float);
 
 extern int g_hero_l01_control_mode __attribute__((sda));
@@ -282,12 +280,7 @@ extern int rand(void);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern int fast_dec_float_timer(void *);
 extern int fast_dec_word_timer(void *);
-typedef struct {
-    char data[0x18];
-    char *target;
-    char end[0x14];
-} ParticleEffectSlot;
-extern ParticleEffectSlot g_particle_l01_effect_slots[];
+extern ParticleEffectSlots g_particle_l01_effect_slots[];
 extern char *g_contact_moby_list[];
 
 /* Updates up to 30 glow effects attached to other mobys: pulses their colour, throws sparks near them and frees them when the target is gone. */
@@ -376,20 +369,7 @@ void part_update_attached_glow_effects(Moby *moby) {
 
 extern char *g_unused_pointer;
 
-extern float func_2E3618(char *);
-
 extern char g_camera_script_state[];
-
-extern void func_2CF938(char *, char *);
-
-extern void func_2E34A0(void *, char *, char *);
-
-extern void func_2E3918(void *, void *, char *);
-
-extern float func_2E33E0(float);
-
-extern void func_323310(int, int);
-
 
 extern int ref_L01_004480C8_00;
 

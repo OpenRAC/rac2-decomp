@@ -103,7 +103,7 @@ extern char g_projectile_draw_callback[];
 
 extern char D_L09_001BF98C0[];
 
-extern char g_hero_l09_aux_state[];
+extern char g_camera_l09_state[];
 
 extern void func_003AEFD0(void *out);
 
@@ -335,7 +335,7 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     color = math_random_int_range(0x40, 0x7F) << 24;
     local.v220 = 0.0f;
     local.k0 = local.k1 = local.k2 = local.k3 = color + 0x103080;
-    data = g_hero_l09_aux_state;     /* the level's target point: three floats at +0x140 */
+    data = g_camera_l09_state;     /* the level's target point: three floats at +0x140 */
     local.f216 = fast_arc_tan(data->aim.position[0] - pos[0],
                                data->aim.position[1] - pos[1]);
     len = vec_distance_xy(pos, &data->aim);

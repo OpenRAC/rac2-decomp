@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "globals/trigger_active_table.h"
 
 extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
     void *rotation_b);
@@ -13,11 +14,10 @@ extern float math_move_angle_toward_target(float angle, float target, float fact
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 *g_linked_object_table;
 extern int g_current_map_index[] MACRO_ADDR;
-extern int D_001A79F0_gp SDATA(D_001A79F0);
+extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern u8 g_moby_group_flags[], g_moby_nibble_table[];
-typedef struct { u8 pad[0x464]; u8 slot[0]; } SlotTable;
-extern SlotTable g_trigger_active_table;
-#define D_L19_0021EE94 g_trigger_active_table.slot
+extern TriggerActiveTable g_trigger_active_table;
+#define D_L19_0021EE94 g_trigger_active_table.entries
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));
@@ -33,10 +33,10 @@ extern void part_spawn_masked_debris(char *, int, void *, float, float, float, f
 #define ADVANCE_GATE() { \
     unsigned int gate_id = actor->packedGate; \
     if (gate_id & 1) { \
-        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
         if (((*gate >> 4) & 7) != 7) *gate += 0x10; \
     } else { \
-        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + D_001A79F0_gp * 0x400); \
+        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
         if ((*gate & 7) != 7) ++*gate; \
     } \
 }
@@ -93,7 +93,7 @@ void UpdateTriggeredTiltingPlatform(PlatformActor *actor)
         qcopy(&state->startPosition, &actor->position);
         qcopy(&state->startRotation, &actor->rotation);
         if (state->notify && actor->gateId != 0xff &&
-                (g_moby_group_flags[actor->gateId + D_001A79F0_gp * 16] & 0x80))
+                (g_moby_group_flags[actor->gateId + g_current_map_index_gp * 16] & 0x80))
             goto active;
         if (D_L19_0021EE94[state->trigger])
             goto active;

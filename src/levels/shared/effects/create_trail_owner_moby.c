@@ -18,7 +18,7 @@ extern int g_trail_point_counts[] MACRO_ADDR;
 extern int g_tesla_barrier_effects[] MACRO_ADDR;
 extern short g_tesla_ribbon_ids[] MACRO_ADDR;
 extern VecQuad g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR, g_trail_side_vectors MACRO_ADDR,
-    D_L00_001B2930 MACRO_ADDR;
+    g_trail_cross_vector MACRO_ADDR;
 extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
 extern char g_effect_trail_histories[];

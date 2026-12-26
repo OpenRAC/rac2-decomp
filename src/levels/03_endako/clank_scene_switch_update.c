@@ -10,15 +10,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/particles.h"
-
-
-typedef struct {
-    char pad0[6];
-    unsigned char first;
-    unsigned char second;
-    char pad8[0xA2 - 8];
-    unsigned char seen;
-} EndakoFlags;
+#include "globals/game_flag_table.h"
 
 typedef struct {
     char pad0[0x30];
@@ -27,7 +19,7 @@ typedef struct {
     char rotation[0x10];
 } EndakoPlacement;
 
-extern EndakoFlags g_game_flag_table;
+extern GameFlagTable g_game_flag_table;
 extern char g_moby_group_flags[];
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern int g_current_map_index, g_hero_l03_mode;
@@ -38,7 +30,6 @@ extern char g_clank_scene_spawn_position[] SDATA(D_L03_001B0650);
 extern float g_clank_scene_spawn_value_x, g_clank_scene_spawn_value_y;
 extern void game_set_stored_value_pair();
 extern void clank_scene_finish(), console_remote_view_cleanup(), object_restore_linked_after_scene();
-
 
 /* Per-frame update of moby class 2568: a switch that plays a Clank scene, spawns Clank and tracks which scene stage the hero has seen. */
 void clank_scene_switch_update(Moby *moby)

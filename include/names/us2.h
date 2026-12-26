@@ -171,13 +171,13 @@
 #define level_clear_table_entry_us2                   func_US2_0029C600
 #define level_run_update_us2                          func_US2_0029C648
 #define level_forward_draw_args_us2                   func_US2_0029C678
-#define mission_menu_refresh_items_us2                func_US2_0029C700
-#define mission_select_refresh_us2                    func_US2_0029C818
-#define mission_menu_update_us2                       func_US2_0029C8F0
+#define refresh_ship_weapon_menu_items_us2            func_US2_0029C700
+#define update_ship_weapon_menu_enable_us2            func_US2_0029C818
+#define update_ship_weapon_menu_us2                   func_US2_0029C8F0
 #define mission_select_reset_us2                      func_US2_0029CA88
 #define resident_menus_update_us2                     func_US2_0029CA98
 #define hud_draw_scaled_us2                           func_US2_0029CC48
-#define mission_select_draw_us2                       func_US2_0029CCB8
+#define ship_weapon_menu_draw_us2                     func_US2_0029CCB8
 #define resident_menus_draw_us2                       func_US2_0029CD18
 #define hud_empty_hook_us2                            func_US2_0029CF08
 #define hud_update_subsystems_call_us2                func_US2_0029CF10

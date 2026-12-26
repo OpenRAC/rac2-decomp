@@ -1,11 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/mob_list.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-typedef struct { u8 reserved_00[0x34]; int timer; } L02_State;
-extern L02_State g_mob_list;
+extern MobList g_mob_list;
 extern unsigned short **g_record_lists __attribute__((sda));
 extern u8 *g_record_table __attribute__((sda));
 extern float g_path_quad_vectors[] MACRO_ADDR;
@@ -29,8 +29,8 @@ void path_draw_nearest_record_quad_pal(Moby *moby) {
     for (i = 0; i < 2; i++) {
         texture = -1;
         if (i == 0) {
-            if (g_mob_list.timer >= 0x318) {
-                if (g_mob_list.timer < 0x466) {
+            if (g_mob_list.frame >= 0x318) {
+                if (g_mob_list.frame < 0x466) {
                     *(VecQuad *)anchor_src = 0;
                     anchor_src[0] = 495.0f;
                     anchor_src[1] = 587.0f;
@@ -41,8 +41,8 @@ void path_draw_nearest_record_quad_pal(Moby *moby) {
             }
         }
         if (i == 1) {
-            if (g_mob_list.timer >= 0x3E8) {
-                if (g_mob_list.timer < 0x4E3) {
+            if (g_mob_list.frame >= 0x3E8) {
+                if (g_mob_list.frame < 0x4E3) {
                     *(VecQuad *)anchor_src = 0;
                     anchor_src[0] = 515.0f;
                     anchor_src[1] = 596.0f;

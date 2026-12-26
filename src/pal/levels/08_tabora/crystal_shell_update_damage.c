@@ -6,12 +6,13 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "globals/moby_spawn_state_flags_b.h"
 
 #include "structs/moby.h"
 #include "pvars/crystal_shell.h"
 extern char g_hero_position_vec[], g_moby_nibble_table[];
 extern char g_str_effect_name[] __attribute__((sda));
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_b;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 extern int g_current_map_index;
 extern int g_cutscene_l08_active_flag __attribute__((sda));
 extern float g_crystal_shell_speed __attribute__((sda)), g_crystal_shell_random_low __attribute__((sda)), g_crystal_shell_random_high __attribute__((sda));

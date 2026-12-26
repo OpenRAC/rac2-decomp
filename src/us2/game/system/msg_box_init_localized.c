@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
+#include "globals/view_params.h"
 
 /* msg_box_init_localized_us2, the USA v2.00 copy of msg_box_init_localized: the same C, where rename msg_box_init_state becomes msg_box_init_state_us2. */
-
 
  /* text width */
 
@@ -34,18 +34,12 @@ void msg_box_init_state_us2(char *p, int a1, int a2, float f12, float f13);
 /* Formats text (with up to three extra strings) into a buffer, lays it out in the box with the
    font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
    padded backing rectangle and frame behind it and lays the text out again on top. */
-/* Partial view of the shared screen/render state (see src/game/gameplay/path_apply_move_step.c). */
-typedef struct {
-    char pad[0xB0];
-    float fB0;
-} ViewState;
-extern ViewState g_view_params;
+extern ViewParams g_view_params;
 /* Draws a frame when the level object exists: with the view scale at +0xB0 of g_view_params
    set to 0.62 (restored afterwards), the two sprites at +0x220C go at the left and right
    ends and the four of +0x2210 at the corners, inset by 16; the last argument is computed
    from the frame's height, then from its width. Colour = alpha << 24 | color. */
 void text_box_draw_frame(char *obj, unsigned int alpha, unsigned int color, float top, float bottom, float left, float right);
-
 
 extern int sprintf(char *, char *, ...);
 

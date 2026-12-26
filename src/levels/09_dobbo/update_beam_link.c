@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "globals/dobbo_limits.h"
 
 extern float g_beam_angle_min __attribute__((sda)), g_beam_angle_max __attribute__((sda));
 extern float g_beam_blend_rate __attribute__((sda)), g_beam_l09_scale_factor __attribute__((sda));
@@ -20,18 +21,6 @@ extern void moby_blend_pos_toward_target(unsigned char *, float);
 extern void moby_rescale_vector(unsigned char *);
 extern int coll_cast_object_line(void *, void *, void *, int, float, float, int, int, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
-
-/* Region limits of the level: while `mode` is set, a beam link on the wrong side of `low` (or,
-   in mode 2, of `high`) is destroyed. */
-typedef struct {
-    int side;
-    char pad04[8];
-    int mode;
-    char pad10[0x18];
-    float low;
-    char pad2C[0xC];
-    float high;
-} DobboLimits;
 
 typedef Moby DobboMoby;
 

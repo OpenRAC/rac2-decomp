@@ -5,6 +5,7 @@
 #include "game/ui.h"
 #include "game/text.h"
 #include "game/moby.h"
+#include "globals/item_grid_entry.h"
 
 /* weapon_screen_draw_us2 (1,444 bytes): the USA v2.00 copy of weapon_screen_draw (src/game/gameplay/weapon_screen_draw.c), the
  * menu grid, with the release's menu object layout (fields from 0x258 on moved) and without
@@ -12,8 +13,7 @@
  * row-address pointer cast is allowed by the same owner ruling (13 November 2026).
  */
 typedef struct {int x,y;} MenuIntegerPair;
-typedef struct {short a,b,c,id,e;} MenuGridEntry;
-extern MenuGridEntry g_item_grid_entries[];
+extern ItemGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[],g_item_ammo_counts[];
@@ -30,11 +30,11 @@ void weapon_screen_draw_us2(UiWeaponScreen *menu)
 {
  if(menu->enabled) {
   int row,col;
-  MenuGridEntry *grid=g_item_grid_entries;
+  ItemGridEntry *grid=g_item_grid_entries;
 
   sprite_draw(&menu->back);sprite_draw(&menu->inner);sprite_draw(&menu->border);
   for(row=0;row<6;row++) {
-   short *first_id=&grid->id;
+   short *first_id=&grid->unk_006;
    short *id=(short *)((row<<2)*10+(int)first_id);
    for(col=0;col<4;col++,id+=5) {
 

@@ -9,14 +9,14 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/math.h"
-typedef struct { int v[6]; } EffectSix;
+#include "globals/burst_effect_a.h"
 
 extern u8 g_item_slot_to_record[] __attribute__((nosda));
 extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
 extern char g_area_hit_targets[] __attribute__((nosda));
 extern char g_camera_l00_position[] __attribute__((nosda));
-extern EffectSix g_burst_effect_a __attribute__((nosda));
-extern EffectSix g_burst_effect_b __attribute__((nosda));
+extern BurstEffectA g_burst_effect_a __attribute__((nosda));
+extern BurstEffectA g_burst_effect_b __attribute__((nosda));
 
 extern int coll_process_hit(void *, int, int, int, float);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
@@ -28,7 +28,7 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
 {
     Vec4f position, velocity;
     Vec4f delta;
-    EffectSix colors_a, colors_b;
+    BurstEffectA colors_a, colors_b;
     int c0, c1, c2, r, g, blue;
     /* The initial value only changes gcse's table size, which orders the three
        RGB pointer spills as retail has them; flow deletes the store. */
@@ -60,10 +60,10 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
             {
                 int choice = math_random_int_below(6);
                 WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                ca = gfx_swap_packed_color_channels(colors_a.v[choice], entry->level != 0);
+                ca = gfx_swap_packed_color_channels(colors_a.unk_000[choice], entry->level != 0);
                 choice = math_random_int_below(6);
                 entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
-                cb = gfx_swap_packed_color_channels(colors_b.v[choice], entry->level != 0);
+                cb = gfx_swap_packed_color_channels(colors_b.unk_000[choice], entry->level != 0);
             }
             t0 = math_random_int_range(12, 17);
             t1 = math_random_int_range(21, 25);

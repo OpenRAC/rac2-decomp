@@ -22,31 +22,31 @@ void **libc_get_data_block(void)
 ASM_FUNC("asm/core", func_00115250);
 
 /* Compares two blocks of memory and says which one is bigger, or if they match. */
-ASM_FUNC("asm/core", func_00115340);
+ASM_FUNC("asm/core", memcmp);
 
 /* Copies a block of memory from one place to another. */
 ASM_FUNC("asm/core", func_001153D4);
 
 /* Fills a block of memory with one byte value. */
-ASM_FUNC("asm/core", func_00115484);
+ASM_FUNC("asm/core", memset);
 
 /* Compares two text strings and says which one comes first, or if they match. */
-ASM_FUNC("asm/core", func_00115544);
+ASM_FUNC("asm/core", strcmp);
 
 /* Copies a text string, including its ending zero, to another place. */
-ASM_FUNC("asm/core", func_00115690);
+ASM_FUNC("asm/core", strcpy);
 
 /* Counts how many characters are in a text string. */
-ASM_FUNC("asm/core", func_001157AC);
+ASM_FUNC("asm/core", strlen);
 
 /* Newlib's original r5900/strncmp.S, Cygnus Solutions (1999), from the
  * public SSXModding/ps2-ee-toolchain snapshot b595ded. Its complete MMI
  * body assembles byte-identically in all three releases; it is not C. */
 /* Compares the first few characters of two text strings. */
-ASM_FUNC("asm/core", func_001158F4);
+ASM_FUNC("asm/core", strncmp);
 
 /* Copies up to a set number of characters of a text string and pads with zeros. */
-ASM_FUNC("asm/core", func_00115AC0);
+ASM_FUNC("asm/core", strncpy);
 
 
 extern void exit_ignoring_status(int status) __attribute__((noreturn));

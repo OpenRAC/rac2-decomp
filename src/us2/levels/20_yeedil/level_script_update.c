@@ -10,8 +10,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
-
-
+#include "structs/camera.h"
 /* Measured level-state prefix; no full allocation size is inferred. */
 typedef struct {
     u8 before_mode[0x30];
@@ -43,15 +42,7 @@ typedef struct {
 } YeedilCameraPrefix;
 extern YeedilCameraPrefix g_yeedil_camera_prefix;
 extern u8 g_level_script_matrix[];
-typedef struct {
-    u8 before_effect[0x160];
-    float scale1;
-    int unknown164, count1, state1;
-    u8 before_effect2[0x10];
-    float scale2;
-    int unknown184, count2;
-} YeedilEffectPrefix;
-extern YeedilEffectPrefix g_hero_l20_extra_state;
+extern CameraSystem g_camera_l20_state;
 extern int g_level_script_state_limit __attribute__((sda));
 extern int g_level_script_lower_a __attribute__((sda));
 extern int g_level_script_upper_a __attribute__((sda));
@@ -62,7 +53,6 @@ extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void EmitScaledObjectParticles(void);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-
 /* Per-frame level object and camera tweaks for Yeedil: marks objects, plays the beam cutscenes and the finale explosion (USA v2.00). */
 void level_script_update_us2(void *incoming)
 {
@@ -72,7 +62,6 @@ void level_script_update_us2(void *incoming)
     * the first three rows. The same workspace later holds one vector. */
     Vec4 matrix[4], work, offset;
     float value;
-
     anim_start_startup_animations(incoming);
     {
         int i;
@@ -91,7 +80,6 @@ void level_script_update_us2(void *incoming)
                     math_store_angle_update_result((char *)object,(float *)(object->pvars+0xC),
                                       0x80AAAAD2,0x80396464,0.06108653545f);
             }
-
         }
     }
     if (g_current_map_index != 20) return;
@@ -142,7 +130,7 @@ void level_script_update_us2(void *incoming)
                             vec_scale_to_length(&work,&work,1.0f);
                             part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
                         }
-                    } else ((YeedilHeroPrefix *)&g_hero)->owner = 0;
+                    } else g_hero.lock_moby = 0;
                 }
             }
         }
@@ -167,12 +155,12 @@ void level_script_update_us2(void *incoming)
             FastVecAdd(matrix,matrix,&g_level_script_offset_vec);
             SpawnExplosion(matrix,0,0x19,0x14,0x14,0x14,0x2D,1,1.0f,20.0f,1,1,0,0);
             {
-                YeedilEffectPrefix *effect = &g_hero_l20_extra_state;
-                effect->scale1 = 0.09f;
-                effect->count1 = 0x37;
-                effect->scale2 = 0.08f;
-                effect->count2 = 0x46;
-                effect->state1 = 0;
+                CameraSystem *effect = &g_camera_l20_state;
+                effect->shake[0].amplitude = 0.09f;
+                effect->shake[0].frames = 0x37;
+                effect->shake[2].amplitude = 0.08f;
+                effect->shake[2].frames = 0x46;
+                effect->shake[0].frames_max = 0;
             }
         }
     }

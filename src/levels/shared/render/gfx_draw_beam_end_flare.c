@@ -1,10 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw6Vars {
@@ -13,7 +13,7 @@ typedef struct GfxDraw6Vars {
 } GfxDraw6Vars;
 
 extern void ref_L02_00422BB8_00(char *);
-extern CameraShake g_camera_l02_state __attribute__((nosda));
+extern CameraSystem g_camera_l02_state __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 
 /* Submit one billboarding flare at the object's current endpoint. */
@@ -33,8 +33,8 @@ void gfx_draw_beam_end_flare(Moby *object)
     color=(g_beam_spark_color&0xFFFFFF)+(math_random_int_range(32,48)<<24);
     packet.colors[3]=color; packet.colors[2]=color; packet.colors[1]=color; packet.colors[0]=color;
     rotation[3]=0;
-    rotation[2]=fast_arc_tan(g_camera_l02_state.position[0]-object->position[0],g_camera_l02_state.position[1]-object->position[1]);
-    rotation[1]=-fast_arc_tan(vec_distance_xy(object->position,g_camera_l02_state.position),g_camera_l02_state.position[2]-object->position[2]);
+    rotation[2]=fast_arc_tan(g_camera_l02_state.pos[0]-object->position[0],g_camera_l02_state.pos[1]-object->position[1]);
+    rotation[1]=-fast_arc_tan(vec_distance_xy(object->position,g_camera_l02_state.pos),g_camera_l02_state.pos[2]-object->position[2]);
     rotation[0]=math_random_angle();
     euler_to_matrix(transform,rotation);
     transform[12]=object->position[0]; transform[13]=object->position[1]; transform[14]=object->position[2]; transform[15]=1;

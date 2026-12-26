@@ -4,11 +4,12 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
+#include "structs/hero.h"
 
 extern void hero_resolve_stick_direction(int mode, float scale);
 
 #include "structs/collision.h"
-extern u8 g_hero[];
+extern Hero g_hero;
 
 /* Sets and eases the three hero blend channel targets from the hero state; PAL copy of hero_l01_update_blend_channels: the same C with the step and rates at 50 Hz. */
 void hero_l01_update_blend_channels_pal(void) {
@@ -16,39 +17,39 @@ void hero_l01_update_blend_channels_pal(void) {
     int state;
     float distance;
 
-    if (g_hero[0x22B4] == 0) {
-        *(float *)(g_hero + 0x258) = 0.8f;
-        *(float *)(g_hero + 0x25C) = 0.7f;
-        *(float *)(g_hero + 0x260) = 0.45f;
+    if (g_hero.vehicle_mode == 0) {
+        g_hero.capsule_top_target = 0.8f;
+        g_hero.capsule_bottom_target = 0.7f;
+        g_hero.capsule_radius_target = 0.45f;
     }
 
-    mode = *(int *)(g_hero + 0x229C);
+    mode = g_hero.state.control_mode;
     if (mode == 4) {
-        if (*(short *)(g_hero + 0x4AC) < *(int *)(g_hero + 0x1B8)) {
-            if (g_hero[0x49E] == 0) {
-                *(float *)(g_hero + 0x25C) = *(float *)(g_hero + 0x4B8);
+        if (g_hero.takeoff_frame < g_hero.state_timer) {
+            if (g_hero.past_jump_apex == 0) {
+                g_hero.capsule_bottom_target = g_hero.jump_capsule_bottom;
             }
         }
     } else {
-        state = *(int *)(g_hero + 0x2294);
+        state = g_hero.state.current;
         if (state == 6) {
-            *(float *)(g_hero + 0x25C) = 0.5f;
+            g_hero.capsule_bottom_target = 0.5f;
         } else if (state == 4) {
-            *(float *)(g_hero + 0x258) = 0.35000002384185791f;
+            g_hero.capsule_top_target = 0.35000002384185791f;
         } else if (state == 0x7C) {
-            *(float *)(g_hero + 0x260) = 0.8f;
+            g_hero.capsule_radius_target = 0.8f;
         }
     }
 
-    if (g_hero[0x287] == 0 || *(int *)(g_hero + 0x22A4) == 0x12 || *(int *)(g_hero + 0x22B0) == 0x12) goto slow;
-    if (g_hero[0x22B4] == 0) {
-        if (*(float *)(g_hero + 0x254) < 0.53f)
+    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == 0x12 || g_hero.state.prev2_control_mode == 0x12) goto slow;
+    if (g_hero.vehicle_mode == 0) {
+        if (g_hero.capsule_bottom < 0.53f)
             goto slow;
     }
-    if (*(int *)(g_hero + 0x229C) == 0x11 || g_hero[0x1494] != 0) goto slow;
+    if (g_hero.state.control_mode == 0x11 || g_hero.in_water != 0) goto slow;
 
-    distance = vec_distance_xy(g_hero + 0x240, g_hero + 0x80);
-    if (distance > *(float *)(g_hero + 0x264) * 0.5f)
+    distance = vec_distance_xy((u8 *)&g_hero + 0x240, (u8 *)&g_hero + 0x80);
+    if (distance > g_hero.capsule_radius * 0.5f)
         goto slow;
     return;
 
@@ -56,7 +57,7 @@ slow:
     {
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
-        u8 *channels = g_hero + 0x250;
+        u8 *channels = (u8 *)&g_hero + 0x250;
         u8 *hero = channels - 0x250;
         float step = 0.024f;
         ApproachValue((float *)channels, *(float *)(hero + 0x258), step);
@@ -71,18 +72,15 @@ slow:
     }
 }
 
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; } MovementHero;
-extern u8 g_hero[];
 extern float g_hero_speed_params[] MACRO_ADDR;
 
 /* Recomputes the hero speed from the timer while it is positive (PAL: 50 Hz). */
 void hero_refresh_speed_from_timer_pal(void)
 {
     hero_resolve_stick_direction(0, 1.0f);
-    if (0.0f < ((MovementHero *)g_hero)->f[0x1b0 / 4])
-        ((MovementHero *)g_hero)->f[0x1b0 / 4] = g_hero_speed_params[4] * (((MovementHero *)g_hero)->f[0x24b8 / 4] * 0.020000001f);
+    if (0.0f < g_hero.target_speed)
+        g_hero.target_speed = g_hero_speed_params[4] * (g_hero.stick_magnitude * 0.020000001f);
 }
-
 
 extern char g_hero_l01_state_block[];
 extern char g_hero_l01_state_block[];
@@ -91,7 +89,6 @@ extern CollisionHit g_collision_l01_hit;
 extern char g_hero_l01_velocity[];
 extern int g_collision_hit_count;
 extern void hero_build_relative_point(void *, float, float, float, int);
-
 
 /* Stops the hero against a wall: casts two rays along the movement direction (or the vector at
    the start of the hero's data when forced or nearly still), keeps the moby it hit and takes the

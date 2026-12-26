@@ -23,10 +23,10 @@
  * SOFTWARE.
  */
 
-extern s8 g_used_entry_table[];
+extern s8 g_ship_items_owned[];
 
 /* Follows a chain of 0x28-byte table entries starting at the given index and returns the last used entry, or -1 if there is none. */
-s32 table_find_last_used_entry(s32 index) {
+s32 ship_item_get_owned_level(s32 index) {
     s32 table;
     s32 offset;
     s8 *next_base;
@@ -36,7 +36,7 @@ s32 table_find_last_used_entry(s32 index) {
 
     cur = index;
     last = -1;
-    table = (s32)g_used_entry_table;
+    table = (s32)g_ship_items_owned;
     stride = 0x28;
     next_base = (s8 *)(table - 0x14);
     for (;;) {

@@ -7,6 +7,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/path_entry_entry_data.h"
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
 typedef struct {
     Vec4 vertex[4];
@@ -19,14 +20,11 @@ extern Vec4 g_stream_billboard_quad_corners[4];
 
 extern char g_stream_billboard_camera_block[];
 
-
 extern int g_screen_offset_x __attribute__((sda));
 
 extern int g_screen_offset_y __attribute__((sda));
 
-
 extern char *g_hero_l05_moby;
-
 
 /* The call target and the callback it registers are not the same function in
    every level this unit is placed in, so neither name may state an address. */
@@ -38,19 +36,6 @@ extern int ref_L05_0042E4E8_01(void *, void *);
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-
-extern void func_3065F8(char *);
-
-extern void func_3066A0(char *, char *, float);
-
-extern void func_306630(char *, char *, char *);
-
-extern int func_2F9888(char *, int, char *, int, float);
-
-extern void func_2DCB60(int, int);
-
-extern void func_2EB6E8(void);
-
 extern int g_ship_encounter_flag;
 
 extern int g_current_map_index;
@@ -58,7 +43,6 @@ extern int g_current_map_index;
 extern char *g_ship_encounter_table;
 
 extern char *g_moby_pool_base;
-
 
 extern char g_moby_group_flags[];
 
@@ -226,7 +210,6 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     VU1_addGSregister(0x47, 0x5360bULL);
 }
 
-
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 void vec_derive_from_neighbours(Vec4f *object, int index)
 {
@@ -236,9 +219,7 @@ void vec_derive_from_neighbours(Vec4f *object, int index)
     FastVecAdd((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
-
 /* Creates the 0x10E3 object and copies the caller's transforms into it. */
-
 
 /* Folds the object's two turn rates out of its parent's rotation into the moby, then
    rebuilds the three orientation blocks the driver reads. */
@@ -256,7 +237,6 @@ void gfx_convert_float_pair_bias_coords(char *position, int *screen_x, int *scre
     *screen_y = FloatToInt((projected[1] - bias) * 0.0625f) + y_offset;
 }
 
-
 /* Reads a state word from a fixed global; unless its +0x86 halfword is 0x19 it
    returns 0, otherwise it reports whether the signed halfword reached through
    the pointer at +0x70, offset +0xD8, is non-zero. */
@@ -269,10 +249,9 @@ int hero_is_state_flag_set(void)
     return *(short *)(*(char **)(base + 0x70) + 0xD8) != 0;
 }
 
-typedef struct { char pad[0x1C]; char *entry; } ModelSlot;
 typedef struct { char data[256]; } ModelRecord;
 typedef struct { char data[128]; } InstanceRecord;
-extern ModelSlot *g_path_l05_entry_table MACRO_ADDR;
+extern PathEntryEntryData *g_path_l05_entry_table MACRO_ADDR;
 extern ModelRecord *g_feltzin_target_mobys MACRO_ADDR;
 extern InstanceRecord *g_linked_point_table MACRO_ADDR;
 /* Returns 1 if the camera position or its target moby lies in one of the path entry's twelve

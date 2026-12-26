@@ -1,20 +1,13 @@
 #include "common.h"
 #include "game/text.h"
+#include "globals/tutorial_prompt_state.h"
+#include "globals/update_record_entry.h"
 
-typedef struct {
-    int f0;
-    char pad_04[0x34];
-    short f38;
-    char pad_3A[2];
-    int f3C;
-} Entry;
-
-extern Entry g_tutorial_prompt_state[];
+extern TutorialPromptState g_tutorial_prompt_state[];
 
 extern char g_subtitle_history[];
 
 extern short g_level_second_table[];
-
 
 extern int r1_func_0011CC38();
 
@@ -22,7 +15,6 @@ extern int r1_func_0011CC38();
 void level_no_op_hook(void)
 {
 }
-
 
 /* Clears the top bit in the same field of each of 161 entries in a table. */
 void level_clear_entry_top_bits(void) {
@@ -36,7 +28,6 @@ void level_clear_entry_top_bits(void) {
         field += 3;
     }
 }
-
 
 /* Sets the first entry of a level table to zero. */
 void level_clear_second_table_entry(void) {
@@ -54,9 +45,7 @@ void level_spawn_on_second_mode(int mode) {
         subtitle_request_voice_line(0xA01, 0x58);
 }
 
-
-typedef struct { unsigned int fields[25]; int key; unsigned int busy; int tail[9]; } UpdateRecord;
-extern UpdateRecord g_update_record_table[13];
+extern UpdateRecordEntry g_update_record_table[13];
 
 /* The set_animation_parameter table search: raises a free record's peak to VALUE; 1 when the key is
    missing or the record busy. */
@@ -68,7 +57,7 @@ int level_raise_record_peak(int key, int value)
     }
     if (i < 13) {
         if (g_update_record_table[i].busy == 0) {
-            UpdateRecord *r = &g_update_record_table[i];
+            UpdateRecordEntry *r = &g_update_record_table[i];
             int peak = r->tail[4];
             if (value >= peak)
                 peak = value;
@@ -78,7 +67,6 @@ int level_raise_record_peak(int key, int value)
     }
     return 1;
 }
-
 
 /* rac1-decomp src/core/00119D88.c: func_0011CCB0 */
 /* Returns its callee's value: retail keeps the frame and calls, and

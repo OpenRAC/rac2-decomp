@@ -8,26 +8,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "globals/spark_slot_entry.h"
 
-typedef struct {
-    float out0[4];           
-    float out1[4];           
-    VecQuad start;         
-    VecQuad pos;           
-    float ang0[3];           
-    float rate0[3];          
-    float amp0[3];           
-    float ang1[3];           
-    float rate1[3];          
-    float amp1[3];           
-    int life;                
-    char *owner;             
-    char *target;            
-    int time;                
-    int duration;            
-    int hit;                 
-} Slot;
-extern Slot g_spark_slot_records[];
+extern SparkSlotEntry g_spark_slot_records[];
 extern int StartAttachedEffect_pal(char *target, int kind, int value);
 extern void part_l00_spawn_spark_burst_2_pal(void *pos, void *direction, int count, unsigned int color);
 static inline WeaponRow *Class3BBB68At(int index)
@@ -51,7 +34,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         char pad_1c[0x14];
     } packet;
     MovingEffectVars *ctx = owner->pvars;
-    Slot *slot;
+    SparkSlotEntry *slot;
     char *other;
     float ratio;
     int i;

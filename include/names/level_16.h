@@ -335,7 +335,7 @@
 #define g_path_l16_table                        D_L16_001FE7C0
 #define g_part_tex_l16_by_type                  D_L16_001FF680
 #define g_hero_record_table                     D_L16_0025D500
-#define g_hero_l16_state_alias                  D_L16_0025D710
+#define g_hero_joint_eases_l16                  D_L16_0025D710
 #define g_hero_l16_speed_value                  D_L16_0025D770
 #define g_hero_signed_value                     D_L16_0025D774
 #define g_hero_state_record_table               D_L16_0025F290
@@ -350,7 +350,7 @@
 #define hero_update_state_handler               func_L16_002B9FF0
 #define hero_l16_set_move_state                 func_L16_002C0BC8
 #define hero_decide_state_snivelak              func_L16_002C6378
-#define transition_arm_shared                   func_L16_002D2D10
+#define start_white_fade_l16                    func_L16_002D2D10
 #define snivelak_room_scene_update              func_L16_002F60B8
 #define math_clamp_speed_to_braking_limit       func_L16_00317C90
 #define follow_player_update                    func_L16_00395250

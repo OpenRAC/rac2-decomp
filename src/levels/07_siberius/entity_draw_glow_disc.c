@@ -20,7 +20,7 @@ typedef struct DrawPacket5070 {
     u64 state[4];
 } DrawPacket5070;
 extern int g_glow_disc_color_pair[] __attribute__((sda));
-extern int D_L07_001B0A80_gp[] SDATA(D_L07_001B0A80);
+extern int g_glow_disc_color_pair_gp[] SDATA(D_L07_001B0A80);
 extern float g_glow_disc_quad_uvs[][2] SDATA(D_L07_001B0A60);
 extern float g_glow_disc_quad_points[][4];
 extern int PulseColor(float, int, int);
@@ -42,7 +42,7 @@ void entity_draw_glow_disc(Moby *actor)
     *(VecQuad *)angle = 0;
     angle[2] = 0.19634955f;
     euler_rotation_basis(rotation, angle);
-    colour = PulseColor(state->color_a, D_L07_001B0A80_gp[0], g_glow_disc_color_pair[1]);
+    colour = PulseColor(state->color_a, g_glow_disc_color_pair_gp[0], g_glow_disc_color_pair[1]);
     colour = FastTweenColor(colour & 0xffffff, colour, state->unk_18);
     FillQuadPacket(packets, 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[0], 1);
     FillQuadPacket(&packets[1], 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[4], 1);

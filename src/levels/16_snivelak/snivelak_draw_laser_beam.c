@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "globals/particle_template.h"
 
 extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
 
@@ -21,7 +22,6 @@ typedef struct LaserBeamVars {
     /* 0x258 */ s32 unk_258;
 } LaserBeamVars;
 
-typedef struct { int word[4]; } BeamDamageData __attribute__((aligned(16)));
 typedef struct {
     float position[4][4];
     u32 color[4];
@@ -32,21 +32,21 @@ extern float g_snivelak_muzzle_offset[4] __attribute__((sda));
 extern float g_laser_beam_side_offsets[2] __attribute__((sda));
 extern int g_laser_beam_texture_table[2] __attribute__((sda));
 extern float g_laser_beam_uv_table[4][2] MACRO_ADDR;
-extern float D_L16_001B1800_GP[4][2] SDATA(D_L16_001B1800);
+extern float g_laser_beam_uv_table_gp[4][2] SDATA(D_L16_001B1800);
 extern u32 g_laser_beam_color_table[2] __attribute__((sda));
 extern int g_laser_spark_count __attribute__((sda));
 extern u32 g_laser_spark_color __attribute__((sda));
 extern float g_laser_spark_speed_table[4] MACRO_ADDR;
-extern float D_L16_001B1830_GP SDATA(D_L16_001B1830);
+extern float g_laser_spark_speed_table_gp SDATA(D_L16_001B1830);
 extern int g_snivelak_beam_texture_range[2];
-extern int D_L16_001B1840_GP SDATA(D_L16_001B1840);
+extern int g_snivelak_beam_texture_range_gp SDATA(D_L16_001B1840);
 extern float g_snivelak_beam_size_range[2];
-extern float D_L16_001B1848_GP SDATA(D_L16_001B1848);
+extern float g_snivelak_beam_size_range_gp SDATA(D_L16_001B1848);
 extern float g_camera_l16_position[4], g_aim_target_position[4];
-extern BeamDamageData g_particle_template MACRO_ADDR;
+extern ParticleTemplate g_particle_template MACRO_ADDR;
 extern int g_frame_l16_counter;
 extern float turret_get_horizontal_speed(char *);
-extern void make_hit_descriptor(char *, int, int, BeamDamageData *, float);
+extern void make_hit_descriptor(char *, int, int, ParticleTemplate *, float);
 /* Particle calls consume six/three GPR inputs and five/one FP inputs.
  * Both return their allocated pointer or null; this caller ignores those results. */
 
@@ -84,7 +84,7 @@ void snivelak_draw_laser_beam(Moby *moby)
     void *body;
     float *muzzle;
     float *eye;
-    BeamDamageData *damage;
+    ParticleTemplate *damage;
     int shift = 24;
     float length;
 
@@ -117,7 +117,7 @@ void snivelak_draw_laser_beam(Moby *moby)
             for (j = 0; j < 4; j++) {
                 batch[i].color[j] = FastTweenColor(g_laser_beam_color_table[i] & 0xff000000,
                     g_laser_beam_color_table[i], state->unk_254);
-                batch[i].uv[j][0] = D_L16_001B1800_GP[j][0];
+                batch[i].uv[j][0] = g_laser_beam_uv_table_gp[j][0];
                 batch[i].uv[j][1] = g_laser_beam_uv_table[j][1];
                 pos = batch[i].position[j];
                 if (j & 1)
@@ -139,9 +139,9 @@ void snivelak_draw_laser_beam(Moby *moby)
         state->unk_258 = g_frame_l16_counter;
         FastVecSub(delta, end, start);
         for (k = 0; k < g_laser_spark_count; k++) {
-            texture = math_random_int_range(D_L16_001B1840_GP, g_snivelak_beam_texture_range[1]);
+            texture = math_random_int_range(g_snivelak_beam_texture_range_gp, g_snivelak_beam_texture_range[1]);
             seed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-            size = math_random_float_range(D_L16_001B1848_GP, g_snivelak_beam_size_range[1]) * 210000.0f;
+            size = math_random_float_range(g_snivelak_beam_size_range_gp, g_snivelak_beam_size_range[1]) * 210000.0f;
             speed = math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]);
             vec_scale_to_length(velocity, delta, speed * 0.016666668f);
             lerp_vector(sample, end, start, math_random_float_range(0.0f, 1.0f));
@@ -150,7 +150,7 @@ void snivelak_draw_laser_beam(Moby *moby)
                 500.0f, 1.0f, 0.0f, 1.0f);
             size = math_random_float_range(10.0f, 20.0f);
             part_spawn_trail_2(sample, velocity, texture, size * 0.00027777778f);
-            vec_random_direction(velocity, D_L16_001B1830_GP * 0.016666668f,
+            vec_random_direction(velocity, g_laser_spark_speed_table_gp * 0.016666668f,
                 g_laser_spark_speed_table[1] * 0.016666668f);
             velocity[2] += math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]) * 0.016666668f;
             part_spawn_trail_2(end, velocity, texture, 0.0040555559f);

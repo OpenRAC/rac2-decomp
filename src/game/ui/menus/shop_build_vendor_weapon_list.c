@@ -2,18 +2,9 @@
 #include "structs/weapon_row.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "structs/vendor.h"
 
-typedef struct {
-    int id, kind, classId, price, marked, upgrade;
-} Menu6608Entry;
-typedef struct {
-    char pad[0x140];
-    Menu6608Entry entries[64];
-    int count;
-    int locked;
-} Menu6608State;
-extern char g_vendor_menu_state[];
-#define MENU_STATE ((Menu6608State *)g_vendor_menu_state)
+extern VendorState g_vendor_menu_state;
 /* Through a pointer, so the slot index is evaluated before the table's address. */
 extern unsigned char g_vendor_item_list[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
@@ -78,42 +69,42 @@ void shop_build_vendor_weapon_list(int hideUnowned)
     for (list_len = 0; list_len < 32; list_len++) {
         if (g_vendor_item_list[list_len] == 255) break;
     }
-    MENU_STATE->count = 0;
-    if (!MENU_STATE->locked) {
+    g_vendor_menu_state.row_count = 0;
+    if (!g_vendor_menu_state.is_gadgetron) {
         int i;
         for (i = 0; i < list_len; i++) {
             if (g_vendor_item_list[i] == 255) continue;
             id = g_vendor_item_list[i] & 63;
             if (g_item_owned_flags[id] && menu6608CanUpgrade(id) && !menu6608HasType(id) && (&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && flag_is_byte_set()) {
                 int classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
-                MENU_STATE->entries[MENU_STATE->count].id = id;
-                MENU_STATE->entries[MENU_STATE->count].kind = 0;
-                MENU_STATE->entries[MENU_STATE->count].marked = 0;
-                MENU_STATE->entries[MENU_STATE->count].price = 0xCDB;
-                MENU_STATE->entries[MENU_STATE->count].classId = classId;
-                MENU_STATE->entries[MENU_STATE->count].upgrade = 1;
-                MENU_STATE->count++;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].item = id;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 0;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_free = 0;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].unk_0C = 0xCDB;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = classId;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_upgrade = 1;
+                g_vendor_menu_state.row_count++;
             }
             if (g_vendor_item_list[i] & 64) {
                 if ((&g_weapon_table[g_item_slot_to_record[id]])->round_price) {
                     int classId;
-                    MENU_STATE->entries[MENU_STATE->count].id = id;
+                    g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].item = id;
                     classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
-                    MENU_STATE->entries[MENU_STATE->count].kind = 1;
-                    MENU_STATE->entries[MENU_STATE->count].price = 0xCDB;
-                    MENU_STATE->entries[MENU_STATE->count].marked = 0;
-                    MENU_STATE->entries[MENU_STATE->count].classId = classId;
-                    MENU_STATE->entries[MENU_STATE->count].upgrade = 0;
-                    MENU_STATE->count++;
+                    g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 1;
+                    g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].unk_0C = 0xCDB;
+                    g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_free = 0;
+                    g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = classId;
+                    g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_upgrade = 0;
+                    g_vendor_menu_state.row_count++;
                 }
             } else if (!hideUnowned && !g_item_owned_flags[id]) {
-                MENU_STATE->entries[MENU_STATE->count].id = id;
-                MENU_STATE->entries[MENU_STATE->count].kind = 0;
-                MENU_STATE->entries[MENU_STATE->count].marked = 0;
-                MENU_STATE->entries[MENU_STATE->count].price = 0xCDB;
-                MENU_STATE->entries[MENU_STATE->count].classId = (id == 9 || id == 73) ? 601 : (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
-                MENU_STATE->entries[MENU_STATE->count].upgrade = 0;
-                MENU_STATE->count++;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].item = id;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 0;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_free = 0;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].unk_0C = 0xCDB;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = (id == 9 || id == 73) ? 601 : (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_upgrade = 0;
+                g_vendor_menu_state.row_count++;
             }
         }
         {
@@ -127,37 +118,37 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                     if (!menu6608HasType(id)) {
                         if ((&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && flag_is_byte_set()) {
                             int j;
-                            for (j = 0; j < MENU_STATE->count; j++)
-                                if (MENU_STATE->entries[j].id == id) break;
-                            if (j < MENU_STATE->count && MENU_STATE->entries[j].upgrade) continue;
+                            for (j = 0; j < g_vendor_menu_state.row_count; j++)
+                                if (g_vendor_menu_state.rows.items[j].item == id) break;
+                            if (j < g_vendor_menu_state.row_count && g_vendor_menu_state.rows.items[j].is_upgrade) continue;
                             {
                                 int classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
-                                MENU_STATE->entries[MENU_STATE->count].id = id;
-                                MENU_STATE->entries[MENU_STATE->count].kind = 0;
-                                MENU_STATE->entries[MENU_STATE->count].marked = 0;
-                                MENU_STATE->entries[MENU_STATE->count].price = 0xCDB;
-                                MENU_STATE->entries[MENU_STATE->count].classId = classId;
-                                MENU_STATE->entries[MENU_STATE->count].upgrade = 1;
-                                MENU_STATE->count++;
+                                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].item = id;
+                                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 0;
+                                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_free = 0;
+                                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].unk_0C = 0xCDB;
+                                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = classId;
+                                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_upgrade = 1;
+                                g_vendor_menu_state.row_count++;
                             }
                         }
                     }
                 }
                 if (g_item_owned_flags[id] && (&g_weapon_table[g_item_slot_to_record[id]])->round_price) {
                     int j;
-                    for (j = 0; j < MENU_STATE->count; j++)
-                        if (MENU_STATE->entries[j].id == id) break;
-                    if (j < MENU_STATE->count && !MENU_STATE->entries[j].upgrade) continue;
+                    for (j = 0; j < g_vendor_menu_state.row_count; j++)
+                        if (g_vendor_menu_state.rows.items[j].item == id) break;
+                    if (j < g_vendor_menu_state.row_count && !g_vendor_menu_state.rows.items[j].is_upgrade) continue;
                     {
                         int price = g_vendor_price_table[id][0];
                         int classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
-                        MENU_STATE->entries[MENU_STATE->count].id = id;
-                        MENU_STATE->entries[MENU_STATE->count].kind = 1;
-                        MENU_STATE->entries[MENU_STATE->count].marked = 0;
-                        MENU_STATE->entries[MENU_STATE->count].price = price;
-                        MENU_STATE->entries[MENU_STATE->count].classId = classId;
-                        MENU_STATE->entries[MENU_STATE->count].upgrade = 0;
-                        MENU_STATE->count++;
+                        g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].item = id;
+                        g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 1;
+                        g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_free = 0;
+                        g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].unk_0C = price;
+                        g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = classId;
+                        g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_upgrade = 0;
+                        g_vendor_menu_state.row_count++;
                     }
                 }
             }
@@ -172,14 +163,14 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                 if (owned && !(&g_weapon_table[g_item_slot_to_record[id]])->round_price) continue;
                 price = g_vendor_price_table[id][0];
                 classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
-                MENU_STATE->entries[MENU_STATE->count].id = id;
-                MENU_STATE->entries[MENU_STATE->count].marked = 0;
-                MENU_STATE->entries[MENU_STATE->count].price = price;
-                MENU_STATE->entries[MENU_STATE->count].classId = classId;
-                MENU_STATE->entries[MENU_STATE->count].upgrade = 0;
-                if (!owned) MENU_STATE->entries[MENU_STATE->count].kind = 0;
-                else MENU_STATE->entries[MENU_STATE->count].kind = 1;
-                MENU_STATE->count++;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].item = id;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_free = 0;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].unk_0C = price;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].oclass = classId;
+                g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_upgrade = 0;
+                if (!owned) g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 0;
+                else g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 1;
+                g_vendor_menu_state.row_count++;
             }
         }
         shop_mark_bought_special_items_owned();
@@ -189,26 +180,26 @@ void shop_build_vendor_weapon_list(int hideUnowned)
         int id0, kind0, upgrade0;
         do {
             changed = 0;
-            for (i = 0; i < MENU_STATE->count - 1; i++) {
-                id0 = MENU_STATE->entries[i].id;
-                kind0 = MENU_STATE->entries[i].kind;
-                upgrade0 = MENU_STATE->entries[i].upgrade;
-                for (j = i + 1; j < MENU_STATE->count; j++) {
-                    if (MENU_STATE->entries[j].id == id0 && MENU_STATE->entries[j].kind == kind0 && MENU_STATE->entries[j].upgrade == upgrade0) {
+            for (i = 0; i < g_vendor_menu_state.row_count - 1; i++) {
+                id0 = g_vendor_menu_state.rows.items[i].item;
+                kind0 = g_vendor_menu_state.rows.items[i].is_ammo;
+                upgrade0 = g_vendor_menu_state.rows.items[i].is_upgrade;
+                for (j = i + 1; j < g_vendor_menu_state.row_count; j++) {
+                    if (g_vendor_menu_state.rows.items[j].item == id0 && g_vendor_menu_state.rows.items[j].is_ammo == kind0 && g_vendor_menu_state.rows.items[j].is_upgrade == upgrade0) {
                         changed = 1;
-                        for (k = j; k < MENU_STATE->count - 1; k++) {
-                            MENU_STATE->entries[k].id = MENU_STATE->entries[k + 1].id;
-                            MENU_STATE->entries[k].kind = MENU_STATE->entries[k + 1].kind;
-                            MENU_STATE->entries[k].marked = MENU_STATE->entries[k + 1].marked;
-                            MENU_STATE->entries[k].price = MENU_STATE->entries[k + 1].price;
-                            MENU_STATE->entries[k].classId = MENU_STATE->entries[k + 1].classId;
-                            MENU_STATE->entries[k].upgrade = MENU_STATE->entries[k + 1].upgrade;
+                        for (k = j; k < g_vendor_menu_state.row_count - 1; k++) {
+                            g_vendor_menu_state.rows.items[k].item = g_vendor_menu_state.rows.items[k + 1].item;
+                            g_vendor_menu_state.rows.items[k].is_ammo = g_vendor_menu_state.rows.items[k + 1].is_ammo;
+                            g_vendor_menu_state.rows.items[k].is_free = g_vendor_menu_state.rows.items[k + 1].is_free;
+                            g_vendor_menu_state.rows.items[k].unk_0C = g_vendor_menu_state.rows.items[k + 1].unk_0C;
+                            g_vendor_menu_state.rows.items[k].oclass = g_vendor_menu_state.rows.items[k + 1].oclass;
+                            g_vendor_menu_state.rows.items[k].is_upgrade = g_vendor_menu_state.rows.items[k + 1].is_upgrade;
                         }
                     }
                     if (changed) {
-                        i = MENU_STATE->count;
+                        i = g_vendor_menu_state.row_count;
                         j = i;
-                        MENU_STATE->count--;
+                        g_vendor_menu_state.row_count--;
                     }
                 }
             }

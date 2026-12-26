@@ -16,15 +16,13 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/math.h"
-
+#include "structs/collision.h"
 
 extern char g_water_l18_grid_data[];
 
 extern float g_camera_l18_position[];
 
-
 extern int g_color_effect_freed_flag;
-
 
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
@@ -58,12 +56,11 @@ void extermibot_update_arc_offsets(Moby *moby) {
     }
 }
 
-
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
 extern void part_spawn_large_spark_smoke(char *,int);
 
-extern struct { u8 pad[24];u8 *object;u8 pad1[4];float position[4] __attribute__((aligned(16))); } g_hero_ground_hit;
+extern CollisionHit g_hero_ground_hit;
 extern int g_frame_l18_counter __attribute__((sda));
 typedef struct {
  u8 pad[0x7e4]; u8 *attached; u8 gap[0x1c]; s16 timer, mode;
@@ -118,10 +115,10 @@ void extermibot_beam_update(Moby *moby) {
    hit.type=5;hit.flags=3;hit.id=(u16)moby->oclass;
    if(CollLine(vars->cable_start,vars->cable_end,0,moby,&hit)) {
     part_spawn_large_spark_smoke(vars->cable_end,15);qcopy(vars->cable_goal,vars->cable_end);vars->cable_frames=0;
-    if(g_hero_ground_hit.object) {
-     float *point=g_hero_ground_hit.position;
+    if(g_hero_ground_hit.moby) {
+     float *point=g_hero_ground_hit.point.f;
      u8 *attached;
-     vars->cable_phase=3;attached=g_hero_ground_hit.object;vars->attached=attached;
+     vars->cable_phase=3;attached=g_hero_ground_hit.moby;vars->attached=attached;
      qcopy(vars->cable_end,point);qcopy(vars->attached_position,attached+0x10);
     } else vars->cable_phase=4;
    }
@@ -367,7 +364,6 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
 }
 
 extern int g_color_effect_freed_flag;
-
 
 /* A spinning target: it turns slowly, flashes and loses health when hit, and plays a sound while it is being hit. */
 void spinning_target_update(Moby *obj) {

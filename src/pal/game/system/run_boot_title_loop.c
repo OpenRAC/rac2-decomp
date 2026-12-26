@@ -4,6 +4,11 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "globals/hero_moby_default.h"
+#include "globals/loader_memory.h"
+#include "globals/subtitle_state.h"
+#include "globals/subtitle_entry.h"
+#include "structs/disc_table.h"
 /* RunBootTitleLoop_pal, the PAL copy of RunBootTitleLoop (src/game/system/run_boot_title_loop.c), the boot title
  * loop: it reads the boot archive from disc, waits on the memory-card state machine while the
  * loading screens show, unpacks the archive tables, then runs front-end frames by state
@@ -48,28 +53,22 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 
-typedef struct { char *data; int words[3]; } LoaderResource;
 typedef struct { int code, count, data, size; } LoaderBank;
 typedef struct { int offsets[0x64 / 4]; } LoaderArchive;
-typedef struct { char pad[0x18]; LoaderArchive *archive; } LoaderMemory;
-typedef struct { char pad[0x32C]; int base; char pad330[0x20]; int offset, count; } LoaderDisc;
 
-
-typedef struct { char pad[0x2C]; int count; } LoaderTables;
 typedef struct { int active; short *sequence; } LoaderMovie;
-typedef struct { char pad[0x18]; int format; char pad1c[0x14]; int audio; } LoaderSettings;
 
 extern LoaderMemory g_loader_memory;
-extern LoaderDisc g_copy_setup_data;
-extern LoaderTables g_subtitle_state;
+extern DiscTable g_disc_table;
+extern SubtitleState g_subtitle_state;
 extern LoaderMovie g_loader_movie;
-extern LoaderSettings g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern char g_loader_buffer[];
 extern char *g_loader_name_table_a[] SDATA(D_PAL_001A7D08);
 extern char *g_loader_name_table_b[] SDATA(D_PAL_001A7D20);
 extern int g_pad_pressed_flags[];
 extern char *g_texture_data_base __attribute__((sda));
-extern LoaderResource *g_subtitle_entries __attribute__((sda));
+extern SubtitleEntry *g_subtitle_entries __attribute__((sda));
 extern LoaderArchive *g_loader_archives[] __attribute__((sda));
 extern unsigned long long g_timer_base_count __attribute__((sda));
 extern int g_menu_panel_active[] __attribute__((sda));
@@ -121,7 +120,7 @@ static inline int CardFree(MemoryCardState *mc) { return mc->card[0].free; }
 
 void RunBootTitleLoop_pal(void)
 {
-    LoaderResource *tables[8];
+    SubtitleEntry *tables[8];
     int counts[8];
     short sequence[32];
     int frames = 0, loaded = 0, idle, state;
@@ -133,8 +132,8 @@ void RunBootTitleLoop_pal(void)
     InitOnce_pal();
     {
         LoaderMemory *memory = &g_loader_memory;
-        LoaderDisc *disc = &g_copy_setup_data;
-        load_start_disc_read((int)memory->archive + 0x400000, disc->offset + disc->base, disc->count);
+        DiscTable *disc = &g_disc_table;
+        load_start_disc_read((int)memory->archive + 0x400000, disc->boot.sector + disc->misc_base, disc->boot.size);
     }
     while (((MemoryCardState *)&g_memcard_state)->state == CARD_IDLE && ((MemoryCardState *)&g_memcard_state)->job < 0) {
         mc_update_state_pal();
@@ -209,10 +208,10 @@ void RunBootTitleLoop_pal(void)
             part = (int *)((int)table + table[i]);
             count = part[0];
             part += 2;
-            tables[i] = (LoaderResource *)part;
+            tables[i] = (SubtitleEntry *)part;
             counts[i] = count;
             for (j = 0; j < counts[i]; j++)
-                tables[i][j].data += (int)tables[i] - 8;
+                tables[i][j].text += (int)tables[i] - 8;
         }
     }
     g_subtitle_state.count = counts[g_language_settings[4]];

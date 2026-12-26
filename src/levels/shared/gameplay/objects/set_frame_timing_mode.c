@@ -9,8 +9,8 @@ extern float g_frame_delta_cube;
 extern int g_frame_tick_count;
 extern float g_frame_delta_scale;
 extern int g_is_pal_video;
-extern float D_001A7918_gp SDATA(D_001A7918);
-extern float D_001A7928_gp SDATA(D_001A7928);
+extern float g_frame_delta_gp SDATA(D_001A7918);
+extern float g_frame_delta_scale_gp SDATA(D_001A7928);
 
 /* Sets the frame timing constants for either the normal or the alternate timing mode. */
 void SetFrameTimingMode(int mode) {
@@ -27,7 +27,7 @@ void SetFrameTimingMode(int mode) {
         g_is_pal_video = 0;
         g_frame_rate_scale = one;
         g_frame_scale_square = one;
-        D_001A7918_gp = frame;
+        g_frame_delta_gp = frame;
     } else {
         float inverse, frame, frame2, frame3, square, baseline, rate;
         int enabled;
@@ -49,6 +49,6 @@ void SetFrameTimingMode(int mode) {
         g_frame_delta_square = frame2;
         g_frame_delta_cube = frame3;
         g_frame_tick_count = ticks;
-        D_001A7928_gp = baseline;
+        g_frame_delta_scale_gp = baseline;
     }
 }

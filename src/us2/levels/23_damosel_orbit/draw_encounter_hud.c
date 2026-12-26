@@ -3,6 +3,7 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "globals/hud_counters.h"
 /* L23_DrawEncounterHud_us2, the USA v2.00 copy of L23_DrawEncounterHud: the same C, where rename level_l00_call_module_handler_with_arg_9 becomes level_l00_call_module_handler_with_arg_9_us2; rename resident_msg_box_init_localized becomes resident_msg_box_init_localized_us2; rename level_forward_draw_args becomes level_forward_draw_args_us2; rename module_l00_call_handler_2 becomes hud_draw_scaled_us2. */
 /* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the
  * EAA5 icon with its counter text and up to two counter icons, a pending prompt message and the
@@ -24,11 +25,6 @@ typedef union ColorView {
     U64 half[2];
     unsigned int word[4];
 } ColorView;
-typedef struct {
-    char pad[0x18];
-    int counter;
-    int icons;
-} HudCounters;
 
 extern char *g_hud_l23_sprite_base;
 extern char *g_mothership_boss_moby __attribute__((sda));

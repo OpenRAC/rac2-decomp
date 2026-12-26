@@ -8,10 +8,10 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "globals/snd_indexed_table.h"
+#include "globals/explosion_spark_colors.h"
 
-
-typedef struct { int colors[6]; } Colors1043;
-extern Colors1043 g_explosion_spark_colors, g_explosion_spark_end_colors;
+extern ExplosionSparkColors g_explosion_spark_colors, g_explosion_spark_end_colors;
 extern float g_explosion_flash_template[];
 extern int math_random_int_below(int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
@@ -19,20 +19,15 @@ extern char *moby_spawn_template_effect(void *, void *, int, int);
 
 extern float math_shortest_angle_delta (float x, int a1, float y);
 
-extern float func_00283B98_14 (float x, float y);
-
 extern unsigned int FloatToInt(float x);
 
 extern void Fa5914967_FUN_00282F20(float *a, float *b, float c);
-
 
 extern void matrix_from_basis_rows(float *, int);
 
 extern void transform_vector(float *, float *, float *);
 
-
 /* lot14 -- measured bodies with sizes recorded in the catalogue. */
-
 
 #ifndef RAC2_T_V4_F876460D6
 #define RAC2_T_V4_F876460D6
@@ -93,9 +88,6 @@ extern void F0e7bb6a8_FUN_002AB6D8(char *a, char *b);
 
 extern float FastAddRotations(float x);
 
-
-extern float func_00283B98_8(float x, float y);
-
 extern float FastCos(float);
 
 extern float FastSin(float);
@@ -125,7 +117,7 @@ void StepAngleTowardTarget (float *angle, int direction, float target, float max
     step = max_step;
   else if (step < -max_step)
     step = -max_step;
-  step = func_00283B98_14 (angle[0], step);
+  step = ((float (*) (float x, float y))FastAddRotations) (angle[0], step);
   angle[0] = step;
   math_shortest_angle_delta (target, direction, step);
 }
@@ -150,7 +142,7 @@ float math_approach_with_velocity(float *position, float target, float *velocity
     }
     delta = math_shortest_angle_delta(target, direction, *position);
     math_update_spring_velocity(velocity, delta, acceleration, damping, limit);
-    delta = func_00283B98_14(*position, *velocity);
+    delta = ((float (*) (float x, float y))FastAddRotations)(*position, *velocity);
     *position = delta;
     remaining = math_shortest_angle_delta(target, direction, delta);
     if (math_fabs(remaining) < limit * 0.01f) {
@@ -160,7 +152,6 @@ float math_approach_with_velocity(float *position, float target, float *velocity
     }
     return remaining;
 }
-
 
 /* Packs four color components in the 0..1 range into one word of bytes, red in the low byte and
    alpha in the high byte. */
@@ -188,7 +179,6 @@ void swap_color_channel_words(int *first, int *second, int *third, int mask) {
 }
 
 /* Scales four float arguments by 255, converts each through the same routine, masks each result to a byte and packs the four bytes into one word, low byte first. */
-
 
 /* Shuffles the red, green and blue parts of a packed color according to a mask and keeps the alpha part. */
 int gfx_swap_packed_color_channels(unsigned int color, int mask)
@@ -311,7 +301,6 @@ void part_spawn_sparks_around_moby(void *moby, char *base_velocity, void *shape_
     }
 }
 
-
 extern void copy_matrix_rotation(void *, void *);
 extern void mat_to_quaternion(void *, void *);
 extern void copy_matrix3x4(void *, void *);
@@ -341,7 +330,6 @@ void math_build_axis_angle_quat(void *quaternion, int axis, float angle)
     FastVecScale(quaternion, axis, sine);
     *(float *)((char *)quaternion + 0xC) = FastCos(half_angle);
 }
-
 
 /* Splits a rotation matrix into three angles and writes them to angles (x, y, z), peeling off
    the z and then the y rotation before reading the x one. */
@@ -451,7 +439,6 @@ void gfx_update_color_fade(void *owner, ColorFade *fade)
     F500f9762_FUN_002A0488(owner, red, green, blue);
 }
 
-
 extern char *g_mobyTableBase __attribute__((sda));
 extern char *g_mobyTableEnd __attribute__((sda));
 
@@ -476,7 +463,7 @@ check:
 void part_spawn_explosion_with_sparks(Moby *moby, void *position, int sound, float scale, float effect_size)
 {
     float zero_velocity[4];
-    Colors1043 color_choices, end_color_choices;
+    ExplosionSparkColors color_choices, end_color_choices;
     float burst_speed, spark_size;
     int i, spark_life;
     int *color, *end_color;
@@ -512,12 +499,10 @@ void part_spawn_explosion_with_sparks(Moby *moby, void *position, int sound, flo
     }
 }
 
-
 extern void vec_scale_to_length(float *, float *, float);
 extern float FastVecLength(float *);
 /* Shortens a vector to the given length if it is longer than that. */
 void vec_clamp_length(float *vector, float max_length) { if (max_length < FastVecLength(vector)) vec_scale_to_length(vector, vector, max_length); }
-
 
 extern int g_moby_l02_pool;
 
@@ -586,7 +571,6 @@ int IsPointInCuboid(void *point, int cuboid_index)
     return 0;
 }
 
-
 extern char *g_follower_tuning_table __attribute__((sda));
 
 /* Transforms a point by the record of its index and returns whether the result lies inside the unit sphere. */
@@ -609,7 +593,6 @@ int coll_is_point_inside_unit_sphere(void *point, int index)
     return 0;
 }
 
-
 typedef struct { int selected, reserved04, reserved08, count; } MatchRange;
 extern MatchRange g_zone_selection;
 extern float g_zone_test_vectors[][4];
@@ -629,7 +612,6 @@ int moby_is_in_selected_zone(void *object)
     return zone == g_zone_selection.selected;
 }
 
-
 extern void vec_scale_to_length(float *dst, float *src, float scale);
 extern float square_root(float x);
 
@@ -637,14 +619,12 @@ extern float square_root(float x);
    as in a quaternion whose x, y, z part has that length. */
 void vec_set_direction_with_complement(float *out, float *dir, float length) { vec_scale_to_length(out, dir, length); out[3] = square_root(1.0f - length * length); }
 
-
 /* Returns the third value stored in the object's private data, or 0 if it has none. */
 char *moby_get_ride(Moby *moby) {
  if(moby==0) return 0;
  if((moby->flags&0x20)==0) return 0;
  return (((s32 *)moby->pvars))[2];
 }
-
 
 /* Computes how far a point riding on a platform moby moves with it, using the movement record in
    the platform's private data, and writes the displacement to delta. Returns 0 and a zero
@@ -681,7 +661,6 @@ int moby_transform_point_by_attachment(char *unused, Moby *platform, char *point
     F904cc63b_FUN_00282CF0((V4_F904cc63b *)delta, moved, point);
     return 1;
 }
-
 
 /* Converts a world position and rotation angles into the local frame of a platform moby that has
    a movement record. Returns 0 without writing anything if it has none. */
@@ -738,7 +717,6 @@ void moby_mark_flag_and_append_to_list(int index)
     g_menu_entry_ids[count] = index;
 }
 
-
 /* Works out which kind slot an object belongs to from its class, or 255 if none matches. */
 s32 moby_get_kind_slot(Moby *moby) {
     s32 i;
@@ -794,7 +772,6 @@ s32 moby_get_kind_slot(Moby *moby) {
     return 0xFF;
 }
 
-
 extern int FastVectorToPackedChars(float *);
 
 /* Scales a direction vector into the 0..255 range around 127 and packs it.
@@ -830,7 +807,6 @@ void vec_pack_to_word(float *direction, int *packed_out)
     return;
 }
 
-
 extern float moby_get_anim_value(void *);
 extern float math_round_to_decimal_places(int, float);
 /* Returns true when the moby's animation value has reached mark but is less than one frame's
@@ -844,7 +820,6 @@ int math_is_value_within_step(Moby *moby, float mark)
         return overshoot < step;
     return 0;
 }
-
 
 /* Sets the light color of an object from a packed color. */
 void moby_set_light_color(void *moby, int color) { extern void set_moby_color(void *, unsigned char, unsigned char, unsigned char); int blue = color >> 16; int green = color >> 8; set_moby_color(moby, (unsigned char)color, (unsigned char)green, (unsigned char)blue); }
@@ -885,11 +860,11 @@ void joint_turn_update(char *moby, JointTurn *manipulator, char *joint, float ac
     math_approach_with_velocity(&manipulator->rot[2], manipulator->goal[2], &manipulator->velocity[2], acceleration, damping, 0.0f, 0);
     if (manipulator->manip.attached == 0)
         AttachManipulator(moby, joint, manipulator);
-    mat_build_rotation_from_angles(manipulator->manip.quat, manipulator->rot);
+    mat_build_rotation_from_angles(manipulator->manip.quat.f, manipulator->rot);
     scale = manipulator->scale;
-    manipulator->manip.scale[0] = scale;
-    manipulator->manip.scale[1] = scale;
-    manipulator->manip.scale[2] = scale;
+    manipulator->manip.scale.f[0] = scale;
+    manipulator->manip.scale.f[1] = scale;
+    manipulator->manip.scale.f[2] = scale;
     vec_clear_128(manipulator->goal);
     manipulator->scale = 1.0f;
 }
@@ -922,10 +897,9 @@ void moby_wobble(Moby *moby_words, float *tilt_phase, Moby *turn_phase,
 {
     moby_words->rot[0] = amplitude * FastSin(*tilt_phase) * FastSin(turn_phase->bsphere[0]);
     moby_words->rot[1] = amplitude * FastSin(*tilt_phase) * FastCos(turn_phase->bsphere[0]);
-    *tilt_phase = func_00283B98_8(*tilt_phase, tilt_step);
-    turn_phase->bsphere[0] = func_00283B98_8(turn_phase->bsphere[0], turn_step);
+    *tilt_phase = ((float (*)(float x, float y))FastAddRotations)(*tilt_phase, tilt_step);
+    turn_phase->bsphere[0] = ((float (*)(float x, float y))FastAddRotations)(turn_phase->bsphere[0], turn_step);
 }
-
 
 /* Writes the vector of length radius pointing in the direction given by a yaw and a pitch angle. */
 void vec_build_spherical_offset(float *out, float radius, float yaw, float pitch)
@@ -935,10 +909,7 @@ void vec_build_spherical_offset(float *out, float radius, float yaw, float pitch
     out[2] = FastSin(pitch) * radius;
 }
 
-
-typedef struct { int items[21]; } Table;
-
-extern const Table g_snd_indexed_table;
+extern const SndIndexedTable g_snd_indexed_table;
 
 extern void msg_box_show_short_text_id(int, int);
 
@@ -948,7 +919,7 @@ extern int ForceClaimNotice(int, int, int);
    other player. */
 void snd_play_indexed(int index)
 {
-    Table sounds = g_snd_indexed_table;
+    SndIndexedTable sounds = g_snd_indexed_table;
 
     if (index < 0)
         index = 0;
@@ -1005,7 +976,6 @@ float moby_measure_target_reach(char *origin, char *target, int *out_of_range,
     return score;
 }
 
-
 /* Rotates the offset (x, y, z) by the object's matrix and adds the result to out. */
 void vec_add_transformed_point(float x, float y, float z, Moby *object, char *out)
 {
@@ -1030,7 +1000,6 @@ void vec_transform_by_object_or_given(Moby *object, char *out, char *vector, cha
         F10bf3d29_FUN_00283098(out, vector, matrix);
     }
 }
-
 
 extern void vec_set_length_xy(char *, char *, float);
 extern void matrix_mul_vec3(char *, char *, char *);

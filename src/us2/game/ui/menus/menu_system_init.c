@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
+#include "structs/disc_table.h"
 
 extern void *ui_return_self(void *);
 extern void image_table_relocate(void *);
 extern void pool_init_cells(void *, int, void *, int);
 extern UiState *g_ui[] __attribute__((sda));
-typedef struct { char pad0[0x36C]; int offset; char pad370[0x1348]; char *data; int size; } InitData;
-extern InitData g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern char *menu_page_destruct_us2(void *);
 extern char *weapon_screen_construct_us2(void *);
 extern char *gadget_screen_construct_us2(void *);
@@ -183,7 +183,7 @@ char *ui_init_us2(UiState *object)
     g_ui[0] = object;
     *(char **)&object->end = (char *)(((int)end + 3) & -4);
     object->size = size;
-    load_read_disc_with_pause(object->images, g_copy_setup_data.data + g_copy_setup_data.offset, g_copy_setup_data.size);
+    load_read_disc_with_pause(object->images, g_disc_table.menu_images.sector + g_disc_table.menu_base, g_disc_table.menu_images.size);
     image_table_relocate(object->images);
     pool_init_cells(root, 16, object->cells, 0x8700);
     hud_parts_init(part0, object, root);

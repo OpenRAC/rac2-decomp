@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "globals/tutorial_probe_context.h"
+#include "globals/pulsing_glow_record_alt.h"
 
 #include "enums/cheat.h"
 #include "structs/hero.h"
@@ -15,27 +17,20 @@ typedef struct {
     u8 pad7c[0xaa - 0x7c];
     short kind;
 } GlowMoby;
-typedef struct {
-    u8 pad0;
-    u8 initialized;
-    u8 pad2[0x20 - 2];
-    float scale[3];
-} GlowManipulator;
-typedef struct { u8 pad0[0x30]; int state; int timer; } SceneGlow;
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
-extern SceneGlow g_tutorial_probe_context;
-extern GlowManipulator g_pulsing_glow_record_default MACRO_ADDR;
-extern GlowManipulator g_pulsing_glow_record_alt MACRO_ADDR;
+extern TutorialProbeContext g_tutorial_probe_context;
+extern PulsingGlowRecordAlt g_pulsing_glow_record_default MACRO_ADDR;
+extern PulsingGlowRecordAlt g_pulsing_glow_record_alt MACRO_ADDR;
 extern unsigned char g_cheats[] __attribute__((sda));
-extern float g_glow_scale __attribute__((sda));
-extern float D_L00_001A7CF8_gp SDATA(D_L00_001A7CF8);
+extern float g_big_head_clank_scale __attribute__((sda));
+extern float g_big_head_clank_scale_gp SDATA(D_L00_001A7CF8);
 extern void hero_queue_glow_point(Vec4 *, unsigned int, float, float);
 
 /* Animate the object's glow and bind the appropriate auxiliary joint record. */
 void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
     Vec4 position;
-    GlowManipulator *record;
+    PulsingGlowRecordAlt *record;
     int red, green, blue, alpha;
     int color;
     int middle;
@@ -88,10 +83,10 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
             float scale;
             if (kind == 0x27D) {
                 AttachManipulator(object, 1, record);
-                scale = g_glow_scale;
+                scale = g_big_head_clank_scale;
             } else {
                 AttachManipulator(object, kind == 0x57 ? 5 : 2, record);
-                scale = D_L00_001A7CF8_gp;
+                scale = g_big_head_clank_scale_gp;
             }
             record->scale[0] = scale;
             record->scale[1] = scale;

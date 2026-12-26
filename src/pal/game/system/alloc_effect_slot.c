@@ -4,26 +4,9 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "structs/moby_blocks.h"
+#include "globals/pool_effect_slots.h"
 
-typedef struct {
-    float offset[4];             
-    float rotation[4];           
-    float origin[4];             
-    float position[4];           
-    float angle[3];              
-    float speed[3];              
-    float amplitude[3];          
-    float angle2[3];             
-    float speed2[3];             
-    float amplitude2[3];         
-    int fade;                    
-    void *owner;                 
-    char *object;                
-    int timer;                   
-    int duration;                
-    int expired;                 
-} PoolEffect;
-extern PoolEffect g_pool_effect_slots[3];
+extern PoolEffectSlots g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
 extern int g_slot_play_counters[] MACRO_ADDR;
 
@@ -31,10 +14,10 @@ extern int g_slot_play_counters[] MACRO_ADDR;
  * of duration frames, and the object's position as the start (offset when it has a record). */
 void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
 {
-    PoolEffect *pool = g_pool_effect_slots;
+    PoolEffectSlots *pool = g_pool_effect_slots;
     int i = 0;
     const char *origin = g_emitter_origin;
-    PoolEffect *effect;
+    PoolEffectSlots *effect;
     float displacement[4] __attribute__((aligned(16)));
     TargetInfo *info;
 
@@ -54,9 +37,9 @@ void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
         effect->speed[0] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[1] = math_random_signed_float_range(0.001f, 0.005f);
         effect->speed[2] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->speed2[0] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->speed2[1] = math_random_signed_float_range(0.001f, 0.005f);
-        effect->speed2[2] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->unk_070[0] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->unk_070[1] = math_random_signed_float_range(0.001f, 0.005f);
+        effect->unk_070[2] = math_random_signed_float_range(0.001f, 0.005f);
         effect->amplitude[0] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[1] = math_random_float_range(3.25f, 4.75f) * 0.5f;
         effect->amplitude[2] = math_random_float_range(3.25f, 4.75f) * 0.5f;

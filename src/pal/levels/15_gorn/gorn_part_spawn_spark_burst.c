@@ -7,8 +7,8 @@
 #include "structs/hero.h"
 extern char g_camera_l15_position[];
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
-extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
-extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
+extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
+extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 extern u8 g_ship_sound_slots[];
 extern int g_tether_l15_active[] __attribute__((sda));
 extern unsigned char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);

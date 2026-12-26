@@ -298,7 +298,7 @@ void enemy_count_frames_draw_glow(Moby *obj)
 }
 
 /* Re-arms the measured stage guard, then clears it. */
-extern int func_002B3BA8_6850(char *, int, float, float, int, int);
+extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
 /* Same body as actor_update_loop_effect, with this function's own callees. */
 /* Keeps the enemy locked onto its target while it is awake, and drops the lock when it is not. */
@@ -312,14 +312,14 @@ void enemy_update_target_lock(Moby *moby) {
 
     if (state->is_dying == 1) {
         state->unk_280 =
-            func_002B3BA8_6850(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
+            weapon_select_aim_target(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
         state->is_dying = 1;
         state->unk_280 =
-            func_002B3BA8_6850(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
+            weapon_select_aim_target(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     }
     return;
@@ -808,7 +808,6 @@ int chain_creature_pick_move_state(Moby *moby)
 }
 
 extern void drone_kill_with_effects(Moby *);
-extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the hero is very close. */

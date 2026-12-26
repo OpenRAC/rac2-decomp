@@ -6,8 +6,8 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "structs/pad.h"
 
-typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
 extern MenuSystem g_menu_system;
@@ -62,9 +62,9 @@ int load_slot_menu_update(SaveMenu *menu)
             return 0;
         }
     }
-    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0)
+    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0)
         return 1;
-    if (g_pad_state.flags & 0x10) {
+    if (g_pad_state.pressed_unmasked & 0x10) {
         return menu_go_back();
     }
     if (g_save_menu_screen == 9)
@@ -95,9 +95,9 @@ done:
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
     if (menu->flags & 1)
-        buttons = g_pad_state.alt;
+        buttons = g_pad_state.raw_pressed;
     else
-        buttons = g_pad_state.flags;
+        buttons = g_pad_state.pressed_unmasked;
     menu->cursor = g_save_slot_cursor;
     if ((buttons & 0x1000) && g_save_slot_cursor != 0)
         menu->cursor = g_save_slot_cursor - 1;

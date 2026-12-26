@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-
+#include "structs/disc_table.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetSeekerVars {
@@ -37,7 +37,6 @@ extern long GetEffectTextureDescriptor(int);
 extern void DrawTexturedQuad(int x, int y, int width, int height,
                         int u, int v, int uw, int vh, long colour, long texture);
 
-
 extern int Camera_ActivationCheckPriority(char *, char *);
 extern int find_sphere_around_point(void *, float *, int *);
 
@@ -50,16 +49,11 @@ extern int g_delayed_call_count __attribute__((sda));
 
 extern void (*g_delayed_call_list[])(void);
 
-
 extern float fast_subtract_rotations(float, float);
-
 
 typedef struct {u8 prefix[0x190];u8 *object;} NativeObjectRefView;
 
 extern NativeObjectRefView g_hero_object_ref;
-
-extern void func_00282CF0_9(float *p);
-
 
 extern void Fdb046c5d_FUN_002742E8(void *);
 
@@ -127,7 +121,6 @@ void gfx_draw_splash_screen_frame(int arg)
     sceGsSyncV(0);
     gfx_remove_dma_handlers();
 }
-
 
 /* Picks a random order of the numbers 0, 1 and 2 and stores it in the three outputs. */
 void math_shuffle_three_indices(int *first, int *second, int *third) {
@@ -378,7 +371,6 @@ void stub_empty_31(void)
 {
 }
 
-
 extern int gfx_wait_paths_idle(int, int);
 
 /* Uploads a PIF image (header arg0, CLUT at +0x20 of 0x200 bytes when +0x14 is set, else
@@ -460,8 +452,7 @@ void LoadPifAsPSMT8H(char *pifData, unsigned long long *out, int tbp, int cbp)
     out[2] = 0;
 }
 
-typedef struct { char pad[0x32C]; int base; int offset; int count; } Table;
-extern Table g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern char g_setup_entry_buffer[];
 extern int g_pif_vram_address __attribute__((sda));
 extern unsigned long long g_disc_table_pif_word __attribute__((sda));
@@ -472,7 +463,7 @@ void tex_load_pif_from_disc_table(void)
 {
     unsigned long long local[4];
     char *data = g_setup_entry_buffer;
-    load_read_disc_with_pause(data, g_copy_setup_data.offset + g_copy_setup_data.base, g_copy_setup_data.count);
+    load_read_disc_with_pause(data, g_disc_table.font.sector + g_disc_table.misc_base, g_disc_table.font.size);
     LoadPifAsPSMT8H(data, local, g_pif_vram_address, 0x3FFC00);
     *(volatile unsigned long long *)&g_disc_table_pif_word = local[0];
 }
@@ -480,7 +471,6 @@ void tex_load_pif_from_disc_table(void)
 /* Empty replacement for printf. */
 void STUB_printf(const char *format,...) {
 }
-
 
 typedef struct {
     u8 pad[0x3D0];
@@ -536,7 +526,6 @@ void cam_update_fov_transition(void) {
         UpdateViewContext();
     }
 }
-
 
 extern void FastMemCopy(void *, void *, int);
 extern char *g_camera_state_ptr;
@@ -693,7 +682,6 @@ void moby_call_handler_fourth(char *object) {
         callback(object);
 }
 
-
 extern float FastArcSin(float x);
 
 /* The angles of a target seen from a camera: the difference of the two points is
@@ -751,60 +739,48 @@ void cam_compute_aim_angles(float *angles, float *point, float *center, float *f
     angles[2] = FastVecLength(offset);
 }
 
-
-/* Advances the shared scalar towards the stored target and updates its timer. */
-typedef struct {
-    char prefix[0x268];
-    float step;
-    float target;
-    int timer;
-    float step2;
-    float return_step2;
-    float target2;
-    int timer2;
-} ScalarTransitionView;
-extern ScalarTransitionView g_camera_l00_state;
-extern float g_hero_scalar_transition_value __attribute__((sda));
+extern CameraSystem g_camera_l00_state;
+extern float g_level_black_fade __attribute__((sda));
 extern float ApproachValue(float *, float, float);
 extern int fast_dec_word_timer(void *);
 
 /* Moves the hero's transition value toward its target by the step size. On arrival it counts
    down the timer and then sets the target back to 0; once both are back at 0 the transition
    stops. */
-void cam_update_scalar_transition(void)
+void cam_update_black_fade(void)
 {
-    ScalarTransitionView *state = &g_camera_l00_state;
+    CameraSystem *state = &g_camera_l00_state;
 
-    if (state->step != 0.0f) {
-        ApproachValue(&g_hero_scalar_transition_value,
-                     state->target, state->step);
-        if (g_hero_scalar_transition_value == state->target) {
-            if (fast_dec_word_timer(&state->timer) == 1)
-                state->target = 0.0f;
+    if (state->follow.black_fade_rate != 0.0f) {
+        ApproachValue(&g_level_black_fade,
+                     state->follow.black_fade_goal, state->follow.black_fade_rate);
+        if (g_level_black_fade == state->follow.black_fade_goal) {
+            if (fast_dec_word_timer(&state->follow.black_fade_hold) == 1)
+                state->follow.black_fade_goal = 0.0f;
         }
-        if (g_camera_l00_state.target <= 0.0f && g_hero_scalar_transition_value <= 0.0f)
-            g_camera_l00_state.step = 0.0f;
+        if (g_camera_l00_state.follow.black_fade_goal <= 0.0f && g_level_black_fade <= 0.0f)
+            g_camera_l00_state.follow.black_fade_rate = 0.0f;
     }
 }
 
 /* Advances the second shared scalar towards its stored target and updates its timer. */
-extern float g_hero_second_scalar_transition_value __attribute__((sda));
+extern float g_level_white_fade __attribute__((sda));
 
-/* Like cam_update_scalar_transition for the second value, except that it uses a separate step
+/* Like cam_update_black_fade for the second value, except that it uses a separate step
    size while returning to 0. */
-void cam_update_second_scalar_transition(void)
+void cam_update_white_fade(void)
 {
-    if (g_camera_l00_state.step2 != 0.0f) {
-        if (g_camera_l00_state.target2 != 0.0f)
-            ApproachValue(&g_hero_second_scalar_transition_value, g_camera_l00_state.target2, g_camera_l00_state.step2);
+    if (g_camera_l00_state.follow.white_fade_rate != 0.0f) {
+        if (g_camera_l00_state.follow.white_fade_goal != 0.0f)
+            ApproachValue(&g_level_white_fade, g_camera_l00_state.follow.white_fade_goal, g_camera_l00_state.follow.white_fade_rate);
         else
-            ApproachValue(&g_hero_second_scalar_transition_value, g_camera_l00_state.target2, g_camera_l00_state.return_step2);
-        if (g_hero_second_scalar_transition_value == g_camera_l00_state.target2) {
-            if (fast_dec_word_timer(&g_camera_l00_state.timer2) == 1)
-                g_camera_l00_state.target2 = 0.0f;
+            ApproachValue(&g_level_white_fade, g_camera_l00_state.follow.white_fade_goal, g_camera_l00_state.follow.white_fade_back_rate);
+        if (g_level_white_fade == g_camera_l00_state.follow.white_fade_goal) {
+            if (fast_dec_word_timer(&g_camera_l00_state.follow.white_fade_hold) == 1)
+                g_camera_l00_state.follow.white_fade_goal = 0.0f;
         }
-        if (g_camera_l00_state.target2 <= 0.0f && g_hero_second_scalar_transition_value <= 0.0f)
-            g_camera_l00_state.step2 = 0.0f;
+        if (g_camera_l00_state.follow.white_fade_goal <= 0.0f && g_level_white_fade <= 0.0f)
+            g_camera_l00_state.follow.white_fade_rate = 0.0f;
     }
 }
 
@@ -816,7 +792,7 @@ int cam_compute_direction_angles(float *angles)
     float direction[3];
     float heading;
 
-    func_00282CF0_9(direction);
+    ((void (*)(float *p))FastVecSub)(direction);
     angles[1] = fast_arc_tan(vec_length_xy(direction), direction[2]);
 
     heading = fast_arc_tan(direction[0], direction[1]);
@@ -884,7 +860,6 @@ void DrawLensFlare(void)
     }
     g_marker_state.timer = 0.0f;
 }
-
 
 /* Blends the fog preset between the two colours and depth ranges of the camera environment
    region the position falls in (rac1's camera_switch_and_update twin). */
@@ -956,7 +931,6 @@ void gfx_blend_fog_from_cam_region(void *position)
     g_fog_color.f[2] = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
     g_fog_color.f[3] = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
 }
-
 
 /* Updates a moby that moves toward a target and starts a sound or effect when it hits something. */
 int target_seeker_update(Moby *obj)

@@ -2,12 +2,10 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "game/render.h"
+#include "structs/disc_table.h"
 
-
-typedef struct Slot { int w; int rest[4]; } Slot;
-typedef struct Table1 { char pad[19264]; Slot slots[48]; } Table1;
 typedef struct Table2 { char pad[52]; int slots[4]; } Table2;
-extern Table1 g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern Table2 g_load_slots;
 extern void load_class_into_cache_slot(int, int);
 
@@ -50,7 +48,7 @@ void LoadClassIntoFreeCacheSlot(int value)
         Table2 *cache = &g_load_slots;
         /* A cache slot may be -1. Its word belongs to the preceding part of
            the complete table owner, not to slots[-1]. */
-        int slot_value = *(int *)((char *)&g_copy_setup_data + (0x4B40 + cache->slots[i] * 20));
+        int slot_value = *(int *)((char *)&g_disc_table + (0x4B40 + cache->slots[i] * 20));
 
         if (primary_value == slot_value)
             slot_a = i;
@@ -68,10 +66,10 @@ void LoadClassIntoFreeCacheSlot(int value)
             int slot_id = cache->slots[i];
 
             if (slot_id != -1) {
-                Table1 *toc = &g_copy_setup_data;
+                DiscTable *toc = &g_disc_table;
                 WeaponRow *rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[cur]].is_weapon;
 
-                if (rec->moby_class[0] == toc->slots[slot_id].w)
+                if (rec->moby_class[0] == toc->held_items[slot_id].oclass)
                     hero->pending_item[0] = 0;
             }
         }

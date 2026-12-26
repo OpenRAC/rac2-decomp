@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
-
+#include "globals/view_params.h"
 
 /* text_box_draw_frame_us2, the USA v2.00 copy of text_box_draw_frame: the same C. */
-
 
  /* text width */
 
@@ -35,12 +34,7 @@ extern UiState *g_ui[] __attribute__((sda));
 /* Formats text (with up to three extra strings) into a buffer, lays it out in the box with the
    font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
    padded backing rectangle and frame behind it and lays the text out again on top. */
-/* Partial view of the shared screen/render state (see src/game/gameplay/path_apply_move_step.c). */
-typedef struct {
-    char pad[0xB0];
-    float fB0;
-} ViewState;
-extern ViewState g_view_params;
+extern ViewParams g_view_params;
 extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 
@@ -50,14 +44,14 @@ extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, flo
    from the frame's height, then from its width. Colour = alpha << 24 | color. */
 void text_box_draw_frame_us2(char *obj, unsigned int alpha, unsigned int color, float top, float bottom, float left, float right)
 {
-    ViewState *view;
+    ViewParams *view;
     float saved, scale, uv, insetRight, insetLeft, border;
 
     if (g_ui[0]) {
         view = &g_view_params;
         scale = 1.0f;
-        saved = view->fB0;
-        view->fB0 = 0.62f;
+        saved = view->fov;
+        view->fov = 0.62f;
         UpdateViewContext();
         uv = ((bottom - top) - 26.0f) * 0.008928571827709675f;
         uv = uv * 0.3110000193119049f + 0.03750000149011612f;
@@ -76,7 +70,7 @@ void text_box_draw_frame_us2(char *obj, unsigned int alpha, unsigned int color, 
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2230), insetRight, top, alpha, 1.0f, 1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2230), insetLeft, bottom, alpha, -1.0f, -1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2230), insetRight, bottom, alpha, 1.0f, -1.0f, uv);
-        view->fB0 = saved;
+        view->fov = saved;
         UpdateViewContext();
     }
 }

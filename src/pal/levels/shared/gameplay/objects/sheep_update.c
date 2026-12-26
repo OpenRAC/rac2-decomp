@@ -5,6 +5,8 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "structs/hero.h"
+#include "structs/collision.h"
 /* sheep_update_pal, the PAL copy of sheep_update: the same C, where
  * the timers take the 50 Hz scale, the per-frame rates are rescaled and the
  * animation calls blend over 8 frames instead of 10. It has its own unit for
@@ -17,8 +19,8 @@
 #include "pvars/sheep.h"
 #include "structs/moby.h"
 
-extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero;
-extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
+extern Hero g_hero;
+extern CollisionHit g_collision_result;
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern void explosion_effect_update_pal(void *);
@@ -46,7 +48,7 @@ void sheep_update_pal(Moby *object)
         qcopy(object->rot,temp);
     }
     if (moby_get_hit(object,0x4010000,0)) explosion_effect_update_pal(object);
-    fast_arc_tan(object->position[0]-g_hero.pos[0],object->position[1]-g_hero.pos[1]);
+    fast_arc_tan(object->position[0]-g_hero.motion.pos[0],object->position[1]-g_hero.motion.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (object->state) {
     case 0:
@@ -59,7 +61,7 @@ void sheep_update_pal(Moby *object)
             if (roll>=20 && roll<50) anim_start_blended_pal(object,4,0,8);
             if (roll>=50 && roll<100) anim_start_blended_pal(object,1,0,8);
         }
-        if (vec_distance_xy(object->position,g_hero.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,2,0,8);
             object->anim_speed=0.75f;
@@ -94,7 +96,7 @@ void sheep_update_pal(Moby *object)
             object->anim_speed=0.75f;
         }
         position=object->position;
-        if (vec_distance_xy(position,g_hero.pos)<2) {
+        if (vec_distance_xy(position,g_hero.motion.pos)<2) {
             moby_set_state(object,2,-1);
             object->anim_speed=0.1f;
             anim_start_blended_pal(object,2,0,8);
@@ -110,7 +112,7 @@ void sheep_update_pal(Moby *object)
         saved=work.matrix;
         qcopy_nc(saved,position);
         if (moby_move_over_ground(object,position,dest,0.1f,0.7f,0.25f,0.52359885f,2)) {
-            if (coll_test_point(position,1,object,0.5f) && g_collision_result.surface) qcopy(position,saved);
+            if (coll_test_point(position,1,object,0.5f) && g_collision_result.moby) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*0.017453294f);
             MobySpringTurn(angle,object,&state->turn_velocity,6.9813184e-05f,0.00062831864f,0.015707966f);
@@ -118,7 +120,7 @@ void sheep_update_pal(Moby *object)
         break;
     case 2:
         position=object->position;
-        if (vec_distance_xy(position,g_hero.pos)<2) {
+        if (vec_distance_xy(position,g_hero.motion.pos)<2) {
             angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
             MobySpringTurn(angle,object,&state->turn_velocity,0.00020943955f,0.00062831864f,0.015707966f);
             vec_scale_to_length(temp,object->rot_rows,0.0050000004f);
@@ -126,7 +128,7 @@ void sheep_update_pal(Moby *object)
             saved=work.matrix;
             qcopy_nc(saved,position);
             if (moby_move_over_ground(object,position,dest,0.5f,0.7f,0.25f,0.52359885f,2)) {
-                if (coll_test_point(position,1,object,0.5f) && g_collision_result.surface) qcopy(position,saved);
+                if (coll_test_point(position,1,object,0.5f) && g_collision_result.moby) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*0.017453294f);
                 MobySpringTurn(angle,object,&state->turn_velocity,8.377582e-05f,0.00062831864f,0.015707966f);
@@ -143,7 +145,7 @@ void sheep_update_pal(Moby *object)
         vec_scale_to_length(work.matrix,work.matrix,-1);
         FastVecAdd(work.v.near,object->position,work.matrix);
         if (CollLine(work.v.near,work.v.far,0,object,0)) {
-            if (g_collision_result.surface!=g_hero.surface) qcopy(object->position,g_collision_result.point);
+            if (g_collision_result.moby!=g_hero.moby) qcopy(object->position,g_collision_result.point.f);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_action_blocked_flag) {explosion_effect_update_pal(object);return;}

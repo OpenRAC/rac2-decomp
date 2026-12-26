@@ -1,5 +1,5 @@
 /* feltzin_challenge_controller_update_us2, the USA v2.00 copy of feltzin_challenge_controller_update: the same C, without the loop that
-   skipped unusable g_spawn_entry_table entries. g_feltzin_active_slot_index now starts at 1, and g_feltzin_needs_reset is set
+   skipped unusable g_ship_items_l05 entries. g_feltzin_active_slot_index now starts at 1, and g_feltzin_needs_reset is set
    after the other flags. */
 #include "common.h"
 #include "structs/moby.h"
@@ -11,15 +11,9 @@
 #include "pvars/feltzin_challenge.h"
 #include "game/moby.h"
 #include "game/text.h"
+#include "globals/feltzin_challenge_state.h"
 
-typedef struct {
-    int id, pad4[4], count, pad18[3], enabled, pad28, pending;
-    float radius;
-    int pad34[6]; void *callbacks[3]; int pad58[8];
-    char *object; int pad7C[5]; int mode; int pad94[2];
-    int settings[4];
-} Control05;
-extern Control05 g_feltzin_challenge_state;
+extern FeltzinChallengeState g_feltzin_challenge_state;
 typedef struct {
     int id, a4, a8, aC, a10;
     char pad14[0x28 - 0x14];
@@ -83,7 +77,7 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        g_feltzin_challenge_state.id = vars->unk_00;
+        g_feltzin_challenge_state.count = vars->unk_00;
         g_feltzin_challenge_state.radius = 8.0f;
         g_feltzin_menu_mode = -2;
         g_feltzin_challenge_state.enabled = 1;
@@ -183,7 +177,7 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
     case 3:
         if (!cam_is_mode_active()) {
             g_feltzin_challenge_state.pending = 0;
-            g_feltzin_challenge_state.count++;
+            g_feltzin_challenge_state.wave++;
             moby->state = 1;
         }
         break;

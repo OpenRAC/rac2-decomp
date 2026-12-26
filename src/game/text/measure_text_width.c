@@ -210,24 +210,24 @@ void ComputeRegionThresholdRatio(u32 *pixels, int index) {
 
 /* gfx_process_screen_copy_regions -- see src/game/render/gfx_process_screen_copy_regions.c (built with -G8). */
 
-ASM_FUNC("asm/game", func_002808F8);
+ASM_FUNC("asm/game", gfx_draw_quad_helper);
 
 /* Original assembly: RAC1 game/render/drawquad.c, func_001F7DD8. */
-ASM_FUNC("asm/game", func_00280A70);
+ASM_FUNC("asm/game", lerp_clip_vertex);
 
 /* Original assembly: lqc2/sqc2/vdiv and VU0 vector ops; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00280B30);
+ASM_FUNC("asm/game", closest_point_on_segment);
 
-ASM_FUNC("asm/game", func_00280B90);
+ASM_FUNC("asm/game", draw_world_quad);
 
-ASM_FUNC("asm/game", func_00281154);
+ASM_FUNC("asm/game", writeSetupBlock);
 
-ASM_FUNC("asm/game", func_002811D4);
+ASM_FUNC("asm/game", writeGSHeader);
 
-ASM_FUNC("asm/game", func_00281214);
+ASM_FUNC("asm/game", ScisAndRender);
 
 /* Original assembly: RAC1 overlays/shared/glint_effects.c, func_L00_001FDE48. */
-ASM_FUNC("asm/game", func_00281810);
+ASM_FUNC("asm/game", part_draw_glint_effect);
 
 
 /* The draw packet's texture state and its flags.
@@ -276,66 +276,66 @@ void stub_no_op(void)
 }
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); same body as RAC1 fastfunc func_001F9840, and its neighbours are RAC1 fastfunc original assembly. */
-ASM_FUNC("asm/game", func_00282848);
+ASM_FUNC("asm/game", math_mul_float_global_a);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9850. */
-ASM_FUNC("asm/game", func_00282890);
+ASM_FUNC("asm/game", math_fast_float_a);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fastfunc original assembly. */
-ASM_FUNC("asm/game", func_002828B8);
+ASM_FUNC("asm/game", multiply_global_factor);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9850. */
-ASM_FUNC("asm/game", func_002828C8);
+ASM_FUNC("asm/game", math_fast_float_b);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fastfunc original assembly. */
-ASM_FUNC("asm/game", func_002828F0);
+ASM_FUNC("asm/game", math_mul_float_global_b);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9850. */
-ASM_FUNC("asm/game", func_00282900);
+ASM_FUNC("asm/game", math_fast_float_c);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fastfunc original assembly. */
-ASM_FUNC("asm/game", func_00282928);
+ASM_FUNC("asm/game", scale_by_frame_time);
 
 /* Original assembly: `lwc1; nop; jr $ra; mul.s` keeps a load-delay nop before the return that this cc1 never emits (MATCHING-BLOCKERS 4); its neighbours are RAC1 fastfunc original assembly. */
-ASM_FUNC("asm/game", func_00282938);
+ASM_FUNC("asm/game", math_mul_float_global_c);
 
-ASM_FUNC("asm/game", func_00282948);
+ASM_FUNC("asm/game", fast_dec_word_timer);
 
-ASM_FUNC("asm/game", func_00282978);
+ASM_FUNC("asm/game", FastDecTimer);
 
 /* Original assembly: RAC1 overlays/shared/fast_vector_math.c, func_L00_001FEF78. */
-ASM_FUNC("asm/game", func_002829A8);
+ASM_FUNC("asm/game", fast_dec_byte_timer);
 
 /* Original assembly: $at as a working register and trapping addi/sub; the compiler cannot emit these. */
-ASM_FUNC("asm/game", func_002829D8);
+ASM_FUNC("asm/game", fast_dec_float_timer);
 
-ASM_FUNC("asm/game", func_00282A18);
+ASM_FUNC("asm/game", log2dim);
 
 /* Original assembly: an unconditional `teq $zero,$zero,0`; this cc1 has no trap pattern that emits `teq` (only div_trap's bne/break) and rejects __builtin_trap. Same bytes as RAC1 fastfunc func_001F9978 (asm/handwritten). */
-ASM_FUNC("asm/game", func_00282A28);
+ASM_FUNC("asm/game", raise_kernel_trap);
 
-ASM_FUNC("asm/game", func_00282A38);
+ASM_FUNC("asm/game", spin_wait);
 
-ASM_FUNC("asm/game", func_00282A60);
+ASM_FUNC("asm/game", FastMemSet);
 
-ASM_FUNC("asm/game", func_00282A88);
+ASM_FUNC("asm/game", FastMemZero16);
 
 /* Original assembly: trapping add/addi in the copy loops; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00282AB0);
+ASM_FUNC("asm/game", mem_copy_aligned);
 
-ASM_FUNC("asm/game", func_00282B50);
+ASM_FUNC("asm/game", FastMemCopy);
 
-ASM_FUNC("asm/game", func_00282B78);
+ASM_FUNC("asm/game", fast_mem_or16);
 
 /* Original assembly: $at as a working base register (lui/ori $at then sw), sync, and ori after jr; the compiler cannot emit these. */
-ASM_FUNC("asm/game", func_00282BA8);
+ASM_FUNC("asm/game", gfx_write_register_with_sync);
 
-ASM_FUNC("asm/game", func_00282BE0);
+ASM_FUNC("asm/game", is_vector_outside_clip);
 
 
-ASM_FUNC("asm/game", func_00282C10);
+ASM_FUNC("asm/game", square_root);
 
-ASM_FUNC("asm/game", func_00282C30);
+ASM_FUNC("asm/game", subtract_integer_with_clamp);
 
 /* 8-BYTE LOT -- bare getters and setters, identical across all 27 levels. */
 /* Measured target: byte-identical across all 27 levels. */
@@ -345,168 +345,168 @@ f32 math_fabs(f32 value) { return __builtin_fabsf(value); }
 /* math_fmin (the float minimum) is matched in its own unit, src/game/math/math_fmin.c: it needs
    the -O1 -ffast-math profile. */
 
-ASM_FUNC("asm/game", func_00282C58);
+ASM_FUNC("asm/game", math_float_max);
 
 /* Original assembly: identical to RAC1 game/math/fastfunc.c func_001F9BB0, which rac1-decomp keeps as handwritten; 16 bytes, so below the identity rule's length. */
-ASM_FUNC("asm/game", func_00282C68);
+ASM_FUNC("asm/game", clamp_float);
 
-ASM_FUNC("asm/game", func_00282C78);
+ASM_FUNC("asm/game", math_fast_float_f);
 
 /* Clear one aligned 128-bit object through architectural zero. */
 void vec_clear_128(TI128 *vec) { *vec = 0; }
 
 /* Original assembly: sqc2 (COP2 store) in the return delay slot, which the compiler cannot emit. */
-ASM_FUNC("asm/game", func_00282C90);
+ASM_FUNC("asm/game", vec_store_helper);
 
-ASM_FUNC("asm/game", func_00282C98);
+ASM_FUNC("asm/game", set_vector_unit_z);
 
-ASM_FUNC("asm/game", func_00282CA8);
+ASM_FUNC("asm/game", vec_copy_helper_b);
 
-ASM_FUNC("asm/game", func_00282CC0);
+ASM_FUNC("asm/game", FastVecAdd);
 
-ASM_FUNC("asm/game", func_00282CD8);
+ASM_FUNC("asm/game", add_vectors);
 
-ASM_FUNC("asm/game", func_00282CF0);
+ASM_FUNC("asm/game", FastVecSub);
 
-ASM_FUNC("asm/game", func_00282D08);
+ASM_FUNC("asm/game", lerp_vector);
 
-ASM_FUNC("asm/game", func_00282D30);
+ASM_FUNC("asm/game", FastVecScale);
 
-ASM_FUNC("asm/game", func_00282D48);
+ASM_FUNC("asm/game", scale_vector_xyz_in_place);
 
-ASM_FUNC("asm/game", func_00282D60);
+ASM_FUNC("asm/game", scale_vector);
 
-ASM_FUNC("asm/game", func_00282D78);
+ASM_FUNC("asm/game", multiply_vector_components);
 
-ASM_FUNC("asm/game", func_00282D90);
+ASM_FUNC("asm/game", divide_vector_xyz);
 
-ASM_FUNC("asm/game", func_00282DB0);
+ASM_FUNC("asm/game", FastVecDot);
 
-ASM_FUNC("asm/game", func_00282DD8);
+ASM_FUNC("asm/game", FastVecCross);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9CB8. */
-ASM_FUNC("asm/game", func_00282DF0);
+ASM_FUNC("asm/game", FastVecLength);
 
-ASM_FUNC("asm/game", func_00282E20);
+ASM_FUNC("asm/game", vec_length_xy);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9D10. */
-ASM_FUNC("asm/game", func_00282E48);
+ASM_FUNC("asm/game", fast_vec_dist);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9D48. */
-ASM_FUNC("asm/game", func_00282E80);
+ASM_FUNC("asm/game", vec_distance_xy);
 
-ASM_FUNC("asm/game", func_00282EB0);
+ASM_FUNC("asm/game", vec_dist_squared);
 
-ASM_FUNC("asm/game", func_00282ED8);
+ASM_FUNC("asm/game", spheres_intersect);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9DC0. */
-ASM_FUNC("asm/game", func_00282F20);
+ASM_FUNC("asm/game", vec_scale_to_length);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9E10. */
-ASM_FUNC("asm/game", func_00282F70);
+ASM_FUNC("asm/game", vec_set_length_xy);
 
 /* Original assembly: lqc2/sqc2/vdiv/vwaitq VU0 ops, $at as a working register and trapping addi. */
-ASM_FUNC("asm/game", func_00282FB8);
+ASM_FUNC("asm/game", clamp_vector_length);
 
 /* Original assembly: lqc2/sqc2/vrsqrt VU0 ops and $at as a working register; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00283028);
+ASM_FUNC("asm/game", reflect_vector);
 
-ASM_FUNC("asm/game", func_00283098);
+ASM_FUNC("asm/game", matrix_mul_vec3);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9EE8. */
-ASM_FUNC("asm/game", func_002830C0);
+ASM_FUNC("asm/game", transform_vector);
 
-ASM_FUNC("asm/game", func_002830F0);
+ASM_FUNC("asm/game", FastVectorFromPackedChars);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9F30. */
-ASM_FUNC("asm/game", func_00283108);
+ASM_FUNC("asm/game", FastVectorToPackedChars);
 
-ASM_FUNC("asm/game", func_00283130);
+ASM_FUNC("asm/game", vec_fast_helper_e);
 
-ASM_FUNC("asm/game", func_00283150);
+ASM_FUNC("asm/game", FastCountChars);
 
-ASM_FUNC("asm/game", func_00283180);
+ASM_FUNC("asm/game", FastCos);
 
-ASM_FUNC("asm/game", func_00283198);
+ASM_FUNC("asm/game", FastSin);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001F9FC0. */
-ASM_FUNC("asm/game", func_002831B0);
+ASM_FUNC("asm/game", FastArcSin);
 
 /* Original assembly: lqc2/qmtc2/qmfc2 VU0 ops and trapping add; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00283248);
+ASM_FUNC("asm/game", fast_arc_tan);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA168. */
-ASM_FUNC("asm/game", func_00283360);
+ASM_FUNC("asm/game", set_identity_rotation_rows);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA190. */
-ASM_FUNC("asm/game", func_00283388);
+ASM_FUNC("asm/game", set_identity_matrix);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA1C0. */
-ASM_FUNC("asm/game", func_002833B8);
+ASM_FUNC("asm/game", set_scale_matrix);
 
-ASM_FUNC("asm/game", func_002833F0);
+ASM_FUNC("asm/game", euler_rotation_basis);
 
-ASM_FUNC("asm/game", func_00283410);
+ASM_FUNC("asm/game", euler_to_matrix);
 
-ASM_FUNC("asm/game", func_00283430);
+ASM_FUNC("asm/game", euler_to_matrix_ee);
 
-ASM_FUNC("asm/game", func_00283658);
+ASM_FUNC("asm/game", copy_matrix_rotation);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA480. */
-ASM_FUNC("asm/game", func_00283678);
+ASM_FUNC("asm/game", copy_matrix3x4);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA4A0. */
-ASM_FUNC("asm/game", func_00283698);
+ASM_FUNC("asm/game", matrix_from_basis_rows);
 
 /* Original assembly: lqc2/sqc2 and VU0 vector ops; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002836E8);
+ASM_FUNC("asm/game", invert_rotation_matrix);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA4F0. */
-ASM_FUNC("asm/game", func_00283738);
+ASM_FUNC("asm/game", multiply_matrix3x3);
 
-ASM_FUNC("asm/game", func_00283788);
+ASM_FUNC("asm/game", multiply_matrix);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA588. */
-ASM_FUNC("asm/game", func_002837D0);
+ASM_FUNC("asm/game", multiply_quaternions);
 
 /* Original assembly: lqc2/sqc2/vrsqrt VU0 ops and $at as a working register; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00283810);
+ASM_FUNC("asm/game", quaternion_nlerp);
 
 /* Original assembly: RAC1 overlays/shared/fast_vector_math.c, func_L00_001FFED8. */
-ASM_FUNC("asm/game", func_00283898);
+ASM_FUNC("asm/game", build_axis_rotation_quaternion);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA648. */
-ASM_FUNC("asm/game", func_00283958);
+ASM_FUNC("asm/game", quaternion_to_rotation_basis);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA6C0. */
-ASM_FUNC("asm/game", func_002839D0);
+ASM_FUNC("asm/game", quaternion_to_matrix);
 
 /* Original assembly: lqc2/sqc2 and VU0 vector ops; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00283A58);
+ASM_FUNC("asm/game", mat_fast_helper_d);
 
 /* Original assembly: qmtc2/vitof/sqc2 VU0 ops with $at as a working register; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00283AF0);
+ASM_FUNC("asm/game", vec_fast_to_int_helper);
 
 /* Original assembly: lqc2/sqc2/qmtc2 and VU0 vector ops; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_00283B48);
+ASM_FUNC("asm/game", mat_fast_helper_e);
 
 /* Byte-identical 72-byte copy of RAC1 func_001FA748, which RAC1 marks ASM_FUNC. */
-ASM_FUNC("asm/game", func_00283B98);
+ASM_FUNC("asm/game", FastAddRotations);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA790. */
-ASM_FUNC("asm/game", func_00283BE0);
+ASM_FUNC("asm/game", fast_subtract_rotations);
 
 /* Original assembly: $at as a working register and trapping add; the compiler cannot emit these. */
-ASM_FUNC("asm/game", func_00283C28);
+ASM_FUNC("asm/game", FastNormalizeAngle);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA850. */
-ASM_FUNC("asm/game", func_00283C80);
+ASM_FUNC("asm/game", FastDiffRots);
 
 /* Original assembly: `cvt.s.w` directly after `cvt.w.s` in the FPU; this cc1's only cvt.s.w templates start from mtc1 or l.s, so it cannot emit it. */
-ASM_FUNC("asm/game", func_00283CB8);
+ASM_FUNC("asm/game", FloatFraction);
 
 /* Original assembly: RAC1 overlays/shared/fast_vector_math.c, func_L00_002001D8. */
-ASM_FUNC("asm/game", func_00283CC8);
+ASM_FUNC("asm/game", SplitFloatFraction);
 
 /* SECOND LOT -- 16 to 32 bytes. */
 /* integer-to-float conversion; byte-identical across all 27 levels. */
@@ -514,22 +514,22 @@ ASM_FUNC("asm/game", func_00283CC8);
 f32 IntToFloat(s32 value) { return (f32)value; }
 
 /* Original assembly: identical to RAC1 game/math/fastfunc.c func_001FA898, which rac1-decomp keeps as handwritten; 16 bytes, so below the identity rule's length. */
-ASM_FUNC("asm/game", func_00283CF0);
+ASM_FUNC("asm/game", FloatToInt);
 
 /* Original assembly: RAC1 overlays/shared/fast_vector_math.c, func_L00_00200210. */
-ASM_FUNC("asm/game", func_00283D00);
+ASM_FUNC("asm/game", fast_fmod);
 
 /* Original assembly: RAC1 game/math/fastfunc.c, func_001FA8A8. */
-ASM_FUNC("asm/game", func_00283D38);
+ASM_FUNC("asm/game", FastTweenColor);
 
 /* Original assembly: lqc2/VU0 vector ops, $at as a working register and trapping addi/sub. */
-ASM_FUNC("asm/game", func_00283D80);
+ASM_FUNC("asm/game", vec_fast_helper_f);
 
-ASM_FUNC("asm/game", func_00283DB8);
+ASM_FUNC("asm/game", fast_bsphere_check);
 
-ASM_FUNC("asm/game", func_00283EB0);
+ASM_FUNC("asm/game", bsphere_check_alpha);
 
-ASM_FUNC("asm/game", func_00283EF0);
+ASM_FUNC("asm/game", compress_map_coverage);
 
 extern long long g_clear_color_value;
 

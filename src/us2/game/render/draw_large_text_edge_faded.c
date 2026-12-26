@@ -2,12 +2,9 @@
 #include "structs/vector.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "structs/vendor.h"
 
-/* draw_large_text_edge_faded_us2, the USA v2.00 copy of draw_large_text_edge_faded: the same C, where characters 0x80..0xa7
-   draw their entry 0x40 later first, in addition to the normal glyph that follows, instead of
-   in its place. */
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
-extern Shop g_vendor_menu_state;
+extern VendorState g_vendor_menu_state;
 
 /* One font glyph: its texture cell, its top offset and its advance. */
 typedef struct { u8 u, v; signed char top, adv; } Glyph;
@@ -21,7 +18,7 @@ void draw_large_text_edge_faded_us2(u64 color, u8 *text, int limit, float x, flo
     u32 colors[4];
     u32 gray[4];
     Glyph *glyphs;
-    Shop *shop = &g_vendor_menu_state;
+    VendorState *shop = &g_vendor_menu_state;
     Glyph *g;
     u64 texture;
     int count = 0;

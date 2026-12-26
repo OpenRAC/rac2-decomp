@@ -13,7 +13,7 @@ typedef struct { Vec4f rows[3]; } Matrix;
 extern int g_wobbling_light_slot __attribute__((sda));
 extern char g_wobbling_light_table[];
 extern Rotation g_wobbling_light_rotation;
-extern Rotation D_L05_001B34E0_gp SDATA(D_L05_001B34E0);
+extern Rotation g_wobbling_light_rotation_gp SDATA(D_L05_001B34E0);
 extern Vec4f g_light_spot_sum;
 extern float g_light_spot_count;
 
@@ -26,12 +26,12 @@ void wobbling_light_update(Moby *object)
     char *position = object->position;
     char *output = entry->position;
     g_wobbling_light_rotation.flags = 0;
-    D_L05_001B34E0_gp.x = FastAddRotations(D_L05_001B34E0_gp.x, 0.1f);
+    g_wobbling_light_rotation_gp.x = FastAddRotations(g_wobbling_light_rotation_gp.x, 0.1f);
     g_wobbling_light_rotation.y = FastAddRotations(g_wobbling_light_rotation.y, 0.09f);
     g_wobbling_light_rotation.z = FastAddRotations(g_wobbling_light_rotation.z, 0.11f);
     vec_clear_128(&value);
     value.x = 0.4f;
-    euler_rotation_basis(&rotation, &D_L05_001B34E0_gp);
+    euler_rotation_basis(&rotation, &g_wobbling_light_rotation_gp);
     matrix_mul_vec3(&value, &value, &rotation);
     FastVecAdd(&value, &value, position);
     qcopy(output, &value);

@@ -6,11 +6,12 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/pad.h"
+#include "globals/race_challenge_entry.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct { char prefix[0x108]; float stick; char pad[0xA4]; unsigned int held; } PadState;
 
-extern struct { s32 pad; s32 flags; u8 rest[56]; } g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 extern int g_current_race_index __attribute__((sda));
 extern int g_race_trick_state __attribute__((sda));
 extern PadState g_pad_state;
@@ -23,7 +24,6 @@ extern void level_clear_leftover_flag(void *);
 extern void hud_add_moby_marker(void *, unsigned int, float, void *, int, float, int, float, int);
 extern float pad_read_float_history(int);
 extern unsigned char *homing_rocket_spawn_pal(unsigned char *, float *, unsigned char *, float, float, float, float, float);
-
 
 /* The rail-grind trick on Barlow's hoverbike tracks: arms after a jump onto a rail, reads the
    stick for the trick direction, spins and leans the bike, and draws the trick ring whose
@@ -107,7 +107,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
         unsigned int held;
 
         (s->boost_slot)++;
-        held = g_pad_state.held;
+        held = g_pad_state.raw_held;
         if (held & 0x1000) {
             stick = -1.5707964f;
         } else if (held & 0x4000) {
@@ -145,7 +145,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
                 }
                 s->route_point[0] = lean;
                 if (math_fabs(lean) < 0.55f
-                    && (g_pad_state.stick < 0.0f || (g_pad_state.held & 0x8000))) {
+                    && (g_pad_state.analog[2] < 0.0f || (g_pad_state.raw_held & 0x8000))) {
                     s->route_point[0] = -s->route_point[0];
                 }
             }

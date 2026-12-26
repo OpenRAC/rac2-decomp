@@ -269,9 +269,9 @@
 #define g_flag_block                            D_L07_001B31AF
 #define g_level_unused_word_b                   D_L07_001B3730
 #define g_level_unused_word_c                   D_L07_001B3738
-#define g_hero_l07_state_block                  D_L07_001B90C0
+#define g_camera_l07_state                      D_L07_001B90C0
 #define g_hero_position_block                   D_L07_001B9200
-#define g_hero_state_block_b                    D_L07_001B9218
+#define g_camera_l07_yaw                        D_L07_001B9218
 #define g_world_info                            D_L07_001B9250
 #define g_ship_hit_flag                         D_L07_001B9330
 #define g_hero_l07_view_height                  D_L07_001B9488
@@ -301,7 +301,7 @@
 #define g_tether_l07_hit_headers                D_L07_0023A1E0
 #define g_tether_l07_nodes                      D_L07_0023A1F0
 #define g_hero_move_table                       D_L07_0025C000
-#define g_hero_l07_tuning_params                D_L07_0025C210
+#define g_hero_joint_eases_l07                  D_L07_0025C210
 #define g_level_unused_bytes_a                  D_L07_0025C270
 #define g_level_unused_bytes_b                  D_L07_0025C274
 #define g_hero_state_info_table                 D_L07_0025DD90

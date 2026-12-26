@@ -1,15 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
-
-typedef struct Keyed {
-    unsigned char unknown_00[28];
-    char *owner_1c;
-} Keyed;
+#include "globals/camera_def_entry.h"
 
 extern char *g_follow_camera_object;
 
-extern Keyed *g_camera_def_table;
+extern CameraDefEntry *g_camera_def_table;
 
 /* Tries to claim the camera request slot. A new request wins if the current owner has a lower priority; returns -1 if the camera is not in the normal mode. */
 int cam_claim_request_slot(Camera *request)
@@ -30,8 +26,8 @@ int cam_claim_request_slot(Camera *request)
     if (current == request) {
         return 1;
     }
-    if (*(unsigned char *)(g_camera_def_table[*(short *)(current + 0x84)].owner_1c + 28) <
-        *(unsigned char *)(g_camera_def_table[request->def_index].owner_1c + 28)) {
+    if (*(unsigned char *)(g_camera_def_table[*(short *)(current + 0x84)].ent + 28) <
+        *(unsigned char *)(g_camera_def_table[request->def_index].ent + 28)) {
         *(char * *)&state->control.volume = request;
         return 1;
     }

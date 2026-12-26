@@ -6,6 +6,8 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "globals/race_challenge_entry.h"
+#include "globals/attack_choices.h"
 
 /* Bodies whose retail bytes reach their globals through $gp: this file is built -G8.
    Measured here: cc1 emits `sw $r,SYM` as a macro and GAS expands it. Outside a delay
@@ -72,7 +74,6 @@ typedef struct {
     float f2d0;
 } Record;
 
-
 /* 0x001A7B90 is the boot's resident data, reached off $gp in the delay slot. */
 extern int g_is_pal_video __attribute__((sda));
 
@@ -129,7 +130,6 @@ void racer_update_checkpoint_progress(void *racer, Record *record)
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct { int v[5]; } AttackChoices;
 extern AttackChoices g_attack_choices;
 typedef struct {
  unsigned char pad0[0x260]; int triggerList;
@@ -142,8 +142,7 @@ typedef struct {
  unsigned char pad36c[0x16c]; int alternate, alternateTimer;
  unsigned char pad4e0[0x284]; int cooldown, ready;
 } AttackState;
-typedef struct { int unused, flags; unsigned char pad8[0x38]; } AttackSettings;
-extern AttackSettings g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 
 extern unsigned char *g_special_moby_list[];
 extern int g_current_race_index __attribute__((sda));
@@ -178,8 +177,8 @@ void racer_update_item_use(Moby *racer)
     if(!*(int *)(boxVars + 0) && vector_length_sq(delta)<1) {
      choice=racerState->state;state=choice;
      if(*(int *)(boxVars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(boxVars + 4)==-1);
-     if(choice==4) {racerState->alternate=1;racerState->alternateTimer=choices.v[4];}
-     else {int duration; racerState->state=choice;duration=choices.v[choice];racerState->timer=0;racerState->duration=duration;}
+     if(choice==4) {racerState->alternate=1;racerState->alternateTimer=choices.unk_000[4];}
+     else {int duration; racerState->state=choice;duration=choices.unk_000[choice];racerState->timer=0;racerState->duration=duration;}
      if(racer->state!=3)snd_play_from_class_bank(0,0,racer,MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX);
      part_l04_spawn_burst(target->position,racerState->offset,8,0);*(int *)(boxVars + 0)=300;
     }

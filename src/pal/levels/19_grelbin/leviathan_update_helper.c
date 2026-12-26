@@ -3,13 +3,13 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "globals/trigger_active_table.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/homing_collectible.h"
 extern int g_current_map_index __attribute__((sda));
-typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
-extern GrelbinEntityFlags g_trigger_active_table;
+extern TriggerActiveTable g_trigger_active_table;
 extern Moby *g_moby_l19_array __attribute__((sda));
 extern u8 g_hit_matrix_buf[];
 extern u8 g_moby_nibble_table[];
@@ -134,7 +134,7 @@ int leviathan_update_helper_pal(Moby *moby)
     {
         u16 id=moby->uid;
         int value;
-        if (g_trigger_active_table.active[(s16)id]) goto replace;
+        if (g_trigger_active_table.entries[(s16)id]) goto replace;
         value=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
         if ((id&1) ? ((value>>4)&7) : (value&7)) {
         replace:

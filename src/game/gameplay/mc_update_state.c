@@ -2,6 +2,8 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/text.h"
+#include "globals/memcard_dir_entry.h"
+#include "structs/disc_table.h"
 /* mc_update_state (7,840 bytes, boot + 27 levels): the memory-card state machine, the same
  * engine routine as rac1-decomp's memcard_update_state grown to two cards and 28 states (rac1
  * used for reference only). Default -G0 profile, no cflags line. Matched by Opus big6, big11,
@@ -33,9 +35,6 @@
 /* The memory-card state machine: the same engine routine as rac1-decomp's
  * memcard_update_state (src/game/memcard.c), grown to two cards and 28 states. */
 
-
-typedef struct { u8 pad[0x10]; u32 size; u8 pad14[0xC]; char name[0x20]; } McDirEntry;
-
 typedef struct McChunk {
     s32 x0;
     s32 x4;
@@ -44,7 +43,7 @@ typedef struct McChunk {
     s32 x10;
 } McChunk;
 
-extern McDirEntry g_memcard_dir_entries[];
+extern MemcardDirEntry g_memcard_dir_entries[];
 extern char g_memcard_save_name[];
 extern char g_save_name_source[];
 extern char g_save_name_title[];
@@ -72,8 +71,7 @@ extern int g_save_record_layout_slot[];
 extern s16 g_sequence_active_flag;
 extern s32 g_player_stats[] __attribute__((sda));
 extern s32 g_mc_chunk_size_shift;
-extern struct { u8 pad[0x32C]; s32 x32C; u8 pad330[0x10]; s32 x340; s32 x344; } g_copy_setup_data;
-
+extern DiscTable g_disc_table;
 
 extern int sceMcSync(int, int *, int *);
 extern int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
@@ -237,7 +235,7 @@ void mc_update_state(void)
                 icon2 = 0;
                 blocks = 0;
                 for (i = 0; i < g_memcard_state.result; i++) {
-                    McDirEntry *entry = &g_memcard_dir_entries[i];
+                    MemcardDirEntry *entry = &g_memcard_dir_entries[i];
                     char *filename = (char *)((s32)g_memcard_dir_entries + i * 64 + 32);
                     s32 slot;
                     blocks += (entry->size + 1023U) >> 10;
@@ -406,8 +404,8 @@ void mc_update_state(void)
         case CREATE_STEP_READ_DISC: {
             McChunk *chunk;
 
-            mem_compute_sized_offset(g_copy_setup_data.x344 << 11, &chunk);
-            load_start_disc_read((s32)chunk, g_copy_setup_data.x340 + g_copy_setup_data.x32C, g_copy_setup_data.x344);
+            mem_compute_sized_offset(g_disc_table.new_game.size << 11, &chunk);
+            load_start_disc_read((s32)chunk, g_disc_table.new_game.sector + g_disc_table.misc_base, g_disc_table.new_game.size);
             g_memcard_state.sub = CREATE_STEP_WAIT_FOR_DISC;
             g_memcard_state.busy = 0;
             break;
@@ -994,9 +992,9 @@ void mc_update_state(void)
 
     case CARD_READ_EMPTY_SAVE: {
         McChunk *chunk;
-        mem_compute_sized_offset(g_copy_setup_data.x344 << 11, &chunk);
-        load_start_disc_read((s32)chunk, g_copy_setup_data.x340 + g_copy_setup_data.x32C,
-                      g_copy_setup_data.x344);
+        mem_compute_sized_offset(g_disc_table.new_game.size << 11, &chunk);
+        load_start_disc_read((s32)chunk, g_disc_table.new_game.sector + g_disc_table.misc_base,
+                      g_disc_table.new_game.size);
         g_memcard_state.sub = 18;
         g_memcard_state.busy = 0;
         break;

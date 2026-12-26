@@ -14,7 +14,7 @@
 #include "structs/hero.h"
 
 extern int g_current_map_index MACRO_ADDR;
-extern int D_001A79F0_gp SDATA(D_001A79F0);
+extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern u8 g_level_progress_flags[];
 extern float g_collectible_speed_scale __attribute__((sda));
 extern float g_collectible_bob_base __attribute__((sda));
@@ -43,7 +43,7 @@ void spinning_collectible_update_us2(Moby *actor)
     Hero *hero;
     switch (actor->state) {
     case 0:
-        if (state->flag_index == -1 || g_level_progress_flags[state->flag_index + (D_001A79F0_gp << 2)] != 0) {
+        if (state->flag_index == -1 || g_level_progress_flags[state->flag_index + (g_current_map_index_gp << 2)] != 0) {
             DeleteMoby(actor);
             return;
         }

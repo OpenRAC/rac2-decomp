@@ -6,6 +6,7 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "globals/miniturret_projectile_pool.h"
 
 extern void part_steer_effect_direction(int, void *, int);
 
@@ -28,11 +29,10 @@ extern float g_miniturret_query_response __attribute__((sda));
 extern void *g_ripple_param_a __attribute__((sda));
 extern int g_ripple_param_b[] __attribute__((sda));
 extern unsigned char *g_miniturret_l03_owner_table[] __attribute__((sda));
-typedef struct { int row0[64]; int row1[64]; int row2[8]; int count; int flag; int limit; } ProjectilePool;
-extern ProjectilePool g_miniturret_projectile_pool __attribute__((nosda));
+extern MiniturretProjectilePool g_miniturret_projectile_pool __attribute__((nosda));
 extern unsigned char *g_miniturret_l03_owner_table_2[] __attribute__((nosda));
 extern Vec3f g_miniturret_projectile_offsets[] __attribute__((nosda));
-extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
+extern unsigned char g_hero_l03[] __attribute__((nosda));
 extern void moby_get_facing_direction(void *, void *);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -241,7 +241,7 @@ check_attached:
     if ((unsigned int)(object->state - 3) < 2)
         moby_l00_advance_child_blend(object);
     fast_dec_float_timer(&state->timer_5C);
-    if ((fast_dec_word_timer(&state->timer_40) || *(int *)(g_hero_l03_state_block + 0x2294) == 0x6F) && object->state != 9)
+    if ((fast_dec_word_timer(&state->timer_40) || *(int *)(g_hero_l03 + 0x2294) == 0x6F) && object->state != 9)
         object->state = 8;
     UpdateOwnedParticleTrails(object);
     if ((unsigned int)(object->state - 3) < 2) {

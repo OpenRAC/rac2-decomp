@@ -41,9 +41,9 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
         AttachManipulator(object, 3, rig);
         rig_scale = 1.0e-4f;
         state->part_2B0.scale_on = 1;
-        state->part_2B0.scale[2] = rig_scale;
-        state->part_2B0.scale[1] = rig_scale;
-        state->part_2B0.scale[0] = rig_scale;
+        state->part_2B0.scale.f[2] = rig_scale;
+        state->part_2B0.scale.f[1] = rig_scale;
+        state->part_2B0.scale.f[0] = rig_scale;
         vec_random_direction((char *)&vector, 0.020000001f, 0.060000002f);
         part_spawn_masked_debris_pal(object, 0x20, (char *)&vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

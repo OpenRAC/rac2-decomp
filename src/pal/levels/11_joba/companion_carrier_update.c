@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/carrier_entry_entry.h"
 /* companion_carrier_update_pal, the PAL copy of companion_carrier_update: the same C, where anim_start_blended
    becomes anim_start_blended_pal; hoverbike_bomb_spawn becomes hoverbike_bomb_spawn_pal; 0.00027777778f
    becomes 0.00040000002f; 0.034906592f becomes 0.04188791f; MobyAnimAdvance becomes
@@ -16,8 +17,7 @@ extern void anim_start_blended_pal(char *, int, int, int);
 extern u8 *hoverbike_bomb_spawn_pal(u8 *, u8 *, u8 *, float);
 extern void func_PAL_002A0F68(char *);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
-typedef struct { int unused; int flags; char pad[56]; } Entry61308;
-extern Entry61308 g_carrier_entry_table[];
+extern CarrierEntryEntry g_carrier_entry_table[];
 extern char *g_moby_l11_table[] NOT_SDA __attribute__((sda));
 extern char *g_arena_camera_table[] NOT_SDA __attribute__((sda));
 extern float g_carrier_float_params SDATA(D_L11_001B2388);

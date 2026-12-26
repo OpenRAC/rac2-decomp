@@ -6,27 +6,20 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/hero_part_state.h"
 
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-typedef struct {
-    char pad[0x30];
-    int mode, timer;
-    char gap38[0x44 - 0x38];
-    short count;
-    char gap46[0x18C - 0x46];
-    char *parts[0];
-} Hero;
-extern Hero g_hero_part_state;
+extern HeroPartState g_hero_part_state;
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_part_offset_positions[][4] SDATA(D_L26_001A9450);
 extern float g_part_acceleration_params[] __attribute__((sda));
-extern float D_L26_001A9420_gp SDATA(D_L26_001A9420);
+extern float g_part_acceleration_params_gp SDATA(D_L26_001A9420);
 extern unsigned int g_part_color_range[] __attribute__((sda));
-extern unsigned int D_L26_001A9428_gp SDATA(D_L26_001A9428);
+extern unsigned int g_part_color_range_gp SDATA(D_L26_001A9428);
 extern int g_part_kind_range[] __attribute__((sda));
-extern int D_L26_001A9430_gp SDATA(D_L26_001A9430);
+extern int g_part_kind_range_gp SDATA(D_L26_001A9430);
 extern void update_equipment_pieces_pal(void *);
 
 /* hero_update_part_objects_pal, the PAL copy of hero_update_part_objects: the same C, where the id 4000 call also
@@ -40,7 +33,7 @@ void hero_update_part_objects_pal(void) {
     Vec4 position;
     Vec4 velocity;
     Vec4 acceleration;
-    Hero *hero;
+    HeroPartState *hero;
     char **slot;
     char *object;
     Particle *effect;
@@ -71,13 +64,13 @@ void hero_update_part_objects_pal(void) {
         for (j = 0; j < 8; j++) {
             transform_vector(&position, g_part_offset_positions[j & 1], transform);
             vec_scale_to_length(&velocity, transform, 0.080000006f);
-            velocity.f[3] = D_L26_001A9420_gp;
+            velocity.f[3] = g_part_acceleration_params_gp;
             qzero_nc(&acceleration);
             acceleration.f[3] = g_part_acceleration_params[1];
-            color = FastTweenColor(D_L26_001A9428_gp, g_part_color_range[1], math_random_float_range(0.0f, 1.0f));
+            color = FastTweenColor(g_part_color_range_gp, g_part_color_range[1], math_random_float_range(0.0f, 1.0f));
             {
                 unsigned int rgb = color & 0xFFFFFF;
-                kind = (math_random_int_range(D_L26_001A9430_gp, g_part_kind_range[1]) * 5 + 2) / 6;
+                kind = (math_random_int_range(g_part_kind_range_gp, g_part_kind_range[1]) * 5 + 2) / 6;
                 duration = (math_random_int_range(g_part_kind_range[2], g_part_kind_range[3]) * 5 + 2) / 6;
                 size = (math_random_int_range(g_part_kind_range[4], g_part_kind_range[5]) * 5 + 2) / 6;
                 effect = part_spawn_trail(&position, &velocity, &acceleration, color, rgb,

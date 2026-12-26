@@ -16,44 +16,45 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-typedef union { f32 f[4]; VecQuad q; } TurretVec __attribute__((aligned(16)));
+#include "globals/l11_turret_muzzle_offset.h"
+#include "globals/turret_beam_entry.h"
+#include "structs/pad.h"
+#include "structs/camera.h"
 typedef struct {
- u8 pad0[0x10]; TurretVec unused; u8 pad20[0x20];
+ u8 pad0[0x10]; L11TurretMuzzleOffset unused; u8 pad20[0x20];
  s16 unk40, mount_delay; f32 pitch; s32 unk48, unk4C;
  u8 pad50[2]; s16 dismount_delay, barrel; u8 pad56[6];
  f32 rest_z, yaw_speed, pitch_speed; s32 beam, beam_frames;
  u8 matrix[0x40]; f32 aim[4]; u8 padC0[0x30]; s32 sound;
 } TurretVars;
-typedef struct { f32 size; u8 pad4[12]; f32 pos[3], alpha; } TurretBeam;
 extern struct { u8 pad0[0x6c]; void *owner; u8 slots[0]; } g_sound_state __attribute__((nosda));
 extern s32 g_enemy_freeze_flag __attribute__((nosda));
 extern s32 g_hero_invert_flags[] __attribute__((sda));
 extern s32 g_hero_l11_action_block_flag SDATA(D_L11_001A8FB4);
 extern s32 D_L11_001A8FB4_block[] __asm__("D_L11_001A8FB4") __attribute__((sda));
-extern struct { u8 pad[0x1a0]; s32 held, pressed; } g_pad_state __attribute__((nosda));
+extern PadState g_pad_state __attribute__((nosda));
 extern f32 g_l11_turret_shot_radius __attribute__((sda)), g_l11_turret_shot_height_offset __attribute__((sda));
-extern TurretVec g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
-extern TurretBeam g_turret_beam_table[];
-extern struct { u8 pad[0x160]; f32 unk160; s32 pad164, unk168, unk16C; f32 unk170; s32 pad174, unk178; } g_camera_l11_state;
+extern L11TurretMuzzleOffset g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
+extern TurretBeamEntry g_turret_beam_table[];
+extern CameraSystem g_camera_l11_state;
 extern s32 math_is_value_within_step_pal(void *, f32);
 extern char *robot_spawn_debris(void *, void *, void *, s32, f32);
 extern void overlay_set_shared_flag(void);
 extern void hud_add_moby_marker(void *, s32, s32, s32, s32, s32, f32, f32, f32);
 
-
 /* Updates a turret the hero can climb into. While mounted it follows the hero's stick to turn
    and tilt the gun, fires shots with a beam, and lets the hero climb out again (PAL: 50 Hz
    timings). */
 void turret_update_pal(Moby *moby) {
-    TurretVec seat;
-    TurretVec offset;
-    TurretVec work;
-    TurretVec shot;
-    TurretVec muzzle;
-    TurretVec dir;
-    TurretVec rnd;
+    L11TurretMuzzleOffset seat;
+    L11TurretMuzzleOffset offset;
+    L11TurretMuzzleOffset work;
+    L11TurretMuzzleOffset shot;
+    L11TurretMuzzleOffset muzzle;
+    L11TurretMuzzleOffset dir;
+    L11TurretMuzzleOffset rnd;
     TurretVars *vars;
-    TurretBeam *beam;
+    TurretBeamEntry *beam;
     float stick_length;
     float stick_y;
     float yaw;
@@ -65,16 +66,16 @@ void turret_update_pal(Moby *moby) {
     if (g_enemy_freeze_flag || moby->state == 6) return;
     moby->flags &= ~4;
     moby_transform_joint_to_world(moby, 3, &seat);
-    seat.f[2] += 0.4f;
+    seat.unk_000[2] += 0.4f;
     if (moby->state >= 4) {
         if (FastDecTimer(&vars->mount_delay) != 0 && moby->command == 1 &&
             g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT && g_hero.state.current != HERO_STATE_DYING && g_hero_l11_action_block_flag == 0) {
-            qcopy_nc((TurretVec *)g_hero.motion.pos, &seat);
-            qcopy_nc((TurretVec *)g_hero.motion.rot, moby->rot);
-            offset.f[0] = FastCos(g_hero.motion.rot[2]) * -0.4f;
-            offset.f[1] = FastSin(g_hero.motion.rot[2]) * -0.4f;
-            offset.f[2] = 0.0f;
-            FastVecAdd((TurretVec *)g_hero.motion.pos, (TurretVec *)g_hero.motion.pos, &offset);
+            qcopy_nc((L11TurretMuzzleOffset *)g_hero.motion.pos, &seat);
+            qcopy_nc((L11TurretMuzzleOffset *)g_hero.motion.rot, moby->rot);
+            offset.unk_000[0] = FastCos(g_hero.motion.rot[2]) * -0.4f;
+            offset.unk_000[1] = FastSin(g_hero.motion.rot[2]) * -0.4f;
+            offset.unk_000[2] = 0.0f;
+            FastVecAdd((L11TurretMuzzleOffset *)g_hero.motion.pos, (L11TurretMuzzleOffset *)g_hero.motion.pos, &offset);
             FastMemZero16(g_hero.motion.velocity, 0xA0);
             if (g_pad_state.pressed & 0x10) {
                 cam_set_mode_state(0);
@@ -120,7 +121,7 @@ void turret_update_pal(Moby *moby) {
         g_sound_state.owner = moby;
         return;
     case 4:
-        if (vec_distance_xy(moby->position, (TurretVec *)g_hero.motion.pos) < 4.0f) {
+        if (vec_distance_xy(moby->position, (L11TurretMuzzleOffset *)g_hero.motion.pos) < 4.0f) {
             moby->position[2] += ((vars->rest_z - 1.0f) - moby->position[2]) * 0.11f;
             if (g_hero.ground_moby != moby) {
                 yaw = FastAddRotations(vars->yaw_speed,
@@ -138,9 +139,9 @@ void turret_update_pal(Moby *moby) {
                 PlayMobySound(2, 0, moby);
             } else {
                 beam = &g_turret_beam_table[vars->beam];
-                beam->pos[0] = work.f[0];
-                beam->pos[1] = work.f[1];
-                beam->pos[2] = work.f[2];
+                beam->pos[0] = work.unk_000[0];
+                beam->pos[1] = work.unk_000[1];
+                beam->pos[2] = work.unk_000[2];
                 frame = ++vars->beam_frames;
                 if (frame > 40 || !(frame & 4)) {
                     beam->size = 4.0f;
@@ -172,17 +173,17 @@ void turret_update_pal(Moby *moby) {
         } else {
             moby->position[2] = vars->rest_z;
         }
-        work.f[0] = g_hero.stick_x;
+        work.unk_000[0] = g_hero.stick_x;
         invert = -1;
         if (g_hero_invert_flags[0]) invert = 1;
         stick_y = -g_hero.stick_y * invert;
-        work.f[1] = stick_y;
+        work.unk_000[1] = stick_y;
         stick_length = vec_length_xy(&work);
         if (stick_length > 1.0f) {
             divide_vector_xyz(&work, &work, stick_length);
         }
-        vars->yaw_speed += -work.f[0] * 0.0012566373f;
-        if (work.f[0] == 0.0f) vars->yaw_speed = 0.0f;
+        vars->yaw_speed += -work.unk_000[0] * 0.0012566373f;
+        if (work.unk_000[0] == 0.0f) vars->yaw_speed = 0.0f;
         if (vars->yaw_speed != 0.0f) {
             u8 *slot = (u8 *)&g_sound_state + vars->sound * 0x70;
             if (*(u8 **)(slot + 0x88) != moby || !slot[0x74])
@@ -195,8 +196,8 @@ void turret_update_pal(Moby *moby) {
             }
             vars->sound = -1;
         }
-        vars->pitch_speed += -work.f[1] * 0.00045378567f;
-        if (work.f[1] == 0.0f) vars->pitch_speed = 0.0f;
+        vars->pitch_speed += -work.unk_000[1] * 0.00045378567f;
+        if (work.unk_000[1] == 0.0f) vars->pitch_speed = 0.0f;
         moby->rot[2] = FastAddRotations(moby->rot[2], vars->yaw_speed);
         vars->pitch = FastAddRotations(vars->pitch, vars->pitch_speed);
         if (vars->pitch < -0.52359885f) {
@@ -219,18 +220,18 @@ void turret_update_pal(Moby *moby) {
                     moby_transform_joint_to_world(moby, 0, &muzzle);
                     robot_spawn_debris(moby, &shot, &muzzle, 0, 6.0f);
                     PlayMobySound(1, 0, moby);
-                    g_camera_l11_state.unk160 = 0.03f;
-                    g_camera_l11_state.unk168 = 8;
-                    g_camera_l11_state.unk170 = 0.03f;
-                    g_camera_l11_state.unk178 = 6;
-                    g_camera_l11_state.unk16C = 0;
+                    g_camera_l11_state.shake[0].amplitude = 0.03f;
+                    g_camera_l11_state.shake[0].frames = 8;
+                    g_camera_l11_state.shake[1].amplitude = 0.03f;
+                    g_camera_l11_state.shake[1].frames = 6;
+                    g_camera_l11_state.shake[0].frames_max = 0;
                     vars->barrel = 0;
                     for (i = 0; i < 5; i++) {
-                        rnd.q = 0;
-                        rnd.f[0] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.f[1] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.f[2] = math_random_float_range(-1.0f, 1.0f);
-                        dir.q = rnd.q;
+                        *(VecQuad *)rnd.unk_000 = 0;
+                        rnd.unk_000[0] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.unk_000[1] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.unk_000[2] = math_random_float_range(-1.0f, 1.0f);
+                        *(VecQuad *)dir.unk_000 = *(VecQuad *)rnd.unk_000;
                         vec_scale_to_length(&dir, &dir, FastVecLength(&shot) * 0.5799999f);
                         FastVecAdd(&dir, &shot, &dir);
                         vec_scale_to_length(&dir, &dir, math_random_float_range(0.060000002f, 0.120000005f));
@@ -247,18 +248,18 @@ void turret_update_pal(Moby *moby) {
                     moby_transform_joint_to_world(moby, 1, &muzzle);
                     robot_spawn_debris(moby, &shot, &muzzle, 0, 6.0f);
                     PlayMobySound(1, 0, moby);
-                    g_camera_l11_state.unk160 = 0.03f;
-                    g_camera_l11_state.unk168 = 8;
-                    g_camera_l11_state.unk170 = 0.03f;
-                    g_camera_l11_state.unk178 = 6;
-                    g_camera_l11_state.unk16C = 0;
+                    g_camera_l11_state.shake[0].amplitude = 0.03f;
+                    g_camera_l11_state.shake[0].frames = 8;
+                    g_camera_l11_state.shake[1].amplitude = 0.03f;
+                    g_camera_l11_state.shake[1].frames = 6;
+                    g_camera_l11_state.shake[0].frames_max = 0;
                     vars->barrel = 1;
                     for (i = 0; i < 5; i++) {
-                        rnd.q = 0;
-                        rnd.f[0] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.f[1] = math_random_float_range(-1.0f, 1.0f);
-                        rnd.f[2] = math_random_float_range(-1.0f, 1.0f);
-                        dir.q = rnd.q;
+                        *(VecQuad *)rnd.unk_000 = 0;
+                        rnd.unk_000[0] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.unk_000[1] = math_random_float_range(-1.0f, 1.0f);
+                        rnd.unk_000[2] = math_random_float_range(-1.0f, 1.0f);
+                        *(VecQuad *)dir.unk_000 = *(VecQuad *)rnd.unk_000;
                         vec_scale_to_length(&dir, &dir, FastVecLength(&shot) * 0.5799999f);
                         FastVecAdd(&dir, &shot, &dir);
                         vec_scale_to_length(&dir, &dir, math_random_float_range(0.060000002f, 0.120000005f));
@@ -279,12 +280,12 @@ void turret_update_pal(Moby *moby) {
             overlay_set_shared_flag();
             moby_transform_joint_to_world(moby, 2, &work);
             vec_build_spherical_offset(&shot, g_l11_turret_shot_radius, moby->rot[2], vars->pitch);
-            shot.f[2] += g_l11_turret_shot_height_offset;
+            shot.unk_000[2] += g_l11_turret_shot_height_offset;
             FastVecAdd(&muzzle, &work, &shot);
             object_copy_vector_to_selected(&muzzle);
-            dir.f[0] = 0.0f;
-            dir.f[1] = -vars->pitch;
-            dir.f[2] = moby->rot[2];
+            dir.unk_000[0] = 0.0f;
+            dir.unk_000[1] = -vars->pitch;
+            dir.unk_000[2] = moby->rot[2];
             cam_set_state_rotation(&dir);
         }
         hud_add_moby_marker(moby, 0xFF0F0FFF, 0, 0xD, -1, 4, 1.0f, 0.0f, 90.0f);

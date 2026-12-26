@@ -3,16 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/particles/keyframes.h"
 
-typedef struct ParticleSettings {
-    void *colorRange;
-    void *sizeRange;
-    short *frameRange;
-    s32 reserved;
-    s32 frameCount;
-    f32 speed;
-} ParticleSettings;
-extern ParticleSettings g_spray_particle_settings __attribute__((sda));
+extern ParticleKeyframes g_spray_particle_settings __attribute__((sda));
 
 /* Spawns one to five spray particles around the moby (PAL), each with a small random offset
    and a random frame. */

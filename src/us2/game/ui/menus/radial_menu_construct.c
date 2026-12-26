@@ -3,20 +3,12 @@
 #include "structs/weapon_row.h"
 #include "game/particles.h"
 #include "game/ui.h"
+#include "globals/radial_menu_pages.h"
+#include "globals/d001fce0.h"
 
 /* quick_select_screen_construct_pal, the PAL copy of quick_select_screen_construct: the same C, where swap locals *a *f. */
 
-
-/* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
-typedef struct {
-    unsigned int label;
-    int state;
-    char reserved08[16];
-    int item;
-} RecentSlot;
-
-
-extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
+extern RadialMenuPages **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 char *quick_select_screen_construct_us2(UiQuickSelectScreen *object)
@@ -73,13 +65,6 @@ extern const Word2 g_radial_info_left_word_pair_c;
 extern const Word2 g_radial_info_shared_word_pair;
 /* quick_select_screen_add_item follows the menu types below. */
 
-/* a menu's table entry: ten bytes, the value a signed short at offset six */
-typedef struct {
-    char reserved00[6];
-    short value;
-    char reserved08[2];
-} MenuEntry;
-
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
 typedef struct {
     char reserved00[0x814];
@@ -91,14 +76,14 @@ typedef struct {
 
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
-extern MenuEntry D_001FCE0[];
-extern void quick_select_screen_add_item(MenuState *, MenuEntry *, int);
+extern D001fce0 D_001FCE0[];
+extern void quick_select_screen_add_item(MenuState *, D001fce0 *, int);
 /* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
    that already holds it, and calls snd_play_from_global_bank with 4. An item that is 0, has no flag in
    g_item_owned_flags or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
    index at 0x7CC moves on, wrapping after 7. The global's first read falls in a branch slot,
    where the assembler makes it $gp-relative; its other reads are absolute macro loads. */
-void quick_select_screen_add_item(MenuState *self, MenuEntry *table, int columns);
+void quick_select_screen_add_item(MenuState *self, D001fce0 *table, int columns);
 
 /* Moves the selection of a menu's table: the buttons 0x1000 and 0x4000 move the page,
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept

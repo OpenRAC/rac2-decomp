@@ -12,9 +12,11 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef float Vec4[4] __attribute__((aligned(16)));
+typedef float AlignedFloat4[4] __attribute__((aligned(16)));
 typedef float Mat3[12] __attribute__((aligned(16)));
 typedef float Mat4[16] __attribute__((aligned(16)));
 typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } HeroView;
@@ -26,12 +28,12 @@ typedef struct {
     s16 t8;               /* 0x08 */
     s16 tA;               /* 0x0A */
     float fC;             /* 0x0C */
-    Vec4 muzzle_position; /* 0x10 */
+    AlignedFloat4 muzzle_position; /* 0x10 */
     float f20;            /* 0x20 */
     float f24;            /* 0x24 */
     int t28;              /* 0x28 */
     float f2C;            /* 0x2C */
-    Vec4 shot_direction;  /* 0x30 */
+    AlignedFloat4 shot_direction;  /* 0x30 */
     int strong_shake;     /* 0x40 */
     int t44;              /* 0x44 */
     float f48;            /* 0x48 */
@@ -40,7 +42,7 @@ typedef struct {
 } TurretState;
 
 typedef struct {
-    Vec4 pos;             /* 0x00: copied by the request consumer as one quadword */
+    AlignedFloat4 pos;             /* 0x00: copied by the request consumer as one quadword */
     u8 *source;           /* 0x10 */
     int flags;            /* 0x14 */
     u8 b18;               /* 0x18 */
@@ -51,12 +53,10 @@ typedef struct {
     float extra;          /* 0x24: consumed by QueueMobyImpact */
 } Hit;
 
-
 extern u8 g_hero_weapon_id_index NOT_SDA;
 extern u8 g_spread_weapon_rumble_waves[];
 extern u8 g_default_vector[] MACRO_ADDR;
-typedef struct { u8 pad[0x160]; float f160; int pad164; int i168; int i16C; float f170; int pad174; int i178; } Shake;
-extern Shake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern u8 *g_area_hit_targets[];
 extern float g_euler_rotation_params[16] __attribute__((sda));
 extern u16 g_effect_state_param_a __attribute__((sda));
@@ -79,21 +79,20 @@ extern void InitEffectStrips(u8 *, void *, int);
 extern s32 coll_process_hit(void *, f32, s32, void *, s32);
 extern int weapon_fire_damage_ray(u8 *, void *, void *, Hit *);
 
-
 static inline void SetShake(float amount)
 {
-    g_camera_l00_state.f160 = amount;
-    g_camera_l00_state.i168 = 30;
-    g_camera_l00_state.f170 = amount;
-    g_camera_l00_state.i178 = 30;
-    g_camera_l00_state.i16C = 0;
+    g_camera_l00_state.shake[0].amplitude = amount;
+    g_camera_l00_state.shake[0].frames = 30;
+    g_camera_l00_state.shake[1].amplitude = amount;
+    g_camera_l00_state.shake[1].frames = 30;
+    g_camera_l00_state.shake[0].frames_max = 0;
 }
 
 /* Per-frame update of the Blitz Cannon weapon (moby class 2801). It charges while fire is held, flashes and shakes the screen on firing, then hits nearby enemies and sends out 20 random damage bolts. */
 void UpdateSpreadWeapon(Moby *self)
 {
-    Vec4 local_pos;
-    Vec4 world_pos;
+    AlignedFloat4 local_pos;
+    AlignedFloat4 world_pos;
     TurretState *vars = self->pvars;
     int ready;
     u8 *hit_object;
@@ -246,20 +245,20 @@ void UpdateSpreadWeapon(Moby *self)
                         SetShake(0.06f);
                 } else {
                     Hit hit;
-                    Vec4 up;
-                    Vec4 side;
-                    Vec4 fwd;
+                    AlignedFloat4 up;
+                    AlignedFloat4 side;
+                    AlignedFloat4 fwd;
                     Mat3 basis;
                     Mat3 inv;
                     Mat4 rotation_matrix;
-                    Vec4 origin;
-                    Vec4 offset;
+                    AlignedFloat4 origin;
+                    AlignedFloat4 offset;
                     u8 *hit_mobys[20];
                     int saved_hit_data[20];
-                    Vec4 rot;
-                    Vec4 dir;
-                    Vec4 from;
-                    Vec4 to;
+                    AlignedFloat4 rot;
+                    AlignedFloat4 dir;
+                    AlignedFloat4 from;
+                    AlignedFloat4 to;
                     int count, i, nearby_count, nearby_index, clear_index, restore_index;
                     float angle, spread;
 

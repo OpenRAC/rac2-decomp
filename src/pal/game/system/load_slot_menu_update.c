@@ -6,11 +6,8 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "structs/pad.h"
 
-/* load_slot_menu_update_pal, the PAL copy of load_slot_menu_update (src/game/system/load_slot_menu_update.c): the same C, where the
-   flag g_map_state_flag goes through menu_get_pending_value_pal and menu_take_pending_value_pal, the field at g_ui
-   moves to 0x3CF50 and the delay is 0xC0E. Compiled at -G32 like v1.01's unit (config/cflags.txt). */
-typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
 extern MenuSystem g_menu_system;
@@ -69,9 +66,9 @@ int load_slot_menu_update_pal(SaveMenu *menu)
             return 0;
         }
     }
-    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0)
+    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0)
         return 1;
-    if (g_pad_state.flags & 0x10) {
+    if (g_pad_state.pressed_unmasked & 0x10) {
         return menu_go_back();
     }
     if (g_save_menu_screen == 9)
@@ -102,9 +99,9 @@ done:
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
     if (menu->flags & 1)
-        buttons = g_pad_state.alt;
+        buttons = g_pad_state.raw_pressed;
     else
-        buttons = g_pad_state.flags;
+        buttons = g_pad_state.pressed_unmasked;
     menu->cursor = g_save_slot_cursor;
     if ((buttons & 0x1000) && g_save_slot_cursor != 0)
         menu->cursor = g_save_slot_cursor - 1;

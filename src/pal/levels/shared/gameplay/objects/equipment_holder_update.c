@@ -138,7 +138,7 @@ void equipment_holder_update_pal(Moby *obj)
         state->unk_1F8 = equipment_spawn_part_moby(obj, 0.05f, 1, part_class);
         if (state->unk_1F4) *(int *)(state->unk_1F4 + 0x98) = 0;
         if (state->unk_1F8) *(int *)(state->unk_1F8 + 0x98) = 0;
-        if (table_find_last_used_entry(3)) {
+        if (ship_item_get_owned_level(3)) {
             selector = (g_equipment_bits >> 7) & 3;
             part_class = g_equipment_part_class_e[selector];
             if (part_class) {
@@ -154,11 +154,11 @@ void equipment_holder_update_pal(Moby *obj)
         state->unk_208 = equipment_spawn_part_moby(obj, 0.05f, 1, part_class);
         if (state->unk_204) *(int *)(state->unk_204 + 0x98) = 0;
         if (state->unk_208) *(int *)(state->unk_208 + 0x98) = 0;
-        if (table_find_last_used_entry(4) != -1) {
+        if (ship_item_get_owned_level(4) != -1) {
             state->unk_274 = equipment_spawn_part_moby(obj, 0.05f, 0, 0x10E2);
             if (state->unk_274) *(int *)(state->unk_274 + 0x98) = 0;
         }
-        if (table_find_last_used_entry(5) != -1) {
+        if (ship_item_get_owned_level(5) != -1) {
             state->unk_278 = equipment_spawn_part_moby(obj, 0.05f, 0, 0x10E4);
             if (state->unk_278) *(int *)(state->unk_278 + 0x98) = 0;
         }

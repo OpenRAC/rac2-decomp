@@ -8,7 +8,7 @@
 extern struct {
     char prefix[0x140];
     float pos[4];
-} D_L01_001B9380;
+} g_camera_l01_state;
 
 
 extern float g_open_air_blend __attribute__((sda));

@@ -13,6 +13,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "structs/usage_stat.h"
 
 extern int g_frame_l00_counter __attribute__((section(".sdata")));
 /* part_emit_sparkle_pal, the PAL copy of part_emit_sparkle: the same C, where the kind, duration and size take the 50 Hz scale, 0.016666668f becomes 0.020000001f and 0.0011111111f becomes 0.0016000001f. */
@@ -121,9 +122,7 @@ void spark_particle_update_pal(Moby *object)
 }
 
 /* visibomb_gun_update_pal, the PAL copy of visibomb_gun_update: the same C, where 40, 23 and 60 become 33, 19 and 50, and the time stat takes the 50 Hz scale at each read. */
-/* Partial resident view: only fields observed by the launch gate are named. */
-typedef struct { char pad00[0xA8]; unsigned short launches; char padAA[2]; unsigned int bestTime, mask; } LaunchStats;
-extern LaunchStats g_statistics_table;
+extern UsageStat g_statistics_table[];
 extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern unsigned int g_current_map_index[] __attribute__((sda));
@@ -160,10 +159,10 @@ void visibomb_gun_update_pal(Moby *actor) {
         if (actor->next_seq != 3) anim_start_blended_pal(actor, 3, 0, 0);
         level_start_timed_object_once_pal();
         *(char **)&state->missile = visibomb_create_missile_pal(actor, (char *)point, heading, pitch);
-        if (g_statistics_table.launches < 0xFFFF) g_statistics_table.launches++;
-        if (g_statistics_table.bestTime < (((int)(g_frame_counter) * 5 + 2) / 6)) g_statistics_table.bestTime = (((int)(g_frame_counter) * 5 + 2) / 6);
-        g_statistics_table.mask |= 1U << g_current_map_index[0];
-        g_statistics_table.mask |= 0x80000000;
+        if (g_statistics_table[14].count < 0xFFFF) g_statistics_table[14].count++;
+        if (g_statistics_table[14].last_time < (((int)(g_frame_counter) * 5 + 2) / 6)) g_statistics_table[14].last_time = (((int)(g_frame_counter) * 5 + 2) / 6);
+        g_statistics_table[14].level_mask |= 1U << g_current_map_index[0];
+        g_statistics_table[14].level_mask |= 0x80000000;
         state->fire_delay = 50;
         goto finish;
     }

@@ -12,7 +12,7 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/audio.h"
-
+#include "globals/vendor_price_table.h"
 
 /* An offset from a macro-addressed symbol is two words long and never fills a
    delay slot, while a bare macro-addressed scalar can. Retail shows both. */
@@ -27,12 +27,9 @@ extern s32 g_player_bolts MACRO_ADDR; /* the player's bolts */
 extern s32 g_spark_effect_state MACRO_ADDR, g_linked_moby_base MACRO_ADDR, g_moby_l17_pool MACRO_ADDR;
 extern u8 g_request_l17_queue[];
 
-/* The two prices, read as scalars and as members of their table. */
-typedef struct { char pad[0x30]; s32 lo; s32 hi; } PriceTable;
-extern PriceTable g_vendor_l17_price_table;
+extern VendorPriceTable g_vendor_l17_price_table;
 extern s32 g_vendor_price_low NOT_SDA, g_vendor_price_high NOT_SDA;
 #define PRICE_LT(m) (g_price_use_high_flag ? (m) < g_vendor_price_high : (m) < g_vendor_price_low)
-
 
 /* A constant rate reaches the argument register directly, so each call loads it again. */
 static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, float rate) {
@@ -90,21 +87,21 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
     case 3:
         {
             s32 bolts = g_player_bolts;
-            if (g_price_use_high_flag ? g_vendor_l17_price_table.hi < bolts : g_vendor_l17_price_table.lo < bolts) {
+            if (g_price_use_high_flag ? g_vendor_l17_price_table.unk_034 < bolts : g_vendor_l17_price_table.unk_030 < bolts) {
                 moby_set_state(obj, 4, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d7, g_price_use_high_flag ? g_vendor_l17_price_table.hi : g_vendor_l17_price_table.lo, -1);
+            text_print_localized_formatted(0x27d7, g_price_use_high_flag ? g_vendor_l17_price_table.unk_034 : g_vendor_l17_price_table.unk_030, -1);
             level_apply_index_for_key(obj);
         }
         break;
     case 4:
         {
             s32 bolts = g_player_bolts;
-            if (g_price_use_high_flag ? bolts < g_vendor_l17_price_table.hi : bolts < g_vendor_l17_price_table.lo) {
+            if (g_price_use_high_flag ? bolts < g_vendor_l17_price_table.unk_034 : bolts < g_vendor_l17_price_table.unk_030) {
                 module_call_table_handler(180);
                 moby_set_state(obj, 3, -1);
                 break;
@@ -112,7 +109,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d8, g_price_use_high_flag ? g_vendor_l17_price_table.hi : g_vendor_l17_price_table.lo, -1);
+            text_print_localized_formatted(0x27d8, g_price_use_high_flag ? g_vendor_l17_price_table.unk_034 : g_vendor_l17_price_table.unk_030, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l17_queue, 0x8a)) {
                 req_push_queue(g_request_l17_queue, 0x12);

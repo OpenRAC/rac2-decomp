@@ -39,7 +39,7 @@ int UpdateAimTurn_pal(Moby *object, char *target) {
     vec_clear_128(&local.zero);
     ((float *)&local.zero)[3] = 1.0f;
     state->joint26_part.absolute = 1;
-    *(VecQuad *)state->joint26_part.quat = local.zero;
+    *(VecQuad *)state->joint26_part.quat.f = local.zero;
     moby_transform_joint_point(object, 39, (char *)local.matrix);
     qcopy(&g_mothership_shot_origin, &local.matrix[3]);
     qcopy(&g_mothership_aim_direction, local.matrix);
@@ -47,7 +47,7 @@ int UpdateAimTurn_pal(Moby *object, char *target) {
     local.axis = 0;
     ((float *)&local.axis)[2] = 1.0f;
     ((float *)&local.axis)[3] = 1.0f;
-    FastVecScale(state->joint26_part.offset, (char *)&local.axis,
+    FastVecScale(state->joint26_part.offset.f, (char *)&local.axis,
         (float)g_shield_fade_frames * g_shield_fade_time_scale * g_shield_fade_extra_scale);
     moby_transform_joint_to_world(object, 42, (char *)&local.axis);
     FastVecSub((char *)&local.aim_direction, target, (char *)&local.axis);
@@ -70,7 +70,7 @@ int UpdateAimTurn_pal(Moby *object, char *target) {
         else state->speed = speed;
         state->body_turn = FastAddRotations(state->body_turn, state->speed);
         if (state->joint27_part.attached == 0) AttachManipulator((unsigned char *)object, 39, &state->joint27_part);
-        build_axis_rotation_quaternion(state->joint27_part.quat, 1, state->body_turn);
+        build_axis_rotation_quaternion(state->joint27_part.quat.f, 1, state->body_turn);
         state->body_turn = fast_subtract_rotations(state->body_turn, state->speed * 0.0003490659f);
         mothership_turn_joints_pal(object, 1.0f, 1.0f);
         return 1;
@@ -81,7 +81,7 @@ int UpdateAimTurn_pal(Moby *object, char *target) {
         if (state->body_turn > 0.0f) {
             state->body_turn += state->speed;
             if (state->joint27_part.attached == 0) AttachManipulator((unsigned char *)object, 39, &state->joint27_part);
-            build_axis_rotation_quaternion(state->joint27_part.quat, 1, state->body_turn);
+            build_axis_rotation_quaternion(state->joint27_part.quat.f, 1, state->body_turn);
             state->body_turn = fast_subtract_rotations(state->body_turn, state->speed * 0.0003490659f);
             mothership_turn_joints_pal(object, -1.0f, -1.0f);
         }

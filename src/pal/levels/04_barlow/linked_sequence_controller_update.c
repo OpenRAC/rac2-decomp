@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 /* linked_sequence_controller_update_pal, the PAL copy of linked_sequence_controller_update: the same C, where hero_reset_position_and_direction
    becomes hero_reset_position_and_direction_pal. */
 #include "pvars/barlow_linked_sequence.h"
@@ -11,15 +12,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-typedef struct {
-    char pad[0x284];
-    char *target;
-    int timer;
-} HeroD740;
-
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char *g_linked_record_table[] __attribute__((sda));
-extern HeroD740 g_camera_l04_state;
+extern CameraSystem g_camera_l04_state;
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
@@ -136,9 +131,9 @@ void linked_sequence_controller_update_pal(Moby *moby)
             obj_b = g_moby_l04_pool + (vars->second_part << 8);
             obj_a->behavior = 4;
             obj_a->state = 17;
-            if (!g_camera_l04_state.target) {
-                g_camera_l04_state.target = obj_b;
-                g_camera_l04_state.timer = 0;
+            if (!g_camera_l04_state.follow.look_moby) {
+                g_camera_l04_state.follow.look_moby = obj_b;
+                g_camera_l04_state.follow.look_frames = 0;
             }
             obj_a->collision = obj_a->pclass->collision;
             {

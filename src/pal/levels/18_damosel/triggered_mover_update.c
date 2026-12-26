@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "globals/waypoint_entry.h"
 /* triggered_l18_mover_update_pal, the PAL copy of triggered_l18_mover_update: the same C, where rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename hero_detach_from_object becomes hero_detach_from_object_pal; expr 0.083333336f becomes 0.10000001f; wrap F(state,0x84) (({e}) * 5.0f + 2.0f) * 0.16666667f; wrap ((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f (({e}) * . */
 #include "pvars/damosel_triggered_mover.h"
 #include "structs/moby.h"
@@ -18,8 +19,7 @@ extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
 typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
 extern FlagTable g_trigger_l18_flags;
-typedef struct { u8 prefix[0x30]; float position[4]; u8 middle[0x30]; float rotation[4]; } Transform;
-extern Transform *g_waypoint_table MACRO_ADDR;
+extern WaypointEntry *g_waypoint_table MACRO_ADDR;
 extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);

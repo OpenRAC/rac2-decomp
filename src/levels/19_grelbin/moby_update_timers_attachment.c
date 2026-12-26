@@ -14,9 +14,9 @@
 #include "game/save.h"
 #include "game/hero.h"
 #include "game/text.h"
+#include "globals/player_stats.h"
 
 extern float g_attachment_timer_param __attribute__((sda));
-
 
 /* Ticks two timers in the object's data, counts up its age, and refreshes its attached effect. */
 void moby_update_timers_attachment(char *moby)
@@ -39,7 +39,6 @@ extern char *g_linked_object_table[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_request_l19_queue[];
-
 
 /* Per-frame update for a warp trigger (class 4711). When triggered it fades the screen and moves the hero to a linked spot. */
 void warp_trigger_update(Moby *moby)
@@ -104,8 +103,6 @@ extern float g_warp_trigger_speed_out __attribute__((sda)), g_warp_trigger_blend
 extern float g_warp_trigger_height_range __attribute__((sda)), g_warp_trigger_reset_value __attribute__((sda));
 extern float g_warp_trigger_lift_rate __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-/* Player stats: the pending bolt credit at +0x1C. */
-typedef struct { u8 pad0[0x1C]; int pendingBolts; } PlayerStats;
 extern PlayerStats g_player_stats MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
@@ -173,7 +170,7 @@ void UpdateHomingCollectible(Moby *object)
                 }
                 DeleteMoby(vars->linked);
             }
-            g_player_stats.pendingBolts++;
+            g_player_stats.pending_bolts++;
             snd_play_from_class_bank(3, 0, object, 0x11C7);
             DeleteMoby(object);
             if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[ITEM_COMMANDO_SUIT]) {

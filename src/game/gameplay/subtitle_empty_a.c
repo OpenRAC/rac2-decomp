@@ -8,6 +8,13 @@
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "structs/usage_stat.h"
+#include "globals/subtitle_state.h"
+#include "globals/subtitle_entry.h"
+#include "globals/hud_elements.h"
+#include "globals/update_record_entry.h"
+#include "globals/voice_line_request.h"
+#include "structs/disc_table.h"
 
 extern int hud_close_element_by_key(int key);
 extern void hud_queue_hint_message(int key, int value);
@@ -18,10 +25,7 @@ void hud_queue_hint_message(int, int);
 
 extern void hud_load_element_from_table(char *, int);
 
-/* Update the measured fields of the first matching key among13records. */
-typedef struct { unsigned int fields[25]; int key; unsigned int busy; unsigned int tail[9]; } UpdateRecord;
-
-extern UpdateRecord g_update_record_table[13];
+extern UpdateRecordEntry g_update_record_table[13];
 
 typedef struct {
     char pad0[0x8];
@@ -45,44 +49,35 @@ typedef struct {
     void *unk80;
 } HudElem;
 
-
 /* Does nothing (empty stub). */
 void subtitle_empty_a(void)
 {
 }
-
-typedef struct {
-    int active;
-    int timer;
-    char pad08[0x18];
-    int entryIndex;
-    int pending;
-} SubtitleState;
 
 extern SubtitleState g_subtitle_state;
 
 /* Makes the subtitle on screen start closing, depending on how far along it is. */
 void subtitle_begin_close(void)
 {
-    switch (g_subtitle_state.active) {
+    switch (g_subtitle_state.state) {
     case 0:
         g_subtitle_state.pending = -1;
         return;
     case 1:
     case 2:
-        g_subtitle_state.active = 7;
+        g_subtitle_state.state = 7;
         g_subtitle_state.timer = 0;
         return;
     case 3:
-        g_subtitle_state.active = 7;
+        g_subtitle_state.state = 7;
         g_subtitle_state.timer = 0;
         return;
     case 4:
-        g_subtitle_state.active = 6;
+        g_subtitle_state.state = 6;
         g_subtitle_state.timer = 4 - g_subtitle_state.timer;
         return;
     case 5:
-        g_subtitle_state.active = 6;
+        g_subtitle_state.state = 6;
         g_subtitle_state.timer = 0;
         return;
     case 7:
@@ -90,54 +85,46 @@ void subtitle_begin_close(void)
     }
 }
 
-typedef struct { int active; char reserved04[0x20]; int key; int selection; char reserved2C[0x14]; int value40; int value44; } SelectorState;
-typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;
-extern SelectorState g_voice_line_request;
-extern SelectorRow g_subtitle_history[];
+extern VoiceLineRequest g_voice_line_request;
+extern UsageStat g_subtitle_history[];
 /* Queues a spoken line with subtitles, but only if no line is playing or waiting. Returns 1 if it was accepted, otherwise 0. */
 int subtitle_request_voice_line(int key, int selection)
 {
-    SelectorState *state = &g_voice_line_request;
+    VoiceLineRequest *state = &g_voice_line_request;
     if (state->active == 0 && state->key == -1 && g_music_state.secondary.handle == 0 &&
-        g_music_state.queued_secondary_track == -1 && g_subtitle_history[selection].key != 65535) {
+        g_music_state.queued_secondary_track == -1 && g_subtitle_history[selection].count != 65535) {
         state->key = key;
         state->selection = selection;
-        state->value40 = 0;
-        state->value44 = 0;
+        state->unk_040 = 0;
+        state->unk_044 = 0;
         return 1;
     }
     return 0;
 }
 
-
-typedef struct { int unk00; int unk04; int id; int unk0C; } TextEntry;
-
-typedef struct { char pad00[0x2A20]; int voiceFlags[1]; } DiscToc;
-
-extern TextEntry *g_subtitle_entries __attribute__((sda));
-extern DiscToc g_copy_setup_data;
+extern SubtitleEntry *g_subtitle_entries __attribute__((sda));
+extern DiscTable g_disc_table;
 
 /* Stops the current subtitle and clears its state. Also marks its voice line as finished if it was playing. */
 void subtitle_clear_state(void)
 {
     int voiceId;
 
-    if (g_subtitle_state.active == 0)
+    if (g_subtitle_state.state == 0)
         return;
-    if (g_subtitle_state.entryIndex != -1) {
-        voiceId = g_subtitle_entries[g_subtitle_state.entryIndex].id;
-        if (voiceId != -1 && g_copy_setup_data.voiceFlags[voiceId] != 0 &&
+    if (g_subtitle_state.entry != -1) {
+        voiceId = g_subtitle_entries[g_subtitle_state.entry].unk_008;
+        if (voiceId != -1 && g_disc_table.help_speech[0][voiceId] != 0 &&
             voiceId == g_music_state.secondary.track - 6000) {
             if ((unsigned short)g_music_state.secondary.state != STREAM_STOPPING && (unsigned short)g_music_state.secondary.state != STREAM_ENDED)
                 g_music_state.secondary.state = STREAM_STOP;
         }
     }
-    g_subtitle_state.active = 0;
+    g_subtitle_state.state = 0;
     g_subtitle_state.pending = -1;
-    g_subtitle_state.entryIndex = -1;
+    g_subtitle_state.entry = -1;
     g_subtitle_state.timer = 0;
 }
-
 
 /* Does nothing (empty stub). */
 void subtitle_empty_b(void)
@@ -187,7 +174,7 @@ void text_mark_entry_recent(short id)
 
 /* Queues a pop-up hint when event 0x17 or 0x19 happens. */
 void
-func_0028A130(int eventId)
+script_queue_hint_for_event(int eventId)
 {
   if (eventId == 0x17)
     hud_queue_hint_message(0x9f3, 0x4a);
@@ -221,7 +208,6 @@ void hud_queue_hint_message(int key, int value)
         g_hint_message_count[0]++;
     }
 }
-
 
 typedef struct {
     int value;
@@ -465,7 +451,6 @@ void DrawBoltCounterDeltas(void)
     }
 }
 
-
 /* The HUD arena at D_001B1870, RAC1's HudState at D_0019A4E8 (src/game/hud.c): heap_cur and
  * heap_end are D_001B1880/D_001B1884, the texture tables follow. Its fields are read at an
  * offset from the arena's name: such a macro load has length 2, so reorg leaves it out of slots. */
@@ -568,7 +553,6 @@ void LoadStashedHudBanks(int mode)
     }
 }
 
-
 extern int g_hud_address __attribute__((section(".sdata")));
 extern void gfx_upload_image_to_vram(unsigned int, int, int, int, int, int);
 
@@ -659,8 +643,7 @@ void hud_finish_element_setup(char *element)
     *(int *)(element + 0x68) = 0;
 }
 
-typedef struct { unsigned char pad00[0x64]; int key; unsigned char pad68[0x28]; } SearchRow;
-extern SearchRow g_hud_elements[];
+extern HudElements g_hud_elements[];
 
 /* Resets all 13 HUD elements. */
 void hud_reset_elements(void)
@@ -693,7 +676,6 @@ int hud_close_element_by_key(int key)
     }
     return 0;
 }
-
 
 /* findfirstmatchingkey among13records and writefield24 plusfield04 whenword68clear */
 /* Sets the target value of the HUD element that has this key. */
@@ -848,7 +830,6 @@ void hud_update_counter_element(HudElem *element)
     }
     hud_pick_anim_frame((char *)element + 0x40);
 }
-
 
 extern void resident_msg_box_init_long(int, int);
 

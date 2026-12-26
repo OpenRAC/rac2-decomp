@@ -4,18 +4,12 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/text.h"
+#include "globals/gorn_challenge_vars.h"
 
 extern void gorn_finish_challenge_stage(u8 *a0, s32 a1);
 
 extern s32 g_cutscene_l15_started_flag __attribute__((sda));
-typedef struct StageState {
-    s32 initial;
-    s32 pad04[3];
-    s32 active;
-    s32 pad14[6];
-    s32 timer;
-} StageState;
-extern StageState g_gorn_challenge_vars;
+extern GornChallengeVars g_gorn_challenge_vars;
 extern s32 g_gorn_challenge_count;
 extern u8 *g_scene_object_base;
 

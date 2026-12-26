@@ -6,6 +6,8 @@
 #include "game/save.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "structs/pad.h"
+#include "globals/page_title_save_question.h"
 
 /* save_slot_menu_update_with_confirm in its own unit, a sibling of save_slot_menu_update (save_slot_menu_update.c): the save-slot
    menu's handler. -O2 -G32 -Wa,-G32 like its siblings (config/cflags.txt). The screen for the
@@ -14,13 +16,11 @@
    merges its two identical outcomes after life analysis, which leaves retail's dead
    `andi 0x2000` there. */
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0xC4]; char *screen; int fe4; char pe8[0x4C]; int fallback; int busy; int delay; char p140[0x24]; int ready; } MenuRoot;
-typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
-typedef struct { char p00[0x12C]; int f12c; } SaveScreen;
 
 extern PadState g_pad_state;
-extern SaveScreen g_page_title_save_question;
-extern SaveScreen g_page_save_at_end_question;
+extern PageTitleSaveQuestion g_page_title_save_question;
+extern PageTitleSaveQuestion g_page_save_at_end_question;
 extern int g_save_menu_cursor[];
 extern UiState *g_ui;
 extern int g_map_state_flag;
@@ -51,9 +51,9 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
     oldCursor = menu->cursor;
     if (g_ui != 0)
         popup_set_row(&g_ui->popup, oldCursor);
-    if (menu->stage == 0 && g_menu_system.previous == (char *)&g_page_title_save_question && ((SaveScreen *)g_menu_system.previous)->f12c != 0)
+    if (menu->stage == 0 && g_menu_system.previous == (char *)&g_page_title_save_question && ((PageTitleSaveQuestion *)g_menu_system.previous)->unk_12C != 0)
         menu->stage = 1;
-    if (menu->stage == 0 && g_menu_system.previous == (char *)&g_page_save_at_end_question && ((SaveScreen *)g_menu_system.previous)->f12c != 0)
+    if (menu->stage == 0 && g_menu_system.previous == (char *)&g_page_save_at_end_question && ((PageTitleSaveQuestion *)g_menu_system.previous)->unk_12C != 0)
         menu->stage = 1;
     if (menu->stage == 1) {
         if (menu->flags & 0x2000)
@@ -102,9 +102,9 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
         g_menu_panel_active = 0;
         return 0;
     }
-    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0 && g_menu_panel_flag == 0)
+    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0 && g_menu_panel_flag == 0)
         return 1;
-    if ((g_pad_state.flags & 0x10) && g_menu_panel_flag == 0) {
+    if ((g_pad_state.pressed_unmasked & 0x10) && g_menu_panel_flag == 0) {
         return menu_go_back();
     }
     if (g_save_menu_screen == 9)
@@ -144,9 +144,9 @@ done:
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
     if (menu->flags & 1)
-        buttons = g_pad_state.alt;
+        buttons = g_pad_state.raw_pressed;
     else
-        buttons = g_pad_state.flags;
+        buttons = g_pad_state.pressed_unmasked;
     menu->cursor = g_save_slot_cursor;
     if ((buttons & 0x1000) && g_save_slot_cursor != 0)
         menu->cursor = g_save_slot_cursor - 1;

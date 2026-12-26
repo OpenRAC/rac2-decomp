@@ -6,14 +6,14 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/particles.h"
+#include "globals/spark_entry.h"
 
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/thrown_burst.h"
 #include "structs/vector.h"
 extern int g_thrown_burst_initialized __attribute__((sda));
-typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
-extern ParticleRecord g_spark_records[100];
+extern SparkEntry g_spark_records[100];
 extern char g_coll_hit_position[0x30];
 extern void SpawnObjectParticle_pal(void *, void *, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);

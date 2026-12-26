@@ -2,6 +2,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "globals/save_slot_rows.h"
 /* save_slot_list_draw_pal, the PAL copy of save_slot_list_draw (src/game/render/draw_menu_check_box.c): the same C, where the empty
    slot's string is 0xE39, the date prints day first, and the score is printed plain and right-aligned through
    text_draw_right_aligned_medium, with its thousands separators drawn over it one at a time: ',' or '.' chosen by the language
@@ -12,27 +13,16 @@ extern void SetupGifPaging(int);
 extern int g_save_menu_screen;
 extern MenuSystem g_menu_system;
 
-/* One save-slot summary row of the save context at g_memcard_state (28 bytes). */
-typedef struct {
-    int state;              /* -1: empty slot */
-    int score;
-    int extra;
-    int ticks;              /* play time, 60 per second */
-    unsigned char pad[4];
-    unsigned char date[4];
-    int unknown;
-} SaveRow;
-
 typedef struct {
     int head[12];
-    SaveRow records[4];     /* g_save_slot_rows */
+    SaveSlotRows records[4];     /* g_save_slot_rows */
     unsigned char gap[0x15C - 0xA0];
     int mode;
     int unknown160;
     int selected;
 } SaveData;
 
-extern SaveRow g_save_slot_rows[];
+extern SaveSlotRows g_save_slot_rows[];
 
 /* GP-relative layout coefficients of the save-slot panel. */
 extern int g_save_slot_line_height __attribute__((sda)); /* line height */
@@ -75,7 +65,7 @@ extern int sprintf(char *, char *, ...);
 int save_slot_list_draw_pal(char *menu)
 {
     char text[80];
-    SaveRow *record;
+    SaveSlotRows *record;
     SaveData *context;
     int y, hours, minutes, score, extra, color, i;
     int digits, value, comma, dx, dy, icon_width, score_x;

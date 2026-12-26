@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/usage_stat.h"
-#include "pvars/guard.h"
+#include "pvars/trooper.h"
 #include "pvars/mutant_squirrel.h"
 #include "pvars/todano_subtitle_triggers.h"
 #include "structs/moby.h"
@@ -36,8 +36,6 @@ extern f32 g_slot_timer_effect_param __attribute__((sda));
 
 extern s32 FastDecTimer(void *arg0);
 
-
-extern void func_3296A8(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3);
 
 /* Walks the measured table of the given index down to its terminator. */
 s32 space_tourist_all_idle(s32 list_index) {
@@ -86,23 +84,23 @@ void sub_object_start_move(Moby *object, u8 *source_obj, u8 *dims, s32 first_ent
 
 /* Steps the measured slot timer and restarts the tracked sub-object. */
 void slot_timers_update(Moby *object) {
-    GuardVars *state = object->pvars;
+    TrooperVars *state = object->pvars;
     u16 age;
 
-    if (*(u8 *)((u8 *)state + 0x2EA) != 0) {
-        *(u8 *)((u8 *)state + 0x2EA) = 0;
-        if (*(s16 *)&state->head_turn.manip.joint < g_slot_timer_threshold)
-            *(s16 *)&state->head_turn.manip.joint = math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max);
+    if (state->was_woken != 0) {
+        state->was_woken = 0;
+        if (*(s16 *)&state->alert_timer < g_slot_timer_threshold)
+            *(s16 *)&state->alert_timer = math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max);
     }
-    if (FastDecTimer((s16 *)&state->head_turn.manip.joint) == 0)
-        *(u16 *)&state->head_turn.manip.next = g_slot_timer_reset_value;
-    FastDecTimer(&state->head_turn.manip.scale_on);
+    if (FastDecTimer(&state->alert_timer) == 0)
+        *(u16 *)&state->look_timer = g_slot_timer_reset_value;
+    FastDecTimer(&state->attack_delay);
     FastDecTimer((u8 *)state + 0x2E6);
-    FastDecTimer((u16 *)&state->head_turn.manip.next);
+    FastDecTimer(&state->look_timer);
     age = object->state_time;
     if (age <= 0xFFFE)
         object->state_time = age + 1;
-    func_3296A8(*(void **)&state->head_turn.manip.quat[2], (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
+    ((void (*)(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3))joint_turn_set_cheat_scale)(*(void **)&state->torso, (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
 }
 
 extern u8 *g_tracked_object_ptr __attribute__((sda));

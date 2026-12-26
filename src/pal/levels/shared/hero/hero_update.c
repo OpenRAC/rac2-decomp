@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "globals/hero_tuning_block.h"
 
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -22,15 +23,7 @@ extern void UpdateDelayedSounds_pal(void);
 extern void UpdateHeroGlowAndExtraManipulators_pal(void);
 extern void UpdateHeroJointEffect_pal(void);
 extern void hero_update_held_object_pal(void);
-typedef struct {
-    char pad0[0x11DC]; float rate;
-    char pad11e0[0x12F8 - 0x11E0]; float negative_angle;
-    char pad12fc[0x1334 - 0x12FC]; float field1334, field1338;
-    char pad133c[0x13EC - 0x133C]; float field13ec;
-    char pad13f0[0x1458 - 0x13F0]; float angle;
-    char pad145c[0x1494 - 0x145C]; float field1494, field1498;
-} UpdateCamera;
-extern UpdateCamera g_hero_tuning_block;
+extern HeroTuningBlock g_hero_tuning_block;
 extern int g_hero_flag_a;
 extern volatile unsigned char g_cheat_big_head_clank[] MACRO_ADDR;
 extern float g_hero_update_rate __attribute__((sda));
@@ -72,16 +65,16 @@ void hero_update_pal(void) {
                 if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
                     {
-                        UpdateCamera *camera = &g_hero_tuning_block;
-                        camera->field1498 = 0.38880002f;
-                        camera->field1494 = 0.053280003f;
-                        camera->field1334 = 0.036000002f;
-                        camera->field1338 = 0.38880002f;
+                        HeroTuningBlock *camera = &g_hero_tuning_block;
+                        camera->unk_1498 = 0.38880002f;
+                        camera->unk_1494 = 0.053280003f;
+                        camera->unk_1334 = 0.036000002f;
+                        camera->unk_1338 = 0.38880002f;
                     }
                     if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->lock_dir, 0);
                     else angle = fast_subtract_rotations(hero->lock_yaw, hero->motion.rot[2]);
                     {
-                        UpdateCamera *camera = &g_hero_tuning_block;
+                        HeroTuningBlock *camera = &g_hero_tuning_block;
                         camera->angle = angle;
                         camera->negative_angle = -angle;
                     }
@@ -118,7 +111,7 @@ void hero_update_pal(void) {
         char *hero = pos - 0x80;
         coll_clear_map_bits_around_pos(pos);
         if (*(u8 *)(hero + 0x22B4) == 2) {
-            if (*g_cheat_big_head_clank) g_hero_tuning_block.field13ec = g_hero_update_rate * 1.4f;
+            if (*g_cheat_big_head_clank) g_hero_tuning_block.unk_13EC = g_hero_update_rate * 1.4f;
             if (*(short *)(hero + 0x1E2) < 10000) ++*(u16 *)(hero + 0x1E2);
             UpdateHeroGlowAndExtraManipulators_pal();
             companion_update_carry_anim();

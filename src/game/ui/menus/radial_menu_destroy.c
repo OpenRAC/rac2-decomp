@@ -8,13 +8,12 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/moby.h"
-
+#include "globals/radial_menu_pages.h"
+#include "globals/d001fce0.h"
 
 extern int map_page_frame_draw();
 
-
 extern void planet_screen_draw_counters();
-
 
 extern char *func_L00_0042BAD0_6(u8 *);
 
@@ -24,18 +23,8 @@ extern char *func_L00_0042C290_6(u8 *);
 
 extern unsigned long long option_list_construct(u8 *);
 
-
-/* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
-typedef struct {
-    unsigned int label;
-    int state;
-    char reserved08[16];
-    int item;
-} RecentSlot;
-
-
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
+extern RadialMenuPages **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 /* Tears down the radial menu by calling the cleanup of each of its parts in turn. */
@@ -99,7 +88,6 @@ char *quick_select_screen_construct(UiQuickSelectScreen *object)
     return object;
 }
 
-
 /* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
    o + 0x17C set up by sprite_set_image just before f[10] takes it. */
 typedef struct { unsigned int lo; unsigned int hi; } Word2;
@@ -152,7 +140,6 @@ void quick_select_screen_draw_weapon_grid(UiQuickSelectScreen *menu)
     DrawItemGrid(descriptor);
 }
 
-
 extern const Word2 g_radial_info_second_word_pair_a;
 extern const Word2 g_radial_info_second_word_pair_b;
 extern const Word2 g_radial_info_second_word_pair_c;
@@ -201,44 +188,36 @@ void quick_select_screen_draw_gadget_grid(UiQuickSelectScreen *menu)
 
 /* quick_select_screen_add_item follows the menu types below. */
 
-
-/* a menu's table entry: ten bytes, the value a signed short at offset six */
-typedef struct {
-    char reserved00[6];
-    short value;
-    char reserved08[2];
-} MenuEntry;
-
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
 
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
-extern MenuEntry D_001FCE0[];
-extern void quick_select_screen_add_item(UiQuickSelectScreen *, MenuEntry *, int);
+extern D001fce0 D_001FCE0[];
+extern void quick_select_screen_add_item(UiQuickSelectScreen *, D001fce0 *, int);
 
 /* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
    that already holds it, and calls snd_play_from_global_bank with 4. An item that is 0, has no flag in
    g_item_owned_flags or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
    index at 0x7CC moves on, wrapping after 7. The global's first read falls in a branch slot,
    where the assembler makes it $gp-relative; its other reads are absolute macro loads. */
-void quick_select_screen_add_item(UiQuickSelectScreen *self, MenuEntry *table, int columns)
+void quick_select_screen_add_item(UiQuickSelectScreen *self, D001fce0 *table, int columns)
 {
-    int item = table[self->column + self->row * columns].value;
+    int item = table[self->column + self->row * columns].unk_006;
 
     if (item && g_item_owned_flags[item] && g_weapon_table[g_item_slot_to_record[item]].icon != 0xEA7E) {
         int next = self->next_slot == 7 ? 0 : self->next_slot + 1;
         int i;
         for (i = 0; i < 8; i++) if ((*g_radial_menu_pages[0])[i].item == item) break;
         if (i < 8) {
-            RecentSlot **list = g_radial_menu_pages[0];
+            RadialMenuPages **list = g_radial_menu_pages[0];
             (*list)[i].item = 0;
-            (*list)[i].label = g_weapon_table[g_item_slot_to_record[(*list)[i].item]].icon;
+            (*list)[i].icon = g_weapon_table[g_item_slot_to_record[(*list)[i].item]].icon;
         }
         {
-            RecentSlot **list = g_radial_menu_pages[0];
-            (*list)[next].label = g_weapon_table[g_item_slot_to_record[item]].icon;
+            RadialMenuPages **list = g_radial_menu_pages[0];
+            (*list)[next].icon = g_weapon_table[g_item_slot_to_record[item]].icon;
             (*list)[next].item = item;
-            (*list)[next].state = 0;
+            (*list)[next].frame = 0;
         }
         snd_play_from_global_bank(4, 0, 0);
     } else snd_play_from_global_bank(5, 0, 0);
@@ -286,7 +265,7 @@ void quick_select_screen_move_gadget(UiQuickSelectScreen *state, unsigned int bu
     } else if (buttons & 0x40) {
         quick_select_screen_add_item(state, D_001FCE0, 3);
     }
-    state->in_ring = D_001FCE0[state->column + 3 * state->row].value;
+    state->in_ring = D_001FCE0[state->column + 3 * state->row].unk_006;
 }
 
 /* Sets up the six parts of a small menu and returns it. */
@@ -306,7 +285,7 @@ u8 *small_grid_construct(UiSmallGrid *self)
    count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
    step down is stored, read back and stored again after the wrap test. */
 /* Lets the player move around a grid menu and remembers which entry is selected. */
-int small_grid_update(UiSmallGrid *self, unsigned int buttons, MenuEntry *table)
+int small_grid_update(UiSmallGrid *self, unsigned int buttons, D001fce0 *table)
 {
     float offset[2];
     memset(offset, 0, 8);
@@ -340,7 +319,7 @@ int small_grid_update(UiSmallGrid *self, unsigned int buttons, MenuEntry *table)
             n = self->column + 1;
             self->column = n < self->column_count ? n : 0;
         }
-        self->selected = table[self->column + self->row * self->column_count].value;
+        self->selected = table[self->column + self->row * self->column_count].unk_006;
     }
     return 0;
 }
@@ -359,7 +338,6 @@ u8 *tab_screen_construct(UiTabScreen *self) {
     return self;
 }
 
-
 /* stores three consecutive words; byte-identical across all 27 levels. */
 /* Stores the three entry tables used by the tabs of the menu. */
 void tab_screen_set_tables(UiTabScreen *self, s32 first, s32 second, s32 third) { *(s32 *)self->tab_rows = first; *(s32 *)&self->tab_rows[1] = second; *(s32 *)&self->tab_rows[2] = third; }
@@ -367,7 +345,6 @@ void tab_screen_set_tables(UiTabScreen *self, s32 first, s32 second, s32 third) 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the menu on or off by storing a flag. */
 void tab_screen_set_enabled(UiTabScreen *self, s32 value) { self->enabled = value; }
-
 
 /* Does nothing. */
 void ui_nop_e(void)

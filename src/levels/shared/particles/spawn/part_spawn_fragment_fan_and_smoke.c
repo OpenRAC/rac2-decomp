@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/hero.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
@@ -13,25 +14,13 @@ extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, 
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-/* The parts of the hero that this file reads. */
-typedef struct {
-    /* 0x000 */ u8 unk_000[0x110];
-    /* 0x110 */ f32 velocity[4]; /* (assumed) */
-    /* 0x120 */ u8 unk_120[0x220];
-    /* 0x340 */ s32 unk_340; /* not 0: the smoke takes on the hero's speed */
-    /* 0x344 */ u8 unk_344[0x3EC];
-    /* 0x730 */ f32 aim[4]; /* where the hero aims (assumed) */
-    /* 0x740 */ f32 aim_side[4]; /* at a right angle to it (assumed) */
-    /* 0x750 */ u8 unk_750[0x1EB0];
-} HeroState __attribute__((aligned(16)));
-
 /* Particle.data of PARTICLE_STREAK: a line from Particle.position to `end`. */
 typedef struct {
     f32 end[4]; /* end[3]: the width there (assumed) */
     f32 velocity[4]; /* velocity[3]: how much alpha it loses each frame */
 } Streak;
 
-extern HeroState g_hero;
+extern Hero g_hero;
 
 extern float g_fragment_fan_angle __attribute__((sda)); /* degrees */
 extern float g_fragment_jitter_range __attribute__((sda));
@@ -63,7 +52,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
     matrix_mul_vec3(base, base, moby->rot_rows[0]);
     FastVecAdd(origin, moby->position, base);
     moby->command = 6;
-    math_apply_axis_rotation_to_quat(base, g_hero.aim, g_hero.aim_side, 0.3490659f /* 20 degrees */);
+    math_apply_axis_rotation_to_quat(base, g_hero.basis[0], g_hero.basis[1], 0.3490659f /* 20 degrees */);
     qcopy(direction, base);
     for (i = 0; i < STREAK_COUNT; i++) {
         Particle *particle;
@@ -89,17 +78,17 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
             *(s32 *)&particle->size = 0x307F7F7F; /* the colour of the other end (assumed) */
         }
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, g_hero.aim, angle);
+            math_build_axis_angle_quat(rotation, g_hero.basis[0], angle);
             vec_rotate_by_quaternion(direction, base, rotation);
         }
     }
     angle = 0.0f;
-    math_apply_axis_rotation_to_quat(base, g_hero.aim, g_hero.aim_side,
+    math_apply_axis_rotation_to_quat(base, g_hero.basis[0], g_hero.basis[1],
                                      g_fragment_fan_angle * 0.017453294f);
     qcopy(direction, base);
     qzero_nc(hero_velocity);
-    if (g_hero.unk_340) {
-        FastVecScale(hero_velocity, g_hero.velocity, 1.7f);
+    if (g_hero.grounded_frames) {
+        FastVecScale(hero_velocity, g_hero.motion.displacement, 1.7f);
     }
     for (i = 0; i < SMOKE_COUNT; i++) {
         unsigned int life;
@@ -121,7 +110,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
         part_spawn_cloud(position, velocity, life, g_fragment_cloud_alpha, g_fragment_cloud_color, spin_speed,
                          size, g_fragment_spawn_param_a, g_fragment_spawn_param_b, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, g_hero.aim, angle);
+            math_build_axis_angle_quat(rotation, g_hero.basis[0], angle);
             vec_rotate_by_quaternion(direction, base, rotation);
         }
     }

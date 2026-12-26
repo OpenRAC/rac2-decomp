@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "game/audio.h"
 #include "game/text.h"
+#include "structs/disc_table.h"
 
 extern char g_scene_music_state[];
 extern short g_scene_reset_flag;

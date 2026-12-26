@@ -4,18 +4,11 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/scene_marker_state.h"
 
 #include "structs/moby.h"
 extern s32 g_current_map_index MACRO_ADDR;
-typedef struct SceneState {
-    u8 pad00[0x30];
-    s32 active, frame;
-    u8 pad38[0xC];
-    s16 count;
-    u8 pad46[0x146];
-    u8 *objects[0];
-} SceneState;
-extern SceneState g_scene_marker_state;
+extern SceneMarkerState g_scene_marker_state;
 extern void *moby_spawn_large_explosion_pal(void *,s32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
 extern u8 g_scene_spark_table[];
 
@@ -45,7 +38,7 @@ void hrugis_update_scene_effects_pal(void) {
             }
         }
     }
-    if(g_current_map_index!=10 || g_scene_marker_state.active) return;
+    if(g_current_map_index!=10 || g_scene_marker_state.mode) return;
     target_obj=g_scene_marker_state.objects[2];
     if(g_scene_marker_state.frame==0x151) {
         vec_fast_to_int_helper(target_obj->cur_frame_data+0x10,scratch.matrix);

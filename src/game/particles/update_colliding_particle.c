@@ -5,12 +5,9 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "structs/vector.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-
-typedef struct {
-    float x, y, z, w;
-} Vec4 __attribute__((aligned(16)));
 
 /* The type's own data. */
 typedef struct {
@@ -62,7 +59,7 @@ void UpdateCollidingParticle(CollidingParticle *particle)
     particle->size += -100.0f;
     FastVecAdd(&next_position, position, &data->velocity);
     collision_position = position;
-    if ((data->velocity.x != 0.0f) || (data->velocity.y != 0.0f) || (data->velocity.z != 0.0f)) {
+    if ((data->velocity.f[0] != 0.0f) || (data->velocity.f[1] != 0.0f) || (data->velocity.f[2] != 0.0f)) {
         if (CollLine(collision_position, &next_position, 2, (int)g_hero.moby, 0)) {
             particle->position = *(TI128 *)&g_coll_hit_position;
             vec_clear_128(&data->velocity);
@@ -75,7 +72,7 @@ void UpdateCollidingParticle(CollidingParticle *particle)
 
                 pull_out = &pull;
                 gravity_get_up_direction((char *)collision_position, (char *)pull_out, 0);
-                gravity = data->velocity.w;
+                gravity = data->velocity.f[3];
                 /* Its own gravity is negative, as it is made for z. The direction here points down (assumed). */
                 if (gravity != 0.0f) {
                     gravity = -gravity;
@@ -85,18 +82,18 @@ void UpdateCollidingParticle(CollidingParticle *particle)
                 FastVecScale(pull_out, pull_out, gravity);
                 FastVecAdd(&data->velocity, &data->velocity, pull_out);
             } else {
-                float gravity = data->velocity.w;
+                float gravity = data->velocity.f[3];
 
                 if (gravity != 0.0f) {
-                    data->velocity.z += gravity;
+                    data->velocity.f[2] += gravity;
                 } else {
-                    data->velocity.z += -0.0063f;
+                    data->velocity.f[2] += -0.0063f;
                 }
             }
         }
     }
     if ((data->alpha <= 0.0f) || FastDecTimer(&particle->timer) || (particle->size < 0.0f)
-        || (next_position.x < 0.01f) || (next_position.y < 0.01f) || (next_position.z < 0.01f)) {
+        || (next_position.f[0] < 0.01f) || (next_position.f[1] < 0.01f) || (next_position.f[2] < 0.01f)) {
         part_kill(particle);
         return;
     }

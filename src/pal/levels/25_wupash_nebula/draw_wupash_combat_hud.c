@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -24,8 +25,7 @@ extern int g_hud_text_y_left MACRO_ADDR, g_hud_text_y_right MACRO_ADDR;
 extern int g_hud_l25_layout_mode MACRO_ADDR;
 extern float g_hud_sprite_origin_x MACRO_ADDR, g_hud_sprite_origin_y MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
-typedef struct { int active, pad1[2], capacity, maximum, count; short pad2[2], icon, pad3[5]; } InventoryEntry;
-extern InventoryEntry g_inventory_table[] __attribute__((nosda));
+extern ShipItem g_ship_items_l25[] __attribute__((nosda));
 typedef struct { u8 r, g, b, a; } Rgba;
 extern void hud_draw_fading_icon_pairs_pal(int,int,int,int);
 extern int sprintf(char *,char *,...);
@@ -74,7 +74,7 @@ int DrawWupashCombatHud_pal(void)
     char text[128];
     int colors[2], colors2[2];
     char *vars=*(char **)(g_mission_moby+0x68);
-    char *row;
+    ShipItem *row;
     float icon_x,icon_y,ratio,fill;
     int selection=1, color, result;
     char *message;
@@ -104,9 +104,9 @@ int DrawWupashCombatHud_pal(void)
         icon_y=(float)hud_coord(g_hud_l25_layout_mode,200.0f,half,4.0f,selection);
         gfx_draw_scaled_object(g_hud_icon_a,icon_x,icon_y,0x60442d00,1.0f,0.0f);
         gfx_draw_scaled_object(g_hud_icon_b,icon_x,icon_y,0x55f0c070,1.0f,0.0f);
-        selection=table_find_last_used_entry(6);
-        ratio=IntToFloat(g_inventory_table[selection].count);
-        ratio/=IntToFloat(g_inventory_table[selection].capacity);
+        selection=ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+        ratio=IntToFloat(g_ship_items_l25[selection].ammo);
+        ratio/=IntToFloat(g_ship_items_l25[selection].start_ammo);
         switch(selection) {
         case 6:
             if(ratio>0.0f) gfx_draw_scaled_object(g_hud_fill_icon_a,icon_x,icon_y,(int)(float)FastTweenColor(0x800000ff,0x8000ff00,ratio),1.0f,0.0f);
@@ -145,9 +145,9 @@ int DrawWupashCombatHud_pal(void)
         colors[0]=0x800000ff;
         edge=fill*200.0f+156.0f;
         if(I(vars,0x28)) gfx_draw_screen_rectangle(156,14,(int)edge,27,1,colors);
-        selection=table_find_last_used_entry(7);
-        ammo_count=IntToFloat(g_inventory_table[selection].count);
-        fill=ammo_count/IntToFloat(g_inventory_table[selection].maximum);
+        selection=ship_item_get_owned_level(SHIP_ITEM_BOOST);
+        ammo_count=IntToFloat(g_ship_items_l25[selection].ammo);
+        fill=ammo_count/IntToFloat(g_ship_items_l25[selection].max_ammo);
         color=FastTweenColor(0x800000ff,0x8000ff00,fill);
         ammo_start=IntToFloat(450);
         ammo_width=IntToFloat(386);
@@ -162,20 +162,20 @@ int DrawWupashCombatHud_pal(void)
         Rgba rect2[4]={{0x80,0x80,0x80,0x80},{0x80,0x80,0x80,0x80},{0x80,0x80,0x80,0x80},{0x80,0x80,0x80,0x80}};
         hud_draw_sprite_gradient(GetIconFrame(0xea97,1),21,7,30,30,rect1);
         hud_draw_sprite_gradient(GetIconFrame(0xea97,0),21,7,30,30,rect);
-        row=(char *)&g_inventory_table[table_find_last_used_entry(g_hud_selected_weapon)];
-        hud_draw_sprite_gradient(GetIconFrame(0xea97,*(short *)(row+0x1c)),21,7,30,30,rect2);
+        row=&g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)];
+        hud_draw_sprite_gradient(GetIconFrame(0xea97,row->icon),21,7,30,30,rect2);
         hud_draw_sprite_gradient(GetIconFrame(0xea97,1),462,9,30,30,rect1);
-        row=(char *)&g_inventory_table[table_find_last_used_entry(7)];
-        hud_draw_sprite_gradient(GetIconFrame(0xea97,*(short *)(row+0x1c)),462,9,30,30,rect2);
+        row=&g_ship_items_l25[ship_item_get_owned_level(SHIP_ITEM_BOOST)];
+        hud_draw_sprite_gradient(GetIconFrame(0xea97,row->icon),462,9,30,30,rect2);
         }
-        sprintf(text,g_str_l25_hud_ammo_format,g_inventory_table[table_find_last_used_entry(g_hud_selected_weapon)].count,g_inventory_table[table_find_last_used_entry(g_hud_selected_weapon)].maximum);
+        sprintf(text,g_str_l25_hud_ammo_format,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].ammo,g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].max_ammo);
         text_draw_small(67,5,0x80808080,text,128);
         level_set_counter_plus_one_pal(2);
         result=level_lookup_step_table();
         if(result>=0) {
-            g_inventory_table[table_find_last_used_entry(g_hud_selected_weapon)].active=0;
+            g_ship_items_l25[ship_item_get_owned_level(g_hud_selected_weapon)].is_active=0;
             g_hud_selected_weapon=result;
-            g_inventory_table[table_find_last_used_entry(result)].active=1;
+            g_ship_items_l25[ship_item_get_owned_level(result)].is_active=1;
         }
         gfx_draw_scaled_object(g_hud_icon_c,icon_x,icon_y,0x80f0f0f0,1.0f,0.0f);
     }

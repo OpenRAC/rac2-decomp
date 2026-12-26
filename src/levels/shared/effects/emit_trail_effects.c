@@ -2,9 +2,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
-typedef struct { int values[5]; } TrailParticleTypes;
-typedef struct { float values[10]; } TrailParticleSizes;
+#include "globals/trail_particle_types.h"
+#include "globals/trail_particle_sizes.h"
 
 extern TrailParticleTypes g_trail_particle_types;
 extern TrailParticleSizes g_trail_particle_sizes;

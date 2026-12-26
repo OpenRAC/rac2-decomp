@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -8,6 +7,8 @@
 #include "game/text.h"
 #include "game/particles.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
+#include "globals/render_scales.h"
 
 /*
  * Counterpart of RAC1's draw_pokitaru_ocean (homing_missile_and_water_sheet.c): a fading edge
@@ -31,10 +32,9 @@ typedef struct {
     u64 state[4];
 } SurfacePacket;
 extern int g_hero_l01_lock_flag __attribute__((section(".sdata")));
-typedef struct { unsigned char prefix[0x228]; float scale0, scale1; } RenderScales;
 extern RenderScales g_render_scales;
 extern float g_water_view_matrix[16], g_camera_l01_position[4];
-extern CameraShake g_camera_l01_state;
+extern CameraSystem g_camera_l01_state;
 extern float g_water_l01_height __attribute__((sda));
 extern float g_wave_layer_uv_scales[2] __attribute__((sda));
 typedef struct { float u, v; } WaterUV;
@@ -118,7 +118,7 @@ void DrawWaterSheet(Moby *object)
     packet.state[2] = 0xFF9000000260ULL;
     packet.state[3] = 0x8000000044ULL;
     packet.state[0] = 0;
-    if (settings->threshold < g_camera_l01_state.position[2] - settings->altitude &&
+    if (settings->threshold < g_camera_l01_state.pos[2] - settings->altitude &&
         g_hero.state.current != HERO_STATE_VISIBOMB && g_hero_l01_lock_flag == 0) {
         packet.zero[0] = 0;
         packet.zero[1] = 0;
@@ -134,10 +134,10 @@ void DrawWaterSheet(Moby *object)
         packet.colors[3] = packet.colors[1];
         packet.points[0].q = corners[1].q;
         packet.points[1].q = corners[1].q;
-        packet.points[1].f[2] = g_camera_l01_state.position[2] - settings->altitude;
+        packet.points[1].f[2] = g_camera_l01_state.pos[2] - settings->altitude;
         packet.points[2].q = corners[3].q;
         packet.points[3].q = corners[3].q;
-        packet.points[3].f[2] = g_camera_l01_state.position[2] - settings->altitude;
+        packet.points[3].f[2] = g_camera_l01_state.pos[2] - settings->altitude;
         draw_world_quad(&packet, 0, 0);
     }
     VU1_addGSregister(0x42, 0x8000000048ULL);
@@ -161,31 +161,31 @@ void DrawWaterSheet(Moby *object)
                 start = count;
                 g_water_glint_uvs_b[count].u = x / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[count].v = y / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[count].x = x + g_camera_l01_state.position[0] + 1.0f;
-                g_water_glint_positions_b[count].y = y + g_camera_l01_state.position[1] + 1.0f;
+                g_water_glint_positions_b[count].x = x + g_camera_l01_state.pos[0] + 1.0f;
+                g_water_glint_positions_b[count].y = y + g_camera_l01_state.pos[1] + 1.0f;
                 g_water_glint_positions_b[count].z = g_water_l01_height;
                 i = count + 1;
                 g_water_glint_uvs_b[i].u = x / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = (y + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[i].x = x + g_camera_l01_state.position[0] + 1.0f;
-                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01_state.position[1] + 1.0f;
+                g_water_glint_positions_b[i].x = x + g_camera_l01_state.pos[0] + 1.0f;
+                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01_state.pos[1] + 1.0f;
                 g_water_glint_positions_b[i].z = g_water_l01_height;
                 i = count + 2;
                 g_water_glint_uvs_b[i].u = (x + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = y / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01_state.position[0] + 1.0f;
-                g_water_glint_positions_b[i].y = y + g_camera_l01_state.position[1] + 1.0f;
+                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01_state.pos[0] + 1.0f;
+                g_water_glint_positions_b[i].y = y + g_camera_l01_state.pos[1] + 1.0f;
                 g_water_glint_positions_b[i].z = g_water_l01_height;
                 i = count + 3;
                 g_water_glint_uvs_b[i].u = (x + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = (y + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01_state.position[0] + 1.0f;
-                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01_state.position[1] + 1.0f;
+                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01_state.pos[0] + 1.0f;
+                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01_state.pos[1] + 1.0f;
                 g_water_glint_positions_b[i].z = g_water_l01_height;
                 for (i = start; i < start + 4; ++i) {
-                    point.f[0] = g_water_glint_positions_b[i].x - g_camera_l01_state.position[0];
-                    point.f[1] = g_water_glint_positions_b[i].y - g_camera_l01_state.position[1];
-                    point.f[2] = g_water_glint_positions_b[i].z - g_camera_l01_state.position[2];
+                    point.f[0] = g_water_glint_positions_b[i].x - g_camera_l01_state.pos[0];
+                    point.f[1] = g_water_glint_positions_b[i].y - g_camera_l01_state.pos[1];
+                    point.f[2] = g_water_glint_positions_b[i].z - g_camera_l01_state.pos[2];
                     point.f[3] = 1.0f;
                     t = vec_length_xy(&point) / (settings->spacing * 2.0f);
                     if (t > 1.0f) t = 1.0f;

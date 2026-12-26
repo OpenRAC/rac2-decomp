@@ -10,6 +10,7 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "globals/sky_entry.h"
 extern void AttachManipulator(struct Moby *moby, u32 joint_id, struct Manipulator *part);
 extern void DeleteMoby(void *object);
 extern void moby_copy_joint_transform_to_object(struct Moby *source, struct Moby *dest, int joint_index,
@@ -61,53 +62,17 @@ extern WeaponRow g_weapon_l02_table[];
 extern int CollLine(void *, void *, int, void *, void *);
 extern void RippleDisturb(int, int, int, float, float, float, float);
 
-
 extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
-
-
-extern void func_31E2E8(char *, int, int);
-
-extern void func_315578(char *, int, void *);
-
-extern void func_2F2A78(void *, void *);
-
-extern void func_2EF388(char *, char *, char *, char *, int);
 
 extern void armed_enemy_release_held_object(Moby *, VecQuad *);
 
 extern void enemy_release_effect_record(char *);
 
-extern void func_3FC1B0(char *, int);
-
-extern void func_315348(char *, char *);
-
-extern void func_2F1CC8(char *, int, int);
-
-extern void func_316220(char *);
-
-extern void func_3152D0(char *, int, char *);
-
-
-extern void func_32B068(char *, int, char *, int, float, float, float, float);
-
-extern void func_3FC248(char *, int, int);
-
-extern void func_40D7B8(char *, int, void *);
-
 extern int armed_enemy_has_partner_in_group(char *);
 
-extern float func_2F2168(char *, char *, float);
-
-extern float func_2F2648(float, float);
-
-extern float func_2F30E8(float, float);
-
-extern int func_31E770(int);
-
-extern void func_332710(float, float, float, float);
-
+extern void moby_set_controller_speed_limits(float, float, float, float);
 
 /* Stores the quadword the caller passes into the record at +0xF0. */
 /* path_enemy_start_fall is a near miss: nonmatching/levels/func_L02_003CADA8.c */
@@ -184,19 +149,14 @@ void armed_enemy_spawn_held_object(Moby *self) {
 
 typedef struct {
     float x, y, z, w;
-    float pad[4];
-} L02_Record20;
-
-typedef struct {
-    float x, y, z, w;
     float pad[12];
 } L02_Record40;
 
 /* sda in this -G0 unit gives retail's macro load (`lui $r,%hi ; lw $r,%lo($r)`, one register); a plain
    declaration splits it into two registers and interleaves the loads. */
-extern L02_Record20 *g_sky_records __attribute__((sda));
+extern SkyEntry *g_sky_records __attribute__((sda));
 
-extern L02_Record20 *g_sky_records_end __attribute__((sda));
+extern SkyEntry *g_sky_records_end __attribute__((sda));
 
 extern L02_Record40 *g_sky_wide_records __attribute__((sda));
 
@@ -207,18 +167,18 @@ extern int g_sky_wide_record_count __attribute__((sda));
    of the limit (z below it when flag is set), up while x < 0 for the others. */
 /* Shifts the sky and track records sideways by one full period so they wrap around, depending on which side of the limit they are on. */
 void sky_shift_records_by_period(int flag, float limit) {
-    L02_Record20 *record;
+    SkyEntry *record;
     int i;
 
     for (record = g_sky_records; record != g_sky_records_end; record++) {
-        int flagged = record->z < limit ? flag : !flag;
+        int flagged = record->unk_008 < limit ? flag : !flag;
 
         if (flagged) {
-            if (record->x > 0.0f)
-                record->x -= 2000.0f;
+            if (record->unk_000 > 0.0f)
+                record->unk_000 -= 2000.0f;
         } else {
-            if (record->x < 0.0f)
-                record->x += 2000.0f;
+            if (record->unk_000 < 0.0f)
+                record->unk_000 += 2000.0f;
         }
     }
     limit *= 1024.0f;
@@ -237,7 +197,7 @@ void sky_shift_records_by_period(int flag, float limit) {
 }
 
 /* Multiplies two 3x3 rotation matrices and keeps the fourth column of the result unchanged. */
-ASM_FUNC("asm/levels", func_L02_002F2B88);
+ASM_FUNC("asm/levels", mat_multiply_rotation);
 
 typedef struct {
     u8 pad00[0x34];
@@ -248,14 +208,12 @@ typedef struct {
     s16 type;
 } L02_Mob;
 
-
 extern MobList g_mob_list;
 
 /* sda in this -G0 unit gives the bare-symbol load: retail has it as `lui`/`lw` after the loop and,
    as the filler of the first branch's delay slot, as the one-instruction `$gp` form gas makes of
    it there. */
 extern int g_current_map_index __attribute__((sda));
-
 
 extern void cutscene_draw_intro_overlays(void *);
 
@@ -284,9 +242,9 @@ void level_update_moby_list_effects(void) {
 }
 
 /* Projects the sky effects to the screen and submits them for drawing. */
-ASM_FUNC("asm/levels", func_L02_00364A18);
+ASM_FUNC("asm/levels", gfx_draw_sky_effects);
 
-ASM_FUNC("asm/levels", func_L02_00364D3C);
+ASM_FUNC("asm/levels", _ssp_load_tex);
 
 /* Moves a flying piece of debris, makes sparks where it hits a wall and then breaks it up. */
 void debris_update_with_sparks(Moby *moby) {
@@ -506,7 +464,6 @@ extern void armed_enemy_find_partner(char *);
 
 extern char g_camera_l02_position;
 
-
 /* Picks the idle variant the actor should play, from its distance and heading. */
 /* Starts a close-range attack when the target is near and in front. Returns 1 if an attack began. */
 int armed_enemy_try_close_attack(Moby *object) {
@@ -573,7 +530,6 @@ void armed_enemy_update_attack_variant(Moby *object) {
     }
 }
 
-
 /* `sda` on an array of unknown size: each use is a fresh absolute `lui`/`addiu`, as retail has
    it, where a plain declaration is kept in a saved register across the calls. */
 extern char g_zero_l02_vector[] __attribute__((sda));
@@ -605,7 +561,7 @@ void armed_enemy_setup(Moby *self, int delay) {
 
     state->unk_2F6 = 0;
     state->info.health = (float)state->info.max_health;
-    func_332710(0.0055555556900799274f, 0.10333333909511566f, 0.0034906589426100254f,
+    moby_set_controller_speed_limits(0.0055555556900799274f, 0.10333333909511566f, 0.0034906589426100254f,
                 0.41887909173965454f);
     moby_set_state(self, 3, 1);
     if (self->next_seq != 0)
@@ -633,9 +589,7 @@ void armed_enemy_setup(Moby *self, int delay) {
     }
 }
 
-
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
-
 
 /* Re-arms the actor: passes a copy of its sub-object's +0x10 quadword to armed_enemy_release_held_object and,
    while the effect record at +0x290 is not yet set up (byte +0x291 clear), resets and registers
@@ -654,7 +608,7 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
     if (state->joint3_part.attached == 0) {
         FastMemSet(&state->joint3_part, 0, 0x40);
         AttachManipulator(self, 3, &state->joint3_part);
-        state->joint3_part.scale[0] = state->joint3_part.scale[1] = state->joint3_part.scale[2] = 0.0001f;
+        state->joint3_part.scale.f[0] = state->joint3_part.scale.f[1] = state->joint3_part.scale.f[2] = 0.0001f;
         state->joint3_part.scale_on = 1;
         vec_random_direction((char *)vec, 0.016666668f, 0.050000004f);
         part_spawn_masked_debris(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
@@ -667,7 +621,6 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
     else
         enemy_release_effect_record(self);
 }
-
 
 /* Same body as actor_pick_approach_point, with this function's own callees. */
 /* Picks a random spot a few steps away from the target point for the enemy to walk to. */

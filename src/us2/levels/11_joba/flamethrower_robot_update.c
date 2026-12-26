@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/render.h"
+#include "globals/flamethrower_palette.h"
 
 /* flamethrower_l11_robot_update_us2, the v2.00 copy of flamethrower_l11_robot_update: the Joba sentry's patrol, alert,
  * attack and launch states. The same C, except case 9: math_is_value_within_step is gone from this release,
@@ -35,8 +36,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct { u8 pad00[0x5C]; u8 *ids; } L11_Palette;
-extern L11_Palette g_flamethrower_palette;
+extern FlamethrowerPalette g_flamethrower_palette;
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern float g_flamethrower_range_min __attribute__((sda));
 extern float g_flamethrower_range_max __attribute__((sda));

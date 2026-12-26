@@ -7,6 +7,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/flamethrower_palette.h"
 
 /* flamethrower_l11_robot_update: the Joba sentry's patrol, alert, attack and launch states; the twin of
  * flamethrower_l02_robot_update (flamethrower_robot_update.c). Own unit for -frac2-gcse-unsplit-edges.
@@ -30,8 +31,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct { u8 pad00[0x5C]; u8 *ids; } L11_Palette;
-extern L11_Palette g_flamethrower_palette;
+extern FlamethrowerPalette g_flamethrower_palette;
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern float g_flamethrower_range_min __attribute__((sda));
 extern float g_flamethrower_range_max __attribute__((sda));

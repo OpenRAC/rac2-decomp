@@ -18,7 +18,6 @@ typedef struct {
     int *clock;
     float scale;
 } ShardState;
-typedef struct { char pad[0xF0]; float rot[3]; } Moby;
 extern int g_hero_vehicle_mode, g_hit_l20_result[];
 extern int g_frame_l20_counter;
 extern float g_shard_radius_speed __attribute__((sda)), g_shard_radius_param __attribute__((sda));

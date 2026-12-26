@@ -8,9 +8,7 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
-extern f32  func_2EF670(f32 moby, f32 a1);
-extern f32  func_2EF110(f32 *moby);
-extern f32 g_fan_float_table[] SDATA(D_L03_001B0350);
+extern f32 g_fan_float_table[] SDATA(g_fan_float_table);
 extern f32 g_trail_projectile_scale __attribute__((sda));
 extern u32 g_shared_record_pending;
 extern u8  *g_moby_record_base;

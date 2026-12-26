@@ -19,7 +19,7 @@ typedef struct DamoselEnemyHandleVars {
 extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 extern char *g_mothership_boss_moby __attribute__((sda));
-extern char g_hero_l23_state_block[];
+extern char g_camera_l23_state[];
 extern int mothership_is_held(void);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(char *, char *);
@@ -77,7 +77,7 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
                 if ((mask >> i) & 1) {
                     float angle, speed;
                     char *spark;
-                    char *state_block = g_hero_l23_state_block;
+                    char *state_block = g_camera_l23_state;
                     float spread = 90.0f;
                     float per_tick = 0.020000001f;
                     float to_rad = 0.017453294f;

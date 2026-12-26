@@ -10,7 +10,7 @@ extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_list_start MACRO_ADDR;
-extern u8 *D_L12_001B2E9C_gp SDATA(D_L12_001B2E9C);
+extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern s32 g_break_child_duration __attribute__((sda));
 /* The burst helper reads a vector at this GP-relative address. */
 extern f32 g_explosion_position_offset[] SDATA(D_L12_001B1DD0);
@@ -59,7 +59,7 @@ Destroy0:
         child_ids = (s32 *)vars;
         for (i = 0; i < 3; i++) {
             if (child_ids[i] != -1) {
-                if (!linked_moby_is_finished(D_L12_001B2E9C_gp + (child_ids[i] << 8)))
+                if (!linked_moby_is_finished(g_moby_list_start_gp + (child_ids[i] << 8)))
                     ready = 0;
             }
         }
@@ -106,7 +106,7 @@ Destroy0:
             child_ids = (s32 *)vars;
             for (i = 0; i < 3; i++) {
                 if (child_ids[i] != -1) {
-                    D_L12_001B2E9C_gp[(child_ids[i] << 8) + 0x20] = 4;
+                    g_moby_list_start_gp[(child_ids[i] << 8) + 0x20] = 4;
                     linked_moby_trigger_burst(g_moby_list_start + (child_ids[i] << 8));
                 }
             }
@@ -115,7 +115,7 @@ Destroy0:
             child_ids2 = (s32 *)vars;
             for (j = 0; j < 3; j++) {
                 if (child_ids2[j] != -1)
-                    D_L12_001B2E9C_gp[(child_ids2[j] << 8) + 0x20] = 4;
+                    g_moby_list_start_gp[(child_ids2[j] << 8) + 0x20] = 4;
             }
         }
         break;
@@ -131,7 +131,7 @@ Destroy0:
         child_ids = (s32 *)vars;
         for (i = 0; i < 3; i++) {
             if (child_ids[i] != -1) {
-                base = D_L12_001B2E9C_gp;
+                base = g_moby_list_start_gp;
                 child = (u8 *)((child_ids[i] << 8) + (u32)base);
                 child->flags &= ~MOBY_IS_TARGET;
                 DeleteMoby(base + (child_ids[i] << 8));

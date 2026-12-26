@@ -1,23 +1,13 @@
 #include "common.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/hero.h"
 
 #include "structs/moby.h"
 extern void hero_exit_vehicle_mode_pal(int);
-typedef struct {
-    char reserved00[0xBC];
-    unsigned char enabled;
-    char reservedBD[0x100 - 0xBD];
-} YeedilObject;
-extern YeedilObject *g_group_l20_member_table;
-extern YeedilObject *yeedilObjectsGp SDATA(D_L20_001B2F9C);
-extern struct {
-    char reserved00[0x80];
-    float position[4];
-    char reserved90[0x33C - 0x90];
-    unsigned char *owner;
-    int active;
-} g_hero;
+extern Moby *g_group_l20_member_table;
+extern Moby *yeedilObjectsGp SDATA(D_L20_001B2F9C);
+extern Hero g_hero;
 typedef struct {
     int objects[4];
     int modes[4];
@@ -44,9 +34,9 @@ void floor_l20_switch_update_pal(Moby *object)
     } else if (object->state == 1) {
         float distance;
         moby_transform_joint_to_world((char *)object, 0, (char *)point);
-        distance = vec_distance_xy(g_hero.position, point);
+        distance = vec_distance_xy(g_hero.motion.pos, point);
         state->activated = 0;
-        if (g_hero.owner == object && g_hero.active &&
+        if (g_hero.ground_moby == object && g_hero.grounded_frames &&
             distance < object->scale * 0.5f / object->pclass->scale) {
             int missing = -1;
             int enabled;
@@ -61,7 +51,7 @@ void floor_l20_switch_update_pal(Moby *object)
                     if (entry[4]) {
                         moby_set_flag_bit((unsigned char *)&yeedilObjectsGp[index], enabled);
                     } else {
-                        g_group_l20_member_table[index].enabled = enabled;
+                        g_group_l20_member_table[index].command = enabled;
                     }
                 }
             }

@@ -4,6 +4,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "structs/disc_table.h"
 
 extern char g_loader_memory[];
 extern char g_ram_end[];
@@ -20,9 +21,7 @@ extern unsigned short *list_ties_in_light(unsigned short *, unsigned short *, in
 extern unsigned short *list_shrubs_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
 extern unsigned short *list_tfrags_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
 
-
 extern int help_is_id_value_in_mapping_range(int a, char *b);
-
 
 /* Qwen draft (branch qwen/autonomy, d969a356), checked by tools/check.py */
 void cam_init_scene_state(void);
@@ -39,7 +38,6 @@ void gfx_run_filter_over_all_slots(char *query)
             help_store_id_in_slot_list(i);
     }
 }
-
 
 typedef struct { int source, length, destination, flags; } Request;
 extern int iop_load_module_buffer_no_result(int, int, int);
@@ -114,7 +112,7 @@ extern int iop_file_reset_state(void);
 extern void load_start_request(int, int, void *);
 extern void save_build_file_names(void *);
 /* Takes an address in retail's call, though its body (src/core/libc/mem_copy_bytes_2.c) never reads it. */
-extern void load_default_copy_setup(void *);
+extern void load_disc_table(void *);
 extern int iop_remote_cmd_send3(int, int, int);
 extern int iop_remote_cmd_send1(int);
 extern void iop_init_remote_buffer_server(void);
@@ -141,14 +139,7 @@ extern int g_vram_iop_offset __attribute__((sda));
 extern int g_vram_image_address __attribute__((sda));
 extern int g_hero_moby_default[];
 
-typedef struct {
-    char pad000[0x32C];
-    int base;
-    char pad330[8];
-    int offset;
-    int count;
-} Toc;
-extern Toc g_copy_setup_data;
+extern DiscTable g_disc_table;
 
 /* The boot's one-time setup, RAC1's InitOnce: reboots the IOP, sets up video and the VU, loads
    the compressed module table from the disc and starts the IOP modules in it, sets up the
@@ -198,10 +189,10 @@ void InitOnce(void)
     g_is_pal_video = 0;
     save_build_file_names(buffer);
     gfx_start_dma_channel0_and_wait(g_iop_send_dma_block);
-    load_default_copy_setup(g_ram_end - 0xFE8C);
+    load_disc_table(g_ram_end - 0xFE8C);
     image = (char *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
-    scratch = g_ram_end - 0x8000 - (g_copy_setup_data.count << 11);
-    load_start_request(g_copy_setup_data.offset + g_copy_setup_data.base, g_copy_setup_data.count, scratch);
+    scratch = g_ram_end - 0x8000 - (g_disc_table.iop_modules.size << 11);
+    load_start_request(g_disc_table.iop_modules.sector + g_disc_table.misc_base, g_disc_table.iop_modules.size, scratch);
     FlushCache(0);
     fast_decompress(scratch, image);
     FlushCache(0);
@@ -278,12 +269,10 @@ void gfx_lighting_wrapper(void) {
     gfx_restore_draw_position();
 }
 
-
 /* Does nothing. */
 void gfx_empty_stub(void)
 {
 }
-
 
 typedef struct {
     float color[3];
@@ -331,7 +320,6 @@ int gfx_add_point_light(float *position, float range, float radius, int color)
     slot->buffer = g_light_buffers + (i << 10);
     return i;
 }
-
 
 extern char g_dynamic_lights[];
 extern char g_dynamic_light_states[];

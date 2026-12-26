@@ -1,17 +1,9 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "globals/effect_entry.h"
 
-typedef struct {
-    float f[38];
-    int timer;
-    char *owner;
-    int active;
-    int pad;
-    int dying;
-    int pad2;
-} Record;
-extern Record g_effect_records[24];
+extern EffectEntry g_effect_records[24];
 extern void gfx_draw_jittered_curve_pal(char *, char *);
 
 /* Walks the twenty-four records, and for each one the object owns updates it and, while it is
@@ -20,8 +12,8 @@ void record_update_owned_effects_pal(char *owner)
 {
     int i;
     for (i = 0; i < 24; i++) {
-        Record *rec = &g_effect_records[i];
-        float *pos = &rec->f[12];
+        EffectEntry *rec = &g_effect_records[i];
+        float *pos = &rec->unk_000[12];
         if (rec->owner == owner) {
             gfx_draw_jittered_curve_pal(owner, (char *)rec);
             if (rec->active == 0) {

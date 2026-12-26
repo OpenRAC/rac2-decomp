@@ -5,10 +5,10 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/hero.h"
+#include "globals/d_l000025be101.h"
 
 #ifndef RAC2_T_RESIDENTSTATE_FD160FB9C
 #endif
-
 
 extern void *g_hit_l00_result;
 
@@ -19,27 +19,12 @@ typedef struct {
 } HeroBlock;
 #endif
 
-
 extern short D_L00_001BF220_2[];
 
 #ifndef RAC2_T_FLOATBLOCK_2AB1D8
-typedef struct {
-    u8 pad000[0x5e0];
-    float f5E0;
-    float f5E4;
-    u8 pad5e8[0x624 - 0x5e8];
-    float f624;
-    float f628;
-    u8 pad62c[0x690 - 0x62c];
-    float f690;
-    float f694;
-    u8 pad698[0x6d4 - 0x698];
-    float f6D4;
-    float f6D8;
-} FloatBlock;
 #endif
 
-extern FloatBlock D_L00_0025BE10_1;
+extern DL000025be101 D_L00_0025BE10_1;
 
 extern int hero_test_reach_blend(float *out, float scale, float amount);
 /* Blends the camera angle pair toward the hero's reach and writes the clamped angles into the level's float block (PAL: 50 Hz timings). */
@@ -68,8 +53,8 @@ void cam_update_blend_angles_pal(void)
             return;
     }
 
-    D_L00_0025BE10_1.f6D4 = 0.072000004f;
-    D_L00_0025BE10_1.f6D8 = 0.43200004f;
+    D_L00_0025BE10_1.f6_d4 = 0.072000004f;
+    D_L00_0025BE10_1.f6_d8 = 0.43200004f;
 
     distance = fast_vec_dist(((HeroBlock *)g_hero.motion.pos), D_L00_001BF220_2);
     reach_gap = 1.3f - (distance - g_hero.capsule_radius);
@@ -90,14 +75,14 @@ void cam_update_blend_angles_pal(void)
             yaw_angle = max_yaw;
     }
 
-    D_L00_0025BE10_1.f694 = pitch_angle;
-    D_L00_0025BE10_1.f690 = yaw_angle;
+    D_L00_0025BE10_1.unk_694 = pitch_angle;
+    D_L00_0025BE10_1.unk_690 = yaw_angle;
 
     if (g_hero.item_hands == 2) {
-        D_L00_0025BE10_1.f624 = D_L00_0025BE10_1.f6D4;
-        D_L00_0025BE10_1.f628 = D_L00_0025BE10_1.f6D8;
-        D_L00_0025BE10_1.f5E4 = pitch_angle;
-        D_L00_0025BE10_1.f5E0 = yaw_angle;
+        D_L00_0025BE10_1.unk_624 = D_L00_0025BE10_1.f6_d4;
+        D_L00_0025BE10_1.unk_628 = D_L00_0025BE10_1.f6_d8;
+        D_L00_0025BE10_1.f5_e4 = pitch_angle;
+        D_L00_0025BE10_1.f5_e0 = yaw_angle;
     }
 
     g_hero.item_near_wall = 1;

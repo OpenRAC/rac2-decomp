@@ -6,11 +6,12 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/level_save_state_backup.h"
 
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[] NOT_SDA;
 extern u8 g_moby_nibble_table[] NOT_SDA;
-extern struct { u8 header[0x464]; u8 collected[0]; } g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_save_state_backup;
 extern void gfx_draw_scrolling_ribbon(void *);
 
 /* Saves the starting transform, waits for a trigger or saved activation, and
@@ -38,7 +39,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
         vars->amount = 0;
         vars->unk_B8 = 0;
         if ((g_moby_group_flags[moby->mission + (level << 4)] & 0x80) ||
-            (uid = (u16)moby->uid, g_level_save_state_backup.collected[(s16)uid]) ||
+            (uid = (u16)moby->uid, g_level_save_state_backup.locked[(s16)uid]) ||
             (entry = g_moby_nibble_table + (((s16)uid >> 1) + (level << 10)),
             (bits = *entry, (uid & 1) ? (bits >> 4) & 7 : bits & 7))) {
             vars->is_done = 1;

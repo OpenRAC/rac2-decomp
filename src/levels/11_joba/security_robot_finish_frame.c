@@ -52,11 +52,6 @@ extern void gfx_draw_two_layer_glow_sprite(char *a0, char *a1, float a2, int a3,
 extern void joint_turn_set_cheat_scale(char *a0, char *a1, int a3, int a4, float a2);
 extern void func_32E480(char *a0, char *a1, float f12, float f13, float f14,
                         int a2, int a3, int a4, int a5);
-extern void func_2FD7E8(void *a0, int a1, void *a2, void *a3, int a4, int a5,
-                        int a6, int a7, float f12);
-extern void func_32EB98(void *a0, void *a1);
-extern s32 func_441868(s32 a0, s32 a1);
-extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 
 /* Finishes the robot's frame: lets go of its held item, counts up the state timer and refreshes its shadow and light effects. */
 void security_robot_finish_frame(Moby *object)
@@ -338,9 +333,9 @@ void security_robot_deactivate(char *object_arg)
         f32 unit = 1.0f;
 
         state->part_2B0.scale_on = 0;
-        state->part_2B0.scale[2] = unit;
-        state->part_2B0.scale[1] = unit;
-        state->part_2B0.scale[0] = unit;
+        state->part_2B0.scale.f[2] = unit;
+        state->part_2B0.scale.f[1] = unit;
+        state->part_2B0.scale.f[0] = unit;
         moby_detach_manipulator(object, &state->part_2B0);
         FastMemSet(&state->part_2B0, 0, 0x40);
     }
@@ -374,9 +369,9 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
         AttachManipulator(object, 3, rig);
         tiny = 1.0e-4f;
         state->part_2B0.scale_on = 1;
-        state->part_2B0.scale[2] = tiny;
-        state->part_2B0.scale[1] = tiny;
-        state->part_2B0.scale[0] = tiny;
+        state->part_2B0.scale.f[2] = tiny;
+        state->part_2B0.scale.f[1] = tiny;
+        state->part_2B0.scale.f[0] = tiny;
         vec_random_direction((char *)&burst_dir, 1.0f / 60.0f, 0.0500000045f);
         part_spawn_masked_debris(object, 0x20, (char *)&burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

@@ -52,9 +52,6 @@ extern u8 g_barlow_path_vectors_c[];
 extern u8 g_barlow_l04_path_vectors_d_2[];
 extern u8 g_barlow_l04_path_points_a_2[];
 extern u8 g_barlow_l04_path_points_b_2[];
-extern f32 func_30F468(f32 a, f32 b);
-extern f32 func_30FE88(f32 a, f32 b);
-extern f32 func_30FE40(f32 a, f32 b);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
 
 /* Walks the object toward a target point while turning to face it. Returns 1 once it has

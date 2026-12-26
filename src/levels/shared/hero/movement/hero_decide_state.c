@@ -39,7 +39,7 @@ extern u8 g_hero_l00_particle_params_a[16] __attribute__((sda));
 extern u8 g_hero_l00_particle_params_b[16] __attribute__((sda));
 extern s32 g_hero_anim_ids_by_mode[2] __attribute__((sda));
 extern char g_hero_idle_choice_table[];
-extern char g_hero_item_attach_records[];
+extern char g_hero_joint_eases[];
 #include "structs/record_2c.h"
 #include "structs/hero.h"
 extern Rec2C g_hero_l00_action_table[];
@@ -243,7 +243,7 @@ void hero_l00_decide_state(void) {
             }
         }
         }
-        if ((FLD(g_hero_item_attach_records, f32, 0x258) > 0.6108653f) || (FLD(g_hero_item_attach_records, f32, 0x254) > 0.43633235f)) {
+        if ((FLD(g_hero_joint_eases, f32, 0x258) > 0.6108653f) || (FLD(g_hero_joint_eases, f32, 0x254) > 0.43633235f)) {
             moby = g_hero.items[3].moby;
             if ((moby != NULL) && (((Moby *)moby)->next_seq != 1)) {
                 anim_start_blended(moby, 1, 0, 0xC);
@@ -283,7 +283,7 @@ void hero_l00_decide_state(void) {
         }
         if (g_hero.state_timer >= 0xB) {
             u8 *second_moby = g_hero.items[3].moby2;
-            if ((second_moby != NULL) && (FLD(second_moby, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_item_attach_records, f32, 0x258) < 0.5585054f) && (FLD(g_hero_item_attach_records, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
+            if ((second_moby != NULL) && (FLD(second_moby, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_joint_eases, f32, 0x258) < 0.5585054f) && (FLD(g_hero_joint_eases, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
                 g_hero.slot3_anim_timer = math_random_int_range(0x6E, 0x10E);
                 hero_set_linked_objects_anim();
             }

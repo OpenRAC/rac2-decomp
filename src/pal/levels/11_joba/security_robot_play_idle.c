@@ -7,8 +7,6 @@
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
 #include "structs/vector.h"
-extern s32 func_441868(s32 a0, s32 a1);
-extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 
 /* Starts the idle animation: one pose while the robot holds an item, another without. */
 void security_robot_play_idle_pal(Moby *object)

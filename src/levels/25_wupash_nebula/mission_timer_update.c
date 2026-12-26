@@ -5,6 +5,8 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/save.h"
+#include "globals/hud_state_data.h"
+#include "structs/usage_stat.h"
 /* mission_timer_update, the level's mission update (setup, timer, completion).
    The function lives in its own small-data unit; its callees level_offer_entries_ptr, 00376FE0 and
    00377608 are in level_offer_entries_ptr.c and really return void.
@@ -19,29 +21,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct MissionContext {
-    float *health;
-    char pad04[0xC];
-    int paused;
-    int completed;
-    char pad18[0xC];
-    int enabled;
-    int pad28;
-    int timerVisible;
-    float scale;
-    char pad34[0x20];
-    int (*deathCallback)(char *, int);
-    char pad58[0x20];
-    char *owner;
-} MissionContext;
-typedef struct InventoryView {
-    char pad00[0x51c];
-    unsigned short dialogue;
-    char pad51e[0x186];
-    unsigned int completed;
-} InventoryView;
-extern MissionContext g_hud_l25_state;
-extern InventoryView g_subtitle_history;
+extern HudStateData g_hud_l25_state;
+extern UsageStat g_subtitle_history[];
 extern char *g_mission_moby __attribute__((sda));
 extern int g_hud_icon_a __attribute__((sda)), g_hud_icon_b __attribute__((sda));
 extern int g_hud_icon_c __attribute__((sda)), g_mission_timer_active __attribute__((sda));
@@ -95,13 +76,13 @@ void mission_timer_update(Moby *mission_moby)
     float cam_look_at[4] __attribute__((aligned(16)));
     int wait_counter;
     int active = 1;
-    MissionContext *ctx;
+    HudStateData *ctx;
     switch (mission_moby->state) {
     case 0:
         ctx = &g_hud_l25_state;
         
         ctx->scale=8.0f;
-        ctx->deathCallback=moby_tick_death_timer;
+        ctx->death_callback=moby_tick_death_timer;
         g_mission_moby=mission_moby;
         g_hud_icon_a=0; g_hud_icon_b=0;
         g_hud_icon_c=0; g_mission_timer_active=0;
@@ -115,10 +96,10 @@ void mission_timer_update(Moby *mission_moby)
         if (g_hero.moby) g_hero.moby->flags|=0x41;
     case 1:
         
-        if (!g_subtitle_history.dialogue) subtitle_request_voice_line(0xa16,0x6d);
+        if (!g_subtitle_history[109].count) subtitle_request_voice_line(0xa16,0x6d);
         
-        if (fast_dec_word_timer(&vars->timer_34)) g_hud_l25_state.timerVisible=0;
-        else g_hud_l25_state.timerVisible=1;
+        if (fast_dec_word_timer(&vars->timer_34)) g_hud_l25_state.timer_visible=0;
+        else g_hud_l25_state.timer_visible=1;
         active = 1;
         level_select_random_object();
         level_store_pair_with_increment(label_y(mission_moby, -224.0f, g_hud_screen_scale, 0.5f, 1),2);
@@ -133,7 +114,7 @@ void mission_timer_update(Moby *mission_moby)
         for (wait_counter=6; wait_counter>=0; wait_counter--) {}
         if (g_hud_l25_state.paused || g_mission_timer_limit<6) break;
         if (g_hud_l25_state.completed<=0) {
-            g_hud_l25_state.timerVisible=1;
+            g_hud_l25_state.timer_visible=1;
             if (!fast_dec_word_timer(&vars->timer_2C)) break;
             vars->timer_2C=540;
             ship_start_transition(&g_mission_transition_start,&g_mission_transition_end,240);
@@ -155,7 +136,7 @@ void mission_timer_update(Moby *mission_moby)
                 if (!g_mission_family_mobys_removed) {
                     effect_remove_family_mobys(); g_mission_family_mobys_removed=1;
                 }
-                { u32 seen = g_subtitle_history.completed & (1u << g_current_map_index);
+                { u32 seen = g_subtitle_history[141].level_mask & (1u << g_current_map_index);
                 if (!seen) subtitle_request_voice_line(0xa36,0x8d); }
             }
         }
@@ -165,7 +146,7 @@ void mission_timer_update(Moby *mission_moby)
     case 3:
         
         if (!cam_is_mode_active()) {
-            g_hud_l25_state.timerVisible=0;
+            g_hud_l25_state.timer_visible=0;
             g_hud_l25_state.completed++;
             mission_moby->state=active;
         }

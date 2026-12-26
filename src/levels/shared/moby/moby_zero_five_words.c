@@ -5,12 +5,12 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/text.h"
-
+#include "globals/fading_text_layouts.h"
+#include "globals/fading_text_style.h"
 
 extern void quaternion_to_rotation_basis(char *a, char *b);
 
 extern void multiply_matrix3x3(char *a, char *b, char *c);
-
 
 #ifndef RAC2_T_V4_F4778F810
 #define RAC2_T_V4_F4778F810
@@ -43,7 +43,6 @@ void moby_zero_five_words(s32 *object) {
     object[0]=0; object[1]=0; object[2]=0; object[3]=0; object[4]=0;
 }
 
-
 /* Copies five floats from src to dst, adding the given angle to the first one with wrap-around. */
 void vec_copy5_blend_first(f32 *dst, f32 *src, f32 angle) {
  dst[0]=FastAddRotations(src[0],angle);
@@ -52,7 +51,6 @@ void vec_copy5_blend_first(f32 *dst, f32 *src, f32 angle) {
  dst[3]=src[3];
  dst[4]=src[4];
 }
-
 
 typedef void (*L00_Dispatch)(void *);
 
@@ -97,7 +95,6 @@ int cam_find_entry_index(int key) {
     return i;
 }
 
-
 /* Turns spherical coordinates (azimuth, elevation, radius) into a vector and adds the offset
    point to it. */
 void vec_spherical_to_vector(float *out, float *spherical, void *offset)
@@ -112,7 +109,6 @@ void vec_spherical_to_vector(float *out, float *spherical, void *offset)
     out[3] = 0.0f;
     FastVecAdd(out, out, offset);
 }
-
 
 /* Return the constant signed integer one. */
 /* Returns the constant integer 1. Matches FUN_0012F940 disassembly and decompilation. */
@@ -164,24 +160,17 @@ void moby_apply_gravity_spin_alt(ObjectView *moby)
     FastVecSub(moby->at010, moby->at010, (char *)&scratch[2]);
 }
 
-ASM_FUNC("asm/levels", func_L00_002E0200);
+ASM_FUNC("asm/levels", coll_capsule);
 
 /* get_coll_hit_surface_kind (packed status field) is a near miss:
    nonmatching/levels/func_L00_002E2048.c */
 /* Original assembly: trapping addi; the compiler cannot emit it. */
-ASM_FUNC("asm/levels", func_L00_002E2048);
-
+ASM_FUNC("asm/levels", get_coll_hit_surface_kind);
 
 #ifndef MACRO_ADDR
 #define MACRO_ADDR __attribute__((section(".sdata")))
 #endif
 
-typedef struct {
-    int key, firstKey;
-    int reserved08, reserved0C, width;
-    int origin;
-    int reserved18, reserved1C, step, reserved24;
-} TextGroup;
 typedef struct {
     char reserved00[0x20];
     short group;
@@ -189,8 +178,8 @@ typedef struct {
     int anchor;
 } TextContextPrefix;
 
-extern TextGroup g_fading_text_layouts[];
-extern char g_fading_text_style[];
+extern FadingTextLayouts g_fading_text_layouts[];
+extern FadingTextStyle g_fading_text_style;
 extern int g_screen_width MACRO_ADDR;
 extern int text_find_level_by_key(int);
 
@@ -204,10 +193,10 @@ void text_draw_caption_line(int row, float alpha)
     TextContextPrefix *context;
     int origin;
     if (!AdvanceGroupedTableOffset(row, &group, &index)) return;
-    text = (unsigned char *)text_find_level_by_key(g_fading_text_layouts[group].firstKey + index);
+    text = (unsigned char *)text_find_level_by_key(g_fading_text_layouts[group].base + index);
     if (!text) return;
-    context = (TextContextPrefix *)g_fading_text_style;
-    origin = g_fading_text_layouts[context->group].origin + row * g_fading_text_layouts[context->group].step;
+    context = (TextContextPrefix *)&g_fading_text_style;
+    origin = g_fading_text_layouts[context->group].top + row * g_fading_text_layouts[context->group].step;
     gfx_draw_colored_rectangle(origin + 2, origin + g_fading_text_layouts[context->group].step - 2,
         0, g_screen_width, (unsigned long long)((int)(alpha * 96.0f) << 24));
     FontSetWindow(layout, origin, origin + g_fading_text_layouts[context->group].step, 0,
@@ -224,24 +213,24 @@ void text_draw_caption_line(int row, float alpha)
 /* Draws the current caption text with a shaded bar fading out above it. */
 void text_draw_caption_bars(void)
 {
-    int text = text_find_level_by_key(g_fading_text_layouts[((TextContextPrefix *)g_fading_text_style)->group].key);
+    int text = text_find_level_by_key(g_fading_text_layouts[g_fading_text_style.layout].key);
     unsigned short layout[12];
     int i, y, bottom;
 
     if (text) {
-        FontSetWindow(layout, 0, g_fading_text_layouts[((TextContextPrefix *)g_fading_text_style)->group].origin, 0,
+        FontSetWindow(layout, 0, g_fading_text_layouts[g_fading_text_style.layout].top, 0,
             g_screen_width, g_screen_width / 2,
-            g_fading_text_layouts[((TextContextPrefix *)g_fading_text_style)->group].width, 18, 1);
+            g_fading_text_layouts[g_fading_text_style.layout].width, 18, 1);
         text_draw_window_small(layout, 0xFFFFFFFFUL, (unsigned char *)text, -1);
-        bottom = g_fading_text_layouts[((TextContextPrefix *)g_fading_text_style)->group].origin - 2;
-        y = g_fading_text_layouts[((TextContextPrefix *)g_fading_text_style)->group].origin - 4;
+        bottom = g_fading_text_layouts[g_fading_text_style.layout].top - 2;
+        y = g_fading_text_layouts[g_fading_text_style.layout].top - 4;
         for (i = 0; i < 6; i++) {
             gfx_draw_colored_rectangle(bottom - y, bottom, -g_screen_width, g_screen_width * 2, 0x18000000);
             y = y * 5 / 6;
         }
-        FontSetWindow(layout, 0, g_fading_text_layouts[((TextContextPrefix *)g_fading_text_style)->group].origin, 0,
+        FontSetWindow(layout, 0, g_fading_text_layouts[g_fading_text_style.layout].top, 0,
             g_screen_width, g_screen_width / 2,
-            g_fading_text_layouts[((TextContextPrefix *)g_fading_text_style)->group].width, 18, 1);
+            g_fading_text_layouts[g_fading_text_style.layout].width, 18, 1);
         text_draw_window_small(layout, 0xFFFFFFFFUL, (unsigned char *)text, -1);
     }
 }

@@ -45,7 +45,7 @@ typedef struct {
 } HeroState;
 extern u8 g_hero[];
 extern int g_menu_choice_table[] __attribute__((sda));
-extern u8 g_movie_seen_flags[] __attribute__((sda));
+extern u8 g_weapon_mods_owned[] __attribute__((sda));
 extern u8 g_player_stats[] __attribute__((sda));
 extern u8 g_status_flag_b[] __attribute__((sda));
 extern void synthenoid_spawn_or_kilonoid(Vec4 *, int);
@@ -99,7 +99,7 @@ void hero_update_item_slot_us2(int slot) {
     }
     if (slot == 0) {
         combo = 0;
-        if (((HeroState *)g_hero)->slots[0].item == 10 && g_menu_choice_table[0] && (g_movie_seen_flags[g_menu_choice_table[0]] & 0x20)) {
+        if (((HeroState *)g_hero)->slots[0].item == 10 && g_menu_choice_table[0] && (g_weapon_mods_owned[g_menu_choice_table[0]] & 0x20)) {
             if ((g_pad_state.held & (PAD_L2 | PAD_R2)) == 3 && (g_pad_state.pressed & (PAD_L2 | PAD_R2))) combo = 1;
         }
         if (((g_pad_state.pressed & PAD_CIRCLE) || ((g_pad_state.pressed & (PAD_L2 | PAD_L1)) && hero_is_action_allowed()) || combo) &&

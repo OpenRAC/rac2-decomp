@@ -10,8 +10,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-typedef struct EntityEntry { char bytes[256]; } EntityEntry;
-extern EntityEntry *g_moby_l04_pool MACRO_ADDR;
+extern Moby *g_moby_l04_pool MACRO_ADDR;
 extern char *g_route_path_table[];
 extern int moby_step_controller_pal(void *, void *, float);
 extern float MobySpringTurn(void *, float, float, float, float, void *);

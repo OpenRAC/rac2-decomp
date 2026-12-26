@@ -1,11 +1,10 @@
 /* arena_get_challenge_title_text_id_pal, the PAL copy of arena_get_challenge_title_text_id: the same C. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "globals/path_entry_data.h"
 
-/* Dispatches an indexed polygon query through the already integrated helper. */
-typedef struct { s32 field00; u8 remainder[12]; } JobaPolygonHeaderView;
-
-extern JobaPolygonHeaderView *g_path_l11_table[];
+extern PathEntryData *g_path_l11_table[];
 
 /* Consumes one positive counter selected by the measured class identifier. */
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
@@ -41,10 +40,7 @@ extern u8 *g_moby_l11_table;
    hoisted out of the loop, as retail has it (docs/build/compiler-notes.md). */
 /* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
 
-/* arms the one-shot flag block when it is idle and the state agrees */
-typedef struct { u8 pad[0x284]; s32 field284; s32 field288; } JobaFlagBlockView;
-
-extern JobaFlagBlockView g_camera_l11_state;
+extern CameraSystem g_camera_l11_state;
 
 /* returns the 128-byte entry selected by the state index, at its 0x30-byte payload */
 /* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */

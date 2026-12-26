@@ -187,7 +187,7 @@ void clock_to_local_time(unsigned char *clock) {
     clock_add_minutes(clock, zone + offset);
 }
 
-ASM_FUNC("asm/core", func_00131AE8);
+ASM_FUNC("asm/core", load_run_boot_entry);
 
 /* The exit thunk of symbol_addrs: eight bytes that jump to exit with $4
    forced to 0 in the delay slot, so the status the caller passes is discarded
@@ -201,7 +201,7 @@ void exit_ignoring_status(int ignored_status) {
 }
 
 /* Original assembly: `addiu $v1,$zero,0x23; syscall`, a thread-exit stub whose address crt0 passes to the thread syscall; the compiler cannot emit syscall. */
-ASM_FUNC("asm/core", func_00131CB0);
+ASM_FUNC("asm/core", ExitThread_2);
 
 /* snd_Pump is in its own -g8 unit. */
 

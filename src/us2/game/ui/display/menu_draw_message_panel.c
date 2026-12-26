@@ -10,6 +10,8 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "globals/modal_state.h"
+#include "globals/message_box_primary.h"
 
 /* Near miss: menu_draw_message_panel (boot 0x2859C8, 3436 bytes, in every level too).
 
@@ -69,38 +71,9 @@
      decision tree; case 3's tail is text_draw_window_small's body inlined.
 */
 
-typedef struct {
-    short x;
-    unsigned short f02;
-    short f04;
-    short f06;
-    short f08;
-    short f0A;
-    short f0C;
-    short h;
-    short f10;
-    unsigned short flags;
-    short f14;
-    short f16;
-} MenuBox;
-
-typedef struct {
-    char pad0[0x40];
-    int mode;
-    int f44;
-    char pad48[0x10];
-    int f58;
-    int f5C;
-    int f60;
-    char pad64[0x18];
-    short f7C;
-    short f7E;
-    int f80;
-} MenuState;
-
-extern MenuState g_modal_state;
-extern MenuBox g_message_box_primary;
-extern MenuBox g_message_box_secondary;
+extern ModalState g_modal_state;
+extern MessageBoxPrimary g_message_box_primary;
+extern MessageBoxPrimary g_message_box_secondary;
 extern char g_str_message_text[];
 extern char g_str_message_format[];
 extern char g_str_message_format_two[];
@@ -132,14 +105,14 @@ extern int sprintf(char *, const char *, ...);
 void menu_draw_message_panel_us2(void)
 {
     char buf[0x300];
-    MenuBox box;
-    MenuBox tmp;
-    MenuBox tmp2;
+    MessageBoxPrimary box;
+    MessageBoxPrimary tmp;
+    MessageBoxPrimary tmp2;
     char buf2[0x100];
 
-    if (g_modal_state.f7E == 0)
+    if (g_modal_state.camera_active == 0)
         gfx_set_clear_color_packet(0, 0, 0, 0x30);
-    if (g_modal_state.f7C != 0)
+    if (g_modal_state.timer != 0)
         return;
     SetupGifPaging(0);
     VU1_addGSregister(0x42, 0x8000000044UL);
@@ -163,13 +136,13 @@ void menu_draw_message_panel_us2(void)
         box.flags |= 4;
         text_draw_window_small(&box, 0x80000000UL, spr, -1);
         box.flags ^= 4;
-        h = box.h;
+        h = box.unk_00E;
         len = strlen(spr);
         for (i = 4; i >= 0; i--)
             spr[len + i] = 1;
         spr[len + 5] = 0;
         level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(0x31C3), 0, 0);
-        x = box.x + h;
+        x = box.unk_000 + h;
         VU1_addGSregister(0x47, 0x3004B);
         y = x + 8;
         hud_draw_sprite(GetIconFrame(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
@@ -179,7 +152,7 @@ void menu_draw_message_panel_us2(void)
         break;
     }
     case 4:
-        if (g_modal_state.f5C > 0) {
+        if (g_modal_state.elapsed > 0) {
             unsigned char *p;
             int id;
 
@@ -191,33 +164,33 @@ void menu_draw_message_panel_us2(void)
                 *p = 0;
                 p++;
             }
-            id = g_modal_state.f44 ? 0 : 0x31C3;
+            id = g_modal_state.countdown ? 0 : 0x31C3;
             memset(&tmp, 0, sizeof(tmp));
-            tmp.f02 = g_screen_height;
-            tmp.f04 = 0x60;
-            tmp.f06 = 0x1A0;
-            tmp.f08 = 0x100;
-            tmp.f0A = 0x68;
-            tmp.f10 = 0x10;
+            tmp.unk_002 = g_screen_height;
+            tmp.unk_004 = 0x60;
+            tmp.unk_006 = 0x1A0;
+            tmp.unk_008 = 0x100;
+            tmp.f0_a = 0x68;
+            tmp.unk_010 = 0x10;
             tmp.flags = 1;
             box = tmp;
             level_forward_draw_args(&box, 0x80F0F0F0, p, 1, 1, -1, 0, id ? GetLocalizedString(id) : 0, 0, 0);
         }
         break;
     case 5:
-        if (g_modal_state.f5C > 0) {
+        if (g_modal_state.elapsed > 0) {
             char *text;
             int id;
 
-            text = GetLocalizedString(g_modal_state.f80 ? 0x2C9A : 0x2C99);
-            id = g_modal_state.f44 ? 0 : 0x31C3;
+            text = GetLocalizedString(g_modal_state.saved_value ? 0x2C9A : 0x2C99);
+            id = g_modal_state.countdown ? 0 : 0x31C3;
             memset(&tmp2, 0, sizeof(tmp2));
-            tmp2.f02 = g_screen_height;
-            tmp2.f04 = 0x60;
-            tmp2.f06 = 0x1A0;
-            tmp2.f08 = 0x100;
-            tmp2.f0A = 0x68;
-            tmp2.f10 = 0x10;
+            tmp2.unk_002 = g_screen_height;
+            tmp2.unk_004 = 0x60;
+            tmp2.unk_006 = 0x1A0;
+            tmp2.unk_008 = 0x100;
+            tmp2.f0_a = 0x68;
+            tmp2.unk_010 = 0x10;
             tmp2.flags = 1;
             box = tmp2;
             level_forward_draw_args(&box, 0x80F0F0F0, text, 1, 1, -1, 0, id ? GetLocalizedString(id) : 0, 0, 0);
@@ -228,7 +201,7 @@ void menu_draw_message_panel_us2(void)
         char *text;
 
         show = 1;
-        if (g_modal_state.f5C > 0) {
+        if (g_modal_state.elapsed > 0) {
             text = g_str_message_text;
             id1 = 0;
             id2 = 0;
@@ -275,7 +248,7 @@ void menu_draw_message_panel_us2(void)
                     break;
                 case 2:
                     text = GetLocalizedString(0x2C7B);
-                    id1 = g_modal_state.f44 ? 0 : 0x31C3;
+                    id1 = g_modal_state.countdown ? 0 : 0x31C3;
                     break;
                 case 19:
                     if (g_message_panel_flags[0]) {
@@ -344,12 +317,12 @@ void menu_draw_message_panel_us2(void)
             }
             if (show) {
                 memset(&tmp, 0, sizeof(tmp));
-                tmp.f02 = g_screen_height;
-                tmp.f04 = 0x60;
-                tmp.f06 = 0x1A0;
-                tmp.f08 = 0x100;
-                tmp.f0A = 0x68;
-                tmp.f10 = 0x10;
+                tmp.unk_002 = g_screen_height;
+                tmp.unk_004 = 0x60;
+                tmp.unk_006 = 0x1A0;
+                tmp.unk_008 = 0x100;
+                tmp.f0_a = 0x68;
+                tmp.unk_010 = 0x10;
                 tmp.flags = 1;
                 box = tmp;
                 level_forward_draw_args(&box, 0x80F0F0F0, text, 1, 1, -1, 0,
@@ -362,12 +335,12 @@ void menu_draw_message_panel_us2(void)
         float t;
         int c1, c2, id;
 
-        t = 1.0f - g_modal_state.f44 * 0.033333335f;
+        t = 1.0f - g_modal_state.countdown * 0.033333335f;
         box = g_message_box_secondary;
         gfx_draw_rounded_box(0x64, 0x12C, 0x60, 0x1A0, (int)(t * 80.0f), 0x40404);
         c1 = FastTweenColor(g_message_text_color_a, g_message_text_color_b, t);
         c2 = FastTweenColor(0x20FFFF, 0x8020FFFF, t);
-        switch (g_modal_state.f58) {
+        switch (g_modal_state.phase) {
         case 0:
         case 1:
             text_draw_centered_small(0xCA, 0x118, c2, GetLocalizedString(0x31C7), -1);
@@ -427,7 +400,7 @@ void menu_draw_message_panel_us2(void)
         char *a;
         float k, sc, h;
         int n;
-        MenuBox *pb;
+        MessageBoxPrimary *pb;
 
         do { k = 100.0f; sc = g_hud_scale; h = 0.5f; } while (0);
         pb = &box;
@@ -435,7 +408,7 @@ void menu_draw_message_panel_us2(void)
         enabled = 1;
         FontSetWindow(pb, 0xF0, 0x1E0, 0x60, 0x1A0, 0x100,
                       (int)(sc * k + h), 0x10, n);
-        switch (g_modal_state.f58) {
+        switch (g_modal_state.phase) {
         case 0:
             break;
         case 1: {
@@ -450,9 +423,9 @@ void menu_draw_message_panel_us2(void)
         case 2:
             break;
         case 3:
-            g_modal_state.f60 = g_modal_state.f5C / 60 + 1;
+            g_modal_state.input_delay = g_modal_state.elapsed / 60 + 1;
             sprintf(buf2, g_str_message_format_two, GetLocalizedString(0x3083), GetLocalizedString(0x3084),
-                          g_modal_state.f60, GetLocalizedString(0x3085));
+                          g_modal_state.input_delay, GetLocalizedString(0x3085));
             a = GetLocalizedString(0x31C7);
             level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, a,
                           GetLocalizedString(0x31C4), 0);

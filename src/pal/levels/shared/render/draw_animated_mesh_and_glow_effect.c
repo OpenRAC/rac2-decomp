@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 #include "structs/moby.h"
 typedef struct { float v[4][4]; int color[4]; float uv[4][2]; unsigned long gs[4]; } QuadD2618;
@@ -17,7 +18,7 @@ extern int g_blend_mode_b __attribute__((sda));
 extern float g_quad_scale __attribute__((sda));
 extern float g_effect_slot_state __attribute__((sda));
 extern int g_quad_l05_color __attribute__((sda));
-extern struct { char pad[0x140]; float pos[4]; } g_camera_l05_state;
+extern CameraSystem g_camera_l05_state;
 extern int g_emitter_group_timers[][4], g_emitter_group_alphas[][4], g_emitter_group_fade_rates[][4];
 extern Vec4A g_emitter_group_positions[][4];
 extern float g_emitter_vertex_speeds[][4][137];

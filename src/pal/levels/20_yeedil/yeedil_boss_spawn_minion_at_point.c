@@ -9,7 +9,7 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 extern char *g_path_point_tables[];
-extern CameraSystem g_hero_l20_extra_state;
+extern CameraSystem g_camera_l20_state;
 extern int g_yeedil_force_minion_spawn __attribute__((sda));
 extern float coll_probe_ground_height_below(void *,int,float);
 extern int coll_test_point(void *,float,int,int);
@@ -28,8 +28,8 @@ char *yeedil_boss_spawn_minion_at_point_pal(Moby *moby) {
         if (state->stage==0 && i!=0 && i!=3) continue;
         if (state->stage==1 && (i==0 || i==3)) continue;
         if (vec_distance_xy(point,g_hero.motion.pos)>3.0f && vec_distance_xy(point,moby->position)>6.0f) {
-            angle=fast_arc_tan(*(float *)point-g_hero_l20_extra_state.pos[0],*(float *)(point+4)-g_hero_l20_extra_state.pos[1]);
-            angle=FastDiffRots(g_hero_l20_extra_state.rot[2],angle);
+            angle=fast_arc_tan(*(float *)point-g_camera_l20_state.pos[0],*(float *)(point+4)-g_camera_l20_state.pos[1]);
+            angle=FastDiffRots(g_camera_l20_state.rot[2],angle);
             if (angle<limit) {
                 qcopy(&pos,point);
                 pos.f[2]=coll_probe_ground_height_below(&pos,0,0.5f)+0.6f;

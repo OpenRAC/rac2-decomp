@@ -10,7 +10,9 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/ui.h"
-
+#include "globals/sound_state_params.h"
+#include "structs/disc_table.h"
+#include "structs/vendor.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupVars {
@@ -18,14 +20,6 @@ typedef struct PickupVars {
     /* 0x0C */ s16 unk_0C;
 } PickupVars;
 
-typedef struct { int id; int kind; int rest[4]; } ShopEntry;
-typedef struct {
-    char prefix[0x80];
-    int index;
-    int active;
-    char padding[0xB8];
-    ShopEntry entries[0];
-} PurchaseModel;
 extern int g_menu_call_number __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern char g_str_menu_value_format[7];
@@ -36,15 +30,12 @@ extern int GetSelectedShopItemPrice(void);
 
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
-typedef struct { int price; int pad[3]; unsigned char *name; int pad2[2]; } ShopItem;
 extern PanelColors g_menu_panel_colors;
-typedef struct { char prefix[0x144]; ShopItem items[0]; } ShopModel;
-extern ShopModel g_purchase_menu_model;
+extern VendorState g_level_vendor_state;
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_menu_call_state_words[] __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
-
 
 extern char *record_find_by_id(int a0, int a1);
 
@@ -63,18 +54,7 @@ typedef struct {
 
 extern KeyValueEntry g_level_entry_table[];
 
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct ScalarConfigure116State {
-    unsigned char prefix_00[0x60];
-    unsigned int value_60;
-    int value_64;
-    unsigned char selector_68;
-    unsigned char axis_69;
-    unsigned char mode_6a;
-    unsigned char dirty_6b;
-} ScalarConfigure116State;
-
-extern ScalarConfigure116State g_sound_state_params[];
+extern SoundStateParams g_sound_state_params[];
 
 /* Walks up to 25 records of 10 bytes; for each record whose 16-bit key is non-negative and whose table byte is set, resolves an object through a helper and copies/relocates it with the record's 16-bit length, capping the destination table at 25 entries. */
 /* Copies each listed block of data into the object it belongs to when the level is set up. */
@@ -111,7 +91,6 @@ void level_apply_data_blocks(void)
 {
     level_copy_data_blocks_to_objects(g_level_data_blocks);
 }
-
 
 extern int g_sound_table_count __attribute__((sda));
 
@@ -215,14 +194,14 @@ void resolve_lookup_record(Query *query)
 /* Sets the screen effect values and marks which parts changed so they get updated. */
 void gfx_configure_screen_effect(int value60, int selector68, int value64, int axis69, int mode6A)
 {
-    ScalarConfigure116State *state = g_sound_state_params;
-    state->value_60 = value60;
+    SoundStateParams *state = g_sound_state_params;
+    state->unk_060 = value60;
     if (state->selector_68 != selector68) {
         state->selector_68 = selector68;
         state->dirty_6b |= 1;
     }
-    if (state->value_64 != value64) {
-        state->value_64 = value64;
+    if (state->unk_064 != value64) {
+        state->unk_064 = value64;
         state->dirty_6b |= 4;
     }
     if (state->axis_69 != axis69 || state->mode_6a != mode6A) {
@@ -238,7 +217,6 @@ void mem_store_int_if_not_null(int value, long address) {
     if (target != 0)
         *target = value;
 }
-
 
 typedef void (*DrawCallback)(void *);
 extern int g_game_l00_mode __attribute__((sda));
@@ -329,14 +307,13 @@ void pickup_update_interactive(Moby *object) {
     }
 }
 
-
 extern int load_start_disc_read(int value, char *target);
 
 extern s16 snd_pump_music_and_disc_read(int value);
 
 extern int g_tutorial_probe_context[];
 
-extern int g_copy_setup_data[];
+extern DiscTable g_disc_table;
 
 /* Same body as load_queue_level_data_chunk: compares two words of a 332-byte-stride table and calls the
  * two helpers when the entry ahead is greater; returns 1. */
@@ -345,8 +322,8 @@ int cutscene_start_next_chunk(int index)
 {
     int next_index = index + 1;
     int *sequence = g_tutorial_probe_context;
-    int *base = g_copy_setup_data;
-    int *table = (int *)((char *)base + 0x3EA8);
+    DiscTable *base = &g_disc_table;
+    int *table = base->scenes[0].chunks;
     int row_offset = sequence[12] * 332;
     int hold = sequence[28];
     int next_offset = next_index * 4;
@@ -355,7 +332,7 @@ int cutscene_start_next_chunk(int index)
 
     row_offset = following - current;
     if (row_offset > 0) {
-        load_start_disc_read(hold, (char *)(current + base[3977]));
+        load_start_disc_read(hold, (char *)(current + base->scene_base));
         snd_pump_music_and_disc_read(0);
     }
     return 1;
@@ -378,7 +355,6 @@ void *state_get_stored_pointer_value(void) {
     return (int)r1_D_0012F86C_00367720;
 }
 
-
 /* Original assembly: $at as a working register (lw $at,off($a0)) and lui $ra in the return delay slot. */
 ASM_FUNC("asm/levels", func_L00_0036BE28);
 
@@ -398,7 +374,7 @@ ASM_FUNC("asm/levels", func_L00_0036D29C);
 ASM_FUNC("asm/levels", func_L00_0036EF40);
 
 /* Original assembly: $at as a working register and trapping add/addi; the compiler cannot emit them. */
-ASM_FUNC("asm/levels", func_L00_0036EF68);
+ASM_FUNC("asm/levels", set_shrub_color);
 
 /* Does nothing and returns 0. */
 unsigned int stub_l00_return_zero_4(void)
@@ -419,11 +395,9 @@ typedef struct Object {
 
 extern Object *g_level_update_object __attribute__((sda));
 
-
 extern void game_reset_frame_counters(void);
 
 extern s32 UpdateSoundVoices(void);
-
 
 extern void level_count_active_records(void);
 
@@ -457,7 +431,6 @@ void level_run_frame_update_chain(void)
     game_update_idle_frame_counters();
     subtitle_update_state_machine();
 }
-
 
 /* Empty function that does nothing. */
 void stub_l00_nop(void)
@@ -493,12 +466,11 @@ void menu_call_update(void) {
     UpdateShopMenuInput();
 }
 
-
 /* Draws the selected-item panel, its value and label, and the top counter. */
 void DrawSelectedItemInfoPanel(void) {
     PanelColors colors;
     char text[256];
-    char *model = (char *)&g_purchase_menu_model;
+    char *model = (char *)&g_level_vendor_state;
     int index = *(int *)(model + 0x80);
     colors = g_menu_panel_colors;
     g_menu_call_state_words[1] = 0;
@@ -512,10 +484,10 @@ void DrawSelectedItemInfoPanel(void) {
                   -192, -(int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
     text_draw_right_aligned_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(0x318C), -1);
-    text_format_number_with_separators(text, g_purchase_menu_model.items[index].price);
+    text_format_number_with_separators(text, g_level_vendor_state.rows.ship_parts[index].price);
     text_draw_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
     text_draw_centered_medium(g_screen_width >> 1, (int)(g_menu_slide_scale * 277.0f + 0.5f), 0x80F0F0F0ULL,
-                  g_purchase_menu_model.items[index].name, -1);
+                  g_level_vendor_state.rows.ship_parts[index].name, -1);
     colors.word[3] = 0x60F0F0B0;
     colors.word[2] = 0x60F0F0B0;
     colors.word[1] = 0x60F0F0B0;
@@ -526,18 +498,17 @@ void DrawSelectedItemInfoPanel(void) {
                   32, (int)(g_menu_slide_scale * 32.0f + 0.5f), colors.word);
 }
 
-
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
 void DrawVendorPurchasePanel(void) {
     FontWindow copy;
     /* This 24-byte workspace becomes the four-color array after drawing text. */
     union { FontWindow layout; unsigned int colors[4]; } seed;
     char text[256];
-    PurchaseModel *model = (PurchaseModel *)&g_purchase_menu_model;
+    VendorState *model = (VendorState *)&g_level_vendor_state;
     int index;
     int message;
     unsigned short unit_price;
-    if (model->active == 0) return;
+    if (model->buy_step == 0) return;
     memset(&seed.layout, 0, 24);
     seed.layout.top = 120;
     seed.layout.bottom = (short)(g_menu_slide_scale * 200.0f + 0.5f);
@@ -550,9 +521,9 @@ void DrawVendorPurchasePanel(void) {
     seed.layout.line_height = 16;
     seed.layout.flags = 3;
     copy = seed.layout;
-    index = model->index;
-    if (model->entries[index].kind == 1) {
-        int selected_id = model->entries[index].id;
+    index = model->selected;
+    if (model->rows.items[index].is_ammo == 1) {
+        int selected_id = model->rows.items[index].item;
         unit_price = g_weapon_l00_table[g_item_slot_to_record[selected_id]].round_price;
         if ((int)unit_price <= g_player_bolts) {
             copy.flags = 1;
@@ -562,7 +533,7 @@ void DrawVendorPurchasePanel(void) {
             copy.y = (short)((float)(copy.top + 40) * g_menu_slide_scale + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)text, -1);
             sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
-                g_weapon_l00_table[g_item_slot_to_record[model->entries[model->index].id]].round_price);
+                g_weapon_l00_table[g_item_slot_to_record[model->rows.items[model->selected].item]].round_price);
             text_draw_right_aligned_medium(256, (int)(g_menu_slide_scale * 180.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
             seed.colors[0] = 0x60F0F0B0;
             seed.colors[1] = 0x60F0F0B0;
@@ -586,15 +557,6 @@ no_money:
     text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1128), -1);
 }
 
-/* Measured rows of the confirmation prompt: the price is their first word. */
-typedef struct { int price; int rest[2]; } ConfirmRow;
-typedef struct {
-    char prefix[0x80];
-    int index;
-    int active;
-    char padding[0xBC];
-    ConfirmRow rows[0];
-} ConfirmModel;
 /* The call must reach the compiler's builtin: its argument setup order differs from a plain call. */
 extern void *memset(void *, int, unsigned int);
 
@@ -602,10 +564,10 @@ extern void *memset(void *, int, unsigned int);
 void DrawPurchaseAffordabilityPrompt(void) {
     FontWindow copy;
     FontWindow layout;
-    ConfirmModel *model = (ConfirmModel *)&g_purchase_menu_model;
+    VendorState *model = (VendorState *)&g_level_vendor_state;
     int top;
     float scale;
-    if (model->active == 0) return;
+    if (model->buy_step == 0) return;
     memset(&layout, 0, sizeof(layout));
     top = 314;
     scale = g_menu_slide_scale;
@@ -620,7 +582,7 @@ void DrawPurchaseAffordabilityPrompt(void) {
     layout.line_height = 16;
     layout.flags = 3;
     copy = layout;
-    if (g_player_bolts >= model->rows[model->index].price) {
+    if (g_player_bolts >= model->rows.armor[model->selected].price) {
         copy.flags = 1;
         copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1129), -1);

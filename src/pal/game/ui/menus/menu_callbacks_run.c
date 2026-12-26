@@ -3,7 +3,7 @@
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern char *g_ui[] __attribute__((sda));
-extern int UpdateMissionSelectionMenu_pal(void);
+extern int update_ship_weapon_menu_pal(void);
 extern unsigned int level_get_word_a(void);
 extern void module_l00_call_handler_pal(void);
 typedef int (*Fn)(void);
@@ -31,7 +31,7 @@ void menu_callbacks_run_pal(void)
         return;
 
     if (g_ui[0] != 0) {
-        UpdateMissionSelectionMenu_pal();
+        update_ship_weapon_menu_pal();
         fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
         if (fn != 0) {
             if (fn() != 0)

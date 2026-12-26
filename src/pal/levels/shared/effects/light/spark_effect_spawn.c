@@ -1,11 +1,11 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 typedef struct AttachedSpawnState {
     int life;
     int kind;
@@ -30,7 +30,7 @@ char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
         qcopy(first, position);
         object->position[3] = 1.0f;
         second = object->rot_rows;
-        FastVecSub(direction, g_camera_l00_state + 0x140, first);
+        FastVecSub(direction, (char *)&g_camera_l00_state + 0x140, first);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(first, (char *)up, 1);
         qcopy(second, direction);
@@ -46,7 +46,6 @@ char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
     return object;
 }
 
-
 extern unsigned char *part_l00_spawn_spinning_pal(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
 extern void part_spawn_drifting_particles(char *);
@@ -60,8 +59,8 @@ void part_spawn_drifting_particles_pal(Moby *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = fast_arc_tan(((CameraShake *)g_camera_l00_state)->position[0] - object->position[0],
-                                ((CameraShake *)g_camera_l00_state)->position[1] - object->position[1]);
+        heading = fast_arc_tan(g_camera_l00_state.pos[0] - object->position[0],
+                                g_camera_l00_state.pos[1] - object->position[1]);
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
         spawn[0] = object->position[0] + math_random_signed_float_range(-0.25f, 0.25f);

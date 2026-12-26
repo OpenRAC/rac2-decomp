@@ -4,21 +4,17 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "globals/path_waypoint_entry.h"
 
 #include "pvars/todano_shuttle_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern u8 *D_L12_001B2E9C_gp SDATA(D_L12_001B2E9C);
-typedef struct {
-    u8 pad[0x38];
-    f32 z;
-    u8 pad3C[0x44];
-} NodeDDA8;
-extern NodeDDA8 *g_path_waypoint_table;
-extern NodeDDA8 *D_L12_001B2F8C_gp SDATA(D_L12_001B2F8C);
+extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
+extern PathWaypointEntry *g_path_waypoint_table;
+extern PathWaypointEntry *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C);
 extern s32 g_frame_l12_counter;
-extern s32 D_L12_001B29C8_gp SDATA(D_L12_001B29C8);
+extern s32 g_frame_l12_counter_gp SDATA(D_L12_001B29C8);
 extern f32 g_speed_gate_braking SDATA(D_L12_001B1DE8);
 extern f32 g_speed_gate_limit SDATA(D_L12_001B1DF8);
 extern f32 g_speed_gate_distance SDATA(D_L12_001B1DE0);
@@ -62,7 +58,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
         links=(s32 *)(vars->node_ids);
         for (i = 0; i < 2; i++, links++) {
             if (*links != -1)
-                moby_update_empty_alt(D_L12_001B2E9C_gp + (*links << 8));
+                moby_update_empty_alt(g_moby_list_start_gp + (*links << 8));
         }
         if (vars->cuboid_index!=-1 && IsPointInCuboid(self->position, vars->cuboid_index)) {
             vars->timer=50;
@@ -95,8 +91,8 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
         delta[2]=0;
         vec_scale_to_length(delta, delta, vars->speed);
         qcopy(&temp, g_hero.motion.pos);
-        if (math_fabs(temp.f[2]-g_path_waypoint_table[vars->cuboid_index].z)<2.5f)
-            temp.f[2]=D_L12_001B2F8C_gp[vars->cuboid_index].z;
+        if (math_fabs(temp.f[2]-g_path_waypoint_table[vars->cuboid_index].position[2])<2.5f)
+            temp.f[2]=g_path_waypoint_table_gp[vars->cuboid_index].position[2];
         if (IsPointInCuboid(&temp, vars->cuboid_index)) {
             FastVecSub(work, &temp, self->position);
             {
@@ -125,7 +121,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
         break;
     }
     if (self->in_view) {
-        angle=IntToFloat(D_L12_001B29C8_gp%50);
+        angle=IntToFloat(g_frame_l12_counter_gp%50);
         {
             f32 denominator = IntToFloat(50);
 

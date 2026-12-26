@@ -3,11 +3,11 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "globals/health_drain_slots.h"
 
 #include "structs/vector.h"
-typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 typedef struct { u32 color[2]; } EffectPalette;
-extern Slot g_health_l00_drain_slots[30];
+extern HealthDrainSlots g_health_l00_drain_slots[30];
 extern EffectPalette g_effect_palette_table[];
 extern char *part_spawn_spinning_spark_pal(float, float, float, float, char *, int, char *, unsigned int, int);
 
@@ -31,7 +31,7 @@ void SpawnHealthDrainSparks_pal(char *object)
 
     for (i = 0; i < 30; i++) {
         if (g_health_l00_drain_slots[i].object != 0) {
-            Slot *slot = &g_health_l00_drain_slots[i];
+            HealthDrainSlots *slot = &g_health_l00_drain_slots[i];
 
             gravity_get_up_direction(slot->object + 0x10, (char *)reference, 1);
             FastVecScale(reference, reference, *(float *)(slot->object + 0xC) * 0.0007812f);

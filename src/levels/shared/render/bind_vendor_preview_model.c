@@ -5,40 +5,29 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "structs/vendor.h"
 
 /* Partial layouts measured from the resource and pose accesses. */
-typedef struct { int resource; int pad[5]; } PreviewResource24;
-typedef struct { int resource; int pad[3]; } PreviewResource16;
 typedef struct { Vec4 rotation, position, alternate_rotation, alternate_position; } PreviewPose;
-typedef union {
-    struct { char prefix[0x148]; PreviewResource24 rows[0];
-} mode0;
-    struct { char prefix[0x14C]; PreviewResource16 rows[0];
-} mode1;
-    struct { char prefix[0x144]; PreviewResource16 rows[0];
-} choices1;
-    struct { char prefix[0x70]; int loading; char pad74[12]; int selected, state, active, pending, timer; int pad94; float zoom; int dirty; char pada0[0x20]; Vec4 position;
-} state;
-} PreviewModel;
-extern PreviewModel g_purchase_menu_model;
+extern VendorState g_level_vendor_state;
 extern PreviewPose g_preview_pose_table[];
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int menu_try_start_toc_entry(int, int);
 
 /* Once the selected preview resource is loaded: binds it to the preview object and sets its pose. */
 void BindVendorPreviewModel(void) {
-    char *model = (char *)&g_purchase_menu_model;
+    VendorState *model = &g_level_vendor_state;
     Moby *object;
     int selection;
-    if (*(int *)(model + 0x50) == 0) {
-        if (!menu_try_start_toc_entry(g_purchase_menu_model.mode0.rows[*(int *)(model + 0x70)].resource, *(int *)(model + 0x1C))) return;
-        object = *(unsigned char **)(model + 0x2C);
-        *(int *)(model + 0x8C) = 0;
-        *(int *)(model + 0x88) = 1;
-        moby_init_instance(object, g_purchase_menu_model.mode0.rows[*(int *)(model + 0x70)].resource);
+    if (model->mode == 0) {
+        if (!menu_try_start_toc_entry(g_level_vendor_state.rows.items[model->file_row].oclass, model->file)) return;
+        object = model->models;
+        model->file_wanted = 0;
+        model->models_ready = 1;
+        moby_init_instance(object, g_level_vendor_state.rows.items[model->file_row].oclass);
         if (!object->pclass) {
-            *(int *)(model + 0x8C) = 0;
-            *(int *)(model + 0x88) = 0;
+            model->file_wanted = 0;
+            model->models_ready = 0;
             return;
         }
         gfx_pack_render_command_fields(object, 0x202020, 14, 14, 0);
@@ -53,27 +42,27 @@ void BindVendorPreviewModel(void) {
             object->next_seq = 1;
             update_moby_animation_state(object);
         }
-        selection = *(int *)(model + 0x140 + *(int *)(model + 0x70) * 24);
+        selection = model->rows.items[model->file_row].item;
         if (!g_weapon_l00_table[g_item_slot_to_record[selection]].level) {
-            *(float *)(model + 0x98) = g_preview_pose_table[selection].position.f[3];
-            *(VecQuad *)(model + 0xC0) = (VecQuad)g_preview_pose_table[selection].position.q;
+            model->model_scale = g_preview_pose_table[selection].position.f[3];
+            *(VecQuad *)model->model_pos = (VecQuad)g_preview_pose_table[selection].position.q;
             *(VecQuad *)object->rot = (VecQuad)g_preview_pose_table[selection].rotation.q;
         } else {
-            *(float *)(model + 0x98) = g_preview_pose_table[selection].alternate_position.f[3];
-            *(VecQuad *)(model + 0xC0) = (VecQuad)g_preview_pose_table[selection].alternate_position.q;
+            model->model_scale = g_preview_pose_table[selection].alternate_position.f[3];
+            *(VecQuad *)model->model_pos = (VecQuad)g_preview_pose_table[selection].alternate_position.q;
             *(VecQuad *)object->rot = (VecQuad)g_preview_pose_table[selection].alternate_rotation.q;
         }
 
     } else {
-        if (*(int *)(model + 0x50) != 1) return;
-        if (!menu_try_start_toc_entry(g_purchase_menu_model.mode1.rows[*(int *)(model + 0x70)].resource, *(int *)(model + 0x1C))) return;
-        object = *(unsigned char **)(model + 0x2C);
-        *(int *)(model + 0x8C) = 0;
-        *(int *)(model + 0x88) = 1;
-        moby_init_instance(object, g_purchase_menu_model.mode1.rows[*(int *)(model + 0x70)].resource);
+        if (model->mode != 1) return;
+        if (!menu_try_start_toc_entry(g_level_vendor_state.rows.mods[model->file_row].oclass, model->file)) return;
+        object = model->models;
+        model->file_wanted = 0;
+        model->models_ready = 1;
+        moby_init_instance(object, g_level_vendor_state.rows.mods[model->file_row].oclass);
         if (!object->pclass) {
-            *(int *)(model + 0x8C) = 0;
-            *(int *)(model + 0x88) = 0;
+            model->file_wanted = 0;
+            model->models_ready = 0;
             return;
         }
         gfx_pack_render_command_fields(object, 0x202020, 14, 14, 0);
@@ -88,21 +77,21 @@ void BindVendorPreviewModel(void) {
             object->next_seq = 1;
             update_moby_animation_state(object);
         }
-        selection = g_purchase_menu_model.choices1.rows[*(int *)(model + 0x70)].resource;
+        selection = g_level_vendor_state.rows.mods[model->file_row].item;
         if (!g_weapon_l00_table[g_item_slot_to_record[selection]].level) {
-            *(float *)(model + 0x98) = g_preview_pose_table[selection].position.f[3];
-            *(VecQuad *)(model + 0xC0) = (VecQuad)g_preview_pose_table[selection].position.q;
+            model->model_scale = g_preview_pose_table[selection].position.f[3];
+            *(VecQuad *)model->model_pos = (VecQuad)g_preview_pose_table[selection].position.q;
             *(VecQuad *)object->rot = (VecQuad)g_preview_pose_table[selection].rotation.q;
         } else {
-            *(float *)(model + 0x98) = g_preview_pose_table[selection].alternate_position.f[3];
-            *(VecQuad *)(model + 0xC0) = (VecQuad)g_preview_pose_table[selection].alternate_position.q;
+            model->model_scale = g_preview_pose_table[selection].alternate_position.f[3];
+            *(VecQuad *)model->model_pos = (VecQuad)g_preview_pose_table[selection].alternate_position.q;
             *(VecQuad *)object->rot = (VecQuad)g_preview_pose_table[selection].alternate_rotation.q;
         }
 
     }
-    if (g_language_settings[1]) g_purchase_menu_model.state.position.f[2] -= 0.55f;
-    g_purchase_menu_model.state.dirty = 1;
+    if (g_language_settings[1]) g_level_vendor_state.model_pos[2] -= 0.55f;
+    g_level_vendor_state.unk_09C = 1;
     refresh_moby_spatial_bounds(object);
-    if (g_purchase_menu_model.state.state == 0 && g_purchase_menu_model.state.loading == g_purchase_menu_model.state.selected)
-    g_purchase_menu_model.state.timer = 0;
+    if (g_level_vendor_state.buy_step == 0 && g_level_vendor_state.file_row == g_level_vendor_state.selected)
+    g_level_vendor_state.change_step = 0;
 }

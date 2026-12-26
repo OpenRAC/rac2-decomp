@@ -3,18 +3,9 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/mob_list.h"
 
-
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode;
-    unsigned char pad34[0x44 - 0x34];
-    short count;
-    unsigned char pad46[0x18C - 0x46];
-    Moby *mobs[1];
-} MobList_PAL;
-
-extern MobList_PAL ref_L09_002F8FD8_00;
+extern MobList ref_L09_002F8FD8_00;
 extern int g_current_map_index __attribute__((sda));
 extern void update_equipment_pieces_pal(void *);
 extern void gfx_draw_state_nine_pulsing_quad_pal(void *);

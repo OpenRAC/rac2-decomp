@@ -18,9 +18,9 @@ extern f32 g_trail_jitter_step __attribute__((sda));
 extern s32 g_trail_particle_count __attribute__((sda));
 extern u32 g_trail_particle_color __attribute__((sda));
 extern s32 g_trail_size_range[] MACRO_ADDR;
-extern s32 D_L07_001B0E70_gp SDATA(D_L07_001B0E70);
+extern s32 g_trail_size_range_gp SDATA(D_L07_001B0E70);
 extern f32 g_trail_life_range[] MACRO_ADDR;
-extern f32 D_L07_001B0E78_gp SDATA(D_L07_001B0E78);
+extern f32 g_trail_life_range_gp SDATA(D_L07_001B0E78);
 
 /* The state block at object + 0x68; only the fields this function touches are named. */
 typedef struct {
@@ -65,9 +65,9 @@ void spark_trail_shot_update_pal(Moby *moby)
         }
         magnitude = FastVecLength(&displacement);
         for (i = 0; i < g_trail_particle_count; i++) {
-            size = (math_random_int_range(D_L07_001B0E70_gp, g_trail_size_range[1]) * 5 + 2) / 6;
+            size = (math_random_int_range(g_trail_size_range_gp, g_trail_size_range[1]) * 5 + 2) / 6;
             count = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-            life = math_random_float_range(D_L07_001B0E78_gp, g_trail_life_range[1]) * 210000.0f;
+            life = math_random_float_range(g_trail_life_range_gp, g_trail_life_range[1]) * 210000.0f;
             speed.f[0] = magnitude;
             ApproachValue(speed.f, 0.0f, math_random_float_range(2.0f, 6.0f) * 0.020000001f);
             vec_scale_to_length(&velocity, &displacement, speed.f[0]);

@@ -22,10 +22,10 @@ typedef struct AranosGfxDraw2Vars {
    a frame counter and a word cleared when it shuts down. */
 /* Its state block: the beam level, the done flag and the sound slot. */
 /* A sound slot as seen from g_sound_state plus 0x70 per slot number. */
-extern int g_searchlight_period SDATA(D_L14_001B17C0);
-extern float g_searchlight_level_scale SDATA(D_L14_001B17C4);
-extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
-extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
+extern int g_searchlight_period SDATA(g_searchlight_period);
+extern float g_searchlight_level_scale SDATA(g_searchlight_level_scale);
+extern float g_searchlight_level_offset SDATA(g_searchlight_level_offset);
+extern float g_searchlight_approach_rate SDATA(g_searchlight_approach_rate);
 /* A prison searchlight: waits for the alarm, sweeps while it lasts, then fades out. */
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 extern float g_ribbon_l14_uv_scroll __attribute__((sda));

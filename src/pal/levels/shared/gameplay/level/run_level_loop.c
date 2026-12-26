@@ -7,6 +7,8 @@
 #include "game/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/usage_stat.h"
+#include "globals/hero_moby_default.h"
 
 /* RunLevelLoop_pal, the PAL copy of RunLevelLoop (RunLevelLoop): the same C, where the
  * release's own callees take their func_PAL_ names, the g_memcard_input_latch reload 30 becomes 25, and
@@ -21,19 +23,6 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* Partial views of the resident settings, weapon table and per-level statistics. */
-typedef struct {
-    char reserved00[0x18];
-    int mode;
-    char reserved1c[10];
-    short pending, reset, ready, announce, reserved2e;
-    int output;
-} SoundSettings;
-typedef struct {
-    unsigned short visits, reserved;
-    unsigned int maximum, visited;
-} LevelStatistics;
 
 extern unsigned char g_level_bss_end_marker[];
 extern const char g_str_l00_debug_message[];
@@ -51,14 +40,14 @@ extern short g_budget_blocked_flag NOT_SDA;
 extern int g_iop_block_table, g_current_weapon_channel;
 extern short g_current_texture_pack;
 extern unsigned int g_equipment_bits;
-extern SoundSettings g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_arena_state_flag, g_current_map_index, g_menu_choice_table, g_current_item_slot;
 extern unsigned char g_skill_point_zone_flag;
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern unsigned char g_level_event_flag_2 NOT_SDA;
 extern unsigned char g_map_event_flag_a NOT_SDA, g_map_event_flag_b NOT_SDA, g_previous_map_index NOT_SDA;
 extern unsigned int g_frame_counter;
-extern LevelStatistics g_statistics_table[];
+extern UsageStat g_statistics_table[];
 extern unsigned char g_gfx_rpc_client[] __attribute__((sda));
 extern long g_timer_base_count MACRO_ADDR;
 extern unsigned short g_hero_busy_flag_2 NOT_SDA;
@@ -127,37 +116,37 @@ void RunLevelLoop_pal(void)
     }
     {
         int output = (g_equipment_bits >> 16) & 31;
-        if (g_hero_moby_default.output != output) LoadDiscTableTexture_pal(output);
+        if (g_hero_moby_default.audio != output) LoadDiscTableTexture_pal(output);
     }
-    if (g_hero_moby_default.mode != (g_equipment_bits & 3)) load_disc_table_entry_for_draw_pal(g_equipment_bits & 3);
+    if (g_hero_moby_default.format != (g_equipment_bits & 3)) load_disc_table_entry_for_draw_pal(g_equipment_bits & 3);
     if (!(&g_weapon_l00_table[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) moby_handle_request_slot_state(10);
     LoadLevelArchiveResources_pal(1, 0);
     map_setup_screen_pal();
     InitializeHudSlotsAndBuffers();
     level_init_callbacks_pal();
     menu_reset_slots();
-    g_hero_moby_default.ready = 1;
+    g_hero_moby_default.active = 1;
     if (g_hero_moby_default.reset) g_hero_moby_default.reset = 0;
     allowed = 1;
-    if (g_hero_moby_default.pending || g_arena_state_flag
+    if (g_hero_moby_default.skip || g_arena_state_flag
         || g_current_map_index == 0 || g_current_map_index == 5 || g_current_map_index == 10 || g_current_map_index == 15
         || (g_current_map_index > 20 && g_current_map_index != 24)
         || (g_current_map_index == 4 && g_skill_point_zone_flag && !g_map_event_flag_a)
         || (g_current_map_index == 9 && g_map_event_flag_b)
         || (g_current_map_index == 14 && !g_level_event_flag_2))
         allowed = 0;
-    if (allowed && g_hero_moby_default.announce) request_begin_slot(6, 1, 6, 0, 0);
-    g_hero_moby_default.pending = 0;
+    if (allowed && g_hero_moby_default.flag) request_begin_slot(6, 1, 6, 0, 0);
+    g_hero_moby_default.skip = 0;
     g_arena_state_flag = 0;
     FadeToBlack(4);
     g_ring_animation_counter[0] = 0;
     snd_start_music_stream_no_loop(0, 1, 1024);
     music_Pause(0);
     if (g_current_map_index < 28 && !g_map_unlocked_flags[g_current_map_index]) g_map_unlocked_flags[g_current_map_index] = 1;
-    if (g_statistics_table[g_current_map_index].visits < 65535) g_statistics_table[g_current_map_index].visits++;
-    if (((int)g_frame_counter * 5 + 2) / 6 > g_statistics_table[g_current_map_index].maximum)
-        g_statistics_table[g_current_map_index].maximum = ((int)g_frame_counter * 5 + 2) / 6;
-    g_statistics_table[g_current_map_index].visited = g_statistics_table[g_current_map_index].visited | (1u << g_current_map_index) | 0x80000000u;
+    if (g_statistics_table[g_current_map_index].count < 65535) g_statistics_table[g_current_map_index].count++;
+    if (((int)g_frame_counter * 5 + 2) / 6 > g_statistics_table[g_current_map_index].last_time)
+        g_statistics_table[g_current_map_index].last_time = ((int)g_frame_counter * 5 + 2) / 6;
+    g_statistics_table[g_current_map_index].level_mask = g_statistics_table[g_current_map_index].level_mask | (1u << g_current_map_index) | 0x80000000u;
     snd_hold_command_batches();
     sceSifCallRpc(g_gfx_rpc_client, 3, 0, 0, 0, 0, 0, 0, 0);
     mode_apply_pending_change_pal();
@@ -369,8 +358,8 @@ void RunLevelLoop_pal(void)
             if (g_game_l00_mode[0] != old_mode) g_pad_hold_frame_count[0] = 0;
             if (g_packet_buffer_reset_flag[0]) gfx_reset_packet_buffer();
         }
-        if (((int)g_frame_counter * 5 + 2) / 6 > g_statistics_table[g_current_map_index].maximum)
-        g_statistics_table[g_current_map_index].maximum = ((int)g_frame_counter * 5 + 2) / 6;
+        if (((int)g_frame_counter * 5 + 2) / 6 > g_statistics_table[g_current_map_index].last_time)
+        g_statistics_table[g_current_map_index].last_time = ((int)g_frame_counter * 5 + 2) / 6;
     }
     map_fill_buffer(g_map_occlusion_data + g_current_map_index * 2048);
     if (g_previous_l00_map_index != g_current_map_index) g_previous_map_index = g_current_map_index;

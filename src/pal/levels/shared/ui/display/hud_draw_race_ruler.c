@@ -5,6 +5,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "globals/race_challenge_entry.h"
+#include "globals/race_ruler_quad_c.h"
 
 extern void AppendScreenRectPacket(int, int y0, int, int y1, unsigned long color, int is_subpixel);
 extern void VU1_addGSregister(u32 final_word, u64 value);
@@ -29,13 +31,11 @@ extern void gfx_draw_screen_rectangle(int left, int top, int right, int bottom, 
 #include "structs/vector.h"
 
 typedef struct { s32 v[4]; } T4;
-typedef struct { s32 v[5]; } T5;
 typedef struct { s32 id; float y; } Slot;
-typedef struct { s32 a; s32 flags; char pad[56]; } Rec;
 
 extern T4 g_race_ruler_quad_a;
 extern T4 g_race_ruler_quad_b;
-extern T5 g_race_ruler_quad_c;
+extern RaceRulerQuadC g_race_ruler_quad_c;
 extern char g_str_lap_counter_format[];
 extern u8 *g_race_controller __attribute__((sda));
 extern s32 g_race_banner_timer __attribute__((sda));
@@ -56,7 +56,7 @@ extern float D_L04_001B31A0_view[] __asm__("D_L04_001B31A0") MACRO_ADDR;
 extern float g_race_ruler_scroll_offset;
 extern char g_water_camera[];
 extern Slot g_race_ruler_slots[];
-extern Rec g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 extern s32 g_race_rank_string_ids[];
 
 extern int sprintf(char *, char *, ...);
@@ -235,7 +235,7 @@ s32 hud_draw_race_ruler_pal(void)
     T4 A = g_race_ruler_quad_a;
     T4 B = g_race_ruler_quad_b;
     Moby *h = g_race_controller;
-    T5 C = g_race_ruler_quad_c;
+    RaceRulerQuadC C = g_race_ruler_quad_c;
     u8 *p;
     u8 *obj;
     u8 *o;
@@ -343,7 +343,7 @@ s32 hud_draw_race_ruler_pal(void)
             case 3: idx = 2; break;
             }
             hud_draw_sprite_gradient(GetIconFrame(0x7568, idx), 0x3E, HC(17.0f), 0x28, HC(35.0f), &vec_F0);
-            fr = (float)*(s32 *)(p + 0x364) / (float)C.v[*(s32 *)(p + 0x360)];
+            fr = (float)*(s32 *)(p + 0x364) / (float)C.unk_000[*(s32 *)(p + 0x360)];
             if (fr > 1.0f) fr = 1.0f;
             if (fr < 0.0f) fr = 0.0f;
             gfx_draw_screen_rectangle(0x6F, HC(28.0f), (int)(fr * 91.0f) + 0x6F, HC(41.0f), 0xFFFFF0, &vec_F0);

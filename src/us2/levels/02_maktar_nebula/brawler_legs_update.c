@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -8,6 +7,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -76,7 +76,7 @@ struct Actor {
 };
 extern u8 g_camera_l02_position[];
 extern u8 g_camera_l02_state[];
-#define EFFECT ((CameraShake *)g_camera_l02_state)
+#define EFFECT ((CameraSystem *)g_camera_l02_state)
 extern int g_one_shot_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern Actor *g_moby_l02_pool;
@@ -193,9 +193,9 @@ void brawler_legs_update_us2(Actor *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->x60 & 2) {
-                EFFECT->shake = 0.35f;
-                EFFECT->shake_duration = 25;
-                EFFECT->shake_timer = 0;
+                EFFECT->shake[0].amplitude = 0.35f;
+                EFFECT->shake[0].frames = 25;
+                EFFECT->shake[0].frames_max = 0;
                 vec_clear_128(&state->xF0);
                 if (self->anim) {
                     anim_start_blended(self, 0, 0, 0);

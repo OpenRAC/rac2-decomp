@@ -177,12 +177,12 @@ extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
 extern char *FindLastGroupMemberInRange(char *, char *);
 
-extern float g_hero_aim_data;
+extern float g_camera_l20_yaw;
 
 /* trooper_choose_stand_point: picks a point state[0x260] 8 to 12 units (in xy) from a target.
  * When the target at state[0x200] is the hero's moby g_hero.moby, the point
  * is placed around the hero's position g_hero.motion.pos at an angle within 45
- * degrees of g_hero_aim_data.  Otherwise it is the offset from the target to this
+ * degrees of g_camera_l20_yaw.  Otherwise it is the offset from the target to this
  * moby, shortened to that distance when longer, added back to the target's position.
  * state + 0x260 and arg0 + 0x10 are written at each use rather than kept in variables:
  * that is what gives retail's copy of the pointer in a register live after the if. */
@@ -197,7 +197,7 @@ void trooper_choose_stand_point(Moby *moby) {
     hero = &g_hero;
     if ((void *)state->aim.moby == hero->moby) {
         angle = math_random_float_range(-45.0f, 45.0f);
-        angle = FastAddRotations(angle * 0.017453294f, g_hero_aim_data);
+        angle = FastAddRotations(angle * 0.017453294f, g_camera_l20_yaw);
         state->side_x = FastCos(angle) * dist;
         state->side_y = FastSin(angle) * dist;
         state->unk_268 = 0;

@@ -4,6 +4,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "globals/spark_bank.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -13,7 +14,6 @@ typedef struct {
     float uv[4][2];
     unsigned long long flags, texture, mode, blend;
 } Packet;
-typedef struct { char gap[0xD4]; unsigned char *bank; } SparkBank;
 typedef struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; } SparkOutput;
 extern Vec4 g_camera_l09_position[];
 extern Vec4 g_sound_slot_positions[], g_sound_slot_matrices[][4];

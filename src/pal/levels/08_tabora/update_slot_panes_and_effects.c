@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 /* update_slot_panes_and_effects_pal, the PAL copy of update_slot_panes_and_effects: the same C, where rename part_spawn_short_lived becomes part_spawn_short_lived_pal. */
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -14,8 +15,7 @@ extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_
 extern s32 g_beam_start_light_ids[3] MACRO_ADDR,g_beam_end_light_ids[3] MACRO_ADDR;
 extern f32 g_beam_wave_angles[3] MACRO_ADDR,g_beam_twist_angles[3] MACRO_ADDR,g_beam_sway_angles[3] MACRO_ADDR,g_beam_end_positions[3][4] MACRO_ADDR;
 extern f32 g_str_effect_name[] MACRO_ADDR;
-typedef struct { char pad[0x18]; char *owner; } BeamOwnerState;
-extern BeamOwnerState g_collision_l08_result;
+extern CollisionHit g_collision_l08_result;
 extern char g_effect_l08_light_table[];
 extern f32 g_ground_probe_height_offset __attribute__((sda)),g_beam_light_radius __attribute__((sda));
 extern char *part_spawn_short_lived_pal(void *,void *,s32,s32);
@@ -71,7 +71,7 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
         if(i>0){
             height=coll_probe_ground_height_below(point,0,0.5f)+g_ground_probe_height_offset;
             owner=g_hero.ship_moby;
-            if(owner && g_collision_l08_result.owner==owner) height=owner->position[2];
+            if(owner && g_collision_l08_result.moby==owner) height=owner->position[2];
             height=point[2]-height;
             if(previous+half<height) height=previous+half;
             else if(height>0) height=(height+previous)*0.5f;

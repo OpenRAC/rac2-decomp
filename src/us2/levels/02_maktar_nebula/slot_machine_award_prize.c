@@ -4,6 +4,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/player_stats.h"
 
 #include "pvars/slot.h"
 #include "structs/moby.h"
@@ -16,11 +17,7 @@ extern int g_hovering_object_count __attribute__((sda));
 extern int g_one_shot_flag __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern void *D_L02_002A52D0[5];
-typedef struct {
-    char pad0[0x79];
-    u8 once;
-} Global;
-extern Global g_player_stats __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern u8 g_actor_match_key;
 
 /* Re-arms the actor (moby_set_state with 1), builds a random point near it (a, from

@@ -11,6 +11,12 @@ The code is in [`src/levels/10_hrugis_cloud/`](../../../src/levels/10_hrugis_clo
 | Meet Fizzwidget at Deep Space Disposal Facility | the player has the coordinates of Hrugis Cloud (level 10) | scene 104 has played |
 | Disable the Disposal Facility's defenses | scene 104 has played | the player has the coordinates of Todano (level 12) |
 
+## The big ship (3973)
+
+`hrugis_boss_update`. State 1 flies with two objects that hang from it and aim at the player's ship. It makes light smoke under
+25 health and dark smoke under 15. When it is beaten it drops both with an explosion (state 2), and a new part of it flies in
+along a curve and gets ready; then it is back in state 1.
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |
@@ -22,7 +28,7 @@ The code is in [`src/levels/10_hrugis_cloud/`](../../../src/levels/10_hrugis_clo
 | 3981 | [`cloud_puff_update`](../../../src/levels/10_hrugis_cloud/hrugis_get_boss_difficulty.c) | Update step of the cloud object: the state byte at +0x20 picks the step (0 re-arms the object and queues its effect, 1 spawns it), and the object's own record in the shared table g_sound_state is then looked up before its effect of kind 0xF8D is created. | 8 |
 | 3982 | [`mission_target_ship_update`](../../../src/levels/10_hrugis_cloud/mission_target_ship_update.c) | Per-frame update of the class 3982 ship: on the first frame it starts up, afterwards it plays its hit reaction, keeps its sound effect alive and leaves trail marks. | 30 |
 | 4362 | [`pulsing_l10_light_update`](../../../src/levels/10_hrugis_cloud/hrugis_get_boss_difficulty.c) | Update of the pulsing light: sets it up once loading is ready, then pulses its color between dim grey and white. Probably hidden on level 10 while level_get_pending_value returns 2. | 32 |
-| 4437 | [`UpdateHrugisController`](../../../src/levels/10_hrugis_cloud/update_hrugis_controller.c) | Update of the Hrugis mission controller. State 0 sets up the mission state, its callbacks and the controller's timers, finds the first record of g_reward_slot_table with both fields set and loads the saved completion counts. | 1 |
+| 4437 | [`UpdateHrugisController`](../../../src/levels/10_hrugis_cloud/update_hrugis_controller.c) | Update of the Hrugis mission controller. State 0 sets up the mission state, its callbacks and the controller's timers, finds the first record of g_ship_items_l10 with both fields set and loads the saved completion counts. | 1 |
 | 4537 | [`cloud_sparkle_field_update`](../../../src/levels/10_hrugis_cloud/cloud_sparkle_field_update.c) | Two-state update. | 1 |
 | 4552 | [`cloud_body_update`](../../../src/levels/10_hrugis_cloud/cloud_check_object_blocked.c) | Two-state update of a cloud body with a kind-0x11CD partner. | 2 |
 | 4553 | [`cloud_puff_startup_update`](../../../src/levels/10_hrugis_cloud/mission_first_update.c) | Two-state start-up for a cloud puff: state 0 lays the record at +0x10 out (position reset, colour limits, the builder call, its handle in the $gp variable), and states 0 and 1 both fade the +0xF8 value down; anything else goes straight to the update. | 1 |

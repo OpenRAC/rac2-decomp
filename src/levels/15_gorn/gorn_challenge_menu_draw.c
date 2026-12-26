@@ -27,7 +27,7 @@ extern s32 g_gorn_reward_table_first[] __attribute__((sda)), g_gorn_reward_table
 extern s32 g_gorn_menu_scratch_flag __attribute__((sda));
 extern s32 g_gorn_selected_challenge __attribute__((sda));
 extern s32 g_challenge_completed_a[] __attribute__((sda));
-extern s32 D_L15_001B1520_gp[] SDATA(D_L15_001B1520);
+extern s32 g_challenge_completed_a_gp[] SDATA(D_L15_001B1520);
 extern s32 g_gorn_reward_table[] SDATA(D_L15_001B15D8);
 
 /* MenuY with label_y's two dead handle tests, for the two sprite rows (allowed by owner ruling,
@@ -139,7 +139,7 @@ s32 gorn_challenge_menu_draw(void) {
             text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, (u8 *)text, len);
         }
         {
-            s32 index = D_L15_001B1520_gp[0];
+            s32 index = g_challenge_completed_a_gp[0];
             if (index >= 3) index = 2;
             reward = g_gorn_reward_table[index];
         }
@@ -159,7 +159,7 @@ s32 gorn_challenge_menu_draw(void) {
         text_draw_medium(181, MenuY(294.0f, 3.0f), 0x80F0F0F0ULL, GetLocalizedString(0x2F3F), -1);
         break;
     case 1:
-        if (D_L15_001B1520_gp[0]) {
+        if (g_challenge_completed_a_gp[0]) {
             text = GetLocalizedString(0x2FF5);
             {
                 s32 row = MenuY(101.0f, -2.0f);
@@ -199,7 +199,7 @@ s32 gorn_challenge_menu_draw(void) {
         }
         break;
     case 2:
-        if (D_L15_001B1520_gp[0] && g_challenge_completed_a[1]) {
+        if (g_challenge_completed_a_gp[0] && g_challenge_completed_a[1]) {
             text = GetLocalizedString(0x2FF6);
             {
                 s32 row = MenuY(101.0f, -2.0f);
@@ -239,7 +239,7 @@ s32 gorn_challenge_menu_draw(void) {
         }
         break;
     case 3:
-        if (D_L15_001B1520_gp[0] && g_challenge_completed_a[1] && g_challenge_completed_a[2]) {
+        if (g_challenge_completed_a_gp[0] && g_challenge_completed_a[1] && g_challenge_completed_a[2]) {
             text = GetLocalizedString(0x2FF7);
             {
                 s32 row = MenuY(101.0f, -2.0f);

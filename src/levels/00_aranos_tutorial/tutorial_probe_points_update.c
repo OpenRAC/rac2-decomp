@@ -1,23 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-
-typedef struct {
-    char pad0[0x30];
-    int state;
-    int timer;
-    char pad38[12];
-    short count;
-    char pad46[10];
-    char *out;
-    char pad54[0x138];
-    char *objects[1];
-} Context;
+#include "globals/tutorial_probe_context.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern char g_tutorial_probe_points[64] SDATA(D_L00_001A93E0);
 extern char g_camera_l00_position[];
-extern Context g_tutorial_probe_context;
+extern TutorialProbeContext g_tutorial_probe_context;
 extern char g_tutorial_probe_out_a[];
 extern char g_tutorial_probe_out_b[];
 

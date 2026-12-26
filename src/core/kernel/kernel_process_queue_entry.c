@@ -28,13 +28,13 @@ extern int r1_func_0011A690(const char *, ...);
 
 extern void kernel_service_thread_run(void *);
 
-ASM_FUNC("asm/core", func_0011B588);
+ASM_FUNC("asm/core", kernel_process_queue_entry);
 
-ASM_FUNC("asm/core", func_0011B5F0);
+ASM_FUNC("asm/core", kernel_process_queue_entry_b);
 
-ASM_FUNC("asm/core", func_0011B658);
+ASM_FUNC("asm/core", kernel_process_queue_entry_c);
 
-ASM_FUNC("asm/core", func_0011B6C0);
+ASM_FUNC("asm/core", kernel_process_queue_entry_d);
 
 /* rac1-decomp src/core/00119328.c: func_001194C8 */
 /* topThread: kernel service dispatcher. Adapted from Lombyte (GPL-3.0) for PAL. */

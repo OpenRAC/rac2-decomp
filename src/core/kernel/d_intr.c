@@ -21,9 +21,9 @@ extern int r1_D_00130408;
 
 extern void kernel_init_syscall_table(void);
 
-ASM_FUNC("asm/core", func_0011F5E0);
+ASM_FUNC("asm/core", DIntr);
 
-ASM_FUNC("asm/core", func_0011F628);
+ASM_FUNC("asm/core", EIntr);
 
 /* rac1-decomp src/core/0011D960.c: func_0011D9C0 */
 /* Sets up two small start-up records and stores the results the boot code uses later. */

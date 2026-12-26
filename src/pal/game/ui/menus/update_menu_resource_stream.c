@@ -1,14 +1,10 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "globals/is_pal_video.h"
+#include "globals/stream_list_entry.h"
+#include "globals/language_offsets.h"
 
-typedef struct {
-    short text;
-    short action;
-    int value;
-    short text2;
-    unsigned short fade_timer;
-} ListEntry;
 typedef struct {
     u8 pad00[8];
     short resource;
@@ -26,7 +22,7 @@ typedef struct {
         } grid;
         struct {
             int flags;
-            ListEntry *entries;
+            StreamListEntry *entries;
             u8 pad38[8];
             int selected;
         } list;
@@ -78,14 +74,6 @@ typedef struct {
     int frames;
     int offset;
 } MenuStream;
-typedef struct {
-    int values[6];
-} LanguageOffsets;
-typedef struct {
-    u8 pad00[0x24];
-    u8 language;
-    u8 pad25[3];
-} Settings;
 extern short snd_pump_music_and_disc_read_pal(int);
 extern int menu_stream_chunk_set_latch(int);
 extern int menu_stream_chunk_clear_latch(int);
@@ -94,10 +82,10 @@ extern int g_selected_map_index;
 extern MenuPage *g_active_menu_object;
 extern MenuSystem g_menu_system;
 extern MemoryCardState g_memcard_state;
-extern Settings g_is_pal_video __attribute__((sda));
+extern IsPalVideo g_is_pal_video __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] __attribute__((sda));
-extern ListEntry g_stream_list_entries[] SDATA(D_001AAB48);
-extern ListEntry g_stream_list_entries_2[];
+extern StreamListEntry g_stream_list_entries[] SDATA(D_001AAB48);
+extern StreamListEntry g_stream_list_entries_2[];
 extern LanguageOffsets g_language_offsets;
 extern short g_sequence_active_flag;
 extern int g_stream_sector_base_alt;
@@ -191,7 +179,7 @@ int UpdateMenuResourceStream_pal(MenuStream *stream)
         index = *stream->language_base + offsets.values[g_is_pal_video.language];
     } else {
         MenuScreen *list = g_active_menu_object->focus;
-        ListEntry *entries = list->data.list.entries;
+        StreamListEntry *entries = list->data.list.entries;
 
         index = list->data.list.selected;
         if (index < 0)

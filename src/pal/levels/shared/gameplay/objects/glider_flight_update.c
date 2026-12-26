@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "globals/collision_box_entry.h"
 /* glider_flight_update_pal: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
  * (levels 08, 09, 19), dispatched on moby byte 0x20 over the NPC block at moby+0x68.
  * Own unit: -G8 for the $gp tuning constants, -g for the nop pairs before div.s,
@@ -67,15 +68,14 @@ extern float g_vehicle_collision_y;
 extern float g_vehicle_saved_y;
 extern s32 g_pad_held_flags[];
 typedef struct { float f[0x100]; } StateCDF98;
-extern StateCDF98 g_hero_l08_extra_state;
+extern StateCDF98 g_camera_l08_state;
 extern char g_hero_position_vec[];
 extern char g_str_effect_name[] MACRO_ADDR;
 extern char g_str_vehicle_debug_printf[];
 extern char g_str_vehicle_debug_message_a[];
 extern char g_str_vehicle_debug_message_b[];
 extern u8 g_level_flag_byte_2;
-typedef struct { u8 bytes[0x80]; } TargetCDF98;
-extern TargetCDF98 *g_collision_box_table;
+extern CollisionBoxEntry *g_collision_box_table;
 
 extern void STUB_printf(void *, ...);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -390,8 +390,8 @@ void glider_flight_update_pal(Moby *obj)
         }
         if (g_vehicle_active_flag != 0)
             FastVecAdd(d, d, d->bounce_velocity);
-        g_hero_l08_extra_state.f[0x3C8 / 4] = g_hero_l08_extra_state.f[0x3C8 / 4]
-            + (((DF(0x28) * g_vehicle_df28_blend_scale) - g_hero_l08_extra_state.f[0x3C8 / 4]) * 0.72f);
+        g_camera_l08_state.f[0x3C8 / 4] = g_camera_l08_state.f[0x3C8 / 4]
+            + (((DF(0x28) * g_vehicle_df28_blend_scale) - g_camera_l08_state.f[0x3C8 / 4]) * 0.72f);
         if (g_vehicle_slope_threshold < DF(8) - DF(0x58)) {
             float ang, lim;
             SetAnimation(obj, 2, 0, 3);
@@ -566,12 +566,12 @@ void glider_flight_update_pal(Moby *obj)
             slot = (s32 *)(d->effects);
             for (i = 0; i < 4; i++) {
                 if (slot[i] != 0xFF && IsPointInCuboid(d, slot[i]) != 0
-                    && *(float *)(g_collision_box_table[slot[i]].bytes + 0x38) < g_hero.motion.pos[2]) {
+                    && *(float *)(g_collision_box_table[slot[i]].unk_000 + 0x38) < g_hero.motion.pos[2]) {
                     /* Written out: SetAnimation's int compare would keep 3 in a saved register across the loop. */
                     if (obj->next_seq != 3)
                         anim_start_blended_pal(obj, 3, 0, 2);
                     set_hero_animation_pal(0x88, 0, 12.0f);
-                    qcopy(d->goal, g_collision_box_table[slot[i]].bytes + 0x30);
+                    qcopy(d->goal, g_collision_box_table[slot[i]].unk_000 + 0x30);
                     DF(0x90) = fast_vec_dist((g_hero.motion.pos), d->goal);
                     {
                         float m = FastVecLength(d->bounce_velocity) > 0.080000006f ? FastVecLength(d->bounce_velocity) : 0.080000006f;

@@ -80,7 +80,7 @@
 #define g_tether_l25_hit_headers            D_L25_0023B460
 #define g_tether_l25_rope_nodes             D_L25_0023B470
 #define g_weapon_l25_table                  D_L25_002735F0
-#define g_inventory_table                   D_L25_0029C320
+#define g_ship_items_l25                    D_L25_0029C320
 #define level_offer_entries_ptr             func_L25_003752D8
 #define level_offer_entries_float           func_L25_00376FE0
 #define level_offer_entries_float_alt       func_L25_00377608

@@ -1,10 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
-extern CameraPosition g_camera_l02_state __attribute__((nosda));
+extern CameraSystem g_camera_l02_state __attribute__((nosda));
 
 extern float g_impact_particle_speed_min __attribute__((sda)); /* units a second */
 extern float g_impact_particle_speed_max __attribute__((sda));
@@ -32,7 +32,7 @@ void part_spawn_impact_particles(void *origin, int count, int is_small)
     float size, angle, speed;
     Particle *particle;
 
-    FastVecSub(base, g_camera_l02_state.position, origin);
+    FastVecSub(base, g_camera_l02_state.pos, origin);
     base[2] = 0.0f;
     axis[0] = 0.0f;
     axis[1] = 0.0f;
@@ -63,7 +63,7 @@ void part_spawn_impact_particles(void *origin, int count, int is_small)
                 }
                 particle = part_spawn_ground_effect(position, 60, size * 0.245f, size * 0.7f, g_ground_effect_color_b, 1, -spin_side, velocity, g_ground_effect_gravity, 0);
             } else {
-                FastVecSub(to_camera, g_camera_l02_state.position, position);
+                FastVecSub(to_camera, g_camera_l02_state.pos, position);
                 vec_scale_to_length(to_camera, to_camera, speed);
                 FastVecAdd(velocity, velocity, to_camera);
                 particle = part_spawn_ground_effect(position, 40, size * 2.05f, size, g_ground_effect_color_a, 0, spin_side, velocity, g_ground_effect_gravity, 0);
@@ -81,7 +81,7 @@ void part_spawn_impact_particles(void *origin, int count, int is_small)
                 }
                 particle = part_spawn_ground_effect(position, 60, size * 0.21000001f, size * 0.7f, g_ground_effect_color_b, 1, -spin_side, velocity, g_ground_effect_gravity, 0);
             } else {
-                FastVecSub(to_camera, g_camera_l02_state.position, position);
+                FastVecSub(to_camera, g_camera_l02_state.pos, position);
                 vec_scale_to_length(to_camera, to_camera, speed);
                 FastVecAdd(velocity, velocity, to_camera);
                 particle = part_spawn_ground_effect(position, 40, size * 0.25f, size, g_ground_effect_color_a, 0, spin_side, velocity, g_ground_effect_gravity, 0);

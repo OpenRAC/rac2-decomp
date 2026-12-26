@@ -7,8 +7,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
-extern ParticleResources g_part_tex_l00_by_type;
+#include "globals/part_tex_by_type.h"
+extern PartTexByType g_part_tex_l00_by_type;
 extern u8 *part_spawn_cloud_pal(f32 *pos, f32 *sym, s32 a2, s32 a3, u32 color, s32 alpha, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about

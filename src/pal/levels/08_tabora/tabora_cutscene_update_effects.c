@@ -1,3 +1,4 @@
+#include "names.h"
 /*
  * tabora_cutscene_update_effects_pal, the PAL copy of tabora_cutscene_update_effects: the same C at 50 Hz, with a
  * test of g_current_map_index added to the first loop's last call.
@@ -15,7 +16,8 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/math.h"
-
+#include "structs/camera.h"
+#include "globals/tabora_effect_entry.h"
 
 typedef struct TaboraParticleData {
     int pad00;
@@ -41,29 +43,8 @@ typedef struct TaboraScene {
     char pad46[0x146];
     Moby *objects[0]; /* Variable-length actor list; only a prefix is described. */
 } TaboraScene;
-typedef struct TaboraEffectEntry {
-    float position[4];
-    int frame;
-    float radius;
-    float shake;
-    int pad1C;
-} TaboraEffectEntry;
-typedef struct TaboraShake {
-    char pad00[0x160];
-    float amount0;
-    int pad164;
-    int duration0;
-    int delay;
-    float amount1;
-    int pad174;
-    int duration1;
-    int pad17C;
-    float amount2;
-    int pad184;
-    int duration2;
-} TaboraShake;
 extern TaboraScene g_tabora_scene;
-extern TaboraShake g_hero_l08_extra_state;
+extern CameraSystem g_camera_l08_state;
 extern float g_hero_position_vec[];
 extern TaboraEffectEntry g_tabora_effect_entries[];
 extern float g_cutscene_effect_offset[4] __attribute__((sda));
@@ -118,10 +99,10 @@ void tabora_cutscene_update_effects_pal(void) {
                     FastVecAdd(v,v,g_cutscene_effect_offset);
                     SpawnExplosion_pal(v,0,25,20,20,20,45,1,1,1,0,0,entry->radius,20.0f);
                     if (entry->shake>0.0f) {
-                        g_hero_l08_extra_state.duration0=46;
-                        g_hero_l08_extra_state.duration2=58;
-                        g_hero_l08_extra_state.delay=0;
-                        g_hero_l08_extra_state.amount2=g_hero_l08_extra_state.amount0=entry->shake*0.08f;
+                        g_camera_l08_state.shake[0].frames=46;
+                        g_camera_l08_state.shake[2].frames=58;
+                        g_camera_l08_state.shake[0].frames_max=0;
+                        g_camera_l08_state.shake[2].amplitude=g_camera_l08_state.shake[0].amplitude=entry->shake*0.08f;
                     }
                 }
             }
@@ -189,13 +170,13 @@ void tabora_cutscene_update_effects_pal(void) {
         vec_scale_to_length(w,w,0.042f);
         w[2]=0.050000004f;
         part_spawn_glow_fade_effects_pal(0,v,40,0,w,0x39969696,0,0.75f,1.3f,0.2f,0.37f);
-        g_hero_l08_extra_state.amount2=0.047f;
-        g_hero_l08_extra_state.duration2=29;
-        g_hero_l08_extra_state.amount0=0.037f;
-        g_hero_l08_extra_state.duration0=25;
-        g_hero_l08_extra_state.amount1=0.04f;
-        g_hero_l08_extra_state.duration1=17;
-        g_hero_l08_extra_state.delay=0;
+        g_camera_l08_state.shake[2].amplitude=0.047f;
+        g_camera_l08_state.shake[2].frames=29;
+        g_camera_l08_state.shake[0].amplitude=0.037f;
+        g_camera_l08_state.shake[0].frames=25;
+        g_camera_l08_state.shake[1].amplitude=0.04f;
+        g_camera_l08_state.shake[1].frames=17;
+        g_camera_l08_state.shake[0].frames_max=0;
     }
     if (g_tabora_scene.phase==5) {
         g_tabora_scene.objects[2]->flags&=0xFBFF;

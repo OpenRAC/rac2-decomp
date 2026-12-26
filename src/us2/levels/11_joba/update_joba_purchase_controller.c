@@ -9,6 +9,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "globals/arena_camera_entry.h"
 
 #include "pvars/joba_purchase.h"
 #include "structs/weapon_row.h"
@@ -20,13 +21,7 @@ extern u32 g_object_state_flags_d NOT_SDA;
 extern u32 g_pad_held_flags NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_request_l11_queue[];
-typedef struct {
-    u8 pad[0x30];
-    float position[4];
-    u8 pad40[0x30];
-    float rotation[4];
-} VendorRecord;
-extern VendorRecord *g_arena_camera_table[] MACRO_ADDR;
+extern ArenaCameraEntry *g_arena_camera_table[] MACRO_ADDR;
 extern WeaponRow g_weapon_l11_table[];
 extern volatile int g_arena_script_flags[] MACRO_ADDR;
 extern int g_arena_state[] MACRO_ADDR;
@@ -64,9 +59,9 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
             object->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            VendorRecord *record;
+            ArenaCameraEntry *record;
             g_arena_script_flags[0] = 0;
-            record = (VendorRecord *)((u32)g_arena_camera_table[0] + vars->cuboid_index * sizeof(VendorRecord));
+            record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + vars->cuboid_index * sizeof(ArenaCameraEntry));
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             object->in_view = 1;
             *(u16 *)((char *)object + 0x34) &= 0xFFFE;
@@ -115,7 +110,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
             }
             index = vars->linked_moby;
             if (index != -1) {
-                VendorRecord *record = (VendorRecord *)((u32)g_arena_camera_table[0] + index * sizeof(VendorRecord));
+                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + index * sizeof(ArenaCameraEntry));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             }
             value_set_entry_by_index_us2(0x1230, -1);

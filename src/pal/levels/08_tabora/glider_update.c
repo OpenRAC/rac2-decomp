@@ -18,13 +18,6 @@ typedef struct {
     f32 unk_8;
     f32 unk_C;
 } Quad;
-extern s32 func_2F9A60();
-extern s32 func_327898(s32, s32);
-extern s32 func_2EA300(void *, void *, s32, s32, s32);
-extern s32 func_3357E8(Moby *, void *, s32);
-extern f32 func_3278F0(f32, f32);
-extern f32 func_2FA3C8(f32);
-extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];

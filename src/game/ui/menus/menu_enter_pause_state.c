@@ -20,7 +20,8 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "vector_math.h"
-
+#include "globals/loader_memory.h"
+#include "globals/map_overlay_state.h"
 
 typedef struct {
     u8 pad0[0xB0];
@@ -34,19 +35,6 @@ typedef struct {
 } View;
 
 typedef struct {
-    u8 pad0[0xC];
-    int fC;
-    int f10;
-} Buffers;
-
-typedef struct {
-    u8 pad0[0x24C];
-    int unk24C;
-    int unk250;
-    int bufs[4];
-} Snd;
-
-typedef struct {
     int a;
     int b;
     int *c;
@@ -58,8 +46,8 @@ typedef struct {
 extern int g_collision_hit[];
 extern MenuSystem g_menu_system;
 extern View g_view_params;
-extern Buffers g_loader_memory;
-extern Snd g_map_overlay_state;
+extern LoaderMemory g_loader_memory;
+extern MapOverlayState g_map_overlay_state;
 extern Cutscene g_pause_cinema_controller;
 extern int g_page_map[], g_page_planets[], g_page_save_at_end[], g_page_title[], g_page_start[], g_page_empty[], g_page_level_select[], g_menu_text_id_table[];
 extern int g_menu_panel_flag[] __attribute__((sda));
@@ -200,8 +188,8 @@ void menu_enter_pause_state(void)
 
     if (queued) {
         int area_a, area_b, area_c, area_d;
-        area_a = g_loader_memory.fC + 0x30000;
-        area_b = g_loader_memory.f10 + 0x30000;
+        area_a = g_loader_memory.start + 0x30000;
+        area_b = g_loader_memory.end + 0x30000;
         area_c = area_a + 0x3C000;
         area_d = area_b + 0xE0000;
         g_menu_system.free_memory = area_c + 0x11800;
@@ -214,8 +202,8 @@ void menu_enter_pause_state(void)
         menu_stream_chunk_table_init(0);
     } else {
         int area_a, area_b, area_c, area_d, area_e, area_f;
-        area_a = g_loader_memory.fC + 0x60000;
-        area_b = g_loader_memory.f10 + 0x60000;
+        area_a = g_loader_memory.start + 0x60000;
+        area_b = g_loader_memory.end + 0x60000;
         area_b = area_b + 0xC000;
         area_a = area_a + 0xC000;
         area_c = area_a + 0x30000;
@@ -250,9 +238,9 @@ void menu_enter_pause_state(void)
     gs_base = g_vram_frame_base[0];
     g_menu_system.saved_texture_start = gs_base;
     if (queued) {
-        g_map_overlay_state.unk24C = gs_base;
+        g_map_overlay_state.image_vram = gs_base;
         gs_after_background = gs_base + 0x40000;
-        g_map_overlay_state.unk250 = gs_after_background;
+        g_map_overlay_state.clut_vram = gs_after_background;
         g_vram_frame_base[0] = gs_after_background + 0x400;
         for (j = 0; j < 4; j++) {
             int buffer_addr = g_vram_frame_base[0];
@@ -261,8 +249,8 @@ void menu_enter_pause_state(void)
         }
     } else {
         int buffer_index;
-        g_map_overlay_state.unk24C = 0;
-        g_map_overlay_state.unk250 = 0;
+        g_map_overlay_state.image_vram = 0;
+        g_map_overlay_state.clut_vram = 0;
         buffer_ptr = &g_map_overlay_state.bufs[3];
         for (buffer_index = 0; buffer_index < 4; buffer_index++) {
             *buffer_ptr = 0;

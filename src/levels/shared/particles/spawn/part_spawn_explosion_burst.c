@@ -9,7 +9,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "globals/burst_palette_a.h"
 
 typedef struct {
     float f[4];
@@ -17,11 +17,7 @@ typedef struct {
 
 #define PALETTE_COUNT 6
 
-typedef struct {
-    int colors[PALETTE_COUNT];
-} BurstPalette;
-
-extern BurstPalette g_burst_palette_a[], g_burst_palette_b[];
+extern BurstPaletteA g_burst_palette_a[], g_burst_palette_b[];
 extern LightTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 
 /* Exchanges the red, green and blue of a colour; 1 is one of the orders (assumed). */
@@ -34,7 +30,7 @@ extern Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_v
 void part_l00_spawn_explosion_burst(Moby *parent, void *position, float scale, float flash_radius)
 {
     BurstVector zero;
-    BurstPalette start_palette, end_palette;
+    BurstPaletteA start_palette, end_palette;
     int rgb[3];
     int i;
     float speed, size, ring_scale;

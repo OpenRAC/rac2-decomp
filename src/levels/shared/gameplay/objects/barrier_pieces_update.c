@@ -25,7 +25,7 @@ extern u8 ref_L22_003F45D8_11[] __attribute__((sda)); /* 1b1d90 */
 extern u8 *g_barrier_moby_array_base; /* 1b211c */
 extern int g_current_map_index;
 extern void euler_rotation_basis(void *,void *);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 extern void sway_start(void *),sway_update_decaying(void *),moby_toggle_linked_by_distance(void *);
 extern void part_spray_height(void *), part_emit_column(void *,int);
 extern void ref_L22_003F45D8_13(void *,int);

@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/hud_float_params.h"
 /* cam_update_screen_fade_pal, the PAL copy of cam_update_screen_fade: the same C, where the duration
    g_screen_fade_duration becomes (g_screen_fade_duration * 5 + 2) / 6. The division guard of that scale must
    end reorg's forward search from the first call (retail keeps its slot empty), hence
@@ -23,16 +24,7 @@ extern float g_fog_far[] MACRO_ADDR;
 extern float g_fog_near_intensity[] MACRO_ADDR;
 extern float g_fog_far_intensity[] MACRO_ADDR;
 
-/* Measured fields of the record the fade writes. */
-typedef struct {
-    char pad_00[0x218];
-    float fog_near, fog_far;
-    char pad_220[8];
-    float near_intensity, far_intensity;
-    int color_r, color_g, color_b;
-} L00FadeRecord;
-extern L00FadeRecord g_hud_float_params;
-
+extern HudFloatParams g_hud_float_params;
 
 /* Fades the fog colour and distances toward white while the screen fade timer runs (PAL: 50 Hz duration). */
 void cam_update_screen_fade_pal(void)
@@ -44,16 +36,16 @@ void cam_update_screen_fade_pal(void)
     }
     fast_dec_word_timer(&g_screen_fade_timer);
     ratio = IntToFloat(g_screen_fade_timer) / IntToFloat(((g_screen_fade_duration * 5 + 2) / 6));
-    g_hud_float_params.color_r =
+    g_hud_float_params.fog_color_r =
         FloatToInt(IntToFloat(g_fog_color_r[0]) + (255.0f - IntToFloat(g_fog_color_r[0])) * ratio);
-    g_hud_float_params.color_g =
+    g_hud_float_params.fog_color_g =
         FloatToInt(IntToFloat(g_fog_color_g[0]) + (255.0f - IntToFloat(g_fog_color_g[0])) * ratio);
-    g_hud_float_params.color_b =
+    g_hud_float_params.fog_color_b =
         FloatToInt(IntToFloat(g_fog_color_b[0]) + (255.0f - IntToFloat(g_fog_color_b[0])) * ratio);
     g_hud_float_params.fog_near = g_fog_near[0] + -g_fog_near[0] * ratio;
     g_hud_float_params.fog_far =
         g_fog_far[0] + (g_screen_l00_fade_scale_2[0] * (g_screen_l00_fade_scale * 1024.0f) - g_fog_far[0]) * ratio;
-    g_hud_float_params.near_intensity = g_fog_near_intensity[0] + (255.0f - g_fog_near_intensity[0]) * ratio;
-    g_hud_float_params.far_intensity = g_fog_far_intensity[0] + (100.0f - g_fog_far_intensity[0]) * ratio;
+    g_hud_float_params.fog_near_intensity = g_fog_near_intensity[0] + (255.0f - g_fog_near_intensity[0]) * ratio;
+    g_hud_float_params.fog_far_intensity = g_fog_far_intensity[0] + (100.0f - g_fog_far_intensity[0]) * ratio;
     UpdateViewContext();
 }

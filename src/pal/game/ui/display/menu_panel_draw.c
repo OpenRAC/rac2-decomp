@@ -7,6 +7,11 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "globals/map_overlay_state.h"
+#include "globals/page_preview.h"
+#include "globals/is_pal_video.h"
+#include "globals/lock_update_pause_menu_state.h"
+#include "structs/disc_table.h"
 
 /* menu_picture_draw_pal, the PAL copy of menu_picture_draw: the same C. */
 
@@ -14,7 +19,6 @@
 /* A menu page: the page the back button opens and the menu taking input. */
 /* The menu system g_menu_system: its current page, the page to open next and the flag that
  * keeps the menu from closing. */
-
 
 /* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 /* map_page_frame_enter: owner ABI/declaration review retained. */
@@ -30,27 +34,13 @@ extern undefined4 release_menu_stream_buffer(undefined4);
 #define RAC2_T_TWO_F73AF1964
 #endif
 
-typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
-extern Map g_map_overlay_state;
+extern MapOverlayState g_map_overlay_state;
 extern MenuSystem g_menu_system;
 
-typedef struct { char pad[0x34]; int f34; int f38; int f3C; } Base;
-extern Base g_page_preview;
-/* g_is_pal_video is the 40-byte saved settings block (save_load_game_data_reset_menu copies it whole). Read as
-   fields, its symbol+offset macro loads never fill a delay slot, as in retail. The two
-   sliders are numbered by the menu row that edits them. */
-typedef struct {
-    char pad00[8];
-    int mode;
-    int slider1;
-    int slider0;
-    char pad14[0x28 - 0x14];
-} Settings;
-extern Settings g_is_pal_video __attribute__((sda));
-/* Sound menu input: back and close, row navigation, volume sliders and the mode toggle. */
-typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
+extern PagePreview g_page_preview;
+extern IsPalVideo g_is_pal_video __attribute__((sda));
 typedef struct { unsigned int key; unsigned int flags; } Slot2D81B0;
-extern Stream g_copy_setup_data;
+extern DiscTable g_disc_table;
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern Slot2D81B0 g_menu_chunk_table[] MACRO_ADDR;
 /* Halves the stream length while it marks the slots whose key is older than the clock and
@@ -120,7 +110,6 @@ typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
-
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_game_flag_table[];
 extern void SetupGifPaging(int);
@@ -187,7 +176,7 @@ int menu_picture_draw_pal(MenuPanel *menu)
     return 16;
 }
 
-/* The stream block g_copy_setup_data seen as its two tables of five {start, length} reads,
+/* The stream block g_disc_table seen as its two tables of five {start, length} reads,
    picked by g_language modulo 5. */
 /* Starts the read of the object's first, then its second stream once g_sequence_active_flag is clear:
    states 0 to 4, or -1 when a read is refused. */
@@ -200,8 +189,7 @@ extern char *g_active_menu_object;
 
 undefined8 save_question_leave(int param_1);
 
-typedef struct { char reserved00[0x14]; char *object; int value; char reserved1C[0xC8]; int clear; } SceneState;
-extern SceneState g_lock_update_pause_menu_state;
+extern LockUpdatePauseMenuState g_lock_update_pause_menu_state;
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
 /* MACRO_ADDR: lui/lw where retail has them, $gp-relative in a delay slot

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,7 +10,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-
+#include "structs/camera.h"
 
 #define RAC2_T_V4_F213135AA
 #define RAC2_T_WORKER_F9E2CD219
@@ -88,7 +87,6 @@ typedef struct {
     unsigned char pad28[8];
 } MotionEntry;
 
-
 extern void DrawNativeQuads (char *object, float a, float b, int flags, float d, float *local);
 
 extern float F213135aa_FUN_002A7878(float a, float b);
@@ -121,9 +119,7 @@ extern void F9e2cd219_FUN_00305310(void *owner, void *out);
 
 extern void F9e2cd219_FUN_00307AD0(void *owner, void *out);
 
-
     extern int g_hit_break_count;
-
 
 typedef struct { char pad00[0x14]; u32 selector; } SurfaceControlSettings;
 typedef struct { char pad00[0x50]; float x[4], y[4], z; } SurfaceGridControl;
@@ -144,11 +140,9 @@ extern void ref_00305798_02(void *out, void *a, void *b);
 
 extern void ref_00305798_03(void *owner, void *entry, void *out);
 
-
 extern void gfx_draw_twin_beam_strips(void *);
 
 extern void projectile_move_owner_entries(void *);
-
 
 extern int g_hit_break_count;
 
@@ -156,15 +150,10 @@ extern char g_projectile_cleanup_table_b[];
 
 extern void moby_sort_entries_by_distance(void *);
 
-
 extern void gfx_draw_twin_beam_strips_2(void *p);
 
 extern char g_default_effect_vector[] __attribute__((sda));
-typedef struct {
-    u8 pad000[0x140]; float position[4];
-    u8 pad150[0x3C8 - 0x150]; float heightOffset;
-} SurfaceCamera;
-extern SurfaceCamera g_active_camera;
+extern CameraSystem g_active_camera;
 extern Vec4f g_surface_grid_height_points[];
 extern void ref_00302DA0_00(int, int, float);
 extern int ref_00302DA0_01(int, int);
@@ -360,8 +349,8 @@ void surface_grid_update(Moby *moby)
     if (vars->press_frames>=0) {
         center=vars->base_z+vars->speed;
         ceiling=center+vars->height_scale+1.0f;
-        if (g_active_camera.position[2]<=ceiling && center-vars->height_scale-1.0f<=g_active_camera.position[2])
-            g_active_camera.heightOffset=ceiling-g_active_camera.position[2];
+        if (g_active_camera.pos[2]<=ceiling && center-vars->height_scale-1.0f<=g_active_camera.pos[2])
+            g_active_camera.water_offset=ceiling-g_active_camera.pos[2];
         { Hero *player = &g_hero;
         if (player->state.current!=HERO_STATE_BURN_JUMP && player->state.current!=HERO_STATE_BURN_DEATH &&
             (player->state.current!=HERO_STATE_DYING || *(int *)(((char *)player->moby->pclass)+0x1f0)) &&
@@ -663,7 +652,7 @@ typedef struct {
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 
-extern CameraPosition g_facing_glow_camera;
+extern CameraSystem g_facing_glow_camera;
 
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow(void *owner, float *position)
@@ -681,12 +670,12 @@ void gfx_draw_facing_glow(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = fast_arc_tan(g_facing_glow_camera.position[0]-position[0], g_facing_glow_camera.position[1]-position[1]);
-    distance = vec_distance_xy(position, &g_facing_glow_camera.position);
-    rotation[1] = -fast_arc_tan(distance, g_facing_glow_camera.position[2]-position[2]);
+    rotation[2] = fast_arc_tan(g_facing_glow_camera.pos[0]-position[0], g_facing_glow_camera.pos[1]-position[1]);
+    distance = vec_distance_xy(position, &g_facing_glow_camera.pos);
+    rotation[1] = -fast_arc_tan(distance, g_facing_glow_camera.pos[2]-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
-    FastVecSub(offset,&g_facing_glow_camera.position,position);
+    FastVecSub(offset,&g_facing_glow_camera.pos,position);
     vec_scale_to_length(offset,offset,0.25f);
     matrix[3].x = position[0] + offset[0];
     matrix[3].y = position[1] + offset[1];
@@ -714,7 +703,7 @@ void gfx_draw_facing_glow(void *owner, float *position)
     draw_world_quad(&packet,matrix,0);
 }
 
-extern CameraPosition g_small_glow_camera;
+extern CameraSystem g_small_glow_camera;
 /* Packet initialization has distinct boot and level catalogue identities. */
 extern void ref_00306040_01(void *packet);
 
@@ -734,12 +723,12 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x80;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = fast_arc_tan(g_small_glow_camera.position[0]-position[0], g_small_glow_camera.position[1]-position[1]);
-    distance = vec_distance_xy(position, &g_small_glow_camera.position);
-    rotation[1] = -fast_arc_tan(distance, g_small_glow_camera.position[2]-position[2]);
+    rotation[2] = fast_arc_tan(g_small_glow_camera.pos[0]-position[0], g_small_glow_camera.pos[1]-position[1]);
+    distance = vec_distance_xy(position, &g_small_glow_camera.pos);
+    rotation[1] = -fast_arc_tan(distance, g_small_glow_camera.pos[2]-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
-    FastVecSub(offset,&g_small_glow_camera.position,position);
+    FastVecSub(offset,&g_small_glow_camera.pos,position);
     vec_scale_to_length(offset,offset,0.25f);
     matrix[3].x = position[0];
     matrix[3].y = position[1];
@@ -876,7 +865,7 @@ void gfx_init_effect_packet_2(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-extern CameraPosition g_facing_glow_2_camera;
+extern CameraSystem g_facing_glow_2_camera;
 
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow_2(void *owner, float *position)
@@ -894,12 +883,12 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = fast_arc_tan(g_facing_glow_2_camera.position[0]-position[0], g_facing_glow_2_camera.position[1]-position[1]);
-    distance = vec_distance_xy(position, &g_facing_glow_2_camera.position);
-    rotation[1] = -fast_arc_tan(distance, g_facing_glow_2_camera.position[2]-position[2]);
+    rotation[2] = fast_arc_tan(g_facing_glow_2_camera.pos[0]-position[0], g_facing_glow_2_camera.pos[1]-position[1]);
+    distance = vec_distance_xy(position, &g_facing_glow_2_camera.pos);
+    rotation[1] = -fast_arc_tan(distance, g_facing_glow_2_camera.pos[2]-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
-    FastVecSub(offset,&g_facing_glow_2_camera.position,position);
+    FastVecSub(offset,&g_facing_glow_2_camera.pos,position);
     vec_scale_to_length(offset,offset,0.25f);
     matrix[3].x = position[0] + offset[0];
     matrix[3].y = position[1] + offset[1];

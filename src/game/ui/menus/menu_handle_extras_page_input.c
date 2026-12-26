@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "globals/extras_page_flag_targets.h"
 
 /* movies_page_update in its own unit: retail reaches its small data through $gp, so the
    file is compiled at -G32 (config/cflags.txt). g_loader_state_word is read absolute (lui/lw)
@@ -12,10 +13,8 @@
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
-
 extern int g_extras_page_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
-typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 
 extern int g_extras_page_unlocked[5] __attribute__((sda));
 extern int D_001A7478_sda __attribute__((sda));
@@ -24,9 +23,8 @@ extern int g_loader_state_word;
 extern int g_page_cinematics[];
 extern char g_loader_movie[];
 extern MenuGrid g_extras_page_fields;
-extern FlagTarget *g_extras_page_flag_targets[];
+extern ExtrasPageFlagTargets *g_extras_page_flag_targets[];
 typedef struct { char p00[8]; int f08; char p0c[8]; int f14; int f18; char pad[0xE4]; int f100; int f104; char pad2[0x38]; int f140; } GameObj;
-
 
 /* Handles input on the five-entry Extras page and starts the chosen entry or plays an error sound if it is locked. */
 int movies_page_update(void)

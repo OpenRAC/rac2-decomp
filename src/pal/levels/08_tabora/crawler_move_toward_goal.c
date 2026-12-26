@@ -5,6 +5,8 @@
 #include "game/particles.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "pvars/crawler.h"
+#include "structs/moby.h"
 
 #include "structs/hero.h"
 extern u8 g_hero_position_vec[];
@@ -14,9 +16,6 @@ typedef struct {
     f32 unk_8;
     f32 unk_C;
 } Quad;
-extern f32 func_3278F0(f32, f32);
-extern f32 func_2FA3C8(f32);
-extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
@@ -60,100 +59,34 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
 }
 
 
-typedef struct {
-    u8 pad00[0x20];
-    u8 unk_20;
-    u8 unk_21;
-    u8 pad22[0x24 - 0x22];
-    void *unk_24;
-    u8 pad28[0x2C - 0x28];
-    f32 unk_2C;
-    u8 pad30[0x68 - 0x30];
-    void *unk_68;
-    u8 pad6C[0x95 - 0x6C];
-    u8 unk_95;
-    u16 unk_96;
-    u8 pad98[0xBC - 0x98];
-    u8 unk_BC;
-    u8 padBD[0x100 - 0xBD];
-} Ent;
-typedef struct {
-    u8  pad00[0x20];
-    f32 unk_20;
-    void *unk_24;
-    u8  pad28[0x2C - 0x28];
-    f32 unk_2C;
-    u8  pad30[0x50 - 0x30];
-    u8  unk_50[0x88 - 0x50];
-    u16 unk_88;
-    u8  pad8A[0xE4 - 0x8A];
-    f32 unk_E4;
-    u8  padE8[0x144 - 0xE8];
-    s32 unk_144;
-    u8  pad148[0x150 - 0x148];
-    f32 unk_150[4];
-    f32 unk_160;
-    f32 unk_164;
-    f32 unk_168;
-    u8  pad16C[0x189 - 0x16C];
-    u8  unk_189;
-    u8  pad18A[0x18C - 0x18A];
-    u8  unk_18C;
-    u8  pad18D[0x1B0 - 0x18D];
-    f32 unk_1B0;
-    f32 unk_1B4;
-    u8  unk_1B8[0x1BA - 0x1B8];
-    s16 unk_1BA;
-    s16 unk_1BC;
-    u16 unk_1BE;
-    u8  pad1C0[0x1CC - 0x1C0];
-    s32 unk_1CC;
-    f32 unk_1D0;
-    f32 unk_1D4;
-    s32 unk_1D8;
-    s32 unk_1DC;
-    u8  unk_1E0[0x254 - 0x1E0];
-    s32 unk_254;
-    u8  pad258[0x40E - 0x258];
-    u16 unk_40E;
-    u8  pad410[0x440 - 0x410];
-    u8  unk_440[0x448 - 0x440];
-    s32 unk_448;
-    u8  unk_44C[0x484 - 0x44C];
-    s32 unk_484;
-    s32 unk_488;
-    u8  unk_48C[8];
-} Moby;
-extern s32 func_2EA300(void *, void *, s32, s32, s32);
-extern s32 func_3357E8(Ent *, void *, s32);
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 
 /* the countdown runs while the entry is flagged, then the timer field saturates */
 /* Counts down the crawler's timers and ages it by one frame (PAL: 50 Hz timings). */
-void crawler_tick_timers_pal(Ent *moby)
+void crawler_tick_timers_pal(Moby *moby)
 {
-    Moby *state = moby->unk_68;
+    CrawlerVars *state = moby->pvars;
     u16 age;
 
-    if (moby->unk_BC != 0) {
-        moby->unk_BC = 0;
-        if (state->unk_448 < 167) {
-            state->unk_448 = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
-            state->unk_40E = 12;
+    if (moby->command != 0) {
+        moby->command = 0;
+        if (state->chase_frames < 167) {
+            state->chase_frames = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+            state->far_range = 12;
         }
     }
-    age = moby->unk_96;
-    if (state->unk_254 == 2) {
-        if (fast_dec_word_timer(&state->unk_448)) state->unk_40E = 3;
+    age = moby->state_time;
+    if (state->mood == 2) {
+        if (fast_dec_word_timer(&state->chase_frames)) state->far_range = 3;
     }
-    age = moby->unk_96;
-    if (age <= 0xFFFDu) moby->unk_96 = age + 1;
-    if (moby->unk_20 == 8) {
-        if (moby->unk_95 == 0) fast_dec_word_timer(&state->unk_48C);
+    age = moby->state_time;
+    if (age <= 0xFFFDu) moby->state_time = age + 1;
+    if (moby->state == 8) {
+        if (moby->behavior == 0) fast_dec_word_timer(&state->alert_frames);
     }
-    fast_dec_word_timer(&state->unk_440);
-    fast_dec_word_timer(&state->unk_44C);
+    fast_dec_word_timer(&state->delay);
+    fast_dec_word_timer(&state->wander_frames);
 }
 
 

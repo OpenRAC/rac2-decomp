@@ -17,27 +17,10 @@
 #include "structs/vector.h"
 
 
-extern f32 func_2E4918(f32 a, f32 b);
-
 extern f32 g_unused_float_param __attribute__((sda));
 
 extern u8 *g_moby_l07_array __attribute__((sda));
 
-extern void func_317520(u8 *a, u8 *b, u8 *c, u8 *d, u8 *e, u8 *f);
-
-extern void func_421288(s32 a, f32 b, f32 c);
-
-extern void func_4212D0(f32 a, f32 b);
-
-extern u8 *func_2CD050(s32 a);
-
-extern void func_3109C8(u8 *a, s32 b, s32 c);
-
-extern s32 func_312FA8(u8 *a, s32 b, s32 c);
-
-extern f32 func_313008(u8 *a, s32 b);
-
-extern void func_313DD8(void *a, f32 b, f32 c);
 
 extern f32 g_boss_cam_distance __attribute__((sda));
 

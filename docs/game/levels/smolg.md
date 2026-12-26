@@ -20,6 +20,49 @@ The code is in [`src/levels/17_smolg/`](../../../src/levels/17_smolg) (42 files)
 | Two-Headed Smolgian Snapper | 3019 | 50 |
 | Grulch | 2952 | 88 |
 
+## Grulch (2952)
+
+`grulch_update`. Small animals that live in groups.
+
+| State | What it does |
+| --- | --- |
+| 1 | graze: walk round the home point, stop to eat |
+| 2 | restless: the same, with a bark now and then |
+| 10 | turn to the player; the animation ends in state 4 |
+| 4 | go to the target, at an angle that changes every few seconds |
+| 5 | bite; the hit counts at frame 10 |
+| 6 | back away 10 units after a miss |
+| 11 | short wait, then state 4 again |
+| 8 | pushed along its own direction until 6 units from the player |
+| 9 | pulled toward another object while it shrinks and turns; removed at the end |
+
+A hit wakes the whole group (`grulch_activate_group_members`). One that falls far under the player is removed.
+
+## Two-Headed Smolgian Snapper (3019)
+
+`snapper_update`.
+
+| State | What it does |
+| --- | --- |
+| 0 | waits until something starts it, often on a ride platform |
+| 3 | idle, one of two animations |
+| 8 | walk to a random point; it gives up after five blocked tries |
+| 5, 6 | on the way with a ride platform |
+| 11 | go to the player; bite or find a new place when it is near |
+| 12 | bite; the hit is tested at a bone of the head that bites |
+| 13 | step back to a point behind, but stay in its area |
+| 15 | wake up, then state 11 |
+| 7 | alert, but too many others attack already; it waits for a place |
+| 9 | sink; removed under height 70 |
+
+## Megacorp Robot Guard (3007)
+
+`robot_guard_update`. The names of the states are in [robot_guard.h](../../../include/pvars/robot_guard.h).
+
+A group of guards takes turns: one that has no turn stands ready, and one that has a turn comes nearer and shoots until its
+time is over (`group_try_claim_attack_slot`, `group_release_attack_slot`). A hit gives a guard a turn at once. Some of them stay dead:
+the save file counts them.
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

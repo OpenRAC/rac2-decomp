@@ -1,15 +1,7 @@
 #include "common.h"
+#include "globals/sheepinator_slot_entry.h"
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
-typedef struct Vector16 {
-    unsigned int word_00;
-    unsigned int word_04;
-    unsigned int word_08;
-    unsigned int word_0C;
-} Vector16;
-
-extern Vector16 g_sheepinator_slot_table[];
+extern SheepinatorSlotEntry g_sheepinator_slot_table[];
 
 extern unsigned int g_sheepinator_record_count __attribute__((sda));
 
@@ -25,7 +17,7 @@ void sheepinator_clear_records(void)
     int i;
 
     for (i = 4; i >= 0; i--)
-        g_sheepinator_slot_table[i].word_00 = 0;
+        g_sheepinator_slot_table[i].unk_000 = 0;
 
     g_sheepinator_record_count = 0;
 }

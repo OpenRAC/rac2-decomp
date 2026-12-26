@@ -9,9 +9,9 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "structs/vector.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
-typedef struct { float x, y, z, w; } Vec4 __attribute__((aligned(16)));
 typedef struct { float u, v; } UVPair;
 
 

@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "structs/vector.h"
 #include <stddef.h>
 
 /* The private data of the object, as far as this file uses it. */
@@ -15,27 +16,19 @@ typedef struct DrawQuadFacesVars {
     /* 0x14 */ f32 unk_14;
 } DrawQuadFacesVars;
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} RenderVec __attribute__((aligned(16)));
-
 typedef struct { float u, v; } UVPair;
 typedef struct { short vertex, uv; } FaceCorner;
 typedef struct { FaceCorner corner[4]; } QuadFace;
 
 typedef struct {
-    RenderVec vertex[4];
+    Vec4 vertex[4];
     unsigned int color[4];
     UVPair uv[4];
     long long tag[4];
-    RenderVec matrix[4];
+    Vec4 matrix[4];
 } RenderPacket;
 
-
-extern RenderVec g_camera_eye_state;
+extern Vec4 g_camera_eye_state;
 extern long long g_screen_fade_texture_desc;
 extern int g_quad_packet_tag_bits_base __attribute__((sda));
 extern int g_quad_packet_tag_bits_mid_a __attribute__((sda));
@@ -44,7 +37,7 @@ extern int g_quad_packet_tag_bits_mid_c __attribute__((sda));
 extern int g_quad_packet_tag_bits_high __attribute__((sda));
 extern unsigned int g_quad_packet_color __attribute__((sda));
 extern QuadFace g_distortion_quad_faces[];
-extern RenderVec g_distortion_quad_vertices[];
+extern Vec4 g_distortion_quad_vertices[];
 extern UVPair g_blast_uv_angles[];
 extern UVPair D_00235D00_1[];
 
@@ -68,8 +61,8 @@ static inline void NextFace(int *value)
 void DrawQuadFaces(Moby *object)
 {
     RenderPacket packet;
-    RenderVec up;
-    RenderVec difference;
+    Vec4 up;
+    Vec4 difference;
     DrawQuadFacesVars *state;
     int face;
     int corner = 0;
@@ -87,17 +80,17 @@ void DrawQuadFaces(Moby *object)
     packet.tag[3] |= (long long)g_quad_packet_tag_bits_high << 32;
     packet.tag[0] = 0;
 
-    moby_get_facing_direction((RenderVec *)g_hero.motion.body_center, &up);
-    FastVecSub(&difference, &g_camera_eye_state, (RenderVec *)g_hero.motion.body_center);
+    moby_get_facing_direction((Vec4 *)g_hero.motion.body_center, &up);
+    FastVecSub(&difference, &g_camera_eye_state, (Vec4 *)g_hero.motion.body_center);
     vec_scale_to_length(&packet.matrix[0], &difference, 1.0f);
     FastVecCross(&packet.matrix[1], &packet.matrix[0], &up);
     vec_scale_to_length(&packet.matrix[1], &packet.matrix[1], 1.0f);
     FastVecCross(&packet.matrix[2], &packet.matrix[1], &packet.matrix[0]);
     vec_scale_to_length(&difference, &difference, 2.0f);
-    packet.matrix[3].x = g_hero.motion.body_center[0] + difference.x;
-    packet.matrix[3].y = g_hero.motion.body_center[1] + difference.y;
-    packet.matrix[3].z = g_hero.motion.body_center[2] + difference.z;
-    packet.matrix[3].w = 1.0f;
+    packet.matrix[3].f[0] = g_hero.motion.body_center[0] + difference.f[0];
+    packet.matrix[3].f[1] = g_hero.motion.body_center[1] + difference.f[1];
+    packet.matrix[3].f[2] = g_hero.motion.body_center[2] + difference.f[2];
+    packet.matrix[3].f[3] = 1.0f;
 
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = g_quad_packet_color;
 

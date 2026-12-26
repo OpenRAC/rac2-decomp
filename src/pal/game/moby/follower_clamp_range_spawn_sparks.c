@@ -4,9 +4,9 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "structs/flight_motion.h"
+#include "globals/follower_tuning_entry.h"
 
-typedef struct { float lim; char pad[0x2c]; float v[4]; char pad2[0x40]; } Rec128;
-extern Rec128 *g_follower_tuning_table[] __attribute__((sda));
+extern FollowerTuningEntry *g_follower_tuning_table[] __attribute__((sda));
 extern int g_moby_motion_state_words[];
 extern void *part_spawn_ground_effect(void *, unsigned int, unsigned int, unsigned int, s32, float *, float, float, float, s32);
 extern unsigned int scene_get_state_word(void);
@@ -21,13 +21,13 @@ void follower_clamp_range_spawn_sparks_pal(Moby *a0)
     float f;
     float lim;
     int i;
-    Rec128 *s0;
+    FollowerTuningEntry *s0;
     float *s3;
 
     s2 = moby_get_motion_data(a0);
     if (s2 != 0 && !scene_get_state_word() && follower_get_state(a0) != 2) {
         s0 = &g_follower_tuning_table[0][g_moby_motion_state_words[0]];
-        s3 = s0->v;
+        s3 = s0->unk_030;
         FastVecSub(v, a0->position, s3);
         f = FastVecLength(v);
         r = a0->bsphere[3] * 0.00097656f;

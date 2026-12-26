@@ -467,7 +467,7 @@
 #define g_barlow_path_vectors_c                 D_L04_0026D490
 #define g_barlow_l04_path_vectors_d_2           D_L04_0026D4F0
 #define g_hero_transition_records               D_L04_00274B00
-#define g_hero_l04_tuning_params                D_L04_00274D10
+#define g_hero_joint_eases_l04                  D_L04_00274D10
 #define g_hero_state_entries                    D_L04_00276890
 #define g_hero_state_float_rows                 D_L04_00276A20
 #define g_hero_l04_state_data_table             D_L04_00276BB0

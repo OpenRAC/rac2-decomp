@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/scene_playback_state.h"
 
 extern void FlushCache(int);
 
@@ -35,7 +36,6 @@ void load_register_class_cache_object(char *object, int mapBase, int mapEntries,
     }
 }
 
-
 /* The part list a moby hangs its parts from. */
 typedef struct PartList {
     u8 pad00[6];
@@ -52,7 +52,6 @@ typedef struct ColorSrc {
     u64 color;           /* 0x38 */
 } ColorSrc;
 
-
 /* A moby: the engine's object. */
 
 /* The model record of a chunk: its parts, in the order the record lists them. */
@@ -68,31 +67,8 @@ typedef struct ModelRec {
     int part_off[1];  /* 0x14 */
 } ModelRec;
 
-/* The state of the world objects: the record in hand and the mobies built from it. */
-typedef struct TransferState {
-    u8 pad00[0x38];
-    u32 unk38;            /* 0x38 */
-    u8 pad3C[4];
-    u16 unk40;            /* 0x40 */
-    u8 pad42[2];
-    short num_parts;      /* 0x44 */
-    u8 pad46[2];
-    u16 unk48;            /* 0x48 */
-    u8 pad4A[2];
-    u32 unk4C;            /* 0x4C */
-    u32 unk50;            /* 0x50 */
-    u32 unk54;            /* 0x54 */
-    u8 pad58[0x10];
-    u32 unk68;            /* 0x68 */
-    ModelRec *rec; /* 0x6C */
-    u32 unk70;            /* 0x70 */
-    u8 pad74[0x118];
-    Moby *slots[1];/* 0x18C */
-} TransferState;
-
-extern TransferState g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 extern Moby *g_load_object_cursor __attribute__((sda));
-
 
 /* The table of the two slots a load reserves. */
 typedef struct LoadSlots {
@@ -136,24 +112,24 @@ void load_relocate_world_object_parts(void)
     int partCount;
 
     FlushCache(0);
-    fast_decompress(g_scene_playback_state.unk70, (int)g_scene_playback_state.rec);
+    fast_decompress(g_scene_playback_state.destination, (int)g_scene_playback_state.start);
     FlushCache(0);
 
-    rec = g_scene_playback_state.rec;
-    g_scene_playback_state.unk38 = 0;
+    rec = g_scene_playback_state.start;
+    g_scene_playback_state.tick = 0;
     partOffsets = rec->part_off;
-    g_scene_playback_state.unk40 = rec->flags;
+    g_scene_playback_state.end = rec->flags;
     partCount = rec->part_count;
-    g_scene_playback_state.unk48 = rec->pad08;
-    g_scene_playback_state.num_parts = rec->num_parts;
-    g_scene_playback_state.unk68 = (u32)rec + rec->end_off;
+    g_scene_playback_state.wait = rec->pad08;
+    g_scene_playback_state.count = rec->num_parts;
+    g_scene_playback_state.keys = (u32)rec + rec->end_off;
     if (partCount < 0x400) {
-        g_scene_playback_state.unk4C = 0;
+        g_scene_playback_state.buffer = 0;
     } else {
-        g_scene_playback_state.unk4C = (u32)rec + partCount;
+        g_scene_playback_state.buffer = (u32)rec + partCount;
     }
 
-    for (i = 0; i < g_scene_playback_state.num_parts; i++) {
+    for (i = 0; i < g_scene_playback_state.count; i++) {
         partOffset = *partOffsets++;
         partData = (int *)((u8 *)rec + partOffset);
         classId = partData[0];
@@ -163,7 +139,7 @@ void load_relocate_world_object_parts(void)
         if (classId == 0x215 /* moby class 533 */ || classId == 0x10D1 /* moby class 4305 */) {
             classId = 0xD54 /* moby class 3412 */;
         }
-        moby = g_scene_playback_state.slots[i];
+        moby = g_scene_playback_state.objects[i];
         if (moby == 0) {
             if (classId == 0) {
                 moby = g_load_object_cursor;
@@ -187,9 +163,9 @@ void load_relocate_world_object_parts(void)
             ((PartList *)moby->pclass)->used = partIndex + 1;
             moby->seq = partIndex;
             moby->next_seq = partIndex;
-            g_scene_playback_state.slots[i] = moby;
+            g_scene_playback_state.objects[i] = moby;
             if (moby->oclass == 0xD54) {
-                g_scene_playback_state.unk54 = (u32)moby;
+                g_scene_playback_state.unk_054 = (u32)moby;
             }
         }
         *(u32 *)&moby->pvars = modelEnd;

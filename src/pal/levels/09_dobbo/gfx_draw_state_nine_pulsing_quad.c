@@ -2,10 +2,10 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/glow_context.h"
 
 extern int g_current_map_index[3] __attribute__((sda));
-typedef struct { char pad[0x34]; int frame; } DrawState;
-extern DrawState g_glow_context;
+extern GlowContext g_glow_context;
 extern float g_glow_rotation __attribute__((sda));
 extern float g_glow_quad_matrix[4][4] MACRO_ADDR;
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "structs/vector.h"
 /* initialize_bolt_point_chain_pal, the PAL copy of InitializeBoltPointChain: the same C, where the g_beam_copy_value copy is scaled for 50 Hz
    after the two stores of zero, and g_lock_on_state_word and g_lock_on_flag trade sda and absolute access. */
 #include "structs/moby.h"
@@ -11,9 +12,8 @@ extern short g_lock_on_param_e[] MACRO_ADDR;
 extern short g_lock_on_param_b[] MACRO_ADDR;
 extern short g_lock_on_param_f[] MACRO_ADDR;
 extern short g_lock_on_param_g[] MACRO_ADDR;
-typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
 extern int g_current_map_index, g_current_game_mode;
-extern Vec g_beam_level_params_first[], g_beam_level_params_second[];
+extern Vec4 g_beam_level_params_first[], g_beam_level_params_second[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern float g_beam_reach __attribute__((sda));
 extern int g_beam_copy_value __attribute__((sda));
@@ -23,16 +23,16 @@ extern int g_beam_state_word_c __attribute__((sda));
 extern int g_lock_on_state_word __attribute__((sda));
 extern int g_lock_on_flag;
 extern short g_lock_on_slot_ids[4];
-extern Vec g_beam_ribbon_points[];
-extern Vec g_beam_ribbon_vecs[];
+extern Vec4 g_beam_ribbon_points[];
+extern Vec4 g_beam_ribbon_vecs[];
 extern int g_beam_ribbon_ints_a[];
 extern int g_beam_ribbon_ints_b[];
 /* Same family as func_0030A188 (RAC1 initialize_electric_water_bolt_effect). */
 void initialize_bolt_point_chain_pal(Moby *obj) {
-    Vec delta, step;
-    Vec *state = obj->pvars;
+    Vec4 delta, step;
+    Vec4 *state = obj->pvars;
     int i;
-    Vec *points;
+    Vec4 *points;
     if (g_current_map_index == 1 && g_current_game_mode == 2) state = g_beam_level_params_first;
     if (g_current_map_index == 20 && g_current_game_mode == 2) state = g_beam_level_params_second;
     if (g_beam_reset_flag) {

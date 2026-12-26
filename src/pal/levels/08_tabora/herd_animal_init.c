@@ -5,6 +5,8 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "globals/init_context.h"
+#include "globals/moby_spawn_state_flags_b.h"
 /* herd_animal_init_pal, the PAL copy of herd_animal_init: the same C, where unk_6C 0.25f becomes 0.3f,
    unk_70 0.116667f becomes 0.14000001f (x6/5), unk_78 0.00833333f becomes 0.012f (x36/25) and unk_74/unk_7C 0.00416667f
    becomes 0.006f (x36/25). */
@@ -15,21 +17,8 @@ extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-typedef struct {
-    int unk_0;
-    char pad4[8];
-    int unk_C;
-    char pad10[0x18];
-    float unk_28;
-    char pad2C[12];
-    float unk_38;
-} InitContext;
 extern InitContext g_init_context;
-typedef struct {
-    u8 pad0[0x464];
-    u8 flags[0];
-} InitFlags;
-extern InitFlags g_moby_spawn_state_flags_b;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 typedef struct {
     u8 pad0[0xB0];
     u8 unk_B0;
@@ -129,15 +118,15 @@ void herd_animal_init_pal(Moby *object)
     state->unk_48 = FloatToInt(15.0f);
     state->unk_4A = FloatToInt(9.6f);
     state->unk_29 = 1;
-    if (g_init_context.unk_C) {
-        if (object->position[2] < g_init_context.unk_28 && g_init_context.unk_0 == 1)
+    if (g_init_context.mode) {
+        if (object->position[2] < g_init_context.height && g_init_context.state == 1)
             return;
-        if (object->position[2] > g_init_context.unk_28 && g_init_context.unk_0 == 0)
+        if (object->position[2] > g_init_context.height && g_init_context.state == 0)
             return;
-        if (g_init_context.unk_C == 2) {
-            if (object->position[2] > g_init_context.unk_38 && g_init_context.unk_0 == 1)
+        if (g_init_context.mode == 2) {
+            if (object->position[2] > g_init_context.second_height && g_init_context.state == 1)
                 return;
-            if (object->position[2] < g_init_context.unk_38 && g_init_context.unk_0 == 2)
+            if (object->position[2] < g_init_context.second_height && g_init_context.state == 2)
                 return;
         }
     }

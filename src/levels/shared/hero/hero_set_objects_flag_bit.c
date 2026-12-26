@@ -5,13 +5,12 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/hero.h"
+#include "globals/tutorial_probe_context.h"
 
 /* Word, byte and pointer views of the resident hero state at the offsets read here. */
 
 extern u8 g_hero_moby_default[];
-/* A level object list: its count and its entry pointers. */
-typedef struct { u8 pad[0x44]; s16 count; u8 pad46[0x18C - 0x46]; u8 *entries[1]; } ObjectTable;
-extern ObjectTable g_tutorial_probe_context;
+extern TutorialProbeContext g_tutorial_probe_context;
 extern s32 g_game_l00_mode;
 
 /* Sets bit 0 of the halfword flags at +0x34 of the hero's main object, of the three objects of
@@ -45,7 +44,7 @@ void hero_set_objects_flag_bit(void)
         if (mode == 2) {
             found = 0;
             for (count = 0; count < g_tutorial_probe_context.count; count++) {
-                if (*(s16 *)(g_tutorial_probe_context.entries[count] + 0xAA) == 0)
+                if (*(s16 *)(g_tutorial_probe_context.objects[count] + 0xAA) == 0)
                     found = 1;
             }
             if (found)

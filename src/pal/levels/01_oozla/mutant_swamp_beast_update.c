@@ -7,6 +7,8 @@
 #include "game/particles.h"
 #include "game/collision.h"
 #include "game/hero.h"
+#include "globals/swamp_patrol_positions.h"
+#include "structs/collision.h"
 /* mutant_swamp_beast_update_pal, the PAL copy of mutant_swamp_beast_update: a creature's per-frame state machine on object[0x95] (idle, waiting, airborne
  * leap, pursuit, attack, dispatch, removal), followed by the head-tracking ease of the angles at
  * +0xF4/+0xF0, each clamped to 40 degrees; same template as muckdweller_update.
@@ -47,15 +49,12 @@ extern void swamp_beast_alert_group(u8 *);
 extern void SetDeathBits_pal(u8 *,int,int);
 /* Called with a null callback; a callback would receive the object. */
 extern void swamp_beast_update_timers_pal(u8 *);
-typedef struct { u8 prefix[0x18]; u8 *object; } CollisionQueryPrefix;
 /* Mixed absolute/GP reads of the same mutable frame counter. */
 extern int g_oozla_intro_stage MACRO_ADDR;
 extern int g_swamp_beast_anim_blend_frames __attribute__((sda));
 extern u8 *g_moby_l01_table __attribute__((sda));
-/* 128-byte destination records with a 16-byte position at +0x30. */
-typedef struct { u8 prefix[0x30]; float position[4]; u8 rest[0x40]; } DestinationRecord;
-extern DestinationRecord *g_swamp_patrol_positions MACRO_ADDR;
-extern u8 g_collision_l01_hit[];
+extern SwampPatrolPositions *g_swamp_patrol_positions MACRO_ADDR;
+extern CollisionHit g_collision_l01_hit;
 extern u8 g_monster_vector_template[] MACRO_ADDR;
 
 #define STATE_INT(o) (((int *)state)[(o)/4])
@@ -334,7 +333,7 @@ phase_attack:
     if (moby->seq==10 && frame>=18.0f && frame<=25.0f) {
         for (i=0;i<5;i++) {
             if (coll_test_hit_at_bone(0.5f,(float)state->info.damage,1.0f,moby,i,0x4000001,0,1,0) &&
-                ((CollisionQueryPrefix *)g_collision_l01_hit)->object==g_hero.moby) state->touches_hero=1;
+                g_collision_l01_hit.moby==g_hero.moby) state->touches_hero=1;
         }
     }
     if (!(frame>30.0f) && (moby->seq==10 || moby->next_seq==10)) goto phase_done;

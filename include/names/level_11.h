@@ -5,7 +5,7 @@
 
 /* descriptive */
 #define g_sound_l11_slot_table                   D_L11_00188660
-#define g_hero_l11_state_data                    D_L11_00189EA0
+#define g_hero_l11_position                      D_L11_00189EA0
 #define g_hero_invert_flags                      D_L11_001A7BA4
 #define g_hero_l11_particle_params_a             D_L11_001A7CA0
 #define g_hero_l11_particle_params_b             D_L11_001A7CB0
@@ -703,7 +703,7 @@
 #define g_path_l11_segment_velocities_2          D_L11_00262710
 #define g_ribbon_row_table                       D_L11_00264760
 #define g_hero_l11_state_records                 D_L11_00273300
-#define g_hero_alt_state                         D_L11_00273510
+#define g_hero_joint_eases_l11                   D_L11_00273510
 #define g_hero_action_param_table                D_L11_00275090
 #define g_hero_l11_float_sequences               D_L11_00275220
 #define g_weapon_l11_table                       D_L11_00279BA0

@@ -5,24 +5,14 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "structs/vendor.h"
 
-
-typedef struct { int id; int kind; int rest[4]; } ShopEntry;
-typedef struct {
-    char prefix[0x80];
-    int index;
-    int active;
-    char padding[0xB8];
-    ShopEntry entries[0];
-} PurchaseModel;
 extern int g_menu_call_number __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern char g_str_menu_value_format[7];
 extern char g_str_number_plain_format[3];
 extern int sprintf(char *, char *, ...);
-typedef struct { int price; int pad[3]; unsigned char *name; int pad2[2]; } ShopItem;
-typedef struct { char prefix[0x144]; ShopItem items[0]; } ShopModel;
-extern ShopModel g_purchase_menu_model;
+extern VendorState g_level_vendor_state;
 extern float g_menu_slide_scale __attribute__((sda));
 
 /* Layouts measured from the selected-item panel. */
@@ -36,10 +26,8 @@ extern int ref_US2_L00_00378C38_00 __attribute__((sda));
 extern float ref_US2_L00_00378C38_01 __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
 
-/* Measured from shop_step_message_states: the state it steps and the status block it tests. */
-typedef struct { char pad[0x38]; int st; } CardPrompt;
 extern void *g_shop_message_state_labels[];
-extern CardPrompt g_vendor_menu_state;
+extern VendorState g_vendor_menu_state;
 extern int g_special_items_bought_flags __attribute__((sda));
 extern void shop_mark_bought_special_items_owned(void);
 
@@ -49,7 +37,7 @@ extern void shop_mark_bought_special_items_owned(void);
 void shop_draw_selected_item_info_panel_us2(void) {
     PanelColors colors;
     char text[256];
-    char *model = (char *)&g_purchase_menu_model;
+    char *model = (char *)&g_level_vendor_state;
     int index = *(int *)(model + 0x80);
     float y;
     int icon;
@@ -65,10 +53,10 @@ void shop_draw_selected_item_info_panel_us2(void) {
                   -192, -(int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
     text_draw_right_aligned_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(0x3022), -1);
-    text_format_number_with_separators(text, g_purchase_menu_model.items[index].price);
+    text_format_number_with_separators(text, g_level_vendor_state.rows.ship_parts[index].price);
     text_draw_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
     text_draw_centered_medium(g_screen_width >> 1, (int)(g_menu_slide_scale * 277.0f + 0.5f), 0x80F0F0F0ULL,
-                  g_purchase_menu_model.items[index].name, -1);
+                  g_level_vendor_state.rows.ship_parts[index].name, -1);
     colors.word[3] = 0x60F0F0B0;
     colors.word[2] = 0x60F0F0B0;
     colors.word[1] = 0x60F0F0B0;
@@ -85,26 +73,17 @@ void shop_draw_selected_item_info_panel_us2(void) {
                   colors.word);
 }
 
-
-/* Selected-item prompt and panel; the model has 28-byte trailing records. */
-typedef struct {
-    char pad00[0x80];
-    int index;
-    int state;
-    char pad88[0xBC];
-    struct { int price; int rest[6]; } cells[0]; /* Variable-length trailing table. */
-} UpgradeModel;
 extern void text_draw_shrunk_to_width_us2(int, int, unsigned long long, unsigned char *, int, int, float);
 
 /* shop_draw_selected_item_purchase_panel_us2, the v2.00 copy of DrawSelectedItemPurchasePanel: the same panel, with its prompts drawn
  * through text_draw_shrunk_to_width_us2 at scale 0.7 and moved up when g_is_pal_video is set. */
 void shop_draw_selected_item_purchase_panel_us2(void) {
-    UpgradeModel *model = (UpgradeModel *)&g_purchase_menu_model;
-    int index = model->index;
+    VendorState *model = (VendorState *)&g_level_vendor_state;
+    int index = model->selected;
     int mode;
     int y;
-    if (model->state != 0) {
-        if (model->cells[index].price <= g_bolt_count) {
+    if (model->buy_step != 0) {
+        if (model->rows.ship_parts[index].price <= g_bolt_count) {
             text_draw_shrunk_to_width_us2(444, (int)(g_menu_slide_scale * 190.0f + 0.5f), 0x80F0F0F0ULL,
                               (unsigned char *)GetLocalizedString(0x31C7), -1, 82, 0.7f);
             text_draw_shrunk_to_width_us2(444, (int)(g_menu_slide_scale * 214.0f + 0.5f), 0x80F0F0F0ULL,
@@ -135,18 +114,17 @@ void shop_draw_selected_item_purchase_panel_us2(void) {
                   (unsigned char *)GetLocalizedString(0x30A9), -1);
 }
 
-
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
 void shop_draw_vendor_purchase_panel_us2(void) {
     FontWindow copy;
     /* This 24-byte workspace becomes the four-color array after drawing text. */
     union { FontWindow layout; unsigned int colors[4]; } seed;
     char text[256];
-    PurchaseModel *model = (PurchaseModel *)&g_purchase_menu_model;
+    VendorState *model = (VendorState *)&g_level_vendor_state;
     int index;
     int message;
     unsigned short unit_price;
-    if (model->active == 0) return;
+    if (model->buy_step == 0) return;
     memset(&seed.layout, 0, 24);
     seed.layout.top = 120;
     seed.layout.bottom = (short)(g_menu_slide_scale * 200.0f + 0.5f);
@@ -159,9 +137,9 @@ void shop_draw_vendor_purchase_panel_us2(void) {
     seed.layout.line_height = 16;
     seed.layout.flags = 3;
     copy = seed.layout;
-    index = model->index;
-    if (model->entries[index].kind == 1) {
-        int selected_id = model->entries[index].id;
+    index = model->selected;
+    if (model->rows.items[index].is_ammo == 1) {
+        int selected_id = model->rows.items[index].item;
         unit_price = g_weapon_l00_table[g_item_slot_to_record[selected_id]].round_price;
         if ((int)unit_price <= g_player_bolts) {
             copy.flags = 1;
@@ -171,7 +149,7 @@ void shop_draw_vendor_purchase_panel_us2(void) {
             copy.y = (short)((float)(copy.top + 40) * g_menu_slide_scale + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)text, -1);
             sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
-                g_weapon_l00_table[g_item_slot_to_record[model->entries[model->index].id]].round_price);
+                g_weapon_l00_table[g_item_slot_to_record[model->rows.items[model->selected].item]].round_price);
             text_draw_right_aligned_medium(256, (int)(g_menu_slide_scale * 180.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
             seed.colors[0] = 0x60F0F0B0;
             seed.colors[1] = 0x60F0F0B0;
@@ -195,24 +173,14 @@ no_money:
     text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B4), -1);
 }
 
-
-typedef struct { int price; int rest[2]; } ConfirmRow;
-typedef struct {
-    char prefix[0x80];
-    int index;
-    int active;
-    char padding[0xBC];
-    ConfirmRow rows[0];
-} ConfirmModel;
-
 /* Draws the confirmation prompt, with another message and layout when the price is affordable. */
 void shop_draw_purchase_affordability_prompt_us2(void) {
     FontWindow copy;
     FontWindow layout;
-    ConfirmModel *model = (ConfirmModel *)&g_purchase_menu_model;
+    VendorState *model = (VendorState *)&g_level_vendor_state;
     int top;
     float scale;
-    if (model->active == 0) return;
+    if (model->buy_step == 0) return;
     memset(&layout, 0, sizeof(layout));
     top = 314;
     scale = g_menu_slide_scale;
@@ -227,7 +195,7 @@ void shop_draw_purchase_affordability_prompt_us2(void) {
     layout.line_height = 16;
     layout.flags = 3;
     copy = layout;
-    if (g_player_bolts >= model->rows[model->index].price) {
+    if (g_player_bolts >= model->rows.armor[model->selected].price) {
         copy.flags = 1;
         copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B5), -1);
@@ -236,13 +204,12 @@ void shop_draw_purchase_affordability_prompt_us2(void) {
     }
 }
 
-
 /* shop_l00_step_message_states_us2, the v2.00 copy of shop_step_message_states: the same state machine, where the
  * prompts are looked up in the text table. */
 void shop_l00_step_message_states_us2(void) {
     {
     static void *rc2_labels[] = {&&rc2_case_0, &&rc2_case_1, &&rc2_case_2, &&rc2_case_3, &&rc2_case_4, &&rc2_case_5, &&rc2_case_6};
-    unsigned int rc2_selector = (unsigned int)(g_vendor_menu_state.st);
+    unsigned int rc2_selector = (unsigned int)(g_vendor_menu_state.special_step);
     if (rc2_selector > 6U) goto rc2_default;
 goto *g_shop_message_state_labels[rc2_selector];
 
@@ -251,15 +218,15 @@ goto *g_shop_message_state_labels[rc2_selector];
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
             if (g_memcard_state.card[0].format != 0) {
                 g_memcard_state.job = CARD_LOOK_FOR_RAC1;
-                g_vendor_menu_state.st = 3;
+                g_vendor_menu_state.special_step = 3;
                 g_memcard_state.job_card = 0;
                 goto rc2_switch_end;
             }
         }
-        if (g_vendor_menu_state.st != 0) {
-            g_vendor_menu_state.st = 4;
+        if (g_vendor_menu_state.special_step != 0) {
+            g_vendor_menu_state.special_step = 4;
         } else {
-            g_vendor_menu_state.st = 6;
+            g_vendor_menu_state.special_step = 6;
         }
         goto rc2_switch_end;
     rc2_case_1:
@@ -277,10 +244,10 @@ goto *g_shop_message_state_labels[rc2_selector];
                 shop_set_message_text((char *)GetLocalizedString(0x3137));
             }
             shop_mark_bought_special_items_owned();
-            if (g_vendor_menu_state.st != 0) {
-                g_vendor_menu_state.st = 4;
+            if (g_vendor_menu_state.special_step != 0) {
+                g_vendor_menu_state.special_step = 4;
             } else {
-                g_vendor_menu_state.st = 6;
+                g_vendor_menu_state.special_step = 6;
             }
         }
         goto rc2_switch_end;
@@ -288,10 +255,10 @@ goto *g_shop_message_state_labels[rc2_selector];
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_memcard_state.card[1].type == CARD_TYPE_PS2 && g_memcard_state.card[1].format != 0) {
             g_memcard_state.job = CARD_LOOK_FOR_RAC1;
             g_memcard_state.job_card = 1;
-            g_vendor_menu_state.st = 5;
+            g_vendor_menu_state.special_step = 5;
             goto rc2_switch_end;
         }
-        g_vendor_menu_state.st = 6;
+        g_vendor_menu_state.special_step = 6;
         goto rc2_switch_end;
     rc2_case_5:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
@@ -307,7 +274,7 @@ goto *g_shop_message_state_labels[rc2_selector];
                 shop_set_message_text((char *)GetLocalizedString(0x3137));
             }
             shop_mark_bought_special_items_owned();
-            g_vendor_menu_state.st = 6;
+            g_vendor_menu_state.special_step = 6;
         }
         goto rc2_switch_end;
     rc2_case_6:
@@ -315,12 +282,12 @@ goto *g_shop_message_state_labels[rc2_selector];
             if (g_memcard_state.card[0].rac1_save == 0) {
                 int a = g_memcard_state.card[0].type;
                 if (a == 2 && g_memcard_state.card[0].format != 0) {
-                    g_vendor_menu_state.st = a;
+                    g_vendor_menu_state.special_step = a;
                     goto rc2_switch_end;
                 }
             }
             if (g_memcard_state.card[1].rac1_save == 0 && g_memcard_state.card[1].type == CARD_TYPE_PS2 && g_memcard_state.card[1].format != 0) {
-                g_vendor_menu_state.st = 4;
+                g_vendor_menu_state.special_step = 4;
             }
         }
         goto rc2_switch_end;

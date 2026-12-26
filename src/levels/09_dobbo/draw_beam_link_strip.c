@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/spark_bank.h"
 
 extern struct Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, struct Moby *owner);
 
@@ -19,7 +20,6 @@ typedef struct {
     float uv[4][2];
     unsigned long long flags, texture, mode, blend;
 } Packet;
-typedef struct { char gap[0xD4]; unsigned char *bank; } SparkBank;
 typedef struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; } SparkOutput;
 
 extern Vec4 g_camera_l09_position[];

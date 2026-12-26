@@ -76,7 +76,7 @@ extern u32 g_malloc_arena[];
 
 /* bins */
 
-#define av_       D_001341E8
+#define av_       g_malloc_arena
 
 #define bin_at(i)      ((mbinptr)((char *)&(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
 #define next_bin(b)    ((mbinptr)((char *)(b) + 2 * sizeof(mbinptr)))

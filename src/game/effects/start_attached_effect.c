@@ -1,17 +1,17 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "globals/effect_params_entry.h"
 /* StartAttachedEffect: start an attached effect on an object, in the first free slot of the level's
    effect table. Its own unit because the slot array has its real type here, where hero_check_hit_by_object.c
-   only has an opaque search view of it. g_movie_seen_flags is reached by an unsplit lui/addiu pair. */
+   only has an opaque search view of it. g_weapon_mods_owned is reached by an unsplit lui/addiu pair. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 /* Declarations */
 extern s32 part_find_effect_slot_by_object(void *object);
-extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-typedef struct { float scale; int ticks; char pad[8]; } EffectParams;
-extern EffectParams g_effect_params_table[2][119];
+extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
+extern EffectParamsEntry g_effect_params_table[2][119];
 /* The matched slot consumer reads +0x0C as phase; creation clears its bits. */
 typedef struct {
     int remaining, color, flags;
@@ -60,7 +60,7 @@ int StartAttachedEffect(Moby *target, int weapon_id, int tag)
     char *p;
     float *health;
     if (!base_weapon_id) base_weapon_id = weapon_id;
-    if (!(g_movie_seen_flags[base_weapon_id] & 8)) return result;
+    if (!(g_weapon_mods_owned[base_weapon_id] & 8)) return result;
     alternate = 0;
     if (EffectAlternate(base_weapon_id) || EffectThird(base_weapon_id)) alternate = 1;
     if (target->pclass->type != MOBY_TYPE_CREATURE) return 1;

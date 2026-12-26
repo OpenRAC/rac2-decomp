@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/rise_fall_sparks.h"
 
 /* rise_l00_fall_moby_update_pal, the PAL copy of rise_fall_moby_update: the same C, with the timers scaled to 50 Hz
    and three callees taking their PAL names. */
@@ -14,8 +15,7 @@ extern void surface_grid_update_heights(void *);
 extern void surface_grid_update_pal(void *);
 extern void surface_grid_spawn_effect_pal(void *);
 extern void surface_grid_draw(void *);
-typedef struct { float x,y,a,b; float pad[4]; } Spark;
-extern Spark g_rise_fall_sparks[];
+extern RiseFallSparks g_rise_fall_sparks[];
 /* Runs the five-step cycle that makes the object rise, hold, fall and rest, then redraws it (PAL: 50 Hz timings). */
 void rise_l00_fall_moby_update_pal(Moby *object)
 {
@@ -39,8 +39,8 @@ void rise_l00_fall_moby_update_pal(Moby *object)
                 object->update_dist=alpha;
             }
             for(i=0;i<64;++i) {
-                g_rise_fall_sparks[i].a=math_random_float_range(0.5f,2);
-                g_rise_fall_sparks[i].b=math_random_float_range(0.002f,0.006f);
+                g_rise_fall_sparks[i].unk_008=math_random_float_range(0.5f,2);
+                g_rise_fall_sparks[i].unk_00C=math_random_float_range(0.002f,0.006f);
             }
         }
         moby_set_state(object,1,-1);return;

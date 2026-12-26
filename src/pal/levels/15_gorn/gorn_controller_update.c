@@ -11,6 +11,8 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/text.h"
+#include "globals/game_flag_table.h"
+#include "globals/gorn_challenge_vars.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -30,30 +32,8 @@ typedef struct {
     s32 f6C;                    /* 0x6C */
 } ControllerVars;
 
-typedef struct {
-    s32 index;                  /* 0x00 */
-    u8 pad04[0x14 - 0x04];
-    s32 rounds;                 /* 0x14: counted when state 3 ends */
-    u8 pad18[0x24 - 0x18];
-    s32 f24;                    /* 0x24 */
-    u8 pad28[0x2C - 0x28];
-    s32 waiting;                /* 0x2C: 1 while the controller's timer runs */
-    f32 f30;                    /* 0x30 */
-    u8 pad34[0x4C - 0x34];
-    void (*reset)(void);        /* 0x4C */
-    void (*resetAll)(void);     /* 0x50 */
-    s32 (*onHit)(Moby *moby, s32 keep); /* 0x54 */
-    u8 pad58[0x78 - 0x58];
-    Moby *controller;           /* 0x78 */
-} MissionState;
-
-typedef struct {
-    u8 pad00[0x6B];
-    u8 completions[4];          /* 0x6B */
-} SaveGame;
-
-extern MissionState g_gorn_challenge_vars;
-extern SaveGame g_game_flag_table;
+extern GornChallengeVars g_gorn_challenge_vars;
+extern GameFlagTable g_game_flag_table;
 extern Hero g_hero;
 extern Moby *g_moby_base;
 extern s32 g_gorn_timer_start_value;
@@ -119,10 +99,10 @@ void gorn_controller_update_pal(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        g_gorn_challenge_vars.index = vars->index;
-        g_gorn_challenge_vars.f30 = 8.0f;
+        g_gorn_challenge_vars.initial = vars->index;
+        g_gorn_challenge_vars.scale = 8.0f;
         g_challenge_menu_choice = -2;
-        g_gorn_challenge_vars.f24 = 1;
+        g_gorn_challenge_vars.unk_024 = 1;
         g_gorn_hud_moby = moby;
         g_gorn_weapon_slot_index = 1;
         g_cutscene_l15_started_flag = 0;
@@ -146,16 +126,16 @@ void gorn_controller_update_pal(Moby *moby)
         g_gorn_timer_start_value = 450;
         g_gorn_timer_limit_value = 300;
         g_gorn_challenge_vars.reset = mission_reset_counters_pal;
-        g_gorn_challenge_vars.resetAll = mission_reset_counters_alt_pal;
+        g_gorn_challenge_vars.reset_all = mission_reset_counters_alt_pal;
         g_gorn_save_loaded_flag = 0;
-        g_gorn_challenge_vars.onHit = moby_l15_apply_hit_damage;
+        g_gorn_challenge_vars.on_hit = moby_l15_apply_hit_damage;
         g_gorn_challenge_vars.controller = moby;
         hero_set_state_value_a(1);
         hero_set_state_value_b(0);
-        completed0 = g_game_flag_table.completions[0];
-        completed1 = g_game_flag_table.completions[1];
-        completed2 = g_game_flag_table.completions[2];
-        completed3 = g_game_flag_table.completions[3];
+        completed0 = g_game_flag_table.completions_06B[0];
+        completed1 = g_game_flag_table.completions_06B[1];
+        completed2 = g_game_flag_table.completions_06B[2];
+        completed3 = g_game_flag_table.completions_06B[3];
         g_challenge_callback_a = mission_reset_counters_pal;
         g_challenge_callback_b = mission_reset_counters_alt_pal;
         g_challenge_completed_b = completed1;
@@ -201,9 +181,9 @@ void gorn_controller_update_pal(Moby *moby)
             g_gorn_save_loaded_flag = 1;
         }
         if (fast_dec_word_timer(&vars->timer))
-            g_gorn_challenge_vars.waiting = 0;
+            g_gorn_challenge_vars.timer = 0;
         else
-            g_gorn_challenge_vars.waiting = 1;
+            g_gorn_challenge_vars.timer = 1;
         hero_set_state_value_c(0);
         if (g_challenge_menu_choice != -2 && g_gorn_challenge_count >= 3) {
             switch (g_challenge_menu_choice) {
@@ -232,7 +212,7 @@ void gorn_controller_update_pal(Moby *moby)
         break;
     case 3:
         if (!cam_is_mode_active()) {
-            g_gorn_challenge_vars.waiting = 0;
+            g_gorn_challenge_vars.timer = 0;
             g_gorn_challenge_vars.rounds++;
             moby->state = 1;
         }

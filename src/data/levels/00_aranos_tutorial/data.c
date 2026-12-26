@@ -15,7 +15,7 @@ u8 g_hero_item_pose_buffer[80] DATA_SECTION(D_L00_0025BDC0) = {
 #include "data_inc/D_L00_0025BDC0.inc"
 };
 
-HeroItemAttach g_hero_item_attach_records[40] DATA_SECTION(D_L00_0025BE10) = {
+HeroItemAttach D_L00_0025BE10[40] DATA_SECTION(D_L00_0025BE10) = {
 #include "data_inc/D_L00_0025BE10.inc"
 };
 
@@ -31,19 +31,19 @@ u8 g_hero_l00_action_data_2[96] DATA_SECTION(D_L00_0025DCB0) = {
 #include "data_inc/D_L00_0025DCB0.inc"
 };
 
-Words128 g_hero_effect_vectors_a[7] DATA_SECTION(D_L00_0025DD90) = {
+Words128 D_L00_0025DD90[7] DATA_SECTION(D_L00_0025DD90) = {
 #include "data_inc/D_L00_0025DD90.inc"
 };
 
-Words128 g_hero_effect_vectors_b[7] DATA_SECTION(D_L00_0025DE00) = {
+Words128 D_L00_0025DE00[7] DATA_SECTION(D_L00_0025DE00) = {
 #include "data_inc/D_L00_0025DE00.inc"
 };
 
-Words128 g_hero_effect_vectors_c[7] DATA_SECTION(D_L00_0025DE70) = {
+Words128 D_L00_0025DE70[7] DATA_SECTION(D_L00_0025DE70) = {
 #include "data_inc/D_L00_0025DE70.inc"
 };
 
-f32 g_hero_effect_blend_table[22] DATA_SECTION(D_L00_0025DEE0) = {
+f32 D_L00_0025DEE0[22] DATA_SECTION(D_L00_0025DEE0) = {
 #include "data_inc/D_L00_0025DEE0.inc"
 };
 

@@ -9,21 +9,17 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "globals/homing_update_template.h"
+#include "globals/homing_rocket_colors_a.h"
 
-
-/* Projectile steering, collision response and impact effects shared by Barlow and Joba.
- * The aligned 0x50-byte template uses the compiler's normal quadword block move.
- * Keep the real helper returns even when ignored: they affect call scheduling. */
-typedef struct { Vec4 v[5]; } __attribute__((aligned(16))) HomingUpdateTemplate;
-typedef struct { unsigned int v[6]; } HomingUpdateColors;
-typedef union { HomingUpdateColors colors; Vec4 vectors[2]; } HomingUpdateColorScratch;
+typedef union { HomingRocketColorsA colors; Vec4 vectors[2]; } HomingUpdateColorScratch;
 extern HomingUpdateTemplate g_homing_update_template;
 extern unsigned char *g_homing_rocket_particle_color;
 extern float g_camera_alignment_value MACRO_ADDR;
 extern unsigned char g_camera_l04_state[];
 extern unsigned char g_special_moby_list[];
 extern char g_camera_l04_position[];
-extern HomingUpdateColors g_homing_rocket_colors_a, g_homing_rocket_colors_b;
+extern HomingRocketColorsA g_homing_rocket_colors_a, g_homing_rocket_colors_b;
 extern void * part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
 extern unsigned char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 extern unsigned char *bike_find_aim_target(void *, void *, void *, void *, void *, void *, float, float);
@@ -44,7 +40,7 @@ void homing_rocket_update(Moby *rocket) {
     Vec4 cameraMotion, oldPos, velocity, normal, trailMotion, direction, hitPos, acceleration, motion, steeringTemp, targetPos, temp, random;
     float cross[16], crossSquared[16], matC[16], matB[16], matA[16];
     HomingUpdateColorScratch colorsA;
-    HomingUpdateColors colorsB, colorsC;
+    HomingRocketColorsA colorsB, colorsC;
     float outX, outY, outZ;
     int collision;
     HomingRocketVars *state;
@@ -200,7 +196,7 @@ void homing_rocket_update(Moby *rocket) {
         colorsA.colors=g_homing_rocket_colors_a; colorsB=g_homing_rocket_colors_b;
         speed-=fade*0.016666668f;
         {
-            unsigned int *ca=colorsA.colors.v+math_random_int_below(6), *cb=colorsB.v+math_random_int_below(6);
+            unsigned int *ca=colorsA.colors.unk_000+math_random_int_below(6), *cb=colorsB.unk_000+math_random_int_below(6);
             int la=math_random_int_range(15,20), lb=math_random_int_range(25,30);
             part_spawn_firework_spark(rocket->position, &velocity, *ca, *cb, 400000, la, lb, speed, 0, 0);
         }
@@ -216,7 +212,7 @@ void homing_rocket_update(Moby *rocket) {
         *(VecQuad *)&colorsB = *(VecQuad *)(&random);
         vec_scale_to_length(&colorsB,&colorsB,math_random_float_range(0,3)*0.016666668f);
         {
-            unsigned int *ca=colorsA.colors.v+math_random_int_below(6), *cb=colorsC.v+math_random_int_below(6);
+            unsigned int *ca=colorsA.colors.unk_000+math_random_int_below(6), *cb=colorsC.unk_000+math_random_int_below(6);
             part_spawn_color_blend(rocket->position,&colorsB,*ca,*cb,math_random_int_range(20,35),200000);
         }
     }

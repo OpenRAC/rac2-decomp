@@ -18,7 +18,7 @@ extern float g_debris_velocity_matrix[] SDATA(D_L07_001B0C20);
 /* Two {minimum, maximum} pairs for the child's two random parameters; retail reads +0x08 $gp
    relative and the others absolute. */
 extern float g_debris_child_param_range[] __attribute__((sda));
-extern float D_L07_001B0C30_gp[] SDATA(D_L07_001B0C30);
+extern float g_debris_child_param_range_gp[] SDATA(D_L07_001B0C30);
 
 /* A four-state burst: state 1 passes the rotated, offset position to part_spawn_blast_effect_moby, state 2
    spawns nine children that run this function in state 3, where each counts down a random
@@ -53,7 +53,7 @@ void burst_debris_update(Moby *moby)
             velocity[2] = math_random_float_range(g_debris_velocity_range[2], g_debris_velocity_range[6]) * 0.016666667f;
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
             child_param_a = math_random_signed_float_range(g_debris_child_param_range[0], g_debris_child_param_range[1]);
-            child_param_b = math_random_float_range(D_L07_001B0C30_gp[2], g_debris_child_param_range[3]);
+            child_param_b = math_random_float_range(g_debris_child_param_range_gp[2], g_debris_child_param_range[3]);
             child = cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot, velocity, 255, child_param_a, child_param_b);
             if (child) {
                 *(void (**)(char *))&child->update = burst_debris_update;

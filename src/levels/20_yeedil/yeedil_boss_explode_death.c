@@ -28,16 +28,16 @@ extern char g_effect_color_table[] __attribute__((section(".sdata")));
 extern int g_group_count __attribute__((sda));
 extern int g_yeedil_death_blast_count __attribute__((sda));
 extern int g_yeedil_death_color_table[] MACRO_ADDR;
-extern int D_L20_001B2210_gp SDATA(D_L20_001B2210);
+extern int g_yeedil_death_color_table_gp SDATA(D_L20_001B2210);
 extern float g_yeedil_death_scales[2] __attribute__((sda));
 extern int g_yeedil_death_trail_param __attribute__((sda));
 extern int g_yeedil_death_range_table[] MACRO_ADDR;
-extern int D_L20_001B2230_gp SDATA(D_L20_001B2230);
+extern int g_yeedil_death_range_table_gp SDATA(D_L20_001B2230);
 extern float g_yeedil_death_accel_range[] MACRO_ADDR;
-extern float D_L20_001B2240_gp[] SDATA(D_L20_001B2240);
+extern float g_yeedil_death_accel_range_gp[] SDATA(D_L20_001B2240);
 extern int g_yeedil_death_trail_count __attribute__((sda));
 extern float g_yeedil_death_accel_range_b[] MACRO_ADDR;
-extern float D_L20_001B2250_gp SDATA(D_L20_001B2250);
+extern float g_yeedil_death_accel_range_b_gp SDATA(D_L20_001B2250);
 extern float g_level_shared_float __attribute__((sda));
 
 extern void moby_queue_hit(char *object, int kind, int bits, float strength, void *position, void *vector);
@@ -191,7 +191,7 @@ objectsDone:
             transform_vector(&position, &position, g_linked_moby_table + pvars->path_index * 128);
             position.f[2] = height + math_random_float_range(-0.5f, 0.5f);
             sample = math_random_float_range(0.0f, 1.0f);
-            color_a = FastTweenColor(D_L20_001B2210_gp, g_yeedil_death_color_table[1], sample);
+            color_a = FastTweenColor(g_yeedil_death_color_table_gp, g_yeedil_death_color_table[1], sample);
             sample = math_random_float_range(0.0f, 1.0f);
             color_b = FastTweenColor(g_yeedil_death_color_table[2], g_yeedil_death_color_table[3], sample);
             scale = g_yeedil_death_scales[math_random_int_below(2)];
@@ -199,8 +199,8 @@ objectsDone:
             velocity.f[3] = scale;
             vec_clear_128(&accel);
             accel.f[3] = scale;
-            accel.f[2] = math_random_float_range(D_L20_001B2240_gp[0], g_yeedil_death_accel_range[1]) * 0.0166666675f;
-            c = math_random_int_range(1, D_L20_001B2230_gp);
+            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[0], g_yeedil_death_accel_range[1]) * 0.0166666675f;
+            c = math_random_int_range(1, g_yeedil_death_range_table_gp);
             d = math_random_int_range(g_yeedil_death_range_table[1], g_yeedil_death_range_table[2]);
             part_spawn_trail(&position, &velocity, &accel, color_a, color_b, c, d, 60, g_yeedil_death_trail_param);
         }
@@ -217,7 +217,7 @@ objectsDone:
             qzero_nc(&velocity);
             velocity.f[2] = math_random_angle();
             qzero_nc(&accel);
-            accel.f[2] = math_random_float_range(D_L20_001B2240_gp[4], g_yeedil_death_accel_range_b[1]) * 0.0166666675f;
+            accel.f[2] = math_random_float_range(g_yeedil_death_accel_range_gp[4], g_yeedil_death_accel_range_b[1]) * 0.0166666675f;
             debris_l20_spawn_piece(self, (char *)&position, (char *)&velocity, (char *)&accel);
         }
     }

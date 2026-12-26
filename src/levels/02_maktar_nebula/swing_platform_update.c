@@ -6,6 +6,7 @@
 #include "game/save.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "globals/game_flag_table.h"
 /* swing_platform_update: a Maktar platform's state handler (activation, swing, travel, release and
    the scrolling surface), a nine-state switch. The activation timer is read into one local that
    is incremented and stored while a copy keeps the old value for the test: retail's
@@ -22,9 +23,7 @@ extern int g_swing_platform_direction __attribute__((sda));
 extern float g_swing_platform_speed __attribute__((sda));
 extern float g_swing_platform_angle_step __attribute__((sda));
 extern int g_frame_l02_counter;
-/* Prefix view of the shared owner flag; the whole object remains unqualified. */
-typedef struct { unsigned char pad[3]; unsigned char active; } OwnerFlagView;
-extern OwnerFlagView g_game_flag_table __attribute__((nosda));
+extern GameFlagTable g_game_flag_table __attribute__((nosda));
 extern void swing_platform_init_group(void *);
 extern void group_set_moby_states_from_mode(void *);
 extern int swing_platform_is_leading(void *);

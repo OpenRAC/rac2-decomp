@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawExpandingBillboardEffectVars {
@@ -22,8 +23,7 @@ typedef struct DrawExpandingBillboardEffectVars {
     /* 0x48 */ s32 texture;
 } DrawExpandingBillboardEffectVars;
 
-typedef struct { char pad[0x150]; short width, height; } Screen;
-extern Screen g_screen_adjust_offsets;
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern char g_camera_l05_position[];
 extern float g_expanding_effect_scales[] __attribute__((sda));
 extern int g_expanding_effect_alphas[] __attribute__((sda));

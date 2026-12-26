@@ -136,7 +136,7 @@
 #define g_mission_timer_a                  D_L10_001B3554
 #define g_mission_timer_b                  D_L10_001B3558
 #define g_reward_kind                      D_L10_001B355C
-#define g_effect_camera                    D_L10_001B9540
+#define g_camera_l10_state                 D_L10_001B9540
 #define g_view_origin_vec                  D_L10_001B9680
 #define g_scene_marker_state               D_L10_001BD380
 #define g_zone_request_queue               D_L10_001BF880
@@ -168,7 +168,7 @@
 #define g_scene_target_data                D_L10_00296E90
 #define g_scene_marker_dest                D_L10_00296EB0
 #define g_scene_spark_table                D_L10_00296F00
-#define g_reward_slot_table                D_L10_002A3C70
+#define g_ship_items_l10                   D_L10_002A3C70
 #define g_zone_trigger_lists               D_L10_002BA740
 #define g_cloud_start_points               D_L10_002BABF0
 #define g_cloud_path_points                D_L10_002BAC40

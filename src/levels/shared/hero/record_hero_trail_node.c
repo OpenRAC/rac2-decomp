@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "globals/effect_path_node_entry.h"
 
 /* Small-data unit of RecordHeroTrailNode. Its flags (config/cflags.txt) are its own:
    -frac2-hazard-labels keeps the k loop's guard label on the padding before the first
@@ -11,8 +12,7 @@ extern unsigned char g_trail_slot_head __attribute__((sda));
 extern unsigned char g_trail_slot_tail __attribute__((sda));
 extern int g_frame_l00_counter MACRO_ADDR;
 extern void node_free_slot(int);
-typedef struct { float xyz[3]; int used; int particle; u8 links[8]; } TrailNode;
-extern TrailNode g_effect_path_node_table[];
+extern EffectPathNodeEntry g_effect_path_node_table[];
 extern u8 g_effect_path_node_buffer[];
 extern u8 g_chain_link_count __attribute__((sda));
 extern float g_chain_min_gap __attribute__((sda));
@@ -31,26 +31,26 @@ char *RecordHeroTrailNode(void *unused)
 {
     u8 joined[32];
     float previous[4];
-    TrailNode *node;
+    EffectPathNodeEntry *node;
     u8 cursor;
     int count = 0;
     int i, j, k, n;
     float x, y, z, divisor;
 
     if (g_trail_slot_tail != g_trail_slot_head) {
-        TrailNode *last = &g_effect_path_node_table[g_trail_slot_head - 1];
+        EffectPathNodeEntry *last = &g_effect_path_node_table[g_trail_slot_head - 1];
         float gap;
-        previous[0] = last->xyz[0];
-        previous[1] = last->xyz[1];
-        previous[2] = last->xyz[2];
+        previous[0] = last->pos[0];
+        previous[1] = last->pos[1];
+        previous[2] = last->pos[2];
         gap = fast_vec_dist(g_hero.motion.pos, previous);
         if (gap < g_chain_min_gap) return 0;
     }
     node = &g_effect_path_node_table[g_trail_slot_head];
     node->used = g_frame_l00_counter;
-    node->xyz[0] = g_hero.motion.pos[0];
-    node->xyz[1] = g_hero.motion.pos[1];
-    node->xyz[2] = g_hero.motion.pos[2];
+    node->pos[0] = g_hero.motion.pos[0];
+    node->pos[1] = g_hero.motion.pos[1];
+    node->pos[2] = g_hero.motion.pos[2];
     {
         int link_index;
         u8 *link = &node->links[7];
@@ -61,9 +61,9 @@ char *RecordHeroTrailNode(void *unused)
         u8 entry;
         int near_link, already;
         if (!g_effect_path_node_table[cursor].used) continue;
-        dx = node->xyz[0] - g_effect_path_node_table[cursor].xyz[0];
-        dy = node->xyz[1] - g_effect_path_node_table[cursor].xyz[1];
-        dz = node->xyz[2] - g_effect_path_node_table[cursor].xyz[2];
+        dx = node->pos[0] - g_effect_path_node_table[cursor].pos[0];
+        dy = node->pos[1] - g_effect_path_node_table[cursor].pos[1];
+        dz = node->pos[2] - g_effect_path_node_table[cursor].pos[2];
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < g_chain_range * g_chain_range) {
             for (entry = g_trail_slot_tail; entry != g_trail_slot_head; ++entry) {
@@ -81,7 +81,7 @@ char *RecordHeroTrailNode(void *unused)
                survives until cse2 makes it the copy of the loop-top product. */
             do { limit = g_chain_limit_distance; } while (0);
             if (distance < limit) {
-                int row = cursor * sizeof(TrailNode);
+                int row = cursor * sizeof(EffectPathNodeEntry);
                 already = 0;
                 for (near_link = 0; near_link < 8; ++near_link) {
                     u8 linked = g_effect_path_node_table[0].links[near_link + row];
@@ -117,9 +117,9 @@ char *RecordHeroTrailNode(void *unused)
                 divisor = n;
                 for (k = 0; k < n; ++k) {
                     node_free_effect_object(g_effect_path_node_buffer[k]);
-                    x += g_effect_path_node_table[g_effect_path_node_buffer[k]].xyz[0];
-                    y += g_effect_path_node_table[g_effect_path_node_buffer[k]].xyz[1];
-                    z += g_effect_path_node_table[g_effect_path_node_buffer[k]].xyz[2];
+                    x += g_effect_path_node_table[g_effect_path_node_buffer[k]].pos[0];
+                    y += g_effect_path_node_table[g_effect_path_node_buffer[k]].pos[1];
+                    z += g_effect_path_node_table[g_effect_path_node_buffer[k]].pos[2];
                     node_free_slot(g_effect_path_node_buffer[k]);
                 }
                 trail_spawn_group_burst(x / divisor, y / divisor, z / divisor);

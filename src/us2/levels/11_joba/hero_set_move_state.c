@@ -11,6 +11,7 @@
 #include "game/camera.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "structs/camera.h"
 
 #include "enums/cheat.h"
 #include "structs/moby.h"
@@ -40,8 +41,7 @@ extern f32 g_hero_speed_param_alt __attribute__((sda));
 extern s32 g_hero_l11_animation_ids[2] __attribute__((sda));
 extern f32 g_hero_l11_float_sequences[][25];
 extern u8 g_hero_state_data_ptr[];
-typedef struct { u8 pad0[0x148]; f32 f148; u8 pad14C[0x400 - 0x14C]; s32 i400; } LevelState;
-extern LevelState g_camera_l11_state;
+extern CameraSystem g_camera_l11_state;
 
 /* Changes the player's action, initializes its movement parameters and selects animation. */
 s32 hero_l11_set_move_state_us2(s32 action, s32 animate) {
@@ -918,7 +918,7 @@ finish:
         g_hero.items[1].item_id == ITEM_GRINDBOOTS && g_hero.saved_item[1]) g_hero.restore_item[1] = ITEM_PLAIN_PACK;
     if (g_hero.state.control_mode == HERO_MODE_DYING) { cancel_hero_item_animation(); g_hero.item_use_locked = 1; }
     if ((!hero_is_in_special_kind_or_mode() || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE) &&
-        (g_hero.water_surface_z < g_camera_l11_state.f148 || g_hero.state.control_mode == HERO_MODE_IDLE)) g_camera_l11_state.i400 = 0;
+        (g_hero.water_surface_z < g_camera_l11_state.pos[2] || g_hero.state.control_mode == HERO_MODE_IDLE)) g_camera_l11_state.in_water = 0;
     if (g_hero.state.control_mode != g_hero.state.prev_control_mode) hero_clear_tracked_slots();
     g_hero.state_timer = 0;
     g_hero.step_frames = 0;

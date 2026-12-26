@@ -8,6 +8,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/text.h"
+#include "globals/joba_lights.h"
+#include "structs/camera.h"
 
 extern int TryClaimNotice(int owner, int text_id, int style);
 extern int flag_is_byte_set(void);
@@ -118,7 +120,6 @@ typedef struct {
     u8 phase;            /* 0xBC */
 } JobaObj;
 
-
 /* One 26-byte class record: the six target counts, then the flag bytes. */
 typedef struct {
     s16 h[10];
@@ -131,21 +132,7 @@ typedef struct {
     s32 id;
 } JobaClass;
 
-typedef struct {
-    u8 pad0[0x284];
-    s32 owner;
-    s32 timer;
-} JobaFlags;
-
 /* A moby record of the level's moby array (0x100 bytes). */
-
-/* A 0x40-byte record of the level's light table. */
-typedef struct {
-    u8 pad0[0x30];
-    f32 pos[2];
-    f32 height;
-    u8 pad1[0x40 - 0x3C];
-} JobaLight;
 
 extern u8 g_game_flag_table[];
 extern u8 g_arena_choice_enabled[];
@@ -182,8 +169,8 @@ extern Moby *g_moby_l11_table;
 extern s32 g_arena_saved_value;
 extern u8 *g_arena_camera_table;
 extern s32 g_arena_sound_handles[2];
-extern JobaLight *g_joba_lights;
-extern JobaFlags g_camera_l11_state;
+extern JobaLights *g_joba_lights;
+extern CameraSystem g_camera_l11_state;
 extern s32 g_enemy_freeze_flag[];
 extern u8 g_enemy_damage_accum[];
 
@@ -258,10 +245,10 @@ void arena_controller_update_pal(u8 *obj) {
     s32 class_index_a;
     s32 class_index_b;
     u32 class_index_u16;
-    JobaLight *light_up;
-    JobaLight *light_down;
-    JobaLight *light_start;
-    JobaLight *light_end;
+    JobaLights *light_up;
+    JobaLights *light_down;
+    JobaLights *light_start;
+    JobaLights *light_end;
     Moby *lamp_start;
     Moby *lamp_end;
     Moby *lamp_down;
@@ -552,8 +539,8 @@ void arena_controller_update_pal(u8 *obj) {
                 vars->counts[count_i] = 0;
             }
             vars->lost = 0;
-            if (g_camera_l11_state.owner == vars->owner) {
-                g_camera_l11_state.owner = 0;
+            if (g_camera_l11_state.follow.look_moby == vars->owner) {
+                g_camera_l11_state.follow.look_moby = 0;
             }
             class_index_a = vars->cls;
             class_index_u16 = (u16)vars->cls;
@@ -662,9 +649,9 @@ void arena_controller_update_pal(u8 *obj) {
                 boss_a = arena_activate_boss_of_class(obj, 0xD4A, 0);
                 vars->sound = boss_a;
                 vars->owner = boss_a;
-                if (g_camera_l11_state.owner == 0) {
-                    g_camera_l11_state.owner = boss_a;
-                    g_camera_l11_state.timer = 0;
+                if (g_camera_l11_state.follow.look_moby == 0) {
+                    g_camera_l11_state.follow.look_moby = boss_a;
+                    g_camera_l11_state.follow.look_frames = 0;
                 }
                 sound_a = vars->sound;
                 if (g_arena_sound_handles[0] == 0) {
@@ -710,9 +697,9 @@ void arena_controller_update_pal(u8 *obj) {
                     boss_b = arena_activate_boss_of_class(obj, MOBY_CLASS_ARACHNOID, 0);
                     vars->sound = boss_b;
                     vars->owner = boss_b;
-                    if (g_camera_l11_state.owner == 0) {
-                        g_camera_l11_state.owner = boss_b;
-                        g_camera_l11_state.timer = 0;
+                    if (g_camera_l11_state.follow.look_moby == 0) {
+                        g_camera_l11_state.follow.look_moby = boss_b;
+                        g_camera_l11_state.follow.look_frames = 0;
                     }
                     sound_b = vars->sound;
                     if (g_arena_sound_handles[1] == 0) {
@@ -861,9 +848,9 @@ void arena_controller_update_pal(u8 *obj) {
                         boss_c = arena_activate_boss_of_class(obj, MOBY_CLASS_ARACHNOID, 0);
                         vars->sound = boss_c;
                         vars->owner = boss_c;
-                        if (g_camera_l11_state.owner == 0) {
-                            g_camera_l11_state.owner = boss_c;
-                            g_camera_l11_state.timer = 0;
+                        if (g_camera_l11_state.follow.look_moby == 0) {
+                            g_camera_l11_state.follow.look_moby = boss_c;
+                            g_camera_l11_state.follow.look_frames = 0;
                         }
                         sound_c = vars->sound;
                         if (g_arena_sound_handles[1] == 0) {
@@ -932,8 +919,8 @@ void arena_controller_update_pal(u8 *obj) {
                     vars->counts[reset_i] = 0;
                 }
                 vars->lost = 0;
-                if (g_camera_l11_state.owner == vars->owner) {
-                    g_camera_l11_state.owner = 0;
+                if (g_camera_l11_state.follow.look_moby == vars->owner) {
+                    g_camera_l11_state.follow.look_moby = 0;
                 }
                 class_index_b = vars->cls;
                 vars->sound = 0;

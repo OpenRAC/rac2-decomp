@@ -3,15 +3,13 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/menu.h"
+#include "structs/disc_table.h"
 
-/* help_log_text_enter_us2, the v2.00 copy of help_log_text_enter: the stream halving and the read are gone. */
-typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
-typedef struct { unsigned int key; unsigned int flags; } Slot;
-typedef struct { char pad[0x118]; char *loaded; unsigned int limit; } State;
-extern Stream g_copy_setup_data;
-extern Slot g_menu_chunk_table[] MACRO_ADDR;
+extern DiscTable g_disc_table;
+extern DiscHeldItem g_menu_chunk_table[] MACRO_ADDR;
 extern int g_block_load_disc_handle;
-extern State g_menu_system;
+extern MenuSystem g_menu_system;
 
 /* Starts the block load: clears the loader's saved values and marks the chunk slots whose key is below the limit. */
 int help_log_text_enter_us2(char *menu)
@@ -23,10 +21,10 @@ int help_log_text_enter_us2(char *menu)
     menu_stream_chunk_table_init(1);
     *(int *)(menu + 0x54) = 0;
     *(int *)(menu + 0x38) = 0;
-    flags = &g_menu_chunk_table[0].flags;
-    key = &g_menu_chunk_table[0].key;
+    flags = &g_menu_chunk_table[0].model.sector;
+    key = &g_menu_chunk_table[0].oclass;
     for (i = 0; i < 5; i++) {
-        if (*key != 0 && *key < g_menu_system.limit)
+        if (*key != 0 && *key < g_menu_system.picture_buffer)
             *flags |= 2;
         flags += 2;
         key += 2;
@@ -54,7 +52,6 @@ int help_log_text_leave_us2(char *menu)
     }
     return 0;
 }
-
 
 extern unsigned char g_language MACRO_ADDR;
 extern int g_subtitle_state[];
@@ -85,9 +82,9 @@ int help_log_text_update_us2(char *menu)
     case 0:
         g_data_header_offset = 0;
         if (g_sequence_active_flag == 0) {
-            Stream *stream = &g_copy_setup_data;
+            DiscTable *stream = &g_disc_table;
 
-            if (load_start_disc_read(g_block_load_disc_handle, stream->start + stream->offset, 1))
+            if (load_start_disc_read(g_block_load_disc_handle, stream->help_log_pictures.sector + stream->menu_base, 1))
                 loader->state = 1;
             else
                 loader->state = 5;
@@ -101,10 +98,10 @@ int help_log_text_update_us2(char *menu)
         if (g_sequence_active_flag == 0) {
             int data = g_block_load_disc_handle;
             int offset = ((int *)data)[g_language];
-            Stream *stream = &g_copy_setup_data;
+            DiscTable *stream = &g_disc_table;
 
             g_data_header_offset = offset % 0x800;
-            if (load_start_disc_read(data, stream->start + stream->offset + offset / 0x800, 100))
+            if (load_start_disc_read(data, stream->help_log_pictures.sector + stream->menu_base + offset / 0x800, 100))
                 loader->state = 3;
             else
                 loader->state = 5;
@@ -112,7 +109,7 @@ int help_log_text_update_us2(char *menu)
         break;
     case 3:
         if (g_sequence_active_flag == 0) {
-            char *data = g_menu_system.loaded;
+            char *data = g_menu_system.help_text_buffer;
             int *header = (int *)(data + g_data_header_offset);
             int count = *header++;
             int size = *header++;
@@ -123,7 +120,7 @@ int help_log_text_update_us2(char *menu)
             loader->saved_base = g_subtitle_entries;
             loader->saved_count = g_subtitle_state[11];
             g_subtitle_state[11] = count;
-            base = g_menu_system.loaded;
+            base = g_menu_system.help_text_buffer;
             g_subtitle_entries = (int)base;
             for (i = 0; i < g_subtitle_state[11]; i++) {
                 int reloc = (int)base - 8;

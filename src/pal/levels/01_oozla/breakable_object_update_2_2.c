@@ -10,9 +10,9 @@
 extern int g_oozla_intro_timer MACRO_ADDR;
 extern int g_breakable_count MACRO_ADDR;
 extern int g_breakable_active_limit[] NOT_SDA;
-extern float D_L01_001B2090_gp[] SDATA(D_L01_001B2090);
-extern float D_L01_001B208C_gp[] SDATA(D_L01_001B208C);
-extern float D_L01_001B1640_gp[] SDATA(D_L01_001B1640);
+extern float g_breakable_alpha_check_a_gp[] SDATA(D_L01_001B2090);
+extern float g_breakable_alpha_check_b_gp[] SDATA(D_L01_001B208C);
+extern float g_breakable_effect_offset_x_gp_gp[] SDATA(D_L01_001B1640);
 extern float g_breakable_effect_offset_y_alt[] NOT_SDA;
 extern float g_breakable_offset_z[] NOT_SDA;
 extern void part_spawn_masked_debris_pal(void *, int, float *, unsigned char, float, float, float, float);
@@ -45,12 +45,12 @@ void breakable_l01_object_update_2_pal(Moby *moby)
         break;
     case 2:
         FastVecScale(velocity, moby->rot_rows[1], -0.080000006f);
-        if (moby->in_view && D_L01_001B2090_gp[0] < 0.9f && D_L01_001B208C_gp[0] < 0.9f &&
+        if (moby->in_view && g_breakable_alpha_check_a_gp[0] < 0.9f && g_breakable_alpha_check_b_gp[0] < 0.9f &&
             g_breakable_count < g_breakable_active_limit[0]) {
             part_spawn_masked_debris_pal(moby, 0x3F, velocity, 255, 1.0f, 3.0f, 2.0f, 5.0f);
             tilt.q = 0;
             tilt.f[1] = -0.018000001f;
-            vec_local_offset_to_world(moby, position, D_L01_001B1640_gp[0], g_breakable_effect_offset_y_alt[0], g_breakable_offset_z[0]);
+            vec_local_offset_to_world(moby, position, g_breakable_effect_offset_x_gp_gp[0], g_breakable_effect_offset_y_alt[0], g_breakable_offset_z[0]);
             matrix_mul_vec3(tilt.f, tilt.f, moby->rot_rows[0]);
             part_l01_spawn_spark_burst_pal(position, tilt.f, 10, 0x3F7FFF3F, 0, 0.008f, 1.0f, 1.0299999713897705f);
         } else

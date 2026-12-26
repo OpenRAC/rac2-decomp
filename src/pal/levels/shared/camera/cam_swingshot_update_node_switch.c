@@ -1,14 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/camera.h"
 
-typedef struct {
-    char pad0[0x194];
-    char *dst;
-    char pad198[0x314 - 0x198];
-    int f314;
-} Ctl;
-extern Ctl g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern void cam_swingshot_init_pal(char *);
 extern void ref_L00_00428F00_00(char *);
 extern void ResolveCameraMovementCollisions(char *, float);
@@ -33,13 +28,13 @@ void cam_swingshot_update_node_switch_pal(char *moby)
         hero_node = (int)g_hero.grapple_target;
     }
     if (cur_node != hero_node) {
-        char *dst = g_camera_l00_state.dst;
+        char *dst = g_camera_l00_state.previous;
         *(VecQuad *)(dst + 0x30) = *(VecQuad *)pos;
         *(VecQuad *)dst = *(VecQuad *)moby;
         *(VecQuad *)(dst + 0x10) = *(VecQuad *)(moby + 0x10);
         *(VecQuad *)(dst + 0x20) = *(VecQuad *)(moby + 0x20);
         cam_swingshot_init_pal(moby);
-        g_camera_l00_state.f314 = 0x25;
+        g_camera_l00_state.blend.orbit.frames = 0x25;
     }
 done:
     ref_L00_00428F00_00(moby);

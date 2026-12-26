@@ -14,6 +14,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/gate_arm_flags.h"
 
 extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
 extern void part_spawn_explosion_with_sparks(struct Moby *moby, void *position, int sound, float scale,
@@ -48,14 +49,7 @@ extern char g_gate_flag_a;
 extern char g_gate_flag_b;
 extern char g_gate_flag_c;
 
-/* The two flags the re-arm sets, at 0x001395B8. */
-typedef struct {
-    char pad_000[0x13];
-    char flag_013;
-    char flag_014;
-} L06ArmFlags;
-
-extern L06ArmFlags g_gate_arm_flags;
+extern GateArmFlags g_gate_arm_flags;
 
 extern void moby_set_byte_on_group(int, int);
 extern void *moby_get_hit(char *, int, int);
@@ -65,8 +59,6 @@ extern void moby_fade_out_update();
 extern int g_machine_hit_counter __attribute__((sda));
 extern int g_machine_hit_flag __attribute__((sda));
 extern void *D_L06_002E1F00[];
-extern char *func_31B0D0(char *, int, int, int, float, float, char *, char *, char *,
-                         int);
 extern char g_effect_vector[];
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
 extern void object_start_tumble(Moby *);
@@ -593,8 +585,8 @@ void gate_trigger_two_flags_update(Moby *moby)
         return;
     STUB_printf(g_str_gate_message_a);
     STUB_printf(g_str_gate_message_b);
-    g_gate_arm_flags.flag_013 = 1;
-    g_gate_arm_flags.flag_014 = 1;
+    g_gate_arm_flags.unk_013 = 1;
+    g_gate_arm_flags.unk_014 = 1;
     moby_set_state(moby, 1, -1);
 }
 
@@ -658,7 +650,6 @@ void effect_pool_clear(void)
 {
     render_water_grids(g_effect_items, 0x30);
 }
-
 
 /* Throws debris particles from the object, one for each of the low 15 bits set in mask. Each
    flies in a random horizontal direction with a random upward speed (the speed ranges are in

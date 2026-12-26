@@ -19,35 +19,8 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
-
-/* Modal state observed by the menu and camera transition handlers. */
-typedef struct {
-    float cameraPosition[4];
-    float cameraAngles[4];
-    float returnPosition[4];
-    float returnAngles[4];
-    int mode;
-    int countdown;
-    char reserved48[12];
-    int selection;
-    int phase;
-    int elapsed;
-    int inputDelay;
-    int reserved64;
-    int pending;
-    float fraction;
-    float angle;
-    char reserved74[8];
-    short timer;
-    short cameraActive;
-    int savedValue;
-    short result;
-    short reserved86;
-    int enabled;
-    unsigned int acceptMask;
-    unsigned int cancelMask;
-    int gameState;
-} ModalState;
+#include "structs/menu.h"
+#include "globals/modal_state.h"
 
 typedef struct {
     char reserved00[0x100];
@@ -78,13 +51,7 @@ extern int g_save_menu_flags;
 extern int g_menu_panel_active;
 extern int g_menu_panel_flag;
 extern int g_message_panel_flags NOT_SDA;
-typedef struct {
-    char reserved00[0x18];
-    int selection;
-    char reserved1C[0xE4];
-    int savedSelection;
-} ModalSelection;
-extern ModalSelection g_menu_system;
+extern MenuSystem g_menu_system;
 extern int *g_save_packet_buffer NOT_SDA;
 extern unsigned short g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
@@ -141,7 +108,7 @@ void UpdateModalState(void)
     ModalInput *saveInput;
 
     UpdateSoundVoices();
-    g_vis_fallback_mode = g_modal_state.gameState;
+    g_vis_fallback_mode = g_modal_state.game_state;
     if (g_modal_state.countdown)
         --g_modal_state.countdown;
     if (g_modal_state.timer)
@@ -149,8 +116,8 @@ void UpdateModalState(void)
     switch (g_modal_state.mode) {
     case 2:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 90 && g_modal_state.inputDelay)
-            --g_modal_state.inputDelay;
+        if (g_modal_state.elapsed > 90 && g_modal_state.input_delay)
+            --g_modal_state.input_delay;
         if (g_save_menu_screen == 2) {
             request_begin_slot(4, 2, 1, 0, 0);
             break;
@@ -163,9 +130,9 @@ void UpdateModalState(void)
         break;
     case 5:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 30 && g_modal_state.inputDelay)
-            --g_modal_state.inputDelay;
-        if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_CROSS)) {
+        if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
+            --g_modal_state.input_delay;
+        if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
             g_save_menu_flags &= ~0x40;
             g_modal_state_word[0] = 0;
             { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
@@ -173,9 +140,9 @@ void UpdateModalState(void)
         break;
     case 4:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 30 && g_modal_state.inputDelay)
-            --g_modal_state.inputDelay;
-        if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_CROSS)) {
+        if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
+            --g_modal_state.input_delay;
+        if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
             g_modal_state_word[0] = 0;
             { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
         }
@@ -220,8 +187,8 @@ void UpdateModalState(void)
         break;
     case 1:
         ++g_modal_state.elapsed;
-        if (g_modal_state.elapsed > 30 && g_modal_state.inputDelay)
-            --g_modal_state.inputDelay;
+        if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
+            --g_modal_state.input_delay;
         if (flag_get_word()) {
             if (!(g_pad_state.pressed & PAD_CROSS))
                 break;
@@ -231,14 +198,14 @@ void UpdateModalState(void)
         }
         switch (g_save_menu_screen) {
         case 2:
-            if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_CROSS)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
                 g_modal_state.result = 2;
                 g_save_menu_flags &= ~1;
                 { request_end_slot(0, 0); break; }
             }
             break;
         case 6:
-            if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_CIRCLE)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CIRCLE)) {
                 g_save_menu_flags |= 8;
                 g_modal_state.result = 2;
                 break;
@@ -260,7 +227,7 @@ void UpdateModalState(void)
             }
             break;
         case 13:
-            if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_CIRCLE)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CIRCLE)) {
                 g_save_menu_flags |= 0x10;
                 g_modal_state.result = 2;
                 break;
@@ -279,7 +246,7 @@ void UpdateModalState(void)
                 { request_end_slot(0, 0); break; }
             break;
         case 20:
-            if (g_modal_state.inputDelay || !(g_pad_state.pressed & PAD_CROSS))
+            if (g_modal_state.input_delay || !(g_pad_state.pressed & PAD_CROSS))
                 break;
             g_save_menu_flags &= ~0x40;
                 g_save_menu_flags &= ~0x400;
@@ -325,7 +292,7 @@ void UpdateModalState(void)
                     break;
                 }
             } else {
-                if (g_modal_state.inputDelay || !(g_pad_state.pressed & PAD_CROSS))
+                if (g_modal_state.input_delay || !(g_pad_state.pressed & PAD_CROSS))
                     break;
                 menu_clear_confirm_pending();
                 if (g_menu_panel_flag) {
@@ -343,15 +310,15 @@ void UpdateModalState(void)
         case 1:
         case 16:
             request_end_slot(0, 0);
-            g_menu_system.selection = g_modal_state.selection;
-            g_menu_system.savedSelection = g_modal_state.selection;
+            g_menu_system.next = g_modal_state.selection;
+            g_menu_system.return_page = g_modal_state.selection;
             break;
         case 12:
             if (!g_message_panel_flags)
                 break;
         case 3:
         case 5:
-            if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_TRIANGLE)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_TRIANGLE)) {
                 g_modal_state.result = 1;
                 g_save_menu_flags &= ~2;
                 g_save_menu_flags &= ~4;
@@ -364,7 +331,7 @@ void UpdateModalState(void)
                  * base and the cancel arm's store has no tie to g_save_menu_flags. The
                  * accept body below merges with case 23's copy at jump2. */
                 ModalState *pickDialog = &g_modal_state;
-                if (pickDialog->inputDelay)
+                if (pickDialog->input_delay)
                     break;
                 if (g_pad_state.pressed & PAD_CROSS) {
                     save_load_game_data_reset_menu();
@@ -385,7 +352,7 @@ void UpdateModalState(void)
             if (g_menu_panel_flag)
                 goto acceptReload;
             {
-                if (g_modal_state.inputDelay)
+                if (g_modal_state.input_delay)
                     break;
                 if (!(g_pad_state.pressed & PAD_CROSS) || g_message_panel_flags) {
                     if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_message_panel_flags)
@@ -399,7 +366,7 @@ void UpdateModalState(void)
         case 23:
         case 24:
             loadDialog = &g_modal_state;
-            if (loadDialog->inputDelay)
+            if (loadDialog->input_delay)
                 break;
             if (g_pad_state.pressed & PAD_CROSS) {
                 save_load_game_data_reset_menu();
@@ -420,7 +387,7 @@ void UpdateModalState(void)
             if (g_menu_panel_active) {
                 if (!g_message_panel_flags) {
                     saveDialog = &g_modal_state;
-                    if (saveDialog->inputDelay)
+                    if (saveDialog->input_delay)
                         break;
                     saveInput = (ModalInput *)&g_pad_state;
                     if (saveInput->buttons & 0x40) {
@@ -430,7 +397,7 @@ void UpdateModalState(void)
                         g_save_menu_flags &= ~4;
                         load_data_and_setup_callback();
                     }
-                    if (!saveDialog->inputDelay && (saveInput->buttons & 0x10)) {
+                    if (!saveDialog->input_delay && (saveInput->buttons & 0x10)) {
                         saveDialog->result = 1;
                         g_save_menu_flags |= 0x20;
                         g_save_menu_flags &= ~2;
@@ -441,14 +408,14 @@ void UpdateModalState(void)
                 }
             } else if (g_menu_panel_flag) {
 acceptReload:
-                if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_CROSS)) {
+                if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
                     g_modal_state.result = 2;
                     level_restart_keep_progress(-1);
                     load_data_and_setup_callback();
                 }
                 break;
             }
-            if (!g_modal_state.inputDelay && (g_pad_state.pressed & PAD_TRIANGLE)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_TRIANGLE)) {
                 g_modal_state.result = 1;
                 g_save_menu_flags |= 0x20;
                 g_save_menu_flags &= ~2;
@@ -465,8 +432,8 @@ acceptReload:
     case 6:
         switch (g_modal_state.phase) {
         case 0:
-            qcopy(g_modal_state.cameraPosition, g_camera_eye_state.position);
-            qcopy(g_modal_state.cameraAngles, g_camera_eye_state.angles);
+            qcopy(g_modal_state.camera_position, g_camera_eye_state.position);
+            qcopy(g_modal_state.camera_angles, g_camera_eye_state.angles);
             g_modal_state.phase = 1;
             break;
         case 1:
@@ -501,7 +468,7 @@ acceptReload:
             float speed;
             g_vis_fallback_mode = 3;
             speed = (float)g_modal_distance * 0.00029088825f * g_modal_speed_scale;
-            FastVecSub(target, g_modal_state.cameraPosition, g_camera_vector_scratch);
+            FastVecSub(target, g_modal_state.camera_position, g_camera_vector_scratch);
             vec_scale_to_length(target, target, (float)g_modal_distance);
             FastVecAdd(target, target, g_camera_vector_scratch);
             FastVecSub(delta, target, g_camera_eye_state.position);
@@ -517,13 +484,13 @@ acceptReload:
             if (FastVecLength(delta) < speed - 0.01f) {
                 /* The transition publishes its separate state word before capturing the return pose. */
                 { extern int g_vis_update_mode; g_vis_update_mode = 2; }
-                qcopy(g_modal_state.returnPosition, g_camera_eye_state.position);
+                qcopy(g_modal_state.return_position, g_camera_eye_state.position);
                 if (g_cheat_mirrored_levels) {
                     FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
-                    mat_get_euler_angles(g_camera_eye_state.matrix, g_modal_state.returnAngles);
+                    mat_get_euler_angles(g_camera_eye_state.matrix, g_modal_state.return_angles);
                     FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
                 } else {
-                    mat_get_euler_angles(g_camera_eye_state.matrix, g_modal_state.returnAngles);
+                    mat_get_euler_angles(g_camera_eye_state.matrix, g_modal_state.return_angles);
                 }
                 g_modal_state.phase = 4;
             }
@@ -533,10 +500,10 @@ acceptReload:
             g_vis_fallback_mode = 3;
             math_step_value_toward_target(&g_modal_state.fraction, &g_modal_state.angle,
                     1.0f, 0.00055555557f, 0.00055555557f, 0.025000002f);
-            lerp_vector(g_camera_eye_state.position, g_modal_state.returnPosition,
-                    g_modal_state.cameraPosition, g_modal_state.fraction);
-            mat_build_rotation_from_angles(delta, g_modal_state.returnAngles);
-            mat_build_rotation_from_angles(target, g_modal_state.cameraAngles);
+            lerp_vector(g_camera_eye_state.position, g_modal_state.return_position,
+                    g_modal_state.camera_position, g_modal_state.fraction);
+            mat_build_rotation_from_angles(delta, g_modal_state.return_angles);
+            mat_build_rotation_from_angles(target, g_modal_state.camera_angles);
             quaternion_nlerp(transform, delta, target, g_modal_state.fraction);
             quaternion_to_rotation_basis(transform, g_camera_eye_state.matrix);
             if (g_cheat_mirrored_levels)
@@ -545,7 +512,7 @@ acceptReload:
                 request_end_slot(0, 0);
             break;
         }
-        g_modal_state.cameraActive = 1;
+        g_modal_state.camera_active = 1;
         if ((g_pad_state.pressed & (PAD_SELECT | PAD_R3)) && g_modal_state.phase == 2) {
             g_modal_state.fraction = 0.0f;
             g_modal_state.phase = 3;
@@ -568,7 +535,7 @@ acceptReload:
          * runs the hero's double-tap timers, which the hero's own update does not while it is up. */
         switch (g_modal_state.phase) {
         case 0:
-            g_modal_state.cameraActive = 1;
+            g_modal_state.camera_active = 1;
             g_modal_state.phase = 1;
             if (g_hero.vehicle_mode != HERO_AS_CLANK)
                 level_hook_hero_button_hold_timers();
@@ -651,10 +618,10 @@ acceptReload:
         phaseDialog = &g_modal_state;
         switch (phaseDialog->phase) {
         case 1:
-            if (g_pad_state.pressed_unmasked & phaseDialog->acceptMask) {
+            if (g_pad_state.pressed_unmasked & phaseDialog->accept_mask) {
                 phaseDialog->result = 2;
                 request_end_slot(0, 0);
-            } else if (g_pad_state.held_unmasked & phaseDialog->cancelMask) {
+            } else if (g_pad_state.held_unmasked & phaseDialog->cancel_mask) {
                 phaseDialog->result = 1;
                 request_end_slot(0, 0);
             }
@@ -673,7 +640,7 @@ advanceModalPhase:
             ++phaseDialog->phase;
             break;
         case 1:
-            if (g_pad_state.pressed_unmasked & phaseDialog->acceptMask) {
+            if (g_pad_state.pressed_unmasked & phaseDialog->accept_mask) {
                 phaseDialog->result = 2;
                 snd_play_from_global_bank(0x12, 0, 0);
                 request_end_slot(0, 0);
@@ -705,7 +672,7 @@ advanceModalPhase:
             break;
         case 2:
             g_modal_state.elapsed = 900;
-            g_modal_state.inputDelay = 0;
+            g_modal_state.input_delay = 0;
             ++g_modal_state.phase;
             g_modal_state.result = 0;
             g_widescreen_flag = !g_widescreen_flag;

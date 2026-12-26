@@ -9,17 +9,16 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
-
+#include "globals/trigger_active_table.h"
+#include "globals/linked_object_entry.h"
 
 #define B(p,o) (*((u8 *)(p)+(o)))
 /* A rotation component written through its int/float union: such a store may alias any later load. */
 typedef union { int i; float f; } Word;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
-typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
-extern FlagTable g_trigger_active_table;
-typedef struct { u8 prefix[0x30]; float position[4]; u8 middle[0x30]; float rotation[4]; } Transform;
-extern Transform *g_linked_object_table MACRO_ADDR;
+extern TriggerActiveTable g_trigger_active_table;
+extern LinkedObjectEntry *g_linked_object_table MACRO_ADDR;
 extern u8 *g_moby_l19_array;
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
@@ -51,7 +50,7 @@ void triggered_move_to_target_update(Moby *moby)
         vars->ride.flags|=1;
         *(VecQuad *)vars->start_position = *(VecQuad *)moby->position;
         *(VecQuad *)vars->start_rotation = *(VecQuad *)moby->rot;
-        if (g_trigger_active_table.flags[vars->linked_moby] ||
+        if (g_trigger_active_table.entries[vars->linked_moby] ||
             (B(moby,0xB0)!=255 && B((u8 *)vars,0x92) && (g_moby_group_flags[B(moby,0xB0)+g_current_map_index*16]&128)) ||
             (vars->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) {
             qcopy_nc(moby->position,g_linked_object_table[vars->target_index].position);

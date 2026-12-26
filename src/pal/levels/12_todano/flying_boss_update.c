@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 /* flying_boss_update_pal, the PAL copy of flying_boss_update: the same C, where rename moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; rename gfx_start_color_fade becomes gfx_start_color_fade_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename part_l12_spawn_spark_spray becomes part_l12_spawn_spark_spray_pal; rename part_spawn_three_sparks becomes part_spawn_three_sparks_pal; rename part_explode_object_into_pieces becomes part_explode_object_into_pieces_pal; rename part_spawn_scaled_bolts becomes part_spawn_scaled_bolts_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename gfx_update_color_fade becomes gfx_update_color_fade_pal. */
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
@@ -23,15 +24,7 @@ extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,s32,
 extern void part_spawn_scaled_bolts_pal(void *,s32,f32);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
-typedef struct {
-    u8 pad[0x160];
-    f32 value160;
-    s32 value164, value168, value16c;
-    u8 gap[0x10];
-    f32 value180;
-    s32 value184, value188;
-} L12EffectState;
-extern L12EffectState g_hero_state_copy_a;
+extern CameraSystem g_camera_l12_state;
 extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag;
 extern u8 *g_moby_l12_list_end, *g_moby_list_start;
 extern u8 g_explosion_piece_table_a __attribute__((sda)), g_explosion_piece_table_b __attribute__((sda)), g_explosion_piece_table_c __attribute__((sda));
@@ -104,8 +97,8 @@ void flying_boss_update_pal(Moby *self) {
             }
         }
         if (self->rot[0]>1.431170105934143f) {
-            g_hero_state_copy_a.value180=0.2f; g_hero_state_copy_a.value188=75;
-            g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=50; g_hero_state_copy_a.value16c=0;
+            g_camera_l12_state.shake[2].amplitude=0.2f; g_camera_l12_state.shake[2].frames=75;
+            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=50; g_camera_l12_state.shake[0].frames_max=0;
             moby_set_state(self,8,-1);
         }
         break;
@@ -113,8 +106,8 @@ void flying_boss_update_pal(Moby *self) {
     case 4:
         if (flag_set_first_pending(self)) {
             vars->timer=217; vars->rise_speed=0;
-            g_hero_state_copy_a.value180=0.1f; g_hero_state_copy_a.value188=75;
-            g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=50; g_hero_state_copy_a.value16c=0;
+            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=75;
+            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=50; g_camera_l12_state.shake[0].frames_max=0;
             self->update_dist=255;
         }
         part_l12_spawn_spark_spray_pal(self,0);
@@ -138,8 +131,8 @@ void flying_boss_update_pal(Moby *self) {
     case 3:
         if (flag_set_first_pending(self)) {
             vars->timer=150; vars->rise_speed=0;
-            g_hero_state_copy_a.value180=0.1f; g_hero_state_copy_a.value188=75;
-            g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=50; g_hero_state_copy_a.value16c=0;
+            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=75;
+            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=50; g_camera_l12_state.shake[0].frames_max=0;
         }
         if (vars->timer) {
             {

@@ -4,6 +4,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "globals/preview_choices.h"
+#include "globals/preview_display.h"
 
 /* ship_page_enter (1,220 bytes, 28 places): builds the options menu from the settings word
  * g_equipment_bits, then finds the matching preset. Own unit: -O2 -G8 -ffunction-sections
@@ -15,20 +17,6 @@
 
 extern MenuSystem g_menu_system;
 
-
-typedef struct {
-    int a;
-    int b;
-    unsigned int mask;
-    unsigned int value;
-    int data;
-} OptionPreset;
-
-typedef struct {
-    char pad0[0x3C];
-    int w3C;
-} Layout;
-
 extern unsigned int g_equipment_bits;
 /* Text ids per setting value. */
 extern short g_robot_part_ids_b[4];
@@ -39,8 +27,8 @@ extern short g_robot_part_ids_f[4];
 extern short g_robot_part_ids_g[4];
 extern short g_robot_part_ids_h[4];
 
-extern const OptionPreset g_preview_choices[21];
-extern Layout g_preview_display;
+extern const PreviewChoices g_preview_choices[21];
+extern PreviewDisplay g_preview_display;
 extern int g_preview_selection __attribute__((sda));
 
 /* Sets up the model preview of the pause menu: one moby per part, its class picked by the bit
@@ -140,10 +128,10 @@ int ship_page_enter(void)
     g_menu_system.preview_part_count = part_count;
     g_menu_system.preview_timer = 300;
     for (g_preview_selection = 0; g_preview_selection < 21; g_preview_selection++) {
-        if ((g_equipment_bits & g_preview_choices[g_preview_selection].mask) == g_preview_choices[g_preview_selection].value) {
+        if ((g_equipment_bits & g_preview_choices[g_preview_selection].selection_mask) == g_preview_choices[g_preview_selection].required_bits) {
             break;
         }
     }
-    g_preview_display.w3C = -0x244;
+    g_preview_display.timer = -0x244;
     return 0;
 }

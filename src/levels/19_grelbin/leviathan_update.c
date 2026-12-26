@@ -12,16 +12,16 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/render.h"
+#include "globals/trigger_active_table.h"
 
 extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
     int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
 extern void part_spawn_random_direction_effect(void *, float, float);
 
 extern char g_particle_effect_template[] MACRO_ADDR;
-extern char g_hit_position_vec[], g_hero_l19_state_block[];
+extern char g_hit_position_vec[], g_camera_l19_state[];
 extern char g_leviathan_data[];
-typedef struct { char pad[0x464]; u8 entries[1]; } ActorFlags;
-extern ActorFlags g_trigger_active_table;
+extern TriggerActiveTable g_trigger_active_table;
 extern char *g_group_ptr_table[];
 extern char *g_moby_l19_array __attribute__((sda));
 extern void moby_fade_out_update(void *);
@@ -172,7 +172,7 @@ void leviathan_update(Moby *moby)
     {
         Moby *newActor;
         if (moby_get_anim_value(moby)>=4.0f && !vars->has_collision && !moby->seq) {
-            char *shake=g_hero_l19_state_block;
+            char *shake=g_camera_l19_state;
             int j;
             *(float *)((u8 *)shake + 0x160)=0.25f;
             *(s32 *)((u8 *)shake + 0x168)=0x26;*(s32 *)((u8 *)shake + 0x16C)=0;

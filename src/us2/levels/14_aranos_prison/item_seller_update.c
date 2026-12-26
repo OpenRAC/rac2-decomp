@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/text.h"
+#include "globals/item_price_table.h"
 /* item_seller_update_us2, the USA v2.00 copy of item_seller_update: the same C. */
 #include "pvars/item_seller.h"
 #include "structs/moby.h"
@@ -21,13 +22,11 @@ extern s32 g_pad_held_flags NOT_SDA;
 extern s32 g_player_bolts MACRO_ADDR; /* the player's bolts */
 extern s32 g_shop_mode MACRO_ADDR;
 extern u8 g_item_request_queue[];
-extern char g_request_flag_table[];
+extern char g_scene_played_bits[];
 
-typedef struct { char pad[0x28]; s32 lo; s32 hi; } PriceTable;
-extern PriceTable g_item_l14_price_table;
+extern ItemPriceTable g_item_l14_price_table;
 extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
 #define PRICE_LT(m) (g_shop_flags[7] ? (m) < g_item_price_high : (m) < g_item_price_low)
-
 
 extern void cutscene_scale_joint_of_class(s32, s32, s32, float);
 extern s8 *moby_get_or_create_linked(s32);
@@ -47,7 +46,7 @@ void item_seller_update_us2(Moby *moby) {
     switch (moby->state) {
     case 0:
         ((ItemSellerVars *)vars)->existing = 0;
-        if (g_item_seller_busy || g_item_seller_flags[1] || (price_ptr = (s32)g_request_flag_table, *(s32 *)(price_ptr + 0x7C) < 0)) {
+        if (g_item_seller_busy || g_item_seller_flags[1] || (price_ptr = (s32)g_scene_played_bits, *(s32 *)(price_ptr + 0x7C) < 0)) {
             DeleteMoby(moby);
             return;
         }
@@ -91,21 +90,21 @@ void item_seller_update_us2(Moby *moby) {
     case 3:
         {
             s32 bolts = g_player_bolts;
-            if (g_shop_flags[7] ? g_item_l14_price_table.hi <= bolts : g_item_l14_price_table.lo <= bolts) {
+            if (g_shop_flags[7] ? g_item_l14_price_table.unk_02C <= bolts : g_item_l14_price_table.unk_028 <= bolts) {
                 moby_set_state(moby, 4, -1);
                 break;
             }
         }
         if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x1327, g_shop_flags[7] ? g_item_l14_price_table.hi : g_item_l14_price_table.lo, -1);
+            text_print_localized_formatted(0x1327, g_shop_flags[7] ? g_item_l14_price_table.unk_02C : g_item_l14_price_table.unk_028, -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
         {
             s32 bolts = g_player_bolts;
-            if (g_shop_flags[7] ? bolts < g_item_l14_price_table.hi : bolts < g_item_l14_price_table.lo) {
+            if (g_shop_flags[7] ? bolts < g_item_l14_price_table.unk_02C : bolts < g_item_l14_price_table.unk_028) {
                 module_call_table_handler(180);
                 moby_set_state(moby, 3, -1);
                 break;
@@ -113,12 +112,12 @@ void item_seller_update_us2(Moby *moby) {
         }
         if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x1328, g_shop_flags[7] ? g_item_l14_price_table.hi : g_item_l14_price_table.lo, -1);
+            text_print_localized_formatted(0x1328, g_shop_flags[7] ? g_item_l14_price_table.unk_02C : g_item_l14_price_table.unk_028, -1);
             level_apply_index_for_key(moby);
             if (g_pad_held_flags & 0x10) {
                 {
                     s32 bolts = g_player_bolts;
-                    g_player_bolts = bolts - (g_shop_flags[7] ? g_item_l14_price_table.hi : g_item_l14_price_table.lo);
+                    g_player_bolts = bolts - (g_shop_flags[7] ? g_item_l14_price_table.unk_02C : g_item_l14_price_table.unk_028);
                 }
                 if (req_push_queue(g_item_request_queue, 0x7f)) {
                     req_launch_queued(g_item_request_queue);

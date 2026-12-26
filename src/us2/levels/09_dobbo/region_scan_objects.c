@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/usage_stat.h"
 /* region_scan_objects_us2, the USA v2.00 copy of region_scan_objects: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,8 +16,7 @@
    retail; the split edge block would take it instead and leave the byte in $v0. */
 
 extern unsigned char g_game_flag_table[];
-typedef struct { char pad[0x1bc]; unsigned short flag; char pad2[2]; unsigned int time; } DobboClock;
-extern DobboClock g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 typedef struct { char pad[0x2c0]; int first; char pad2[0x11c]; int second; char pad3[0x20]; int third; char pad4[0x24]; unsigned short flag; } DobboDialogue;
 extern DobboDialogue g_subtitle_history;
 extern int g_subtitle_pending_word;
@@ -132,7 +132,7 @@ void region_scan_objects_us2(Moby *object)
         }
     }
     if (IsPointInCuboid((g_hero.motion.pos), s->region[3])) {
-        if ((!g_progress_statistics.flag || g_frame_counter - g_progress_statistics.time > 432000) &&
+        if ((!g_progress_statistics[37].count || g_frame_counter - g_progress_statistics[37].last_time > 432000) &&
             g_game_flag_table[0x7d] < 3 && !s->hint14) {
             if (g_subtitle_history.first >= 0)
                 subtitle_request_voice_line_us2(0x9e3, 0x3a);

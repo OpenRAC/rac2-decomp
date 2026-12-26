@@ -4,6 +4,7 @@
 #include "game/ui.h"
 #include "game/text.h"
 #include "game/particles.h"
+#include "globals/weapon_entry_data.h"
 
 /* Adapted from the public RAC1 pause-menu grid renderer (GPL-3.0). */
 
@@ -12,15 +13,7 @@ extern int icon_get_id(void *);
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
 extern unsigned char g_game_flag_table[];
-typedef struct {
-    int exists, unknown4, textId;
-    char pad0C[48];
-    unsigned short icon;
-    char pad3E[46];
-    int maxExperience;
-    char pad70[112];
-} GridWeapon;
-extern GridWeapon g_weapon_table[];
+extern WeaponEntryData g_weapon_table[];
 extern MenuSystem g_menu_system;
 extern int g_help_entry_state[];
 extern int g_grid_labels[4], g_grid_offset[2];
@@ -62,7 +55,7 @@ typedef struct {
     vtable->draw(drawObject); \
 }
 #define WEAPON(item) (&g_weapon_table[g_item_slot_to_record[item]])
-#define WEAPON_AT(item) ((GridWeapon *)((char *)g_weapon_table + g_item_slot_to_record[item] * size))
+#define WEAPON_AT(item) ((WeaponEntryData *)((char *)g_weapon_table + g_item_slot_to_record[item] * size))
 
 /* Draws the grid of weapons and items on the pause menu, with icons, the current choice, its name and a progress bar for each weapon. */
 void DrawItemGrid(Grid *grid)
@@ -126,9 +119,9 @@ void DrawItemGrid(Grid *grid)
                 if (grid->cells[index].item && grid->cells[index].item == grid->selectedItem &&
                     widget_is_visible(grid->sprite)) {
                     int count;
-                    label_set_text((int)grid->label, GetLocalizedString(WEAPON(grid->cells[index].item)->textId));
+                    label_set_text((int)grid->label, GetLocalizedString(WEAPON(grid->cells[index].item)->text_id));
                     if (icon_get_id(grid->sprite) == WEAPON(49)->icon)
-                        label_set_text((int)grid->label, GetLocalizedString(WEAPON(49)->textId));
+                        label_set_text((int)grid->label, GetLocalizedString(WEAPON(49)->text_id));
                     if (icon_get_id(grid->sprite) == WEAPON(55)->icon && !g_item_owned_flags[ITEM_HYPNOMATIC]) {
                         count = !!g_game_flag_table[0x84] + !!g_game_flag_table[0x86] + !!g_game_flag_table[0x89];
                         if (count > 0) {
@@ -147,7 +140,7 @@ void DrawItemGrid(Grid *grid)
                     } else {
                         GridOffset offset = *(GridOffset *)g_grid_offset;
                         unsigned int a, b, color;
-                        bar_set_max(grid->meter, WEAPON(grid->cells[index].item)->maxExperience);
+                        bar_set_max(grid->meter, WEAPON(grid->cells[index].item)->max_experience);
                         bar_set_value(grid->meter, g_help_entry_state[grid->cells[index].item] >> 5);
                         widget_set_position(grid->meter,
                             ((grid->iconStep[0] * (float)col + grid->iconOrigin[0]) + (float)offset.x) + grid->origin[0],
@@ -157,7 +150,7 @@ void DrawItemGrid(Grid *grid)
                         shop_choose_item_colors(grid->cells[index].item, &a, &b, &color);
                         bar_set_fill_colors(grid->meter, a, b);
                         *(int *)widget_get_colors(grid->sprite) = color;
-                        if (WEAPON(grid->cells[index].item)->maxExperience <= 0) {
+                        if (WEAPON(grid->cells[index].item)->max_experience <= 0) {
                             bar_set_max(grid->meter, 100);
                             bar_set_value(grid->meter, 100);
                         }

@@ -6,7 +6,6 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/render.h"
-
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,9 +18,8 @@ typedef struct {
 extern s32 g_item_ammo_counts[];
 extern s32 g_game_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
-extern s32 D_001B24A8_gp SDATA(D_001B24A8);
+extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
 extern void value_forward_three_args_pal(s32, s32, s32);
-
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL copy). */
 void ammo_pickup_update_game_pal(Moby *object)
 {
@@ -64,8 +62,8 @@ void ammo_pickup_update_game_pal(Moby *object)
         if (*(s32 *)((u8 *)vars + 0x20)>0) break;
         if (FastVecLength(vars+0x10) != 0.0f) break;
         eligible=1;
-        if (math_fabs(object->position[2]-((Hero *)&g_hero)->motion.pos[2]) > ((Hero *)&g_hero)->reach_height) eligible=0;
-        else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>((Hero *)&g_hero)->reach_distance) eligible=0;
+        if (math_fabs(object->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
+        else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>g_hero.reach_distance) eligible=0;
         item=*(s32 *)((u8 *)vars + 8);
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -74,7 +72,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         old=counts[item];
         if (old >= entry->max_ammo) eligible=0;
         if (object->position[2]<*(f32 *)((u8 *)vars + 0x28)-2.0f) eligible=1;
-        if (!((Hero *)&g_hero)->health.hp) eligible=0;
+        if (!g_hero.health.hp) eligible=0;
         if (eligible) {
             stub_empty_7(item,*(s32 *)((u8 *)vars + 0));
             sound_item=*(s32 *)((u8 *)vars + 8);
@@ -93,11 +91,11 @@ void ammo_pickup_update_game_pal(Moby *object)
             if (subtract_integer_with_clamp(elapsed)>=9) {
                 snd_play_from_class_bank(0,0,object,0xD5);
                 /* Last pickup-sound frame. */
-                D_001B24A8_gp=g_game_time[0];
+                g_ammo_pickup_time_gp=g_game_time[0];
             }
         } else {
             if (object->alpha<255) object->alpha++;
-            if (moby_bounds_distance(object,((Hero *)&g_hero)->moby)<=-0.2f) {
+            if (moby_bounds_distance(object,g_hero.moby)<=-0.2f) {
                 object->state=3;
                 *(s16 *)(vars+6)=50;
             }

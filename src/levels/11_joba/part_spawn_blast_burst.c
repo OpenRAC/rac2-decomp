@@ -5,11 +5,10 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
-
+#include "globals/blast_burst_template.h"
 
 /* Own unit: -G8 -Wa,-G32 for the colour tables' $gp reads, -frac2-zero-ti-por for the
    velocity clear. */
-
 
 /* Spark colour tables, six words each. */
 extern int g_blast_burst_first_indices[6] __attribute__((sda));
@@ -24,11 +23,7 @@ extern u8 D_L11_001B12F0_4[] MACRO_ADDR;
 extern u8 D_L11_001B12F8_4[] MACRO_ADDR;
 extern u8 D_L11_001B1300_4[] MACRO_ADDR;
 
-typedef struct {
-    char pad[0x20];
-    float scale[3];
-} BurstSphere;
-extern BurstSphere g_blast_burst_template;
+extern BlastBurstTemplate g_blast_burst_template;
 
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_spawn_shockwave_ring(char *, char *, char *, int, float, u8, u8, u8, u8);

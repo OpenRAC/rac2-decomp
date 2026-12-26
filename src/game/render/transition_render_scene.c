@@ -6,14 +6,14 @@
 #include "game/ui.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "globals/scene_playback_state.h"
+#include "globals/view_params.h"
 
 extern char g_str_transition_debug[];
-typedef struct { char pad[0xB0]; float value; } Camera;
-extern Camera g_view_params;
+extern ViewParams g_view_params;
 typedef struct { char pad[0x64]; int variant; } SceneMenu;
 extern SceneMenu g_hero_moby_default;
-typedef struct { char pad[0x34]; int frame; char pad38[0x154]; char *first; } Scene;
-extern Scene g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 extern char *g_transition_effect_list MACRO_ADDR;
 extern int g_frame_counter_3 MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_gfx_pass_mode __attribute__((sda));
@@ -38,13 +38,13 @@ void transition_render_scene(void) {
     gfx_build_view_matrices();
     moby_update_watched_objects();
     gfx_write_clear_color_packets();
-    saved = g_view_params.value;
+    saved = g_view_params.fov;
     g_gfx_pass_mode = -1;
-    if (saved<0.62f) g_view_params.value = 0.62f;
+    if (saved<0.62f) g_view_params.fov = 0.62f;
     UpdateViewContext();
     gfx_build_view_matrices();
     cam_build_view_transforms();
-    g_view_params.value = saved;
+    g_view_params.fov = saved;
     UpdateViewContext();
     gfx_build_view_matrices();
     if (g_hero_moby_default.variant==4) {
@@ -61,7 +61,7 @@ void transition_render_scene(void) {
         hud_draw_planet_name(alpha);
     }
     if (!g_transition_effect_list || *(short *)(g_transition_effect_list + 0xAA)==0xD54 /* moby class 3412 */) {
-        object = g_scene_playback_state.first;
+        object = g_scene_playback_state.objects[0];
         if (object->behavior>16) {
             ship_draw_engine_flames(object);
             render_environment_mapped_object(object);
@@ -69,7 +69,7 @@ void transition_render_scene(void) {
         }
         else STUB_printf(g_str_transition_debug, object->behavior, g_frame_counter_3);
 
-    } else if (*(unsigned char *)((g_scene_playback_state.first) + 0x95)>16) part_draw_effect_records();
+    } else if (*(unsigned char *)((g_scene_playback_state.objects[0]) + 0x95)>16) part_draw_effect_records();
     if (g_transition_effect_list && ((unsigned short)(*(short *)(g_transition_effect_list + 0xAA)-0x128C /* moby class 4748 */)<2 || *(short *)(g_transition_effect_list + 0xAA)==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
     if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;

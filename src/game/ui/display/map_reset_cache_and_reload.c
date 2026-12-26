@@ -3,6 +3,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/disc_table.h"
 
 /* Map cache reset: calls the boot-only stub map_empty_stub, which is defined
  * in load_start_disc_entry_by_id.c, so this level-placed body lives in a unit of its own. */
@@ -14,16 +15,7 @@ extern MenuSystem g_menu_system;
 extern void map_layout_markers(int, int);
 extern int gfx_send_buffer_slot_records(int, int, int, int);
 
-/* resets the map's cache slots and reloads the current level's entry */
-typedef struct { int sector, size; } MapFile;
-typedef struct {
-    char pad0[0x36C];
-    int base;           /* 0x36C */
-    char pad370[0x14F0 - 0x370];
-    MapFile files0[28]; /* 0x14F0 */
-    MapFile files1[28]; /* 0x15D0 */
-} MapToc;
-extern MapToc g_copy_setup_data;
+extern DiscTable g_disc_table;
 
 /* Resets the five-slot map picture cache, giving slots 1 and 2 buffers in the pause menu's
    memory, then puts the current map's picture back into its buffer slot: read from disc when the
@@ -56,10 +48,10 @@ void map_reset_cache_and_reload(void)
     g_map_overlay_state[0x2B0 / 4] = -1;
     if (g_map_overlay_state[0x238 / 4] == -1) goto empty;
     if (g_map_overlay_state[0x23C / 4] == 0 && g_map_overlay_flag != 0) {
-        MapToc *toc = &g_copy_setup_data;
-        int size = toc->files1[g_map_overlay_state[0x230 / 4]].size;
+        DiscTable *toc = &g_disc_table;
+        int size = toc->full_maps[g_map_overlay_state[0x230 / 4]].size;
         record_count = size << 7;
-        load_read_disc_with_pause((void *)picture_buffer, toc->files1[g_map_overlay_state[0x230 / 4]].sector + toc->base, size);
+        load_read_disc_with_pause((void *)picture_buffer, toc->full_maps[g_map_overlay_state[0x230 / 4]].sector + toc->menu_base, size);
         snd_pump_music_and_disc_read(1);
         g_map_overlay_state[0x23C / 4] = 1;
         g_map_overlay_state[0x240 / 4] = record_count;

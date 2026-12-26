@@ -13,6 +13,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "globals/arena_camera_entry.h"
 
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_cheats;
@@ -20,13 +21,7 @@ extern u32 g_object_state_flags_d NOT_SDA;
 extern u32 g_pad_held_flags NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_request_l11_queue[];
-typedef struct {
-    u8 pad[0x30];
-    float position[4];
-    u8 pad40[0x30];
-    float rotation[4];
-} VendorRecord;
-extern VendorRecord *g_arena_camera_table[] MACRO_ADDR;
+extern ArenaCameraEntry *g_arena_camera_table[] MACRO_ADDR;
 extern WeaponRow g_weapon_l11_table[];
 /* The dialogue gate is written before each poll and cleared on completion. */
 extern volatile int g_arena_script_flags[] MACRO_ADDR;
@@ -64,9 +59,9 @@ void UpdateJobaPurchaseController(Moby *object) {
             object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            VendorRecord *record;
+            ArenaCameraEntry *record;
             g_arena_script_flags[0] = 0;
-            record = (VendorRecord *)((u32)g_arena_camera_table[0] + vars->cuboid_index * sizeof(VendorRecord));
+            record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + vars->cuboid_index * sizeof(ArenaCameraEntry));
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             object->in_view = 1;
             *(u16 *)((u8 *)object + 0x34) &= 0xFFFE;
@@ -115,7 +110,7 @@ void UpdateJobaPurchaseController(Moby *object) {
             }
             index = vars->linked_moby;
             if (index != -1) {
-                VendorRecord *record = (VendorRecord *)((u32)g_arena_camera_table[0] + index * sizeof(VendorRecord));
+                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + index * sizeof(ArenaCameraEntry));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             }
             msg_box_show_short_text_id(0x1230, -1);

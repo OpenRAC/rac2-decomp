@@ -10,9 +10,9 @@
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern char g_effect_target_records[], g_hero_l06_position[];
-extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
-extern int g_effect_context_a SDATA(D_L06_001B187C);
-extern int g_effect_context_b SDATA(D_L06_001B1880);
+extern int g_effect_group_counts[] SDATA(g_effect_group_counts);
+extern int g_effect_context_a SDATA(g_effect_context_a);
+extern int g_effect_context_b SDATA(g_effect_context_b);
 extern int g_moby_l06_group_count;
 extern char *g_path_record_table;
 extern float g_creature_wander_time_a __attribute__((sda));

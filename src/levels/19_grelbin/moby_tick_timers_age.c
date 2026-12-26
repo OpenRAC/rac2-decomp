@@ -12,6 +12,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/trigger_active_table.h"
 
 extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void DeleteMoby(void *object);
@@ -34,13 +35,6 @@ typedef struct DrawGrelbinBeamEffectVars {
     /* 0x2E0 */ f32 unk_2E0[4];
 } DrawGrelbinBeamEffectVars;
 
-
-extern float func_3183D8(float, float);
-
-extern float func_2EBF18(float);
-
-extern float func_2EBF30(float);
-
 /* Ticks two timers in the object's data and counts up its age, stopping at the maximum. */
 void moby_tick_timers_age(Moby *moby)
 {
@@ -52,7 +46,6 @@ void moby_tick_timers_age(Moby *moby)
         moby->state_time += 1;
     }
 }
-
 
 typedef float V[4] __attribute__((aligned(16)));
 typedef struct {
@@ -185,7 +178,6 @@ void spaceship_attachment_update(void *object)
 {
 }
 
-
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
@@ -246,7 +238,6 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
     }
 }
 
-
 extern int g_mover_var_index[];
 
 /* Arms the rig object once its data arrives, then, when the level word matches the rig's tag, applies the stored rotations to the object and to every joint record. */
@@ -302,7 +293,6 @@ extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_moby_nibble_table[];
-
 
 /* The part of the object's state this function reads: the id of its first entity, three group
    words, four mark words (-1 means none). */
@@ -449,7 +439,7 @@ void EmitGrelbinGlowSprites(Moby *moby)
     }
 }
 
-extern struct { u8 pad[0x464]; u8 flags[1]; } g_trigger_active_table;
+extern TriggerActiveTable g_trigger_active_table;
 
 /* Moves the object down 6 units along a smooth curve once a linked object is done, and signals another object first. */
 void sinking_l19_platform_update(Moby *moby)
@@ -474,7 +464,7 @@ void sinking_l19_platform_update(Moby *moby)
         if (other->state == MOBY_FREE) goto alreadyActive;
         if (other->state == MOBY_DELETED) goto alreadyActive;
         id = (u16)other->uid;
-        if (g_trigger_active_table.flags[(s16)id]) goto alreadyActive;
+        if (g_trigger_active_table.entries[(s16)id]) goto alreadyActive;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
             if ((bits >> 4) & 7) goto alreadyActive;
@@ -495,7 +485,7 @@ void sinking_l19_platform_update(Moby *moby)
         u16 id;
         other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_l19_array[0]);
         id = (u16)other->uid;
-        if (g_trigger_active_table.flags[(s16)id]) goto activate;
+        if (g_trigger_active_table.entries[(s16)id]) goto activate;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
             if ((bits >> 4) & 7) goto activate;

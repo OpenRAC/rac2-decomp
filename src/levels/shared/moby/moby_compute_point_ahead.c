@@ -7,7 +7,7 @@
 #include "game/render.h"
 
 /* Big level-side array: keep the absolute materialisation (`lui+addiu`), never $gp. */
-extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
+extern unsigned char g_hero_l03[] __attribute__((nosda));
 
 extern float g_point_ahead_distance __attribute__((sda));
 

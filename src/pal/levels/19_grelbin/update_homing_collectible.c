@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/text.h"
+#include "globals/player_stats.h"
 /* UpdateHomingCollectible_pal, the PAL copy of UpdateHomingCollectible: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename EmitGrelbinGlowSprites becomes EmitGrelbinGlowSprites_pal; rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
@@ -16,8 +17,6 @@ extern float g_warp_trigger_speed_out __attribute__((sda)), g_warp_trigger_blend
 extern float g_warp_trigger_height_range __attribute__((sda)), g_warp_trigger_reset_value __attribute__((sda));
 extern float g_warp_trigger_lift_rate __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-/* Player stats: the pending bolt credit at +0x1C. */
-typedef struct { u8 pad0[0x1C]; int pending_bolts; } PlayerStats;
 extern PlayerStats g_player_stats MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;

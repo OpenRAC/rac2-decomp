@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
-
+#include "structs/collision.h"
 
 /* One bolt's row of the level's vertex table (640 bytes): the jittered points
  * along the path, then the same points displaced by the wave. */
@@ -40,8 +40,7 @@ extern float g_lightning_vertical_spacing __attribute__((sda));
 extern float g_lightning_l14_noise_min __attribute__((sda));
 extern float g_lightning_l14_noise_max __attribute__((sda));
 extern char g_identity_l14_matrix[] __attribute__((sda));
-typedef struct { char pad[0x18]; void *owner; } Controller;
-extern Controller g_projectile_l14_collision;
+extern CollisionHit g_projectile_l14_collision;
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 
 /* Rebuilds a lightning bolt along its path: each point gets a random jitter
@@ -105,7 +104,7 @@ void part_rebuild_lightning_bolt(Moby *object)
             make_hit_descriptor(effect, object, 1, g_identity_l14_matrix, 0.0f);
             *(unsigned short *)(effect + 0x1A) = (u16)object->oclass;
             if (CollLine(&path->points[i - 2], &path->points[i], 17, object, effect)) {
-                if (g_projectile_l14_collision.owner == g_hero.moby) {
+                if (g_projectile_l14_collision.moby == g_hero.moby) {
                     g_hero.levitator_power = 0.0f;
                     g_hero.levitator_next_power = 0.0f;
                 }

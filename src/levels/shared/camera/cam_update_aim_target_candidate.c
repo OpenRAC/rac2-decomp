@@ -13,7 +13,7 @@ extern f32 g_stick_axis_y[];
 
 extern u8 g_hero_l03_position[];
 
-extern u8 g_hero_l03_state_alias[];
+extern u8 g_camera_l03_state[];
 
 extern f32 g_aim_candidate_level_step __attribute__((sda));
 
@@ -30,7 +30,7 @@ typedef struct {
    facing into a normalised elevation and folds it into the slot's level. */
 /* Checks whether this object is close enough and in front of the camera to become its aim target, and builds up the camera slot value. */
 void cam_update_aim_target_candidate(u8 *moby) {
-    u8 *base = g_hero_l03_state_alias;
+    u8 *base = g_camera_l03_state;
     u8 *cur = *(u8 **)(base + 0x190);
     AimSlot *slot;
     f32 offset[4];

@@ -207,8 +207,8 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                 if (mode) {
                     a = object->pvars;
                     dot = FastVecLength(vel);
-                    if (dot < (*(float *)((u8 *)a + 0x30C) + a->child_turn.manip.scale[3]) * 0.020000001f) {
-                        a->child_turn.manip.scale[3] = 0;
+                    if (dot < (*(float *)((u8 *)a + 0x30C) + a->child_turn.manip.scale.f[3]) * 0.020000001f) {
+                        a->child_turn.manip.scale.f[3] = 0;
                         if (dot < *(float *)((u8 *)a + 0x30C)) *(float *)((u8 *)a + 0x30C) = dot;
                     }
                 }

@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "globals/hero_state_block_data.h"
 
 extern int flag_set_first_pending(struct Moby *moby);
 extern int req_launch_queued(void *queue);
@@ -17,8 +18,7 @@ extern void script_queue_keyed_request(int request_key, int request_value);
 #include "structs/vector.h"
 
 extern u8 g_hero_l03_position[], g_str_clank_scene_key[], g_camera_pose_buffer[];
-typedef struct {u8 pad[0x80]; float position[4];} HeroState;
-extern HeroState g_hero_l03_state_block;
+extern HeroStateBlockData g_hero_l03;
 extern u8 g_endako_boss_flags[2] NOT_SDA;
 extern u8 *g_path_l03_entry_table[], *g_moby_record_base;
 extern u8 g_sound_l03_slot_table[];
@@ -69,7 +69,7 @@ void endako_boss_update_us2(Moby *moby) {
             qcopy(vars->base_position,path+0x10);
             vars->base_position[2]-=7.0f;
             qcopy(moby->position,vars->base_position); qzero(vars->base_rotation);
-            vars->base_rotation[2]=fast_arc_tan(g_hero_l03_state_block.position[0]-moby->position[0],g_hero_l03_state_block.position[1]-moby->position[1]);
+            vars->base_rotation[2]=fast_arc_tan(g_hero_l03.position[0]-moby->position[0],g_hero_l03.position[1]-moby->position[1]);
             vars->blend=0.16666667f;
         }
         if(IsPointInCuboid(g_hero_l03_position,vars->cuboid_index)) moby_set_state(moby,4,-1);
@@ -108,7 +108,7 @@ void endako_boss_update_us2(Moby *moby) {
             path=g_path_l03_entry_table[vars->entry_path];
             vars->path_point=vars->start_point; vars->path=path; vars->path_target=vars->start_point;
             qcopy(vars->base_position,path+vars->start_point*16+0x10); qcopy(moby->position,vars->base_position);
-            vars->base_rotation[2]=fast_arc_tan(g_hero_l03_state_block.position[0]-moby->position[0],g_hero_l03_state_block.position[1]-moby->position[1]);
+            vars->base_rotation[2]=fast_arc_tan(g_hero_l03.position[0]-moby->position[0],g_hero_l03.position[1]-moby->position[1]);
             moby->rot[2]=vars->base_rotation[2];
             {u8 *linked=g_moby_record_base+(vars->linked_moby_2<<8);
             vars->blend=0.16666667f; vars->timer_2E0=60; vars->base_position[2]-=7.0f;

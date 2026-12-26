@@ -5,19 +5,11 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-
-
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float size;
-    VecQuad normal; /* of the ground */
-} GroundShadow;
+#include "globals/ground_shadows.h"
 
 #define GROUND_SHADOW_COUNT 32
 
-extern GroundShadow g_ground_shadows[];
+extern GroundShadows g_ground_shadows[];
 extern VecQuad g_coll_hit_normal;
 extern int g_ground_shadow_count[] __attribute__((sda));
 
@@ -40,7 +32,7 @@ void part_queue_ground_shadow(Moby *moby, float scale)
     if (GetCollHitMaterial() == 0) {
         return;
     }
-    g_ground_shadows[g_ground_shadow_count[0]].z = ground + 0.025f;
+    g_ground_shadows[g_ground_shadow_count[0]].unk_008 = ground + 0.025f;
     g_ground_shadows[g_ground_shadow_count[0]].normal = g_coll_hit_normal;
     size = (8.0f - math_fabs(moby->position[2] - ground)) * 0.125f;
     if (size < 0.25f) {

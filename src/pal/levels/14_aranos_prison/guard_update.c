@@ -54,7 +54,7 @@ extern float g_guard_frame_scale __attribute__((sda));
 extern float g_guard_alt_frame_scale __attribute__((sda));
 /* A float pair (lower, upper), read through two address forms as in hopping_enemy_update. */
 extern float g_guard_random_range[] __attribute__((sda));
-extern float D_L14_001B18B8_gp[] SDATA(D_L14_001B18B8);
+extern float g_guard_random_range_gp[] SDATA(D_L14_001B18B8);
 extern int g_frame_tick_counter[] __attribute__((sda));
 extern void guard_update_common_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -162,7 +162,7 @@ void guard_l14_update_pal(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=math_random_int_below(2)+4) anim_start_blended_pal(moby,math_random_int_below(2)+4,0,8);
         }
-        if (fast_vec_dist(moby->position,g_hero.motion.pos)<D_L14_001B18B8_gp[0]) moby_set_state(moby,4,-1);
+        if (fast_vec_dist(moby->position,g_hero.motion.pos)<g_guard_random_range_gp[0]) moby_set_state(moby,4,-1);
         else if (moby->anim_flags&2) {
             switch (math_random_int_below(3)) {
             case 0:moby_set_state(moby,6,-1);break;
@@ -186,7 +186,7 @@ void guard_l14_update_pal(Moby *moby) {
     case 4:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=6) anim_start_blended_pal(moby,6,0,8);
-            vars->unk_334=math_random_float_range(D_L14_001B18B8_gp[0],g_guard_random_range[1])+0.5f;
+            vars->unk_334=math_random_float_range(g_guard_random_range_gp[0],g_guard_random_range[1])+0.5f;
         }
         if ((moby_run_entry_hook_by_mode_pal(moby,vars->unk_2E0,0)&128) || vec_distance_xy(moby->position,g_hero.motion.pos)>vars->unk_334) {
             if (math_random_int_below(2)) moby_set_state(moby,6,-1);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/audio.h"
+#include "structs/disc_table.h"
 
 /* Copies a block of bytes from one place to another. */
 void mem_copy_bytes_2(void *dest, const void *src, int n)
@@ -35,34 +36,19 @@ void load_start_request(int first, int second, void *third) {
 }
 
 extern void load_start_request(int, int, void *);
-typedef struct {
-    int first;
-    int reserved04;
-    int second;
-    int reserved0c;
-    int third;
-    int reserved14;
-} CopySetupRow;
-typedef struct {
-    char reserved00[0x4FF8];
-    CopySetupRow rows[28];
-    char first[0x60];
-    char second[0x1018];
-    char third[0x137C];
-} CopySetupData;
-extern CopySetupData g_copy_setup_data;
+extern DiscTable g_disc_table;
 
 /* Starts loading the default data set into the shared data area. */
-void load_default_copy_setup(void) {
-    load_start_request(1001, 11, &g_copy_setup_data);
+void load_disc_table(void) {
+    load_start_request(1001, 11, &g_disc_table);
 }
 
 /* Loads the three data parts for an entry and copies each into the shared data area. */
-void load_copy_setup_entry(int index, void *buffer) {
-    load_start_request(g_copy_setup_data.rows[index].first, 1, buffer);
-    mem_copy_bytes_2(g_copy_setup_data.first, buffer, 0x60);
-    load_start_request(g_copy_setup_data.rows[index].second, 3, buffer);
-    mem_copy_bytes_2(g_copy_setup_data.second, buffer, 0x1018);
-    load_start_request(g_copy_setup_data.rows[index].third, 3, buffer);
-    mem_copy_bytes_2(g_copy_setup_data.third, buffer, 0x137C);
+void load_level_disc_table(int index, void *buffer) {
+    load_start_request(g_disc_table.levels[index].files.sector, 1, buffer);
+    mem_copy_bytes_2(&g_disc_table.level_size, buffer, 0x60);
+    load_start_request(g_disc_table.levels[index].sounds.sector, 3, buffer);
+    mem_copy_bytes_2(&g_disc_table.level_sound_size, buffer, 0x1018);
+    load_start_request(g_disc_table.levels[index].scenes.sector, 3, buffer);
+    mem_copy_bytes_2(&g_disc_table.level_scene_size, buffer, 0x137C);
 }

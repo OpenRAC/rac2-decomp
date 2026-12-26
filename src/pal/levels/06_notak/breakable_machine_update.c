@@ -2,7 +2,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-
+#include "structs/camera.h"
 
 #include "pvars/breakable_machine.h"
 #include "structs/moby.h"
@@ -24,7 +24,7 @@ extern void part_spawn_masked_debris_pal(char *,int,void *,int,float,float,float
 extern void part_spawn_crash_debris_pal(char *);
 extern float g_breakable_local_point __attribute__((sda));
 extern float D_L06_001B1D70_4[] MACRO_ADDR;
-extern struct { char pad[0x160]; float f160; int pad164, n168, n16c; char pad170[16]; float f180; int pad184,n188; } g_camera_state __attribute__((nosda));
+extern CameraSystem g_camera_l06_state __attribute__((nosda));
 
 /* The two height tests read their own values: with -frac2-gcse-unsplit-edges gcse leaves both
    loads in place, and reorg skips the second ground load on the first test's failure edge. */
@@ -77,11 +77,11 @@ void breakable_machine_update_pal(Moby *moby) {
  part_spawn_masked_debris_pal(moby,0x6FF,pos,255,3,6,3,7);
  PlayMobySound(0,0,moby);
  part_spawn_scaled_bolts_pal(moby,0,9);
- g_camera_state.f180=0.1f;
- g_camera_state.n188=75;
- g_camera_state.f160=0.2f;
- g_camera_state.n168=50;
- g_camera_state.n16c=0;
+ g_camera_l06_state.shake[2].amplitude=0.1f;
+ g_camera_l06_state.shake[2].frames=75;
+ g_camera_l06_state.shake[0].amplitude=0.2f;
+ g_camera_l06_state.shake[0].frames=50;
+ g_camera_l06_state.shake[0].frames_max=0;
  moby->parts_left=0x8100;
  matrix_mul_vec3(vec,&g_breakable_local_point,moby->rot_rows);
  FastVecAdd(moby->position,moby->position,vec);

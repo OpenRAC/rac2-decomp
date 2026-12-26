@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/text.h"
+#include "globals/mission_state.h"
 
 extern s32 g_boss_flag_a __attribute__((sda));
 extern s32 g_boss_flag_b __attribute__((sda));
@@ -58,7 +60,6 @@ void hrugis_init_group_states(Moby *group) {
     } while (1);
 }
 
-
 /* Releases both timed effects the entry's live objects still hold: the id list walks the
    same arena records as hrugis_init_group_states, one record per id, and tears down the two
    effect slots at +0x2C4 and +0x2C0 of each record. */
@@ -97,31 +98,11 @@ void hrugis_release_group_effects(Moby *group) {
     } while ((s16)*id_ptr++ >= 0);
 }
 
-/* The mission state (g_mission_state), as far as hrugis_reset_mission_state resets it. */
-typedef struct {
-    u8 pad00[0x10];
-    s32 f10;                    /* 0x10 */
-    s32 rounds;                 /* 0x14 */
-    u8 pad18[0x28 - 0x18];
-    s32 f28;                    /* 0x28 */
-    s32 waiting;                /* 0x2C */
-    f32 f30;                    /* 0x30 */
-} MissionState;
-
-/* A 40-byte reward slot of g_reward_slot_table: available while value has not reached limit. */
-typedef struct {
-    u8 pad[16];
-    s32 limit;                  /* 0x10 */
-    s32 value;                  /* 0x14 */
-    u8 tail[16];
-} RewardSlot;
-
 extern s32 g_selected_mission_kind __attribute__((sda));  /* the selected kind, -2 for none */
 extern s32 g_mission_initialized __attribute__((sda));
 extern s32 g_kind_choosing_flag __attribute__((sda));  /* set while a kind is being chosen */
 extern MissionState g_mission_state;
-extern RewardSlot g_reward_slot_table[];
-
+extern ShipItem g_ship_items_l10[];
 
 /* Resets the mission state and refills the reward slot of kind 6. */
 void hrugis_reset_mission_state(void *object) {
@@ -130,14 +111,14 @@ void hrugis_reset_mission_state(void *object) {
     g_selected_mission_kind = -2;
     g_kind_choosing_flag = 1;
     g_mission_state.waiting = 1;
-    g_mission_state.f28 = 100;
+    g_mission_state.health = 100;
     g_mission_initialized = 0;
     g_mission_state.rounds = 0;
-    slot = table_find_last_used_entry(6);
-    g_reward_slot_table[slot].value = g_reward_slot_table[slot].limit;
+    slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+    g_ship_items_l10[slot].ammo = g_ship_items_l10[slot].max_ammo;
     entry_init_all_registered();
-    g_mission_state.f30 = 8.0f;
-    g_mission_state.f10 = 0;
+    g_mission_state.unk_030 = 8.0f;
+    g_mission_state.unk_010 = 0;
     hero_set_state_value_b(0);
     table_reset_working_values();
     level_clear_object_records();

@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/weapon_row.h"
 
 /* The -G8 sibling of endako_boss_start_area_objects.c: with -G8 the level globals are re-materialised at each use, as in retail. */
 
@@ -13,7 +14,7 @@ extern u8 *g_moby_record_base;
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
-extern struct { u8 pad[0xE0]; } g_weapon_l03_table[];
+extern WeaponRow g_weapon_l03_table[];
 extern s16 *g_wake_object_lists[];
 
 /* Every 64th tick: when one of the 56 tracked entries is below a tenth of its limit, wakes the

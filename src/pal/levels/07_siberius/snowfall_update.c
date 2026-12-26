@@ -20,7 +20,7 @@ extern char *g_snowfall_target_moby MACRO_ADDR;
 extern float g_snowfall_side_min_table[] SDATA(D_L07_001AEC10);
 extern float g_snowfall_side_max_table[] MACRO_ADDR;
 extern Vec4f g_hero_position_block[];   /* hero position (hero + 0x140) */
-extern float g_hero_l07_state_block[]; /* hero */
+extern float g_camera_l07_state[]; /* hero */
 extern Vec4f g_snow_velocity_vec MACRO_ADDR;
 
 extern void part_scatter_around_camera_pal(void *);
@@ -108,7 +108,7 @@ void snowfall_update_pal(Moby *moby) {
             FastVecAdd(&pos, &tmp_vec, &pos);
             FastVecAdd(&pos, &pos, hero_pos);
             FastVecSub(&pos, &pos, g_snowfall_target_moby + 0x10);
-            pos.z -= g_hero_l07_state_block[0x148 / 4] - *(float *)(g_snowfall_target_moby + 0x18);
+            pos.z -= g_camera_l07_state[0x148 / 4] - *(float *)(g_snowfall_target_moby + 0x18);
             math_random_planar_offset(&vel, 0.050000004f);
             vel.z = data->fall_speed * (math_random_float_range(0.8f, 1.2f) * (-0.010000001f));
             part_spawn_snow_pal(&pos, &vel, 1, 0);

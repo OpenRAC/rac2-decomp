@@ -8,6 +8,9 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "structs/pad.h"
+#include "structs/collision.h"
+#include "globals/hud_group_size_entry.h"
 
 /* ---- Particles ---- */
 
@@ -67,13 +70,6 @@ void part_update_slowing_fade_2(Particle *particle)
     }
 }
 
-/* ---- The pause menu ---- */
-
-typedef struct {
-    u8 unk_00[0x1C4];
-    /* 0x1C4 */ s32 pressed;
-} PadState;
-
 #define PAD_TRIANGLE 0x0010
 #define PAD_SELECT 0x0100
 #define PAD_START 0x0800
@@ -81,7 +77,6 @@ typedef struct {
 /* MenuSystem.close_request */
 #define MENU_CLOSE 1
 #define MENU_CLOSE_TRAVEL 2 /* to the planet that was chosen */
-
 
 /* KEPT: only the head is declared, so its later fields need a cast; the object notes the declared size. */
 extern PadState g_pad_state;
@@ -144,10 +139,10 @@ int menu_update_page_input(void)
     int result = 0;
 
     if (g_menu_system.current == g_page_level_select) {
-        if (g_pad_state.pressed & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
+        if (g_pad_state.pressed_unmasked & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
             g_menu_system.close_request = (g_menu_system.opened_as == MENU_PLANETS) ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
             result = 1;
-        } else if (g_menu_page_input_handlers[0](g_pad_state.pressed) >= 0) {
+        } else if (g_menu_page_input_handlers[0](g_pad_state.pressed_unmasked) >= 0) {
             result = 1;
         }
     } else if (g_menu_system.current == g_page_empty) {
@@ -158,7 +153,7 @@ int menu_update_page_input(void)
         if (map_page_update(0)) {
             g_menu_system.close_request = (g_menu_system.opened_as == MENU_PLANETS) ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
         }
-        resident_list_screen_layout(g_pad_state.pressed);
+        resident_list_screen_layout(g_pad_state.pressed_unmasked);
         result = g_menu_system.next != g_page_map_missions;
     } else if (((g_menu_system.current == g_page_quick_select) && !g_pause_menu_busy_flag) ||
                ((g_menu_system.current == g_page_gadgets) && !g_pause_menu_busy_flag)) {
@@ -169,21 +164,9 @@ int menu_update_page_input(void)
 
 #define EQUIP_NOTHING 0x77
 
-typedef struct {
-    u8 unk_00[0x10];
-    /* 0x10 */ u32 flags;
-} CollisionHit;
-
-typedef struct {
-    u8 unk_00[0x14];
-    /* 0x14 */ s32 unk_14[8];
-    /* 0x34 */ s32 unk_34[16];
-    /* 0x74 */ s32 bank_bases[8]; /* where each bank is, 0: not loaded */
-} HudBankTable;
-
 extern CollisionHit g_collision_hit[];
 extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
-extern HudBankTable *g_hud_group_size_table;
+extern HudGroupSizeEntry *g_hud_group_size_table;
 extern int g_vram_frame_base __attribute__((sda));
 extern void Hud_SendResidentBank(int bank, int base, int immediate);
 extern void hud_unlink_bank_group(int bank);

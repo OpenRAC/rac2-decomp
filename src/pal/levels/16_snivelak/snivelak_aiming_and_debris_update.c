@@ -64,7 +64,7 @@ extern struct {
     float damping;
     u8 pad184[4];
     int lifetime;
-} D_L16_001B99C0;
+} g_camera_l16_state;
 
 /* Both destruction exits are written out. Sched2 still sees DeleteMoby in
  * the debris block, and its extra dependence decides that block's order; jump2

@@ -141,7 +141,7 @@ typedef union {
    referenced by address so this object holds no copy of it.  The macro body is
    longlong.h's, with the table substituted for its `extern` declaration.  */
 
-#define __clz_tab D_0013AE58
+#define __clz_tab g_clz_tab_a
 
 extern const UQItype g_clz_tab_a[];
 

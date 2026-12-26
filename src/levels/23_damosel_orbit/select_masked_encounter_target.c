@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/path_end_masks.h"
 
 /* The level state fields the target picker reads. */
 typedef struct {
@@ -29,16 +30,9 @@ typedef struct {
     VecQuad up;
 } PickMoby;
 
-/* 16-byte rows: the key tested for a hit, then the key tested for a miss. */
-typedef struct {
-    u64 hit;
-    u64 miss;
-} PickKeys;
-
-extern PickKeys g_path_end_masks[];
+extern PathEndMasks g_path_end_masks[];
 
 extern float (*g_path_lists[])[4];
-
 
 extern int mothership_collect_masked_path_indices(PickMoby *, u64, int *, int);
 
@@ -47,7 +41,6 @@ extern int mothership_test_path_end_mask(PickMoby *, int, short);
 extern void mothership_push_path_history();
 
 extern int mothership_is_single_rejected_bit(u64);
-
 
 /* Picks one of the targets whose bits are set in the mask: at random, or the one nearest,
    farthest or best aligned, and latches its side and result in the state. */
@@ -99,10 +92,10 @@ void SelectMaskedEncounterTarget(PickMoby *moby, u64 mask, int mode, int check) 
         e = g_path_lists[pvars->path_ids[piece]];
         if (entry == 0) {
             exit_points[i] = e[*(int *)e];
-            exit_masks[i] = &g_path_end_masks[pvars->path_ids[piece]].miss;
+            exit_masks[i] = &g_path_end_masks[pvars->path_ids[piece]].last;
         } else {
             exit_points[i] = e[1];
-            exit_masks[i] = &g_path_end_masks[pvars->path_ids[piece]].hit;
+            exit_masks[i] = &g_path_end_masks[pvars->path_ids[piece]].first;
         }
     }
     best = 0;

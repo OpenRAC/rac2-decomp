@@ -4,23 +4,15 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-
-typedef struct {
-    short ids[4];
-    short name;
-    short value;
-    short description;
-    short detail;
-    short stats[4];
-} Item;
+#include "globals/monsterpedia_entry.h"
 
 extern UiState *g_ui;
 extern int g_screen_width;
-extern int g_item_list_cursor __attribute__((sda));
+extern int g_monsterpedia_cursor __attribute__((sda));
 extern int g_item_list_next_row __attribute__((sda));
 extern int g_menu_title_y_a __attribute__((sda));
 extern unsigned short g_kill_event_counts[][2];
-extern Item g_item_menu_table[];
+extern MonsterpediaEntry g_monsterpedia_entries[];
 extern int g_pad_menu_flags NOT_SDA;
 extern float g_menu_alpha_scale;
 extern int g_hud_mode;
@@ -58,24 +50,24 @@ int monsterpedia_page_draw(void)
     text_draw_medium(429, 373, 0x80F0F0F0ULL, GetLocalizedString(0x2F42), -1);
     text_draw_centered_small(154, 26, 0x80F0F0F0ULL, GetLocalizedString(0x31C6), -1);
 
-    if (g_kill_event_counts[g_item_list_cursor][0] != 0 || g_kill_event_counts[g_item_list_cursor][1] != 0) {
-        bar_width = (int)((float)g_item_menu_table[g_item_list_cursor].stats[0] * 2.44f);
+    if (g_kill_event_counts[g_monsterpedia_cursor][0] != 0 || g_kill_event_counts[g_monsterpedia_cursor][1] != 0) {
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[0] * 2.44f);
         if (bar_width > 244)
             bar_width = 244;
         AppendScreenRectPacket(31, 78, bar_width + 31, 88, 0x55F0C070ULL, 0);
-        bar_width = (int)((float)g_item_menu_table[g_item_list_cursor].stats[1] * 2.44f);
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[1] * 2.44f);
         if (bar_width > 244)
             bar_width = 244;
         AppendScreenRectPacket(31, 108, bar_width + 31, 118, 0x55F0C070ULL, 0);
-        bar_width = (int)((float)g_item_menu_table[g_item_list_cursor].stats[2] * 2.44f);
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[2] * 2.44f);
         if (bar_width > 244)
             bar_width = 244;
         AppendScreenRectPacket(31, 139, bar_width + 31, 150, 0x55F0C070ULL, 0);
-        bar_width = (int)((float)g_item_menu_table[g_item_list_cursor].stats[3] * 2.44f);
+        bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[3] * 2.44f);
         if (bar_width > 244)
             bar_width = 244;
         AppendScreenRectPacket(31, 169, bar_width + 31, 180, 0x55F0C070ULL, 0);
-        if (g_item_list_cursor < g_item_list_next_row) {
+        if (g_monsterpedia_cursor < g_item_list_next_row) {
             button_color = (g_pad_menu_flags & 0x2000) ? 0x80F0F0F0 : dim_color;
             {
                 char *sprite = image_table_find(g_ui->images, 0x4A);
@@ -89,7 +81,7 @@ int monsterpedia_page_draw(void)
             }
             text_draw_medium(432, 276, 0x80F0F0F0ULL, GetLocalizedString(0x2F41), -1);
         }
-        if (g_item_list_cursor >= 2) {
+        if (g_monsterpedia_cursor >= 2) {
             button_color = (g_pad_menu_flags & 0x8000) ? 0x80F0F0F0 : dim_color;
             {
                 char *sprite = image_table_find(g_ui->images, 0x4B);
@@ -105,17 +97,17 @@ int monsterpedia_page_draw(void)
         }
         gfx_disable_screen_flag();
         center_x = g_screen_width / 2;
-        text_draw_centered_medium(center_x, 276, 0x80F0F0F0ULL, GetLocalizedString(g_item_menu_table[g_item_list_cursor].name), -1);
+        text_draw_centered_medium(center_x, 276, 0x80F0F0F0ULL, GetLocalizedString(g_monsterpedia_entries[g_monsterpedia_cursor].name), -1);
         gfx_enable_screen_flag();
-        text_draw_medium(156, 185, 0x80F0F0F0ULL, GetLocalizedString(g_item_menu_table[g_item_list_cursor].description), -1);
-        if (g_item_menu_table[g_item_list_cursor].detail == -1) {
+        text_draw_medium(156, 185, 0x80F0F0F0ULL, GetLocalizedString(g_monsterpedia_entries[g_monsterpedia_cursor].description), -1);
+        if (g_monsterpedia_entries[g_monsterpedia_cursor].detail == -1) {
             sprintf(text, g_str_menu_plain_text);
             count = strlen(text);
             text_draw_medium(156, 202, 0x80F0F0F0ULL, text, count);
         } else {
-            text_draw_medium(156, 202, 0x80F0F0F0ULL, GetLocalizedString(g_item_menu_table[g_item_list_cursor].detail), -1);
+            text_draw_medium(156, 202, 0x80F0F0F0ULL, GetLocalizedString(g_monsterpedia_entries[g_monsterpedia_cursor].detail), -1);
         }
-        count = g_kill_event_counts[g_item_list_cursor][0];
+        count = g_kill_event_counts[g_monsterpedia_cursor][0];
         count_format = g_str_count_fmt;
         sprintf(text, count_format, count, GetLocalizedString(0x2F61));
         count = strlen(text);

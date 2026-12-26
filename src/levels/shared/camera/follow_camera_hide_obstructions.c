@@ -16,8 +16,7 @@
  * loop (loop.c hoists it) so its spill slot precedes the scan and hidden pointers. */
 
 extern char g_camera_move_state[],g_hero_l00_position[];
-typedef struct { char pad[404]; char *active; char gap[620]; int counter; } GlobalCamera243;
-extern GlobalCamera243 g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern char *g_area_hit_targets[], *g_hidden_area_hit_targets[];
 extern char *g_cam_collision_line_mask;
 extern float g_cam_follow_probe_minimum __attribute__((sda));
@@ -102,8 +101,8 @@ void FollowCameraHideObstructions(char *obj)
     }
     }
     {
-    char *active_camera=g_camera_l00_state.active;
-    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00_state.counter<10) state->timer=1700;
+    char *active_camera=g_camera_l00_state.previous;
+    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00_state.water_frames<10) state->timer=1700;
     }
     if(!state->flag) {
         timer=(unsigned short)state->timer;

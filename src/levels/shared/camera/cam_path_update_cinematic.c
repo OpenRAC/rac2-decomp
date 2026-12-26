@@ -7,7 +7,7 @@
 
 typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
 extern char *g_camera_def_table MACRO_ADDR;
-extern float g_hero_scalar_transition_value MACRO_ADDR;
+extern float g_level_black_fade MACRO_ADDR;
 extern char *g_moby_array_base MACRO_ADDR;
 extern char *g_launch_path_table[];
 extern int g_cam_path_cinematic_flag MACRO_ADDR;
@@ -62,12 +62,12 @@ void cam_path_update_cinematic(Camera *camera) {
         char *position;
         char *target_moby;
         float *offset;
-        g_hero_scalar_transition_value += 0.05f;
-        if (1.0f <= g_hero_scalar_transition_value) {
+        g_level_black_fade += 0.05f;
+        if (1.0f <= g_level_black_fade) {
             path_points = g_launch_path_table[settings->path];
             aim_points = g_launch_path_table[settings->look_path];
             position = camera->pos;
-            g_hero_scalar_transition_value = 1.0f;
+            g_level_black_fade = 1.0f;
             path_points = path_points + 0x10;
             g_cam_path_cinematic_flag = 1;
             follow->stage = PATH_CAMERA_FLY;
@@ -97,10 +97,10 @@ void cam_path_update_cinematic(Camera *camera) {
         float x;
         float sine;
         float cosine;
-        g_hero_scalar_transition_value += 0.05f;
-        if (1.0f <= g_hero_scalar_transition_value) {
+        g_level_black_fade += 0.05f;
+        if (1.0f <= g_level_black_fade) {
             follow->stage = PATH_CAMERA_DONE;
-            g_hero_scalar_transition_value = 1.0f;
+            g_level_black_fade = 1.0f;
             x = k->fov[8] * 0.5f;
             sine = FastSin(x);
             cosine = FastCos(x); g_fast_math_ratio = sine / cosine;
@@ -119,9 +119,9 @@ void cam_path_update_cinematic(Camera *camera) {
     } else if (phase == 3) {
         return;
     } else {
-        g_hero_scalar_transition_value -= 0.05f;
-        if (g_hero_scalar_transition_value < 0.0f) {
-            g_hero_scalar_transition_value = 0.0f;
+        g_level_black_fade -= 0.05f;
+        if (g_level_black_fade < 0.0f) {
+            g_level_black_fade = 0.0f;
         }
     }
 

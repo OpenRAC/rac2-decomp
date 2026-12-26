@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-extern float g_glow_scale __attribute__((sda));
+extern float g_big_head_clank_scale __attribute__((sda));
 extern float g_hero_frame_float __attribute__((nosda));
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);
@@ -55,7 +55,7 @@ void hero_l00_update_frame_pal(void)
     if (base->vehicle_mode == HERO_AS_CLANK) {
         int record;
 
-        g_hero_frame_float = g_glow_scale;
+        g_hero_frame_float = g_big_head_clank_scale;
         UpdateHeroGlowAndExtraManipulators_pal();
         UpdateHeroJointEffect_pal();
         hero_update_held_object_pal();

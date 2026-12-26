@@ -6,15 +6,14 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "globals/level_save_state_backup.h"
 
 /* Debris burst of an Oozla moby: kept in its own -G8 -g unit. */
 
 extern void *breakable_spawn_copy(void *, void *);
 extern char *debris_l01_spawn_piece(char *, int, void *, void *, int, int, void *, void *, void *, float);
 
-/* Level save state: collected[] is indexed by a moby's save id (s16 at +0xB2). */
-typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
-extern LevelSaveState g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_save_state_backup;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 /* Its address is rebuilt (unsplit la) before each spawn call, as in hero_lock_on_tether_update.c. */
@@ -36,7 +35,7 @@ void breakable_l01_debris_update(Moby *moby)
     if(moby->state==0) {
         moby->scale*=math_random_float_range(0.8f,1.1f);
         if(moby->mission!=MISSION_NONE) {
-            if(g_level_save_state_backup.collected[moby->uid]) goto remove_initial;
+            if(g_level_save_state_backup.locked[moby->uid]) goto remove_initial;
             save_byte=g_moby_nibble_table[(moby->uid>>1)+(g_current_map_index<<10)];
             if(moby->uid&1) {
                 if((save_byte>>4)&7) goto remove_initial;

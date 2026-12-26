@@ -23,19 +23,19 @@ extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern float g_group_release_speed_min_a[] SDATA(D_L19_001B1ECC);
-extern float g_group_release_speed_max_a[] SDATA(D_L19_001B1ED0);
-extern float g_group_release_speed_min_b[] SDATA(D_L19_001B1ED4);
-extern float g_group_release_speed_max_b[] SDATA(D_L19_001B1ED8);
-extern u8 g_group_release_glow_alpha[] SDATA(D_L19_001B1EDC);
-extern int g_group_release_particle_type_a[] SDATA(D_L19_001B1EE0);
-extern int g_group_release_particle_type_b[] SDATA(D_L19_001B1EE4);
-extern float g_group_release_particle_scale_a[] SDATA(D_L19_001B1EE8);
-extern float g_group_release_particle_scale_b[] SDATA(D_L19_001B1EEC);
-extern u32 g_group_release_color_start[] SDATA(D_L19_001B1EF0);
-extern u32 g_group_release_color_end[] SDATA(D_L19_001B1EF4);
-extern int g_group_release_fade_param_a[] SDATA(D_L19_001B1EFC);
-extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
+extern float g_group_release_speed_min_a[] SDATA(g_group_release_speed_min_a);
+extern float g_group_release_speed_max_a[] SDATA(g_group_release_speed_max_a);
+extern float g_group_release_speed_min_b[] SDATA(g_group_release_speed_min_b);
+extern float g_group_release_speed_max_b[] SDATA(g_group_release_speed_max_b);
+extern u8 g_group_release_glow_alpha[] SDATA(g_group_release_glow_alpha);
+extern int g_group_release_particle_type_a[] SDATA(g_group_release_particle_type_a);
+extern int g_group_release_particle_type_b[] SDATA(g_group_release_particle_type_b);
+extern float g_group_release_particle_scale_a[] SDATA(g_group_release_particle_scale_a);
+extern float g_group_release_particle_scale_b[] SDATA(g_group_release_particle_scale_b);
+extern u32 g_group_release_color_start[] SDATA(g_group_release_color_start);
+extern u32 g_group_release_color_end[] SDATA(g_group_release_color_end);
+extern int g_group_release_fade_param_a[] SDATA(g_group_release_fade_param_a);
+extern int g_group_release_fade_param_b[] SDATA(g_group_release_fade_param_b);
 
 /* Moves the object between two points. State 0 records its home position and builds the far
    point (along the axis at 0xC0, raised by the first state word); state 1 waits for its trigger

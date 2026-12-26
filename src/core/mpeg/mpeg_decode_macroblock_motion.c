@@ -387,39 +387,39 @@ void mpeg_run_block_callbacks(void *decoder_ptr, int idx) {
     }
 }
 
-ASM_FUNC("asm/core", func_0012A3E8);
+ASM_FUNC("asm/core", mpeg_run_mc_routine_a);
 
-ASM_FUNC("asm/core", func_0012A460);
+ASM_FUNC("asm/core", mpeg_run_mc_routine_b);
 
-ASM_FUNC("asm/core", func_0012A4F8);
+ASM_FUNC("asm/core", mpeg_run_mc_routine_c);
 
-ASM_FUNC("asm/core", func_0012A5B0);
+ASM_FUNC("asm/core", mpeg_run_mc_routine_d);
 
-ASM_FUNC("asm/core", func_0012A680);
+ASM_FUNC("asm/core", mpeg_run_mc_routine_e);
 
-ASM_FUNC("asm/core", func_0012A730);
+ASM_FUNC("asm/core", mpeg_mc_routine_a);
 
-ASM_FUNC("asm/core", func_0012A7E8);
+ASM_FUNC("asm/core", mpeg_mc_routine_b);
 
-ASM_FUNC("asm/core", func_0012A8E0);
+ASM_FUNC("asm/core", mpeg_mc_routine_c);
 
-ASM_FUNC("asm/core", func_0012A9E0);
+ASM_FUNC("asm/core", mpeg_mc_routine_d);
 
-ASM_FUNC("asm/core", func_0012AA80);
+ASM_FUNC("asm/core", mpeg_mc_routine_e);
 
-ASM_FUNC("asm/core", func_0012AB30);
+ASM_FUNC("asm/core", mpeg_mc_routine_f);
 
-ASM_FUNC("asm/core", func_0012AC10);
+ASM_FUNC("asm/core", mpeg_mc_routine_g);
 
-ASM_FUNC("asm/core", func_0012ACF8);
+ASM_FUNC("asm/core", mpeg_mc_routine_h);
 
-ASM_FUNC("asm/core", func_0012ADD0);
+ASM_FUNC("asm/core", mpeg_mc_routine_i);
 
-ASM_FUNC("asm/core", func_0012AEA0);
+ASM_FUNC("asm/core", mpeg_mc_routine_j);
 
-ASM_FUNC("asm/core", func_0012AFC0);
+ASM_FUNC("asm/core", mpeg_mc_routine_k);
 
-ASM_FUNC("asm/core", func_0012B0D8);
+ASM_FUNC("asm/core", mpeg_mc_routine_l);
 
 /* rac1-decomp src/core/00125630.c: func_00127378 */
 /* Sets or clears one flag bit in the video decoder chip control register. */

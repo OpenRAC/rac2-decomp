@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/camera.h"
 #include "game/collision.h"
-
+#include "structs/collision.h"
 
 /* The resident block, as far as hero_try_surface_push_response reads it. */
 typedef struct {
@@ -26,7 +26,7 @@ typedef struct {
     float f24B8;
 } ResidentState_9F00;
 
-extern struct { char pad[0x1C]; int count; char pad20[0x20]; float v[4]; } g_collision_result;
+extern CollisionHit g_collision_result;
 
 extern void hero_scale_saved_vectors(float);
 
@@ -69,8 +69,8 @@ void hero_try_surface_push_response(float amount, float minimum)
 
     enabled = 1.0f;
     if (CollLine(push, probe, 4, hero->i2290, 0)) {
-        if (g_collision_result.count > 0 &&
-            cam_get_view_space_angle(g_collision_result.v) <= 0.8726646900177002f)
+        if (g_collision_result.surface > 0 &&
+            cam_get_view_space_angle(g_collision_result.normal.f) <= 0.8726646900177002f)
             enabled = 0.0f;
     }
     if (enabled != 0.0f)

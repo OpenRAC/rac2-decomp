@@ -10,13 +10,10 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
-
-
+#include "structs/camera.h"
 extern float g_glow_trail_drift __attribute__((sda));
-
 extern void *part_spawn_hero_relative(void *, void *, int, float, u8, u8, int);
 extern void part_draw_glow_trail(void *);
-
 /* Measured level-state prefix; no full allocation size is inferred. */
 typedef struct {
     u8 before_mode[0x30];
@@ -48,15 +45,7 @@ typedef struct {
 } YeedilCameraPrefix;
 extern YeedilCameraPrefix g_yeedil_camera_prefix;
 extern u8 g_level_script_matrix[];
-typedef struct {
-    u8 before_effect[0x160];
-    float scale1;
-    int unknown164, count1, state1;
-    u8 before_effect2[0x10];
-    float scale2;
-    int unknown184, count2;
-} YeedilEffectPrefix;
-extern YeedilEffectPrefix g_hero_l20_extra_state;
+extern CameraSystem g_camera_l20_state;
 extern int g_level_script_state_limit __attribute__((sda));
 extern int g_level_script_lower_a __attribute__((sda));
 extern int g_level_script_upper_a __attribute__((sda));
@@ -66,7 +55,6 @@ extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-
 /* Updates the glowing particle effect (moby class 4802). It fades the effect in while its owner is close, spawns drifting sparks
  * every frame, and removes itself once it has faded out. */
 void UpdateYeedilParticleEmitter(Moby *moby)
@@ -86,7 +74,6 @@ void UpdateYeedilParticleEmitter(Moby *moby)
     float speed_rand;
     float size_rand;
     float size_rand2;
-
     vars = (u32)moby->pvars;
     if (fast_dec_word_timer((int *)&vars->burst_delay) != 0)
         goto pathA;
@@ -109,7 +96,6 @@ pathA:
     } else {
         ApproachValue((float *)vars, 1.0f, 0.016666667f);
     }
-
     drift = g_glow_trail_drift;
     {
         float v = vars->spread + drift * 0.016666667f;
@@ -151,8 +137,6 @@ skip:
     gfx_add_draw_callback_first(part_draw_glow_trail, moby);
     return;
 }
-
-
 /* Runs the Yeedil level script each frame. It tweaks some objects in the level and moves the camera for the cutscene steps. */
 void level_script_update(void *incoming)
 {
@@ -162,7 +146,6 @@ void level_script_update(void *incoming)
     * the first three rows. The same workspace later holds one vector. */
     Vec4 matrix[4], work, offset;
     float value;
-
     anim_start_startup_animations(incoming);
     {
         int i;
@@ -176,7 +159,6 @@ void level_script_update(void *incoming)
             if (object && object->oclass == MOBY_CLASS_TV_SCREENS && object->pvars)
                 math_store_angle_update_result((char *)object,(float *)(((u8 *)object->pvars)+0xC),
                                   0x80AAAAD2,0x80396464,0.06108653545f);
-
         }
     }
     if (g_current_map_index != 20) return;
@@ -227,7 +209,7 @@ void level_script_update(void *incoming)
                             vec_scale_to_length(&work,&work,1.0f);
                             part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
                         }
-                    } else ((YeedilHeroPrefix *)&g_hero)->owner = 0;
+                    } else g_hero.lock_moby = 0;
                 }
             }
         }
@@ -252,17 +234,16 @@ void level_script_update(void *incoming)
             FastVecAdd(matrix,matrix,&g_level_script_offset_vec);
             SpawnExplosion(matrix, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
             {
-                YeedilEffectPrefix *effect = &g_hero_l20_extra_state;
-                effect->scale1 = 0.09f;
-                effect->count1 = 0x37;
-                effect->scale2 = 0.08f;
-                effect->count2 = 0x46;
-                effect->state1 = 0;
+                CameraSystem *effect = &g_camera_l20_state;
+                effect->shake[0].amplitude = 0.09f;
+                effect->shake[0].frames = 0x37;
+                effect->shake[2].amplitude = 0.08f;
+                effect->shake[2].frames = 0x46;
+                effect->shake[0].frames_max = 0;
             }
         }
     }
 }
-
 /* part_draw_glow_trail (1,252 bytes, Yeedil): the trail packet renderer. This unit builds with
  * -frac2-gcse-hash-fp-112 (config/cflags.txt): PRE's reaching registers, and so the spill slots at
  * sp+0x148..0x168, are created in retail's order (docs/build/compiler-notes.md). Owner standard
@@ -322,15 +303,13 @@ typedef struct { Vec4 position[4]; u32 color[4]; Pair uv[4]; u64 descriptor[4]; 
 extern int g_glow_trail_texture_a __attribute__((sda)), g_glow_trail_texture_b __attribute__((sda));
 extern u32 g_glow_trail_colors_a[2] __attribute__((sda)), g_glow_trail_colors_b[2] __attribute__((sda));
 extern float g_glow_trail_uv_a[] __attribute__((sda)) NOT_SDA, g_glow_trail_uv_b[] __attribute__((sda)) NOT_SDA;
-extern Pair D_L20_001AEC80_gp[4] SDATA(D_L20_001AEC80) __attribute__((sda));
-extern Pair D_L20_001AECB8_gp[4] SDATA(D_L20_001AECB8) __attribute__((sda));
+extern Pair g_glow_trail_pairs_a_gp[4] SDATA(D_L20_001AEC80) __attribute__((sda));
+extern Pair g_glow_trail_pairs_b_gp[4] SDATA(D_L20_001AECB8) __attribute__((sda));
 extern float g_glow_trail_z_offset __attribute__((sda)), g_glow_trail_width_a __attribute__((sda)), g_glow_trail_width_b __attribute__((sda));
-extern u32 D_L20_001AECD8_gp SDATA(D_L20_001AECD8) __attribute__((sda));
+extern u32 g_glow_trail_tween_colors_gp SDATA(D_L20_001AECD8) __attribute__((sda));
 extern u32 g_glow_trail_tween_colors[] __attribute__((sda));
 extern float g_glow_trail_quad_scale_a __attribute__((sda)), g_glow_trail_quad_scale_b;
 extern float g_camera_l20_position[4];
-
-
 /* Draws the glowing trail for the particle effect: two crossed ribbons and some sparkles, faded by the effect's strength. */
 void part_draw_glow_trail(void *arg)
 {
@@ -339,7 +318,6 @@ void part_draw_glow_trail(void *arg)
     float matrix[16], rotated[16];
     Vec4 direction, tangent, normal;
     float *vars = object->pvars;
-
     u32 color;
     copy_matrix_rotation(matrix, object->rot_rows);
     qcopy(matrix + 12, object->position);
@@ -351,7 +329,7 @@ void part_draw_glow_trail(void *arg)
         int i;
         for (i = 0; i < 4; i++) {
             u32 color;
-            packet.uv[i].x = D_L20_001AEC80_gp[i].x;
+            packet.uv[i].x = g_glow_trail_pairs_a_gp[i].x;
             packet.uv[i].y = g_glow_trail_uv_a[i * 2];
             color = g_glow_trail_colors_a[(i & 1) ? 0 : 1];
             packet.color[i] = color;
@@ -380,7 +358,7 @@ void part_draw_glow_trail(void *arg)
         for (i = 0; i < 4; i++) {
             u32 color;
             float width;
-            packet.uv[i].x = D_L20_001AECB8_gp[i].x + vars[3];
+            packet.uv[i].x = g_glow_trail_pairs_b_gp[i].x + vars[3];
             packet.uv[i].y = g_glow_trail_uv_b[i * 2];
             color = g_glow_trail_colors_b[(i & 1) ? 0 : 1];
             packet.color[i] = color;
@@ -404,7 +382,7 @@ void part_draw_glow_trail(void *arg)
     draw_world_quad(&packet, matrix, 0);
     qcopy(&normal, object->position);
     normal.f[2] += 0.333f;
-    color = FastTweenColor(D_L20_001AECD8_gp, g_glow_trail_tween_colors[1], math_random_float_range(0.0f,1.0f));
+    color = FastTweenColor(g_glow_trail_tween_colors_gp, g_glow_trail_tween_colors[1], math_random_float_range(0.0f,1.0f));
     color = FastTweenColor(color & 0xffffff, color, vars[0]);
     gfx_draw_billboard_quad(&normal, 11, color, 1, g_glow_trail_quad_scale_a, 0.0f, math_random_angle());
     color = FastTweenColor(g_glow_trail_tween_colors[2], g_glow_trail_tween_colors[3], math_random_float_range(0.0f,1.0f));

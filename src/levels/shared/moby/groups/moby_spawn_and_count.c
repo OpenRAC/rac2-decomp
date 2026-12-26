@@ -1,18 +1,11 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
 /* moby_spawn_and_count, in a unit of its own (default flags). Retail's allocation in the two
    counter blocks follows from the two callees returning a value (the unused $v0 at the call)
    and from each block taking the counter table in a pointer of its own. */
 
-/* The 0x28-byte slots of g_spawn_entry_table (hero_apply_damage.c names the same fields). */
-typedef struct {
-    int state, next, pad08[2];
-    int limit;
-    int value;
-    int pad18[4];
-} L05Slot40;
-
-extern L05Slot40 g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 extern int g_feltzin_challenge_state[] MACRO_ADDR;
 extern char *pickup_spawn_homing_variant(char *);
 
@@ -20,9 +13,9 @@ extern char *pickup_spawn_homing_variant(char *);
    its limit, and counts the spawn in the game's counters (its own one and the total). */
 void moby_spawn_and_count(char *object)
 {
-    int slot = table_find_last_used_entry(1);
+    int slot = ship_item_get_owned_level(SHIP_ITEM_MISSILE);
 
-    if (slot < 0 || g_spawn_entry_table[slot].value == g_spawn_entry_table[slot].limit) {
+    if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo) {
         int *counts;
 
         pickup_spawn_homing(object);

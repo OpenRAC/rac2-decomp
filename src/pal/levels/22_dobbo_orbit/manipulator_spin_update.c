@@ -31,9 +31,6 @@ void l22_manipulator_spin_update_pal(s32 moby_arg) {
 }
 
 
-extern s32 func_2F36F0(s32);
-extern f32 func_2F4AD0(f32, f32);
-
 /* Fires two trail effects from the ship's joints 2 and 3 toward a target point. */
 void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
     f32 joint_pos[4] __attribute__((aligned(16)));

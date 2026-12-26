@@ -1,6 +1,5 @@
 /* Updates the active interpolation records owned by this object. */
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
@@ -11,11 +10,13 @@
 #include "game/hero.h"
 #include "structs/flight_motion.h"
 #include "game/collision.h"
+#include "structs/camera.h"
+#include "globals/beam_entry.h"
+#include "structs/collision.h"
 
-typedef struct { VecQuad position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
-extern Entry05 g_beam_records[];
-extern CameraShake g_camera_l05_state;
-extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
+extern BeamEntry g_beam_records[];
+extern CameraSystem g_camera_l05_state;
+extern CollisionHit g_collision_l05_result;
 extern int g_feltzin_challenge_state[];
 extern char g_beam_burst_colors[8];
 /* The particle spawner (position, kind, velocity, color, count; four floats): the floats are
@@ -30,7 +31,7 @@ void beam_update_records(char *obj)
     int i;
     char *position;
     for (i = 0; i < 128; i++) {
-        Entry05 *record = &g_beam_records[i];
+        BeamEntry *record = &g_beam_records[i];
         FlightMotion *state;
         if (record->owner != obj) continue;
         position = (char *)&record->position;
@@ -67,11 +68,11 @@ void beam_update_records(char *obj)
             break;
         }
         if (record->hit == 0 && CollLine(record, (char *)&record->next, 4, obj, 0)) {
-            Moby *hit = g_collision_l05_result.hit;
+            Moby *hit = g_collision_l05_result.moby;
             if (hit && hit->oclass == 0xFBF /* moby class 4031 */) {
-                g_camera_l05_state.shake_duration = 30;
-                g_camera_l05_state.shake = 0.05f;
-                g_camera_l05_state.shake_timer = 0;
+                g_camera_l05_state.shake[0].frames = 30;
+                g_camera_l05_state.shake[0].amplitude = 0.05f;
+                g_camera_l05_state.shake[0].frames_max = 0;
                 hero_apply_damage(1.0f);
                 record->hit = 1;
             }
@@ -106,11 +107,11 @@ void beam_fire_burst(Moby *object)
     vec_scale_to_length(end, delta, 5.0f);
     FastVecAdd(end, end, position);
     if (CollLine(position, end, 0, object, 0)) {
-        Moby *hit = g_collision_l05_result.hit;
+        Moby *hit = g_collision_l05_result.moby;
         if (hit && hit->oclass == 0xFBF /* moby class 4031 */) {
-            g_camera_l05_state.shake = 0.05f;
-            g_camera_l05_state.shake_duration = 30;
-            g_camera_l05_state.shake_timer = 0;
+            g_camera_l05_state.shake[0].amplitude = 0.05f;
+            g_camera_l05_state.shake[0].frames = 30;
+            g_camera_l05_state.shake[0].frames_max = 0;
             hero_apply_damage(1.0f);
         }
     }

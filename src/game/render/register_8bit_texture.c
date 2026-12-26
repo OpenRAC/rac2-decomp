@@ -1,17 +1,7 @@
 #include "common.h"
+#include "globals/upload_slots.h"
 
-/* QueueGsTextureUpload: builds the 64-bit GS word for a texture upload and, while the queue has room, records the upload in the next slot. */
-typedef struct {
-    u32 clut_source;
-    u16 half4;
-    u16 cbp;
-    u32 pixel_source;
-    u8 tw;
-    u8 th;
-    u16 tbp;
-} GsTextureUploadSlot;
-
-extern GsTextureUploadSlot g_upload_slots[];
+extern UploadSlots g_upload_slots[];
 extern u32 g_palette_upload_count __attribute__((sda));
 
 /* Builds the GS TEX0 value of an 8-bit texture of size 2^width_log2 by 2^height_log2, with its
@@ -41,13 +31,13 @@ u64 register_8bit_texture(int width_log2, int height_log2, u32 clut_data, u32 te
     result = tex0 | 0x8000000000000000ULL;
     count = g_palette_upload_count;
     if (count < 0x40) {
-        g_upload_slots[count].clut_source = clut_data;
-        g_upload_slots[count].cbp = clut_address >> 8;
-        g_upload_slots[count].half4 = 0;
-        g_upload_slots[count].pixel_source = texel_data;
-        g_upload_slots[count].tw = width_log2;
-        g_upload_slots[count].th = height_log2;
-        g_upload_slots[count].tbp = texel_address >> 8;
+        g_upload_slots[count].palette = clut_data;
+        g_upload_slots[count].palette_address = clut_address >> 8;
+        g_upload_slots[count].zero = 0;
+        g_upload_slots[count].image = texel_data;
+        g_upload_slots[count].width = width_log2;
+        g_upload_slots[count].height = height_log2;
+        g_upload_slots[count].image_address = texel_address >> 8;
         g_palette_upload_count = count + 1;
     }
     return result;

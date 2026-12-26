@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "pvars/hoverbike_racer.h"
 #include "game/render.h"
-
+#include "globals/racer_trail_entry.h"
 
 extern u8 *g_moby_l04_pool;
 extern u8 *g_route_path_table[];
@@ -102,23 +102,9 @@ void race_sort_racers_by_finish_time(Moby *player) {
     }
 }
 
-
 /* Copies one quadword (16 bytes) from src to dst. */
 
-/* Eight-sample trail records; the retail loop visits 140 entries of stride 0x150. */
-typedef struct Trail {
-    float points[8][4];
-    float velocities[8][4];
-    float origin[4];
-    float *offset, *impulse;
-    short ages[8], landed[8];
-    int count, lifetime;
-    u32 colour;
-    int active;
-    char *owner;
-    int tail;
-} Trail;
-extern Trail g_racer_trail_pool[] __attribute__((sda));
+extern RacerTrailEntry g_racer_trail_pool[] __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
 extern void *g_race_controller __attribute__((sda));
 extern void trail_update_active_entries(void *);
@@ -127,7 +113,7 @@ void racer_update_trails(void)
 {
     float offset[4] __attribute__((aligned(16)));
     float floor_z, impulse_scale;
-    Trail *trail;
+    RacerTrailEntry *trail;
     float *point, *velocity;
     float gravity;
     short *age;

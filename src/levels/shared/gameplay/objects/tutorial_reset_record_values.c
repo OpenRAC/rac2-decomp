@@ -1,11 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    u8 pad0[0x14];
-    u16 *f14;
-    u8 pad1[4];
-    s32 f1C;
-} TutorialState;
+#include "globals/tutorial_points.h"
 
 typedef struct {
     u8 pad0[0x3A];
@@ -13,7 +7,7 @@ typedef struct {
     u8 pad1[4];
 } Rec;
 
-extern TutorialState g_tutorial_points;
+extern TutorialPoints g_tutorial_points;
 extern Rec *g_tfrag_render_data[1] __attribute__((sda));
 extern s32 g_tfrag_count[1] __attribute__((sda));
 
@@ -24,9 +18,9 @@ void tutorial_reset_record_values(void)
     s16 *field;
     s32 remaining;
     s32 count;
-    TutorialState *state;
+    TutorialPoints *state;
 
-    if (g_tutorial_points.f1C == 0) {
+    if (g_tutorial_points.i1_c == 0) {
         remaining = g_tfrag_count[0];
         if (remaining <= 0)
             return;
@@ -44,7 +38,7 @@ void tutorial_reset_record_values(void)
         state = &g_tutorial_points;
         count = remaining;
         do {
-            rec->f3A = state->f14[rec->f3A];
+            rec->f3A = state->bits[rec->f3A];
             rec = (Rec *)((u8 *)rec + 0x40);
             count--;
         } while (count != 0);

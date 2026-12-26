@@ -8,13 +8,7 @@
 #include "structs/moby.h"
 extern u8 g_hero_prev_position[];
 extern u8 g_hero_l12_state_records[];
-extern s32 func_315148();
-extern s32 func_32D988();
-extern s32 func_2F15C8(void *arg0);
 extern void gfx_update_color_fade_pal(void *arg0, void *arg1);
-extern s32 func_3205F8(void *arg0, s32 arg1, s32 arg2);
-extern s32 func_364DF8(s32 arg0, s32 arg1, void *arg2);
-extern f32 func_2F2950(f32 x, f32 y);
 extern s32 g_moby_list_start __attribute__((sda));
 extern s32 D_L12_001B2E9C_2;
 extern u16 *g_moby_l12_group_lists[];

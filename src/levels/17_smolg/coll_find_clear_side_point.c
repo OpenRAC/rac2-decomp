@@ -16,6 +16,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "globals/cutscene_state_data.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SmolgPathLiftVars {
@@ -54,8 +55,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 
 /* Read once as a GP macro load in a delay slot and otherwise as lui/lw, as at -G0 in retail. */
 extern int g_spark_effect_state __attribute__((sda));
-typedef struct { char pad[0x30]; int phase, frame; char gap[0x15C]; char *actor; } CutsceneState;
-extern CutsceneState g_cutscene_l17_state;
+extern CutsceneStateData g_cutscene_l17_state;
 extern Moby *g_effect_moby_list __attribute__((sda));
 typedef struct { char pad0[4]; int state; char pad1[2]; unsigned char opacity, age; } EffectTail;
 typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[0x14]; EffectTail tail; } CutsceneParticle;
@@ -63,13 +63,11 @@ typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[
    f12-f15: jitter, lo, hi, size); the interleaving gives retail's argument setup order. */
 extern CutsceneParticle *SpawnSpinningSparkParticle(void *, int, float, float, void *, float, unsigned int, float, int);
 
-
 extern char g_path_l17_table[];
 
 extern char g_path_point_template[];
 
 extern char g_path_transform_template[];
-
 
 extern void falling_object_wake_up();
 
@@ -122,7 +120,6 @@ int coll_find_clear_side_point(float *origin, float *target, void *out, void *ob
     return 0;
 }
 
-
 /* divides two sub-object measurements taken through the float accessor, scales the ratio by a fixed
    2*pi-scale constant, folds the result through two helpers and packs a colour byte into the object's
    high word */
@@ -145,7 +142,6 @@ void part_update_fading(Particle *particle)
     particle->color = (particle->color & 0x00FFFFFF)
                        + (FloatToInt(math_fabs(IntToFloat(*(int *)(extra + 0xC)) * wave)) << 24);
 }
-
 
 /* Activates the scene's effect mobys during phase 6 and emits paired sparks from the
    scene actor during two frame windows of phases 4 and 5. */
@@ -350,7 +346,6 @@ void splash_projectile_update(Moby *obj) {
     }
 }
 
-
 /* Moves a projectile one step and counts its age. When it hits something it sets off a small
    hit effect if it is young, or a bigger one if it is older. */
 void aging_projectile_update(Moby *obj) {
@@ -430,7 +425,6 @@ void aging_projectile_update(Moby *obj) {
     }
 }
 
-
 /* flashing_update is defined in platform_update_bob_sway.c: the -G8 profile of that
    unit is what makes its register allocation come out right. */
 
@@ -470,7 +464,6 @@ void platform_attach_path_to_lift(Moby *moby)
     hero->path_constrain_pending = *(unsigned short *)&vars->path_ref_D0;
 }
 
-
 /* raises the state word to 0x920 and runs a three-argument setup, or, when it is already 0x929,
    re-runs the 0x71B0 activation if the object is still unmarked */
 /* Starts a ride platform: a class 0x920 one in its first state moves on to state 1, and a class
@@ -489,7 +482,6 @@ void ride_platform_start(Moby *moby)
             falling_object_wake_up(moby);
     }
 }
-
 
 /* true for the sub-state 0x922 when the object's stage byte sits in the 2..6 window */
 /* Returns 1 while a class 0x922 platform is in one of its states 2 to 6, which is while it is
@@ -555,13 +547,11 @@ void platform_attach_path_to_transform(Moby *moby)
     hero->path_constrain_pending = *(unsigned short *)&vars->path_ref_128;
 }
 
-
 /* Stores the second argument in the object's sub-record at 0xA4. */
 void platform_set_path_index(Moby *moby, int path_index)
 {
     *(int *)(moby->pvars + 0xA4) = path_index;
 }
-
 
 /* true when the sub-object word at 0xBC holds the value two */
 /* Returns 1 when the platform's second path is in its waiting stage (stage 2). */

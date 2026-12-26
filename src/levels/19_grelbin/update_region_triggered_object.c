@@ -6,7 +6,7 @@
 
 
 extern int g_current_map_index[] MACRO_ADDR;
-extern int D_001A79F0_gp SDATA(D_001A79F0);
+extern int g_current_map_index_gp SDATA(D_001A79F0);
 
 
 extern unsigned char g_moby_nibble_table[];
@@ -15,7 +15,7 @@ extern unsigned char g_moby_nibble_table[];
 extern struct {
     unsigned char pad[0x464];
     unsigned char state[0];
-} D_L19_0021EA30;
+} g_trigger_active_table;
 
 /* Waits for the player to come near, then marks the object as used in the level's saved data and moves to its finished state. */
 void UpdateRegionTriggeredObject(Moby *moby)
@@ -42,12 +42,12 @@ void UpdateRegionTriggeredObject(Moby *moby)
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars) != 0) {
             int uid = (u16)moby->uid;
             if (uid & 1) {
-                unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (D_001A79F0_gp << 10)];
+                unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index_gp << 10)];
                 if (((*counter_byte >> 4) & 7) != 7) {
                     *counter_byte += 0x10;
                 }
             } else {
-                unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (D_001A79F0_gp << 10)];
+                unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index_gp << 10)];
                 if ((*counter_byte & 7) != 7) {
                     *counter_byte += 1;
                 }

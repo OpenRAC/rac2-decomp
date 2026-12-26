@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
+#include "globals/player_stats.h"
 
 /* SetDeathBits_us2, the USA v2.00 copy of SetDeathBits: the same C, where flag 0x1000 skips the extra-bolts draw. */
 typedef struct {
@@ -14,8 +15,7 @@ extern int g_reward_slot_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
 extern Moby *g_reward_moby_slots[2];
-typedef struct { unsigned char pad[12]; int earned, reserve, extra; unsigned char pad18[26]; unsigned char multiplier; } RewardState;
-extern RewardState g_player_stats MACRO_ADDR;
+extern PlayerStats g_player_stats MACRO_ADDR;
 extern int g_reward_counts[];
 extern short g_base_reward_table[] MACRO_ADDR, g_reward_cap_table[] MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/particle.h"
 #include "pvars/homing_projectile4467.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
@@ -16,12 +17,14 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/effect_entry.h"
+#include "structs/camera.h"
 
 extern void part_spawn_random_direction_effect(void *, float, float);
 
 extern char *part_spawn_fading_particle(void *, void *, int, int, int, int, int, int, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
-extern Hero g_camera_l05_state;
+extern CameraSystem g_camera_l05_state;
 extern unsigned char *g_part_tex_l05_by_type[];
 typedef struct {
     int v[2];
@@ -34,7 +37,6 @@ extern char *g_hit_l05_result;
 extern char *moby_get_motion_data(char *);
 
 extern void follower_set_state(char *, int);
-
 
 extern int g_feltzin_challenge_state[];
 
@@ -49,22 +51,10 @@ extern void group_free_members_and_self(char *);
 
 extern void group_layout_members_in_grid(char *);
 
-
 extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, float, int, int, int);
 
-
-typedef struct {
-    float f[38];
-    int timer;
-    char *owner;
-    int active;
-    int pad;
-    int dying;
-    int pad2;
-} Record;
-extern Record g_effect_records[24];
+extern EffectEntry g_effect_records[24];
 extern void gfx_draw_jittered_curve(char *, char *);
-
 
 extern char g_camera_l05_position[];
 extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
@@ -161,7 +151,6 @@ void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, floa
     *(int *)(motion + 0x108) = 1;
 }
 
-
 typedef struct MobyLinkRecord {
     char pad0[0x10];
     int f10;
@@ -249,16 +238,7 @@ int moby_get_state_value(char *moby)
     return motion->kind;
 }
 
-typedef struct SpawnEntry {
-    char pad0[0xC];
-    int f0C;
-    int f10;
-    int f14;
-    char pad1[0x10];
-} SpawnEntry;
-
-extern SpawnEntry g_spawn_entry_table[];
-
+extern ShipItem g_ship_items_l05[];
 
 /* Copies the default values into the working values of 15 table entries and picks one entry from a lookup. */
 void table_reset_working_values(void)
@@ -266,11 +246,11 @@ void table_reset_working_values(void)
     int i;
 
     for (i = 0; i < 15; i++)
-        g_spawn_entry_table[i].f14 = g_spawn_entry_table[i].f0C;
-    g_spawn_entry_table[7].f14 = g_spawn_entry_table[7].f0C;
-    g_spawn_entry_table[13].f14 = g_spawn_entry_table[13].f0C;
-    i = table_find_last_used_entry(6);
-    g_spawn_entry_table[i].f14 = g_spawn_entry_table[i].f10;
+        g_ship_items_l05[i].ammo = g_ship_items_l05[i].start_ammo;
+    g_ship_items_l05[SHIP_ITEM_BOOST].ammo = g_ship_items_l05[SHIP_ITEM_BOOST].start_ammo;
+    g_ship_items_l05[SHIP_ITEM_BOOST_2].ammo = g_ship_items_l05[SHIP_ITEM_BOOST_2].start_ammo;
+    i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+    g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
 }
 
 /* Emits count pairs of particles at position, jittering it each time; each pair drifts at a random
@@ -318,8 +298,8 @@ void record_update_owned_effects(char *owner)
 {
     int i;
     for (i = 0; i < 24; i++) {
-        Record *record = &g_effect_records[i];
-        float *position = &record->f[12];
+        EffectEntry *record = &g_effect_records[i];
+        float *position = &record->unk_000[12];
         if (record->owner == owner) {
             gfx_draw_jittered_curve(owner, (char *)record);
             if (record->active == 0) {
@@ -340,42 +320,42 @@ void record_animate_owned(Moby *moby)
     int i;
     HomingProjectile4467Vars *pvars = moby->pvars;
     for (i = 0; i < 24; i++) {
-        Record *record = &g_effect_records[i];
+        EffectEntry *record = &g_effect_records[i];
         if (record->owner == moby) {
-            Record *p = record;
-            float *end = &p->f[16];
-            float *pos = &p->f[8];
-            p->f[8] += math_random_float_range(-0.1f, 0.1f);
-            p->f[9] += math_random_float_range(-0.1f, 0.1f);
-            p->f[10] += math_random_float_range(-0.1f, 0.1f);
+            EffectEntry *p = record;
+            float *end = &p->unk_000[16];
+            float *pos = &p->unk_000[8];
+            p->unk_000[8] += math_random_float_range(-0.1f, 0.1f);
+            p->unk_000[9] += math_random_float_range(-0.1f, 0.1f);
+            p->unk_000[10] += math_random_float_range(-0.1f, 0.1f);
             FastVecSub(delta, end, pos);
             qcopy(pos, moby->position);
             FastVecAdd(end, pos, delta);
             if (p->active) {
-                p->f[20] = FastAddRotations(p->f[20], p->f[23] * 100.0f);
-                p->f[21] = FastAddRotations(p->f[21], p->f[24] * 100.0f);
-                p->f[22] = FastAddRotations(p->f[22], p->f[25] * 100.0f);
-                p->f[29] = FastAddRotations(p->f[29], p->f[32] * 100.0f);
-                p->f[30] = FastAddRotations(p->f[30], p->f[33] * 100.0f);
-                p->f[31] = FastAddRotations(p->f[31], p->f[34] * 100.0f);
+                p->unk_000[20] = FastAddRotations(p->unk_000[20], p->unk_000[23] * 100.0f);
+                p->unk_000[21] = FastAddRotations(p->unk_000[21], p->unk_000[24] * 100.0f);
+                p->unk_000[22] = FastAddRotations(p->unk_000[22], p->unk_000[25] * 100.0f);
+                p->unk_000[29] = FastAddRotations(p->unk_000[29], p->unk_000[32] * 100.0f);
+                p->unk_000[30] = FastAddRotations(p->unk_000[30], p->unk_000[33] * 100.0f);
+                p->unk_000[31] = FastAddRotations(p->unk_000[31], p->unk_000[34] * 100.0f);
             } else {
-                p->f[20] = FastAddRotations(p->f[20], p->f[23] * 50.0f);
-                p->f[21] = FastAddRotations(p->f[21], p->f[24] * 50.0f);
-                p->f[22] = FastAddRotations(p->f[22], p->f[25] * 50.0f);
-                p->f[29] = FastAddRotations(p->f[29], p->f[32] * 50.0f);
-                p->f[30] = FastAddRotations(p->f[30], p->f[33] * 50.0f);
-                p->f[31] = FastAddRotations(p->f[31], p->f[34] * 50.0f);
+                p->unk_000[20] = FastAddRotations(p->unk_000[20], p->unk_000[23] * 50.0f);
+                p->unk_000[21] = FastAddRotations(p->unk_000[21], p->unk_000[24] * 50.0f);
+                p->unk_000[22] = FastAddRotations(p->unk_000[22], p->unk_000[25] * 50.0f);
+                p->unk_000[29] = FastAddRotations(p->unk_000[29], p->unk_000[32] * 50.0f);
+                p->unk_000[30] = FastAddRotations(p->unk_000[30], p->unk_000[33] * 50.0f);
+                p->unk_000[31] = FastAddRotations(p->unk_000[31], p->unk_000[34] * 50.0f);
             }
-            p->f[0] = FastCos(p->f[20]) * p->f[26];
-            p->f[1] = FastSin(p->f[21]) * p->f[27];
-            p->f[2] = -FastSin(p->f[22]) * p->f[28];
-            p->f[4] = FastCos(p->f[29]) * p->f[35];
-            p->f[5] = FastSin(p->f[30]) * p->f[36];
-            p->f[6] = -FastSin(p->f[31]) * p->f[37];
+            p->unk_000[0] = FastCos(p->unk_000[20]) * p->unk_000[26];
+            p->unk_000[1] = FastSin(p->unk_000[21]) * p->unk_000[27];
+            p->unk_000[2] = -FastSin(p->unk_000[22]) * p->unk_000[28];
+            p->unk_000[4] = FastCos(p->unk_000[29]) * p->unk_000[35];
+            p->unk_000[5] = FastSin(p->unk_000[30]) * p->unk_000[36];
+            p->unk_000[6] = -FastSin(p->unk_000[31]) * p->unk_000[37];
             if (pvars->is_fast)
-                lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.55f);
+                lerp_vector(&p->unk_000[12], &p->unk_000[8], &p->unk_000[16], 0.55f);
             else
-                lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.4f);
+                lerp_vector(&p->unk_000[12], &p->unk_000[8], &p->unk_000[16], 0.4f);
             if (fast_dec_word_timer(&p->active)) {
                 if (p->dying == 0) p->dying = 1;
                 if (fast_dec_word_timer(&p->timer)) p->owner = 0;
@@ -424,7 +404,7 @@ void EmitScaledParticleBurst(Moby *moby)
         part_spawn_fading_particle(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055555909872055f);
     }
 
-    hero_yaw = fast_arc_tan(g_camera_l05_state.motion.resolved_velocity_xy[0] - moby->position[0], g_camera_l05_state.motion.resolved_velocity_xy[1] - moby->position[1]);
+    hero_yaw = fast_arc_tan(g_camera_l05_state.pos[0] - moby->position[0], g_camera_l05_state.pos[1] - moby->position[1]);
     sign = 1;
     for (k = 0; (float)k < (float)pvars->c2c * 3.0f + (float)(pvars->is_bright * 10); k++) {
         float scale, elevation, yaw_offset;
@@ -507,7 +487,6 @@ extern char *g_feltzin_enemy_table __attribute__((sda));
 
 extern void moby_init_spawned_sub_object(char *, int);
 
-
 /* Initializes a moby of the space challenge: sets its state to 1 and scale to 0.06, clears its
    pvars timers, and places it at a random point in a sphere around the center of the spawn
    cuboid that the challenge state selects. */
@@ -545,9 +524,7 @@ void math_random_point_in_box_transformed(float *out, char *matrix)
     FastVecAdd(out, out, matrix + 0x30);
 }
 
-
 extern float *moby_get_target_info(char *a0);
-
 
 extern void moby_rotate_toward_vector(void *a0, void *a1, void *a2, void *a3,
                               float f0, float f1, float f2, void *a4);
@@ -574,7 +551,6 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby 
     FastVecAdd(aim_point, (float *)(target->position), lead_offset);
     moby_rotate_toward_vector(position, direction, aim_point, spring_state, f0, f1, f2, lead_direction);
 }
-
 
 /* Rotates an object onto a vector: builds the axis vectors, then hands the object a
    quaternion-like value scaled by the angle it makes with the target. */

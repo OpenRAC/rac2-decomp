@@ -93,8 +93,9 @@ typedef struct ReceiverBotVars {
     /* 0x3E9 */ u8 dies_with_mission;
     /* 0x3EA */ u8 unk_3EA[0x6];
     /* 0x3F0 */ s32 sound; /* its voice in the sound state, -1: none */
+    /* 0x3F4 */ u8 pad_3F4[0xC];
 } ReceiverBotVars;
 
-typedef char ReceiverBotVarsSizeCheck[(sizeof(ReceiverBotVars) == 0x3F4) ? 1 : -1];
+typedef char ReceiverBotVarsSizeCheck[(sizeof(ReceiverBotVars) == 0x400) ? 1 : -1];
 
 #endif /* PVARS_RECEIVER_BOT_H */

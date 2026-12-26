@@ -4,6 +4,7 @@
 #include "enums/item_id.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/usage_stat.h"
 
 /* region_scan_objects_pal, the PAL copy of region_scan_objects: the same C, where the clock is scaled
    for 50 Hz and its limit goes from 432000 to 360000 frames. In a unit of its own for the same
@@ -12,8 +13,7 @@
    end of the 0xD0F test, where the class is still live in $v0, and the byte takes $v1. */
 
 extern unsigned char g_game_flag_table[];
-typedef struct { char pad[0x1bc]; unsigned short flag; char pad2[2]; unsigned int time; } DobboClock;
-extern DobboClock g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 typedef struct { char pad[0x2c0]; int first; char pad2[0x11c]; int second; char pad3[0x20]; int third; char pad4[0x24]; unsigned short flag; } DobboDialogue;
 extern DobboDialogue g_subtitle_history;
 extern int g_subtitle_pending_word;
@@ -127,7 +127,7 @@ void region_scan_objects_pal(Moby *moby)
         }
     }
     if (IsPointInCuboid((g_hero.motion.pos), vars->region[3])) {
-        if ((!g_progress_statistics.flag || (((int)(g_frame_counter) * 5 + 2) / 6) - g_progress_statistics.time > 360000) &&
+        if ((!g_progress_statistics[37].count || (((int)(g_frame_counter) * 5 + 2) / 6) - g_progress_statistics[37].last_time > 360000) &&
             g_game_flag_table[0x7d] < 3 && !vars->hint14) {
             if (g_subtitle_history.first >= 0)
                 subtitle_request_voice_line_pal(0x9e3, 0x3a);

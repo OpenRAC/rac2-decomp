@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
 extern struct Moby *pickup_spawn_homing(struct Moby *caller);
 extern struct Moby *space_pickup_spawn(struct Moby *object);
-extern int table_find_last_used_entry(int index);
+extern int ship_item_get_owned_level(int index);
 
-/* Reward slots: a spawn kind is available while value has not reached limit. */
-typedef struct { char pad[16]; int limit, value; char tail[16]; } RewardSlot;
-extern RewardSlot g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 /* Spawn counters: [22..27] per kind, [28] the total. */
 extern int g_feltzin_challenge_state[];
 extern int g_current_map_index __attribute__((sda));
@@ -28,32 +27,32 @@ void space_drop_random_bonus(char *object, int bonus)
     if (math_random_int_below(4) == 0) {
         switch (math_random_int_below(48)) {
         case 0: case 1: case 2: case 3:
-            slot = table_find_last_used_entry(6);
-            if (slot < 0 || g_spawn_entry_table[slot].value == g_spawn_entry_table[slot].limit)
+            slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+            if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo)
                 goto ordinary;
             space_pickup_spawn(object);
             g_feltzin_challenge_state[24]++;
             g_feltzin_challenge_state[28]++;
             break;
         case 5:
-            slot = table_find_last_used_entry(2);
-            if (slot < 0 || g_spawn_entry_table[slot].value == g_spawn_entry_table[slot].limit)
+            slot = ship_item_get_owned_level(SHIP_ITEM_TORPEDO);
+            if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_a(object);
             g_feltzin_challenge_state[26]++;
             g_feltzin_challenge_state[28]++;
             break;
         case 6:
-            slot = table_find_last_used_entry(3);
-            if (slot < 0 || g_spawn_entry_table[slot].value == g_spawn_entry_table[slot].limit)
+            slot = ship_item_get_owned_level(SHIP_ITEM_MINE);
+            if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_b(object);
             g_feltzin_challenge_state[22]++;
             g_feltzin_challenge_state[28]++;
             break;
         case 7:
-            slot = table_find_last_used_entry(4);
-            if (slot < 0 || g_spawn_entry_table[slot].value == g_spawn_entry_table[slot].limit) {
+            slot = ship_item_get_owned_level(SHIP_ITEM_NUKE);
+            if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo) {
         case 4:
         fallback:
                 moby_spawn_and_count(object);

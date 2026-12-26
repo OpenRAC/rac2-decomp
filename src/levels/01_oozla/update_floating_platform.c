@@ -6,7 +6,6 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height(void);
 extern void STUB_printf(const char *, ...);
@@ -40,7 +39,6 @@ extern float g_swing_max_radius __attribute__((sda));
 extern float g_swing_sink_height_limit __attribute__((sda));
 extern float g_swing_sink_speed __attribute__((sda));
 extern float g_swing_rise_speed __attribute__((sda));
-
 /* Floating platform. It bobs on the water, tilts under the hero and is pushed away from nearby platforms. */
 void UpdateFloatingPlatform(Moby *moby)
 {
@@ -86,7 +84,7 @@ void UpdateFloatingPlatform(Moby *moby)
         anchor[2]=moby->position[2];
         vec_scale_to_length(target,((u8 *)vars->attached)+0xC0,5.0f);
         FastVecAdd(target,target,((u8 *)vars->attached)+0x10);
-        if(((Hero *)&g_hero)->air_frames==0 && ((Hero *)&g_hero)->ground_moby==moby) {
+        if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
             float dotX,dotY,y,x,scale;
             FastVecSub(delta,((Hero *)&g_hero)->motion.pos,moby->position);
             dotX=FastVecDot(delta,moby->rot_rows);

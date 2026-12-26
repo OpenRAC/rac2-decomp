@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "globals/linked_moby_entry.h"
 /* eased_platform_update (UpdateMoby_4687): a platform that eases from its start
  * position to path point state[0x80] of g_linked_moby_table.  Mode 0 records the start
  * (or, when already triggered, jumps straight to the end and retires the moby),
@@ -21,8 +22,7 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_group_l20_member_table __attribute__((sda));
 extern u8 g_moby_group_flags[][16] __attribute__((nosda));
 extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
-typedef struct { u8 pad[0x30]; VecQuad pos; u8 pad2[0x30]; VecQuad rot; } PathPoint;
-extern PathPoint *g_linked_moby_table;
+extern LinkedMobyEntry *g_linked_moby_table;
 
 extern void hero_exit_vehicle_mode_us2(s32);
 

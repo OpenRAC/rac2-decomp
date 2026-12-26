@@ -1,15 +1,14 @@
 #include "common.h"
 #include "structs.h"
 #include "game/gameplay.h"
+#include "globals/r1_d00156980.h"
 #include <stdarg.h>
-
 
    /* CreateSema */
 
      /* DeleteSema */
 
 typedef signed int s32_1B4C8;
-
 
 extern int r1_D_0012FDA4;
 
@@ -24,21 +23,11 @@ struct SifFileSlot {
     s32 reservedC;
 };
 
-
-typedef struct {
-    int sema;
-    int result;
-    int size;
-    int handle;
-    int slot;
-} CloseState;
-
-extern CloseState r1_D_00156980;
+extern R1D00156980 r1_D_00156980;
 
 extern char r1_D_001575C0[];
 
 extern char r1_D_00158080[];
-
 
 struct SemaphoreParameters2 {
     s32 count;
@@ -87,7 +76,6 @@ extern s32 r1_func_0011BC70_1C5C0(void) __asm__("func_0011DDC8");
 extern s32 r1_func_00118C70_1C5C0(struct SemaphoreParameters2 *) __asm__("r1_func_00118C70");
 
 extern s32 r1_func_00118C80_1C5C0(s32) __asm__("r1_func_00118C80");
-
 
 /* rac1-decomp src/core/00119D88.c: func_0011C5C0 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/sdk/library/sceRead.c, sceRead. */
@@ -163,7 +151,6 @@ s32 sceRead(s32 fd, void *buffer, s32 length)
     r1_func_00118C80_1C5C0(completion_semaphore);
     return result;
 }
-
 
 extern int g_iop_remote_cmd_state;
 extern char g_iop_remote_rpc_client[];

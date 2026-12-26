@@ -14,7 +14,7 @@ extern int g_hero_vehicle_mode;
 extern struct {
     u8 reserved[0x158];
     float yaw;
-} D_L20_001B9E80;
+} g_camera_l20_state;
 extern u32 g_frame_l20_counter;
 extern float g_turret_l20_shot_speed __attribute__((sda));
 extern float g_turret_l20_muzzle_offset[4] SDATA(D_L20_001B2430);
@@ -59,7 +59,7 @@ void UpdateTargetedProjectileBursts(Moby *moby)
                 state->aim.moby = selected;
                 qcopy(aim, selected + 0x10);
             }
-            angle = FastAddRotations(g_hero_l20_extra_state.yaw, math_random_signed_float_range(20.0f, 70.0f) * 0.017453294f);
+            angle = FastAddRotations(g_camera_l20_state.yaw, math_random_signed_float_range(20.0f, 70.0f) * 0.017453294f);
             radius = math_random_float_range(5.0f, 15.0f);
             savedHeight = state->goal[2];
             state->goal[0] = FastCos(angle) * radius;

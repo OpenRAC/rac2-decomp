@@ -1,16 +1,8 @@
 #include "common.h"
 #include "structs/music.h"
+#include "structs/disc_table.h"
 
-/* music_Transition, apart from path_follow_nodes.c for its flag: retail keeps the success
-   path's `return 1` in a block of its own after the call, which needs
-   -frac2-keep-block-order (no cygnus_merge_blocks). */
-
-typedef struct { int offset, size; } SoundEntry;
-
-typedef struct { char pad[0x52fc]; int base; SoundEntry entries[1]; } SoundTable;
-
-
-extern int g_copy_setup_data[];
+extern int g_disc_table[];
 
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
@@ -27,13 +19,13 @@ extern void request_store_result_move_to_done(int, long);
 int snd_start_music_transition(int track, int index, int mode, int volume)
 {
     MusicStreamState *s = &g_music_state;
-    SoundTable *d;
+    DiscTable *d;
     long first;
     int offset;
 
     if (s->transition.handle == 0) {
-        d = (SoundTable *)g_copy_setup_data;
-        offset = d->entries[index].offset;
+        d = (DiscTable *)g_disc_table;
+        offset = d->level_sounds[index].sector;
         if (offset) {
             s->transition.flags = mode;
             s->transition.handle = STREAM_PENDING;
@@ -43,7 +35,7 @@ int snd_start_music_transition(int track, int index, int mode, int volume)
             s->transition.state = STREAM_STARTING;
             s->transition.crossfade_enabled = 1;
             s->transition.volume = volume;
-            first = offset + d->base;
+            first = offset + d->level_sound_base;
             snd_PlayVAGStreamByLocEx_CB(first, 0, 0, 0, (short)volume, 0, 1, 0, 0, 32,
                           request_store_result_move_to_done, (unsigned int)&s->transition);
         } else {

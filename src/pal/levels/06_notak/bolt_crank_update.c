@@ -6,6 +6,8 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "globals/level_collected_flags.h"
+#include "globals/hero_position.h"
 
 extern int PadPressedWithin(u32 mask, int, void *out);
 extern void divide_vector_xyz(void *, void *, float);
@@ -18,16 +20,14 @@ extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
 extern char g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_cheat_mirrored_hero;
-typedef struct { char pad[0x464]; unsigned char collected[0]; } CrankLevelState;
-extern CrankLevelState g_level_collected_flags;
-typedef struct { float position[4]; float rotation[4]; } CrankCamera;
-extern CrankCamera g_hero_l06_position;
+extern LevelCollectedFlags g_level_collected_flags;
+extern HeroPosition g_hero_l06_position;
 extern char g_record_label[];
 extern char *g_region_table MACRO_ADDR, *g_target_l06_list[];
 extern int g_camera_l06_state_ptr[];
-extern int D_001A79F0_gp SDATA(D_001A79F0);
+extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_hero_spring_distance SDATA(D_L06_001B06E8);
-extern char *D_L06_001B290C_sda SDATA(D_L06_001B290C);
+extern char *g_region_table_sda SDATA(D_L06_001B290C);
 extern int hero_l00_set_move_state_pal(int,int);
 extern void object_set_kind_five_settings(float,float);
 extern void record_add_or_update_entry(void *,int,void *,int,void *);
@@ -90,7 +90,7 @@ used:
             obj->position[2]+=0.010000001f;
             if(obj->position[2]>=*(float *)((u8 *)ctx + 0x3C)) obj->position[2]=*(float *)((u8 *)ctx + 0x3C);
         } else if(*(int *)((u8 *)ctx + 0x38)) {
-            if(*(int *)((u8 *)ctx + 0x34)!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(D_001A79F0_gp<<4)))&0x80)) {
+            if(*(int *)((u8 *)ctx + 0x34)!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
                 record_add_or_update_entry(ctx,4,obj,2,g_record_label); moby_mark_table_entry_flagged(obj->mission);
                 if(*(int *)((u8 *)ctx + 0x34)!=-1) level_capture_checkpoint_state(g_region_table+(*(int *)((u8 *)ctx + 0x34)<<7)+0x30,g_region_table+(*(int *)((u8 *)ctx + 0x34)<<7)+0x70);
             }
@@ -116,9 +116,9 @@ used:
                     if((*save&7)!=7) ++*save;
                 }
                 PlayMobySound(0,0,obj);
-                if(*(int *)((u8 *)ctx + 0x34)!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(D_001A79F0_gp<<4)))&0x80)) {
+                if(*(int *)((u8 *)ctx + 0x34)!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
                     record_add_or_update_entry(ctx,4,obj,2,g_record_label); moby_mark_table_entry_flagged(obj->mission);
-                    if(*(int *)((u8 *)ctx + 0x34)!=-1) level_capture_checkpoint_state(D_L06_001B290C_sda+(*(int *)((u8 *)ctx + 0x34)<<7)+0x30,D_L06_001B290C_sda+(*(int *)((u8 *)ctx + 0x34)<<7)+0x70);
+                    if(*(int *)((u8 *)ctx + 0x34)!=-1) level_capture_checkpoint_state(g_region_table_sda+(*(int *)((u8 *)ctx + 0x34)<<7)+0x30,g_region_table_sda+(*(int *)((u8 *)ctx + 0x34)<<7)+0x70);
                 }
             }
             cam_set_mode_state(3); break;

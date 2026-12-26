@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "structs/vector.h"
 
 #include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
@@ -9,7 +10,7 @@ typedef struct {
     int b;
     float c;
     float d;
-} Vec4;
+} WordVec;
 typedef struct {
     u8 pad000[0x80];
     u8 area080[0x218 - 0x80];
@@ -29,7 +30,7 @@ typedef struct {
 void hero_update_lean_reference_pal(void)
 {
     u8 scratch[64];
-    Vec4 A, B, C;
+    WordVec A, B, C;
     float hi = 0.050400004f;
     float lo = 0.43200004f;
 

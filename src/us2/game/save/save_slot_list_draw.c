@@ -2,6 +2,8 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "globals/save_slot_rows.h"
+#include "structs/menu.h"
 /* save_slot_list_draw_us2, the USA v2.00 copy of save_slot_list_draw (src/game/render/draw_menu_check_box.c): the same C, where
    the score line prints the plain number right aligned in a column through text_draw_right_aligned_medium and then
    draws a separator string every three digits, a comma or, in languages 3 to 5, a full stop. The
@@ -10,29 +12,18 @@
    the digit-count loop's first test. */
 extern void SetupGifPaging(int);
 extern int g_save_menu_screen;
-extern char g_menu_system[];
-
-/* One save-slot summary row of the save context at g_memcard_state (28 bytes). */
-typedef struct {
-    int state;              /* -1: empty slot */
-    int score;
-    int extra;
-    int ticks;              /* play time, 60 per second */
-    unsigned char pad[4];
-    unsigned char date[4];
-    int unknown;
-} SaveRow;
+extern MenuSystem g_menu_system;
 
 typedef struct {
     int head[12];
-    SaveRow records[4];     /* g_save_slot_rows */
+    SaveSlotRows records[4];     /* g_save_slot_rows */
     unsigned char gap[0x15C - 0xA0];
     int mode;
     int unknown160;
     int selected;
 } SaveData;
 
-extern SaveRow g_save_slot_rows[];
+extern SaveSlotRows g_save_slot_rows[];
 
 /* GP-relative layout coefficients of the save-slot panel. */
 extern int g_save_slot_line_height __attribute__((sda)); /* line height */
@@ -69,7 +60,7 @@ extern char g_str_score_plain_format_2[] NOT_SDA;               /* "." */
 int save_slot_list_draw_us2(char *menu)
 {
     char text[80];
-    SaveRow *record;
+    SaveSlotRows *record;
     SaveData *context;
     int y, hours, minutes, score, extra, color, i;
     int digits, rest, comma, language, offset_x, offset_y;
@@ -85,7 +76,7 @@ int save_slot_list_draw_us2(char *menu)
     for (i = 0; i < 4; i++) {
         record = &g_save_slot_rows[i];
         context = (SaveData *)((char *)g_save_slot_rows - 0x30);
-        if (context->mode >= 3 || context->selected >= 0 || *(int *)(g_menu_system + 0x164) <= 10 || context->head[2] != 2) {
+        if (context->mode >= 3 || context->selected >= 0 || g_menu_system.card_idle_frames <= 10 || context->head[2] != 2) {
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;

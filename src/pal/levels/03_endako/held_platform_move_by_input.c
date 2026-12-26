@@ -16,7 +16,7 @@
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
-extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
+extern float g_camera_l03_yaw NOT_SDA, g_collision_hit_height NOT_SDA;
 /* Moves the held platform from the stick input, with braking, and keeps its sound and ground check up to date. (PAL: 50 Hz timings) */
 void held_platform_move_by_input_pal(Moby *moby)
 {
@@ -27,7 +27,7 @@ void held_platform_move_by_input_pal(Moby *moby)
     int id;
     if(moby->state==2) {
         *(VecQuad *)c=0;
-        c[2]=FastAddRotations(g_hero_l03_aux_state,g_held_platform_turn_degrees*0.017453294f);
+        c[2]=FastAddRotations(g_camera_l03_yaw,g_held_platform_turn_degrees*0.017453294f);
         *(VecQuad *)(b)=*(VecQuad *)(c);
         euler_rotation_basis(scratch.m,b);
         qcopy(a,(&g_hero.stick_x));

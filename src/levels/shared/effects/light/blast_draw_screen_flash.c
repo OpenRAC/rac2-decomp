@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,6 +12,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "structs/camera.h"
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
@@ -32,11 +32,9 @@ extern int g_vram_zbuffer_restore_address;
 
 extern short g_screen_adjust_offsets[];
 
-
 extern char g_fading_moby_list[];
 
 extern int g_fading_moby_count;
-
 
 /* Draws a white screen flash over the whole screen, using the blast's current brightness. */
 void blast_draw_screen_flash(Moby *object)
@@ -192,7 +190,7 @@ void blast_draw_ring_mesh_small(Moby *object)
 
 typedef float BlastVector[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern char *g_blast_effect_records __attribute__((sda));
 extern char *g_blast_l00_pool;
 extern int *g_blast_l00_ripple_particles[] MACRO_ADDR;
@@ -250,9 +248,9 @@ void mini_nuke_blast_update(Moby *object)
         qcopy(query,center);
         query[3]=2.0f;
         if(fast_bsphere_check(query,100.0f)!=-1) {
-            g_camera_l00_state.shake=0.45f;
-            g_camera_l00_state.shake_duration=40;
-            g_camera_l00_state.shake_timer=0;
+            g_camera_l00_state.shake[0].amplitude=0.45f;
+            g_camera_l00_state.shake[0].frames=40;
+            g_camera_l00_state.shake[0].frames_max=0;
         }
     }
     case 1: {

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/hero.h"
@@ -12,6 +11,7 @@
 #include "game/audio.h"
 #include "game/particles.h"
 #include "game/camera.h"
+#include "structs/camera.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 /* Partial current dispatch context; the payload's full extent is not inferred. */
@@ -19,7 +19,7 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled, count, kind; u8 reserved_1b[0x65]; u8 payload[1];
 } DispatchContext;
 typedef unsigned long DispatchFlags;
-extern CameraShake g_camera_l02_state;
+extern CameraSystem g_camera_l02_state;
 #define EFFECT (&g_camera_l02_state)
 extern float g_chainblade_angle_step __attribute__((sda));
 extern float g_chainblade_landing_point[4];
@@ -142,7 +142,7 @@ void chainblade_update(Moby *self)
             moby_l01_turn_toward_target(self,(char *)target);
         else chainblade_pick_idle_anim(self,1);
         if ((self->seq==1 && frame>1.0f && frame<3.0f) || (frame>16.0f && frame<18.0f)) {
-            EFFECT->shake=0.05f; EFFECT->shake_duration=25; EFFECT->shake_timer=0;
+            EFFECT->shake[0].amplitude=0.05f; EFFECT->shake[0].frames=25; EFFECT->shake[0].frames_max=0;
         }
         if (distance<9.0f && FastDiffRots(yaw,self->rot[2])<0.087266475f
                 && frame>3.0f && frame<15.0f) SET_MODE(7,1);
@@ -173,7 +173,7 @@ void chainblade_update(Moby *self)
             events=moby_dispatch_action_by_kind(self,(void *)&((ChainbladeVars *)state)->reaction.fade.timer);
             if ((events&2)==2) if (chainblade_should_take_off(self) || chainblade_is_helper_ready(self)) SET_MODE(19,1); else SET_MODE(6,1);
         } else if (frame>95.0f && frame<97.0f) {
-            EFFECT->shake=0.4f; EFFECT->shake_duration=25; EFFECT->shake_timer=0;
+            EFFECT->shake[0].amplitude=0.4f; EFFECT->shake[0].frames=25; EFFECT->shake[0].frames_max=0;
         } else if (frame>110.0f) SET_MODE(9,-1);
         if (vec_distance_xy(self->position,arenaPosition)>18.0f)
             qcopy(self->position, position);
@@ -341,7 +341,7 @@ void chainblade_update(Moby *self)
             if (((ChainbladeVars *)state)->is_blocked) { anim_start_blended(self,4,0,3); (((ChainbladeVars *)state)->reaction.phase)=0; SET_MODE(8,3); }
             else SET_MODE(6,1);
             if (self->seq==18 && frame>8.0f && frame<10.0f) {
-                EFFECT->shake=0.2f; EFFECT->shake_duration=25; EFFECT->shake_timer=0;
+                EFFECT->shake[0].amplitude=0.2f; EFFECT->shake[0].frames=25; EFFECT->shake[0].frames_max=0;
             }
         }
         break;

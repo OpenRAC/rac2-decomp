@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "globals/particle_template.h"
 
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
@@ -14,14 +15,13 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { VecQuad beam; HitInfo request; VecQuad closest; } LaserWorkspace;
 extern char *g_aim_target_moby;
 extern char *g_sweeping_laser_target_a MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
-extern Quad16 g_particle_template MACRO_ADDR;
+extern ParticleTemplate g_particle_template MACRO_ADDR;
 extern void DrawBeamQuads(void *);
-extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
+extern void make_hit_descriptor(char *,int,int,float,ParticleTemplate *);
 extern void tracked_moby_set_state_pal(int,int);
 extern void global_object_start_pal(char *,int);
 

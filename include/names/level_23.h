@@ -541,7 +541,7 @@
 #define g_trail_effect_cursors                 D_L23_001B3980
 #define g_star_quad_scale                      D_L23_001B39D0
 #define g_spinning_quad_scale                  D_L23_001B39D8
-#define g_hero_l23_state_block                 D_L23_001BA500
+#define g_camera_l23_state                     D_L23_001BA500
 #define g_camera_l23_position                  D_L23_001BA640
 #define g_boss_part_transform_rows             D_L23_001BA870
 #define g_give_trigger_request_queue           D_L23_001C0840

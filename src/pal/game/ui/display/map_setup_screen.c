@@ -2,6 +2,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "globals/map_coefficient_table2.h"
+#include "globals/map_endpoint_entry.h"
 /* map_setup_screen_pal: PAL copy of map_setup_screen (src/game/ui/display/map_setup_screen.c),
  * the map screen setup, with the same flags. */
 extern unsigned int save_test_flag_bit(int);
@@ -16,13 +18,11 @@ typedef struct {
     MapFile files1[28]; /* 0x15D0 */
 } MapToc;
 extern char D_0014B5C0_1[];
-typedef struct { float x0, y0, x1, y1, u0, v0, u1, v1; } UiMapEndpoints;
-typedef struct { float ax, bx, ay, by; } UiMapCoefficients;
 extern int g_map_overlay_pairs[][2];
-extern UiMapEndpoints g_map_endpoint_table[];
-extern UiMapCoefficients g_map_coefficient_table_2[];
-extern UiMapEndpoints D_001A9490_gp[2] SDATA(D_001A9490);
-extern UiMapCoefficients D_001A94E8_gp[2] SDATA(D_001A94E8);
+extern MapEndpointEntry g_map_endpoint_table[];
+extern MapCoefficientTable2 g_map_coefficient_table_2[];
+extern MapEndpointEntry g_ui_map_endpoint_pairs_gp[2] SDATA(D_001A9490);
+extern MapCoefficientTable2 g_ui_map_coefficients_gp[2] SDATA(D_001A94E8);
 extern unsigned char g_map_mode_flags[] MACRO_ADDR;
 extern char *g_map_scratch_buffer __attribute__((nosda));
 extern char g_str_map_gfx_alloc_name[], g_str_map_hud_alloc_name[];
@@ -52,37 +52,37 @@ void map_setup_screen_pal(void)
     map_set_current_and_refresh(D_001A7A78_3[0]);
     { int i; for (i = 0; i < 21; i++) {
         float sx, sy;
-        x0 = g_map_endpoint_table[i].x0;
-        y0 = g_map_endpoint_table[i].y0;
-        x1 = g_map_endpoint_table[i].x1;
-        y1 = g_map_endpoint_table[i].y1;
-        u0 = g_map_endpoint_table[i].u0;
-        v0 = g_map_endpoint_table[i].v0;
-        u1 = g_map_endpoint_table[i].u1;
-        v1 = g_map_endpoint_table[i].v1;
+        x0 = g_map_endpoint_table[i].unk_000;
+        y0 = g_map_endpoint_table[i].unk_004;
+        x1 = g_map_endpoint_table[i].unk_008;
+        y1 = g_map_endpoint_table[i].unk_00C;
+        u0 = g_map_endpoint_table[i].unk_010;
+        v0 = g_map_endpoint_table[i].unk_014;
+        u1 = g_map_endpoint_table[i].unk_018;
+        v1 = g_map_endpoint_table[i].unk_01C;
         sx = (u0 - u1) / (x0 - x1);
         sy = (v0 - v1) / (y0 - y1);
-        g_map_coefficient_table_2[i].bx = sx;
-        g_map_coefficient_table_2[i].ax = u0 - sx * x0;
-        g_map_coefficient_table_2[i].by = sy;
-        g_map_coefficient_table_2[i].ay = v0 - sy * y0;
+        g_map_coefficient_table_2[i].unk_004 = sx;
+        g_map_coefficient_table_2[i].unk_000 = u0 - sx * x0;
+        g_map_coefficient_table_2[i].unk_00C = sy;
+        g_map_coefficient_table_2[i].unk_008 = v0 - sy * y0;
     } }
     { int i; for (i = 0; i < 2; i++) {
         float sx, sy;
-        x0 = D_001A9490_gp[i].x0;
-        y0 = D_001A9490_gp[i].y0;
-        x1 = D_001A9490_gp[i].x1;
-        y1 = D_001A9490_gp[i].y1;
-        u0 = D_001A9490_gp[i].u0;
-        v0 = D_001A9490_gp[i].v0;
-        u1 = D_001A9490_gp[i].u1;
-        v1 = D_001A9490_gp[i].v1;
+        x0 = g_ui_map_endpoint_pairs_gp[i].unk_000;
+        y0 = g_ui_map_endpoint_pairs_gp[i].unk_004;
+        x1 = g_ui_map_endpoint_pairs_gp[i].unk_008;
+        y1 = g_ui_map_endpoint_pairs_gp[i].unk_00C;
+        u0 = g_ui_map_endpoint_pairs_gp[i].unk_010;
+        v0 = g_ui_map_endpoint_pairs_gp[i].unk_014;
+        u1 = g_ui_map_endpoint_pairs_gp[i].unk_018;
+        v1 = g_ui_map_endpoint_pairs_gp[i].unk_01C;
         sx = (u0 - u1) / (x0 - x1);
-        D_001A94E8_gp[i].bx = sx;
-        D_001A94E8_gp[i].ax = u0 - sx * x0;
+        g_ui_map_coefficients_gp[i].unk_004 = sx;
+        g_ui_map_coefficients_gp[i].unk_000 = u0 - sx * x0;
         sy = (v0 - v1) / (y0 - y1);
-        D_001A94E8_gp[i].by = sy;
-        D_001A94E8_gp[i].ay = v0 - sy * y0;
+        g_ui_map_coefficients_gp[i].unk_00C = sy;
+        g_ui_map_coefficients_gp[i].unk_008 = v0 - sy * y0;
     } }
     if ((((MapToc *)D_0014B5C0_1)->files0[g_map_overlay_state[0x230 / 4]].size != 0 && !g_map_mode_flags[5])
         || (((MapToc *)D_0014B5C0_1)->files1[g_map_overlay_state[0x230 / 4]].size != 0 && g_map_mode_flags[5])) {

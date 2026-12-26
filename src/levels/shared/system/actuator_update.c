@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/cam_override_slots.h"
 
 /* The first pad's state (ref_L00_002D6FD8_03 is g_pad_state in every program) as far as the
  * vibration goes: the two motor bytes the pad's actuator command is built from. */
@@ -41,7 +42,6 @@ void actuator_update(void)
     }
 }
 
-
 /* Clears one byte of each of the 32 64-byte records that end at the level pool root plus
    0x7DD, walking down one record at a time; the stored -1 is the function's return value. */
 extern unsigned char g_cam_l00_override_slots[];
@@ -63,57 +63,34 @@ int cam_clear_override_slots(void)
     return no_selection;
 }
 
-/* Partial 64-byte pool record, measured from the retail loads and stores. */
-typedef struct {
-    float f0;
-    float f4;
-    float f8;
-    float f12;
-    float f16;
-    float f20;
-    unsigned char f24;
-    unsigned char f25;
-    short f26;
-    unsigned char f28;
-    unsigned char f29;
-    unsigned char f30;
-    unsigned char f31;
-    unsigned char pad32[16];
-    short f48;
-    short f50;
-    int f52;
-    int f56;
-    int f60;
-} PoolRecord64;
-
-extern PoolRecord64 g_cam_l16_override_slots[];
+extern CamOverrideSlots g_cam_l16_override_slots[];
 
 /* Finds a free camera override slot, fills it with starting values and returns it, or returns 0 if all are used. */
-PoolRecord64 *cam_alloc_override_slot(int kind)
+CamOverrideSlots *cam_alloc_override_slot(int kind)
 {
-    PoolRecord64 *slot = g_cam_l16_override_slots;
+    CamOverrideSlots *slot = g_cam_l16_override_slots;
     int i;
 
     for (i = 0; i < 32; i++) {
-        if (slot->f29 == 0) {
-            slot->f0 = -1.0f;
-            slot->f4 = -1.0f;
-            slot->f8 = -1.0f;
-            slot->f12 = -1.0f;
-            slot->f16 = -1.0f;
-            slot->f20 = -1.0f;
-            slot->f28 = kind;
-            slot->f52 = 6;
-            slot->f50 = 120;
-            slot->f29 = 1;
-            slot->f56 = -1;
-            slot->f24 = 0;
-            slot->f25 = 0;
-            slot->f26 = 0;
-            slot->f30 = 0;
-            slot->f31 = 0;
-            slot->f60 = 0;
-            slot->f48 = 0;
+        if (slot->unk_01D == 0) {
+            slot->unk_000 = -1.0f;
+            slot->unk_004 = -1.0f;
+            slot->unk_008 = -1.0f;
+            slot->unk_00C = -1.0f;
+            slot->unk_010 = -1.0f;
+            slot->unk_014 = -1.0f;
+            slot->unk_01C = kind;
+            slot->unk_034 = 6;
+            slot->unk_032 = 120;
+            slot->unk_01D = 1;
+            slot->unk_038 = -1;
+            slot->unk_018 = 0;
+            slot->unk_019 = 0;
+            slot->unk_01A = 0;
+            slot->unk_01E = 0;
+            slot->unk_01F = 0;
+            slot->unk_03C = 0;
+            slot->unk_030 = 0;
             return slot;
         }
         slot++;

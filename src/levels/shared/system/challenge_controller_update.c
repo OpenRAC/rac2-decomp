@@ -17,6 +17,7 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "globals/cell_flags.h"
 typedef struct { Vec4 row[4]; } Matrix;
 typedef void (*DrawCallback)(void *);
 
@@ -53,14 +54,12 @@ typedef struct {
     int cameraRequest;
 } PlayerView;
 
-
 extern PlayerView g_hero;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
 extern u8 g_challenge_nearby_flag;
 extern WeaponRow g_weapon_l02_table[];
-typedef struct { u8 unknown[0x464]; u8 completed[0]; } ChallengeProgress;
-extern ChallengeProgress g_cell_flags;
+extern CellFlags g_cell_flags;
 extern int g_challenge_pad_flags __attribute__((nosda));
 extern int g_arena_state_words;
 extern char *g_moby_l02_pool;
@@ -84,7 +83,6 @@ extern int moby_is_hero_inside_trigger_boxes(char *);
 extern int gate_move_along_path(char *);
 extern void moby_show_angles_debug(char *);
 extern void moby_flip_element_turn_directions(void *);
-
 
 extern void AdvancePathFollower(char *, int);
 extern void menu_draw_challenge(void *);
@@ -176,7 +174,7 @@ void challenge_controller_update(Moby *object)
         if (state->platformCount == 0)
             STUB_printf(g_str_l02_challenge_debug_c, object->uid);
         id = (u16)object->uid;
-        if (g_cell_flags.completed[(short)id] != 0
+        if (g_cell_flags.spent[(short)id] != 0
             || (status = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400],
                 (id & 1) ? ((status >> 4) & 7) != 0 : (status & 7) != 0)) {
                 moby_set_flag_bit((u8 *)object, 1);

@@ -33,7 +33,7 @@ typedef struct ThrownObject2Vars {
 extern char g_gravity_direction[] __attribute__((section(".sdata")));
 extern int g_hud_timer_a MACRO_ADDR;
 extern char *g_effect_direction_ptrs[] MACRO_ADDR;
-extern char *D_001B27CC_gp SDATA(D_001B27CC);
+extern char *g_effect_direction_ptrs_gp SDATA(D_001B27CC);
 extern int g_ground_align_override;
 extern int g_surface_probe_skip;
 
@@ -251,7 +251,7 @@ void thrown_object_update(Moby *object)
         if (*(short *)(g_camera_state_ptr[0] + 0x86) == 27) cam_clear_moby_in_view();
         g_hud_timer_a_state = 0;
         level_store_value_pair(0, 0);
-        effect_slot_free((int)D_001B27CC_gp);
+        effect_slot_free((int)g_effect_direction_ptrs_gp);
         DeleteMoby(object);
         return;
     }

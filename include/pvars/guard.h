@@ -6,6 +6,49 @@
 /* The hand of a guard that plays rock, paper, scissors: each one beats the one before it (rps_judge_round). */
 enum RpsHand { RPS_HAND_0 = 0, RPS_HAND_1 = 1, RPS_HAND_2 = 2 };
 
+/* Moby.behavior of a guard, class 3747 */
+enum GuardBehavior {
+    GUARD_CALM = 0,
+    GUARD_LOOKS_FOR_HERO = 1, /* it lost him */
+    GUARD_FIGHTS = 2,
+    GUARD_GOES_TO_WARN_POINT = 3,
+    GUARD_IS_HIT = 4,
+    GUARD_HIDES = 5, /* behind hiding_moby */
+    GUARD_LEAVES_HIDING = 6,
+    GUARD_BEHIND_SHIELD = 7,
+    GUARD_ABSENT = 8 /* until it is called */
+};
+
+/* Moby.state of a guard, class 3747 */
+enum GuardState {
+    GUARD_STANDS = 1,
+    GUARD_ENDS_PATROL = 2,
+    GUARD_WALKS = 3, /* up and down walk_path */
+    GUARD_WAITS_AT_PATH_END = 4,
+    GUARD_RPS_AGAIN = 5, /* nobody won */
+    GUARD_RPS_SHOWS_HAND = 6,
+    GUARD_RPS_ENDS_ROUND = 7, /* it is glad or not */
+    GUARD_RPS_SHAKES_HAND = 8,
+    GUARD_LOOKS_AROUND = 9,
+    GUARD_FOLLOWS_SHIELD = 10,
+    GUARD_CHARGES = 11,
+    GUARD_WAITS_BEHIND_SHIELD = 13, /* it cannot shoot past it */
+    GUARD_FOLLOWS_ATTACK_PATH = 14,
+    GUARD_RUNS_TO_ATTACK_POINT = 15,
+    GUARD_PATROLS = 16,
+    GUARD_KNEELS = 18,
+    GUARD_WAITS_KNEELING = 19, /* until nothing is in the way */
+    GUARD_SHOOTS_KNEELING = 20,
+    GUARD_WAITS_TO_SHOOT = 21, /* for 121 frames and until nothing is in the way */
+    GUARD_SHOOTS = 22,
+    GUARD_RUNS_TO_WARN_POINT = 23,
+    GUARD_ENDS_SHOTS = 24, /* picks what comes next */
+    GUARD_SHOOTS_FROM_VEHICLE = 25,
+    GUARD_HIDDEN = 27,
+    GUARD_FOLLOWS_LEAVE_PATH = 28,
+    GUARD_RUNS_BACK = 29 /* to start_position */
+};
+
 /*
  * Moby class 3747 (0xEA3), a guard: guard_update, guard_init_check. Areas, paths and points are numbers in the
  * tables of the level, mobys are places in the moby table; -1 is none.

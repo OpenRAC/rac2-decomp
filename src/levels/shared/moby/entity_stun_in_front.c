@@ -7,18 +7,12 @@
 #include "vector_math.h"
 #include "pvars/timed_path_puzzle.h"
 #include "game/math.h"
+#include "globals/callback_timer.h"
 
 extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
-typedef struct {
-    u32 field00;
-    u32 field04;
-    f32 field08;
-    f32 field0C;
-} NativeCallbackTimer;
-
-extern NativeCallbackTimer g_callback_timer;
+extern CallbackTimer g_callback_timer;
 extern f32 g_timer_tick_step __attribute__((sda));
 
 /* The group count is read through $gp here; the group table and the resident word are
@@ -30,7 +24,6 @@ extern int g_object_group_count __attribute__((sda));
 extern u8 *D_L03_001B2A1C_1[3] __attribute__((sda));
 
 extern unsigned short *g_entity_id_lists[];
-
 
 /* Puts into state 5 every entity of the object's group (state byte other than 1, kind byte
    below 2) that lies in front of it, within 1.0 ahead, 0.7 sideways and 0.5 up or down in the
@@ -90,7 +83,6 @@ int group_is_state_word_matching(Moby *obj) {
     return 0;
 }
 
-
 /* Answers 0 when another entity of the object's group, whose state holds the same word at
    +0x358, is nearer to a1 than the object is; 1 otherwise. */
 int group_is_nearest_to_target(Moby *obj, u8 *target) {
@@ -124,7 +116,6 @@ extern f32 g_attached_child_speed __attribute__((sda));
 
 extern u8 g_moby_basis_matrix[] __attribute__((nosda));
 
-
 extern void refresh_moby_spatial_bounds(u8 *);
 
 /* Computes two points on opposite sides of the object, one along its direction and one against it. */
@@ -152,16 +143,16 @@ void moby_update_attached_child(Moby *obj) {
 
 /* updates the registered countdown state and clears its original completion flags */
 void timer_tick_countdown(void) {
-    NativeCallbackTimer *timer = &g_callback_timer;
-    u32 mode = timer->field04;
-    timer->field08 = 10000.0f;
+    CallbackTimer *timer = &g_callback_timer;
+    u32 mode = timer->unk_004;
+    timer->unk_008 = 10000.0f;
     if (mode == 0) {
-        timer->field0C -= g_timer_tick_step;
-        if (timer->field0C < 0.0f) timer->field0C = 0.0f;
+        timer->field0_c -= g_timer_tick_step;
+        if (timer->field0_c < 0.0f) timer->field0_c = 0.0f;
     } else {
-        timer->field04 = 0;
+        timer->unk_004 = 0;
     }
-    timer->field00 = 0;
+    timer->unk_000 = 0;
 }
 
 /* The $gp float each of the two mutual twins reads (3.0f and 1.0f). */
@@ -182,7 +173,6 @@ void moby_compute_point_ahead_unit(u8 *obj, u8 *out) {
 }
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
-
 
 /* Ages one entity: scales the rate the owner record holds by the shared $gp factor, drops
    the entity's own 1/240 timer, blends two matrix columns and then the three angles, and

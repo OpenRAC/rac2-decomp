@@ -1,5 +1,5 @@
 #include "common.h"
-#include "pvars/guard.h"
+#include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
@@ -15,8 +15,8 @@ extern void FastVecAdd(void *, void *, char *);
 void guard_spray_flame_sprites(Moby *moby)
 {
     Vec4 hand_a, hand_b, origin, offset;
-    GuardVars *vars = moby->pvars;
-    Moby *partner = *(void **)&vars->head_turn.manip.quat[2];
+    TrooperVars *vars = moby->pvars;
+    Moby *partner = vars->torso;
     s32 big_size, small_size, partner_state;
 
     if (partner != 0 && partner->oclass == 0x114B /* moby class 4427 */) {
@@ -26,9 +26,9 @@ void guard_spray_flame_sprites(Moby *moby)
                 offset.q = 0;
                 offset.f[2] = -(math_random_float_range(partner, 1.7f, 3.0f) * 0.016666668f);
                 origin.q = (VecQuad)offset.q;
-                FastVecAdd(&origin, &origin, &vars->reaction.land_anim_time);
-                moby_transform_joint_to_world(*(void **)&vars->head_turn.manip.quat[2], 5, &hand_a);
-                moby_transform_joint_to_world(*(void **)&vars->head_turn.manip.quat[2], 6, &hand_b);
+                FastVecAdd(&origin, &origin, &vars->move.velocity[0]);
+                moby_transform_joint_to_world(vars->torso, 5, &hand_a);
+                moby_transform_joint_to_world(vars->torso, 6, &hand_b);
                 if (g_frame_l12_counter[0] & 1) {
                     part_spawn_scaling(&hand_a, &origin, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);
                     part_spawn_scaling(&hand_b, &origin, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);

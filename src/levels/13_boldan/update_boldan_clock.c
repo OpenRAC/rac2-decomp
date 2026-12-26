@@ -7,7 +7,7 @@
 extern int sceCdReadClock(void *);
 extern void clock_to_local_time(u8 *);
 extern Moby *g_object_table_base NOT_SDA;
-extern u8 *D_L13_001B291C_gp SDATA(D_L13_001B291C);
+extern u8 *g_object_table_base_gp SDATA(D_L13_001B291C);
 /* Initialize the clock from the console RTC, then advance its hands and hourly sound.
  * The GP view and ordinary view refer to the same moby-array pointer.
  */
@@ -75,9 +75,9 @@ void UpdateBoldanClock(Moby *moby) {
             a->collision=0; a->flags=(a->flags&0xEFFF)|0x43;
         }
         if(hour==3) {
-            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(D_L13_001B291C_gp+(vars->three_oclock_moby<<8)) + 0x68); if(!*(int *)((u8 *)a + 0x38)) *(int *)((u8 *)a + 0x38)=1; }
+            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(g_object_table_base_gp+(vars->three_oclock_moby<<8)) + 0x68); if(!*(int *)((u8 *)a + 0x38)) *(int *)((u8 *)a + 0x38)=1; }
         } else {
-            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(D_L13_001B291C_gp+(vars->three_oclock_moby<<8)) + 0x68); if(*(int *)((u8 *)a + 0x38)) *(int *)((u8 *)a + 0x38)=0; }
+            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(g_object_table_base_gp+(vars->three_oclock_moby<<8)) + 0x68); if(*(int *)((u8 *)a + 0x38)) *(int *)((u8 *)a + 0x38)=0; }
         }
         if(vars->second==0 && vars->minute==0) {
             vars->chime_voice=snd_start_in_slot(0x10,0x21,moby); vars->chime_delay=10; vars->chimes_left=FloatToInt(hour_value);

@@ -6,6 +6,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "game/animation.h"
+#include "structs/collision.h"
 /* creature_update_target_seeking has its own unit for -frac2-hazard-labels: three FP branches
  * target the hazard nop after their compare (+0x198, +0x1E0, +0x228).
  *
@@ -22,10 +23,9 @@
 
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
-extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern void *FindBestTargetByReach(void *, float, float, float, float);
 extern void MobySpringTurn(void *, float, void *, float, float, float);
-
 
 /* Runs the brain of a small creature that walks, picks a target to chase and attacks up close. It keeps the creature standing on the ground. */
 void creature_update_target_seeking(Moby *object)
@@ -144,7 +144,7 @@ void creature_update_target_seeking(Moby *object)
         vec_scale_to_length(scratch,scratch,-1.0f);
         FastVecAdd(back,object->position,scratch);
         if (CollLine(back,front,0,object,0)) {
-            if (g_collision_hit.surface!=(int)g_hero.moby) qcopy(object->position,g_collision_hit.point);
+            if (g_collision_hit.moby!=(int)g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {moby_explode_and_hurt_nearby(object);return;}

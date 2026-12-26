@@ -663,27 +663,27 @@ char g_str_memcard_problem_message[40] DATA_SECTION(D_001A9A28) = {
 #include "data_inc/D_001A9A28.inc"
 };
 
-s32 g_mission_menu_depth DATA_SECTION(D_001A9A50) = 0;
+s32 D_001A9A50 DATA_SECTION(D_001A9A50) = 0;
 
-s32 g_mission_select_enabled DATA_SECTION(D_001A9A54) = 0;
+s32 D_001A9A54 DATA_SECTION(D_001A9A54) = 0;
 
-s32 g_mission_menu_result DATA_SECTION(D_001A9A58) = {
+s32 D_001A9A58 DATA_SECTION(D_001A9A58) = {
 #include "data_inc/D_001A9A58.inc"
 };
 
-char g_mission_menu_field DATA_SECTION(D_001A9A60) = {
+char D_001A9A60 DATA_SECTION(D_001A9A60) = {
 #include "data_inc/D_001A9A60.inc"
 };
 
-char g_mission_circle_menu DATA_SECTION(D_001A9AB8) = {
+char D_001A9AB8 DATA_SECTION(D_001A9AB8) = {
 #include "data_inc/D_001A9AB8.inc"
 };
 
-s32 g_mission_menu_ids[4] DATA_SECTION(D_001A9AC8) = {
+s32 D_001A9AC8[4] DATA_SECTION(D_001A9AC8) = {
 #include "data_inc/D_001A9AC8.inc"
 };
 
-s32 g_mission_menu_flag DATA_SECTION(D_001A9AD8) = 0;
+s32 D_001A9AD8 DATA_SECTION(D_001A9AD8) = 0;
 
 f32 g_map_fallback_x DATA_SECTION(D_001A9B20) = {
 #include "data_inc/D_001A9B20.inc"
@@ -1125,7 +1125,7 @@ s32 g_label_centered_flag DATA_SECTION(D_001AB9A8) = {
 
 s32 g_label_outline_flag DATA_SECTION(D_001AB9AC) = 0;
 
-s32 g_item_list_cursor DATA_SECTION(D_001AB9B0) = {
+s32 D_001AB9B0 DATA_SECTION(D_001AB9B0) = {
 #include "data_inc/D_001AB9B0.inc"
 };
 

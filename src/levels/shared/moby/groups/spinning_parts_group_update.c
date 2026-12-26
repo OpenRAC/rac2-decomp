@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
+#include "globals/sky_entry.h"
 
 /* spinning_parts_group_update is a unit of its own: it reads g_spinning_parts_timer_rate through $gp (hence -G8) and
    needs two opt-in profiles (docs/build/compiler-notes.md). -frac2-no-annulled-wide-stores keeps
@@ -15,22 +16,15 @@
    out of the first loop); only the $gp float carries `sda`. At level 26 the D_L02_ symbols are
    where its bytes read. */
 
-
-typedef struct {
-    float x, y, z, w;
-    float pad[4];
-} Rec32;
-
 extern unsigned short **g_record_lists;
 
-extern Rec32 *g_sky_records;
+extern SkyEntry *g_sky_records;
 
 extern u8 *g_record_table;
 
 extern u8 *g_actor_shared_state;
 
 extern float g_spinning_parts_timer_rate __attribute__((sda));
-
 
 /* Sets up a linked group of parts once, then turns them a little every frame and advances a shared 0 to 1 timer. */
 void spinning_parts_group_update(Moby *object) {
@@ -39,7 +33,7 @@ void spinning_parts_group_update(Moby *object) {
     switch (object->state) {
     case 0: {
         unsigned short *p;
-        Rec32 *e;
+        SkyEntry *e;
         u8 none = 0xFF;
 
         if (vars->group == -1)
@@ -49,7 +43,7 @@ void spinning_parts_group_update(Moby *object) {
              p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->group]) &&
              (e = g_sky_records + (*p & 0x7FFF)) != 0;
              p++)
-            e->w = e->w + e->w;
+            e->unk_00C = e->unk_00C + e->unk_00C;
         object->state = 1;
         break;
     }

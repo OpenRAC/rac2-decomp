@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "globals/blast_burst_template.h"
 
 #include "structs/vector.h"
 extern int g_blast_burst_first_indices[6] __attribute__((sda));
@@ -14,11 +15,7 @@ extern u8 g_blast_burst_ring_param_c __attribute__((sda));
 extern u8 D_L11_001B12F0_4[] MACRO_ADDR;
 extern u8 D_L11_001B12F8_4[] MACRO_ADDR;
 extern u8 D_L11_001B1300_4[] MACRO_ADDR;
-typedef struct {
-    char pad[0x20];
-    float scale[3];
-} BurstSphere;
-extern BurstSphere g_blast_burst_template;
+extern BlastBurstTemplate g_blast_burst_template;
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, int, float, u8, u8, u8, u8);
 /* Called with a constant radius: each ring loads it afresh instead of sharing one register. */

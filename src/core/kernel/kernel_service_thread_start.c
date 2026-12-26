@@ -109,7 +109,7 @@ int kernel_service_thread_start(void) {
     return r1_D_0012FCF8;
 }
 
-ASM_FUNC("asm/core", func_0011B8D8);
+ASM_FUNC("asm/core", deci2_process_request);
 
 
 /* rac1-decomp src/core/00119328.c: func_00119718 */

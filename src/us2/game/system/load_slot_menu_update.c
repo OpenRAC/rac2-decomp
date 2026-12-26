@@ -6,12 +6,12 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "structs/pad.h"
 
 /* load_slot_menu_update_us2, the USA v2.00 copy of load_slot_menu_update, at -G32 like v1.01's unit. The same C, where the
    word g_map_state_flag becomes the accessors pending_request_get_us2/68 (one extra saved register), the back test also
    needs g_menu_panel_flag clear, the field offset is 0x3CEA0 and the delay 0x2C93. */
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x118]; int fallback; int busy; int delay; char p140[0x24]; int ready; } MenuRoot;
-typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
 extern PadState g_pad_state;
@@ -67,9 +67,9 @@ int load_slot_menu_update_us2(SaveMenu *menu)
             return 0;
         }
     }
-    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0 && g_menu_panel_flag == 0)
+    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0 && g_menu_panel_flag == 0)
         return 1;
-    if (g_pad_state.flags & 0x10) {
+    if (g_pad_state.pressed_unmasked & 0x10) {
         return menu_go_back();
     }
     if (g_save_menu_screen == 9)
@@ -100,9 +100,9 @@ done:
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
     if (menu->flags & 1)
-        buttons = g_pad_state.alt;
+        buttons = g_pad_state.raw_pressed;
     else
-        buttons = g_pad_state.flags;
+        buttons = g_pad_state.pressed_unmasked;
     menu->cursor = g_save_slot_cursor;
     if ((buttons & 0x1000) && g_save_slot_cursor != 0)
         menu->cursor = g_save_slot_cursor - 1;

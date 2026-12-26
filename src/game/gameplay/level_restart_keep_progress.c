@@ -35,15 +35,15 @@ typedef struct PlayerProgressState {
 } PlayerProgressState;
 extern PlayerProgressState g_player_bolts MACRO_ADDR;
 extern int g_equipment_bits MACRO_ADDR;
-extern int D_001A7AF0_gp SDATA(D_001A7AF0);
+extern int g_equipment_bits_gp SDATA(D_001A7AF0);
 extern unsigned char g_subtitle_history[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_help_entry_state[];
 extern int g_item_ammo_counts[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern unsigned char g_cheats[] MACRO_ADDR;
-extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern unsigned char g_movie_channel_flags[] MACRO_ADDR;
+extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
+extern unsigned char g_weapon_mods_for_sale[] MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
 extern unsigned char g_game_flag_table[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
@@ -107,13 +107,13 @@ void level_restart_keep_progress(int selected)
     mem_copy_aligned(savedBlock, g_level_progress_flags, 112);
     block = g_game_flag_table;
     control = block[0x90];
-    for (i = 0; i < 56; i++) saved56[i] = g_movie_seen_flags[i];
+    for (i = 0; i < 56; i++) saved56[i] = g_weapon_mods_owned[i];
     save_load_game_data_reset_menu();
     mem_copy_aligned(g_level_progress_flags, savedBlock, 112);
     block = g_game_flag_table;
     block[0x90] = control;
-    FastMemSet(g_movie_channel_flags, 0, 56);
-    for (i = 0; i < 56; i++) g_movie_seen_flags[i] = saved56[i];
+    FastMemSet(g_weapon_mods_for_sale, 0, 56);
+    for (i = 0; i < 56; i++) g_weapon_mods_owned[i] = saved56[i];
     { int m; for (m = 7; m >= 0; m--) g_weapon_menu_slots[m] = 0; }
     g_player_bolts = savedState;
     g_weapon_menu_slots[0] = 30;
@@ -155,7 +155,7 @@ void level_restart_keep_progress(int selected)
     }
     hud = &g_hero;
     hud->pack_disabled = 1;
-    D_001A7AF0_gp = resident;
+    g_equipment_bits_gp = resident;
     if (selected >= 0) {
         state = &g_memcard_state;
         state->card[0].save_index = selected;

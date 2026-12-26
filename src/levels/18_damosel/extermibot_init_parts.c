@@ -4,19 +4,17 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "globals/extermibot_part_init_values.h"
 
 /* Built with -g (config/cflags.txt): the line boundary before the ratio
    division supplies retail's two padding nops in front of its div.s. */
 
-
-/* Sixteen floats copied as a block with unaligned doubleword moves. */
-typedef struct { float value[16]; } __attribute__((packed)) InitValues;
-extern InitValues g_extermibot_part_init_values;
+extern ExtermibotPartInitValues g_extermibot_part_init_values;
 
 /* Sets up an Extermibot when it is created: it fills in the robot's health and speeds, then spawns its torso and arm parts and attaches them. If a part cannot be created, the robot is removed. */
 void extermibot_init_parts(Moby *moby) {
     float pos[4] __attribute__((aligned(16)));
-    InitValues values;
+    ExtermibotPartInitValues values;
     ExtermibotVars *s = moby->pvars;
     int i;
 
@@ -57,7 +55,7 @@ void extermibot_init_parts(Moby *moby) {
         {
             float *next_value;
             i = 0;
-            next_value = values.value;
+            next_value = values.unk_000;
             for (; i < 15; i++) {
                 float max_health = IntToFloat(s->info.max_health);
                 float value = *next_value++;

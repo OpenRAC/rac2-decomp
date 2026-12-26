@@ -581,9 +581,9 @@ void DrawCameraFacingRibbon(RibbonPoint *line, int first_texture, int middle_tex
 }
 
 
-ASM_FUNC("asm/levels", func_L04_0030EDE0);
+ASM_FUNC("asm/levels", part_compute_ribbon_point_offset);
 
-ASM_FUNC("asm/levels", func_L04_0030FA30);
+ASM_FUNC("asm/levels", level_draw_helper);
 
 
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
@@ -613,15 +613,15 @@ void level_update_mob_list_by_type(void) {
     }
 }
 
-ASM_FUNC("asm/levels", func_L04_0032F1D8);
+ASM_FUNC("asm/levels", ripple_heights_to_scratchpad);
 
-ASM_FUNC("asm/levels", func_L04_0032F340);
+ASM_FUNC("asm/levels", ripple_lerp_buffers);
 
-ASM_FUNC("asm/levels", func_L04_0032F3C0);
+ASM_FUNC("asm/levels", water_submit_patch_at_pos);
 
-ASM_FUNC("asm/levels", func_L04_0032F62C);
+ASM_FUNC("asm/levels", water_submit_patches_range);
 
-ASM_FUNC("asm/levels", func_L04_0032F994);
+ASM_FUNC("asm/levels", ripple_emit_sub_block);
 
 
 /* sched1 hoists the last statement of */

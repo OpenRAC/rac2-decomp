@@ -7,6 +7,7 @@
 #include "game/animation.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "globals/ship_trail_state.h"
 
 /* oozla_intro_scene_update_pal, the PAL copy of oozla_intro_scene_update: the same C, where the frame limits take the
    50 Hz scale, the step and angle constants change, and the third actor test also requires g_current_map_index != 0x33. */
@@ -23,16 +24,7 @@ extern int g_current_map_index;
 extern int g_oozla_intro_frame_start __attribute__((sda));
 extern int g_oozla_intro_frame_end __attribute__((sda));
 extern int g_oozla_intro_started;
-typedef struct SceneManager {
-    char prefix[0x30];
-    int mode;
-    int frame;
-    char gap38[0xC];
-    short count;
-    char gap46[0x146];
-    char *entries[0];
-} SceneManager;
-extern SceneManager g_ship_trail_state;
+extern ShipTrailState g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
 extern void update_equipment_pieces_pal(char *);

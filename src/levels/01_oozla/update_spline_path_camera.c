@@ -14,7 +14,7 @@ extern unsigned char *g_path_l01_table[];
 extern unsigned char *g_moby_l01_table;
 extern unsigned char g_water_view_matrix[];
 extern int g_camera_lock_flag;
-extern int D_L01_001B1FA8_gp SDATA(D_L01_001B1FA8);
+extern int g_camera_lock_flag_gp SDATA(D_L01_001B1FA8);
 
 /* Moves a scripted camera along its spline path, looking at a target moby or at a point that
    advances along a second spline, with an angle (probably roll) blended between keyed segments.
@@ -63,7 +63,7 @@ void UpdateSplinePathCamera(Camera *camera)
         cam_set_value_target(0, 3, keys->old_fov, 0.005f, 0.2f, 0.0f);
         cam_set_transition_frames(4.0f);
         camera->transition_state = CAMERA_TRANSITION_CUT;
-        if (config->lock) D_L01_001B1FA8_gp = 0;
+        if (config->lock) g_camera_lock_flag_gp = 0;
         SetHeroMoveState(0, 1);
         return;
     }

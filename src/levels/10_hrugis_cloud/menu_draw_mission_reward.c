@@ -27,7 +27,7 @@ extern s32 g_reward_table_second[] __attribute__((sda)), g_reward_table_third[] 
 extern s32 g_reward_menu_flag __attribute__((sda));
 extern s32 g_selected_mission_index __attribute__((sda));
 extern s32 g_mission_completion_counts[] __attribute__((sda));
-extern s32 D_L10_001B1390_gp[] SDATA(D_L10_001B1390);
+extern s32 g_mission_completion_counts_gp[] SDATA(D_L10_001B1390);
 extern s32 g_reward_table_first[] SDATA(D_L10_001B1448);
 
 /* MenuY with label_y's two dead handle tests, for the two sprite rows (allowed by owner ruling,
@@ -139,7 +139,7 @@ s32 menu_draw_mission_reward(void) {
             text_print_wrapped_default(117, row, 280, 400, 0x80F0F0F0ULL, (u8 *)text, len);
         }
         {
-            s32 index = D_L10_001B1390_gp[0];
+            s32 index = g_mission_completion_counts_gp[0];
             if (index >= 3) index = 2;
             reward = g_reward_table_first[index];
         }
@@ -159,7 +159,7 @@ s32 menu_draw_mission_reward(void) {
         text_draw_medium(181, MenuY(294.0f, 3.0f), 0x80F0F0F0ULL, GetLocalizedString(0x2F3F), -1);
         break;
     case 1:
-        if (D_L10_001B1390_gp[0]) {
+        if (g_mission_completion_counts_gp[0]) {
             text = GetLocalizedString(0x2FE3);
             {
                 s32 row = MenuY(101.0f, -2.0f);
@@ -199,7 +199,7 @@ s32 menu_draw_mission_reward(void) {
         }
         break;
     case 2:
-        if (D_L10_001B1390_gp[0] && g_mission_completion_counts[1]) {
+        if (g_mission_completion_counts_gp[0] && g_mission_completion_counts[1]) {
             text = GetLocalizedString(0x2FE5);
             {
                 s32 row = MenuY(101.0f, -2.0f);
@@ -239,7 +239,7 @@ s32 menu_draw_mission_reward(void) {
         }
         break;
     case 3:
-        if (D_L10_001B1390_gp[0] && g_mission_completion_counts[1] && g_mission_completion_counts[2]) {
+        if (g_mission_completion_counts_gp[0] && g_mission_completion_counts[1] && g_mission_completion_counts[2]) {
             text = GetLocalizedString(0x2FE6);
             {
                 s32 row = MenuY(101.0f, -2.0f);

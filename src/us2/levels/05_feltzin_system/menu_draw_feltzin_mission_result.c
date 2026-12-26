@@ -23,15 +23,15 @@ extern u8 g_language_settings[] __attribute__((sda)); /* the language byte is [4
 extern u8 *g_feltzin_mission_data MACRO_ADDR;
 extern f32 g_screen_l05_scale;
 extern s32 g_label_mode MACRO_ADDR;
-extern f32 D_L05_001B2D84_gp SDATA(D_L05_001B2D84);
-extern s32 D_L05_001B2D80_gp SDATA(D_L05_001B2D80);
+extern f32 g_screen_l05_scale_gp SDATA(D_L05_001B2D84);
+extern s32 g_label_mode_gp SDATA(D_L05_001B2D80);
 extern s32 g_feltzin_mission_index MACRO_ADDR;
 extern s32 g_ship_fade_level_b __attribute__((sda));
 extern s32 g_feltzin_selected_entry __attribute__((sda));
 extern s32 g_feltzin_challenge_data[] MACRO_ADDR;
 extern s32 g_feltzin_reward_table[][3] MACRO_ADDR;
-extern s32 D_L05_001B1350_gp[] SDATA(D_L05_001B1350);
-extern s32 D_L05_001B13F8_gp[][3] SDATA(D_L05_001B13F8);
+extern s32 g_feltzin_challenge_data_gp[] SDATA(D_L05_001B1350);
+extern s32 g_feltzin_reward_table_gp[][3] SDATA(D_L05_001B13F8);
 
 extern s32 sprintf(char *, char *, ...);
 
@@ -46,7 +46,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 
 static __inline__ s32 screen_coord_gp(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * D_L05_001B2D84_gp + 0.5f;
+    f32 scaled = value * g_screen_l05_scale_gp + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -159,10 +159,10 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
                 s32 ty = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
                 text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
             }
-            index = D_L05_001B1350_gp[0];
+            index = g_feltzin_challenge_data_gp[0];
             if (index >= 3)
                 index = 2;
-            count = D_L05_001B13F8_gp[0][index];
+            count = g_feltzin_reward_table_gp[0][index];
             if (g_extras_unlocked_flag != 0)
                 count *= 10;
             if (count != 0) {
@@ -186,7 +186,7 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
         }
             break;
         case 1:
-            if (D_L05_001B1350_gp[0] != 0) {
+            if (g_feltzin_challenge_data_gp[0] != 0) {
                 s32 index;
     
                 text = GetLocalizedString(0x2E6E);
@@ -216,7 +216,7 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
                 } else if (g_language_settings[4] == 4) {
                     text_draw_medium(164, screen_coord_gp(g_label_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
                 } else if (g_language_settings[4] == 2) {
-                    text_draw_medium(160, screen_coord(D_L05_001B2D80_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
+                    text_draw_medium(160, screen_coord(g_label_mode_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
                 } else {
                     text_draw_medium(181, screen_coord(g_label_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
                 }
@@ -226,7 +226,7 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
             }
             break;
         case 2:
-            if (D_L05_001B1350_gp[0] != 0 && g_feltzin_challenge_data[1] != 0) {
+            if (g_feltzin_challenge_data_gp[0] != 0 && g_feltzin_challenge_data[1] != 0) {
                 s32 index;
     
                 text = GetLocalizedString(0x2E6D);
@@ -256,7 +256,7 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
                 } else if (g_language_settings[4] == 4) {
                     text_draw_medium(164, screen_coord_gp(g_label_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
                 } else if (g_language_settings[4] == 2) {
-                    text_draw_medium(160, screen_coord(D_L05_001B2D80_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
+                    text_draw_medium(160, screen_coord(g_label_mode_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
                 } else {
                     text_draw_medium(181, screen_coord(g_label_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0x2DD5), -1);
                 }
@@ -266,7 +266,7 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
             }
             break;
         case 3:
-            if (D_L05_001B1350_gp[0] != 0 && g_feltzin_challenge_data[1] != 0 && g_feltzin_challenge_data[2] != 0) {
+            if (g_feltzin_challenge_data_gp[0] != 0 && g_feltzin_challenge_data[1] != 0 && g_feltzin_challenge_data[2] != 0) {
                 s32 index;
     
                 text = GetLocalizedString(0x2E70);

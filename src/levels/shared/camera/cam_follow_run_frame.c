@@ -11,13 +11,11 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "globals/hud_float_params.h"
 
-
-typedef struct { u8 pad[0xB0]; float scale; } PathView;
-extern PathView g_hud_float_params;
+extern HudFloatParams g_hud_float_params;
 extern u8 *g_launch_path_table[];
-typedef struct { u8 pad[0x194]; VecQuad *transform; } PathCamera;
-extern PathCamera g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 /* Partial records follow only the fields used by the two path walks.
  * Retail reserves eight weight/index slots and assumes at most eight accepted
  * entries; it does not add a bounds check to the path scan. */
@@ -53,7 +51,6 @@ extern int cam_compute_direction_angles(char *, char *, char *);
 extern float math_blend_scalar_toward_target(float, float, float);
 extern float g_camera_target_rotation;
 
-
 extern void coll_visit_grid_entries(int);
 
 extern void follow_camera_keep_reach(int);
@@ -68,16 +65,13 @@ extern void cam_follow_move_eye(int);
 
 extern void follow_camera_build_view(int);
 
-
 extern void vec_spherical_to_vector(char *first, char *second, char *third);
-
 
 extern void clear_vector_xyz(char *p);
 
 extern void func_L00_00427B40_1(char *p);
 
 extern char D_L00_001B8C80_1[];
-
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SmallConditional52Owner {
@@ -98,7 +92,6 @@ extern void ResolveCameraMovementCollisions(char *, float);
 
 extern void cam_reset_mode_state(Camera *);
 
-
 extern void cam_build_basis_from_hero(char *);
 
 #define SDA_OBJ __attribute__((section(".sdata")))
@@ -114,7 +107,6 @@ extern char g_cam_object_table_b[] SDA_OBJ;
 extern char g_cam_object_table_c[] SDA_OBJ;
 
 extern char g_cam_object_table_d[] SDA_OBJ;
-
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* Runs one frame of the follow camera: sets it up, steers it, hides things in its way and builds the view. */
@@ -179,7 +171,6 @@ void cam_reset_mode_state(Camera *camera)
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
 
-
 /* Starts the aligned camera mode and clears its blend values. */
 void cam_aligned_start(char *camera)
 {
@@ -216,7 +207,6 @@ void cam_flag_entry_for_hero_mode(void)
         *(short *)(entry + 0x26) = 1;
     }
 }
-
 
 /* Restores the owner's half-turn state: it measures the two world vectors of the table
    entry, compares the angle they make with a fixed threshold, and writes the owner's
@@ -277,7 +267,6 @@ void cam_choose_state_from_hero_angle(Camera *camera)
     cam_state_again->blend.lerp.pos_rate_cfg = 0.018f;
     cam_state_again->blend.lerp.rot_rate_cfg = 0.018f;
 }
-
 
 /* Sets up the camera blend speeds and resets its position and turning state. */
 void cam_init_blend_settings(Camera *camera) {
@@ -474,7 +463,6 @@ void cam_orbit_init(Camera *camera)
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
 
-
 /* Reads two floats from a data block, differences them against two globals, calls a two-float helper with the difference pair, refines the returned float through a second helper, then selects one of two small state codes and clears a flag byte according to two float thresholds. */
 /* Checks how far the hero has turned from the camera and picks the next camera state. */
 void cam_pick_state_from_hero_turn(Camera *camera)
@@ -512,7 +500,6 @@ void cam_mode_noop_c(void)
 {
 }
 
-
 /* runs a fixed pair of callees on the same object handle */
 /* Runs the two camera setup steps on the same camera. */
 void cam_run_setup_steps(char *camera)
@@ -526,7 +513,6 @@ void cam_run_setup_steps(char *camera)
 int cam_hook_return_zero_c(void) {
     return 0;
 }
-
 
 /* When the global identity differs from the signed owner identity at offset 0x86 and the global mode is not 6, clear the owner byte at offset 0x7D and write signed short value 3 at offset 0x7E. */
 /* Switches the camera to state 3 if the hero has changed and is not in mode 6. */
@@ -554,7 +540,6 @@ void cam_lock_entry(int index) {
     entry[0x38] = 1;
     entry[0x39] = 0;
 }
-
 
 extern char * r1_D_L10_001B0C30[];
 extern int r1_func_00215570(void *, int);
@@ -660,7 +645,7 @@ void InitPathMotion(Camera *camera)
     *(float *)(vars + 0x24) = 0.2f;
     vec_clear_128((VecQuad *)(vars + 0x30));
     }
-    view_matrix = g_camera_l00_state.transform;
+    view_matrix = g_camera_l00_state.previous;
     qcopy(camera->pos, view_matrix + 3);
     qcopy(camera, view_matrix);
     qcopy(camera->basis[1], view_matrix + 1);
@@ -752,7 +737,6 @@ void cam_reset_entry(int index)
     *(int *)(entry + 0x20) = 0;
 }
 
-
 /* The actor hook receives its owner even when this implementation returns no index. */
 /* Camera hook that does nothing and returns -1. */
 int cam_hook_return_minus_one(char *owner) {
@@ -764,7 +748,6 @@ void cam_mode_noop_e(void)
 {
 }
 
-
 extern void r1_func_001F9BF0(void *, void *, void *);
 extern void r1_func_001F9EC0(void *, void *, void *);
 extern float r1_func_001F9B88(float);
@@ -772,7 +755,6 @@ extern float r1_func_001FA888(int);
 extern int r1_func_001FA898(float);
 extern void r1_func_L01_002A2C90(int a, int b, int c, int d, int e);
 extern char g_reverb_box_data[];
-
 
 /* rac1-decomp src/overlays/shared/music_box_voices.c: func_L00_0042B038 */
 /* reverb box sound update: starts or stops the sound as the listener enters or leaves the box */
@@ -800,7 +782,6 @@ void snd_update_reverb_box(char *moby) {
     }
 }
 
-
 /* refreshes the object, installs the block at +0x30 and returns the object. */
 /* Sets up the camera object with the first camera data table. */
 char *cam_init_object_table_a(UiSprite *object)
@@ -809,7 +790,6 @@ char *cam_init_object_table_a(UiSprite *object)
     object->base.vtable = g_cam_object_table_a;
     return object;
 }
-
 
 /* Sets up the camera object with the second camera data table. */
 char *cam_init_object_table_b(char *object)
@@ -827,7 +807,6 @@ char *cam_init_object_table_c(UiIcon *object)
     return object;
 }
 
-
 /* Sets up the camera object with the fourth camera data table. */
 char *cam_init_object_table_d(UiLabel *object)
 {
@@ -835,7 +814,6 @@ char *cam_init_object_table_d(UiLabel *object)
     object->base.vtable = g_cam_object_table_d;
     return object;
 }
-
 
 /* Store the supplied unsigned 32-bit word at owner byte offset 0x 44. */
 /* Stores a value in the object. */
@@ -852,7 +830,6 @@ void moby_set_field_40_a(int owner, unsigned int value)
   *(unsigned int *)(owner + 0x40) = value;
   return;
 }
-
 
 /* Store the supplied unsigned 32-bit word at owner byte offset 0x 40. */
 /* Stores a value in the object. */

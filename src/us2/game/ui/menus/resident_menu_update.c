@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
+#include "globals/ref_l000030cfe001.h"
 
 extern UiState *g_ui;
 extern int menu_choice_list_update_widgets_us2(void *, int);
@@ -21,10 +22,7 @@ int resident_menu_update_2_us2(int value) {
     return 0;
 }
 
-/* hud_draw_scaled_us2, the v2.00 copy of module_l00_call_handler_2: the same call, with the camera's
-   projection scale set around it, as the tail of level_run_callbacks_and_draw does in v1.01. */
-typedef struct { char pad[0xB0]; float scale; } CamCc;
-extern CamCc ref_L00_0030CFE0_01;
+extern RefL000030cfe001 ref_L00_0030CFE0_01;
 extern void hud_update_subobject_alt_us2(void *);
 
 void hud_draw_scaled_us2(void)

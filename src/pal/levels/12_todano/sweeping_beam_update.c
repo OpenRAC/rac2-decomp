@@ -33,8 +33,8 @@ extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_tracked_object_ptr MACRO_ADDR;
 extern u8 *g_second_tracked_object MACRO_ADDR;
 extern float g_sweeping_beam_offset[] MACRO_ADDR;
-extern float D_L12_001B1D00_gp[] SDATA(D_L12_001B1D00);
-extern float D_L12_001B1D10_gp[] SDATA(D_L12_001B1D10);
+extern float g_sweeping_beam_offset_gp[] SDATA(D_L12_001B1D00);
+extern float g_beam_panel_float_table_gp[] SDATA(D_L12_001B1D10);
 extern u8 g_sweeping_beam_draw_callback[];
 extern void helper_clear_states(u8 *), beam_restore_child_collision(u8 *), helper_push_objects(u8 *);
 extern int tracked_object_is_open(void), second_tracked_object_is_open(void);
@@ -205,17 +205,17 @@ Destroy:
                 height = state->heights[0];
             FastVecSub(delta, g_hero.motion.pos, g_path_waypoint_table[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
-            if (delta[1] < height && delta[0] <= D_L12_001B1D10_gp[0]) {
+            if (delta[1] < height && delta[0] <= g_beam_panel_float_table_gp[0]) {
                 beam_restore_child_collision(self);
                 if (delta[0] >= 0.0f) {
-                    matrix_mul_vec3(local, D_L12_001B1D00_gp, matrix);
+                    matrix_mul_vec3(local, g_sweeping_beam_offset_gp, matrix);
                     pos = local;
                 } else {
-                    D_L12_001B1D00_gp[0] = -0.5f;
+                    g_sweeping_beam_offset_gp[0] = -0.5f;
                     g_sweeping_beam_offset[2] = -1.0f;
-                    matrix_mul_vec3(local, D_L12_001B1D00_gp, matrix);
+                    matrix_mul_vec3(local, g_sweeping_beam_offset_gp, matrix);
                     pos = local;
-                    D_L12_001B1D00_gp[0] = 3.0f;
+                    g_sweeping_beam_offset_gp[0] = 3.0f;
                     g_sweeping_beam_offset[2] = -3.0f;
                 }
                 make_hit_descriptor(event, self, 0x10001, pos, 2.0f);
@@ -236,14 +236,14 @@ Destroy:
             if (delta[1] < height) {
                 beam_restore_child_collision(self);
                 if (delta[0] >= 0.0f) {
-                    matrix_mul_vec3(local, D_L12_001B1D00_gp, matrix);
+                    matrix_mul_vec3(local, g_sweeping_beam_offset_gp, matrix);
                     pos = local;
                 } else {
-                    D_L12_001B1D00_gp[0] = -0.5f;
+                    g_sweeping_beam_offset_gp[0] = -0.5f;
                     g_sweeping_beam_offset[2] = -1.0f;
-                    matrix_mul_vec3(local, D_L12_001B1D00_gp, matrix);
+                    matrix_mul_vec3(local, g_sweeping_beam_offset_gp, matrix);
                     pos = local;
-                    D_L12_001B1D00_gp[0] = 3.0f;
+                    g_sweeping_beam_offset_gp[0] = 3.0f;
                     g_sweeping_beam_offset[2] = -3.0f;
                 }
                 make_hit_descriptor(event, self, 0x10001, pos, 2.0f);

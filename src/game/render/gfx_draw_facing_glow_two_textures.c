@@ -1,8 +1,8 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 typedef struct {
     float matrix[16];
@@ -11,7 +11,7 @@ typedef struct {
     u64 state[4];
 } __attribute__((aligned(16))) WorldQuad;
 
-extern CameraPosition g_active_camera;
+extern CameraSystem g_active_camera;
 extern void gfx_init_large_quad_packet(char *);
 
 typedef char WorldQuadExtent[(sizeof(WorldQuad) == 0x90) ? 1 : -1];
@@ -42,19 +42,19 @@ void gfx_draw_facing_glow_two_textures(char *unused, char *pos, float scale, int
     packet.state[1] = texture;
     packet.state[2] = 0xFF9000000260ULL;
     packet.state[3] = 0x8000000048ULL;
-    dx = g_active_camera.position[0] - *(float *)pos;
-    dy = g_active_camera.position[1] - *(float *)(pos + 4);
+    dx = g_active_camera.pos[0] - *(float *)pos;
+    dy = g_active_camera.pos[1] - *(float *)(pos + 4);
     packet.color[3] = (u32)first + 0x30000000u;
     packet.color[2] = (u32)first + 0x30000000u;
     packet.color[1] = (u32)first + 0x30000000u;
     packet.color[0] = (u32)first + 0x30000000u;
     euler[3] = 0.0f;
     euler[2] = fast_arc_tan(dx, dy);
-    euler[1] = -fast_arc_tan(vec_distance_xy(pos, g_active_camera.position),
-                              g_active_camera.position[2] - *(float *)(pos + 8));
+    euler[1] = -fast_arc_tan(vec_distance_xy(pos, g_active_camera.pos),
+                              g_active_camera.pos[2] - *(float *)(pos + 8));
     euler[0] = math_random_angle();
     euler_to_matrix(matrix, euler);
-    FastVecSub(offset, g_active_camera.position, pos);
+    FastVecSub(offset, g_active_camera.pos, pos);
     vec_scale_to_length(offset, offset, 0.5f);
     matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];

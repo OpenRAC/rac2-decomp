@@ -5,14 +5,13 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "globals/swamp_patrol_positions.h"
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastCos(float);
-typedef struct { char pad[0x30]; float position[4]; char rest[0x40]; } Path;
-extern Path *g_swamp_patrol_positions;
+extern SwampPatrolPositions *g_swamp_patrol_positions;
 extern char g_dynamic_light_table[];
 extern float fast_vec_dist(void *);
 extern void DrawFiveLayerScrollingRibbons(void *);

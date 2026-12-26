@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/disc_table.h"
 extern void level_update_object_visibility();
 extern void ReloadSoundBank();
 extern void tutorial_reset_record_values();
@@ -14,13 +15,7 @@ extern int g_tutorial_points[];
 extern int g_scene_block_table[];
 extern int g_scene_block_index __attribute__((section(".sdata")));
 extern int g_tfrag_count __attribute__((section(".sdata")));
-typedef struct {
-    unsigned char pad00[0x529C];
-    int base;
-    unsigned char pad52A0[0x28];
-    struct { int sector, size; } entries[0];
-} ChunkDiscTable;
-extern ChunkDiscTable g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern int g_render_list_tail __attribute__((section(".sdata")));
 extern unsigned char *g_tfrag_render_data __attribute__((section(".sdata")));
 
@@ -40,7 +35,7 @@ void load_scene_chunk(int index, int argument)
     block = (int *)g_scene_block_table[0];
     g_render_list_tail = g_scene_block_table[g_scene_block_index];
     level_flush_table_entry_offsets();
-    load_read_disc_with_pause((char *)block, g_copy_setup_data.entries[index].sector + g_copy_setup_data.base, g_copy_setup_data.entries[index].size);
+    load_read_disc_with_pause((char *)block, g_disc_table.level_chunks[index].sector + g_disc_table.level_base, g_disc_table.level_chunks[index].size);
     first = (int *)((char *)block + block[0]);
     second = (int *)((char *)block + block[1]);
     FlushCache(0);

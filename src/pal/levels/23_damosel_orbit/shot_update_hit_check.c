@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "structs/collision.h"
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
@@ -15,11 +16,7 @@ typedef struct ShotUpdateHitCheckVars {
     /* 0x1C */ f32 unk_1C;
 } ShotUpdateHitCheckVars;
 
-typedef struct {
-    u8 pad[0x18];
-    u8 *f18;
-} L23Block;
-extern L23Block g_last_ray_hit;
+extern CollisionHit g_last_ray_hit;
 typedef struct {
     float v[4];
 } L23Vec __attribute__((aligned(16)));
@@ -36,7 +33,7 @@ void shot_update_hit_check_pal(Moby *shot, void *ray_start) {
     if (CollLine(ray_start, shot->position, 0, shot, 0) == 0) {
         return;
     }
-    hit_moby = g_last_ray_hit.f18;
+    hit_moby = g_last_ray_hit.moby;
     if (hit_moby != 0) {
         if (hit_moby->oclass == 0x7E5) {
             return;
@@ -46,8 +43,8 @@ void shot_update_hit_check_pal(Moby *shot, void *ray_start) {
         hit.kind = 5;
         hit.strength = 3;
         hit.source_class = (u16)shot->oclass;
-        if (g_last_ray_hit.f18 == g_hero.moby) {
-            QueueMobyImpact(g_last_ray_hit.f18, &hit);
+        if (g_last_ray_hit.moby == g_hero.moby) {
+            QueueMobyImpact(g_last_ray_hit.moby, &hit);
             actuator_play_pattern(0x2B);
         }
         part_start_random_scale_effect(shot->position, 0xA, 1);

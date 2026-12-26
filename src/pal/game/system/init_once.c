@@ -2,6 +2,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/disc_table.h"
 
 /* func_PAL_002914E0, the PAL copy of func_00290C60 (RAC1's InitOnce): the same C, where D_001A7B90 is
    set to 1 and a switch on sceScfGetLanguage's result picks the game language first, as in RAC1. */
@@ -31,7 +32,7 @@ extern int iop_file_reset_state(void);
 extern void load_start_request(int, int, void *);
 extern void save_build_file_names(void *);
 /* Takes an address in retail's call, though its body (src/core/libc/mem_copy_bytes_2.c) never reads it. */
-extern void load_default_copy_setup(void *);
+extern void load_disc_table(void *);
 extern int fast_decompress_pal(void *, void *);
 extern int iop_remote_cmd_send3(int, int, int);
 extern int iop_remote_cmd_send1(int);
@@ -61,14 +62,7 @@ extern int g_vram_iop_offset __attribute__((sda));
 extern int g_vram_image_address __attribute__((sda));
 extern int g_hero_moby_default[];
 
-typedef struct {
-    char pad000[0x32C];
-    int base;
-    char pad330[8];
-    int offset;
-    int count;
-} Toc;
-extern Toc g_copy_setup_data;
+extern DiscTable g_disc_table;
 
 void InitOnce_pal(void)
 {
@@ -116,10 +110,10 @@ void InitOnce_pal(void)
     g_is_pal_video = 1;
     save_build_file_names(buffer);
     gfx_start_dma_channel0_and_wait(g_iop_send_dma_block);
-    load_default_copy_setup(g_ram_end - 0xFE8C);
+    load_disc_table(g_ram_end - 0xFE8C);
     image = (char *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
-    scratch = g_ram_end - 0x8000 - (g_copy_setup_data.count << 11);
-    load_start_request(g_copy_setup_data.offset + g_copy_setup_data.base, g_copy_setup_data.count, scratch);
+    scratch = g_ram_end - 0x8000 - (g_disc_table.iop_modules.size << 11);
+    load_start_request(g_disc_table.iop_modules.sector + g_disc_table.misc_base, g_disc_table.iop_modules.size, scratch);
     FlushCache(0);
     fast_decompress_pal(scratch, image);
     FlushCache(0);
@@ -211,7 +205,6 @@ void gfx_lighting_init_wrapper_pal(void)
   cam_init_scene_state();
   return;
 }
-
 
 /* Calls gfx_restore_draw_position. */
 void gfx_lighting_wrapper_pal(void)

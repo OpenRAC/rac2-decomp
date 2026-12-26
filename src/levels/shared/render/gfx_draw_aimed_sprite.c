@@ -1,11 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
-
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 /* The two bodies below have more than one copy in the levels, and which copy this
    program calls changes from one program to the next: the retail's call is read from
@@ -13,7 +12,6 @@ extern CameraShake g_camera_l00_state;
 extern void ref_L00_003E70B8_00(char *p);
 
 extern void ref_L00_003E70B8_01(char *p, float scale);
-
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet.
    Its own unit: the two bodies it calls are C in part_spawn_spark_burst_3.c, and a call inside one
@@ -42,14 +40,14 @@ void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *textur
     *(long long *)(drawPacket + 120) = textureReg;
 
     aim[3] = 0.0f;
-    aim[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(position + 0),
-                            g_camera_l00_state.position[1] - *(float *)(position + 4));
-    aim[1] = -fast_arc_tan(vec_distance_xy(position, &g_camera_l00_state.position[0]),
-                             g_camera_l00_state.position[2] - *(float *)(position + 8));
+    aim[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(position + 0),
+                            g_camera_l00_state.pos[1] - *(float *)(position + 4));
+    aim[1] = -fast_arc_tan(vec_distance_xy(position, &g_camera_l00_state.pos[0]),
+                             g_camera_l00_state.pos[2] - *(float *)(position + 8));
     aim[0] = roll;
 
     euler_to_matrix(orientation, aim);
-    FastVecSub(towardAim, &g_camera_l00_state.position[0], position);
+    FastVecSub(towardAim, &g_camera_l00_state.pos[0], position);
     vec_scale_to_length(towardAim, towardAim, offsetScale);
 
     orientation[12] = *(float *)(position + 0) + towardAim[0];

@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "globals/scene_marker_state.h"
 
 /* hrugis_update_scene_effects_us2, the v2.00 copy of hrugis_update_scene_effects, written as its Feltzin sibling
    feltzin_init_scene_objects_us2: the same C, with a new test of g_current_map_index against 0x33 before the
@@ -13,15 +14,7 @@
 
 extern void UpdateEquipmentPieces_us2(char *);
 
-typedef struct {
-    char pad[0x30];
-    int mode, timer;
-    char gap[0xC];
-    short count;
-    char gap2[0x146];
-    char *objects[3];
-} Scene10;
-extern Scene10 g_scene_marker_state;
+extern SceneMarkerState g_scene_marker_state;
 extern char g_scene_spark_table[];
 extern int g_current_map_index __attribute__((sda));
 
@@ -50,7 +43,7 @@ void hrugis_update_scene_effects_us2(void)
     }
     if (g_current_map_index != 10 || g_scene_marker_state.mode) return;
     obj = g_scene_marker_state.objects[2];
-    if (g_scene_marker_state.timer == 0x195) {
+    if (g_scene_marker_state.frame == 0x195) {
         vec_fast_to_int_helper(obj->cur_frame_data + 0x10, (char *)scratch.matrix);
         quaternion_to_rotation_basis((char *)scratch.matrix, obj->rot_rows);
         moby_compute_local_point(obj, (char *)pos, 4.0f, 3.0f, 5.0f);
@@ -58,7 +51,7 @@ void hrugis_update_scene_effects_us2(void)
         moby_compute_local_point(obj, (char *)pos, 9.0f, 4.0f, 4.0f);
         part_spawn_shockwave_burst((char *)pos, 35, 50, 30, 30, 30, 50, 1, 1, 1, 1, 1.0f);
     }
-    if (((unsigned int)(g_scene_marker_state.timer - 0x187) < 0x79 || g_scene_marker_state.timer >= 0x327) && !math_random_int_below(4)) {
+    if (((unsigned int)(g_scene_marker_state.frame - 0x187) < 0x79 || g_scene_marker_state.frame >= 0x327) && !math_random_int_below(4)) {
         float sign = 1.0f;
         float *entry;
         if (math_random_int_below(2)) sign = -1.0f;

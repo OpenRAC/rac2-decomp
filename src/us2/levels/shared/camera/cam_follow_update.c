@@ -10,6 +10,7 @@
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
 #include "game/camera.h"
+#include "globals/camera_move_state.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -80,15 +81,7 @@ typedef struct FollowCameraGlobal {
     int state;
 } FollowCameraGlobal;
 extern FollowCameraGlobal g_camera_l00_state;
-typedef struct CameraInputSamples {
-    char pad0[0xac];
-    float samples[5];
-    char padc0[4];
-    char *pC4;
-    char padc8[0x264-0xc8];
-    int state;
-} CameraInputSamples;
-extern CameraInputSamples g_camera_move_state;
+extern CameraMoveState g_camera_move_state;
 extern int g_hero_locked_flag;
 extern char *g_area_hit_targets[];
 extern float g_camera_default_view_y __attribute__((sda)), g_cam_follow_aim_distance __attribute__((sda)), g_cam_follow_distance_target __attribute__((sda));
@@ -161,7 +154,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         camera_moby->vars->rates.f3c=0.6f;
     }
     if (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK) {
-        CameraInputSamples *cam=&g_camera_move_state;
+        CameraMoveState *cam=&g_camera_move_state;
         if (state[4]<2) {
             follow_camera_set_look_height(0,g_cam_follow_aim_distance,0.005f);
             follow_camera_set_distance(1,g_cam_follow_distance_target,0.003f);
@@ -203,7 +196,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
             }
         }
         follow_camera_no_pull_back();
-        target=cam->pC4;
+        target=cam->unk_0C4;
         if (target) target->collision=0;
         {
             CameraRates *rates=&camera_moby->vars->rates;
@@ -260,7 +253,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         reset_vars=camera_moby->vars;reset_vars->timer16=0;reset_vars->timer12=0;reset_vars->timer14=0;
     } else if (g_cam_follow_mode_flag) {
         CameraVars *timer_vars=camera_moby->vars;
-        CameraInputSamples *cam=&g_camera_move_state;
+        CameraMoveState *cam=&g_camera_move_state;
         value=0;
         for(i=0;i<4;i++) { temp[i]=FastDiffRots(cam->samples[i],cam->samples[i+1]);value+=temp[i]; }
         ratio=5.0f;value*=0.25f;ratio=value*ratio;if(ratio>1)ratio=1;ratio=1-ratio;

@@ -6,9 +6,9 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 extern float g_grulch_frame_scalar __attribute__((sda));
-typedef struct { char pad[0x18]; void *object; } Contact;
-extern Contact g_collision_l17_result;
+extern CollisionHit g_collision_l17_result;
 extern char g_rotation_template_quad[];
 extern void MobySpringTurn(void *, float, void *, float, float, float), coll_probe_ahead_of_moby(void *,void *);
 extern void mat_build_axis_angle_rotation(void *,void *,float);
@@ -49,7 +49,7 @@ void grulch_turn_and_fall(Moby *obj) {
     ground=coll_probe_ground_height_below(obj->position,0,0.5f);
     obj->position[2]-=2.0f;
     if(obj->position[2]<ground) {
-        if(g_collision_l17_result.object && moby_get_ride(g_collision_l17_result.object)) state->ground_moby=(int)g_collision_l17_result.object;
+        if(g_collision_l17_result.moby && moby_get_ride(g_collision_l17_result.moby)) state->ground_moby=(int)g_collision_l17_result.moby;
         else if(state->ground_moby) state->ground_moby=0;
         obj->position[2]=ground; state->fall_velocity=0;
         if(state->ground_moby) {

@@ -17,6 +17,7 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "structs/impact.h"
+#include "globals/player_stats.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarActorPrepareVars {
@@ -44,9 +45,6 @@ typedef struct MaktarActorReviveVars {
     /* 0x4EC */ u8 pad_4EC[0x4];
     /* 0x4F0 */ u16 unk_4F0;
 } MaktarActorReviveVars;
-
-
-
 
 extern char *g_moby_l02_pool __attribute__((sda));
 
@@ -124,7 +122,6 @@ void brawler_clear_damage_stage_latch(Moby *actor) {
         state->is_hurt = 0;
 }
 
-
 /* Tells whether the watched entity is awake and the actor's health has dropped
    below the limit for its current damage stage. */
 int brawler_is_health_below_stage(Moby *actor) {
@@ -151,7 +148,6 @@ done:
 }
 
 extern char g_camera_l02_position;
-
 
 /* Makes the actor react when the hero comes within 64 units of it. */
 void brawler_head_react_hero_near(Moby *actor) {
@@ -235,12 +231,7 @@ extern int g_one_shot_flag __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern void *D_L02_002A52D0[5];
 
-/* The global at g_player_stats: the byte at +0x79 is a one-shot flag. */
-typedef struct {
-    char pad0[0x79];
-    u8 once;
-} Global;
-extern Global g_player_stats __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 
 /* Re-arms the actor (moby_set_state with 1), builds a random point near it (a, from
    moby_compute_local_point, plus the offset b from math_random_planar_offset) and acts on the mode at +0x5C of
@@ -307,7 +298,6 @@ done:
 /* DrawScrollingTileBands moved to L02_003E7B58.c */
 
 /* DrawRotatingObjectGroupEffects moved to draw_rotating_object_group_effects.c */
-
 
 /* Re-arms the actor's sub-object and clears the low bits of its flags. */
 void actor_prepare_first_frame(Moby *actor) {
@@ -576,7 +566,6 @@ void swaying_actor_update(Moby *actor) {
     }
 }
 
-
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
 
 /* Counts up a timer and checks the actor for hits every frame. */
@@ -588,7 +577,6 @@ void actor_update_hit_timer(Moby *actor) {
     joint_turn_set_cheat_scale(actor, &state->joint7_turn, 7, 1, 2.5f);
     coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
-
 
 extern int arena_take_enemy_quota(int, short);
 
@@ -621,7 +609,6 @@ void actor_update_loop_effect(Moby *actor) {
 done:
     state->unk_4EA = 0;
 }
-
 
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
 void actor_revive(Moby *actor, int value) {
@@ -664,14 +651,11 @@ void actor_revive(Moby *actor, int value) {
     }
 }
 
-
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
-
 
 extern void IncrementMaktarTypeCounter(int, int);
 
 extern void *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-
 
 /* Tears the actor down: stops its effect, clears its sub-objects, resets flags. */
 void actor_tear_down(Moby *actor) {

@@ -13,7 +13,7 @@ extern unsigned int g_water_color_grid[];
 extern unsigned char *g_water_bg_palette_ptr __attribute__((sda));
 /* This routine uses absolute accesses to the real packet cursor. */
 extern unsigned char *g_water_packet_headers[] __attribute__((sda));
-extern unsigned char *D_L01_001B2CC8_gp __asm__("D_L01_001B2CC8") MACRO_ADDR;
+extern unsigned char *g_water_packet_headers_gp __asm__("D_L01_001B2CC8") MACRO_ADDR;
 /* All are complete 16-byte constants; their observed address forms differ. The MACRO_ADDR ones
    load through an unsplit la: split HIGH/LO_SUM insns would lengthen the packet base's life and
    lower its local-alloc priority below the cursor values, moving it from $a0 to $a1. */
@@ -106,7 +106,7 @@ void BuildWaveGridPacket(void)
     APPEND_QUAD(g_water_quad_f);
     APPEND_QUAD(g_water_quad_g);
     cursor[offset] = g_water_quad_h; offset += 1;
-    D_L01_001B2CC8_gp = (unsigned char *)(cursor + offset);
+    g_water_packet_headers_gp = (unsigned char *)(cursor + offset);
     }
     gfx_finish_wave_grid_packet();
 }

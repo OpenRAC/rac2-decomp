@@ -4,11 +4,11 @@
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/vector.h"
 
 /* Adapted from RAC1 draw_beam_anchor_camera_facing_quads (OpenRAC, GPL-3.0). */
-typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
-extern Vec g_camera_eye_state;
-extern Vec g_anchor_glow_quad_offsets[4] __attribute__((sda));
+extern Vec4 g_camera_eye_state;
+extern Vec4 g_anchor_glow_quad_offsets[4] __attribute__((sda));
 extern float g_anchor_glow_uv_u[8] __attribute__((sda));
 /* V is the suffix view of the interleaved UV table. */
 extern float g_anchor_glow_uv_v[] MACRO_ADDR;
@@ -19,8 +19,8 @@ extern float g_anchor_glow_size_large __attribute__((sda));
 /* Draws two camera-facing glow squares at the end of the beam. */
 void beam_draw_anchor_glow(Moby *moby) {
     WorldQuad quad;
-    Vec basis[4];
-    Vec *vars = moby->pvars;
+    Vec4 basis[4];
+    Vec4 *vars = moby->pvars;
     float size;
     int i;
     quad.tex0 = GetEffectTextureDescriptor(11);
@@ -33,7 +33,7 @@ void beam_draw_anchor_glow(Moby *moby) {
     basis[3].f[3] = 1.0f;
     FastVecSub(basis, &g_camera_eye_state, &basis[3]);
     vec_scale_to_length(basis, basis, 1.0f);
-    FastVecCross(&basis[1], basis, ((Vec *)g_hero.gravity_dir));
+    FastVecCross(&basis[1], basis, ((Vec4 *)g_hero.gravity_dir));
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
     quad.colors[3] = g_anchor_glow_color;
@@ -42,8 +42,8 @@ void beam_draw_anchor_glow(Moby *moby) {
     quad.colors[0] = g_anchor_glow_color;
     size = g_anchor_glow_size_small + math_random_signed_float_range(0.0f, 0.025f);
     for (i = 0; i < 4; i++) {
-        FastVecScale((Vec *)quad.corners[i], &g_anchor_glow_quad_offsets[i], size);
-        transform_vector((Vec *)quad.corners[i], (Vec *)quad.corners[i], basis);
+        FastVecScale((Vec4 *)quad.corners[i], &g_anchor_glow_quad_offsets[i], size);
+        transform_vector((Vec4 *)quad.corners[i], (Vec4 *)quad.corners[i], basis);
         quad.uv[i][0] = g_anchor_glow_uv_u[2 * i];
         quad.uv[i][1] = g_anchor_glow_uv_v[2 * i];
     }
@@ -54,8 +54,8 @@ void beam_draw_anchor_glow(Moby *moby) {
     quad.colors[0] = g_beam_halo_color;
     size = g_anchor_glow_size_large + math_random_signed_float_range(0.0f, 0.05f);
     for (i = 0; i < 4; i++) {
-        FastVecScale((Vec *)quad.corners[i], &g_anchor_glow_quad_offsets[i], size);
-        transform_vector((Vec *)quad.corners[i], (Vec *)quad.corners[i], basis);
+        FastVecScale((Vec4 *)quad.corners[i], &g_anchor_glow_quad_offsets[i], size);
+        transform_vector((Vec4 *)quad.corners[i], (Vec4 *)quad.corners[i], basis);
         quad.uv[i][0] = g_anchor_glow_uv_u[2 * i];
         quad.uv[i][1] = g_anchor_glow_uv_v[2 * i];
     }

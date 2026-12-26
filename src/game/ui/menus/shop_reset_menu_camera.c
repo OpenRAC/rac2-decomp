@@ -5,14 +5,14 @@
 #include "game/camera.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/vector.h"
+#include "structs/vendor.h"
 
 /* Level reset: frees the two sound handles, restores the camera pose from the 16-byte
    default (a quadword copy of the small-data vector, so this unit is built with -G16). */
 #include "structs/music.h"
 #include "structs/hero.h"
-typedef struct { char pad[0x28]; char *obj; char pad2[0x60 - 0x2C]; int f60; char pad3[0x78 - 0x64]; int sound_handle1; int sound_handle2; char pad4[0x8C - 0x80]; int f8C; } Reset;
-typedef struct { float v[4]; } Vec4 __attribute__((aligned(16)));
-extern Reset g_vendor_menu_state;
+extern VendorState g_vendor_menu_state;
 extern int g_current_game_mode __attribute__((sda));
 extern Vec4 g_shop_camera_vec __attribute__((sda));
 extern void hud_tick_countdown(void);
@@ -27,34 +27,34 @@ void shop_reset_menu_camera(void)
     float angles[4];
     Vec4 local_offset;
 
-    if (g_vendor_menu_state.sound_handle2 != -1)
-        set_animation_parameter(g_vendor_menu_state.sound_handle2, 0);
-    if (g_vendor_menu_state.sound_handle1 != -1)
-        set_animation_parameter(g_vendor_menu_state.sound_handle1, 0);
-    g_vendor_menu_state.sound_handle2 = -1;
-    g_vendor_menu_state.sound_handle1 = -1;
+    if (g_vendor_menu_state.bolts_hud != -1)
+        set_animation_parameter(g_vendor_menu_state.bolts_hud, 0);
+    if (g_vendor_menu_state.ammo_hud != -1)
+        set_animation_parameter(g_vendor_menu_state.ammo_hud, 0);
+    g_vendor_menu_state.bolts_hud = -1;
+    g_vendor_menu_state.ammo_hud = -1;
     hud_tick_countdown();
     g_current_game_mode = 0;
     stub_empty_8(0, 1);
     g_hero.hide_hero = 0;
     stub_empty_4();
-    if (g_vendor_menu_state.f60 == 0) {
+    if (g_vendor_menu_state.is_portable == 0) {
         qcopy(&local_offset, &g_shop_camera_vec);
-        matrix_mul_vec3(&world_position, &local_offset, g_vendor_menu_state.obj + 0xC0);
-        FastVecAdd(&world_position, &world_position, g_vendor_menu_state.obj + 0x10);
+        matrix_mul_vec3(&world_position, &local_offset, g_vendor_menu_state.moby + 0xC0);
+        FastVecAdd(&world_position, &world_position, g_vendor_menu_state.moby + 0x10);
         angles[0] = 0;
         angles[1] = 0;
-        angles[2] = FastAddRotations(*(float *)(g_vendor_menu_state.obj + 0xF8), 3.1415927f);
+        angles[2] = FastAddRotations(*(float *)(g_vendor_menu_state.moby + 0xF8), 3.1415927f);
         stub_empty_14((char *)&world_position, angles, 0, 0);
         cam_set_mode_state(2);
     }
-    g_vendor_menu_state.obj[0x20] = 1;
+    g_vendor_menu_state.moby[0x20] = 1;
     if ((unsigned short)((unsigned short)g_music_state.secondary.state - 6) >= 2)
         g_music_state.secondary.state = STREAM_STOP;
-    if (g_vendor_menu_state.f8C != 0)
+    if (g_vendor_menu_state.file_wanted != 0)
         shop_clear_preview();
-    if (g_vendor_menu_state.f60 != 0)
-        DeleteMoby(g_vendor_menu_state.obj);
+    if (g_vendor_menu_state.is_portable != 0)
+        DeleteMoby(g_vendor_menu_state.moby);
     snd_ContinueAllSoundsInGroup(0x5D);
     music_Unpause();
     snd_Pump();

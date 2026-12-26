@@ -14,36 +14,26 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "globals/init_context.h"
+#include "globals/screen_width.h"
+#include "structs/collision.h"
 
 extern struct Particle *part_l01_spawn_glow(void *position, int start_color, int end_color, float start_size,
     float end_size, int life);
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-typedef struct {
-    u8 pad00[0x20];
-    float hit[4];
-    float adjusted[4];
-    float normal[4];
-} CollisionResult;
-
-extern CollisionResult g_collision_l08_result;
-
+extern CollisionHit g_collision_l08_result;
 
 typedef struct { u8 pad_0[0x20]; u8 flags; } FlareMoby;
 typedef struct {
     FlareMoby *moby; s32 state; f32 intensity; s32 pad_c;
     s16 alpha[16]; s16 tex[16]; s32 color[16]; f32 dist[16]; f32 scale[16];
 } LensFlare;
-typedef struct {
-    int width, height, half_width, half_height;
-    int left, top, right, bottom;
-} ScreenExtent;
 extern LensFlare g_lens_flare_2;
 extern u8 g_hero_position_vec[];
 extern int g_lens_l08_flare_base_size;
-extern ScreenExtent g_screen_width __attribute__((sda));
-
+extern ScreenWidth g_screen_width __attribute__((sda));
 
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern int coll_cast_object_line(void *, void *, void *, int, float, float, int, int, int);
@@ -124,16 +114,12 @@ typedef struct {
     f32 fC;
 } Quad;
 
-
 /* a sub-object hung off Ent::f24 */
 typedef struct {
     u8  pad00[0x24];
     f32 f24;
 } Sub24;
 
-extern int func_2F9A90();
-extern s32 func_2EA300(void *, void *, s32, s32, s32);
-extern void func_329EC0(Ent *, f32);
 extern void sandfly_pick_flight_target(Ent *);
 extern f32 g_ground_height_result;
 
@@ -159,7 +145,6 @@ void crawler_release_sounds(Ent *moby)
     }
     moby->fBC = done;
 }
-
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves. */
 int crawler_move_toward_goal(u8 *object, float accel, float unused1, float damping,
@@ -224,16 +209,7 @@ void crawler_tick_timers(Ent *moby)
     fast_dec_word_timer(&vars->f44C);
 }
 
-typedef struct {
-    int mode;
-    char pad4[8];
-    int active;
-    char pad10[0x18];
-    float lower;
-    char pad2C[12];
-    float upper;
-} HeightGate;
-extern HeightGate g_init_context;
+extern InitContext g_init_context;
 extern char g_collision_aim_vector[];
 extern void moby_store_ground_height(void *);
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
@@ -249,12 +225,12 @@ void crawler_update_hits_aim(u8 *object)
     float *pitchAngle, *rollAngle;
     int hit;
 
-    if (g_init_context.active) {
-        if (*(float *)(object + 0x18) < g_init_context.lower && g_init_context.mode == 1) return;
-        if (g_init_context.lower < *(float *)(object + 0x18) && g_init_context.mode == 0) return;
-        if (g_init_context.active == 2) {
-            if (g_init_context.upper < *(float *)(object + 0x18) && g_init_context.mode == 1) return;
-            if (*(float *)(object + 0x18) < g_init_context.upper && g_init_context.mode == 2) return;
+    if (g_init_context.mode) {
+        if (*(float *)(object + 0x18) < g_init_context.height && g_init_context.state == 1) return;
+        if (g_init_context.height < *(float *)(object + 0x18) && g_init_context.state == 0) return;
+        if (g_init_context.mode == 2) {
+            if (g_init_context.second_height < *(float *)(object + 0x18) && g_init_context.state == 1) return;
+            if (*(float *)(object + 0x18) < g_init_context.second_height && g_init_context.state == 2) return;
         }
     }
     if (object[0x31] && fast_vec_dist(object + 0x10, g_hero_position_vec) < 24.0f) {
@@ -410,7 +386,6 @@ void crawler_spawn_spit_effect(char *object)
     }
 }
 
-
 extern u32 g_far_target_flag;
 
 /* 128-bit copies reach lq/sq only through TImode. */
@@ -474,7 +449,6 @@ void gfx_l08_draw_lens_flare(u8 *object) {
     }
     g_lens_flare_2.intensity = 0.0f;
 }
-
 
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
@@ -546,13 +520,13 @@ void thrown_l08_object_update(char *object)
         hit = coll_test_point(position, 0, (void *)state->owner, 0.3f);
         position[2] -= 0.3f;
     } else {
-        qcopy(g_collision_l08_result.adjusted, g_collision_l08_result.hit);
-        g_collision_l08_result.adjusted[2] += 0.3f;
+        qcopy(g_collision_l08_result.pushed.f, g_collision_l08_result.point.f);
+        g_collision_l08_result.pushed.f[2] += 0.3f;
     }
     if (hit) {
-        qcopy(object + 0x10, g_collision_l08_result.adjusted);
+        qcopy(object + 0x10, g_collision_l08_result.pushed.f);
         *(float *)(object + 0x18) -= 0.3f;
-        reflect_vector(state, state, g_collision_l08_result.normal);
+        reflect_vector(state, state, g_collision_l08_result.normal.f);
         FastVecScale(state, state, 0.75f);
         if (FastVecLength(state) < 0.01f) {
             DeleteMoby(object);
@@ -575,7 +549,6 @@ void thrown_l08_object_update(char *object)
     qcopy_nc(mount + 0x10, object + 0x10);
     qcopy_nc(mount + 0xF0, object + 0xF0);
 }
-
 
 /* Sprays a ring of dust puffs around a point, flying outward and upward. */
 void part_spawn_dust_burst(char *moby, void *position, int count,
@@ -616,7 +589,6 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
     }
 }
 
-
 /* five rounds: each picks a direction, two spreads and a life time */
 /* Drops five small sparkles around the creature that float up from the ground. */
 void part_spawn_ground_sparkles(Ent *moby)
@@ -640,7 +612,6 @@ void part_spawn_ground_sparkles(Ent *moby)
         part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
     }
 }
-
 
 /* the entry's own two handles and its sound handle are released */
 /* Stops the sounds this creature is playing and marks it as finished. */

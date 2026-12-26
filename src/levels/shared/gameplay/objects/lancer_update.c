@@ -12,6 +12,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "globals/lancer_held_rumble_waves.h"
 /* lancer_update: the turret's acquisition and firing controller (27 levels). It keeps the
  * locked target, picks a new one through moby_get_or_find_target, fires either weapon variant (0x5D2
  * or the other one), deals damage to everything in range and drives the muzzle light.
@@ -30,12 +31,11 @@
 #include "structs/pad.h"
 #include "enums/item_id.h"
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
 
 extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
-extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
+extern LancerHeldRumbleWaves g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
 extern int g_game_l00_mode;
 extern float g_lancer_horizontal_arc;
 extern float g_lancer_range;
@@ -58,7 +58,6 @@ extern int actuator_is_channel_active(int);
 extern char *CreateTargetedMovingEffect(void *, char *, char *, float);
 extern char *SpawnAimedShot(void *, char *, char *);
 extern int coll_process_hit(void *, float, int, void *, int);
-
 
 /* Per-frame update for the Lancer moby: picks a target, fires at it, hurts everything in range and flashes the muzzle light. */
 void lancer_update(Moby *moby)

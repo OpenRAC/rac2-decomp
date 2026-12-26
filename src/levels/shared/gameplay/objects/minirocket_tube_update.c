@@ -16,7 +16,7 @@
 #include "game/audio.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "structs/point_light.h"
 
 typedef struct {
     float cooldown;
@@ -32,14 +32,12 @@ typedef struct {
     int sound;
 } TurretVars;
 
-typedef struct { float radius, spread, power, reserved; Vec4 position; } MuzzleLight;
-
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_minirocket_fire_held MACRO_ADDR;
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
 extern CollisionHit g_collision_result;
-extern MuzzleLight g_light_table[];
+extern PointLight g_light_table[];
 extern WeaponRow g_weapon_table_2[];
 extern u8 g_minirocket_rumble_waves[];
 
@@ -48,7 +46,6 @@ extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float,
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern void part_spawn_fragment_fan_and_smoke(Moby *);
 extern void weapon_spawn_muzzle_effect(Moby *);
-
 
 /* Acquires a stable target, fires and drives the short muzzle light. */
 /* Per-frame update for the Minirocket Tube moby: locks onto an enemy, fires a rocket and flashes the muzzle light. */
@@ -256,12 +253,12 @@ void minirocket_tube_update(Moby *moby)
         if (vars->light == -1) {
             vars->light = part_l00_alloc_effect_slot_2(pos, 8.0f, 0.0f, alpha, width, power);
         } else {
-            MuzzleLight *light = &g_light_table[vars->light];
-            qcopy(&light->position, pos);
-            light->position.f[3] = 8.0f;
-            light->radius = alpha;
-            light->spread = width;
-            light->power = power;
+            PointLight *light = &g_light_table[vars->light];
+            qcopy(light->position, pos);
+            light->position[3] = 8.0f;
+            light->red = alpha;
+            light->green = width;
+            light->blue = power;
         }
         FastDecTimer(&vars->flash);
     } else if (vars->light != -1) {

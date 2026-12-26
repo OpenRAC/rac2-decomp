@@ -1,9 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/point_light.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/camera.h"
+#include "globals/orbit_spark_entry.h"
 
 /* spark_spawn_orbiting_record_pal, the PAL copy of spark_spawn_orbiting_record: the same C. */
 #include "pvars/moving_effect.h"
@@ -14,8 +15,7 @@ extern PointLight g_light_table[];
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern void spark_spawn_orbit(char *, char *);
 
-
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 /* The 128-bit unit four of these bodies copy whole. */
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -104,34 +104,7 @@ void spark_spawn_orbiting_record_pal(Moby *self, Moby *target, int count)
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Implemented in gfx_draw_two_color_ribbon.c. */
 
-/* Measured partial layout of one 0xB0-byte record of the table at g_orbit_spark_records. */
-typedef struct Slot {
-    unsigned char prefix_00[0x50];
-    float f_50;
-    float f_54;
-    float f_58;
-    float f_5C;
-    float f_60;
-    float f_64;
-    float f_68;
-    float f_6C;
-    float f_70;
-    float f_74;
-    float f_78;
-    float f_7C;
-    float f_80;
-    float f_84;
-    float f_88;
-    float f_8C;
-    float f_90;
-    float f_94;
-    void *w_98;
-    void *w_9C;
-    void *owner_A0;
-    unsigned char tail_A4[0xC];
-} Slot;
-
-extern Slot g_orbit_spark_records[];
+extern OrbitSparkEntry g_orbit_spark_records[];
 
 /* Claims the first free record of the sixteen 0xB0-byte records at g_orbit_spark_records, keeps the
    owner's pointer in it and fills the drawn values. The base and the output pointer are kept

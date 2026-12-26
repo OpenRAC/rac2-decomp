@@ -2,7 +2,6 @@
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "structs/camera_view.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
 #include "vector_math.h"
@@ -14,6 +13,7 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "structs/camera.h"
 
 /* The hover-vehicle update of update_nearest_target.c, alone in a unit for its profile
    (config/cflags.txt): -G8 for its $gp scalars, -ffast-math for retail's float folding,
@@ -169,7 +169,7 @@ typedef struct {
     Moby *owner;
 } EffectSlot;
 extern CollisionHit g_collision_l08_result;
-extern CameraShake g_hero_l08_extra_state;
+extern CameraSystem g_camera_l08_state;
 extern u8 g_hero_position_vec[];
 extern float g_hud_l08_bar_threshold[] __attribute__((sda));
 extern void ref_L08_0041EBF8_00(void);
@@ -181,7 +181,7 @@ extern void vehicle_end_ride(void *);
 extern void *part_spawn_attached_effect(void *, void *);
 extern s32 part_fill_effect_record(void *, s32, s32, void *, float, float);
 extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
-#define HIT D_L08_001BFF40
+#define HIT g_collision_l08_result
 /* An effect record (0x70 bytes) still owned by this moby and active. */
 #define EFFECT(i) ((EffectSlot *)(g_sound_state + (i) * 0x70))
 #define EFFECT_LIVE(i) (EFFECT(i)->owner == moby && EFFECT(i)->active)
@@ -558,9 +558,9 @@ void mining_vehicle_update(Moby *moby)
                         g_mining_vehicle_dust_param_a, g_mining_vehicle_dust_param_b, g_mining_vehicle_dust_param_c,
                         g_mining_vehicle_dust_param_c, g_mining_hit_vec_y, g_mining_hit_vec_z);
                     if (!math_random_int_below(11)) {
-                        g_hero_l08_extra_state.shake = (1.0f - p->power) * 0.05f;
-                        g_hero_l08_extra_state.shake_duration = 15;
-                        g_hero_l08_extra_state.shake_timer = 0;
+                        g_camera_l08_state.shake[0].amplitude = (1.0f - p->power) * 0.05f;
+                        g_camera_l08_state.shake[0].frames = 15;
+                        g_camera_l08_state.shake[0].frames_max = 0;
                     }
                 } else {
                     part_spawn_ring(moby, HIT.point.f, g_mining_hit_ring_param_b,

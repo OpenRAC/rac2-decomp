@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "globals/controller_level_state.h"
 
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -17,13 +18,9 @@ typedef union {
         float tag;               
     } point;
 } PathSlot;
-typedef struct {
-    u8 pad000[0x464];
-    u8 byUid[0];                 
-} ProgressFlags;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[][16];
-extern ProgressFlags g_controller_level_state;
+extern ControllerLevelState g_controller_level_state;
 extern int g_current_map_index __attribute__((sda));
 extern PathSlot *g_launch_path_table[];
 /* Clears the tag of each point of the button's path that carries the button's tag. */
@@ -69,7 +66,7 @@ void FloorButtonUpdate_pal(Moby *moby)
         vars->phase = math_random_angle();
         id = (u16)moby->uid;
         moby->position[2] -= 0.35f;
-        if (!g_controller_level_state.byUid[id]) {
+        if (!g_controller_level_state.by_uid[id]) {
             count = g_moby_nibble_table[(id >> 1) + g_current_map_index * 0x400];
             if ((u16)moby->uid & 1)
                 count = (count >> 4) & 7;

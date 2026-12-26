@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,11 +16,7 @@ extern float g_boss_gun_vec_scale_a __attribute__((sda));
 extern float g_boss_gun_vec_scale_b __attribute__((sda));
 extern float g_mothership_hit_damage_floor MACRO_ADDR;
 extern int g_boss_fight_timer;
-typedef struct {
-    char pad[0x158];
-    float f158;
-} CameraView;
-extern CameraView g_hero_l23_state_block;
+extern CameraSystem g_camera_l23_state;
 extern void boss_pick_strongest_generator(void);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(void *, void *);
@@ -68,7 +65,7 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
                         char *child;
 
                         angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f,
-                                              g_hero_l23_state_block.f158);
+                                              g_camera_l23_state.rot[2]);
                         speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
                         spawn_vel[0] = FastCos(angle) * speed;
                         spawn_vel[1] = FastSin(angle) * speed;

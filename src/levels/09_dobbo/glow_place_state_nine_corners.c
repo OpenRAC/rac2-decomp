@@ -2,20 +2,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
-
-/* The four-vector template uses GP addressing; the camera position is absolute. */
-typedef struct {
-    char pad[0x30];
-    int mode, count;
-    char pad38[0x18];
-    char *dest;
-    char pad54[0x138];
-    int values[3];
-    char *object;
-} Context;
+#include "globals/glow_context.h"
 
 extern int g_current_map_index[] __attribute__((sda));
-extern Context g_glow_context;
+extern GlowContext g_glow_context;
 extern char g_glow_dest_buffer[];
 extern Vec4f g_camera_l09_position __attribute__((nosda));
 extern float g_glow_rotation __attribute__((sda));
@@ -38,7 +28,7 @@ void glow_place_state_nine_corners(void) {
     }
     object = g_glow_context.object;
     if (minimum != -1) {
-        if (g_glow_context.count >= minimum && maximum >= g_glow_context.count) {
+        if (g_glow_context.frame >= minimum && maximum >= g_glow_context.frame) {
             {
                 g_glow_context.dest = g_glow_dest_buffer;
                 qzero_nc(&rotation);

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "structs/weapon_row.h"
-#include "structs/camera_view.h"
 #include "pvars/animated_point_light.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
@@ -10,17 +9,16 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/math.h"
-
+#include "structs/camera.h"
 
 /* KEPT: the values that are set once, and the many copies of the moby, its data, the normal, the velocity, the scale,
    the height and the colours. The compiler drops them, but without them it puts other values on the stack. */
 
 #define WEAPON_SLOT 12 /* the item that this shot comes from (assumed) */
 
-
 extern LightTemplate g_particle_packet_template;
 extern char g_camera_l00_position[];
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern u8 *g_part_tex_l00_by_type[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
 
 extern Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int mode, int flag);
@@ -197,16 +195,16 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
         }
     }
     {
-        CameraShake *camera = &g_camera_l00_state;
+        CameraSystem *camera = &g_camera_l00_state;
 
         if (distance < 20.0f) {
-            camera->shake = 0.4f - distance * 0.0175f;
+            camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
         } else {
-            camera->shake = 0.050000012f; /* KEPT: the next float above 0.05f */
+            camera->shake[0].amplitude = 0.050000012f; /* KEPT: the next float above 0.05f */
         }
     }
-    g_camera_l00_state.shake_duration = 25;
-    g_camera_l00_state.shake_timer = 0;
+    g_camera_l00_state.shake[0].frames = 25;
+    g_camera_l00_state.shake[0].frames_max = 0;
     moby_spawn_template_effect(&flash, moby->position, 0, 0);
     DeleteMoby(moby);
 }

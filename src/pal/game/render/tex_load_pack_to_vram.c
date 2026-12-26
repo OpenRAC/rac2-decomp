@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/disc_table.h"
 
 /* tex_load_pack_to_vram_pal, the PAL copy of tex_load_pack_to_vram: the same C, where the
    absolutely addressed boot words move, the buffer, count and VRAM cursors
@@ -9,14 +10,7 @@ typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern short snd_pump_music_and_disc_read_pal(int);
 extern int load_read_disc_with_pause_pal(void *, int, int);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
-/* The disc table of contents: sectors are relative to base. */
-typedef struct { int sector, size, sector2, size2; } DiscPack;
-typedef struct {
-    char pad0[0x4F04];
-    int base;                 /* 0x4F04: of the packs */
-    DiscPack packs[9];        /* 0x4F08 */
-} DiscToc;
-extern DiscToc g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern unsigned long long g_tex_fill_table[] __attribute__((sda));
 
 #define LOAD_BUFFER (*(int **)0x001A7314)
@@ -81,8 +75,8 @@ void tex_load_pack_to_vram_pal(int pack)
         pack = 5;
 
     cursor = buffer + 1;
-    load_read_disc_with_pause_pal(buffer, g_copy_setup_data.packs[pack].sector2 + g_copy_setup_data.base,
-                  g_copy_setup_data.packs[pack].size2);
+    load_read_disc_with_pause_pal(buffer, g_disc_table.armor[pack].textures.sector + g_disc_table.skins_base,
+                  g_disc_table.armor[pack].textures.size);
 
     image_vram = IMAGE_VRAM;
     LOAD_COUNT = buffer[0];
@@ -117,6 +111,6 @@ void tex_load_pack_to_vram_pal(int pack)
         cursor++;
     }
 
-    load_read_disc_with_pause_pal(buffer, g_copy_setup_data.packs[pack].sector + g_copy_setup_data.base,
-                  g_copy_setup_data.packs[pack].size);
+    load_read_disc_with_pause_pal(buffer, g_disc_table.armor[pack].model.sector + g_disc_table.skins_base,
+                  g_disc_table.armor[pack].model.size);
 }

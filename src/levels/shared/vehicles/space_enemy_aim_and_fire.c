@@ -80,17 +80,17 @@ void space_enemy_aim_and_fire(Moby *obj)
                     state->sound_2F4 = snd_play_from_class_bank(14, 0, obj, 0xfbf);
             }
         }
-        vec_clear_128(state->joint2_part.quat);
-        vec_clear_128(state->joint3_part.quat);
+        vec_clear_128(state->joint2_part.quat.f);
+        vec_clear_128(state->joint3_part.quat.f);
         if (follower_get_state(obj) == 8) {
-            state->joint2_part.quat[1] = FastSin(0.78539824f);
-            state->joint2_part.quat[3] = FastCos(0.78539824f);
-            state->joint3_part.quat[1] = FastSin(0.78539824f);
-            state->joint3_part.quat[3] = FastCos(0.78539824f);
+            state->joint2_part.quat.f[1] = FastSin(0.78539824f);
+            state->joint2_part.quat.f[3] = FastCos(0.78539824f);
+            state->joint3_part.quat.f[1] = FastSin(0.78539824f);
+            state->joint3_part.quat.f[3] = FastCos(0.78539824f);
             if (sub->f108)
                 moby_spawn_effect_after_guards(obj);
         } else {
-            state->joint3_part.quat[3] = state->joint2_part.quat[3] = 1.0f;
+            state->joint3_part.quat.f[3] = state->joint2_part.quat.f[3] = 1.0f;
             if (sub->f108 && sub->f104)
                 moby_spawn_effect_after_guards(obj);
         }

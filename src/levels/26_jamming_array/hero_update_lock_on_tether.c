@@ -24,7 +24,7 @@ extern short g_lock_l26_on_tether_respawn_timers[] MACRO_ADDR;
 extern short g_lock_l26_on_tether_fades[] MACRO_ADDR;
 extern short g_lock_l26_on_tether_timer_starts[] MACRO_ADDR;
 extern short g_lock_l26_on_tether_x_offsets[] MACRO_ADDR;
-extern float g_hero_l26_state[];
+extern float g_camera_l26_state[];
 extern char g_hero_l26_origin[];
 extern CollisionHitPart g_tether_l26_hit_result;
 extern Moby *g_target_l26_list[];
@@ -150,7 +150,7 @@ void hero_l26_update_lock_on_tether(Moby *self)
                                     dist = vec_length_xy(aim_point_a);
                                 }
                                 if (!(g_tether_l26_max_reach < dist)) {
-                                    ang = FastDiffRots(g_hero_l26_state[0x158 / 4], fast_arc_tan(target->position[0] - g_hero_l26_state[0x140 / 4], target->position[1] - g_hero_l26_state[0x144 / 4]));
+                                    ang = FastDiffRots(g_camera_l26_state[0x158 / 4], fast_arc_tan(target->position[0] - g_camera_l26_state[0x140 / 4], target->position[1] - g_camera_l26_state[0x144 / 4]));
                                     if (!(g_tether_l26_angle_limit < ang)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `flat_length` test below ($f21, c.eq.s). */

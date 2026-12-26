@@ -10,26 +10,9 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/camera.h"
+#include "globals/hazard_contact_entry.h"
 
-
-typedef struct {
-    u8 pad0[0x10];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    u8 *source_moby;
-    s32 flags;
-    u8 f28;
-    u8 pad29[3];
-    float f2C;
-    s32 f30;
-    u8 pad34[4];
-    u8 *owner_moby;
-    u8 pad3C[4];
-} Entry;
-
-extern Entry g_hazard_l20_contact_table[];
+extern HazardContactEntry g_hazard_l20_contact_table[];
 extern s32 g_hero_vehicle_mode __attribute__((sda));
 extern s32 g_hero_hazard_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
@@ -41,7 +24,7 @@ extern void AdjustPlayerHealth_us2(s32);
 /* Handles the hero touching a hurting object and, when asked, pushes the hero away and plays the hurt animation. Returns 1 if the hero was hit. */
 s32 hero_handle_hazard_contact_us2(s32 apply_push) {
     VecQuad push;
-    Entry *contact;
+    HazardContactEntry *contact;
     Moby *moby;
     Moby *source_moby;
     s32 flag;
@@ -75,13 +58,13 @@ s32 hero_handle_hazard_contact_us2(s32 apply_push) {
     } else if ((contact->flags & 9) == 0) {
         return 0;
     }
-    if (contact->f2C != 0.0f) {
+    if (contact->f2_c != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {
-        contact->f2C = fade_reduce_value(contact->f2C);
-        if (contact->f2C == 0.0f) {
+        contact->f2_c = fade_reduce_value(contact->f2_c);
+        if (contact->f2_c == 0.0f) {
             return 0;
         }
     }
@@ -103,9 +86,9 @@ s32 hero_handle_hazard_contact_us2(s32 apply_push) {
     }
     flag = 0;
     hero_clear_tracked_slots();
-    if (contact->f30 & 1) {
-        qcopy(&push, &contact->f10);
-        if (contact->f1C == HIT_PUSH_MARK) {
+    if (contact->unk_030 & 1) {
+        qcopy(&push, &contact->unk_010);
+        if (contact->f1_c == HIT_PUSH_MARK) {
             flag = 1;
         }
     } else if (contact->source_moby != 0) {
@@ -150,7 +133,7 @@ s32 hero_handle_hazard_contact_us2(s32 apply_push) {
             qzero(&push);
         } else {
             hero_flatten_push_vector(&push, flag, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
-            if (flag != 0 && contact->f28 == 4) {
+            if (flag != 0 && contact->unk_028 == 4) {
                 cam_scale_view_space_height(&push, &push, 2.0f);
             }
         }

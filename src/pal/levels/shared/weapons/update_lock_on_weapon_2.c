@@ -23,7 +23,7 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
-
+#include "globals/charge_aim_config.h"
 
 typedef struct {
     float cooldown;
@@ -36,12 +36,11 @@ typedef struct {
     int sound;
 } Vars;
 
-typedef struct { int a, b, c; } AimConfig;
 typedef float Vec[4] __attribute__((aligned(16)));
 
 extern int g_game_l00_mode;
 extern int g_charge_weapon_fire_held;
-extern AimConfig g_charge_aim_config;
+extern ChargeAimConfig g_charge_aim_config;
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
 extern CollisionHit g_collision_result;
@@ -58,7 +57,6 @@ extern void weapon_spawn_muzzle_burst_pal(void *);
 extern char *pair_choose_owner_for_key(void *, void *, int, int *, int);
 extern Moby *aimed_projectile_spawn_pal(void *, void *, void *, void *, float, float, float, float);
 extern void cancel_hero_item_animation_pal(void);
-
 
 static __inline__ void MarkTarget(void *moby, float alpha, unsigned int color, void *position, int kind, float a, int b, float c, int d)
 {
@@ -112,7 +110,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
     /* Two scopes: config shares its slot with the vectors declared further down. */
     {
     {
-        AimConfig config = g_charge_aim_config;
+        ChargeAimConfig config = g_charge_aim_config;
 
         SelectBestTargetInCone(moby->position, &direction, 0.436332345f, 0.436332345f, &count, list, 0x20, 0, 48.0f, 0.785398245f, 0.785398245f, 1, &config);
     }

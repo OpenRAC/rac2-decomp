@@ -3,26 +3,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
 typedef float Row[4];
-typedef struct {
-    unsigned char pad0[472];
-    int f1d8;
-    unsigned char pad1dc[0x1530 - 0x1dc];
-    Row history[16][3];
-    unsigned char pad1830[0x2294 - 0x1830];
-    int moveState;
-    unsigned char pad2298[32];
-    unsigned char f22b8;
-    unsigned char pad22b9[275];
-    int history_index;
-    int history_count;
-    int filter_count;
-} Root;
-
 extern int g_transform_history_filter_target __attribute__((sda));
 extern float mat_measure_difference(Row *, Row *);
-
 /* Saves the latest object transform in a history and, when asked, averages the recent ones (leaving out odd ones) to give a smooth result. */
 void FilterTransformHistory(char *object, void *matrix, int smooth)
 {
@@ -32,8 +15,7 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
     int i, j, sample_count, rejected, accepted;
     Row *cursor;
     float largest_score;
-    int write_index = ((Root *)&g_hero)->history_index;
-
+    int write_index = g_hero.item_history_index;
     {
         Row *history = ((Row *)(g_hero.item_history));
         copy_matrix3x4(history + write_index * 3, matrix);
@@ -51,25 +33,25 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
         g_transform_history_filter_target = 5;
     else
         g_transform_history_filter_target = 11;
-    if (((Root *)&g_hero)->filter_count < g_transform_history_filter_target)
+    if (g_hero.item_history_delay < g_transform_history_filter_target)
         (g_hero.item_history_delay)++;
     else if (g_hero.item_history_delay > g_transform_history_filter_target)
         (g_hero.item_history_delay)--;
-    sample_count = ((Root *)&g_hero)->filter_count;
+    sample_count = g_hero.item_history_delay;
     if (sample_count < 2)
         sample_count = 2;
     if (g_hero.item_anim_active && g_hero.item_anim_frames < 10) {
         if (sample_count > 3)
             sample_count = 3;
     }
-    if (((Root *)&g_hero)->history_count < sample_count)
+    if (g_hero.item_history_count < sample_count)
         return;
     rejected = 0;
     for (i = 0; i < sample_count; i++) {
-        int sample_a = (((Root *)&g_hero)->history_index + 15 - i) % 16;
+        int sample_a = (g_hero.item_history_index + 15 - i) % 16;
         for (j = 0; j < sample_count; j++) {
             if (i != j) {
-                int sample_b = (((Root *)&g_hero)->history_index + 15 - j) % 16;
+                int sample_b = (g_hero.item_history_index + 15 - j) % 16;
                 difference_totals[i] += mat_measure_difference(((Row *)(g_hero.item_history)) + sample_a * 3,
                                               ((Row *)(g_hero.item_history)) + sample_b * 3);
             }
@@ -90,7 +72,7 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
             continue;
         accepted++;
         {
-            int sample = (((Root *)&g_hero)->history_index + 15 - i) % 16;
+            int sample = (g_hero.item_history_index + 15 - i) % 16;
             {
                 Row *row = ((Row *)(g_hero.item_history)) + sample * 3;
                 Row *out;

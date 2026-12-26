@@ -3,32 +3,12 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/burst_particle_config.h"
 
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-typedef struct {
-    int color;          /* 0x00 */
-    int color2;         /* 0x04 */
-    int altColor;       /* 0x08 */
-    int altColor2;      /* 0x0C */
-    float x[2];         /* 0x10 */
-    float y[2];         /* 0x18 */
-    float z[2];         /* 0x20 */
-    float radialDiv;    /* 0x28 */
-    float verticalDiv;  /* 0x2C */
-    int count;          /* 0x30 */
-    float height;       /* 0x34 */
-    float radialSpeed;  /* 0x38 */
-    float verticalSpeed;/* 0x3C */
-    float outer;        /* 0x40 */
-    float inner;        /* 0x44 */
-    float velW;         /* 0x48 */
-    float accW;         /* 0x4C */
-} ParticleConfig;
-
-extern const ParticleConfig g_burst_particle_config;
-
+extern const BurstParticleConfig g_burst_particle_config;
 
 /* Shoots out a burst of coloured particles from the moby. */
 void part_l01_spawn_burst(Moby *source)
@@ -54,23 +34,23 @@ void part_l01_spawn_burst(Moby *source)
         matrix_mul_vec3(pos, pos, ((float *)owner->rot_rows[0]));
         radialSpeed = FastVecLength(pos);
         w = g_burst_particle_config.outer;
-        radialSpeed = g_burst_particle_config.radialSpeed * ((w - radialSpeed) * 0.016666668f) / w;
-        vec_scale_to_length(vel, pos, math_random_float_range(radialSpeed / g_burst_particle_config.radialDiv, radialSpeed));
-        verticalSpeed = g_burst_particle_config.verticalSpeed;
-        vel[2] += math_random_float_range(verticalSpeed / g_burst_particle_config.verticalDiv, verticalSpeed) * 0.016666668f;
+        radialSpeed = g_burst_particle_config.radial_speed * ((w - radialSpeed) * 0.016666668f) / w;
+        vec_scale_to_length(vel, pos, math_random_float_range(radialSpeed / g_burst_particle_config.radial_div, radialSpeed));
+        verticalSpeed = g_burst_particle_config.vertical_speed;
+        vel[2] += math_random_float_range(verticalSpeed / g_burst_particle_config.vertical_div, verticalSpeed) * 0.016666668f;
         qzero(acc);
         FastVecAdd(pos, pos, owner->position);
         pos[2] += g_burst_particle_config.height;
-        vel[3] = g_burst_particle_config.velW;
-        acc[3] = g_burst_particle_config.accW;
+        vel[3] = g_burst_particle_config.vel_w;
+        acc[3] = g_burst_particle_config.acc_w;
         flag = rand() & 1;
         if (!flag && (rand() & 1)) {
-            color = g_burst_particle_config.altColor;
-            color2 = g_burst_particle_config.altColor2;
+            color = g_burst_particle_config.alt_color;
+            color2 = g_burst_particle_config.alt_color2;
         }
-        x = FloatToInt(math_random_float_range(g_burst_particle_config.x[0], g_burst_particle_config.x[1]));
-        y = FloatToInt(math_random_float_range(g_burst_particle_config.y[0], g_burst_particle_config.y[1]));
-        z = FloatToInt(math_random_float_range(g_burst_particle_config.z[0], g_burst_particle_config.z[1]));
+        x = FloatToInt(math_random_float_range(g_burst_particle_config.unk_010[0], g_burst_particle_config.unk_010[1]));
+        y = FloatToInt(math_random_float_range(g_burst_particle_config.unk_018[0], g_burst_particle_config.unk_018[1]));
+        z = FloatToInt(math_random_float_range(g_burst_particle_config.unk_020[0], g_burst_particle_config.unk_020[1]));
         particle = part_spawn_trail(pos, vel, acc, color, color2, x, y, z, -1);
         if (particle && flag)
             particle->blend = 0x48;

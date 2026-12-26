@@ -3,9 +3,9 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/burst_palette_a.h"
 
 typedef struct { float f[4]; } BurstVector __attribute__((aligned(16)));
-typedef struct { int values[6]; } BurstPalette;
 typedef struct {
     float offset[4];
     unsigned char colors[16];
@@ -15,7 +15,7 @@ typedef struct {
     unsigned short timers[4];
     unsigned char flags48, flags49;
 } BurstFlashTemplate;
-extern BurstPalette g_burst_palette_a[], g_burst_palette_b[];
+extern BurstPaletteA g_burst_palette_a[], g_burst_palette_b[];
 extern BurstFlashTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,
@@ -25,7 +25,7 @@ extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,
 void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scale, float flash)
 {
     BurstVector zero;
-    BurstPalette first, second;
+    BurstPaletteA first, second;
     int rgb[3];
     int i;
     float speed, size, glow;
@@ -36,8 +36,8 @@ void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scal
         size = scale * 500000.0f;
         first = g_burst_palette_a[0];
         second = g_burst_palette_b[0];
-        firstColor = gfx_swap_packed_color_channels(first.values[math_random_int_below(6)], 1);
-        secondColor = gfx_swap_packed_color_channels(second.values[math_random_int_below(6)], 1);
+        firstColor = gfx_swap_packed_color_channels(first.colors[math_random_int_below(6)], 1);
+        secondColor = gfx_swap_packed_color_channels(second.colors[math_random_int_below(6)], 1);
         life = math_random_int_range(12, 17);
         fadeLife = math_random_int_range(21, 25);
         part_spawn_firework_spark(position, &zero, firstColor, secondColor,

@@ -6,14 +6,16 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
+#include "globals/moby_spawn_state_flags_b.h"
 
 extern int g_moby_array __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_nibble_table[];
 extern char g_hero_position_vec[];
-extern struct { char pad[0x160]; float amount; int pad164; int timer; int phase; } g_hero_l08_extra_state;
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a;
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_b;
+extern CameraSystem g_camera_l08_state;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 extern void hover_init_defaults(char *);
 extern void creature_update_hit_reaction(char *);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
@@ -102,9 +104,9 @@ ready_nonzero:
             actor->in_view = 1;
             (actor->flags) &= 0xFFFE;
             moby_set_state(actor, 2, -1);
-            g_hero_l08_extra_state.amount = 0.25f;
-            g_hero_l08_extra_state.timer = 38;
-            g_hero_l08_extra_state.phase = 0;
+            g_camera_l08_state.shake[0].amplitude = 0.25f;
+            g_camera_l08_state.shake[0].frames = 38;
+            g_camera_l08_state.shake[0].frames_max = 0;
             if (((char *)vars->child)) {
                 (vars->child->command) = 1;
                 ((char *)vars->child) = 0;

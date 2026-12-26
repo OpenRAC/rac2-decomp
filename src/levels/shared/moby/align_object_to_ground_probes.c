@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/collision.h"
+#include "globals/ground_probe_order.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AlignObjectToGroundProbesVars {
@@ -15,8 +16,6 @@ typedef struct AlignObjectToGroundProbesVars {
 /* AlignObjectToGroundProbes needs -g (the division keeps its line label, retail's nop
    pair) on top of the -G8 small data, so it has a unit of its own. */
 
-/* Retail copies the probe order {0, 4, 1, 7, 3, 5, 2, 6} to its stack. */
-typedef struct { int index[8]; } GroundProbeOrder;
 extern const GroundProbeOrder g_ground_probe_order;
 
 extern float g_ground_probe_offsets[8][4];

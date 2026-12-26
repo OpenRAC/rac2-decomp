@@ -3,6 +3,7 @@
 #include "game/audio.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "globals/extras_page_flag_targets.h"
 /* movies_page_update_pal, the PAL copy of movies_page_update: the same C, with four slots in place of
    five (the 0xBF slot is gone, so the switch becomes a ladder and each arm folds its
    g_extras_page_unlocked index to a constant) and the menu's slot field skipping the removed one.
@@ -14,22 +15,19 @@
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
-
 extern int g_extras_page_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
-typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 
 extern int g_extras_page_unlocked[4];
-extern int D_001ABA08_gp[] SDATA(D_001ABA08);
+extern int g_extras_page_unlocked_gp[] SDATA(D_001ABA08);
 extern int D_001A7478_sda __attribute__((sda));
 extern int g_extras_menu_page;
 extern int g_loader_state_word;
 extern int g_page_cinematics[];
 extern char g_loader_movie[];
 extern MenuGrid g_extras_page_fields;
-extern FlagTarget *g_extras_page_flag_targets[];
+extern ExtrasPageFlagTargets *g_extras_page_flag_targets[];
 typedef struct { char p00[8]; int f08; char p0c[8]; int f14; int f18; char pad[0xE4]; int f100; int f104; char pad2[0x38]; int f140; } GameObj;
-
 
 int movies_page_update_pal(void)
 {
@@ -102,7 +100,7 @@ int movies_page_update_pal(void)
             ((MenuGrid *)&g_extras_page_fields)->right = g_extras_page_cursor + 1;
         else
             ((MenuGrid *)&g_extras_page_fields)->right = g_extras_page_cursor;
-        if (D_001ABA08_gp[g_extras_page_cursor] != 0) {
+        if (g_extras_page_unlocked_gp[g_extras_page_cursor] != 0) {
             if (old_cursor == g_extras_page_cursor) {
                 if (g_sequence_active_flag[0] == 0) {
                     MenuGrid *menu = &g_extras_page_fields;

@@ -4,19 +4,13 @@
 #include "enums/item_id.h"
 #include "game/particles.h"
 #include "game/hero.h"
-
+#include "globals/tutorial_probe_context.h"
 
 extern int g_game_l00_mode __attribute__((sda));
 extern void SpawnHeroItemMobies_pal(void);
 extern void update_hero_item_mobys_pal(char *);
 extern void level_fade_glow_colors_pal(void);
-typedef struct {
-    unsigned char pad0[0x44];
-    short count;
-    unsigned char pad1[0x18C - 0x46];
-    void *list[1];
-} RecordView;
-extern RecordView g_tutorial_probe_context;
+extern TutorialProbeContext g_tutorial_probe_context;
 
 /* Set bit 0x800 on list objects of either supported kind, dispatch the level
    updates, then clear bit 0 on the six resident object slots. */
@@ -33,7 +27,7 @@ void level_update_glow_objects_pal(char *arg0)
         SpawnHeroItemMobies_pal();
 
     for (i = 0; i < g_tutorial_probe_context.count; i++) {
-        node = g_tutorial_probe_context.list[i];
+        node = g_tutorial_probe_context.objects[i];
         if (node != 0 && (node->oclass == 0x50A ||
                           node->oclass == 0xD54)) {
             v = node->flags;
@@ -81,7 +75,6 @@ void level_update_glow_objects_pal(char *arg0)
         }
     }
 }
-
 
 /* One-shot spawn: arms the state word, and when the slot is free asks the allocator for a
    0x50A object, writes its flags, the packed constant at +0x38 and the level's tag, then runs

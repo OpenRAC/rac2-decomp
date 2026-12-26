@@ -7,17 +7,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/animation.h"
+#include "globals/ref_l01003d427000.h"
 
 /* Own unit: retail's PRE leaves the `!active && d->state` arm's load in place,
  * which takes gcse on the unsplit flow graph (tools/compiler/README.md). */
-
-
-typedef struct Row {
-    VecQuad q0;
-    char pad[0x20];
-    VecQuad centre;
-    char rest[0x40];
-} Row;
 
 typedef struct Pool {
     float f0, f4, f8, fc, f10, f14;
@@ -39,15 +32,14 @@ typedef struct TriggerData {
 } TriggerData;
 
 extern char g_hero_position[];
-extern Row *g_swamp_patrol_positions[] __attribute__((sda));
-extern Row *ref_L01_003D4270_00 __attribute__((sda));
+extern RefL01003d427000 *g_swamp_patrol_positions[] __attribute__((sda));
+extern RefL01003d427000 *ref_L01_003D4270_00 __attribute__((sda));
 extern char *g_path_l01_table[];
 extern char g_camera_l01_position[];
 
 extern Pool *cam_alloc_override_slot_pal(int);
 extern int ship_get_docking_state(void);
 extern void SetCamera5Mode(int, int);
-
 
 /* Camera trigger area: while the hero is inside it and its conditions are clear, it overrides the camera (or points it at a target), and gives the camera back when the hero leaves. */
 void trigger_area_effect_update_pal(Moby *moby)
@@ -99,7 +91,7 @@ void trigger_area_effect_update_pal(Moby *moby)
                 created->f34 = vars->f40;
             if (vars->anchor != -1) {
                 if (vars->b49)
-                    created->pos = ref_L01_003D4270_00[vars->anchor].q0;
+                    created->pos = ref_L01_003D4270_00[vars->anchor].unk_000;
                 else {
                     FastVecSub(pos, &g_swamp_patrol_positions[0][vars->anchor].centre, g_hero_position);
                     created->pos = *(VecQuad *)(pos);
@@ -138,7 +130,7 @@ void trigger_area_effect_update_pal(Moby *moby)
         } else if (vars->pool && vars->anchor != -1) {
             slot = vars->pool;
             if (vars->b49)
-                slot->pos = ref_L01_003D4270_00[vars->anchor].q0;
+                slot->pos = ref_L01_003D4270_00[vars->anchor].unk_000;
             else {
                 FastVecSub(pos, &g_swamp_patrol_positions[0][vars->anchor].centre, g_hero_position);
                 slot->pos = *(VecQuad *)(pos);

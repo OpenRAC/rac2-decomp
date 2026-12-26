@@ -31,7 +31,7 @@ typedef struct {
 extern Transform *g_path_waypoint_table[] __attribute__((sda));
 extern u32 g_barrier_quad_color __attribute__((sda));
 extern f32 g_barrier_l12_uv_table[4][2] MACRO_ADDR;
-extern f32 D_L12_001B1B30_gp[4][2] SDATA(D_L12_001B1B30) __attribute__((sda));
+extern f32 g_barrier_l12_uv_table_gp[4][2] SDATA(D_L12_001B1B30) __attribute__((sda));
 extern s32 g_barrier_texture_id __attribute__((sda));
 extern s32 g_barrier_gs_state_a __attribute__((sda));
 extern s32 g_barrier_gs_state_b __attribute__((sda));
@@ -67,7 +67,7 @@ void gfx_draw_barrier_field_strips(Moby *self)
     CopyVector(&offset_matrix[3], &g_path_waypoint_table[0][pvars->transform].rows[3]);
     for (i = 0; i < 4; i++) {
         quad.color[i] = g_barrier_quad_color;
-        quad.uv[i][0] = D_L12_001B1B30_gp[i][0];
+        quad.uv[i][0] = g_barrier_l12_uv_table_gp[i][0];
         quad.uv[i][1] = g_barrier_l12_uv_table[i][1];
         if (i < 2)
             quad.v[i].f.y = -quad.v[i].f.y;

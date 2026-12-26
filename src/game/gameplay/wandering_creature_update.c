@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/animation.h"
+#include "structs/collision.h"
 /* wandering_creature_update has its own unit for its jump table and -frac2-hazard-labels,
  * without which it does not match.
  *
@@ -22,11 +23,10 @@ typedef struct WanderingCreatureVars {
     /* 0x70 */ s32 timer;
 } WanderingCreatureVars;
 
-extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
 extern void MobySpringTurn(void *, float, void *, float, float, float);
-
 
 /* Runs the brain of a simple creature that wanders around, turns toward the player when close and stays on the ground. */
 void wandering_creature_update(Moby *object)
@@ -113,7 +113,7 @@ void wandering_creature_update(Moby *object)
         saved=work.matrix;
         qcopy_nc(saved,position);
         if (moby_move_over_ground(object,position,dest,0.1f,0.7f,0.25f,0.52359885f,2)) {
-            if (coll_test_point(position,1,object,0.5f) && g_collision_hit.surface) qcopy(position,saved);
+            if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*0.017453294f);
             MobySpringTurn(object, angle, (char *)state+0x58, 4.848137541557662e-05f, 0.00043633237f, 0.013089972f);
@@ -129,7 +129,7 @@ void wandering_creature_update(Moby *object)
             saved=work.matrix;
             qcopy_nc(saved,position);
             if (moby_move_over_ground(object,position,dest,0.5f,0.7f,0.25f,0.52359885f,2)) {
-                if (coll_test_point(position,1,object,0.5f) && g_collision_hit.surface) qcopy(position,saved);
+                if (coll_test_point(position,1,object,0.5f) && g_collision_hit.moby) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*0.017453294f);
                 MobySpringTurn(object, angle, (char *)state+0x58, 5.81776475883089e-05f, 0.00043633237f, 0.013089972f);
@@ -146,7 +146,7 @@ void wandering_creature_update(Moby *object)
         vec_scale_to_length(work.matrix,work.matrix,-1);
         FastVecAdd(work.v.near,object->position,work.matrix);
         if (CollLine(work.v.near,work.v.far,0,object,0)) {
-            if (g_collision_hit.surface!=(int)g_hero.moby) qcopy(object->position,g_collision_hit.point);
+            if (g_collision_hit.moby!=(int)g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {explosion_effect_update(object);return;}

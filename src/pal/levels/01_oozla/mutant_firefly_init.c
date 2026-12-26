@@ -3,17 +3,14 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/firefly_radius_record.h"
 
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 extern char *g_path_l01_table[];
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int g_oozla_intro_stage;
-typedef struct {
-    char pad[0x2C];
-    float radius;
-} L01RadiusRecord;
-extern L01RadiusRecord *g_firefly_radius_record;
+extern FireflyRadiusRecord *g_firefly_radius_record;
 extern char g_str_firefly_default[] SDATA(D_L01_001AFE38);
 extern void moby_update_floor_and_ceiling_heights(void *);
 
@@ -22,7 +19,7 @@ void mutant_firefly_init_pal(Moby *moby)
 {
     MutantFireflyVars *state = moby->pvars;
     float value;
-    L01RadiusRecord *record;
+    FireflyRadiusRecord *record;
 
     if (!g_oozla_intro_stage) *(int *)state->group_count = 0;
     qcopy(state->ground_point, moby->position);

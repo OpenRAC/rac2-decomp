@@ -33,7 +33,7 @@ void mpeg_send_data_to_ipu(void *decoder, unsigned int address, int block_count)
     }
 }
 
-ASM_FUNC("asm/core", func_0012E238);
+ASM_FUNC("asm/core", mpeg_send_chunk_to_ipu);
 
 extern void r1_func_0012C468_a(void *, void *) __asm__("r1_func_0012C468");
 extern int r1_func_00118AC0_2A558(int, void *, int, void *) __asm__("r1_func_00118AC0");
@@ -96,7 +96,7 @@ void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte
     r1_func_00118AD0(3, handler_id);
 }
 
-ASM_FUNC("asm/core", func_0012E538);
+ASM_FUNC("asm/core", mpeg_wait_dma_chunks);
 
 
 /* rac1-decomp src/core/0012A2F0.c: func_0012AA70 */

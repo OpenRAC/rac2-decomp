@@ -23,7 +23,6 @@ typedef struct V2 {
 } V2;
 extern V2 g_helper_hit_position;
 extern void part_draw_spinning_billboard_pair_pal(void *, void *, float, void *);
-extern NODE *func_3100D8();
 
 /* Updates the helper object by testing its position, with an extra offset when one is set. (PAL) */
 void helper_update_hit_test_pal(NODE *object)

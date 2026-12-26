@@ -41,7 +41,6 @@ void endako_boss_start_area_objects_pal(Moby *entity) {
 
 
 extern void gfx_update_color_fade_pal(void *entity, void *target);
-extern u32 func_31CFF8(void *a, void *b, u32 c);
 extern void endako_boss_move_along_path(u8 *entity);
 extern void endako_boss_update_attachment(u8 *entity);
 extern void endako_boss_ease_view_angle(u8 *entity);

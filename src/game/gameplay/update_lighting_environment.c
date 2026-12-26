@@ -3,13 +3,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-
-typedef struct {
-    float color[3];
-    float spread;
-    float position[3];
-    float radius;
-} DynamicLight;
+#include "structs/point_light.h"
 
 typedef struct {
     char pad00[0x10];
@@ -29,7 +23,7 @@ typedef struct {
 extern float g_ambient_color[4] __attribute__((sda));
 extern float g_camera_yaw __attribute__((nosda));
 extern LightEnvironment g_light_environment;
-extern DynamicLight g_dynamic_lights[8];
+extern PointLight g_dynamic_lights[8];
 extern DynamicLightState g_dynamic_light_states[8];
 extern void gfx_refresh_light_parts(int);
 
@@ -39,7 +33,7 @@ void UpdateLightingEnvironment(void)
 {
     float angle;
     int i;
-    DynamicLight *light;
+    PointLight *light;
     DynamicLightState *state;
 
     qcopy(g_light_environment.ambient, g_ambient_color);

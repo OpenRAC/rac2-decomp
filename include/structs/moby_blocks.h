@@ -2,6 +2,7 @@
 #define STRUCTS_MOBY_BLOCKS_H
 
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /*
  * The blocks that the private data (Moby.pvars) of many classes share. A moby with MOBY_HAS_BLOCKS
@@ -122,9 +123,9 @@ typedef struct Manipulator {
     /* 0x04 */ s32 joint_id;
     /* 0x08 */ struct Manipulator *next;
     /* 0x0C */ f32 blend;
-    /* 0x10 */ f32 quat[4];
-    /* 0x20 */ f32 scale[4];
-    /* 0x30 */ f32 offset[4];
+    /* 0x10 */ Vec4 quat;
+    /* 0x20 */ Vec4 scale;
+    /* 0x30 */ Vec4 offset;
 } Manipulator;
 
 /* Turns a joint softly to a goal (joint_turn_update). The goal is for one frame. */

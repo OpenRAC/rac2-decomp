@@ -1,25 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "structs/camera_view.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/camera.h"
+#include "globals/cutscene_state.h"
 
-
-/* The cutscene record: the group of mystic_glow_all.c (entity count at 0x44,
- * entity list at 0x18C) with its state and frame counter at 0x30. */
-typedef struct {
-    u8 pad0[0x30];
-    s32 state;
-    s32 frame;
-    u8 pad38[0x44 - 0x38];
-    s16 count;
-    u8 pad46[0x18C - 0x46];
-    char *items[1]; /* bounded by count */
-} L19Cutscene;
-extern L19Cutscene g_cutscene_l19_state;
-extern CameraShake g_hero_l19_state_block;
+extern CutsceneState g_cutscene_l19_state;
+extern CameraSystem g_camera_l19_state;
 /* Separate scalars: only a plain symbol operand is one instruction to cc1, so
  * only these reach the delay slots where retail has their $gp forms. */
 extern int g_current_map_index MACRO_ADDR;
@@ -84,9 +73,9 @@ void UpdateCutsceneEffects_us2(void)
             }
             g_cutscene_offset_vec.q = *(VecQuad *)(g_cutscene_actor_ptr + 0x10);
             if (frame == 750) {
-                g_hero_l19_state_block.shake = 1.0f;
-                g_hero_l19_state_block.shake_duration = 15;
-                g_hero_l19_state_block.shake_timer = 0;
+                g_camera_l19_state.shake[0].amplitude = 1.0f;
+                g_camera_l19_state.shake[0].frames = 15;
+                g_camera_l19_state.shake[0].frames_max = 0;
             }
             if (g_cutscene_l19_state.frame >= 750 && g_cutscene_l19_state.frame <= 770) {
                 g_cutscene_accum_b += g_cutscene_accum_rate_b;

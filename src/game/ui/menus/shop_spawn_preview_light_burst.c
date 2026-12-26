@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "globals/surface_height_tiles.h"
 
 extern int g_vector_parent_moby __attribute__((sda));
 extern int moby_get_parent_transformed_point(int, int, int, int);
-
 
 /* shop_spawn_preview_light_burst lives in the boot and in every level, but the vector it scales, the
    four constants it passes and the five functions it calls all sit at a different
@@ -71,7 +71,6 @@ void shop_trigger_current_state_effect(int a0, int a1) {
         moby_get_parent_transformed_point((int)g_hero.moby, state, a1, a0);
 }
 
-
 /* The 16-byte box the walk below steps through: three coordinates and two
    half extents, the last two read as unsigned shorts. */
 typedef struct {
@@ -82,20 +81,9 @@ typedef struct {
     u16 halfheight;
 } Box;
 
-/* The 0x1190-byte record the boxes select: two coordinates at the front and
-   a set of flags at 0x1E.  The walk keeps its byte offset in a register, so
-   the record's size has to be 0x1190. */
-typedef struct {
-    float x;
-    float y;
-    char pad0[0x1E - 0x08];
-    u16 flags;
-    char pad1[0x1190 - 0x20];
-} Record;
-
 extern int g_surface_box_count;
 extern Box *g_surface_box_table;
-extern Record *g_surface_height_tiles;
+extern SurfaceHeightTiles *g_surface_height_tiles;
 extern float g_disturb_grid_params;
 extern float g_surface_box_origin_y;
 extern float g_surface_box_cell_x;
@@ -118,9 +106,9 @@ int coll_find_surface_box_at_point(float x, float y, float z) {
         if (px >= box->x && py >= box->y && pz >= box->z &&
             px < box->x + box->halfwidth && py < box->y + box->halfheight &&
             pz < box->z + 0x800) {
-            Record *record = g_surface_height_tiles + i;
-            int column = FloatToInt((x - (record->x + g_disturb_grid_params)) / g_surface_box_cell_x);
-            int row = FloatToInt((y - (record->y + g_surface_box_origin_y)) / g_surface_box_cell_y);
+            SurfaceHeightTiles *record = g_surface_height_tiles + i;
+            int column = FloatToInt((x - (record->unk_000 + g_disturb_grid_params)) / g_surface_box_cell_x);
+            int row = FloatToInt((y - (record->unk_004 + g_surface_box_origin_y)) / g_surface_box_cell_y);
             unsigned int mask = 1 << (((column >> 2) & 3) | (row & 0xC));
             if (record->flags & mask) {
                 return i;

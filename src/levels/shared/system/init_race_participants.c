@@ -3,6 +3,8 @@
 #include "vector_math.h"
 #include "pvars/hoverbike_racer.h"
 #include "game/gameplay.h"
+#include "globals/route_path_entry.h"
+#include "globals/is_pal_video.h"
 
 typedef struct {
     char pad0[0x1a8];
@@ -38,20 +40,14 @@ typedef struct {
     int f2d0;
 } L04RacerState;
 
-typedef struct { int count; char pad[0x18]; float duration; } L04RacePath;
-
 typedef struct { int delay; char pad[0x3c]; } L04RaceDelay;
 
-/* g_is_pal_video is the 40-byte saved settings block; only its first word is read here. */
-typedef struct { int f00; char pad[0x24]; } L04Settings;
-
-
 extern Moby *g_moby_l04_pool;
-extern L04RacePath *g_route_path_table[];
+extern RoutePathEntry *g_route_path_table[];
 extern L04RaceDelay g_race_start_delays[];
 extern int g_current_race_index __attribute__((sda));
 extern float g_race_checkpoint_duration __attribute__((sda));
-extern L04Settings g_is_pal_video __attribute__((sda));
+extern IsPalVideo g_is_pal_video __attribute__((sda));
 extern void racer_reset_for_race(Moby *);
 
 /* Sets up a race controller's participants: counts the 21 member slots, copies the route links of
@@ -64,7 +60,7 @@ void InitRaceParticipants(Moby *controller)
     int first;
     int count;
     int i, j, start_delay;
-    L04RacePath *path;
+    RoutePathEntry *path;
     L04RacerState *racer_vars;
 
     count = 0;
@@ -97,7 +93,7 @@ void InitRaceParticipants(Moby *controller)
             racer_vars->group = j + 1;
             start_delay = g_race_start_delays[g_current_race_index].delay;
             racer_vars->f2d0 = 0;
-            if (g_is_pal_video.f00) {
+            if (g_is_pal_video.unk_000) {
                 start_delay = (int)((float)start_delay * 0.8333334f + 0.01f);
                 if (g_current_race_index == 0)
                     start_delay += race_get_course_finish_count(0) * 100;
@@ -108,7 +104,7 @@ void InitRaceParticipants(Moby *controller)
                 racer_vars->delay = (float)start_delay * 0.005555556f;
             }
             path = g_route_path_table[race_state->primary];
-            racer_vars->duration = path->duration * (float)path->count;
+            racer_vars->duration = path->length * (float)path->count;
             g_race_checkpoint_duration = racer_vars->duration;
             racer_vars->f1d4 = -1.0f;
             racer_vars->f1b8 = 0;

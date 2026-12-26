@@ -23,45 +23,45 @@ void hero_ease_update(HeroEase *node)
     } else if (node->kind == 0) {
         return;
     }
-    if (node->rot_target[0] == 0.0f &&
-        node->rot_target[1] == 0.0f &&
-        node->rot_target[2] == 0.0f &&
-        node->pos_target[0] == 0.0f &&
-        node->pos_target[1] == 0.0f &&
-        node->pos_target[2] == 0.0f &&
-        math_fabs(node->pos[0]) < 0.003f &&
-        math_fabs(node->pos[1]) < 0.003f &&
-        math_fabs(node->pos[2]) < 0.003f &&
+    if (node->rot_target.f[0] == 0.0f &&
+        node->rot_target.f[1] == 0.0f &&
+        node->rot_target.f[2] == 0.0f &&
+        node->pos_target.f[0] == 0.0f &&
+        node->pos_target.f[1] == 0.0f &&
+        node->pos_target.f[2] == 0.0f &&
+        math_fabs(node->pos.f[0]) < 0.003f &&
+        math_fabs(node->pos.f[1]) < 0.003f &&
+        math_fabs(node->pos.f[2]) < 0.003f &&
         node->scale == 1.0f &&
-        math_fabs(node->rot[0]) < 0.005f &&
-        math_fabs(node->rot[1]) < 0.005f &&
-        math_fabs(node->rot[2]) < 0.005f) {
-        if ((node->attached) != 0)
+        math_fabs(node->rot.f[0]) < 0.005f &&
+        math_fabs(node->rot.f[1]) < 0.005f &&
+        math_fabs(node->rot.f[2]) < 0.005f) {
+        if (node->attached != 0)
             moby_detach_manipulator((char *)owner, (char *)node);
     } else {
-        angles = (float *)(node->rot);
-        position = (VecQuad *)(node->pos);
-        math_approach_with_velocity(angles, node->rot_target[0], (float *)(node->rot_vel),
+        angles = node->rot.f;
+        position = &node->pos.q;
+        math_approach_with_velocity(angles, node->rot_target.f[0], node->rot_vel.f,
                      node->accel, node->max_speed, 0.0f, 2);
-        math_approach_with_velocity((float *)(&node->rot[1]), node->rot_target[1], (float *)(&node->rot_vel[1]),
+        math_approach_with_velocity(&node->rot.f[1], node->rot_target.f[1], &node->rot_vel.f[1],
                      node->accel, node->max_speed, 0.0f, 2);
-        math_approach_with_velocity((float *)(&node->rot[2]), node->rot_target[2], (float *)(&node->rot_vel[2]),
+        math_approach_with_velocity(&node->rot.f[2], node->rot_target.f[2], &node->rot_vel.f[2],
                      node->accel, node->max_speed, 0.0f, 2);
-        math_spring_float_to_goal((float *)position, (float *)(node->pos_vel),
-                     node->pos_target[0], node->accel, node->max_speed, 0.0f);
-        math_spring_float_to_goal((float *)(&node->pos[1]), (float *)(&node->pos_vel[1]),
-                     node->pos_target[1], node->accel, node->max_speed, 0.0f);
-        math_spring_float_to_goal((float *)(&node->pos[2]), (float *)(&node->pos_vel[2]),
-                     node->pos_target[2], node->accel, node->max_speed, 0.0f);
-        if ((node->attached) == 0)
+        math_spring_float_to_goal((float *)position, node->pos_vel.f,
+                     node->pos_target.f[0], node->accel, node->max_speed, 0.0f);
+        math_spring_float_to_goal(&node->pos.f[1], &node->pos_vel.f[1],
+                     node->pos_target.f[1], node->accel, node->max_speed, 0.0f);
+        math_spring_float_to_goal(&node->pos.f[2], &node->pos_vel.f[2],
+                     node->pos_target.f[2], node->accel, node->max_speed, 0.0f);
+        if (node->attached == 0)
             AttachManipulator(owner, node->attach_joint, node);
-        mat_build_rotation_from_angles(node->quat, angles);
-        *(VecQuad *)node->translation = *position;
-        node->scale3[0] = node->scale;
-        node->scale3[1] = node->scale;
-        node->scale3[2] = node->scale;
+        mat_build_rotation_from_angles(node->quat.f, angles);
+        node->translation.q = *position;
+        node->scale3.f[0] = node->scale;
+        node->scale3.f[1] = node->scale;
+        node->scale3.f[2] = node->scale;
     }
-    vec_clear_128((VecQuad *)(node->pos_target));
-    vec_clear_128((VecQuad *)(node->rot_target));
+    vec_clear_128(&node->pos_target.q);
+    vec_clear_128(&node->rot_target.q);
     node->scale = 1.0f;
 }

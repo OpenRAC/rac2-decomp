@@ -1,15 +1,15 @@
 #include "common.h"
 #include "game/gameplay.h"
+#include "globals/snd_indexed_table.h"
 
-typedef struct { int items[21]; } Table;
-extern const Table g_snd_indexed_table;
+extern const SndIndexedTable g_snd_indexed_table;
 extern void value_set_entry_by_index_pal(int, int);
 
 /* Plays the entry of the 21-entry table the clamped index picks; entry 3 goes through the
    other player. */
 void snd_play_indexed_pal(int index)
 {
-    Table table = g_snd_indexed_table;
+    SndIndexedTable table = g_snd_indexed_table;
 
     if (index < 0)
         index = 0;

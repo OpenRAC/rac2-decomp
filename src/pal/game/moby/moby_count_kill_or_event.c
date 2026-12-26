@@ -1,20 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/save.h"
+#include "globals/player_stats.h"
 
-extern short g_item_menu_table[64][12];
-typedef struct {
-    unsigned char pad0[0x0A];
-    unsigned char enabled;  
-    unsigned char pad0B[0x27];
-    unsigned char limit;  
-    unsigned char count;  
-} Global;
-extern Global g_player_stats __attribute__((section(".sdata")));
+extern short g_monsterpedia_entries[64][12];
+extern PlayerStats g_player_stats __attribute__((section(".sdata")));
 extern int g_reward_slot_index;
 extern unsigned short g_kill_event_counts[][2];
 
-/* Finds the row of g_item_menu_table whose first four ids hold the object's id at +0xAA,
+/* Finds the row of g_monsterpedia_entries whose first four ids hold the object's id at +0xAA,
    then counts it in column `type` of g_kill_event_counts (capped at 9999). */
 void moby_count_kill_or_event_pal(Moby *moby, int type)
 {
@@ -23,7 +17,7 @@ void moby_count_kill_or_event_pal(Moby *moby, int type)
 
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 4; j++) {
-            if (id == g_item_menu_table[i][j]) {
+            if (id == g_monsterpedia_entries[i][j]) {
                 found = i;
                 break;
             }
@@ -32,12 +26,12 @@ void moby_count_kill_or_event_pal(Moby *moby, int type)
     }
     if (found == -1) return;
 found_it:
-    if (g_player_stats.enabled && g_reward_slot_index == -1 && g_player_stats.limit < 20) {
+    if (g_player_stats.enabled && g_reward_slot_index == -1 && g_player_stats.multiplier < 20) {
         g_player_stats.count++;
-        if (g_player_stats.count * 2 >= g_player_stats.limit) {
+        if (g_player_stats.count * 2 >= g_player_stats.multiplier) {
             level_forward_value(150);
             g_player_stats.count = 0;
-            g_player_stats.limit++;
+            g_player_stats.multiplier++;
         }
     }
     if (type == 0) {

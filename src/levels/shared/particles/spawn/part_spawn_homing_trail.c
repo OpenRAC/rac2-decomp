@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "globals/homing_fallback_target.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -53,29 +54,13 @@ void part_spawn_homing_trail(u32 color, Vector point, Moby *moby)
 
 /* A moby whose vectors can be copied whole. */
 typedef struct ProjectileData ProjectileData;
-typedef struct ProjectileObject {
-    u8 unk_00[0x10];
-    /* 0x10 */ VecQuad position;
-    u8 unk_20[0xC];
-    /* 0x2C */ f32 scale;
-    u8 unk_30;
-    /* 0x31 */ u8 in_view;
-    u16 unk_32;
-    /* 0x34 */ u16 flags;
-    u8 unk_36[0x32];
-    /* 0x68 */ ProjectileData *data;
-    u8 unk_6C[0x50];
-    /* 0xBC */ u8 unk_BC; /* its use depends on the class */
-    u8 unk_BD[3];
-    /* 0xC0 */ VecQuad rot_rows[3];
-} ProjectileObject;
 
 /* The shot's own data. */
 struct ProjectileData {
     u8 unk_00[0x10];
-    /* 0x10 */ ProjectileObject *owner;
+    /* 0x10 */ HomingFallbackTarget *owner;
     /* 0x14 */ s32 timer; /* in frames */
-    /* 0x18 */ ProjectileObject *target;
+    /* 0x18 */ HomingFallbackTarget *target;
     /* 0x1C */ f32 turn;
     /* 0x20 */ s32 age;
     /* 0x24 */ s32 color;
@@ -84,14 +69,13 @@ struct ProjectileData {
     /* 0x30 */ VecQuad direction;
 };
 
-
 #define NO_TARGET_AIM_STATE 0x5B /* HeroState.state in which a shot without a target flies straight (assumed) */
-#define AIMS_STRAIGHT ((ProjectileObject *)1) /* ProjectileData.target */
+#define AIMS_STRAIGHT ((HomingFallbackTarget *)1) /* ProjectileData.target */
 #define SHOT_LIFE 150 /* frames */
 #define BLUE_COLOR 0x890000
 
 /* KEPT: the linker names of retail for these helpers. What each one is comes from its use here (assumed). */
-extern ProjectileObject *ref_L22_0039CDC0_0(s32 oclass); /* CreateMoby */
+extern HomingFallbackTarget *ref_L22_0039CDC0_0(s32 oclass); /* CreateMoby */
 extern void ref_L22_0039CDC0_1(void *moby, void *owner); /* takes something over from the owner */
 extern void ref_L22_0039CDC0_2(void *out, void *vector, f32 scale); /* FastVecScale */
 extern void ref_L22_0039CDC0_3(void *out, void *a, void *b); /* FastVecAdd */
@@ -108,24 +92,24 @@ extern s32 ref_L22_0039CDC0_11(s32 sound, s32 flags, void *moby);
 extern f32 g_homing_projectile_scale __attribute__((sda));
 extern f32 g_homing_dot_threshold __attribute__((sda));
 /* KEPT: an array without a size, because retail reads it by its address and not through $gp. */
-extern ProjectileObject *g_homing_fallback_target[] __attribute__((sda));
+extern HomingFallbackTarget *g_homing_fallback_target[] __attribute__((sda));
 extern VecQuad g_homing_projectile_aim __attribute__((sda));
 
 /* Creates a homing shot (moby class 256) that points the way its owner does. It follows the given target, else the
    fallback one, but not one that is too far away, too much higher or lower while near, or too far off to the side. A
    shot of the hero's also turns the hero's aim. Returns it, or 0. */
-ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, VecQuad *position, ProjectileObject *target, s32 mode,
+HomingFallbackTarget *homing_projectile_spawn(HomingFallbackTarget *owner, VecQuad *position, HomingFallbackTarget *target, s32 mode,
                                           s32 is_from_hero)
 {
     VecQuad offset, target_ground, start, direction, facing;
     s32 is_too_steep;
-    ProjectileObject *shot;
+    HomingFallbackTarget *shot;
     ProjectileData *data;
     f32 owner_height, target_height, distance, dot;
 
     shot = ref_L22_0039CDC0_0(0x100 /* moby class 256 */);
     if (shot) {
-        data = shot->data;
+        data = shot->unk_068;
         ref_L22_0039CDC0_1(shot, owner);
         shot->scale *= g_homing_projectile_scale;
         shot->flags |= 0x100;
@@ -136,7 +120,7 @@ ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, VecQuad *posi
         data->owner = owner;
         qcopy(&shot->position, position);
         {
-            ProjectileObject *fallback = g_homing_fallback_target[0];
+            HomingFallbackTarget *fallback = g_homing_fallback_target[0];
 
             data->timer = SHOT_LIFE;
             shot->scale += shot->scale;

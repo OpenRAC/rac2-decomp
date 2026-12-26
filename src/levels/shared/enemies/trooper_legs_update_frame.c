@@ -5,10 +5,10 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "globals/target_slot_entry.h"
 
 typedef struct __attribute__((packed)) { u64 fields[6]; } AnimationParameters;
-typedef struct { char prefix[0x38]; u8 *owner; char suffix[4]; } TargetSlot;
-extern TargetSlot g_target_slot_table[];
+extern TargetSlotEntry g_target_slot_table[];
 extern char g_camera_l09_position[];
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_moby_record_table __attribute__((sda));
@@ -39,7 +39,7 @@ void trooper_legs_update_frame(Moby *object)
         if (child && child->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child->state != MOBY_FREE && child->state != MOBY_DELETED) {
             if (child->hit_slot != MOBY_NO_HIT) {
                 int index = child->hit_slot;
-                TargetSlot *slots = g_target_slot_table;
+                TargetSlotEntry *slots = g_target_slot_table;
                 if (slots[index].owner == child) {
                     object->hit_slot = index;
                     slots[object->hit_slot].owner = object;

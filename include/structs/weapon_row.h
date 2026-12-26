@@ -53,7 +53,7 @@ typedef struct WeaponRow {
     u8 pad_90[2];
     u16 start_ammo; /* 0x92: ammo when first given (from RAC3) */
     u8 pad_94[4];
-    s32 unk_98[3]; /* 0x98: three flags */
+    s32 mod_prices[3]; /* 0x98: 0: the weapon has no such mod */
     u8 pad_A4[0xE0 - 0xA4];
 } WeaponRow;
 

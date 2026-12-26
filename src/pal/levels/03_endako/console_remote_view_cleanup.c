@@ -6,9 +6,6 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern s32  func_32AB10(char *a0);
-extern s32  func_360A80(s32 a0, s32 a1, char *a2);
-extern s32  func_312898(s32 a0, s32 a1, void *a2);
 extern u8  *g_moby_record_base;
 extern u8   g_clank_scene_done_flag;
 extern void hero_reset_position_and_direction_pal(char *a0, char *a1, s32 a2, s32 a3);

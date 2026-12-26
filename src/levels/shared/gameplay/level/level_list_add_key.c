@@ -10,13 +10,10 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/audio.h"
+#include "globals/recorded_moby_classes.h"
 
 #ifndef RAC2_T_TABLE_389848
 #define RAC2_T_TABLE_389848
-typedef struct {
-    int entries[64];    /* +0x000 */
-    int count;          /* +0x100 */
-} Table;
 #endif
 
 #ifndef RAC2_T_OBJ_389848
@@ -27,7 +24,7 @@ typedef struct {
 } ObjectView;
 #endif
 
-extern Table g_recorded_moby_classes;
+extern RecordedMobyClasses g_recorded_moby_classes;
 
 /* Adds the object's key to the level's list when it is not already there: the count at +0x100
  * bounds a linear search over the words at +0, and an absent key is appended at the count
@@ -60,7 +57,7 @@ extern void ref_L13_0038C1B8_00(int, int);
 /* Checks the listed objects each frame and sends the hero into a new state when the hero reaches one of them. */
 void trigger_list_check_hero(Moby *moby)
 {
-    Table *table = moby->pvars;
+    RecordedMobyClasses *table = moby->pvars;
     int *second_half;
     Hero *hero;
     Hero *hero_state;

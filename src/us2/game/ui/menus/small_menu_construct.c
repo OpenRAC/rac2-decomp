@@ -4,7 +4,7 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-
+#include "globals/d001fce0.h"
 
 /* Constructs the sub-objects of a small menu and returns it. */
 u8 *small_grid_construct_us2(UiSmallGrid *self)
@@ -18,19 +18,13 @@ u8 *small_grid_construct_us2(UiSmallGrid *self)
     return self;
 }
 
-
-typedef struct {
-    char reserved00[6];
-    short value;
-    char reserved08[2];
-} MenuEntry;
-extern MenuEntry D_001FCE0[];
+extern D001fce0 D_001FCE0[];
 
 /* Moves the selection of a menu grid and keeps the selected entry's value at
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
    count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
    step down is stored, read back and stored again after the wrap test. */
-int small_grid_update_us2(UiSmallGrid *self, unsigned int buttons, MenuEntry *table)
+int small_grid_update_us2(UiSmallGrid *self, unsigned int buttons, D001fce0 *table)
 {
     float offset[2];
     memset(offset, 0, 8);
@@ -64,11 +58,10 @@ int small_grid_update_us2(UiSmallGrid *self, unsigned int buttons, MenuEntry *ta
             n = self->column + 1;
             self->column = n < self->column_count ? n : 0;
         }
-        self->selected = table[self->column + self->row * self->column_count].value;
+        self->selected = table[self->column + self->row * self->column_count].unk_006;
     }
     return 0;
 }
-
 
 extern char *func_L00_0042BAD0_6(u8 *);
 extern char *func_L00_0042BFF8_5(u8 *);
@@ -87,7 +80,6 @@ u8 *tab_screen_construct_us2(UiTabScreen *menu) {
     option_list_construct(&menu->list);
     return menu;
 }
-
 
 /* stores three consecutive words; byte-identical across all 27 levels. */
 void tab_screen_set_tables_us2(UiTabScreen *menu, s32 tables_first, s32 tables_second, s32 tables_third) { *(s32 *)menu->tab_rows = tables_first; *(s32 *)&menu->tab_rows[1] = tables_second; *(s32 *)&menu->tab_rows[2] = tables_third; }

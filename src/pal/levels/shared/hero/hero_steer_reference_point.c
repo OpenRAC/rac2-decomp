@@ -4,59 +4,19 @@
 /* hero_steer_reference_point_pal, the PAL copy of hero_steer_reference_point: the same C, where rename-macro DeflectHeroOffSteepSurface becomes DeflectHeroOffSteepSurface_pal; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes FastVecAdd; rename func_00282C88_5 becomes vec_clear_128; rename func_00282E20_3 becomes vec_length_xy; rename func_00282CF0_3 becomes FastVecSub; rename func_00283248_5 becomes fast_arc_tan; rename func_00282D30_4 becomes FastVecScale. */
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 #ifndef RAC2_T_TI_F41EB487E
 #define RAC2_T_TI_F41EB487E
 #endif
 
-
 #ifndef RAC2_T_VEC4_F41EB487E
 #define RAC2_T_VEC4_F41EB487E
 #endif
-
 #ifndef RAC2_T_RESIDENTSTATE_F41EB487E
 #define RAC2_T_RESIDENTSTATE_F41EB487E
 #endif
 
-
-typedef struct {
-    u8 pad0[0x88];
-    float f88;
-    u8 pad8c[0xc];
-    float f98;
-    u8 pad9c[0x54];
-    float vf0[4];
-    u8 pad100[0x40];
-    float v140[4];
-    u8 pad150[0x20];
-    float f170;
-    u8 pad174[0x2c];
-    float f1a0;
-    u8 pad1a4[0xc];
-    float f1b0;
-    u8 pad1b4[0x4];
-    int f1b8;
-    u8 pad1bc[0xe4];
-    float v2a0[4];
-    u8 pad2b0[0x68];
-    float f318;
-    u8 pad31c[0x4];
-    float f320;
-    float f324;
-    u8 pad328[0xd8];
-    float f400;
-    float f404;
-    u8 pad408[0x658];
-    float va60[4];
-    float fa70;
-    u8 pada74[0x1820];
-    int f2294;
-    u8 pad2298[0x220];
-    float f24b8;
-} State9598;
 extern void ref_L00_002B9598_0(int);
 extern int g_hero_state_flags;
-
 /* initialises three 16-byte records, folds a resident 32-byte quad into the first of them, then for the stored mode 2 runs a four-argument fallback and for mode 1 with a short or low field re-copies the resident quad; finally scales and copies the two remaining records through three more calls */
 /* reads a scalar through DATA0 and, when it exceeds 0.001f, re-normalises the vector at DATA0 (and DATA0-112) from the elapsed float, clamping the amount at zero; otherwise it runs the plain refresh entry point. */
 void hero_steer_reference_point_pal(void)
@@ -123,7 +83,7 @@ void hero_steer_reference_point_pal(void)
     }
     qcopy_nc(delta, (g_hero.motion.velocity));
     delta[2] = 0.0f;
-    ((State9598 *)&g_hero)->f400 = FastVecDot(delta, desired);
+    g_hero.run_blend = FastVecDot(delta, desired);
     t = FastVecLength(desired);
     if (t > 0.0f) g_hero.run_blend /= t * 0.11800001f;
     ref_L00_002B9598_0(0);
@@ -132,9 +92,7 @@ void hero_steer_reference_point_pal(void)
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }
-
 /* The resident block the slot table lives in, and the two vector helpers. */
-
 /* Transform the direction into resident space and return its selected angle delta. */
 /* The resident id this forwards, and the helper it calls. */
 /* Forward the sound index, flags and resident object pointer; return the result. */
@@ -149,7 +107,6 @@ void hero_steer_reference_point_pal(void)
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 /* queries a resident table with a stack request and blends a vector back into the resident record */
 /* The resident fields hero_setup_attached_object_transform reads and writes. */
-
 
 /* The level vector at +0x150 of the block hero_probe_ground_slope_ahead queries. */
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle

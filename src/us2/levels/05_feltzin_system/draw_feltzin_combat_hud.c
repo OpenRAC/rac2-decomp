@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "globals/feltzin_challenge_state.h"
 
 /* DrawFeltzinCombatHud_us2: v2.00's copy of DrawFeltzinCombatHud (src/levels/05_feltzin_system/
  * draw_feltzin_combat_hud.c), the Feltzin System mission HUD, with the same flags. v2.00 moved the
@@ -22,25 +24,6 @@
    retail keeps them apart. */
 
 typedef struct { u8 bytes[16]; } Block;
-
-typedef struct {
-    s32 active;
-    u8 pad04[8];
-    s32 maxLevel;
-    s32 maxAmmo;
-    s32 value;
-    u8 pad18[4];
-    s16 icon;
-    u8 pad1E[10];
-} HudWeapon;
-
-typedef struct {
-    u8 pad00[0x10];
-    s32 objectives;
-    s32 wave;
-    u8 pad18[0x10];
-    s32 health;
-} HudMissionState;
 
 typedef struct {
     u8 pad00[0x34];
@@ -71,11 +54,11 @@ extern f32 g_screen_l05_scale;
 extern s32 g_label_mode MACRO_ADDR;
 extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_feltzin_timer MACRO_ADDR;
-extern HudMissionState g_feltzin_challenge_state;
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern f32 g_hud_marker_x, g_hud_marker_y;
 extern char g_str_feltzin_label_count[], g_str_feltzin_label_time[], g_str_feltzin_slot_value[];
 extern Block g_feltzin_color_block_a, g_feltzin_color_block_b, g_feltzin_color_block_c;
-extern HudWeapon g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 
 extern void hud_draw_feltzin_mission_sprites(s32, s32, s32, s32);
 extern s32 sprintf(char *, char *, ...);
@@ -189,8 +172,8 @@ s32 DrawFeltzinCombatHud_us2(void) {
         gfx_draw_scaled_object(g_feltzin_hud_sprite_a, x, y, 0x60442d00, 1.0f, 0.0f);
         gfx_draw_scaled_object(g_feltzin_hud_sprite_b, x, y, 0x55f0c070, 1.0f, 0.0f);
 
-        entry_index = table_find_last_used_entry(6);
-        ratio = IntToFloat(g_spawn_entry_table[entry_index].value) / IntToFloat(g_spawn_entry_table[entry_index].maxLevel);
+        entry_index = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+        ratio = IntToFloat(g_ship_items_l05[entry_index].ammo) / IntToFloat(g_ship_items_l05[entry_index].start_ammo);
         switch (entry_index) {
         case 6:
             if (ratio > 0.0f) {
@@ -241,9 +224,9 @@ s32 DrawFeltzinCombatHud_us2(void) {
         if (vars->blinkOn)
             gfx_draw_screen_rectangle(156, 14, (s32)bar_width, 27, 1, colors);
 
-        entry_index = table_find_last_used_entry(7);
-        ratio = IntToFloat(g_spawn_entry_table[entry_index].value);
-        fill_ratio = ratio / IntToFloat(g_spawn_entry_table[entry_index].maxAmmo);
+        entry_index = ship_item_get_owned_level(SHIP_ITEM_BOOST);
+        ratio = IntToFloat(g_ship_items_l05[entry_index].ammo);
+        fill_ratio = ratio / IntToFloat(g_ship_items_l05[entry_index].max_ammo);
         color = FastTweenColor(0x800000ff, 0x8000ff00, fill_ratio);
         base = IntToFloat(450);
         bar_end = IntToFloat(386);
@@ -260,19 +243,19 @@ s32 DrawFeltzinCombatHud_us2(void) {
         block_2 = g_feltzin_color_block_c;
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &block_1);
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &block_0);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_spawn_entry_table[table_find_last_used_entry(g_feltzin_active_slot_index)].icon), 21, 7, 30, 30, &block_2);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l05[ship_item_get_owned_level(g_feltzin_active_slot_index)].icon), 21, 7, 30, 30, &block_2);
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &block_1);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_spawn_entry_table[table_find_last_used_entry(7)].icon), 462, 9, 30, 30, &block_2);
-        sprintf(text, g_str_feltzin_slot_value, g_spawn_entry_table[table_find_last_used_entry(g_feltzin_active_slot_index)].value,
-                      g_spawn_entry_table[table_find_last_used_entry(g_feltzin_active_slot_index)].maxAmmo);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l05[ship_item_get_owned_level(SHIP_ITEM_BOOST)].icon), 462, 9, 30, 30, &block_2);
+        sprintf(text, g_str_feltzin_slot_value, g_ship_items_l05[ship_item_get_owned_level(g_feltzin_active_slot_index)].ammo,
+                      g_ship_items_l05[ship_item_get_owned_level(g_feltzin_active_slot_index)].max_ammo);
         text_draw_small(67, 5, 0x80808080, text, 128);
 
         level_store_value_plus_one_us2(2);
         new_entry_index = level_lookup_step_table();
         if (new_entry_index >= 0) {
-            g_spawn_entry_table[table_find_last_used_entry(g_feltzin_active_slot_index)].active = 0;
+            g_ship_items_l05[ship_item_get_owned_level(g_feltzin_active_slot_index)].is_active = 0;
             g_feltzin_active_slot_index = new_entry_index;
-            g_spawn_entry_table[table_find_last_used_entry(new_entry_index)].active = 1;
+            g_ship_items_l05[ship_item_get_owned_level(new_entry_index)].is_active = 1;
         }
         gfx_draw_scaled_object(g_feltzin_hud_sprite_c, x, y, 0x80f0f0f0, 1.0f, 0.0f);
     }

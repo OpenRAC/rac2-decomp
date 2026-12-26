@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/collision.h"
+#include "structs/record_2c.h"
 
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
@@ -100,8 +101,7 @@ typedef union {
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
-typedef struct { char pad[12]; int first_frame, trigger_frame; char rest[24]; } AnimationRange;
-extern AnimationRange g_hero_l00_action_table[];
+extern Rec2C g_hero_l00_action_table[];
 extern void hero_setup_attached_object_transform_pal(void);
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void hero_find_swingshot_node_in_front(void);
@@ -119,7 +119,6 @@ int ProcessHeroEquippedItemInput_pal(void)
     } scratch;
     int previous_frame, state;
     u32 mask;
-
 
     if (g_hero.item_use_locked) {
         if (g_hero.items[0].item_id != ITEM_WRENCH)
@@ -140,7 +139,7 @@ int ProcessHeroEquippedItemInput_pal(void)
     int action, difference;
     int buffered_window;
     Moby *object;
-    AnimationRange *range;
+    Rec2C *range;
     float threshold, movement;
     
     if (g_hero.on_slip_ground) break;
@@ -193,7 +192,7 @@ ranged_attack:
         if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer >= 26) {
             if (!g_hero.items[0].thrown) {
                 if (g_hero.anim_changing) goto clear_action;
-                if ((float)range->trigger_frame <= g_hero.anim_frame && (g_pad_state.held & PAD_R1) &&
+                if ((float)range->w[4] <= g_hero.anim_frame && (g_pad_state.held & PAD_R1) &&
                     PadPressedWithin(mask, 12, 0)) {
                     hero_l00_set_move_state_pal(HERO_STATE_WRENCH_THROW, 1);
                     break;
@@ -203,8 +202,8 @@ ranged_attack:
         if (!g_hero.anim_changing) {
             if (!g_hero.items[0].thrown) {
                 float frame = g_hero.anim_frame;
-                if ((float)range->trigger_frame <= frame) {
-                    difference = (FloatToInt(frame) - range->first_frame) * 2;
+                if ((float)range->w[4] <= frame) {
+                    difference = (FloatToInt(frame) - range->w[3]) * 2;
                     action = difference > 0 ? difference : 1;
                     action = action < 13 ? action : 12;
                     if (PadPressedWithin(mask, action, 0)) {

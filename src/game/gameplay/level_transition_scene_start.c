@@ -5,6 +5,8 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "globals/scene_playback_state.h"
+#include "globals/loader_memory.h"
 
 /* Measured partial layouts for the transition's objects and shared contexts. */
 
@@ -21,22 +23,9 @@ typedef struct {
     int field6C;
 } TransitionContext;
 
-typedef struct {
-    char pad[12];
-    int start;
-    int end;
-} TransitionArchive;
-
-typedef struct {
-    char pad[0x6C];
-    int start;
-    int end;
-} TransitionScene;
-
-
 extern TransitionContext g_hero_moby_default;
-extern TransitionScene g_scene_playback_state;
-extern TransitionArchive g_loader_memory;
+extern ScenePlaybackState g_scene_playback_state;
+extern LoaderMemory g_loader_memory;
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
 extern char g_cutscene_scratch_state[];
 extern char g_cutscene_scratch_b[] MACRO_ADDR;
@@ -72,7 +61,7 @@ void level_transition_scene_start(int mode)
 
     offset = g_packet_buffer_size - 0x60000;
     g_scene_playback_state.start = g_loader_memory.start + offset;
-    g_scene_playback_state.end = g_loader_memory.end + offset;
+    g_scene_playback_state.destination = g_loader_memory.end + offset;
     g_screen_fade = 1.0f;
     g_packet_buffer_size = offset;
     g_screen_flash_alpha = 0;

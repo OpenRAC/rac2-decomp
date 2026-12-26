@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/map_coefficient_table2.h"
 
 /* map_get_coefficients needs the small-data profile: it materialises the address of
    the pair of 16-byte records through $gp.  Its other globals stay absolute. */
@@ -9,14 +10,7 @@ extern int g_map_mode __attribute__((nosda));
 
 extern int g_map_coefficient_table __attribute__((sda));
 
-typedef struct {
-    int field00;
-    int field04;
-    int field08;
-    int field0c;
-} Quad16;
-
-extern Quad16 g_map_coefficient_table_2[];
+extern MapCoefficientTable2 g_map_coefficient_table_2[];
 
 /* Returns the map scaling values for a level; on level 20 it picks one of two special sets. */
 float *map_get_coefficients(int levelIndex)

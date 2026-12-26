@@ -2,31 +2,11 @@
 #include "structs/voice.h"
 #include "structs/music.h"
 #include "vector_math.h"
-
-typedef struct { int offset, size; } SoundEntry;
-
-/* The sound table of contents at g_copy_setup_data, as far as this function shows it. */
-typedef struct {
-    u8 pad0[0x2624];
-    int base1;                  /* 0x2624: base of the 1000 and 6000 ranges */
-    int ids1000[254];           /* 0x2628 */
-    int ids6000[5][256];        /* 0x2A20: per language */
-    int pad3E20;
-    int base4;                  /* 0x3E24: base of the 4000 and 5000 ranges */
-    u8 pad3E28[0x50];
-    int ids4000[8][83];         /* 0x3E78: a pair per language */
-    u8 pad48D8[0xB8];
-    SoundEntry ids5000[301];    /* 0x4990 */
-    int pad52F8;
-    int base2;                  /* 0x52FC: base of the 2000 and 3000 ranges */
-    SoundEntry ids2000[1];      /* 0x5300 */
-} SoundToc;
-
+#include "structs/disc_table.h"
 
 typedef struct { u8 pad[0x1a]; unsigned short flags; u8 rest[4]; } StreamSoundDef;
 
-
-extern SoundToc g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern u8 g_stream_sound_table[];
 extern u8 g_language[] __attribute__((sda));
 extern u8 g_stream_sound_def[32] __attribute__((sda));
@@ -34,7 +14,6 @@ extern int snd_find_free_voice(void *);
 extern void request_store_result_and_advance(int, long);
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
-
 
 /* Starts a sound on the second stream channel by id, picking the right language, and attaches it to an object if given. */
 void snd_play_stream_by_id(int id, int mode, void *object, int volume)
@@ -49,38 +28,38 @@ void snd_play_stream_by_id(int id, int mode, void *object, int volume)
         int lang, offset;
         lang = g_language[0];
         if (lang) lang--;
-        offset = ((int (*)[256])g_copy_setup_data.ids6000)[lang][id - 6000];
-        if (offset) first = offset + g_copy_setup_data.base1;
+        offset = ((int (*)[256])g_disc_table.help_speech)[lang][id - 6000];
+        if (offset) first = offset + g_disc_table.speech_base;
         flags = 6;
     } else if (id >= 5000) {
-        int offset = g_copy_setup_data.ids5000[id - 5000].offset;
-        if (offset) first = g_copy_setup_data.base4 + offset;
+        int offset = g_disc_table.scene_music[id - 5000].sector;
+        if (offset) first = g_disc_table.scene_base + offset;
     } else if (id >= 4000) {
-        if (((int (*)[83])g_copy_setup_data.ids4000)[id - 4000][g_language[0] * 2]) {
+        if (((int (*)[83])g_disc_table.scenes)[id - 4000][g_language[0] * 2]) {
             int offset2;
-            /* base4 through the struct puts the table's own address in a register before the
+            /* scene_base through the struct puts the table's own address in a register before the
                second entry is read, so cse builds that entry's address in full, as retail does,
                instead of as the first entry's address plus 4. */
-            first = g_copy_setup_data.base4
-                + ((int (*)[83])g_copy_setup_data.ids4000)[id - 4000][g_language[0] * 2];
-            offset2 = ((int (*)[83])g_copy_setup_data.ids4000)[id - 4000][g_language[0] * 2 + 1];
-            second = offset2 ? g_copy_setup_data.base4 + offset2 : 0;
+            first = g_disc_table.scene_base
+                + ((int (*)[83])g_disc_table.scenes)[id - 4000][g_language[0] * 2];
+            offset2 = ((int (*)[83])g_disc_table.scenes)[id - 4000][g_language[0] * 2 + 1];
+            second = offset2 ? g_disc_table.scene_base + offset2 : 0;
         }
     } else if (id >= 3000) {
-        int offset = g_copy_setup_data.ids2000[id - 3000].offset;
-        if (offset) first = g_copy_setup_data.base2 + offset;
+        int offset = g_disc_table.level_sounds[id - 3000].sector;
+        if (offset) first = g_disc_table.level_sound_base + offset;
     } else if (id >= 2000) {
         int lang, offset;
         lang = g_language[0];
         if (lang) lang--;
-        offset = g_copy_setup_data.ids2000[id - 2000 + lang].offset;
-        if (offset) first = g_copy_setup_data.base2 + offset;
+        offset = g_disc_table.level_sounds[id - 2000 + lang].sector;
+        if (offset) first = g_disc_table.level_sound_base + offset;
     } else if (id >= 1000) {
         int lang, offset;
         lang = g_language[0];
         if (lang) lang--;
-        offset = g_copy_setup_data.ids1000[id - 1000 + lang];
-        if (offset) first = g_copy_setup_data.base1 + offset;
+        offset = g_disc_table.speech[id - 1000 + lang];
+        if (offset) first = g_disc_table.speech_base + offset;
     } else {
         if (((int (*)[83])g_stream_sound_table)[id][g_language[0] * 2]) {
             int offset2 = ((int (*)[83])g_stream_sound_table)[id][g_language[0] * 2 + 1];

@@ -3,8 +3,8 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 #include "vector_math.h"
-typedef struct { int color[6]; } EffectPalette;
-extern EffectPalette g_tether_impact_palette_a, g_tether_impact_palette_b;
+#include "globals/tether_impact_palette_a.h"
+extern TetherImpactPaletteA g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
 extern float g_effect_fade_value_a MACRO_ADDR;
 extern void *part_spawn_flash(void *, int, int, float, float, float, float, float);
@@ -13,7 +13,7 @@ extern void *part_spawn_firework_spark(void *, void *, int, int, float, int, int
 void visibomb_spawn_explosion(Moby *actor, int fragments) {
     float point[4] __attribute__((aligned(16)));
     float delta[4], velocity[4];
-    EffectPalette first, second;
+    TetherImpactPaletteA first, second;
     int i, k, count, startLife, endLife;
     int *firstColor, *lastColor;
     float distance, nearPenalty, speed;

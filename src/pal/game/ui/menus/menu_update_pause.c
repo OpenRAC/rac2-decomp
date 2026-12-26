@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/save.h"
+#include "globals/menu_flag_target.h"
 /* menu_update_pause_pal, the PAL copy of menu_update_pause: the same C, where rename process_unlock_code_input becomes process_unlock_code_input_pal; rename menu_update_pause_widgets becomes menu_update_pause_widgets_pal; rename menu_handle_pause_fade_timer becomes menu_handle_pause_fade_timer_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename menu_close_and_save_choices becomes menu_close_and_save_choices_pal. */
 #include "structs/menu.h"
 #include "structs/memcard.h"
@@ -22,9 +23,7 @@ extern BatchA_A10_u8 g_menu_block_fields_b[];
 
 typedef int BatchA_A12_s32;
 
-typedef struct { BatchA_A12_s32 a; BatchA_A12_s32 b; } BatchA_A12_BatchA24;
-
-extern BatchA_A12_BatchA24 g_pause_menu_batch;
+extern MenuSystem g_pause_menu_batch;
 
 /*
  * Disassembled at 0x002cd220
@@ -75,14 +74,8 @@ extern ResidentFlag g_unlock_flag_e __attribute__((sda));
 
 extern int menu_handle_step_simple(int);
 
-
-typedef struct {
-    char reserved00[0x10];
-    int flags;
-} ToggleState;
-
 extern MenuGrid g_menu_cursor_object;
-extern ToggleState *g_menu_flag_target;
+extern MenuFlagTarget *g_menu_flag_target;
 /* Like part_update_drift with a second vector at +0x30 scaled into the motion. Its
  * address e is an integer: retail loads that vector's last two words only after
  * the first vector is stored, the order alias analysis gives an untraced base. */

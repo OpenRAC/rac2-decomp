@@ -5,13 +5,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
-
-/* Allocates a record and tags it released-empty; returns it, or zero when the allocation failed. */
-typedef struct {
-    char reserved00[0x18];
-    int active;
-    char reserved1C[0x14];
-} SettingSlot;
+#include "globals/setting_slot_entry.h"
 
 typedef struct {
     float amount;
@@ -22,11 +16,10 @@ typedef struct {
 
 typedef struct { SettingRow rows[238]; } SettingsBank;
 
-extern SettingSlot g_setting_slot_table[30];
+extern SettingSlotEntry g_setting_slot_table[30];
 extern SettingsBank g_shot_settings_bank;
 
 typedef float Vector[4] __attribute__((aligned(16)));
-
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
     /* camera position */

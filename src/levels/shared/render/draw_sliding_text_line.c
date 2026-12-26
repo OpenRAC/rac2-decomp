@@ -1,28 +1,11 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "globals/fading_text_layouts.h"
+#include "globals/fading_text_style.h"
 
-/* Text banner layout, 0x28 bytes per entry; selected by TextScreen.layout. */
-typedef struct {
-    int key, base, a08, a0c, width, top, mode, count;
-    int height; /* +0x20: line height */
-    int duration;
-} TextLayout;
-
-typedef struct {
-    int buffers[7];
-    short buffer, pad1e;
-    short layout; /* +0x20: index into g_fading_text_layouts */
-    short pad22, active;
-    char pad26[0x36C - 0x26];
-    int delay, fade;
-    float slide; /* +0x374: slide-in start offset */
-    char pad378[0x384 - 0x378];
-    int style;
-} TextScreen;
-
-extern TextScreen g_fading_text_style;
-extern TextLayout g_fading_text_layouts[];
+extern FadingTextStyle g_fading_text_style;
+extern FadingTextLayouts g_fading_text_layouts[];
 /* Screen width: a .sdata global the compiler addresses through the assembler macro. */
 extern int g_screen_width MACRO_ADDR;
 
@@ -58,12 +41,12 @@ void DrawSlidingTextLine(char *text, float t, int mode, int color, int y, int pa
         break;
     }
     if (pass == 0) {
-        FontSetWindow(box, y, y + g_fading_text_layouts[g_fading_text_style.layout].height, -g_screen_width, g_screen_width * 2,
-                      x, y + g_fading_text_layouts[g_fading_text_style.layout].height / 2, g_fading_text_style.style, 3);
+        FontSetWindow(box, y, y + g_fading_text_layouts[g_fading_text_style.layout].step, -g_screen_width, g_screen_width * 2,
+                      x, y + g_fading_text_layouts[g_fading_text_style.layout].step / 2, g_fading_text_style.style, 3);
         text_draw_window_small(box, color, text, -1);
     } else if (pass == 1) {
         int shade = (int)(alpha * 96.0f) << 24;
-        gfx_draw_colored_rectangle(y + 2, y + g_fading_text_layouts[g_fading_text_style.layout].height - 2, -g_screen_width,
+        gfx_draw_colored_rectangle(y + 2, y + g_fading_text_layouts[g_fading_text_style.layout].step - 2, -g_screen_width,
                       g_screen_width * 2, shade);
     }
 }

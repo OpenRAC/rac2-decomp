@@ -10,6 +10,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "globals/player_bolts.h"
 
 typedef struct PickupMoby PickupMoby;
 typedef struct {
@@ -45,13 +46,11 @@ extern char g_moby_group_flags[];
 /* Only the prefix is fixed here; collection entries continue after it. */
 typedef struct { u8 prefix[0x464]; u8 collected[0]; } BoltCollectionTable;
 extern BoltCollectionTable g_bolt_collection_table, g_bolt_collection_checkpoint;
-/* The 0x40-byte player-stat block is saved/restored by level_restart_keep_progress. */
-typedef struct { int bolts; u8 prefix[0x18]; int pendingBolts; u8 suffix[0x20]; } BoltPlayerStats;
-extern BoltPlayerStats g_player_bolts __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 typedef struct { PickupMoby *start, *end, *active; void *aux; } BoltMobyPool;
 extern BoltMobyPool g_moby_pool_end __attribute__((sda));
 extern char *g_moby_light_color SDATA(D_001AE8E0);
-extern char *D_001B1B60_gp SDATA(D_001B1B60);
+extern char *g_moby_pool_end_gp SDATA(D_001B1B60);
 extern int g_current_map_index SDATA(D_001A79F0);
 extern float g_moby_scale_mult_a SDATA(D_001AE8B0), g_moby_scale_mult_b SDATA(D_001AE8B4);
 extern float g_moby_scale_mult_c SDATA(D_001AE8B8), g_moby_scale_mult_d SDATA(D_001AE8BC);
@@ -198,7 +197,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
         if(vars->activated || (distance<g_hero.reach_distance&&math_fabs(pickup->position[2]-g_hero.motion.pos[2])<g_hero.reach_height)) {
             pickup_start_fly_to_target_pal(pickup,motion->moby,0,0);
         }
-        else if((u32)D_001B1B60_gp<(u32)pickup&&distance>32.0f&&!pickup->visible) {
+        else if((u32)g_moby_pool_end_gp<(u32)pickup&&distance>32.0f&&!pickup->visible) {
             switch((s16)(pickup->classId-13)) {
             default:case 0:v=1;
                 break;
@@ -215,7 +214,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
             case 6:v=1000;
                 break;
             }
-            g_player_bolts.pendingBolts+=v;
+            g_player_bolts.pending_bolts+=v;
             DeleteMoby(pickup);
             return;
         }

@@ -1,13 +1,13 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/camera.h"
 /* part_spawn_impact_particles_pal, the PAL copy of part_spawn_impact_particles: the same C, at 50 Hz: lifetimes 60 and 40
    become 50 and 33, the per-frame scale becomes 0.020000001f, and g_ground_effect_gravity gains a factor of 1.44f. */
 #include "structs/vector.h"
 
-extern CameraShake g_camera_l02_state __attribute__((nosda));
+extern CameraSystem g_camera_l02_state __attribute__((nosda));
 extern float g_impact_particle_speed_min __attribute__((sda)),g_impact_particle_speed_max __attribute__((sda));
 extern float g_impact_particle_rise_min __attribute__((sda)),g_impact_particle_rise_max __attribute__((sda));
 extern float g_ground_effect_gravity __attribute__((sda));
@@ -26,7 +26,7 @@ void part_spawn_impact_particles_pal(void *origin,int count,int inner)
     int i,sign;
     float size,angle,speed;
     Particle *particle;
-    FastVecSub(base,g_camera_l02_state.position,origin);
+    FastVecSub(base,g_camera_l02_state.pos,origin);
     base[2]=0;
     axis[0]=0;axis[1]=0;axis[2]=1;axis[3]=1;
     for(i=0;i<count;i++) {
@@ -49,7 +49,7 @@ void part_spawn_impact_particles_pal(void *origin,int count,int inner)
                 if(particle) particle->draw_range=(u8)(FloatToInt(4.0f)+0x70);
                 particle=part_spawn_ground_effect(position,50,g_ground_effect_color_b,size*0.245f,size*0.7f,1,-sign,velocity,0,g_ground_effect_gravity*1.44f);
             } else {
-                FastVecSub(toward,g_camera_l02_state.position,position);
+                FastVecSub(toward,g_camera_l02_state.pos,position);
                 vec_scale_to_length(toward,toward,speed);
                 FastVecAdd(velocity,velocity,toward);
                 particle=part_spawn_ground_effect(position,33,g_ground_effect_color_a,size*2.05f,size,0,sign,velocity,0,g_ground_effect_gravity*1.44f);
@@ -63,7 +63,7 @@ void part_spawn_impact_particles_pal(void *origin,int count,int inner)
                 if(particle) particle->draw_range=(u8)(FloatToInt(4.0f)+0x70);
                 particle=part_spawn_ground_effect(position,50,g_ground_effect_color_b,size*0.21000001f,size*0.7f,1,-sign,velocity,0,g_ground_effect_gravity*1.44f);
             } else {
-                FastVecSub(toward,g_camera_l02_state.position,position);
+                FastVecSub(toward,g_camera_l02_state.pos,position);
                 vec_scale_to_length(toward,toward,speed);
                 FastVecAdd(velocity,velocity,toward);
                 particle=part_spawn_ground_effect(position,33,g_ground_effect_color_a,size*0.25f,size,0,sign,velocity,0,g_ground_effect_gravity*1.44f);

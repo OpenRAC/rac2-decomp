@@ -3,7 +3,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern f32 func_00282C48_1(f32 v);
 
 /* Walks the resident player block: when the player is moving, has a short range and a
  * small health, the state word selects a new sub-state. The sub-state then drives a turn

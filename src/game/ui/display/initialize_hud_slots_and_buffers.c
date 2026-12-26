@@ -1,23 +1,9 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "globals/hud_elements.h"
 
-typedef struct {
-    int unk00;
-    int unk04;
-    unsigned char pad08[0x18];
-    int unk20;
-    int unk24;
-    unsigned char pad28[0x3C];
-    int key;
-    unsigned char pad68[4];
-    int unk6C;
-    unsigned char pad70[0xC];
-    int unk7C;
-    unsigned char pad80[0x10];
-} HudSlot;
-
-extern HudSlot g_hud_elements[13];
+extern HudElements g_hud_elements[13];
 extern int g_hud_state;
 extern int g_hud_record_timer_flag;
 extern char *g_moby_context_first;

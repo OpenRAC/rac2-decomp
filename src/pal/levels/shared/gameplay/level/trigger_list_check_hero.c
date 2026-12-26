@@ -4,12 +4,9 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "globals/recorded_moby_classes.h"
 
-typedef struct {
-    int entries[64];     
-    int count;           
-} Table;
-extern Table g_recorded_moby_classes;
+extern RecordedMobyClasses g_recorded_moby_classes;
 extern void ref_L13_0038C1B8_00(int, int);
 
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
@@ -19,7 +16,7 @@ extern void ref_L13_0038C1B8_00(int, int);
  * before it. */
 void trigger_list_check_hero_pal(Moby *obj)
 {
-    Table *table = obj->pvars;
+    RecordedMobyClasses *table = obj->pvars;
     int *second_half;
     Hero *hero_state;
     Hero *hero_base;

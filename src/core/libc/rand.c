@@ -16,4 +16,4 @@ int rand(void) {
 
 
 /* Calls the system routine that this library step needs (small assembly stub). */
-ASM_FUNC("asm/core", func_0011A7F8);
+ASM_FUNC("asm/core", sys_syscall_stub);

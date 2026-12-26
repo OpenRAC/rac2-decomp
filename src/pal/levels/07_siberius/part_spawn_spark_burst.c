@@ -4,8 +4,6 @@
 #include "game/moby.h"
 
 extern u8 g_flag_block __attribute__((sda));
-extern f32 func_2E49C8(f32 a, f32 b);
-extern f32 func_2E5360(f32 a, f32 b);
 extern f32 g_lift_state[];
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
@@ -13,7 +11,6 @@ extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 extern char *part_spawn_drifting_2_pal(void *a, void *b, s32 c);
 extern f32 g_spark_burst_scale __attribute__((sda));
 extern f32 g_spark_burst_saved_value __attribute__((sda));
-extern f32 func_2E4508(void *a, void *b);
 
 /* Runs the object's own 200 steps: each step advances the shared record's third
    float, then the three angles are computed and handed to the shared passes. */

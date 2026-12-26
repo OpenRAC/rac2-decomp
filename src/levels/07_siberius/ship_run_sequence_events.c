@@ -10,6 +10,8 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/math.h"
+#include "globals/hero_state_block.h"
+#include "structs/camera.h"
 typedef struct {
     u8 pad0[0x90];
     int path;
@@ -22,16 +24,7 @@ typedef struct {
 extern u8 g_ship_sequence_event_states[] __attribute__((sda));
 extern int g_frame_l07_counter[] __attribute__((sda));
 extern VecQuad g_ship_checkpoint_states[2];
-typedef struct {
-    u8 pad0[0x270];
-    int phase;
-    u8 pad274[0x2d0-0x274];
-    VecQuad position;
-    u8 pad2e0[0x33c-0x2e0];
-    u8 *riding;
-    int ridingFlag;
-} Player;
-extern Player g_lift_state;
+extern HeroStateBlock g_lift_state;
 extern u8 *g_ship_rider_vars NOT_SDA;
 extern VecQuad g_ship_sequence_start_pos __attribute__((sda));
 extern VecQuad g_ship_sequence_start_rot MACRO_ADDR;
@@ -39,7 +32,7 @@ extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern u8 *sibEntities SDATA(D_L07_001B22DC);
 extern int *g_path_l07_table[] NOT_SDA;
 extern float g_ship_fade_amount[] __attribute__((sda));
-extern Player g_hero_l07_state_block;
+extern CameraSystem g_camera_l07_state;
 extern float g_hero_reset_offset_z[] __attribute__((sda));
 extern VecQuad g_hero_l07_reset_position __attribute__((sda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
@@ -154,7 +147,7 @@ void ship_run_sequence_events(Moby *moby)
             }
             break;
         case 6:
-            if(g_ship_sequence_event_states[i]==0 && g_lift_state.riding==vars->lift_moby && g_lift_state.ridingFlag) {
+            if(g_ship_sequence_event_states[i]==0 && g_lift_state.riding==vars->lift_moby && g_lift_state.riding_flag) {
                 moby_set_group_enabled(*(int *)((u8 *)*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68) + 0x94),1);
                 g_ship_sequence_event_states[i]=2;
             }
@@ -189,7 +182,7 @@ void ship_run_sequence_events(Moby *moby)
             }
             break;
         case 9:
-            if(g_ship_sequence_event_states[i]==0 && g_lift_state.ridingFlag && g_lift_state.riding==(void *)vars->target_100) {
+            if(g_ship_sequence_event_states[i]==0 && g_lift_state.riding_flag && g_lift_state.riding==(void *)vars->target_100) {
                 FastVecSub(&pos,&g_lift_state.position,vars->target_100->position);
                 vec_transform_by_object_or_given((void *)vars->target_100,&pos,&pos,0);
                 if(pos.f[2]>5.8f) {
@@ -205,8 +198,8 @@ void ship_run_sequence_events(Moby *moby)
                 else if(g_ship_sequence_event_states[9]==2) moby_steer_aim_yaw(moby);
             } else if(g_ship_sequence_event_states[i]==1) {
                 timer_start_countdown(5,10.0f);
-                if(g_ship_fade_amount[0]>=1.0f && g_hero_l07_state_block.phase==1) {
-                    g_hero_l07_state_block.phase=60;
+                if(g_ship_fade_amount[0]>=1.0f && g_camera_l07_state.follow.black_fade_hold==1) {
+                    g_camera_l07_state.follow.black_fade_hold=60;
                     g_ship_sequence_event_states[i]=2;
                     load_scene_chunk(0,0);
                     rot.q=0; rot.f[2]=g_hero_reset_offset_z[0]; pos.q=(VecQuad)rot.q;

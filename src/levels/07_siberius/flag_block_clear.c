@@ -9,6 +9,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "globals/shooter_mount_entry.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusTurretVars {
@@ -44,7 +45,6 @@ void flag_block_clear(void)
     }
 }
 
-
 extern f32 g_lift_state[];
 
 extern void swing_update_yaw(u8 *a0, f32 x);
@@ -76,7 +76,6 @@ extern u16 *g_moby_l07_group_lists[];
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit. */
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
-
 
 /* Picks at random one of the group's entities that are in state 1: counts them, draws an index
    below the count, then walks the list again stepping the index down (fast_dec_word_timer) until it
@@ -151,21 +150,11 @@ u8 *boss_get_attack_mode(Moby *moby)
     return *(u8 **)(moby->pvars + 0x420);
 }
 
-
 extern char *SpawnBallisticMoby(u8 *a, u8 *b, void *c, void *d, f32 e);
-
 
 extern void homing_bomb_init(u8 *a, u8 *b, void *c, f32 d);
 
-/* One 128-byte record, its float field read by the measured index. */
-typedef struct {
-    u8 pad38[0x38];
-    f32 f38;
-    u8 rest[128 - 0x3C];
-} SibRec128;
-
-extern SibRec128 *g_shooter_mount_table;
-
+extern ShooterMountEntry *g_shooter_mount_table;
 
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
 void boss_select_idle_anim(Moby *moby)
@@ -213,7 +202,6 @@ void moby_update_unless_paused(Moby *moby)
     UpdateCuboidTriggeredMoby(moby);
 }
 
-
 extern void *part_spawn_drifting_2(void *a, void *b, s32 c);
 
 /* The two shared level floats; `sda` gives the retail's `lui %hi ; swc1 %lo($at)` form. */
@@ -245,7 +233,6 @@ void part_l07_spawn_spark_burst(u8 *moby)
         part_spawn_drifting_2(spark_velocity, spark_pos, 0x1E0);
     }
 }
-
 
 /* Works out the heading and tilt of a path at a given distance along it, by looking a little behind and a little ahead. */
 void path_compute_heading_and_tilt(s32 *path, f32 *angles, f32 distance, f32 span)
@@ -297,7 +284,6 @@ void group_walk_entities(Moby *moby)
         }
     }
 }
-
 
 extern Vec4A g_path_points[][18];
 
@@ -366,7 +352,6 @@ void path_upload_points_to_world(Moby *moby, s32 index)
         ((f32 *)table)[11] = radius;
     }
 }
-
 
 /* Builds the object's matrix from its angles, then updates its attached record. */
 void moby_build_matrix(Moby *moby)

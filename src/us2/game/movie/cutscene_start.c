@@ -8,42 +8,26 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
+#include "globals/scene_playback_state.h"
+#include "globals/view_params.h"
+#include "globals/loader_memory.h"
 
 #include "structs/music.h"
 #include "structs/hero.h"
 extern char g_loader_movie[];
 typedef struct { char pad[0xC]; unsigned char n; char padD[0x3B]; int slots[1]; } CutsceneParts;
 typedef struct { char pad[0x24]; CutsceneParts *parts; } CutsceneMoby;
-typedef struct {
-    char pad0[0x10];
-    float pos[4];              
-    float rot[4];              
-    int id;                    
-    int unk34;                 
-    int index;                 
-    int unk3C;                 
-    char pad40[4];
-    short count;               
-    short restore;             
-    short wait;                
-    char pad4A[0x22];
-    int base6C;                
-    int base70;                
-    char pad74[0x118];
-    CutsceneMoby *mobys[1];    
-} CutsceneState;
 typedef struct { char pad[0xFC]; char *moby; } CutsceneMenu;
 typedef struct { int unk0; char *moby; void *data; } CutsceneTalk;
-typedef struct { char pad[0xC]; int baseC, base10; } CutsceneResources;
-extern CutsceneState g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 extern CutsceneMenu g_menu_system;
 extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
-extern CutsceneResources g_loader_memory;
+extern LoaderMemory g_loader_memory;
 extern float g_cutscene_camera_scale, g_cutscene_camera_blend, g_mode_fade_scale, g_screen_fade;
 extern int g_current_map_index, g_current_game_mode, g_screen_flash_alpha, g_cutscene_active_flag, g_cutscene_letterbox_progress;
 extern int g_packet_buffer_size[] __attribute__((sda));
 extern char *g_moby_pool_end;
-extern int g_request_flag_table[];
+extern int g_scene_played_bits[];
 extern char g_cutscene_scratch_d[] MACRO_ADDR, g_cutscene_scratch_a[] MACRO_ADDR, g_cutscene_scratch_b[] MACRO_ADDR, g_cutscene_scratch_c[] MACRO_ADDR;
 extern char g_cutscene_scratch_state[], g_cutscene_buffer[];
 extern void req_mark_queued_in_flag_table(void *);
@@ -60,7 +44,7 @@ void cutscene_start_us2(int n)
     char *p, *o;
 
     if ((unsigned)n < 0xB1)
-        *(g_request_flag_table + ((unsigned)n >> 2)) |= 1 << (n & 31);
+        *(g_scene_played_bits + ((unsigned)n >> 2)) |= 1 << (n & 31);
     req_mark_queued_in_flag_table(g_loader_movie);
     index = cutscene_map_id_to_index(n);
     if (index < 0)
@@ -81,17 +65,17 @@ void cutscene_start_us2(int n)
         FastMemSet(entry, 0, 0x40);
     }
     g_cutscene_camera_scale = 1.0f;
-    g_scene_playback_state.id = index;
+    g_scene_playback_state.selected = index;
     g_cutscene_camera_blend = 0;
-    g_scene_playback_state.unk34 = 0;
-    g_scene_playback_state.unk3C = 0;
+    g_scene_playback_state.frame = 0;
+    g_scene_playback_state.chunk = 0;
     if (g_current_map_index == 20)
         v = g_packet_buffer_size[0] - 0x60000;
     else
         v = g_packet_buffer_size[0] - 0x40000;
     g_packet_buffer_size[0] = v;
-    g_scene_playback_state.base6C = g_loader_memory.baseC + v;
-    g_scene_playback_state.base70 = g_loader_memory.base10 + v;
+    g_scene_playback_state.start = g_loader_memory.start + v;
+    g_scene_playback_state.destination = g_loader_memory.end + v;
     subtitle_clear_state();
     g_screen_fade = 1.0f;
     g_current_game_mode = 2;
@@ -121,7 +105,7 @@ void cutscene_start_us2(int n)
         if (!((unsigned char)o[0x20] & 0x80) && *(short *)(o + 0xAA) == 0xCB)
             *(unsigned short *)(o + 0x34) |= 0x80;
     }
-    g_music_state.queued_secondary_track = g_scene_playback_state.id;
+    g_music_state.queued_secondary_track = g_scene_playback_state.selected;
     g_music_state.queued_volume = 0;
     while (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000) {
         UpdateSoundVoices();
@@ -129,7 +113,7 @@ void cutscene_start_us2(int n)
     }
     {
         int ticks = 0;
-        CutsceneState *state = &g_scene_playback_state;
+        ScenePlaybackState *state = &g_scene_playback_state;
 
         state->wait = -3;
         snd_resume_music_stream();
@@ -139,8 +123,7 @@ void cutscene_start_us2(int n)
     }
 }
 
-typedef struct { char pad[0xB0]; float fov; } CutsceneCamVars;
-extern CutsceneCamVars g_view_params;
+extern ViewParams g_view_params;
 extern void (*g_cutscene_end_callback)(int);
 extern int g_cutscene_end_callback_arg, g_requested_game_mode;
 extern int g_movie_state_flags[];
@@ -156,7 +139,7 @@ void cutscene_end_us2(void)
 {
     char *o;
     Hero *p;
-    CutsceneState *b;
+    ScenePlaybackState *b;
     float g, f;
     int i;
 
@@ -173,7 +156,7 @@ void cutscene_end_us2(void)
     g_view_params.fov = 0.62f;
     UpdateViewContext();
     for (i = 0; i < g_scene_playback_state.count; i++) {
-        CutsceneMoby *m = g_scene_playback_state.mobys[i];
+        CutsceneMoby *m = g_scene_playback_state.objects[i];
         if (m) {
             m->parts->n--;
             m->parts->slots[m->parts->n] = 0;

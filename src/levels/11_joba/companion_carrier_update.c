@@ -4,6 +4,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/carrier_entry_entry.h"
 /* companion_carrier_update: a Joba moby's state machine with a companion moby (class 0xCF6).
    State 0 spawns the companion; 1 sets or clears flag bits 0x41 on both from a level flag
    and waits on its linked moby's state and IsPointInCuboid; 2 makes three
@@ -21,8 +22,7 @@
 
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
-typedef struct { int unused; int flags; char pad[56]; } Entry61308;
-extern Entry61308 g_carrier_entry_table[];
+extern CarrierEntryEntry g_carrier_entry_table[];
 extern char *g_moby_l11_table[] NOT_SDA __attribute__((sda));
 extern char *g_arena_camera_table[] NOT_SDA __attribute__((sda));
 /* The random bounds at 001B2388: lower, upper. Retail reads the lower through $gp and the

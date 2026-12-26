@@ -2,24 +2,19 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "globals/scene_playback_state.h"
+#include "globals/view_params.h"
+#include "globals/dialogue_talk_state.h"
+#include "globals/scene_music_state.h"
 
 #include "structs/menu.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
-typedef struct {
-    char pad[0x38]; int frame; char pad3C[4]; short field40; char pad42[2]; short count;
-    char pad46[2]; short field48; char pad4A[2]; void *optional; char pad50[4]; Moby *special;
-    char pad58[0x10]; void *tail; unsigned char *source; int destination;
-    char pad74[0x118]; Moby *objects[17];
-} SceneList;
-extern SceneList g_scene_playback_state;
-typedef struct { char pad0[0x24]; int pending; char pad28[0x40]; int busy; char pad6C[6]; unsigned short state; } SceneContextEnd;
-extern SceneContextEnd g_scene_music_state;
-typedef struct { char pad[0xB0]; float fade; } SceneFade;
-extern SceneFade g_view_params;
+extern ScenePlaybackState g_scene_playback_state;
+extern SceneMusicState g_scene_music_state;
+extern ViewParams g_view_params;
 extern MenuSystem g_menu_system;
-typedef struct { int unk0; Moby *moby; void *data; } SceneTalkEnd;
-extern SceneTalkEnd g_dialogue_talk_state MACRO_ADDR;
+extern DialogueTalkState g_dialogue_talk_state MACRO_ADDR;
 extern int g_cutscene_active_flag __attribute__((section(".sdata")));
 extern int g_cutscene_letterbox_progress __attribute__((section(".sdata")));
 extern float g_screen_fade __attribute__((sda));
@@ -37,7 +32,7 @@ void cutscene_end_scripted_pal(void)
 {
     int i;
     Moby *obj;
-    SceneContextEnd *context = &g_scene_music_state;
+    SceneMusicState *context = &g_scene_music_state;
     unsigned short state = context->state;
     if ((unsigned int)(state - 6) >= 2) context->state = 5;
     FadeToBlack(12);
@@ -45,7 +40,7 @@ void cutscene_end_scripted_pal(void)
         UpdateSoundVoices_pal(); sceGsSyncV(0);
     }
     while (snd_Pump()) {}
-    g_view_params.fade = 0.63f;
+    g_view_params.fov = 0.63f;
     g_cutscene_active_flag = 0;
     g_cutscene_letterbox_progress = 0;
     g_screen_fade = 0.0f;

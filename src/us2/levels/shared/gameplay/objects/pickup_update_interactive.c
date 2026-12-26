@@ -6,6 +6,9 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "globals/level_update_object.h"
+#include "globals/sound_state_params.h"
+#include "structs/vendor.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupUpdateInteractiveVars {
@@ -18,8 +21,7 @@ typedef struct PickupUpdateInteractiveVars {
 typedef struct { unsigned int word[4]; } PanelColors;
 typedef struct { int price; int pad[3]; unsigned char *name; int pad2[2]; } ShopItem;
 extern PanelColors g_menu_panel_colors;
-typedef struct { char prefix[0x144]; ShopItem items[0]; } ShopModel;
-extern ShopModel g_purchase_menu_model;
+extern VendorState g_level_vendor_state;
 typedef struct {
     int key;
     int value;
@@ -27,18 +29,7 @@ typedef struct {
 
 extern Entry32fd6f60 g_level_entry_table[];
 
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct ScalarConfigure116State {
-    unsigned char prefix_00[0x60];
-    unsigned int value_60;
-    int value_64;
-    unsigned char selector_68;
-    unsigned char axis_69;
-    unsigned char mode_6a;
-    unsigned char dirty_6b;
-} ScalarConfigure116State;
-
-extern ScalarConfigure116State g_sound_state_params[];
+extern SoundStateParams g_sound_state_params[];
 
 /* Walks up to 25 records of 10 bytes; for each record whose 16-bit key is non-negative and whose table byte is set, resolves an object through a helper and copies/relocates it with the record's 16-bit length, capping the destination table at 25 entries. */
 /* Shared slot table: the first free record of a 112-byte table is filled with the index and the
@@ -147,14 +138,8 @@ void pickup_update_interactive_us2(Moby *object) {
 extern void *r1_D_0012F86C_00367720 NOT_SDA;
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
-/* The level's own resident word and resident object: each place resolves its own value from
- * the retail bytes (0x001A8F00 and 0x001AC0C0 in 00_aranos_tutorial), so both are sda. */
-typedef struct Object {
-    unsigned char pad00[0x64];
-    void (*field64)(struct Object *);
-} Object;
 
-extern Object *g_level_update_object __attribute__((sda));
+extern LevelUpdateObject *g_level_update_object __attribute__((sda));
 
 /* The tick gate's callee is a neighbouring local function in six of the programs. */
 /* Runs the level's tick chain once: the three-argument engine reset, a gate on the resident

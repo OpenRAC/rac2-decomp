@@ -7,11 +7,9 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "globals/player_bolts.h"
 
-/* Word +4 of the player-stat block is read at an offset from the block's name: that form never
-   fills a delay slot, where a bare small-data name would. */
-typedef struct { int bolts; int counter; u8 suffix[0x38]; } PlayerStatBlock;
-extern PlayerStatBlock g_player_bolts __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 
 extern int g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));

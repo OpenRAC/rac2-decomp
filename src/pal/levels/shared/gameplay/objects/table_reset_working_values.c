@@ -1,28 +1,20 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
 
 /* table_reset_working_values_pal, the PAL copy of table_reset_working_values: the same C, where two f14 values
    are scaled to 50 Hz. */
 
-struct S_L05_002A1800 {
-    char pad0[0xC];
-    int f0C;
-    int f10;
-    int f14;
-    char pad1[0x10];
-};
-
-extern struct S_L05_002A1800 g_spawn_entry_table[];
-
+extern ShipItem g_ship_items_l05[];
 
 void table_reset_working_values_pal(void)
 {
     int i;
 
     for (i = 0; i < 15; i++)
-        g_spawn_entry_table[i].f14 = g_spawn_entry_table[i].f0C;
-    g_spawn_entry_table[7].f14 = ((s32)g_spawn_entry_table[7].f0C * 5 + 2) / 6;
-    g_spawn_entry_table[13].f14 = ((s32)g_spawn_entry_table[13].f0C * 5 + 2) / 6;
-    i = table_find_last_used_entry(6);
-    g_spawn_entry_table[i].f14 = g_spawn_entry_table[i].f10;
+        g_ship_items_l05[i].ammo = g_ship_items_l05[i].start_ammo;
+    g_ship_items_l05[SHIP_ITEM_BOOST].ammo = ((s32)g_ship_items_l05[SHIP_ITEM_BOOST].start_ammo * 5 + 2) / 6;
+    g_ship_items_l05[SHIP_ITEM_BOOST_2].ammo = ((s32)g_ship_items_l05[SHIP_ITEM_BOOST_2].start_ammo * 5 + 2) / 6;
+    i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+    g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
 }

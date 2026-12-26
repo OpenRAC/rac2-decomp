@@ -4,14 +4,8 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
-
-
-typedef struct {
-    s32 count;
-    s32 pad04[3];
-    f32 point0[3];
-    f32 f1C;
-} Route;
+#include "globals/race_challenge_entry.h"
+#include "globals/route_path_entry.h"
 
 typedef struct {
     u8 pad000[0x14];
@@ -29,7 +23,7 @@ typedef struct {
     u8 pad660[0x6A0 - 0x660];
     f32 pos[4];
     u8 pad6B0[0x6D0 - 0x6B0];
-    Route *route;
+    RoutePathEntry *route;
     s32 f6D4;
     f32 routeSpeed;
     u8 pad6DC[0x6E0 - 0x6DC];
@@ -43,20 +37,13 @@ typedef struct {
     s32 switching;
 } RouteState;
 
-
-typedef struct {
-    s32 value;
-    s32 flags;
-    u8 pad[0x38];
-} RouteFlags;
-
 extern s32 g_current_map_index;
-extern Route *g_route_path_table[];
+extern RoutePathEntry *g_route_path_table[];
 /* Object table, 0x100 bytes per object. */
 extern u8 *g_racer_route_moby_base __attribute__((sda));
 extern s32 g_racer_route_bike_mode __attribute__((sda));
 extern s32 g_racer_route_race_index __attribute__((sda));
-extern RouteFlags g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 
 /* The EE ABI assigns the float and integer argument banks independently. */
 
@@ -65,7 +52,7 @@ void UpdateLinkedRouteSelection(Moby *object)
 {
     f32 delta[4] __attribute__((aligned(16)));
     RouteState *state = object->pvars;
-    Route *route;
+    RoutePathEntry *route;
     s32 allowed = 1, i;
     f32 amount;
 
@@ -79,15 +66,15 @@ void UpdateLinkedRouteSelection(Moby *object)
             state->pathPoint = 0;
             state->pathOffset = 0;
             state->routeSpeed = 4.0f;
-            anim_sample_key_track(4.0f, state->route->f1C, state->route, &state->pathPoint, &state->f6D4, state->pos);
+            anim_sample_key_track(4.0f, state->route->length, state->route, &state->pathPoint, &state->f6D4, state->pos);
             state->pathTimer = -1000;
         }
         if (!state->switching && state->f314 == -1 && state->animFrame >= 44 && state->animFrame < 51) {
             if (((RouteState *)((Moby *)(g_racer_route_moby_base + (state->objectIndex << 8)))->pvars)->f14 == 0) {
                 state->route = g_route_path_table[state->links[1]];
-                amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->f1C;
+                amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->length;
                 state->routeSpeed = amount + (g_racer_route_bike_mode ? 20.0f : 5.0f);
-                anim_sample_key_track(state->routeSpeed, state->route->f1C, state->route, &state->pathPoint, &state->f6D4, state->pos);
+                anim_sample_key_track(state->routeSpeed, state->route->length, state->route, &state->pathPoint, &state->f6D4, state->pos);
                 state->pathOffset += math_random_float_range(-0.25f, 0.25f);
                 if (state->pathOffset > 1.5f)
                     state->pathOffset = 1.5f;
@@ -111,15 +98,15 @@ void UpdateLinkedRouteSelection(Moby *object)
             state->pathPoint = 0;
             state->pathOffset = 0;
             state->routeSpeed = 2.0f;
-            anim_sample_key_track(2.0f, state->route->f1C, state->route, &state->pathPoint, &state->f6D4, state->pos);
+            anim_sample_key_track(2.0f, state->route->length, state->route, &state->pathPoint, &state->f6D4, state->pos);
             state->pathTimer = -1000;
         }
         if (state->route == g_route_path_table[state->altLinks[0]] && state->animFrame >= 171 &&
             state->animFrame < 175 && state->f70C >= 4) {
             state->route = g_route_path_table[state->homeRoute];
-            amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->f1C;
+            amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->length;
             state->routeSpeed = amount + (g_racer_route_bike_mode ? 20.0f : 5.0f);
-            anim_sample_key_track(state->routeSpeed, state->route->f1C, state->route, &state->pathPoint, &state->f6D4, state->pos);
+            anim_sample_key_track(state->routeSpeed, state->route->length, state->route, &state->pathPoint, &state->f6D4, state->pos);
         }
     }
 
@@ -152,9 +139,9 @@ void UpdateLinkedRouteSelection(Moby *object)
             }
         }
         if (state->route != g_route_path_table[state->homeRoute]) {
-            amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->f1C;
+            amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->length;
             state->routeSpeed = amount + (g_racer_route_bike_mode ? 20.0f : 5.0f);
-            anim_sample_key_track(state->routeSpeed, state->route->f1C, state->route, &state->pathPoint, &state->f6D4, state->pos);
+            anim_sample_key_track(state->routeSpeed, state->route->length, state->route, &state->pathPoint, &state->f6D4, state->pos);
             state->pathOffset += math_random_float_range(-0.25f, 0.25f);
             if (state->pathOffset > 1.5f)
                 state->pathOffset = 1.5f;
@@ -164,9 +151,9 @@ void UpdateLinkedRouteSelection(Moby *object)
         }
     } else if (state->route != g_route_path_table[state->homeRoute] && state->pathPoint == state->route->count - 1) {
         state->route = g_route_path_table[state->homeRoute];
-        amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->f1C;
+        amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->length;
         state->routeSpeed = amount + (g_racer_route_bike_mode ? 20.0f : 5.0f);
-        anim_sample_key_track(state->routeSpeed, state->route->f1C, state->route, &state->pathPoint, &state->f6D4, state->pos);
+        anim_sample_key_track(state->routeSpeed, state->route->length, state->route, &state->pathPoint, &state->f6D4, state->pos);
         state->pathOffset += math_random_float_range(-0.25f, 0.25f);
         if (state->pathOffset > 1.5f)
             state->pathOffset = 1.5f;

@@ -10,9 +10,9 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 
 extern char *g_route_path_table[];
-
 
 extern void glow_ring_update_variant(unsigned char *a0);
 
@@ -21,9 +21,7 @@ extern void glow_ring_update_variant(unsigned char *a0);
 #endif
 
 extern char g_camera_l04_position[];
-extern float func_002A7878_range(float, float) __asm__("func_002A7878");
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-
 
 /* What ref_L04_003EDD40_02 returns for a moby. */
 typedef struct {
@@ -56,38 +54,18 @@ extern void ref_L04_003EDD40_06(char *, int, int);
 extern char g_spawn_child_failed_format[];
 extern int ref_L04_003EDD40_08[] __attribute__((sda));
 
-
 /* The probe CollLine and coll_process_hit test with. */
-
-/* The hit of the last collision probe: g_probe_hit's +0x20, which retail also
-   addresses under its own symbol, g_spark_origin_quad. */
-typedef struct {
-    Vec4 point;                  /* 0x00 */
-    u8 pad10[0x20 - 0x10];
-    Vec4 normal;                 /* 0x20 */
-    Vec4 f30;                    /* 0x30 */
-    Vec4 f40;                    /* 0x40 */
-} CollisionHit;
-/* The result of the last collision probe. */
-typedef struct {
-    u8 pad00[0x18];
-    Moby *moby;                 /* 0x18: the moby hit, or 0 */
-    int count;                  /* 0x1C: above 0 when a surface was hit */
-    CollisionHit hit;           /* 0x20 */
-} Collision;
-
 
 /* The radius comes first: the EE ABI keeps the order within each register bank. */
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
-extern Collision g_probe_hit;
-extern CollisionHit g_spark_origin_quad;
+extern CollisionHit g_probe_hit;
+extern Vec4 g_spark_origin_quad;
 
 extern void ref_L04_003FA5A8_00(void *, float, float, float);
 extern unsigned char *ref_L04_003FA5A8_01(void *, void *, void *, float *, float *, float *, float, float);
 extern void ref_L04_003FA5A8_02(void *, void *, void *);
 extern void ref_L04_003FA5A8_03(void *, void *, void *, void *, void *, void *, void *);
-
 
 extern unsigned char *g_special_moby_list[];
 
@@ -171,10 +149,8 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
     }
 }
 
-
 extern void moby_damage_in_firing_cone_pal(Moby *, void *);
 extern void DrawDomeEffect(void);
 extern int g_shield_dome_sound_handle __attribute__((sda));
-
 
 extern char *g_race_route_table[];

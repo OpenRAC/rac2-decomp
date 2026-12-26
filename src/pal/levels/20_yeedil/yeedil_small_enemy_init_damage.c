@@ -11,7 +11,7 @@
 
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
-extern Vec4 g_yeedil_small_local_vec SDATA(D_L20_001B2010);
+extern Vec4 g_yeedil_small_local_vec SDATA(g_yeedil_small_local_vec);
 extern void yeedil_small_enemy_init_damage(char *);
 extern void moby_enter_state_six(char *);
 extern void anim_start_blended_pal(char *, int, int, int);

@@ -6,7 +6,7 @@
 
 /* descriptive */
 #define g_sound_l03_slot_table              D_L03_00188660
-#define g_hero_l03_state_block              D_L03_00189E20
+#define g_hero_l03                          D_L03_00189E20
 #define g_hero_l03_position                 D_L03_00189EA0
 #define g_hero_l03_particle_params_a        D_L03_001A7CA0
 #define g_hero_l03_particle_params_b        D_L03_001A7CB0
@@ -436,9 +436,9 @@
 #define g_level_flag_word_b                 D_L03_001B3730
 #define g_level_flag_word_c                 D_L03_001B3738
 #define g_endako_boss_health_ratio          D_L03_001B3760
-#define g_hero_l03_state_alias              D_L03_001B9840
+#define g_camera_l03_state                  D_L03_001B9840
 #define g_camera_pose_buffer                D_L03_001B9980
-#define g_hero_l03_aux_state                D_L03_001B9998
+#define g_camera_l03_yaw                    D_L03_001B9998
 #define g_endako_boss_state_ptr             D_L03_001B99D0
 #define g_moby_basis_matrix                 D_L03_001B9BB0
 #define g_path_puzzle_stick_axes            D_L03_001B9BC0
@@ -497,7 +497,7 @@
 #define g_emitter_pair_table                D_L03_0024A7B0
 #define g_barrel_entry_groups               D_L03_00259A30
 #define g_hero_decide_records               D_L03_00260500
-#define g_hero_l03_motion_params            D_L03_00260710
+#define g_hero_joint_eases_l03              D_L03_00260710
 #define g_hero_l03_speed_value              D_L03_00260770
 #define g_hero_l03_signed_scalar            D_L03_00260774
 #define g_hero_state_params                 D_L03_00262290

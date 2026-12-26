@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "globals/player_stats.h"
 /* SetDeathBits_pal, the PAL copy of SetDeathBits: the same C, where rename moby_count_kill_or_event becomes moby_count_kill_or_event_pal; rename hud_meter_show becomes level_forward_value_b_pal; rename moby_spawn_bolt_pickups becomes moby_spawn_bolt_pickups_pal. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -13,7 +14,6 @@ void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned 
 /* rac1-decomp src/game/mobyfunc.c: func_0020E340 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/rendering/commands/pack_render_command_fields.c, gfx_pack_render_command_fields. */
 void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned long long upper_field, unsigned long long middle_field, unsigned long long low_field, unsigned long long tail_field);
-
 
 /* Original assembly: RAC1 overlays/shared/moby_frame_packet.c, func_L00_00251328. */
 
@@ -29,8 +29,7 @@ extern int g_reward_slot_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
 extern Moby *g_reward_moby_slots[2];
-typedef struct { unsigned char pad[12]; int earned, reserve, extra; unsigned char pad18[26]; unsigned char multiplier; } RewardState;
-extern RewardState g_player_stats MACRO_ADDR;
+extern PlayerStats g_player_stats MACRO_ADDR;
 extern int g_reward_counts[];
 extern short g_base_reward_table[] MACRO_ADDR, g_reward_cap_table[] MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
@@ -147,6 +146,5 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
         }
     }
 }
-
 
 extern VecQuad ref_L00_002A7470_00[];

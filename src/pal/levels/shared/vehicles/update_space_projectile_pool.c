@@ -2,7 +2,6 @@
    hero_apply_damage becomes hero_apply_damage_pal; EmitParticlePairBurst becomes
    emit_particle_pair_burst_pal. */
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -13,24 +12,18 @@
 #include "game/render.h"
 #include "structs/flight_motion.h"
 #include "game/collision.h"
-typedef struct {
-    float position[4], previous[4], origin[4], target[4], velocity[4];
-    u8 *object;
-    float distance;
-    int flags,color,effect,mode;
-    float rate,spin,life;
-    u8 pad74[12];
-} L05Projectile;
-extern L05Projectile g_projectile_table[];
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "globals/projectile_entry.h"
+extern ProjectileEntry g_projectile_table[];
 extern int g_feltzin_challenge_state[];
 extern void *g_level_object_list[];
 extern void (*g_level_object_callbacks[])(void *);
 extern int g_game_mode_a;
 extern int g_marker_sound_handle __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern CameraShake g_camera_l05_state;
-typedef struct { int on; int pad; float pos[4]; } L05Hit;
-extern L05Hit g_hit_l05_result;
+extern CameraSystem g_camera_l05_state;
+extern CollisionHitPart g_hit_l05_result;
 extern u8 g_effect_direction_vec[] MACRO_ADDR;
 extern void hero_apply_damage_pal(float);
 extern void emit_particle_pair_burst_pal(void *,int,int,int);
@@ -43,7 +36,7 @@ void UpdateSpaceProjectilePool_pal(void *unused)
     FlightMotion *state;
     Moby *target;
     VoicePoolRow *sound;
-    L05Projectile *record; float *pos;
+    ProjectileEntry *record; float *pos;
     int i,j;
     (void)unused;
     if (g_game_mode_a == 2) return;
@@ -52,8 +45,8 @@ void UpdateSpaceProjectilePool_pal(void *unused)
     }
     for (j=0;j<128;j++) {
         unsigned int base = (unsigned int)g_projectile_table;
-        unsigned int offset = j * sizeof(L05Projectile);
-        record = (L05Projectile *)(base + offset);
+        unsigned int offset = j * sizeof(ProjectileEntry);
+        record = (ProjectileEntry *)(base + offset);
         if (!record->object) continue;
         pos = record->position;
         state = moby_get_motion_data(record->object);
@@ -68,9 +61,9 @@ void UpdateSpaceProjectilePool_pal(void *unused)
         FastVecAdd(record->previous,record->previous,step);
         record->distance += scale*speed;
         if (record->flags == 0 && record->mode && fast_vec_dist(record->position,*(u8 **)(&state->target)+0x10) < record->rate) {
-            g_camera_l05_state.shake_duration = 25;
-            g_camera_l05_state.shake = 0.05f;
-            g_camera_l05_state.shake_timer = 0;
+            g_camera_l05_state.shake[0].frames = 25;
+            g_camera_l05_state.shake[0].amplitude = 0.05f;
+            g_camera_l05_state.shake[0].frames_max = 0;
             if (math_random_int_below(6) && (target=*(u8 **)(&state->target)) && target->oclass == 0xFBF) {
                 sound = VOICE_ROW(g_marker_sound_handle);
                 if (((u8 *)sound->voice.moby != target || !sound->voice.state) && g_current_map_index != 10)
@@ -84,9 +77,9 @@ void UpdateSpaceProjectilePool_pal(void *unused)
             qcopy(check, pos);
             check[3] = 1.0f;
             if (fast_bsphere_check(check,256.0f) != -1 && CollLine(record->previous,record->position,0,0,0)) {
-                emit_particle_pair_burst_pal(g_hit_l05_result.pos,20,record->color,60);
-                if (g_hit_l05_result.on)
-                    moby_queue_hit(*(u8 **)(&state->target),record->object,0x10000,g_hit_l05_result.pos,g_effect_direction_vec,0.25f);
+                emit_particle_pair_burst_pal(g_hit_l05_result.point,20,record->color,60);
+                if (g_hit_l05_result.moby)
+                    moby_queue_hit(*(u8 **)(&state->target),record->object,0x10000,g_hit_l05_result.point,g_effect_direction_vec,0.25f);
                 record->object = 0;
             }
         }

@@ -8,6 +8,7 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "globals/level_flags.h"
 
 /* collectible_spot_update: per-frame update of a Joba moby tied to a save-data nibble.
    On its first frame it may call hero_reset_position_and_direction with a fixed position; within 32 units
@@ -21,7 +22,6 @@
 extern u8 g_focus_lock_flag;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
-typedef struct { u8 prefix[0x464]; u8 flags[1]; } LevelFlags;
 extern LevelFlags g_level_flags;
 extern u8 *g_moby_l11_table __attribute__((sda));
 

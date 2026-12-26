@@ -5,6 +5,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/animation.h"
+#include "globals/moby_spawn_state_flags_b.h"
 /* tabora_chase_enemy_update_us2, the USA v2.00 copy of UpdateTaboraChaseEnemyAI: the same C, where case 11 passes
    B(state,0x40C)==2?0x1000:0 instead of 0 as the second argument of the call, and that callee is
    this release's own SetDeathBits_us2 (v1.01 SetDeathBits, 1856 -> 1880 bytes). */
@@ -25,8 +26,7 @@ extern u8 *g_path_list_table[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
 extern void SetDeathBits_us2(void *,int,int);
 extern u8 g_str_effect_name[] MACRO_ADDR;
-typedef struct { u8 pad[0x464]; u8 flags[0]; } MobyFlags;
-extern MobyFlags g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern u8 g_moby_group_flags[],g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;

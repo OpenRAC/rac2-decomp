@@ -22,7 +22,7 @@ extern unsigned int g_pad_held_flags[];
 extern int g_game_l00_mode MACRO_ADDR;
 extern int mode_gp SDATA(D_L00_001A8F00);
 extern int g_cinematic_phase_flag MACRO_ADDR;
-extern float g_hero_scalar_transition_value;
+extern float g_level_black_fade;
 extern CameraBasisPrefix g_camera_l00_position;
 extern float g_pair_game_update_pull __attribute__((sda));
 extern int g_pair_game_timer_limit __attribute__((sda));
@@ -59,16 +59,16 @@ void pair_game_update(Moby *object)
         pair_game_spawn_background_particles(object);
         gfx_add_draw_callback_first(pair_game_draw_scores,object);
         if(context->is_counting && context->frames++>=91) {
-            ApproachValue(&g_hero_scalar_transition_value,1.0f,0.06666667f);
+            ApproachValue(&g_level_black_fade,1.0f,0.06666667f);
             mode=mode_gp;
-            if(g_hero_scalar_transition_value>=1.0f) {
+            if(g_level_black_fade>=1.0f) {
                 pair_game_destroy_objects((NODE *)object);
                 InitializePairedObjects(object);
                 context->frames=0; context->is_counting=0;
                 mode=g_game_l00_mode;
             }
         } else {
-            ApproachValue(&g_hero_scalar_transition_value,0.0f,0.06666667f);
+            ApproachValue(&g_level_black_fade,0.0f,0.06666667f);
             mode=g_game_l00_mode;
         }
         if(mode!=7) {

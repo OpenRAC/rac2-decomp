@@ -9,6 +9,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "globals/hud_counters.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselTrailDrawVars {
@@ -30,13 +31,11 @@ extern s32 g_enemy_charged_shot_moby __attribute__((sda));
 
 extern s32 g_hero_charged_shot_moby __attribute__((sda));
 
-
 extern s32 g_counter_effect_active __attribute__((sda));
 
 extern s16 g_effect_sound_handle_a __attribute__((sda));
 
 extern s16 g_effect_sound_handle_b __attribute__((sda));
-
 
 extern void counter_effect_init_position(void *);
 
@@ -81,7 +80,6 @@ extern s32 g_enemy_charge_sound_handle __attribute__((sda));
 extern s32 g_charged_shot_flag[4] __attribute__((sda));
 
 extern s32 g_screen_effect[4] __attribute__((sda));
-
 
 /* releases the handle of the slot chosen by the key, then the object the slot holds */
 /* Cleans up a charged shot: stops its charging sound, stops its glow and removes the shot
@@ -206,11 +204,9 @@ void counter_effect_update(void *moby) {
     counter_effect_count_frame(moby);
 }
 
-
 extern s32 g_boss_fight_timer;
 
 extern s32 g_boss_fight_start_value __attribute__((sda));
-
 
 /* publishes the boot stamp once, seeding the shared state first */
 /* Starts the boss fight state once and remembers the starting time. */
@@ -232,14 +228,7 @@ typedef struct {
 
 extern L23Table3 g_boss_attack_table;
 
-typedef struct {
-    u8 pad[0x18];
-    s32 f18;
-    s32 f1C;
-} L23Block1F90;
-
-extern L23Block1F90 g_hud_counters;
-
+extern HudCounters g_hud_counters;
 
 /* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* Picks a random attack that is ready to be used. Returns -1 when none is ready. */
@@ -253,10 +242,10 @@ s32 boss_pick_random_ready_attack(void) {
         count = 1;
     }
     if (count == 0 || !(g_hero.vehicle_hud_time < *(s16 *)(obj + 0x2F4) / 2)) {
-        if (g_hud_counters.f18 < *(s16 *)(obj + 0x2FA)) {
+        if (g_hud_counters.counter < *(s16 *)(obj + 0x2FA)) {
             table.v[count++] = 1;
         }
-        if (g_hud_counters.f1C < *(s16 *)(obj + 0x2FE)) {
+        if (g_hud_counters.icons < *(s16 *)(obj + 0x2FE)) {
             table.v[count++] = 2;
         }
     }
@@ -274,7 +263,6 @@ s32 boss_pick_random_ready_attack(void) {
     }
 }
 
-
 /* level words written as bare symbols through $at: each sized past the $gp limit */
 extern s32 g_charged_shot_color_a[3] __attribute__((sda));
 
@@ -288,7 +276,6 @@ extern long long g_charged_shot_zero_words[2] __attribute__((sda));
 extern s32 g_hero_special_mode;
 
 extern s16 gfx_add_point_light(VecQuad *, float, float, s32);
-
 
 /* allocates the object, records it in the word chosen by the key and fills its fields and the level block */
 /* Creates a charged shot object for the hero or the enemy and sets it up. Does nothing if
@@ -330,7 +317,6 @@ u8 *charged_shot_create(u8 *owner, VecQuad *position) {
     return obj;
 }
 
-
 /* makes sure the word chosen by the flag holds an object, then moves it to the given position */
 /* Makes sure a charged shot exists for one side, then moves it to the given spot. */
 void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
@@ -370,7 +356,6 @@ void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
     payload = obj->pvars;
     *(s16 *)(payload + 0x2E) = 1;
 }
-
 
 extern void boss_part_handle_hit(u8 *);
 

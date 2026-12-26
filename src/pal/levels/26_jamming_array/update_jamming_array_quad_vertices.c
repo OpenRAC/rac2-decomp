@@ -1,20 +1,11 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "globals/hero_part_state.h"
 
 #include "structs/moby.h"
 extern int g_current_map_index[] __attribute__((sda));
-typedef struct {
-    char pad[0x30];
-    int mode, timer;
-    char gap38[0x44-0x38];
-    short count;
-    char gap46[0x50-0x46];
-    char *output;
-    char gap54[0x18C-0x54];
-    char *parts[4];
-} Hero;
-extern Hero g_hero_part_state;
+extern HeroPartState g_hero_part_state;
 extern char g_level_scratch_buffer[];
 extern float g_hero_vertex_table[4][4] __attribute__((sda));
 

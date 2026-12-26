@@ -8,6 +8,7 @@
 #include "game/moby.h"
 #include "structs/moby_blocks.h"
 #include "game/camera.h"
+#include "globals/camera_move_state.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -78,11 +79,7 @@ typedef struct FollowCameraGlobal {
     int state;
 } FollowCameraGlobal;
 extern FollowCameraGlobal g_camera_l00_state;
-typedef struct CameraInputSamples {
-    char pad0[0xac];
-    float samples[5];
-} CameraInputSamples;
-extern CameraInputSamples g_camera_move_state;
+extern CameraMoveState g_camera_move_state;
 extern int g_hero_locked_flag;
 extern char *g_area_hit_targets[];
 extern float g_camera_default_view_y __attribute__((sda)), g_cam_follow_aim_distance __attribute__((sda)), g_cam_follow_distance_target __attribute__((sda));

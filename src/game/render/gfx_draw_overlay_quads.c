@@ -5,6 +5,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/scene_played_bits.h"
+#include "globals/scene_playback_state.h"
 
 /* Small data: the three tables the function reaches through $gp. Their addresses
    differ from program to program, so they carry no level address and are named
@@ -16,7 +18,6 @@ extern unsigned int g_overlay_quad_origin __attribute__((sda));
 extern int g_current_map_index;
 extern unsigned long long g_overlay_quad_packet;
 extern float g_overlay_scale_table[];
-
 
 /* Builds the four quads of one draw call: the scale comes from the resident
    mode word indexing a float table, every quad carries the grey 0x80808080,
@@ -62,19 +63,7 @@ void gfx_draw_overlay_quads(void)
 extern int g_scene_sequence_id __attribute__((sda));
 extern int g_scene_sequence_end_state;
 
-/* The flag words the selection state keeps. */
-typedef struct {
-    unsigned int f00;
-    unsigned char pad00[0x14];
-    unsigned int f18;
-    unsigned int f1c;
-    unsigned char pad01[0x88];
-    unsigned int fa8;
-    unsigned int fac;
-    unsigned int fb0;
-} SelectionFlags;
-
-extern SelectionFlags g_request_flag_table;
+extern ScenePlayedBits g_scene_played_bits;
 extern char g_scene_music_state[];
 extern int PlayBonusReelWithGameLoop(int);
 extern int mpeg_play_movie_by_id(int);
@@ -91,8 +80,8 @@ void scene_start_sequence_for_state(void)
     g_scene_music_state[7] = 0;
 
     if (stateId == 0xA9) {
-        g_request_flag_table.f00 |= 2;
-        g_request_flag_table.fa8 |= 0x600;
+        g_scene_played_bits.unk_000 |= 2;
+        g_scene_played_bits.unk_0A8 |= 0x600;
         if (!PlayBonusReelWithGameLoop(0xA9)) {
             if (!mpeg_play_movie_by_id(1)) {
                 PlayBonusReelWithGameLoop(0xAA);
@@ -101,17 +90,17 @@ void scene_start_sequence_for_state(void)
     } else if (stateId == 0x17) {
         mpeg_play_movie_by_id(0x17);
     } else if (stateId == 0xAB) {
-        g_request_flag_table.fa8 |= 0x800;
-        g_request_flag_table.f18 = (g_request_flag_table.f18 & 0xFEFFFFFF) | 0x1000000;
-        g_request_flag_table.fac |= 0x1000;
+        g_scene_played_bits.unk_0A8 |= 0x800;
+        g_scene_played_bits.unk_018 = (g_scene_played_bits.unk_018 & 0xFEFFFFFF) | 0x1000000;
+        g_scene_played_bits.fac |= 0x1000;
         if (!PlayBonusReelWithGameLoop(0xAB)) {
             if (!mpeg_play_movie_by_id(0x18)) {
                 PlayBonusReelWithGameLoop(0xAC);
             }
         }
     } else if (stateId == 0xAD) {
-        g_request_flag_table.f18 = (g_request_flag_table.f18 & 0xFDFFFFFF) | 0x2000000;
-        g_request_flag_table.fac |= 0x6000;
+        g_scene_played_bits.unk_018 = (g_scene_played_bits.unk_018 & 0xFDFFFFFF) | 0x2000000;
+        g_scene_played_bits.fac |= 0x6000;
         if (!PlayBonusReelWithGameLoop(0xAD)) {
             if (!mpeg_play_movie_by_id(0x19)) {
                 PlayBonusReelWithGameLoop(0xAE);
@@ -122,9 +111,9 @@ void scene_start_sequence_for_state(void)
     } else if (stateId == 0x1B) {
         mpeg_play_movie_by_id(0x1B);
     } else if (stateId == 0xAF) {
-        g_request_flag_table.fac |= 0x8000;
-        g_request_flag_table.f1c = (g_request_flag_table.f1c & 0xEFFFFFFF) | 0x10000000;
-        g_request_flag_table.fb0 = (g_request_flag_table.fb0 & 0xFFFEFFFF) | 0x10000;
+        g_scene_played_bits.fac |= 0x8000;
+        g_scene_played_bits.unk_01C = (g_scene_played_bits.unk_01C & 0xEFFFFFFF) | 0x10000000;
+        g_scene_played_bits.unk_0B0 = (g_scene_played_bits.unk_0B0 & 0xFFFEFFFF) | 0x10000;
         if (!PlayBonusReelWithGameLoop(0xAF)) {
             if (!mpeg_play_movie_by_id(0x1C)) {
                 PlayBonusReelWithGameLoop(0xB0);
@@ -135,7 +124,6 @@ void scene_start_sequence_for_state(void)
     { int six = 6; g_scene_sequence_end_state = six; }
 }
 
-
 typedef struct PartList {
     u8 pad00[6];
     u8 flag;
@@ -144,7 +132,6 @@ typedef struct PartList {
     u8 pad0D[0x3B];
     u32 entries[1];
 } PartList;
-
 
 typedef struct ModelRec {
     u16 flags;
@@ -158,30 +145,8 @@ typedef struct ModelRec {
     int part_off[1];
 } ModelRec;
 
-typedef struct State {
-    u8 pad00[0x38];
-    u32 unk38;
-    u8 pad3C[4];
-    u16 unk40;
-    u8 pad42[2];
-    short num_parts;
-    u8 pad46[2];
-    u16 unk48;
-    u8 pad4A[2];
-    u32 unk4C;
-    u32 unk50;
-    u32 unk54;
-    u8 pad58[0x10];
-    u32 unk68;
-    ModelRec *rec;
-    u32 unk70;
-    u8 pad74[0x118];
-    Moby *slots[1];
-} State;
-
-extern State g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 extern Moby *g_scene_class_zero_moby __attribute__((sda));
-
 
 /* Creates a moby for every part of a model record and links the parts to the model data. */
 void moby_spawn_model_parts(void)
@@ -199,24 +164,24 @@ void moby_spawn_model_parts(void)
     int tableOffset;
 
     FlushCache(0);
-    fast_decompress(g_scene_playback_state.unk70, (int)g_scene_playback_state.rec);
+    fast_decompress(g_scene_playback_state.destination, (int)g_scene_playback_state.start);
     FlushCache(0);
 
-    rec = g_scene_playback_state.rec;
-    g_scene_playback_state.unk38 = 0;
+    rec = g_scene_playback_state.start;
+    g_scene_playback_state.tick = 0;
     partOffsets = rec->part_off;
-    g_scene_playback_state.unk40 = rec->flags;
+    g_scene_playback_state.end = rec->flags;
     tableOffset = rec->part_count;
-    g_scene_playback_state.unk48 = rec->pad08;
-    g_scene_playback_state.num_parts = rec->num_parts;
-    g_scene_playback_state.unk68 = (u32)rec + rec->end_off;
+    g_scene_playback_state.wait = rec->pad08;
+    g_scene_playback_state.count = rec->num_parts;
+    g_scene_playback_state.keys = (u32)rec + rec->end_off;
     if (tableOffset < 0x400) {
-        g_scene_playback_state.unk4C = 0;
+        g_scene_playback_state.buffer = 0;
     } else {
-        g_scene_playback_state.unk4C = (u32)rec + tableOffset;
+        g_scene_playback_state.buffer = (u32)rec + tableOffset;
     }
 
-    for (i = 0; i < g_scene_playback_state.num_parts; i++) {
+    for (i = 0; i < g_scene_playback_state.count; i++) {
         off = *partOffsets++;
         partData = (int *)((u8 *)rec + off);
         id = partData[0];
@@ -226,7 +191,7 @@ void moby_spawn_model_parts(void)
         if (id == 0x215 /* moby class 533 */) {
             id = 0xD54 /* moby class 3412 */;
         }
-        mob = g_scene_playback_state.slots[i];
+        mob = g_scene_playback_state.objects[i];
         if (mob == 0) {
             if (id == 0) {
                 mob = g_scene_class_zero_moby;
@@ -250,9 +215,9 @@ void moby_spawn_model_parts(void)
             ((PartList *)mob->pclass)->used = idx + 1;
             mob->seq = idx;
             mob->next_seq = idx;
-            g_scene_playback_state.slots[i] = mob;
+            g_scene_playback_state.objects[i] = mob;
             if (mob->oclass == 0xD54 /* moby class 3412 */) {
-                g_scene_playback_state.unk54 = (u32)mob;
+                g_scene_playback_state.unk_054 = (u32)mob;
             }
         }
         *(u32 *)&mob->pvars = endp;

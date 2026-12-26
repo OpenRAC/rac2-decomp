@@ -28,15 +28,15 @@ extern unsigned char g_pal_region_mode;
 extern u8 *g_challenge_menu_data MACRO_ADDR;
 extern f32 g_screen_l15_scale;
 extern s32 g_screen_l15_mode MACRO_ADDR;
-extern f32 D_L15_001B2E84_gp SDATA(D_L15_001B2E84);
-extern s32 D_L15_001B2E80_gp SDATA(D_L15_001B2E80);
+extern f32 g_screen_l15_scale_gp SDATA(D_L15_001B2E84);
+extern s32 g_screen_l15_mode_gp SDATA(D_L15_001B2E80);
 extern s32 g_gorn_challenge_count MACRO_ADDR;
 extern s32 g_gorn_menu_scratch_flag __attribute__((sda));
 extern s32 g_gorn_selected_challenge __attribute__((sda));
 extern s32 g_challenge_completed_a[] MACRO_ADDR;
 extern s32 g_gorn_reward_table[][3] MACRO_ADDR;
-extern s32 D_L15_001B1520_gp[] SDATA(D_L15_001B1520);
-extern s32 D_L15_001B15D8_gp[][3] SDATA(D_L15_001B15D8);
+extern s32 g_challenge_completed_a_gp[] SDATA(D_L15_001B1520);
+extern s32 g_gorn_reward_table_gp[][3] SDATA(D_L15_001B15D8);
 
 extern s32 sprintf(char *, char *, ...);
 
@@ -51,7 +51,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 
 static __inline__ s32 screen_coord_gp(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * D_L15_001B2E84_gp + 0.5f;
+    f32 scaled = value * g_screen_l15_scale_gp + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -172,10 +172,10 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 s32 ty = label_y(text, 131.0f, g_screen_l15_scale, 0.5f, 1);
                 text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
             }
-            index = D_L15_001B1520_gp[0];
+            index = g_challenge_completed_a_gp[0];
             if (index >= 3)
                 index = 2;
-            color = D_L15_001B15D8_gp[0][index];
+            color = g_gorn_reward_table_gp[0][index];
             if (g_extras_unlocked_flag != 0)
                 color *= 10;
             if (color != 0) {
@@ -199,7 +199,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
         }
             break;
         case 1:
-            if (D_L15_001B1520_gp[0] != 0) {
+            if (g_challenge_completed_a_gp[0] != 0) {
                 s32 index;
     
                 text = GetLocalizedString(0xF19);
@@ -229,7 +229,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 } else if (g_language_settings[4] == 4) {
                     text_draw_medium(164, screen_coord_gp(g_screen_l15_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
                 } else if (g_language_settings[4] == 2) {
-                    text_draw_medium(160, screen_coord(D_L15_001B2E80_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(160, screen_coord(g_screen_l15_mode_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
                 } else {
                     text_draw_medium(181, screen_coord(g_screen_l15_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
                 }
@@ -239,7 +239,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
             }
             break;
         case 2:
-            if (D_L15_001B1520_gp[0] != 0 && g_challenge_completed_a[1] != 0) {
+            if (g_challenge_completed_a_gp[0] != 0 && g_challenge_completed_a[1] != 0) {
                 s32 index;
     
                 text = GetLocalizedString(0xF1A);
@@ -269,7 +269,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
                 } else if (g_language_settings[4] == 4) {
                     text_draw_medium(164, screen_coord_gp(g_screen_l15_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
                 } else if (g_language_settings[4] == 2) {
-                    text_draw_medium(160, screen_coord(D_L15_001B2E80_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
+                    text_draw_medium(160, screen_coord(g_screen_l15_mode_gp, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
                 } else {
                     text_draw_medium(181, screen_coord(g_screen_l15_mode, 294.0f, 3.0f), 0x80F0F0F0, GetLocalizedString(0xE64), -1);
                 }
@@ -279,7 +279,7 @@ s32 gorn_challenge_menu_draw_pal(void) {
             }
             break;
         case 3:
-            if (D_L15_001B1520_gp[0] != 0 && g_challenge_completed_a[1] != 0 && g_challenge_completed_a[2] != 0) {
+            if (g_challenge_completed_a_gp[0] != 0 && g_challenge_completed_a[1] != 0 && g_challenge_completed_a[2] != 0) {
                 s32 index;
     
                 {

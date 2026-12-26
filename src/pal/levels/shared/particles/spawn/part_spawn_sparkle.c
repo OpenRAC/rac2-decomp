@@ -5,6 +5,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/water_splash_table.h"
 /* part_spawn_sparkle_pal, the PAL copy of part_spawn_sparkle: the same C, where scale a2. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -81,7 +82,6 @@ extern MobList g_level_update_mob_list;
    get that pointer's block (from +0xC) to math_store_angle_update_result. */
 /* sched1 hoists the last statement of */
 
-
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
 /* the level's pointer to the byte the record carries in its second flag byte */
@@ -156,11 +156,7 @@ typedef struct {
     float factor;
     u32 pad[2];
 } TblEntry;
-typedef struct {
-    TblEntry entries[64];
-    u32 count;
-} Tbl;
-extern Tbl g_water_splash_table;
+extern WaterSplashTable g_water_splash_table;
 extern CollisionHit g_probe_hit;
 extern WeaponRow g_weapon_l04_table[];
 /* Initialises particle i of this emitter: a random unit-cube direction, a random
@@ -196,6 +192,5 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-
 
 /* adds VALUE to the running total and returns the total as it was before */

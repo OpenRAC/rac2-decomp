@@ -11,7 +11,6 @@ extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
 extern s32 g_release_effect_state __attribute__((sda));
 extern s32 g_release_busy_flag __attribute__((sda));
-extern s32 func_323340(char *moby, char *a1, s32 a2);
 extern s32 g_current_map_index;
 extern s32 weapon_select_aim_target(char *moby, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13);
 extern s32 g_max_l09_group_id;

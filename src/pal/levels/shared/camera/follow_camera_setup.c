@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "globals/camera_control_ptr.h"
 /* follow_camera_setup_pal, the PAL copy of follow_camera_setup (follow_camera_setup): the same C, with
  * g_camera_default_angle_short and g_camera_default_frame_count scaled to 50 Hz, 2000 becoming 1667 and the turn rates 0.00041887909.
  * The camera and orientation stores are reordered from the template to reach PAL's schedule.
@@ -12,8 +13,7 @@ extern float g_camera_default_view_x SDATA(D_L00_001B14A0), g_camera_default_vie
 extern float g_camera_default_plane_param SDATA(D_L00_001B1510), g_camera_default_aim_a SDATA(D_L00_001B14D4), g_camera_default_aim_b SDATA(D_L00_001B14D8), g_camera_default_aim_c SDATA(D_L00_001B14DC);
 extern float g_follow_cam_lerp_factor, g_cam_rotation_param;
 extern int g_camera_default_tracker_word;
-typedef struct { unsigned char pad0[0x86]; short mode; } CameraControl;
-extern CameraControl *g_camera_control_ptr[];
+extern CameraControlPtr *g_camera_control_ptr[];
 
 extern void cam_follow_init_from_hero(unsigned char *);
 extern void cam_init_state_vectors(char *);

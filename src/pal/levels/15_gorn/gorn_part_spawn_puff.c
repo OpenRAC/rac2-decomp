@@ -1,12 +1,12 @@
+#include "names.h"
 /* gorn_part_spawn_puff_pal, the PAL copy of gorn_part_spawn_puff: the same C with 50 Hz speeds and lifetimes. */
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
-
-extern CameraPosition g_hero_l15_state_floats;
+extern CameraSystem g_camera_l15_state;
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                     void *, int, void *, int, int);
 
@@ -19,8 +19,8 @@ void gorn_part_spawn_puff_pal(Moby *object, int joint, int spread_mode, float ra
     int one = 1;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = fast_arc_tan(g_hero_l15_state_floats.position[0] - object->position[0],
-                            g_hero_l15_state_floats.position[1] - object->position[1]);
+    heading = fast_arc_tan(g_camera_l15_state.pos[0] - object->position[0],
+                            g_camera_l15_state.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

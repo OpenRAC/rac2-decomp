@@ -13,8 +13,8 @@
    refire delay. Retail takes the two vectors' addresses $gp-relative (explicit SDATA views)
    and reads the radius as the aim vector's last word through the plain name, which the
    assembler keeps absolute (`lui $at`). */
-extern f32 D_L16_001B1AD0_gp[][4] SDATA(D_L16_001B1AD0);
-extern f32 D_L16_001B1AF0_gp[] SDATA(D_L16_001B1AF0);
+extern f32 g_turret_vector_table_gp[][4] SDATA(D_L16_001B1AD0);
+extern f32 g_turret_aim_params_gp[] SDATA(D_L16_001B1AF0);
 extern f32 g_turret_aim_params[] MACRO_ADDR;
 extern f32 g_turret_aim_velocity_scale __attribute__((sda));
 extern f32 g_turret_aim_speed __attribute__((sda));
@@ -38,9 +38,9 @@ void FireAlternatingMuzzleShot(Moby *self) {
 
     if (!fast_dec_word_timer(&vars->timer)) return;
     if (!(g_pad_pressed_flags & 0xA0)) return;
-    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[vars->gun_side], self->rot_rows);
+    matrix_mul_vec3(muzzle, g_turret_vector_table_gp[vars->gun_side], self->rot_rows);
     FastVecAdd(muzzle, muzzle, self->position);
-    matrix_mul_vec3(aim, D_L16_001B1AF0_gp, self->rot_rows);
+    matrix_mul_vec3(aim, g_turret_aim_params_gp, self->rot_rows);
     FastVecAdd(aim, aim, self->position);
     vec_scale_to_length(near, g_camera_l16_position + 0x230, 2.0f);
     FastVecAdd(near, near, g_camera_l16_position);

@@ -34,12 +34,12 @@ int tty_write_via_deci2(int fd, int buf, int len) {
 }
 
 
-ASM_FUNC("asm/core", func_0011B270);
+ASM_FUNC("asm/core", kernel_process_request_a);
 
-ASM_FUNC("asm/core", func_0011B328);
+ASM_FUNC("asm/core", kernel_process_request);
 
-ASM_FUNC("asm/core", func_0011B3D0);
+ASM_FUNC("asm/core", kernel_process_request_b);
 
-ASM_FUNC("asm/core", func_0011B458);
+ASM_FUNC("asm/core", kernel_process_request_c);
 
-ASM_FUNC("asm/core", func_0011B500);
+ASM_FUNC("asm/core", kernel_process_request_d);

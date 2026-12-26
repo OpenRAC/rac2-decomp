@@ -6,23 +6,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 
-typedef struct {
-    unsigned char pad0[0x320];
-    float f320;
-    float f324;
-    unsigned char pad328[0x44];
-    float f36C;
-    unsigned char pad370[0x60];
-    float f3D0;
-    float f3D4;
-    unsigned char pad3d8[0x44];
-    float f41C;
-    unsigned char pad420[0x60];
-    float f480;
-    unsigned char pad484[0xac];
-    float f530;
-} PointEffectJoints;
-extern PointEffectJoints g_hero_item_attach_records;
+extern HeroEase g_hero_joint_eases[];
 extern void hero_set_level_clock_and_bytes(short, unsigned char, unsigned char, unsigned char, float, float);
 extern void part_spawn_spark_effect_pal(void *, void *, float);
 
@@ -35,8 +19,8 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
     int index;
 
     if ((int)g_hero.items[1].moby) {
-        g_hero_item_attach_records.f36C = 0.01f;
-        g_hero_item_attach_records.f41C = 0.01f;
+        g_hero_joint_eases[HERO_JOINT_FOOT_1].scale = 0.01f;
+        g_hero_joint_eases[HERO_JOINT_FOOT_2].scale = 0.01f;
     }
     if (hero_is_in_special_kind_or_mode())
         return;
@@ -47,8 +31,8 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
          math_fabs(g_hero.foot_roll[0]) > 0.01745329424738884f ||
          math_fabs(g_hero.foot_roll[1]) > 0.01745329424738884f) &&
         g_hero.magnet_mode != 1) {
-        g_hero_item_attach_records.f324 = -g_hero.foot_pitch[0];
-        g_hero_item_attach_records.f3D4 = -g_hero.foot_pitch[1];
+        g_hero_joint_eases[HERO_JOINT_FOOT_1].rot_target.f[1] = -g_hero.foot_pitch[0];
+        g_hero_joint_eases[HERO_JOINT_FOOT_2].rot_target.f[1] = -g_hero.foot_pitch[1];
         left = fast_arc_tan(0.2f, g_hero.foot_height[0]) * 1.2f;
         right = -fast_arc_tan(0.2f, g_hero.foot_height[1]) * 1.2f;
         if (left > 0.785398244857788f)
@@ -59,10 +43,10 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
             right = 0.174532949924469f;
         if (right < -0.785398244857788f)
             right = -0.785398244857788f;
-        g_hero_item_attach_records.f480 = left;
-        g_hero_item_attach_records.f530 = right;
-        g_hero_item_attach_records.f320 = -fast_subtract_rotations(g_hero.foot_roll[0], -left);
-        g_hero_item_attach_records.f3D0 = -fast_subtract_rotations(g_hero.foot_roll[1], -right);
+        g_hero_joint_eases[HERO_JOINT_LEG_1].rot_target.f[0] = left;
+        g_hero_joint_eases[HERO_JOINT_LEG_2].rot_target.f[0] = right;
+        g_hero_joint_eases[HERO_JOINT_FOOT_1].rot_target.f[0] = -fast_subtract_rotations(g_hero.foot_roll[0], -left);
+        g_hero_joint_eases[HERO_JOINT_FOOT_2].rot_target.f[0] = -fast_subtract_rotations(g_hero.foot_roll[1], -right);
     }
     if (!((unsigned short)g_hero.dust_flags & 0x80)) {
         if (g_hero.state.current == HERO_STATE_STOP)

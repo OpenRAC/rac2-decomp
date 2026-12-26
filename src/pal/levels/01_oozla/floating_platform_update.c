@@ -6,7 +6,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 /* The private data of the object, as far as this file uses it. */
 typedef struct FloatingPlatformUpdateVars {
     /* 0x00 */ u8 pad_00[0x90];
@@ -17,7 +16,6 @@ typedef struct FloatingPlatformUpdateVars {
     /* 0xC4 */ s32 timer;
     /* 0xC8 */ void *attached;
 } FloatingPlatformUpdateVars;
-
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height_pal(void);
 extern void STUB_printf(const char *, ...);
@@ -51,7 +49,6 @@ extern float g_swing_max_radius __attribute__((sda));
 extern float g_swing_sink_height_limit __attribute__((sda));
 extern float g_swing_sink_speed __attribute__((sda));
 extern float g_swing_rise_speed __attribute__((sda));
-
 /* Updates the floating platform. It tilts under the hero, is pushed around by nearby mobys, sinks and rises again, and stays inside the level bounds (PAL: 50 Hz rates). */
 void floating_platform_update_pal(Moby *moby)
 {
@@ -102,7 +99,7 @@ void floating_platform_update_pal(Moby *moby)
         anchor[2]=moby->position[2];
         vec_scale_to_length(target,((u8 *)vars->attached)+0xC0,5.0f);
         FastVecAdd(target,target,((u8 *)vars->attached)+0x10);
-        if(((Hero *)&g_hero)->air_frames==0 && ((Hero *)&g_hero)->ground_moby==moby) {
+        if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
             float dot_x,dot_y,tilt_y,tilt_x,scale;
             FastVecSub(delta,((Hero *)&g_hero)->motion.pos,moby->position);
             dot_x=FastVecDot(delta,moby->rot_rows);

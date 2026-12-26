@@ -5,25 +5,19 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "globals/game_flag_table.h"
 
 #include "pvars/clank_scene.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 typedef struct {
-    char pad0[6];
-    unsigned char first;
-    unsigned char second;
-    char pad8[0xA2 - 8];
-    unsigned char seen;
-} EndakoFlags;
-typedef struct {
     char pad0[0x30];
     char position[0x10];
     char pad40[0x30];
     char rotation[0x10];
 } EndakoPlacement;
-extern EndakoFlags g_game_flag_table;
+extern GameFlagTable g_game_flag_table;
 extern char g_moby_group_flags[];
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern int g_current_map_index, g_hero_l03_mode;

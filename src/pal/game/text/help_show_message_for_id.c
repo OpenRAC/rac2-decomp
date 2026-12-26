@@ -3,18 +3,15 @@
 #include "enums/item_id.h"
 #include "game/text.h"
 #include "game/moby.h"
+#include "globals/help_message_id_tables.h"
 
-typedef struct {
-    void *slot[6];
-    int flag;
-} SlotTable;
-extern SlotTable g_help_message_id_tables;
+extern HelpMessageIdTables g_help_message_id_tables;
 extern unsigned short g_help_message_flag;
 
 /* Shows the help message for a message id: plays its voice line, then looks up the id in the table of the held weapon's class (PAL: same as USA v1.01). */
 void help_show_message_for_id_pal(int message_id)
 {
-    SlotTable table;
+    HelpMessageIdTables table;
     int code;
     int i;
 
@@ -32,7 +29,7 @@ void help_show_message_for_id_pal(int message_id)
         WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[message_id]].is_weapon;
         int *pairs = 0;
         if (entry->level < 6) {
-            pairs = (int *)table.slot[((u8 *)entry)[4]];
+            pairs = (int *)table.unk_000[((u8 *)entry)[4]];
         }
         if (pairs) {
             for (i = 0; pairs[i] != -1; i += 2) {

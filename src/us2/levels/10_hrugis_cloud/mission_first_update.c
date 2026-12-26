@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/math.h"
+#include "globals/mission_state.h"
 /* mission_first_update_us2 and mission_second_update_us2, the v2.00 copies of mission_first_update and
  * mission_second_update: the same C, plus destroying the two path markers gate_course_update_us2 may
  * have left behind (as mission_third_update_us2 does). mission_first_update_us2 also drops the
@@ -25,8 +26,7 @@ extern int g_state_frame_count __attribute__((sda));
 extern char *g_moby_base_table;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, int, int, float, float, float, float);
 
-typedef struct { int idx; u8 pad[0x28]; int f2C; } G221CD0;
-extern G221CD0 g_mission_state;
+extern MissionState g_mission_state;
 extern u8 *g_spot_record_table;
 extern void hrugis_set_group_states(void *);
 extern void hrugis_finish_mission_reward_us2(void *, int);
@@ -100,7 +100,7 @@ void mission_second_update_us2(u8 *moby) {
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
-        g_mission_state.f2C = 0;
+        g_mission_state.waiting = 0;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);

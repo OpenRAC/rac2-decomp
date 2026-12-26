@@ -1,9 +1,9 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "structs/camera.h"
 /* gorn_ship_fire_double_shot_pal, the PAL copy of gorn_path_mover_fire_shots: the same C, where scale math_random_int_range(0x14, 0x3C). */
 #include "pvars/gorn_ship.h"
 #include "structs/moby.h"
@@ -18,12 +18,12 @@ extern void gorn_path_mover_init(char *);
    effect data, each with its own size and colour. */
 extern void gorn_ship_init(char *);
 extern void gorn_ship_spawn_damage_effects(void *);
-extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
-extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
+extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
+extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 /* The particle helper has a different catalogue body in PAL. */
 void gorn_ship_spawn_damage_effects(void *object);
 
-extern CameraPosition g_hero_l15_state_floats;
+extern CameraSystem g_camera_l15_state;
 
 void gorn_ship_init(char *object);
 

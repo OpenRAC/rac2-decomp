@@ -1,5 +1,5 @@
 #include "common.h"
-#include "pvars/guard.h"
+#include "pvars/trooper.h"
 #include "pvars/space_tourist.h"
 #include "pvars/spinning_effect_todano.h"
 #include "pvars/mutant_squirrel.h"
@@ -17,14 +17,13 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/ui.h"
-
+#include "globals/contact_push_entry.h"
 
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void guard_spray_flame_sprites(u8 *);
 
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
-typedef struct TodanoPartnerSlot { u8 pad[0x38]; u8 *object; u32 tail; } TodanoPartnerSlot;
-extern TodanoPartnerSlot g_contact_l12_push_table[];
+extern ContactPushEntry g_contact_l12_push_table[];
 extern u8 g_hero_prev_position[];
 extern void InitStateDataWithPartner(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
@@ -34,7 +33,6 @@ extern int weapon_select_aim_target(u8 *, int, float, float, int, int);
 
 extern u8 g_hero_l12_state_records[];
 
-
 extern s32 g_moby_list_start __attribute__((sda));
 
 extern s32 D_L12_001B2E9C_2;
@@ -42,7 +40,6 @@ extern s32 D_L12_001B2E9C_2;
 extern u16 *g_moby_l12_group_lists[];
 
 extern s32 g_current_map_index __attribute__((sda));
-
 
 typedef struct UpdateVars {
     u8 pad[0x100];
@@ -337,15 +334,15 @@ u8 *squirrel_alert_for_object(s32 index, Moby *obj)
 /* Handles the guard being hurt. When it is hit or dies, it hands its helper objects over to
    its partner object and resets itself. */
 void guard_handle_hit_handover(Moby *moby) {
-    GuardVars *vars = moby->pvars;
+    TrooperVars *vars = moby->pvars;
     int old_state, hit_result;
     if (!moby->behavior) InitStateDataWithPartner(moby);
     if (moby->hit_slot == MOBY_NO_HIT) {
-        Moby *partner=*(void **)&vars->head_turn.manip.quat[2];
+        Moby *partner=vars->torso;
         if (partner && partner->oclass==0x114B /* moby class 4427 */ && partner->state!=254 && partner->state!=253) {
             int index;
             if (partner->hit_slot!=255) {
-                TodanoPartnerSlot *slots=g_contact_l12_push_table;
+                ContactPushEntry *slots=g_contact_l12_push_table;
                 index=partner->hit_slot;
                 if (slots[index].object==partner) {
                     moby->hit_slot=index;
@@ -355,31 +352,31 @@ void guard_handle_hit_handover(Moby *moby) {
         }
     }
     old_state=moby->state;
-    hit_result=moby_apply_damage_to_object(moby,&vars->move.radius,0);
+    hit_result=moby_apply_damage_to_object(moby,&vars->reaction.fade.timer,0);
     if (hit_result) {
         enemy_apply_stored_values_helper(moby);
-        if (*(void **)&vars->head_turn.manip.quat[2]) {
+        if (vars->torso) {
             if (hit_result==4) {
                 u8 *p; int i; int alive;
                 moby->flags&=~MOBY_IS_TARGET;
-                *(u16 *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x34)&=0xEFFF;
-                *(u16 *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x7C)|=0x300;
+                vars->torso->flags&=0xEFFF;
+                vars->torso->parts_left|=0x300;
                 vars->info.health=0;
-                p=*(u8 **)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x68);
+                p=*(u8 **)(((u8 *)vars->torso)+0x68);
                 *(TodanoPartnerBlock *)(p+0x20)=*(TodanoPartnerBlock *)&vars->info.health;
-                part_spawn_damage_debris(*(void **)&vars->head_turn.manip.quat[2],p+0x50,p+0x20);
+                part_spawn_damage_debris(vars->torso,p+0x50,p+0x20);
                 path_hand_state_to_nearest(moby);
-                SpawnExplosionEffects(*(void **)&vars->head_turn.manip.quat[2],&vars->move.blocked_frames,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,0,0x810001);
+                SpawnExplosionEffects(vars->torso,vars->reaction.velocity,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,0,0x810001);
                 moby_destroy_linked(moby);
                 if (old_state>=4 && !math_random_int_below(2)) {
                     if (moby->next_seq!=17) anim_start_blended(moby,17,0,5);
-                    vars->move.wall_point[0]=*(s8 *)((u8 *)vars + 0xBF);
-                    vars->move.ground_normal[1]=*(s8 *)((u8 *)vars + 0xBE);
-                    *(s32 *)&vars->move.last_step[3]=-1;
-                    FastVecScale(&vars->move.blocked_frames,&vars->move.blocked_frames,0.05f);
-                } else qzero(&vars->move.blocked_frames);
+                    vars->reaction.land_anim_time=vars->reaction.big_land_time;
+                    vars->reaction.top_anim_time=vars->reaction.big_top_time;
+                    *(s32 *)&vars->reaction.area_path=-1;
+                    FastVecScale(vars->reaction.velocity,vars->reaction.velocity,0.05f);
+                } else qzero(vars->reaction.velocity);
                 alive=1;
-                p=((u8 *)vars->head_turn.manip.quat);
+                p=((u8 *)vars->arms);
                 for(i=1;i>=0;i--,p+=4) {
                     if (*(u8 **)p) {
                         *(u16 *)(*(u8 **)p+0x34)&=0xFFFD;
@@ -390,23 +387,23 @@ void guard_handle_hit_handover(Moby *moby) {
                 }
             } else {
                 u8 *p; Moby *other; int i;
-                p=*(u8 **)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x68);
+                p=*(u8 **)(((u8 *)vars->torso)+0x68);
                 *(TodanoPartnerBlock *)(p+0x20)=*(TodanoPartnerBlock *)&vars->info.health;
-                part_spawn_damage_debris(*(void **)&vars->head_turn.manip.quat[2],p+0x50,p+0x20);
-                anim_start_blended(*(void **)&vars->head_turn.manip.quat[2],moby->next_seq,0,3);
-                *(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x48)=moby->anim_speed;
-                if (!(*(u16 *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x7C)&0x80)) {
-                    *(u8 *)((u8 *)vars + 0x30F)=1;
+                part_spawn_damage_debris(vars->torso,p+0x50,p+0x20);
+                anim_start_blended(vars->torso,moby->next_seq,0,3);
+                vars->torso->anim_speed=moby->anim_speed;
+                if (!(vars->torso->parts_left&0x80)) {
+                    vars->is_blind=1;
                     if(moby->behavior!=9) moby_set_state(moby,13,8);
                 }
-                { Moby *partner=*(void **)&vars->head_turn.manip.quat[2];
+                { Moby *partner=vars->torso;
                 if(!(partner->parts_left&0x10)) partner->parts_left|=0x100; }
-                { Moby *partner=*(void **)&vars->head_turn.manip.quat[2];
+                { Moby *partner=vars->torso;
                 if(!(partner->parts_left&0x20)) partner->parts_left|=0x200; }
                 for(i=0;i<2;i++) {
-                    p=((u8 *)vars->head_turn.manip.quat)+i*4;
+                    p=((u8 *)vars->arms)+i*4;
                     other=*(u8 **)p;
-                    if(other && !((*(u16 *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x7C)>>(i+4))&1)) {
+                    if(other && !((vars->torso->parts_left>>(i+4))&1)) {
                         other->flags&=~MOBY_NO_UPDATE;
                         *(u8 **)p=0;
                     }
@@ -417,58 +414,58 @@ void guard_handle_hit_handover(Moby *moby) {
     if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24.0f) {
         moby_update_ground_check(moby); moby->shadow_range=22;
     }
-    weapon_select_aim_target(moby, vars->charges, 0, 0, 0, 0);
+    weapon_select_aim_target(moby, vars->area, 0, 0, 0, 0);
     guard_update_aim_point(moby);
 }
 
 /* Aims the guard's partner object and its two hand objects at the target, and shakes them
    randomly when the guard is stunned. */
 void guard_aim_partner_hands(Moby *moby) {
-    GuardVars *vars=moby->pvars; float offset[4]; int i;
-    u8 *p=*(void **)&vars->head_turn.manip.quat[2];
+    TrooperVars *vars=moby->pvars; float offset[4]; int i;
+    u8 *p=vars->torso;
     if(p && *(short *)(p+0xAA)==0x114B /* moby class 4427 */ && p[0x20]!=254 && p[0x20]!=253) {
         moby_copy_color(moby,p);
-        moby_transform_joint_to_world(moby,0,((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x10);
-        math_approach_target_with_direction_mode(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF8, vars->head_turn.manip.blend, &vars->head_turn.manip.quat[3], *(f32 *)&vars->move.path, *(f32 *)&vars->move.path_point, vars->move.target_distance, 0);
-        *(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x48)=moby->anim_speed;
+        moby_transform_joint_to_world(moby,0,vars->torso->position);
+        math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8, vars->torso_yaw, &vars->torso_turn_velocity, *(f32 *)&vars->move.turn_accel, *(f32 *)&vars->move.turn_braking, vars->move.max_turn_speed, 0);
+        vars->torso->anim_speed=moby->anim_speed;
         if(moby->state>=1 && moby->state<=3) guard_spray_flame_sprites(moby);
-        if(vars->aim.found==1 && !*(u8 *)((u8 *)vars + 0x30F)) {
-            moby_transform_joint_to_world(*(void **)&vars->head_turn.manip.quat[2],4,offset);
+        if(vars->aim.found==1 && !vars->is_blind) {
+            moby_transform_joint_to_world(vars->torso,4,offset);
             FastVecSub(offset,vars->aim.position,offset);
-            *(f32 *)&vars->patrol_area=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(offset),offset[2]),*(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF4));
-            *(f32 *)&vars->target_in_patrol_area=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF8));
+            *(f32 *)&vars->torso_turn.goal[1]=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(offset),offset[2]),*(float *)(((u8 *)vars->torso)+0xF4));
+            *(f32 *)&vars->torso_turn.goal[2]=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(((u8 *)vars->torso)+0xF8));
         }
-        joint_turn_update(*(void **)&vars->head_turn.manip.quat[2],vars->unk_210,3,0.02f,0.3f);
-        if(!*(u8 *)((u8 *)vars + 0x30F) && (((u8 *)*(void **)&vars->head_turn.manip.quat[2]))[0x42]>=8 && (((u8 *)*(void **)&vars->head_turn.manip.quat[2]))[0x42]<11) {
+        joint_turn_update(vars->torso,&vars->torso_turn,3,0.02f,0.3f);
+        if(!vars->is_blind && vars->torso->seq>=8 && vars->torso->seq<11) {
                 for(i=0;i<2;i++) {
                     u8 *joint_vars=(u8 *)vars+i*0x80;
-                    if((*(u16 *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x7C)>>(i+4))&1) {
-                        moby_transform_joint_to_world(*(void **)&vars->head_turn.manip.quat[2],i,offset);
+                    if((vars->torso->parts_left>>(i+4))&1) {
+                        moby_transform_joint_to_world(vars->torso,i,offset);
                         FastVecSub(offset,vars->aim.position,offset);
                         *(float *)(joint_vars+0x384)=-fast_arc_tan(vec_length_xy(offset),offset[2]);
-                        *(float *)(joint_vars+0x388)=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF8));
+                        *(float *)(joint_vars+0x388)=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(((u8 *)vars->torso)+0xF8));
                         if(i) { if(*(float *)(joint_vars+0x388)>0.087266475f) *(float *)(joint_vars+0x388)=0.087266475f; }
-                        else { if(*(f32 *)((u8 *)vars + 0x388)<-0.087266475f) *(f32 *)((u8 *)vars + 0x388)=-0.087266475f; }
+                        else { if(vars->arm_turns[0].goal[2]<-0.087266475f) vars->arm_turns[0].goal[2]=-0.087266475f; }
                     }
                 }
-        } else if(*(u8 *)((u8 *)vars + 0x30F)) {
+        } else if(vars->is_blind) {
             u8 *joint_vars=vars;
             for(i=1;i>=0;i--,joint_vars+=0x80) {
                 *(float *)(joint_vars+0x384)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
                 *(float *)(joint_vars+0x388)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
             }
         }
-        for(i=0;i<2;i++) joint_turn_update(*(void **)&vars->head_turn.manip.quat[2],((u8 *)vars->head_turn.rot)+i*0x80,i+7,0.02f,0.3f);
+        for(i=0;i<2;i++) joint_turn_update(vars->torso,((u8 *)vars->arm_turns)+i*0x80,i+7,0.02f,0.3f);
     }
 }
 
 /* Clears the measured state word and, for the tracked object, the mirror. */
 void guard_clear_hit_value(Moby *object) {
-    GuardVars *state = object->pvars;
+    TrooperVars *state = object->pvars;
     Moby *tracked;
 
     object->collision = 0;
-    tracked = *(void **)&state->head_turn.manip.quat[2];
+    tracked = state->torso;
     if (tracked != 0) {
         if (tracked->oclass == 0x114B /* moby class 4427 */) {
             if (tracked->state != MOBY_FREE) {
@@ -486,7 +483,7 @@ void guard_restore_hit_value(Moby *object) {
             if (object->state != 0xFD) {
                 Moby *tracked;
                 object->collision = object->pclass->collision;
-                tracked = *(u8 **)&((GuardVars *)object->pvars)->head_turn.manip.quat[2];
+                tracked = *(u8 **)&((TrooperVars *)object->pvars)->torso;
                 if (tracked != 0) {
                     if (tracked->oclass == 0x114B /* moby class 4427 */) {
                         if (tracked->state != MOBY_FREE) {

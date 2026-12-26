@@ -26,7 +26,7 @@ typedef struct {
 extern Moby *g_equipment_pieces[];
 extern char g_moby_sway_params[], g_moby_sway_state[];
 extern int g_current_game_mode[] __attribute__((sda));
-extern int D_001A8BB0_gp SDATA(D_001A8BB0);
+extern int g_current_game_mode_gp SDATA(D_001A8BB0);
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_hover_height_offset __attribute__((sda)), g_hover_base_height __attribute__((sda)), g_hover_height_current __attribute__((sda));
 extern char g_controller_params_a[16] __attribute__((sda)), g_controller_params_b[16] __attribute__((sda));
@@ -60,7 +60,7 @@ void UpdateEquipmentPieces_us2(Moby *object)
         p[3] += 1.0f;
         if (fast_bsphere_check(p, 50.0f) == -1)
             return;
-        if (!D_001A8BB0_gp) {
+        if (!g_current_game_mode_gp) {
             blocked = 0;
             if (vec_distance_xy(object->position, ((char *)(HeroPosition *)g_hero.motion.pos)) < 6.0f) {
                 if (object->command) {

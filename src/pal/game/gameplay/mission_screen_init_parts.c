@@ -5,7 +5,7 @@
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-
+#include "structs/usage_stat.h"
 
 /* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
 void *mission_screen_construct_pal(UiMissionScreen *screen)
@@ -21,17 +21,7 @@ void *mission_screen_construct_pal(UiMissionScreen *screen)
     return screen;
 }
 
-
 typedef struct { float x, y; } Float2;
-
-typedef struct {
-    char pad[0x1C8];
-    unsigned short count;
-    unsigned short unused;
-    unsigned int maximum;
-    unsigned int levels;
-} Statistics;
-
 
 extern Float2 g_mission_screen_first_text_offset;
 extern Float2 g_mission_screen_second_text_offset;
@@ -41,7 +31,7 @@ extern int g_game_time __attribute__((sda));
 extern int g_selected_map_index;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern Statistics g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 
 /* mission_screen_place_parts_pal, the PAL copy of mission_screen_place_parts: the same C, where the widgets from +0x180 sit 0x10 and 0x20 further on,
    the object at +0x258 is at +0x298, and the highest level time is scaled to 50 Hz before it is compared and kept. */
@@ -64,10 +54,10 @@ int mission_screen_place_parts_pal(UiMissionScreen *screen)
     widget_set_position(&screen->labels[2], g2.x + (screen->position)[0], g2.y + (screen->position)[1], 0.0f, 0.0f);
     text_format_location_name(screen->name, g_selected_map_index);
     if (g_game_time >= 11) {
-        if (g_progress_statistics.count < 0xffff) g_progress_statistics.count++;
+        if (g_progress_statistics[38].count < 0xffff) g_progress_statistics[38].count++;
     }
-    if (((int)g_frame_counter * 5 + 2) / 6 > g_progress_statistics.maximum) g_progress_statistics.maximum = ((int)g_frame_counter * 5 + 2) / 6;
-    g_progress_statistics.levels = (g_progress_statistics.levels | (1u << g_current_map_index)) | 0x80000000u;
+    if (((int)g_frame_counter * 5 + 2) / 6 > g_progress_statistics[38].last_time) g_progress_statistics[38].last_time = ((int)g_frame_counter * 5 + 2) / 6;
+    g_progress_statistics[38].level_mask = (g_progress_statistics[38].level_mask | (1u << g_current_map_index)) | 0x80000000u;
     return 0;
 }
 
@@ -87,9 +77,7 @@ void mission_screen_draw_parts_pal(UiMissionScreen *screen)
     label_draw_pal(&screen->labels[2]);
 }
 
-
 void popup_set_flag_on_pal(UiPopup *a0) {s32 v=1;a0->flag=v;}
-
 
 void popup_set_box_value_pal(UiPopup *owner, int value)
 {
@@ -98,7 +86,6 @@ void popup_set_box_value_pal(UiPopup *owner, int value)
 
 /* Measured target: byte-identical across all 27 levels. */
 void popup_set_row_pal(UiPopup *a0, s32 a1) { a0->row = a1; }
-
 
 /* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
 void popup_init_texts_hidden_pal(UiPopup *p)
@@ -110,7 +97,6 @@ void popup_init_texts_hidden_pal(UiPopup *p)
     prompt_bar_set_spacing(&p->prompts, 0.0f);
     p->unk_2FC = 0;
 }
-
 
 extern char *func_L00_0042BAD0_1(char *object);
 extern char *func_L00_0042C290_1(char *object);

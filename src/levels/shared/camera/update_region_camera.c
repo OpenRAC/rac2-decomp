@@ -4,22 +4,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/moby_definition_entry.h"
+#include "globals/camera_presets_a.h"
 
-
-typedef struct {
-    char pad[0x1C];
-    char *definition;
-} CameraEntry;
-
-/* A fixed camera view: its rotation and its field of view at +0x18. */
-typedef struct {
-    VecQuad rotation;
-    float pad[2];
-    float fov;
-    float unused;
-} CameraPreset;
-
-extern CameraEntry *g_moby_definition_table;
+extern MobyDefinitionEntry *g_moby_definition_table;
 extern char *g_moby_l04_pool;
 extern int g_cam_follow_index __attribute__((sda));
 extern int g_cam_prev_follow_index __attribute__((sda));
@@ -27,7 +15,7 @@ extern float g_cam_fov __attribute__((sda));
 extern int g_cam_side_flip __attribute__((sda));
 extern int g_cam_transition_flag __attribute__((sda));
 extern int g_current_map_index;
-extern CameraPreset g_camera_presets_a[], g_camera_presets_b[];
+extern CameraPresetsA g_camera_presets_a[], g_camera_presets_b[];
 extern char ref_L04_0046CFB8_00[];
 extern float g_projection_scale_float[];
 extern void cam_init_follow_offset(void *, int);
@@ -69,11 +57,11 @@ void UpdateRegionCamera(char *obj)
                 if (math_random_float_range(0, 1) < .65f) {
                     g_cam_transition_flag = 1;
                     if (g_current_map_index == 4 || (int)ref_L04_0046CFB8_00 == 40) {
-                        CameraPreset *preset = &g_camera_presets_a[g_cam_follow_index];
+                        CameraPresetsA *preset = &g_camera_presets_a[g_cam_follow_index];
                         qcopy(obj + 0x30, preset);
                         g_cam_fov = preset->fov;
                     } else {
-                        CameraPreset *preset = &g_camera_presets_b[g_cam_follow_index];
+                        CameraPresetsA *preset = &g_camera_presets_b[g_cam_follow_index];
                         qcopy(obj + 0x30, preset);
                         g_cam_fov = preset->fov;
                     }

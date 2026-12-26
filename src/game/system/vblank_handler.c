@@ -8,7 +8,7 @@ extern int g_movie_buffer_base[] __attribute__((sda));
 extern void BuildFrameDmaChain(void *, int);
 extern int sceDmaGetChan(int);
 /* The catalogue retains the legacy name; its measured entry is 00127220. */
-extern void func_00127218(int *, int) __asm__("func_00127220");
+extern void dma_reset_channel_state(int *, int) __asm__("func_00127220");
 extern int mpeg_get_ring_buffer_position(volatile int *);
 extern volatile int g_mpeg_field_wait_flag[] __attribute__((sda));
 extern volatile int g_mpeg_vblank_count[] __attribute__((sda));

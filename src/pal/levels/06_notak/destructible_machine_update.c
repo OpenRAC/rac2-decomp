@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 #include "pvars/destructible_machine.h"
 #include "structs/moby.h"
@@ -16,21 +17,10 @@ extern char *moby_spawn_large_explosion_pal(char *, int, int, int, int, int, int
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
 extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
-extern int D_L06_001B3758_gp SDATA(D_L06_001B3758);
+extern int g_machine_hit_flag_gp SDATA(D_L06_001B3758);
 extern int g_machine_destroyed_flag;
 extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
-typedef struct {
-    char pad[0x160];
-    float scale;
-    int pad164;
-    int duration;
-    int timer;
-    char pad170[0x10];
-    float speed;
-    int pad184;
-    int limit;
-} EffectState;
-extern EffectState g_camera_state;
+extern CameraSystem g_camera_l06_state;
 
 /* Runs a destructible machine: it waits until hit, then charges up and finally blows apart with a big effect. */
 void destructible_machine_update_pal(Moby *moby)
@@ -40,7 +30,7 @@ void destructible_machine_update_pal(Moby *moby)
     case 0:
         part_spawn_radial_emitters((char *)moby);
         g_machine_hit_counter = 10;
-        D_L06_001B3758_gp = 0;
+        g_machine_hit_flag_gp = 0;
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
@@ -59,11 +49,11 @@ void destructible_machine_update_pal(Moby *moby)
             set_moby_color((char *)moby, 255, 127, 127);
             moby->flags |= 0x200;
             vars->timer = 150;
-            g_camera_state.speed = .02f;
-            g_camera_state.limit = 150;
-            g_camera_state.scale = .4f;
-            g_camera_state.duration = 100;
-            g_camera_state.timer = 0;
+            g_camera_l06_state.shake[2].amplitude = .02f;
+            g_camera_l06_state.shake[2].frames = 150;
+            g_camera_l06_state.shake[0].amplitude = .4f;
+            g_camera_l06_state.shake[0].frames = 100;
+            g_camera_l06_state.shake[0].frames_max = 0;
             PlayMobySound(0, 0, (char *)moby);
         }
         object_ring_spin_update_pal((char *)moby);
@@ -82,11 +72,11 @@ void destructible_machine_update_pal(Moby *moby)
             moby_spawn_large_explosion_pal(moby->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);
             part_spawn_scaled_bolts_pal((char *)moby, 20, 0);
             g_machine_hit_flag[0] = 1;
-            g_camera_state.speed = .05f;
-            g_camera_state.limit = 150;
-            g_camera_state.scale = .05f;
-            g_camera_state.duration = 100;
-            g_camera_state.timer = 0;
+            g_camera_l06_state.shake[2].amplitude = .05f;
+            g_camera_l06_state.shake[2].frames = 150;
+            g_camera_l06_state.shake[0].amplitude = .05f;
+            g_camera_l06_state.shake[0].frames = 100;
+            g_camera_l06_state.shake[0].frames_max = 0;
             DeleteMoby((char *)moby);
         }
     }

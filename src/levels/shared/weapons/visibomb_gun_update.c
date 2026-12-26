@@ -9,9 +9,8 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
-/* Partial resident view: only fields observed by the launch gate are named. */
-typedef struct { char pad00[0xA8]; u16 launches; char padAA[2]; u32 bestTime, mask; } LaunchStats;
-extern LaunchStats g_statistics_table;
+#include "structs/usage_stat.h"
+extern UsageStat g_statistics_table[];
 extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
 extern u32 g_current_map_index[] __attribute__((sda));
@@ -49,11 +48,11 @@ void visibomb_gun_update(Moby *actor) {
         if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 0);
         level_start_timed_object_once();
         *(char **)&state->missile = visibomb_create_missile(actor, (char *)point, heading, pitch);
-        if (g_statistics_table.launches < 0xFFFF) g_statistics_table.launches++;
+        if (g_statistics_table[14].count < 0xFFFF) g_statistics_table[14].count++;
         now = g_frame_counter;
-        if (g_statistics_table.bestTime < now) g_statistics_table.bestTime = now;
-        g_statistics_table.mask |= 1U << g_current_map_index[0];
-        g_statistics_table.mask |= 0x80000000;
+        if (g_statistics_table[14].last_time < now) g_statistics_table[14].last_time = now;
+        g_statistics_table[14].level_mask |= 1U << g_current_map_index[0];
+        g_statistics_table[14].level_mask |= 0x80000000;
         state->fire_delay = 60;
         goto finish;
     }

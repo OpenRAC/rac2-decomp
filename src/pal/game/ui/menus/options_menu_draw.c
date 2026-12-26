@@ -6,6 +6,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "globals/preview_choices.h"
 
 /* ship_page_draw_pal: the PAL copy of v2.00's ship_page_draw_us2 (src/us2/game/ui/menus/ship_page_draw.c),
    itself the v2.00 copy of ship_page_draw: draws the preview menu (four logo sprite layers, the
@@ -19,13 +20,10 @@
    the 0.0 local each stay in one saved register. The default profile (expensive
    optimizations on) gives the choice loops' pointer start its separate temporary. */
 
-typedef struct {
-    int value, displayChoice, selectionMask, requiredBits, icon;
-} PreviewChoice;
 typedef struct { unsigned char bytes[16]; } MenuCorners;
 
 extern MenuSystem g_menu_system;
-extern PreviewChoice g_preview_choices[];
+extern PreviewChoices g_preview_choices[];
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern int g_preview_selection __attribute__((sda));
 extern int g_ui_screen_height_param __attribute__((sda));
@@ -78,7 +76,7 @@ int ship_page_draw_pal(void)
         index = g_preview_selection - i;
         if (index >= 0 && index < 12) {
             while (index >= 0) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selectionMask) == g_preview_choices[index].requiredBits)
+                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index--;
                 i++;
@@ -94,7 +92,7 @@ int ship_page_draw_pal(void)
         index = g_preview_selection + i;
         if (index >= 0 && index < 12) {
             while (index < 12) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selectionMask) == g_preview_choices[index].requiredBits)
+                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index++;
                 i++;

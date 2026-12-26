@@ -1,9 +1,10 @@
 #include "common.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/vendor.h"
 /* shop_draw_price_and_description: draw the selected item's price and description lines. */
 
-extern char g_purchase_menu_model[];
+extern VendorState g_level_vendor_state;
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
@@ -13,8 +14,8 @@ extern unsigned int level_get_native_table_entry(int);
 void shop_draw_price_and_description(void) {
     unsigned int colors[4];
     char text[256];
-    char *model = g_purchase_menu_model;
-    int price = *(int *)(model + 0x144 + *(int *)(model + 0x80) * 12);
+    VendorState *model = &g_level_vendor_state;
+    int price = model->rows.armor[model->selected].price;
     int y;
     unsigned long long color;
     if (price > 0) {
@@ -34,7 +35,7 @@ void shop_draw_price_and_description(void) {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
         text_draw_centered_medium(256, y, 0x80F0F0F0ULL,
-            (unsigned char *)GetLocalizedString(level_get_native_table_entry(*(int *)(model + 0x148 + *(int *)(model + 0x80) * 12))), -1);
+            (unsigned char *)GetLocalizedString(level_get_native_table_entry(model->rows.armor[model->selected].armor)), -1);
     } else {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;

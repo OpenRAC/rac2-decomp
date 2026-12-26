@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/text.h"
+#include "globals/saved_special_mobys.h"
 
 extern float g_pair_game_centre_pull __attribute__((sda));
 
@@ -17,14 +18,9 @@ typedef struct OBJ2 {
 
 extern OBJ2 *g_active_pickup_object __attribute__((sda));
 
-typedef struct OBJ3 {
-    char pad0[0x98];
-    int f98;
-} OBJ3;
-
 extern int g_special_moby_count __attribute__((sda));
 
-extern OBJ3 *g_saved_special_mobys[];
+extern SavedSpecialMobys *g_saved_special_mobys[];
 
 extern int g_saved_moby_values[];
 
@@ -52,7 +48,7 @@ void moby_restore_saved_values(void)
     int i;
 
     for (i = 0; i < n; i++)
-        g_saved_special_mobys[i]->f98 = g_saved_moby_values[i];
+        g_saved_special_mobys[i]->unk_098 = g_saved_moby_values[i];
 }
 
 /* Saves a value from each listed object and then clears it. */
@@ -62,8 +58,8 @@ void moby_save_and_clear_values(void)
     int i;
 
     for (i = 0; i < n; i++) {
-        g_saved_moby_values[i] = g_saved_special_mobys[i]->f98;
-        g_saved_special_mobys[i]->f98 = 0;
+        g_saved_moby_values[i] = g_saved_special_mobys[i]->unk_098;
+        g_saved_special_mobys[i]->unk_098 = 0;
     }
 }
 
@@ -74,7 +70,6 @@ extern int g_pair_game_score_layout_b __attribute__((sda));
 extern char g_str_pair_game_score_format[];
 
 extern int sprintf();
-
 
 /* Draws the two players' scores on screen. */
 void pair_game_draw_scores(Moby *object)

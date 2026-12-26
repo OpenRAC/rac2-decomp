@@ -29,13 +29,13 @@ typedef struct {
 typedef struct { unsigned char pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
 typedef union { unsigned int value; unsigned char bytes[4]; } StripColor;
 extern StripColor g_vaporizer_strip_inner_color_a;
-extern unsigned int D_L00_001B0958_word SDATA(D_L00_001B0958);
+extern unsigned int g_vaporizer_strip_inner_color_a_word SDATA(D_L00_001B0958);
 extern StripColor g_vaporizer_strip_outer_color_a;
-extern unsigned int D_L00_001B095C_word SDATA(D_L00_001B095C);
+extern unsigned int g_vaporizer_strip_outer_color_a_word SDATA(D_L00_001B095C);
 extern StripColor g_vaporizer_strip_inner_color_b;
-extern unsigned int D_L00_001B0960_word SDATA(D_L00_001B0960);
+extern unsigned int g_vaporizer_strip_inner_color_b_word SDATA(D_L00_001B0960);
 extern StripColor g_vaporizer_strip_outer_color_b;
-extern unsigned int D_L00_001B0964_word SDATA(D_L00_001B0964);
+extern unsigned int g_vaporizer_strip_outer_color_b_word SDATA(D_L00_001B0964);
 extern float g_vaporizer_strip_offset_scale __attribute__((sda));
 extern float g_vaporizer_chain_phase __attribute__((sda));
 extern int g_vaporizer_strip_inner_texture __attribute__((sda));
@@ -81,10 +81,10 @@ void RenderTwoLayerEffectStrip(Moby *object)
     fade = (float)state->unk_22 * state->unk_24;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         fade *= 0.5f;
-    innerA = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_a.bytes[3]) * fade) << 24 | (D_L00_001B0958_word & 0xFFFFFF);
-    innerB = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_b.bytes[3]) * fade) << 24 | (D_L00_001B0960_word & 0xFFFFFF);
-    outerA = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_outer_color_a.bytes[3]) * fade) << 24 | (D_L00_001B095C_word & 0xFFFFFF);
-    outerB = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_outer_color_b.bytes[3]) * fade) << 24 | (D_L00_001B0964_word & 0xFFFFFF);
+    innerA = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_a.bytes[3]) * fade) << 24 | (g_vaporizer_strip_inner_color_a_word & 0xFFFFFF);
+    innerB = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_b.bytes[3]) * fade) << 24 | (g_vaporizer_strip_inner_color_b_word & 0xFFFFFF);
+    outerA = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_outer_color_a.bytes[3]) * fade) << 24 | (g_vaporizer_strip_outer_color_a_word & 0xFFFFFF);
+    outerB = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_outer_color_b.bytes[3]) * fade) << 24 | (g_vaporizer_strip_outer_color_b_word & 0xFFFFFF);
     inner.colors[0] = inner.colors[1] = innerA;
     outer.colors[0] = outer.colors[1] = outerA;
     FastVecSub(&view, base, &g_camera_l00_position);

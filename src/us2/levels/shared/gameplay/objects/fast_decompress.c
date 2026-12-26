@@ -3,4 +3,4 @@
 /* Original assembly: the first 720 bytes are fast_decompress (src/game/ui/menus/menu_resident_panels.c, original assembly:
    a qmtc2 VU0 op, 15 trapping add/addi and three alternate entries), followed by an 84-byte tail
    with a fourth alternate entry, a trapping addi and two teq traps. */
-ASM_FUNC("asm/us2/levels", func_US2_L01_00305170);
+ASM_FUNC("asm/us2/levels", fast_l01_decompress_us2);

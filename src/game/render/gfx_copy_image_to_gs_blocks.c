@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-
+#include "globals/object_preview_state.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
@@ -14,7 +14,6 @@ extern int g_facing_use_hero_anchor __attribute__((sda));
 
 /* lot10: privately byte-gated bodies. */
 extern s32 sceGsSetDefStoreImage(u8 *, s32, s32, s32, s32, s32, s32, s32);
-
 
 extern s32 sceGsExecStoreImage(u8 *, u8 *);
 
@@ -121,7 +120,6 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
     }
 }
 
-
 /* Uploads a texture to the graphics chip in blocks and returns the texture setup value for it. */
 long long tex_upload_blocks_return_setup(int data, int destination, int width, int height)
 {
@@ -182,7 +180,6 @@ long long tex_upload_blocks_return_setup(int data, int destination, int width, i
     }
 }
 
-
 /* The guard reads the cell at 0x001B22C0/0x001B22C4: the read view is volatile (every use is a
    fresh load), and the write of the initialiser's result is an ordinary store, which is what
    leaves the first call's `lui` in the `bne` delay slot instead of duplicating it.  Both cells
@@ -230,8 +227,7 @@ void gfx_remove_dma_handlers(void)
     g_dmac_handler_id_b = 0;
 }
 
-ASM_FUNC("asm/game", func_002FCE18);
-
+ASM_FUNC("asm/game", gfx_handle_vif1_dma_interrupt);
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
@@ -268,7 +264,6 @@ void append_dma_tag(int tag) {
 }
 
 /* SampleSurfaceHeightMap is in its own G8 unit. */
-
 
 /* coll_trace_projectile_to_impact is in its own G8 unit. */
 
@@ -460,7 +455,6 @@ extern void moby_detach_manipulator(char *, char *);
 /* Releases a slot of the 64-slot table. */
 void manipulator_free(unsigned int index) { if (index < 64u) { char *p = g_object_slot_table + index * 0x50; moby_detach_manipulator(*(char **)(p + 0x40), p); *(char **)(p + 0x40) = 0; } }
 
-
 extern char g_effect_slot_table[];
 
 /* Clears the flag word of one entry in a table of small records. */
@@ -470,7 +464,6 @@ void effect_slot_free(int index) {
     p = (int *)((unsigned int)g_effect_slot_table + (index << 5));
     p[7] = 0;
 }
-
 
 /* Does nothing. */
 void game_noop(void)
@@ -513,22 +506,8 @@ void shop_setup_preview_object(void)
 
 /* The camera's eye position and view direction. */
 
-/* State of the object preview. Retail reaches these fields at offsets from
-   the start of one small-data object: each access is an absolute two-word
-   macro that never fills a delay slot, while code elsewhere stores the
-   first halfword through $gp. */
-typedef struct {
-    short s00;
-    short frames;
-    float rate;
-    char pad08[0x34 - 0x08];
-    unsigned char phase;
-    unsigned char spin;
-} PreviewState;
-
-
 extern CameraSystem g_active_camera;
-extern PreviewState g_object_preview_state __attribute__((sda));
+extern ObjectPreviewState g_object_preview_state __attribute__((sda));
 /* Distances along the preview's basis rows, separate small-data floats
    (retail loads g_preview_basis_scale_d in a branch delay slot, so it is not an offset
    from a common base). */
@@ -673,7 +652,6 @@ void shop_draw_preview_dim_overlay(void)
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (alpha << 24) | 0xFFFFFF);
 }
 
-
 /* Puts a value in the first free place of a 64-entry list and returns the place, or -1 if full. */
 s32 slot_list_add(s32 *list,s32 value) {
  s32 place_index=-1,i=0,flag_value=1; s32 *p=list;
@@ -771,7 +749,6 @@ void moby_sort_entries_by_distance(void *table_ptr) {
         state->row1[best] = 1;
     }
 }
-
 
 typedef struct {
     int padding;

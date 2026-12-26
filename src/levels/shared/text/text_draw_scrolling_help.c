@@ -3,8 +3,9 @@
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/vendor.h"
 typedef union { u8 b[0x800]; s32 i[0x200]; u8 *ptr[0x200]; } HudModel;
-extern char g_purchase_menu_model[];
+extern VendorState g_level_vendor_state;
 extern float g_menu_slide_scale;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_shop_help_string_id __attribute__((sda));
@@ -17,7 +18,7 @@ void text_draw_scrolling_help(void) {
     float magnification;
     int choice;
     int y;
-    if (((HudModel *)g_purchase_menu_model)->i[0x50 / 4] == 2) {
+    if (g_level_vendor_state.mode == 2) {
         baseline = 20;
         magnification = 1.0f;
         gfx_set_scissor_clamped(75, 355, (int)(g_menu_slide_scale * 19.0f + 0.5f), (int)(g_menu_slide_scale * 36.0f + 0.5f));
@@ -26,13 +27,13 @@ void text_draw_scrolling_help(void) {
         magnification = 1.5f;
         gfx_set_scissor_clamped(80, 432, (int)(g_menu_slide_scale * 56.0f + 0.5f), (int)(g_menu_slide_scale * 100.0f + 0.5f));
     }
-    if ((int)strlen((char *)((HudModel *)g_purchase_menu_model)->ptr[0x3C / 4]) - ((HudModel *)g_purchase_menu_model)->i[0x64 / 4] / 20 > 0)
-        ((HudModel *)g_purchase_menu_model)->i[0x64 / 4] = ((HudModel *)g_purchase_menu_model)->i[0x64 / 4] + 2;
-    else if (((HudModel *)g_purchase_menu_model)->i[0x744 / 4] == 0 && (unsigned int)(((HudModel *)g_purchase_menu_model)->i[0x50 / 4] - 1) > 1) {
+    if ((int)strlen((char *)((HudModel *)&g_level_vendor_state)->ptr[0x3C / 4]) - ((HudModel *)&g_level_vendor_state)->i[0x64 / 4] / 20 > 0)
+        ((HudModel *)&g_level_vendor_state)->i[0x64 / 4] = ((HudModel *)&g_level_vendor_state)->i[0x64 / 4] + 2;
+    else if (g_level_vendor_state.is_gadgetron == 0 && (unsigned int)(g_level_vendor_state.mode - 1) > 1) {
         choice = math_random_int_below(12);
         if (choice >= 6) shop_set_message_text((void *)GetLocalizedString(g_shop_help_string_id));
         else shop_set_message_text((void *)GetLocalizedString(g_shop_help_string_ids[choice]));
     }
     y = (int)((float)baseline * g_menu_slide_scale + 0.5f);
-    draw_large_text_edge_faded((float)-((HudModel *)g_purchase_menu_model)->i[0x64 / 4], (float)(g_is_pal_video ? y - 4 : y), 0xF0C070ULL, ((HudModel *)g_purchase_menu_model)->ptr[0x3C / 4], -1, magnification);
+    draw_large_text_edge_faded((float)-((HudModel *)&g_level_vendor_state)->i[0x64 / 4], (float)(g_is_pal_video ? y - 4 : y), 0xF0C070ULL, ((HudModel *)&g_level_vendor_state)->ptr[0x3C / 4], -1, magnification);
 }

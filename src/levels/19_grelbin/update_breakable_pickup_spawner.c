@@ -10,9 +10,10 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "globals/trigger_active_table.h"
 
 extern unsigned char g_moby_nibble_table[];
-extern struct { char pad[0x464]; u8 state[0]; } g_trigger_active_table;
+extern TriggerActiveTable g_trigger_active_table;
 extern int g_current_map_index SDATA(D_001A79F0);
 extern int g_moby_default_word __attribute__((sda));
 extern char g_hit_matrix_buf[];
@@ -32,7 +33,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
  if (moby->mission!=MISSION_NONE) {
   unsigned short id=(unsigned short)moby->uid;
   int saved_count;
-  if (g_trigger_active_table.state[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
+  if (g_trigger_active_table.entries[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
  }
  if (!moby_is_in_selected_zone(moby->position)) return;
  vars=moby->pvars;

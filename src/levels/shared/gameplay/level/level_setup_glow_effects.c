@@ -3,22 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
-
-/* A 0x40-byte manipulator record bound by AttachManipulator (AttachManipulator): +1 is set once
-   it is attached, +0x20 holds the scale (the layout of GlowManipulator in update_moby_pulsing_glow_effects.c). */
-typedef struct {
-    unsigned char pad0;
-    unsigned char initialized;
-    unsigned char pad2[0x20 - 2];
-    float scale[3];
-    unsigned char pad2C[0x40 - 0x2C];
-} Manipulator4E58;
+#include "globals/glow_entry.h"
 
 extern unsigned char g_cheats[] __attribute__((sda));
 extern float g_glow_angle_a __attribute__((sda));
-extern float g_glow_scale __attribute__((sda));
-extern Manipulator4E58 g_glow_manipulator_state __attribute__((sda));
-extern Manipulator4E58 g_glow_records[];
+extern float g_big_head_clank_scale __attribute__((sda));
+extern GlowEntry g_big_head_manipulator __attribute__((sda));
+extern GlowEntry g_glow_records[];
 extern void level_spawn_glow_object(char *);
 extern void level_update_glow_objects(char *);
 
@@ -29,7 +20,7 @@ extern void level_update_glow_objects(char *);
 /* Sets up the glow effects on a level object, either spawning the glow object or attaching the glow records and running the level update. */
 void level_setup_glow_effects(Moby *object, int spawn)
 {
-    Manipulator4E58 *glow_record;
+    GlowEntry *glow_record;
     int i;
 
     if (g_cheats[CHEAT_BIG_HEAD_RATCHET])
@@ -37,19 +28,19 @@ void level_setup_glow_effects(Moby *object, int spawn)
     else
         g_glow_angle_a = 0.875f;
     if (g_cheats[CHEAT_BIG_HEAD_CLANK])
-        g_glow_scale = 1.8f;
+        g_big_head_clank_scale = 1.8f;
     else
-        g_glow_scale = 1.0f;
-    if (g_glow_manipulator_state.initialized == 0) {
-        AttachManipulator(object, 24, &g_glow_manipulator_state);
+        g_big_head_clank_scale = 1.0f;
+    if (g_big_head_manipulator.initialized == 0) {
+        AttachManipulator(object, 24, &g_big_head_manipulator);
         if (object->oclass == 0xF6B /* moby class 3947 */) {
-            g_glow_manipulator_state.scale[0] = 0.92f;
-            g_glow_manipulator_state.scale[1] = 0.92f;
-            g_glow_manipulator_state.scale[2] = 0.92f;
+            g_big_head_manipulator.scale[0] = 0.92f;
+            g_big_head_manipulator.scale[1] = 0.92f;
+            g_big_head_manipulator.scale[2] = 0.92f;
         } else {
-            g_glow_manipulator_state.scale[0] = g_glow_angle_a * 0.97f;
-            g_glow_manipulator_state.scale[1] = g_glow_angle_a * 0.97f;
-            g_glow_manipulator_state.scale[2] = g_glow_angle_a;
+            g_big_head_manipulator.scale[0] = g_glow_angle_a * 0.97f;
+            g_big_head_manipulator.scale[1] = g_glow_angle_a * 0.97f;
+            g_big_head_manipulator.scale[2] = g_glow_angle_a;
         }
     }
     if (object->oclass == 0xF6B /* moby class 3947 */)

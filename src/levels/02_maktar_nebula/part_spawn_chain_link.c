@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "globals/chain_link_palette.h"
 
 /* part_spawn_chain_link is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -8,12 +9,7 @@
 
 #include "structs/vector.h"
 
-typedef struct {
-    u8 pad00[0x78];
-    u8 *ids;
-} L02_Palette;
-
-extern L02_Palette g_chain_link_palette;
+extern ChainLinkPalette g_chain_link_palette;
 
 /* Creates one link of the glowing chain, joins it to the previous link and returns it. */
 char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
@@ -39,11 +35,11 @@ char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
         }
         if (flag == 0)
             *(short *)(tail + 0x1E) = 0xFF;
-        node->texture = g_chain_link_palette.ids[0];
+        node->texture = g_chain_link_palette.ids_078[0];
         if (prev != 0) {
             ptail = prev + 0x20;
             if (node->texture == *(u8 *)(prev + 2))
-                node->texture = g_chain_link_palette.ids[1];
+                node->texture = g_chain_link_palette.ids_078[1];
             *(char **)(tail + 0x10) = prev;
             *(char **)(ptail + 0x14) = node;
         } else {

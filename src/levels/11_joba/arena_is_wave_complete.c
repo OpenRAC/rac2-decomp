@@ -30,8 +30,6 @@ extern u8 *g_moby_l11_table[3] __attribute__((sda));
 extern u8 *g_group_id_lists[];
 
 
-extern void func_440C90(u8 *);
-
 /* One class record of the measured class table: six halfwords, then the two flag
    bytes at 0x14 and 0x15.  The record is 26 bytes long. */
 typedef struct {

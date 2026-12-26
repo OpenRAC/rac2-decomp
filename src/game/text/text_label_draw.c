@@ -2,22 +2,21 @@
 #include "structs/ui.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "globals/view_params.h"
 
 extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int rgb);
 
 extern int label_get_width(void *);
 
-extern int func_0027C878_2(int);
+extern int GetEffectTextureDescriptor(int);
 
 extern void FontPrintScaled(float, float, int, int, int, float, int, int);
-
 
 extern void g_assert_fail(char *assertion, int line, char *file);
 
 extern char g_str_pool_cell_file[];
 
 extern char g_str_pool_init_message[];
-
 
 extern char D_L00_001ADDD8_1[];
 
@@ -26,7 +25,6 @@ extern char g_str_pool_alloc_message[];
 extern void D_00115E38_1(char *a0, int a1, char *a2);
 
 extern int text_measure_width_first_set(char *, int);
-
 
 extern void func_00337E98_1(void *, int, int, float, float);
 
@@ -75,7 +73,7 @@ void label_draw(UiLabel *label)
     position = (char *)label->base.position;
     depthPos = (char *)label->base.scale;
     fontId = *(int *)label->base.colors;
-    color = func_0027C878_2(*(int *)&label->style);
+    color = GetEffectTextureDescriptor(*(int *)&label->style);
     FontPrintScaled(drawX, *(float *)(position + 4), fontId, (int)label->text, textWidth, *(float *)(depthPos), color, (int)label->font);
 }
 
@@ -96,7 +94,6 @@ void bar_set_value(UiBar *meter, int amount)
     }
     *meter->base.scale = ((float)shown / (float)(unsigned int)meter->max) * (float)(unsigned int)meter->width;
 }
-
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Stores a number in a widget's field at offset 0x38. */
@@ -163,7 +160,6 @@ void pool_init_cells(UiPool *pool, unsigned int cellSize, int memory, int capaci
     pool->memory = memory;
 }
 
-
 /* a bump/free-list allocator. `p` (the parameter, moved to `$a1`) is a six-word */
 /* Takes one cell from a pool, reusing a freed cell first, and returns 0 if the pool is full. */
 void *pool_alloc_cell(UiPool *pool)
@@ -205,7 +201,6 @@ extern int g_selected_item_material __attribute__((sda));
 int menu_get_setting_value(void) {
     return g_selected_item_material;
 }
-
 
 /* Shuts down the two border pieces of a text panel and returns the panel. */
 void *text_panel_shutdown(UiTextBox *panel) {
@@ -287,7 +282,6 @@ void text_panel_init(UiTextBox *panel, UiPool *pool)
     panel->timer = 0;
     *panel->fade = 0;
 }
-
 
 /* Initialises an object: two float stores through the pointer at +0, clears byte +423, stores an int at +440, calls a callee with (this+168, -1) storing its result at +468 and the address at +472, sets +432 to 1 and writes 1.0f through the pointer at +4. */
 /* Starts a message box: sets its position, how long it shows and its text buffer. */
@@ -433,12 +427,7 @@ void text_draw_framed_box(UiTextBox *object, short *box, int style, char *text, 
     box[9] = flags;
 }
 
-/* Partial view of the shared screen/render state (see src/game/gameplay/path_apply_move_step.c). */
-typedef struct {
-    char pad[0xB0];
-    float fB0;
-} ViewState;
-extern ViewState g_view_params;
+extern ViewParams g_view_params;
 extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 
@@ -448,14 +437,14 @@ extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, flo
    from the frame's height, then from its width. Colour = alpha << 24 | color. */
 void text_box_draw_frame(char *obj, unsigned int alpha, unsigned int color, float top, float bottom, float left, float right)
 {
-    ViewState *view;
+    ViewParams *view;
     float saved, scale, uv, insetRight, insetLeft, border;
 
     if (g_ui[0]) {
         view = &g_view_params;
         scale = 1.0f;
-        saved = view->fB0;
-        view->fB0 = 0.62f;
+        saved = view->fov;
+        view->fov = 0.62f;
         UpdateViewContext();
         uv = ((bottom - top) - 26.0f) * 0.008928571827709675f;
         uv = uv * 0.3110000193119049f + 0.03750000149011612f;
@@ -474,7 +463,7 @@ void text_box_draw_frame(char *obj, unsigned int alpha, unsigned int color, floa
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2210), insetRight, top, alpha, 1.0f, 1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2210), insetLeft, bottom, alpha, -1.0f, -1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2210), insetRight, bottom, alpha, 1.0f, -1.0f, uv);
-        view->fB0 = saved;
+        view->fov = saved;
         UpdateViewContext();
     }
 }

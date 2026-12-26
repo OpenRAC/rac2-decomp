@@ -3,19 +3,11 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "structs/vendor.h"
 
 /* Partial model and class layouts measured from the item fields. */
-typedef struct { int group; int pad[3]; } UpgradeGroup;
-typedef union {
-    struct { char prefix[0x144]; UpgradeGroup rows[0];
-} groups;
-    struct { char prefix[0x140]; UpgradeGroup rows[0];
-} slots;
-    struct { char prefix[0x148]; UpgradeGroup rows[0];
-} prices;
-} UpgradeModel;
-extern UpgradeModel g_purchase_menu_model;
-extern unsigned char g_movie_seen_flags[] __attribute__((sda));
+extern VendorState g_level_vendor_state;
+extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern int g_shop_upgrade_string_ids[] __attribute__((sda));
 extern char g_str_shop_price_format[10];
 extern char g_str_shop_price_line_format[9];
@@ -36,20 +28,20 @@ void shop_draw_upgrade_price_lines(void) {
     char first[256];
     char second[256];
     unsigned int colors[4];
-    char *model = (char *)&g_purchase_menu_model;
-    int group = g_purchase_menu_model.groups.rows[*(int *)(model + 0x80)].group;
-    int slot = g_purchase_menu_model.slots.rows[*(int *)(model + 0x80)].group;
+    VendorState *model = &g_level_vendor_state;
+    int group = g_level_vendor_state.rows.mods[model->selected].item;
+    int slot = g_level_vendor_state.rows.mods[model->selected].mod;
     int handle;
     int width;
-    if (((unsigned long)g_movie_seen_flags[group] & ((1U << (slot * 2)) & 255UL)) != 0) return;
+    if (((unsigned long)g_weapon_mods_owned[group] & ((1U << (slot * 2)) & 255UL)) != 0) return;
     if (group != 0) {
         sprintf(first, g_str_shop_price_format,
             (unsigned char *)GetLocalizedString(g_shop_upgrade_string_ids[slot]),
-            (unsigned char *)GetLocalizedString((&g_weapon_l00_table[g_item_slot_to_record[g_purchase_menu_model.groups.rows[*(int *)(model + 0x80)].group]])->name_text));
+            (unsigned char *)GetLocalizedString((&g_weapon_l00_table[g_item_slot_to_record[g_level_vendor_state.rows.mods[model->selected].item]])->name_text));
         text_draw_centered_medium(g_shop_price_second_x, (int)((float)g_shop_price_second_y * g_menu_slide_scale + 0.5f),
                       0x80F0F0F0ULL, (unsigned char *)first, -1);
     }
-    text_format_number_with_separators(first, g_purchase_menu_model.prices.rows[*(int *)(model + 0x80)].group);
+    text_format_number_with_separators(first, g_level_vendor_state.rows.mods[model->selected].price);
     sprintf(second, g_str_shop_price_line_format, (unsigned char *)GetLocalizedString(0x114E), first,
         (unsigned char *)GetLocalizedString(0x3262));
     text_draw_centered_medium(g_shop_price_line_x, (int)((float)g_shop_price_line_y * g_menu_slide_scale + 0.5f),

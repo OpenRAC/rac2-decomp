@@ -1,12 +1,9 @@
 #include "common.h"
+#include "globals/path_entry_entry_data.h"
 
 #include "structs/vector.h"
-typedef struct {
-    char reserved00[0x1C];
-    char *row;
-} TableEntry;
 extern char *g_hero_l05_moby;
-extern TableEntry *g_path_l05_entry_table MACRO_ADDR;
+extern PathEntryEntryData *g_path_l05_entry_table MACRO_ADDR;
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 extern VecQuad g_ship_saved_position MACRO_ADDR;
 extern VecQuad g_ship_saved_matrix_row0 MACRO_ADDR;
@@ -27,7 +24,7 @@ void ship_save_transform_state_pal(void)
     g_ship_saved_matrix_row1 = *(VecQuad *)(state + 0x10);
     g_ship_saved_matrix_row2 = *(VecQuad *)(state + 0x20);
     {
-        char *sub = g_path_l05_entry_table[*(short *)(state + 0x84)].row;
+        char *sub = g_path_l05_entry_table[*(short *)(state + 0x84)].entry;
         char *dst = g_feltzin_target_mobys + (*(int *)(sub + 0x20) << 8) + 0x10;
 
         *(VecQuad *)dst = *(VecQuad *)(state + 0x30);

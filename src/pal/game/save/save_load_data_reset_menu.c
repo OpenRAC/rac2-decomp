@@ -2,15 +2,9 @@
 #include "structs/memcard.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
+#include "structs/disc_table.h"
 
-typedef struct {
-    char pad_00[0x32C];
-    int f32C;
-    char pad_330[0x10];
-    int f340;
-    int f344;
-} Table;
-extern Table g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern char g_is_pal_video[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_iop_block_table __attribute__((sda));
@@ -27,9 +21,9 @@ void save_load_game_data_reset_menu_pal(void)
     char *p;
     char *data;
 
-    mem_compute_sized_offset(g_copy_setup_data.f344 << 11, &p);
+    mem_compute_sized_offset(g_disc_table.new_game.size << 11, &p);
     snd_pump_music_and_disc_read(1);
-    load_read_disc_with_pause((int)p, g_copy_setup_data.f340 + g_copy_setup_data.f32C, g_copy_setup_data.f344);
+    load_read_disc_with_pause((int)p, g_disc_table.new_game.sector + g_disc_table.misc_base, g_disc_table.new_game.size);
     data = p;
     data += *(int *)(data + 0x10);
     mem_copy_aligned(buf, g_is_pal_video, 40);

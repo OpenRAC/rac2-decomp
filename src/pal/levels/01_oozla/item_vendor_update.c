@@ -58,7 +58,7 @@ extern s32 g_hero_l01_control_mode MACRO_ADDR;
 extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
-} D_L01_001B22A0 MACRO_ADDR;
+} g_cutscene_trigger_state MACRO_ADDR;
 
 extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);

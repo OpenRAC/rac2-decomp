@@ -12,6 +12,7 @@
 #include "game/animation.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "globals/megaturret_list.h"
 typedef Moby ProjectileObject;
 typedef struct {
     Vec4f velocity, initial, previous, next;
@@ -30,8 +31,7 @@ extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __
 extern Moby *g_turret_target_moby;
 extern int g_surface_height_tiles __attribute__((sda));
 extern int g_surface_box_count;
-typedef struct { int owners[64]; int active[64]; int extra[8]; int count, flag, limit; } ProjectileManager;
-extern ProjectileManager g_megaturret_list;
+extern MegaturretList g_megaturret_list;
 extern Moby *g_megaturret_ride_mobys[];
 extern Vec3f g_megaturret_ride_offsets[];
 extern void projectile_cleanup_table_2(void);

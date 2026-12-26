@@ -7,6 +7,8 @@
 #include "game/animation.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/path_entry_entry.h"
+#include "globals/camera_override_slot.h"
 
 #include "pvars/ant_bridge.h"
 #include "pvars/three_scroll_offsets.h"
@@ -40,10 +42,6 @@ void fan_l03_update(Moby *moby)
 }
 
 extern void moby_build_effect_packet(char *a0);
-extern char *func_3113F0(s32 a0);
-extern void func_32AA20(char *a0, char *a1);
-extern f32  func_2EF670(f32 a0, f32 a1);
-extern f32  func_2EF110(f32 *a0);
 
 extern f32 g_fan_float_table[] SDATA(D_L03_001B0350);
 extern f32 g_trail_projectile_scale __attribute__((sda));
@@ -84,31 +82,11 @@ void UpdateThreeScrollOffsets(Moby *moby)
 }
 
 /* spawns the actor and seeds its aim from the caller's vector */
-/* The object the level's state points at: the retail writes six floats, a run
-   of bytes and shorts, and two counters into it. */
-typedef struct {
-    f32 f00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    f32 f10;
-    f32 f14;
-    u8  b18;
-    u8  b19;
-    u16 h1A;
-    u16 pad1C;
-    u8  b1E;
-    u8  b1F;
-    u8  pad20[0x10];
-    u16 h30;
-    u16 h32;
-    s32 i34;
-} ObjectView;
 
 /* The object pointer is small data (the retail reaches it through $gp in
    ordinary flow, not only in a delay slot), the state word is not: the retail
    reads it with an absolute lui/%lo pair and clears it from a delay slot. */
-extern ObjectView *g_camera_override_slot __attribute__((sda));
+extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
 
 extern u8  *g_moby_record_base;
@@ -232,20 +210,20 @@ void shared_record_reset_update(char *moby)
         u32 pending = g_shared_record_pending;
 
         if (pending == 0) {
-            g_camera_override_slot->f00 = -1.0f;
-            g_camera_override_slot->f04 = -1.0f;
-            g_camera_override_slot->f08 = -1.0f;
-            g_camera_override_slot->f0C = -1.0f;
-            g_camera_override_slot->f10 = -1.0f;
-            g_camera_override_slot->f14 = -1.0f;
-            g_camera_override_slot->b18 = 0;
-            g_camera_override_slot->b19 = 0;
-            g_camera_override_slot->h1A = 0;
-            g_camera_override_slot->b1E = 0;
-            g_camera_override_slot->b1F = 0;
-            g_camera_override_slot->h30 = 0;
-            g_camera_override_slot->i34 = 6;
-            g_camera_override_slot->h32 = 120;
+            g_camera_override_slot->unk_000 = -1.0f;
+            g_camera_override_slot->unk_004 = -1.0f;
+            g_camera_override_slot->unk_008 = -1.0f;
+            g_camera_override_slot->f0_c = -1.0f;
+            g_camera_override_slot->unk_010 = -1.0f;
+            g_camera_override_slot->unk_014 = -1.0f;
+            g_camera_override_slot->unk_018 = 0;
+            g_camera_override_slot->unk_019 = 0;
+            g_camera_override_slot->h1_a = 0;
+            g_camera_override_slot->b1_e = 0;
+            g_camera_override_slot->b1_f = 0;
+            g_camera_override_slot->unk_030 = 0;
+            g_camera_override_slot->unk_034 = 6;
+            g_camera_override_slot->unk_032 = 120;
         } else {
             g_shared_record_pending = 0;
         }
@@ -265,12 +243,7 @@ typedef struct {
     f32 f20;
 } L03_22C8State;
 
-typedef struct {
-    u32 field00;
-    u8 pad04[0xC];
-} L03_22C8Entry;
-
-extern L03_22C8Entry *g_path_l03_entry_table[];
+extern PathEntryEntry *g_path_l03_entry_table[];
 extern void cam_compute_aim_and_angles(char *a0, f32 *a1, f32 *a2);
 extern f32 math_approach_target_with_direction_mode(char *a0, f32 a3, f32 *a1, f32 a4, f32 a5, f32 a6, s32 a2);
 
@@ -297,7 +270,7 @@ void camera_trigger_area_update(Moby *moby)
         }
         break;
     case 1:
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) != 0) {
+        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->unk_000) != 0) {
             SetCamera5Pose(g_camera_pose_buffer, g_camera_pose_buffer + 0x10, 1, 0, 0);
             moby_set_state(moby, 2, -1);
         }
@@ -316,7 +289,7 @@ void camera_trigger_area_update(Moby *moby)
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, target_angles[1], &vars->unk_1C, turn_rate, turn_rate, one, 0);
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, target_angles[2], &vars->unk_20, turn_rate, turn_rate, one, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) == 0) {
+        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->unk_000) == 0) {
             cam_set_mode_state(1);
             moby_set_state(moby, 1, -1);
         }

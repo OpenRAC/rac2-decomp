@@ -9,7 +9,7 @@
 
 /* g_nGameState (symbol_addrs): read once through $gp, once by its absolute address. */
 extern int g_current_game_mode;
-extern int D_001A8BB0_gp SDATA(D_001A8BB0);
+extern int g_current_game_mode_gp SDATA(D_001A8BB0);
 extern short g_hero_moby_default[];
 /* Two GP-addressed tables: a 32-byte block copied into the packet, and four row vectors. */
 extern char g_ground_shadow_header[32] SDATA(D_001ABF90);
@@ -37,7 +37,7 @@ void gfx_draw_ground_shadow(Moby *object)
     scale_vector(projected, object, 0.0009765625f);
     if (bsphere_check_alpha(projected, &alpha, 32.0f) < 0)
         return;
-    if (D_001A8BB0_gp == 6 && g_hero_moby_default[16] == 1 && g_hero_moby_default[17] >= 151) {
+    if (g_current_game_mode_gp == 6 && g_hero_moby_default[16] == 1 && g_hero_moby_default[17] >= 151) {
         alpha -= (g_hero_moby_default[17] - 150) * 4;
         if (alpha <= 0)
             return;

@@ -25,7 +25,7 @@ void boss_turret_update_pal(Moby *moby)
     if (moby->state_time < 0xFFFF) ++moby->state_time;
     snivelak_sync_child(moby);
     if (!state->joint7_part.attached) AttachManipulator(moby, 7, &state->joint7_part);
-    build_axis_rotation_quaternion(state->joint7_part.quat, 2, state->part_heading);
+    build_axis_rotation_quaternion(state->joint7_part.quat.f, 2, state->part_heading);
     state->part_heading = fast_subtract_rotations(state->part_heading, 0.49916422f);
     if (state->third_part_lost) {
         make_hit_descriptor(query, moby, 1, moby->rot_rows[2], 10.0f);

@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/dobbo_flags.h"
 
 /* target_mover_update of mob_list_update_flags.c, in a unit of its own: its MACRO_ADDR declarations of
    g_current_map_index and the record bases are not the ones the rest of that file uses. Retail reads each
@@ -10,11 +11,6 @@
    reorg puts the load in a branch delay slot; a single MACRO_ADDR declaration gives exactly that
    mix (docs/build/compiler-notes.md, small data). */
 
-/* The trailing flags have no measured fixed extent. */
-typedef struct {
-    unsigned char padding[0x464];
-    unsigned char active[0];
-} DobboFlags;
 extern DobboFlags g_dobbo_flags;
 /* One 1 KB table per planet, a 3-bit count in each nibble; the low bit of the number picks it. */
 extern u8 g_moby_nibble_table[];
@@ -44,7 +40,6 @@ typedef struct {
    member lets retail's later loads of the record base (a scalar global) be scheduled before it. */
 extern Moby *g_moby_record_table MACRO_ADDR; /* the level's mobys, 0x100 bytes each */
 
-
 /* A moby that glides to a target point once another moby arms it, and stays there afterwards.
    State 0 records where it starts; if it was triggered before (its flag byte, or its count in
    g_moby_nibble_table) it is put on the target at once (state 3), otherwise it waits (state 1). State 1
@@ -71,7 +66,7 @@ void target_mover_update(Moby *moby) {
         qcopy_nc(vars->rot, moby->rot);
         id = (u16)moby->uid;
         /* The byte is read once, ahead of the odd/even test, and each arm tests its own nibble. */
-        if (g_dobbo_flags.active[(s16)id]
+        if (g_dobbo_flags.spent[(s16)id]
             || (bits = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)],
                 (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
             qcopy_nc(moby->position, g_dobbo_point_table[vars->point].pos);

@@ -3,17 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-
-/* The part of the player's numbers that this file reads. */
-typedef struct {
-    u8 unk_00[0x0A];
-    /* 0x0A */ u8 has_double_bolts; /* (assumed) */
-    /* 0x0B */ u8 has_double_bolts_2; /* the same, and it also doubles the cap on the scaled amount (assumed) */
-    u8 unk_0C[0x08];
-    /* 0x14 */ s32 bolts;
-    u8 unk_18[0x1A];
-    /* 0x32 */ u8 bolt_multiplier; /* 0: none (assumed) */
-} PlayerStats;
+#include "globals/player_stats.h"
 
 /* The flags of part_spawn_bolt_pickups. */
 #define BOLTS_LIMIT_COUNT 8 /* at most max_count pickups; the player gets the rest at once */
@@ -80,14 +70,14 @@ void part_spawn_bolt_pickups(Moby *moby, int low, int high, int flags, int path,
         low = 1;
     }
     value = math_random_int_below(high - low + 1) + low;
-    if (g_player_stats.has_double_bolts || g_player_stats.has_double_bolts_2) {
+    if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) {
         value *= 2;
     }
     if ((value < 500) && is_scaled && g_level_idle_frame_counts[g_current_map_index]) {
         /* Bolts a minute: 3600 frames. */
         int rate = g_level_bolt_scores[g_current_map_index] * 3600 / g_level_idle_frame_counts[g_current_map_index];
 
-        if (g_player_stats.has_double_bolts || g_player_stats.has_double_bolts_2) {
+        if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) {
             rate /= 2;
         }
 #define TARGET ((int)g_overlay_bolt_target_rate)
@@ -170,10 +160,10 @@ void part_spawn_bolt_pickups(Moby *moby, int low, int high, int flags, int path,
         }
 #undef TAKE
 #undef TAKE_MIN
-        if (g_player_stats.bolt_multiplier) {
-            remaining /= g_player_stats.bolt_multiplier;
+        if (g_player_stats.multiplier) {
+            remaining /= g_player_stats.multiplier;
         }
-        g_player_stats.bolts += remaining;
+        g_player_stats.extra += remaining;
     } else {
 #define SPLIT(n, worth)               \
     if (remaining >= worth) {         \

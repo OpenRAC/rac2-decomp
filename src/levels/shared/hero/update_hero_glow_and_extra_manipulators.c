@@ -4,31 +4,18 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/moby_blocks.h"
+#include "structs/hero.h"
 
-/* Four additional hero manipulators, each with a 0x40-byte record. */
-typedef struct {
-    unsigned char type, attached, pad2, absolute;
-    unsigned char pad4[8];
-    float blend;
-    VecQuad quat, scale, translation;
-} Manip5840;
-typedef struct {
-    unsigned char pad[0x1080];
-    Manip5840 effects[4];
-    unsigned char pad1180[0xC];
-    short delay, timer;
-    unsigned char pad1190[0x24FC - 0x1190];
-    short disabled;
-} Hero5840;
-extern Hero5840 g_hero;
+extern Hero g_hero;
 extern unsigned char g_cheat_big_head_clank;
-extern float g_glow_scale SDATA(D_L00_001A7CF8);
+extern float g_big_head_clank_scale SDATA(D_L00_001A7CF8);
 extern int g_frame_l00_counter;
-extern VecQuad g_hero_effect_quat_table[4] SDATA(D_L00_001A7E60);
-extern VecQuad g_hero_effect_scale_table[4] SDATA(D_L00_001A7EA0);
-extern VecQuad g_hero_effect_translation_table[4] SDATA(D_L00_001A7EE0);
-extern int g_hero_effect_manipulator_ids[4] SDATA(D_L00_001A7F20);
-extern float g_hero_effect_blend_table[22];
+extern VecQuad g_clank_blink_quaternions[4] SDATA(D_L00_001A7E60);
+extern VecQuad g_clank_blink_scales[4] SDATA(D_L00_001A7EA0);
+extern VecQuad g_clank_blink_translations[4] SDATA(D_L00_001A7EE0);
+extern int g_clank_blink_joints[4] SDATA(D_L00_001A7F20);
+extern float g_clank_blink_blend_by_frame[22];
 
 /* Update the hero glow and initialize, fade or detach four extra manipulators.
  * Adapted from RAC1's update_hero_glow_and_extra_manipulators
@@ -40,9 +27,9 @@ void UpdateHeroGlowAndExtraManipulators(void) {
     int alpha, green_base, red_wave, red, blue, green, green_offset, red_offset, blue_offset, period;
     float normalized, wave, amplitude;
     if (g_cheat_big_head_clank)
-        ApproachValue(&g_glow_scale, 1.8f, 0.05f);
+        ApproachValue(&g_big_head_clank_scale, 1.8f, 0.05f);
     else
-        ApproachValue(&g_glow_scale, 1.0f, 0.05f);
+        ApproachValue(&g_big_head_clank_scale, 1.0f, 0.05f);
     hero0 = (unsigned char *)&g_hero;
     if ((unsigned int)(hero0[0x22B4] - 1) < 2)
         object = *(unsigned char **)(hero0 + 0x2290);
@@ -98,28 +85,28 @@ void UpdateHeroGlowAndExtraManipulators(void) {
         *(short *)(hero2 + 0x118C) = math_random_int_range(50, 200);
         *(short *)(hero2 + 0x118E) = 1;
     }
-    if (g_hero.timer == 0) return;
-    g_hero.timer++;
-    if (g_hero.timer > 21) g_hero.timer = 0;
-    if (g_hero.timer == 0) {
+    if (g_hero.clank_blink_phase == 0) return;
+    g_hero.clank_blink_phase++;
+    if (g_hero.clank_blink_phase > 21) g_hero.clank_blink_phase = 0;
+    if (g_hero.clank_blink_phase == 0) {
         int i;
         for (i = 0; i < 4; i++)
-            if (g_hero.effects[i].attached)
-                moby_detach_manipulator((char *)object, (char *)&g_hero.effects[i]);
+            if (g_hero.clank_manipulators[i].attached)
+                moby_detach_manipulator((char *)object, (char *)&g_hero.clank_manipulators[i]);
     } else {
         int i, j;
-        const VecQuad *scale = g_hero_effect_scale_table;
+        const VecQuad *scale = g_clank_blink_scales;
         for (i = 0; i < 4; scale++, i++) {
-            if (!g_hero.effects[i].attached) {
-                AttachManipulator(object, g_hero_effect_manipulator_ids[i], (unsigned char *)&g_hero.effects[i]);
-                g_hero.effects[i].absolute = 1;
-                qcopy(&g_hero.effects[i].quat, &g_hero_effect_quat_table[i]);
-                qcopy(&g_hero.effects[i].scale, scale);
-                qcopy(&g_hero.effects[i].translation, &g_hero_effect_translation_table[i]);
-                FastVecScale(&g_hero.effects[i].translation, &g_hero.effects[i].translation, object->scale);
+            if (!g_hero.clank_manipulators[i].attached) {
+                AttachManipulator(object, g_clank_blink_joints[i], (unsigned char *)&g_hero.clank_manipulators[i]);
+                g_hero.clank_manipulators[i].absolute = 1;
+                qcopy(&g_hero.clank_manipulators[i].quat.q, &g_clank_blink_quaternions[i]);
+                qcopy(&g_hero.clank_manipulators[i].scale.q, scale);
+                qcopy(&g_hero.clank_manipulators[i].offset.q, &g_clank_blink_translations[i]);
+                FastVecScale(&g_hero.clank_manipulators[i].offset.q, &g_hero.clank_manipulators[i].offset.q, object->scale);
             }
         }
         for (j = 0; j < 4; j++)
-            g_hero.effects[j].blend = g_hero_effect_blend_table[g_hero.timer];
+            g_hero.clank_manipulators[j].blend = g_clank_blink_blend_by_frame[g_hero.clank_blink_phase];
     }
 }

@@ -12,13 +12,6 @@
  * block merge it leaves the CSE block boundary that keeps the second saved copy of the target
  * position and the 0x80 frame. */
 
-
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0xE0];
-} Entity;
-
 typedef struct {
     u8 pad000[0x134];
     float turnRate;
@@ -26,17 +19,15 @@ typedef struct {
     s32 group;
 } AimState;
 
-
 /* Encoded entity id lists per group, the entity pool pointer and the group count. */
 extern u16 *g_group_id_lists[];
-extern Entity *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit __attribute__((sda));
 
 /* Range, cone angle and turn angle (degrees) of this variant. */
 extern float g_enemy_aim_max_distance __attribute__((sda));
 extern float g_enemy_l11_aim_cone_degrees __attribute__((sda));
 extern float g_enemy_aim_turn_degrees __attribute__((sda));
-
 
 /* Looks for an entity of the object's group that is in range and inside its view cone, and if
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */
@@ -46,7 +37,7 @@ s32 enemy_aim_at_group_entity_in_cone_short(Moby *obj)
     float copy[4];
     float vec[4];
     u16 *ids;
-    Entity *entity;
+    Moby *entity;
     float savedTurnRate;
     float angle;
     float turn;

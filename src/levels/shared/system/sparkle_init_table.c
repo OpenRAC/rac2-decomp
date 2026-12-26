@@ -1,20 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/flare_state.h"
 /* sparkle_init_table: seed the sparkle table (owner, per-slot colour, life, phase and scale).
  * The grey base colour is a local set after the index, so each case adds it in its own register. */
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-typedef struct {
-    void *owner;
-    int active;
-    char pad08[8];
-    short size[16];
-    short life[16];
-    unsigned int color[16];
-    float phase[16];
-    float scale[16];
-} Sparkle;
-extern Sparkle g_flare_state;
+extern FlareState g_flare_state;
 /* Sets up the table of sparkles once: each gets a random colour, lifetime, phase and size. */
 void sparkle_init_table(void *owner)
 {
@@ -23,7 +14,7 @@ void sparkle_init_table(void *owner)
     int green;
     float value;
     if (g_flare_state.active == 1) return;
-    g_flare_state.owner = owner;
+    g_flare_state.target = owner;
     g_flare_state.active = 1;
     i = 1;
     grey = 0x202080;
@@ -40,16 +31,16 @@ void sparkle_init_table(void *owner)
             g_flare_state.color[i] = (component << 16) + green + intensity; break;
         default: g_flare_state.color[i] = grey; break;
         }
-        g_flare_state.life[i] = math_random_int_below(30) / 10 + 1;
+        g_flare_state.texture[i] = math_random_int_below(30) / 10 + 1;
         value = math_random_float_range(-0.95f, 2.4f);
-        g_flare_state.phase[i] = value;
+        g_flare_state.offset[i] = value;
         value = math_fabs(FastCos(FastNormalizeAngle(value + 1)));
         g_flare_state.scale[i] = value * value * value * 1.4f;
-        g_flare_state.size[i] = 32;
+        g_flare_state.alpha[i] = 32;
     }
-    g_flare_state.phase[0] = -1;
+    g_flare_state.offset[0] = -1;
     g_flare_state.scale[0] = 2;
     g_flare_state.color[0] = 0x808080;
-    g_flare_state.life[0] = 0;
-    g_flare_state.size[0] = 127;
+    g_flare_state.texture[0] = 0;
+    g_flare_state.alpha[0] = 127;
 }

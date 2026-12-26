@@ -1,8 +1,8 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 typedef struct {
     float unk0;
@@ -24,7 +24,7 @@ typedef struct {
     float v98;
     float v9C;
 } Locals;
-extern CameraShake g_active_camera;
+extern CameraSystem g_active_camera;
 extern float g_projection_scale[];
 
 /* Converts a point in the world into a screen position and depth. */
@@ -36,9 +36,9 @@ void gfx_project_world_point_to_screen(ScreenPoint *screen_out, void *world_pos)
     float x;
 
     set_identity_matrix(&L);
-    L.v30 = -g_active_camera.position[0] * 1024.0f;
-    L.v34 = -g_active_camera.position[1] * 1024.0f;
-    L.v38 = -g_active_camera.position[2] * 1024.0f;
+    L.v30 = -g_active_camera.pos[0] * 1024.0f;
+    L.v34 = -g_active_camera.pos[1] * 1024.0f;
+    L.v38 = -g_active_camera.pos[2] * 1024.0f;
     multiply_matrix(&L.v40, (char *)&g_active_camera + 0x40, &L);
     FastVecScale(&L.blk80, world_pos, 1024.0f);
     L.v8C = 1.0f;

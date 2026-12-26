@@ -1,32 +1,12 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "game/hero.h"
+#include "globals/hero_state_target_view.h"
+#include "globals/item_matrix_buffers.h"
 
-typedef struct {
-    unsigned char pad0[0xE98];
-    char *objects[2];
-    int unused;
-    int pending;
-    unsigned char pad1[0x2290 - 0xEA8];
-    int resource;
-    unsigned char pad2[0x22B4 - 0x2294];
-    unsigned char disabled;
-    unsigned char pad3[3];
-    unsigned char enabled;
-    unsigned char pad4;
-    unsigned char active;
-    unsigned char mode;
-} StateAF3D8;
-
-
-typedef struct {
-    char first[0x600];
-    char second[0x600];
-} BufferAF3D8;
-
-extern StateAF3D8 g_hero_state_target_view;
+extern HeroStateTargetView g_hero_state_target_view;
 extern int g_hero_item_anim_ids[2] __attribute__((sda));
-extern BufferAF3D8 g_item_matrix_buffers[];
+extern ItemMatrixBuffers g_item_matrix_buffers[];
 extern char *ref_L00_002AF3D8_0(int, int);
 extern void ref_L00_002AF3D8_1(int, void *, int, int, int, int);
 

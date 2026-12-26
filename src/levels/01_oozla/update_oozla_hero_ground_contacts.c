@@ -7,21 +7,11 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* Adapted from public OpenRAC/rac1-decomp hero_collision.c (GPL-3.0), with the
  * Going Commando field offsets and its additional gravity modes. */
-typedef union { float f[4]; int i[4]; } Vec4;
-
-
-/* The result of the last collision query. */
-typedef struct {
-    u8 pad0[0x18];
-    void *moby;                     /* 0x18: 0 for level geometry */
-    int count;                      /* 0x1C */
-    Vec4 point;                     /* 0x20 */
-    u8 pad30[0x40 - 0x30];
-    Vec4 normal;                    /* 0x40 */
-} CollisionHit;
 extern CollisionHit g_collision_l01_hit;
 
 extern int g_current_map_index;
@@ -107,7 +97,7 @@ void UpdateOozlaHeroGroundContacts(void)
         if (info != 0 && (*(int *)(info + 0x3C) & 8))
             g_hero.on_no_walk_moby = 1;
     }
-    if (g_collision_l01_hit.count > 0) {
+    if (g_collision_l01_hit.surface > 0) {
         qcopy((Vec4 *)g_hero.ground_point, &g_collision_l01_hit.point);
         g_hero.ground_z = g_collision_l01_hit.point.f[2];
         if (g_hero_input_lock)

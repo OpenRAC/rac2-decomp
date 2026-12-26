@@ -6,9 +6,6 @@
 
 extern void moby_init_controller_params_pal();
 extern void moby_update_sway_pal(char *a0, char *a1, s32 a2);
-extern s32  func_32AB10(char *a0);
-extern s32  func_360A80(s32 a0, s32 a1, char *a2);
-extern s32  func_312898(s32 a0, s32 a1, void *a2);
 extern u8  *g_moby_record_base;
 extern u8   g_clank_scene_done_flag;
 extern u8   g_remote_view_done_flag;

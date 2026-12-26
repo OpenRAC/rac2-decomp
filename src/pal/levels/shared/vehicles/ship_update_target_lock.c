@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/save.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -16,7 +17,7 @@ typedef struct ShipVars {
 } ShipVars;
 
 extern void *ship_find_lock_target(void *,void *,void *);
-extern char g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));
 extern int g_feltzin_mission_index;
@@ -26,17 +27,16 @@ void ship_update_target_lock_pal(Moby *object)
 {
     float delta[4];
     ShipVars *state=object->pvars;
- int index=slot_find_active_in_chain(1);
-    char *table;
+ int index=slot_find_active_in_chain(SHIP_ITEM_MISSILE);
     int limit;
     Moby *target;
     float *health;
     float length,dot;
-    if(index<0 || *(int *)((table=g_spawn_entry_table)+index*40+20)<=0) {
+    if(index<0 || g_ship_items_l05[index].ammo<=0) {
         state->target=0; state->next_target=0; state->unk_1C=0;
         return;
     }
-    limit=((s32)(*(int *)(table+0x168)?g_ship_lock_duration_alt:g_ship_lock_duration_normal) * 5 + 2) / 6;
+    limit=((s32)(g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active?g_ship_lock_duration_alt:g_ship_lock_duration_normal) * 5 + 2) / 6;
     target=(char *)state->target;
     if(!target) {
         char *next_target;

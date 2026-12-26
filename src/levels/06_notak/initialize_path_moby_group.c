@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "globals/moby_entry_data.h"
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "pvars/group_switch.h"
 #include "structs/moby.h"
@@ -8,8 +9,7 @@
 extern float g_bob_l06_amplitude __attribute__((sda));
 
 extern unsigned short *g_group_l06_id_lists[];
-typedef struct { char prefix[0x68]; char *state; char tail[0x94]; } PathMoby;
-extern PathMoby *g_moby_l06_table;
+extern MobyEntryData *g_moby_l06_table;
 extern char *g_path_list[];
 /* Tuning ranges, read only here. The upper bounds are read-only declarations: retail schedules
    their loads ahead of the stores before them and keeps them absolute; the lower bounds go to

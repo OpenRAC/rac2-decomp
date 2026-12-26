@@ -5,17 +5,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 
-typedef struct {
-    unsigned char pad_000[0x18];
-    int object_18;
-    unsigned char pad_01C[4];
-    float vector_20[4];
-} L00AimState;
 extern char *large_spark_trail_create_pal(char *, char *, char *, int);
 extern int StartAttachedEffect_pal(int, int, char *);
 extern unsigned char g_ray_weapon_index;
-extern L00AimState g_collision_result;
+extern CollisionHit g_collision_result;
 
 /* Fires a shot from the origin toward the target and, if it hits something, damages it. Damage drops with distance. */
 int weapon_fire_damage_ray_pal(char *source, char *origin, char *target, HitInfo *result)
@@ -31,11 +26,11 @@ int weapon_fire_damage_ray_pal(char *source, char *origin, char *target, HitInfo
     if (CollLine(origin, target, 0x10, (int)g_hero.moby, 0) != 0) {
         FastVecSub(direction, target, origin);
         vec_scale_to_length(direction, direction, 1.0f);
-        FastVecSub(direction, (char *)g_collision_result.vector_20, origin);
-        large_spark_trail_create_pal(origin, direction, (char *)g_collision_result.vector_20, 1);
-        if (g_collision_result.object_18 != 0) {
+        FastVecSub(direction, (char *)g_collision_result.point.f, origin);
+        large_spark_trail_create_pal(origin, direction, (char *)g_collision_result.point.f, 1);
+        if (g_collision_result.moby != 0) {
             saved = (&g_weapon_l00_table[g_ray_weapon_index])->damage;
-            distance = fast_vec_dist((char *)g_collision_result.vector_20, origin);
+            distance = fast_vec_dist((char *)g_collision_result.point.f, origin);
             if (distance < 10.0f) {
                 result->damage = saved;
             } else if (distance < 14.0f) {
@@ -45,10 +40,10 @@ int weapon_fire_damage_ray_pal(char *source, char *origin, char *target, HitInfo
             } else {
                 result->damage = saved * 0.125f;
             }
-            QueueMobyImpact(g_collision_result.object_18, result);
-            StartAttachedEffect_pal(g_collision_result.object_18, 0x44, source);
+            QueueMobyImpact(g_collision_result.moby, result);
+            StartAttachedEffect_pal(g_collision_result.moby, 0x44, source);
         }
-        hit_object = g_collision_result.object_18;
+        hit_object = g_collision_result.moby;
     } else {
     FastVecSub(direction, target, origin);
     large_spark_trail_create_pal(origin, direction, target, 0);

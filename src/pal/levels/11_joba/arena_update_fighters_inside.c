@@ -14,8 +14,6 @@
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
-extern s32 func_417238(s32);
-extern s32 func_417270(s32);
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table;
 extern void smasher_robot_deactivate(u8 *);

@@ -9,9 +9,6 @@
 #include "structs/hero.h"
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
-extern s32 func_3120A8(void *a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5,
-                      u32 a6, f32 f12, f32 f13);
-extern s32 func_355780(u32 a0, u32 a1, void *a2);
 extern u8 *D_L01_001B255C_sda[] __attribute__((sda));
 extern u8 *g_path_l01_table[];
 extern u8 *g_moby_l01_table __attribute__((sda));

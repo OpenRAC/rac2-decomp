@@ -5,7 +5,7 @@
 #include "structs/vector.h"
 #include "pvars/effect.h"
 #include "game/render.h"
-
+#include "globals/ring_entry.h"
 
 /* A quadword vector: .q moves all four floats at once. */
 
@@ -20,16 +20,7 @@ typedef struct {
     u64 alpha;                  /* 0x88: GS ALPHA blend (0x48 additive, 0x44 normal) */
 } EffectQuad;
 
-
-typedef struct {
-    int f00;
-    short age;                  /* 0x04: frames */
-    u16 f06;
-    short active;               /* 0x08 */
-    short f0A;
-} Ring;
-
-extern Ring g_ring_table[10];
+extern RingEntry g_ring_table[10];
 /* These vectors are outside small data even in this unit's G64 profile. */
 extern Vec4 g_camera_l00_position __attribute__((section(".data")));    /* the point the quads face */
 extern float g_ring_growth_rate[] __attribute__((sda));     /* [0]: 1 / ring growth time */
@@ -108,7 +99,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
         for (i = 0; i < 10; ++i) {
             if (!g_ring_table[i].active)
                 continue;
-            t = IntToFloat(g_ring_table[i].age) * g_ring_growth_rate[0];
+            t = IntToFloat(g_ring_table[i].counter) * g_ring_growth_rate[0];
             if (t > 1.0f)
                 t = 1.0f;
             size = g_ring_start_size + (g_ring_end_size - g_ring_start_size) * t;

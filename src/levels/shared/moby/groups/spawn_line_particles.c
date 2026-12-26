@@ -6,11 +6,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/part_tex_by_type.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
-extern ParticleResources g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about
    0.4 units apart over the length at +0x18 of the object's state, each with a random spin,

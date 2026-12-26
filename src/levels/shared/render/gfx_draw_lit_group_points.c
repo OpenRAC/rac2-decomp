@@ -2,11 +2,11 @@
  * The local snapshots remain complete 16-byte vectors in the stack workspace.
  */
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw13Vars {
@@ -28,8 +28,7 @@ typedef struct GfxDraw13Vars {
     /* 0x6C */ s32 unk_6C;
 } GfxDraw13Vars;
 
-
-extern CameraPosition g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 extern void gfx_append_point_and_color(char *, int *, char *, int *, int *);
 extern void DrawOffsetBillboardBatch(int, void *, void *, float, float);
@@ -80,7 +79,7 @@ void gfx_draw_lit_group_points(Moby *obj)
             gfx_append_point_and_color(group_point, (int *)&vars->unk_30, buf0, (int *)buf1, &count);
             continue;
         }
-        FastVecSub(scratch, (char *)&g_camera_l00_state.position[0], group_point);
+        FastVecSub(scratch, (char *)&g_camera_l00_state.pos[0], group_point);
         vec_scale_to_length(scratch, scratch, 1.0f);
         *(VecQuad *)facing_base = 0;
         *(float *)(facing_base + 0) = vars->unk_40;

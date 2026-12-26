@@ -5,21 +5,20 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
+#include "structs/usage_stat.h"
 
 /* visibomb_gun_update_us2, the v2.00 copy of visibomb_gun_update: the same C with one test added
- * after the level 111/98 gate, on g_hero_scalar_transition_value. */
+ * after the level 111/98 gate, on g_level_black_fade. */
 #include "pvars/visibomb_gun.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
-/* Partial resident view: only fields observed by the launch gate are named. */
-typedef struct { char pad00[0xA8]; u16 launches; char padAA[2]; u32 best_time, mask; } LaunchStats;
-extern LaunchStats g_statistics_table;
+extern UsageStat g_statistics_table[];
 extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
 extern u32 g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
-extern float g_hero_scalar_transition_value __attribute__((sda));
+extern float g_level_black_fade __attribute__((sda));
 extern char *visibomb_create_missile(char *, char *, float, float);
 /* Starts the tether when the shared input and movement gates permit it. */
 void visibomb_gun_update_us2(Moby *actor) {
@@ -36,7 +35,7 @@ void visibomb_gun_update_us2(Moby *actor) {
     else g_hero.weapon_cooldown = 40;
     if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state->fire_delay || state->missile || g_hero.item_use_locked) goto finish;
     if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
-    if (g_hero_scalar_transition_value != 0.0f) goto finish;
+    if (g_level_black_fade != 0.0f) goto finish;
     if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 23) goto finish;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == 0x13E || g_hero.ground_moby->oclass == 0x46F) && ready) goto finish;
     if (weapon_spend_ammo(-1, 1)) {
@@ -53,11 +52,11 @@ void visibomb_gun_update_us2(Moby *actor) {
         if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 0);
         level_start_timed_object_once();
         *(char **)&state->missile = visibomb_create_missile(actor, (char *)point, heading, pitch);
-        if (g_statistics_table.launches < 0xFFFF) g_statistics_table.launches++;
+        if (g_statistics_table[14].count < 0xFFFF) g_statistics_table[14].count++;
         now = g_frame_counter;
-        if (g_statistics_table.best_time < now) g_statistics_table.best_time = now;
-        g_statistics_table.mask |= 1U << g_current_map_index[0];
-        g_statistics_table.mask |= 0x80000000;
+        if (g_statistics_table[14].last_time < now) g_statistics_table[14].last_time = now;
+        g_statistics_table[14].level_mask |= 1U << g_current_map_index[0];
+        g_statistics_table[14].level_mask |= 0x80000000;
         state->fire_delay = 60;
         goto finish;
     }

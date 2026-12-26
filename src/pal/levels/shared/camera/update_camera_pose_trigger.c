@@ -6,6 +6,7 @@
 #include "game/camera.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "globals/level_save_state_backup.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -45,13 +46,13 @@ typedef struct {
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern struct { u8 header[0x464]; u8 collected[0]; } g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_save_state_backup;
 extern int ref_L01_00394240_00 MACRO_ADDR;
 extern int g_camera_lock_flag[] __attribute__((sda));
 extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
-} D_L01_001B22A0 MACRO_ADDR;
+} g_cutscene_trigger_state MACRO_ADDR;
 extern int g_camera_reset_flag NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
@@ -80,7 +81,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
         }
         break;
     case 1:
-        if (g_level_save_state_backup.collected[(s16)moby->save_index]) goto saved_state;
+        if (g_level_save_state_backup.locked[(s16)moby->save_index]) goto saved_state;
         saved = g_moby_nibble_table[((s16)moby->save_index >> 1) + (g_current_map_index[0] << 10)];
         if (moby->save_index & 1) {
             if ((saved >> 4) & 7) goto saved_state;

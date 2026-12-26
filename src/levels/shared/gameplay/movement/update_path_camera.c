@@ -6,12 +6,12 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/cam_route_entry.h"
 
 /* UpdatePathCamera (-g: its line labels give the nop pair before both div.s).
    Samples the camera's projected paths for the settings entry's mode, smooths
    the position and builds the camera frame.  The types differ from those of
    cam_path_start.c, hence a unit of its own. */
-
 
 typedef struct { int count; int reserved[3]; Vec4 point[0]; } CameraPath;
 typedef struct { int index; float distance; } PathCursor;
@@ -22,14 +22,8 @@ extern int g_current_map_index __attribute__((sda));
 
 extern float g_camera_axis_vector[4];
 extern char *g_cam_settings_table[] __attribute__((sda));
-typedef struct {
-    char unknown00[0x10];
-    CameraPath *path;
-    char unknown14[0xC];
-} CameraRouteRecord;
-extern CameraRouteRecord *g_cam_route_table __attribute__((sda));
+extern CamRouteEntry *g_cam_route_table __attribute__((sda));
 extern CameraPath *g_guard_path_table[];
-
 
 typedef struct { char pad0[0x38]; float sample_distance; } CameraSettings;
 

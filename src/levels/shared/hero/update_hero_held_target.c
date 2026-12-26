@@ -9,7 +9,7 @@
 #include "game/animation.h"
 
 
-extern unsigned char g_movie_seen_flags[] __attribute__((sda));
+extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern unsigned int g_pad_pressed_flags;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -29,7 +29,7 @@ void UpdateHeroHeldTarget(void)
     int screen = hero->items[0].item_id;
     Moby *object;
 
-    if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || hero->state.current == HERO_STATE_RIDE) {
+    if (screen < 0 || !(g_weapon_mods_owned[screen] & 0x20) || hero->state.current == HERO_STATE_RIDE) {
         *(int *)&hero->lock_target = 0;
         return;
     }

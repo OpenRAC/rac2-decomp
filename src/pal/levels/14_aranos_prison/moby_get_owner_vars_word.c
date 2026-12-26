@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "globals/billboard_matrix.h"
 /* moby_get_owner_vars_word_pal, the PAL copy of moby_get_owner_vars_word: the same C. */
 #include "structs/moby.h"
 #include "structs/voice.h"
@@ -17,12 +18,10 @@ extern char g_tether_l14_origin_vec[];
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 
-typedef struct { VecQuad v[4]; } PrisonMatrix;
-extern PrisonMatrix g_billboard_matrix;
+extern BillboardMatrix g_billboard_matrix;
 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-
 
 extern UsageStat g_subtitle_history[];
 extern u8 g_moby_group_flags[];
@@ -78,7 +77,6 @@ float math_wrap_angle_full_turn(float x);
 
 /* Builds a camera-facing quad and rotates its texture coordinates about their center. */
 void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode, float scale, float distance, float angle);
-
 
 /* Distinct no-op entries: the first is called directly, the second by the moby table. */
 extern void gfx_draw_scrolling_surface_quad(void *);

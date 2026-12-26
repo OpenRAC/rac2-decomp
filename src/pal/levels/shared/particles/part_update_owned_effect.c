@@ -4,30 +4,15 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "globals/blast_entry.h"
 
-/* part_update_owned_effect_pal, the PAL copy of part_update_owned_effect: the same C, where the
-   fade threshold 38 becomes 32, the fade length is scaled to 50 Hz and 30/55 become 25/46.
-   The twin of blast_update_pool_records over its own effect table; the offset step follows a
-   direction taken from the owner's object (gravity_get_up_direction).
-   -fno-rerun-loop-opt: retail loads the divisor 6 at the division. The second loop pass
-   would hoist it out of the loop (life 3 * threshold about 61 >= 181 insns) and reload would
-   then load it twice. */
-
-typedef struct {
-    Vec4f position, direction;
-    float unused20, scale, spinStart, spin, spinEnd, phase;
-    float offsetStart, offset, offsetEnd, sizeStart, size, sizeEnd;
-    int unused50, remaining, duration, initialCount, count;
-    int colorStart, color, colorEnd, unused70, state, kind;
-    char *owner;
-} Effect;
-extern Effect *g_blast_l00_pool MACRO_ADDR;
+extern BlastEntry *g_blast_l00_pool MACRO_ADDR;
 
 /* Updates every effect record owned by an object: fades, moves and spins them, then frees them when they are done (PAL: 50 Hz timings). */
 void part_update_owned_effect_pal(char *owner)
 {
     Vec4f displacement, axis, velocity;
-    Effect *record;
+    BlastEntry *record;
     Moby *object;
     char *data;
     float numerator, denominator, fraction, first, second, curve;
@@ -36,59 +21,59 @@ void part_update_owned_effect_pal(char *owner)
     i = 0;
     vec_clear_128(&displacement);
     for (; i < 320; i++) {
-        record = (Effect *)(i * sizeof(Effect) + (unsigned int)g_blast_l00_pool);
+        record = (BlastEntry *)(i * sizeof(BlastEntry) + (unsigned int)g_blast_l00_pool);
         if (record->owner == owner) {
-            numerator = IntToFloat(record->remaining);
+            numerator = IntToFloat(record->timer);
             denominator = IntToFloat(record->duration);
             fraction = 1.0f - numerator / denominator;
-            if (record->state == 0)
+            if (record->phase == 0)
                 goto interpolate;
-            if (record->state == 1) {
-                first = IntToFloat(record->initialCount);
-                second = IntToFloat(record->initialCount);
+            if (record->phase == 1) {
+                first = IntToFloat(record->alpha_start);
+                second = IntToFloat(record->alpha_start);
                 curve = math_square(fraction);
-                record->count = FloatToInt(first - second * curve);
+                record->alpha = FloatToInt(first - second * curve);
                 if (record->kind != 2) {
 interpolate:
-                    record->color = FastTweenColor(record->colorStart, record->colorEnd, fraction);
-                    record->spin = record->spinStart + (record->spinEnd - record->spinStart) * fraction;
-                    record->offset = record->offsetStart + (record->offsetEnd - record->offsetStart) * fraction;
-                    record->size = record->sizeStart + (record->sizeEnd - record->sizeStart) * fraction;
-                    vec_scale_to_length(&displacement, &record->direction, record->scale * math_ease_out_quad(fraction));
+                    record->color = FastTweenColor(record->color_start, record->color_end, fraction);
+                    record->spin = record->spin_start + (record->spin_end - record->spin_start) * fraction;
+                    record->camera_speed = record->camera_speed_start + (record->camera_speed_end - record->camera_speed_start) * fraction;
+                    record->size = record->size_start + (record->size_end - record->size_start) * fraction;
+                    vec_scale_to_length(&displacement, record->direction, record->speed * math_ease_out_quad(fraction));
                 } else {
-                    vec_scale_to_length(&displacement, &record->direction, record->scale);
+                    vec_scale_to_length(&displacement, record->direction, record->speed);
                 }
             }
             gravity_get_up_direction(*(char **)(owner + 0x30) + 0x10, &axis, 1);
-            vec_scale_to_length(&velocity, &axis, record->offset);
+            vec_scale_to_length(&velocity, &axis, record->camera_speed);
             FastVecAdd(record, record, &velocity);
             if (record->kind != 1)
                 FastVecAdd(record, &displacement, record);
             object = *(char **)(record->owner + 0x30);
             data = object->pvars;
-            record->phase = FastAddRotations(record->phase, record->spin);
+            record->angle = FastAddRotations(record->angle, record->spin);
             if (object->state == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
-                record->state = 1;
-                record->duration = record->remaining = ((s32)(math_random_int_range(30, 45)) * 5 + 2) / 6;
-                record->sizeStart = record->size;
-                record->colorStart = record->color;
-                record->offsetStart = record->offset;
-                record->initialCount = record->count;
-                record->spinStart = record->spin;
+                record->phase = 1;
+                record->duration = record->timer = ((s32)(math_random_int_range(30, 45)) * 5 + 2) / 6;
+                record->size_start = record->size;
+                record->color_start = record->color;
+                record->camera_speed_start = record->camera_speed;
+                record->alpha_start = record->alpha;
+                record->spin_start = record->spin;
             }
-            if (fast_dec_word_timer(&record->remaining) != 0) {
-                if (record->state == 0) {
-                    record->state = 1;
+            if (fast_dec_word_timer(&record->timer) != 0) {
+                if (record->phase == 0) {
+                    record->phase = 1;
                     if (record->kind == 1) {
                         record->duration = 25;
-                        record->remaining = 25;
+                        record->timer = 25;
                     } else {
                         record->duration = 46;
-                        record->remaining = 46;
+                        record->timer = 46;
                     }
-                } else if (record->count > 0) {
-                    record->state = 2;
-                    record->count--;
+                } else if (record->alpha > 0) {
+                    record->phase = 2;
+                    record->alpha--;
                 } else {
                     (*(int *)(record->owner + 0x38))--;
                     switch (record->kind) {

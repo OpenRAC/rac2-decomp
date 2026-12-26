@@ -4,13 +4,13 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "globals/scene_playback_state.h"
 
 extern void part_update_effect_records(void *);
 extern void part_add_effect_record(void *, void *);
 extern float g_thruster_offset_a __attribute__((sda));
 extern float g_thruster_offset_b __attribute__((sda));
-typedef struct { char pad[0x34]; int frame; } Frame7B;
-extern Frame7B g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 
 /* Spawns fire, glow and spark particles on the ship for its current scene. */
 void ship_spawn_thruster_particles_pal(void *object)

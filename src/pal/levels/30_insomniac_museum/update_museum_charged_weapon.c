@@ -8,6 +8,7 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/particles.h"
+#include "globals/charge_weapon_effects.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -19,7 +20,6 @@ typedef struct { float values[18]; char pad[8]; ChargeWeaponVec a, b; char tail[
 extern ChargeWeaponEffect g_charge_weapon_effect_table[];
 extern char g_camera_l00_position[0x100];
 extern unsigned char g_charged_beam_weapon_index NOT_SDA;
-typedef struct { int active; char gap[0x18]; float reticle; } ChargeWeaponEffects;
 extern ChargeWeaponEffects g_charge_weapon_effects __attribute__((sda));
 extern char *g_area_hit_targets[];
 extern int g_charge_weapon_state __attribute__((sda)), g_charge_weapon_initialized __attribute__((sda)), g_charge_cooldown_timer __attribute__((sda));

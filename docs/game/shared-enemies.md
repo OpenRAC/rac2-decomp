@@ -91,6 +91,8 @@ the other three in `trooper_legs_init`, and `trooper_legs_update_frame` hands st
 - `enemy_process_activation` hides all four mobys while the hero is outside `show_area`.
 - With `waits_for_moby` it sleeps until another moby is gone. One with a `squad` stays hidden while fewer
   than `min_squad` of that squad are awake.
+- Todano has an older copy of this code for its own classes (legs 3889, torso 4427, arms 3430): `todano_guard_update`, with the
+  same record and the same numbers for behaviour and state. It has no squads and never rides.
 
 ## Guards
 
@@ -102,6 +104,27 @@ shots (`min_shots` plus up to three), then move.
 - Two of them play rock, paper, scissors while they are calm (`plays_rps`, `rps_opponent`, `rps_hand`).
 - Class 3747 can also walk behind a shield and run at the target when the shield is gone (`shield_moby`, `charges`; assumed).
 - The gun of class 3748 is a moby of its own, class 3753.
+
+Behaviour of class 3747: 0 calm, 1 lost the hero, 2 fights, 3 goes to its warn point, 4 was hit, 5 hides, 6 leaves its hiding
+place, 7 behind the shield, 8 not there until it is called. Its states (class 3748 has other numbers):
+
+| State | What the body does | Goes on when |
+|---|---|---|
+| 1 | stands | |
+| 3, 4 | walks up and down `walk_path`, waits at each end | |
+| 5 to 8 | shakes its hand, shows rock, paper or scissors, is glad or not | nobody won: 5; else 8 and 6 again |
+| 9 | looks around | the animation is over: 1 |
+| 10, 13 | walks behind the shield, waits behind it | the shield is gone: 11 or 22; nothing in the way: 22 |
+| 11 | runs at the target | after 100 frames, by chance: 22 |
+| 14, 15 | runs along `attack_path`, or to `attack_point` | it is there: 24, or 20 |
+| 16 | walks along `patrol_path` | the end: 2, then 1 |
+| 19, 21 | waits until nothing is in the way, kneeling or standing (at least 121 frames) | 20 or 22 |
+| 20, 22 | shoots, kneeling or standing | `shots_to_fire` are out: 24, else 19 or 21 |
+| 23 | runs to `warn_point` | it is there: 20 |
+| 24 | ends its shots | 21, or 19 when it kneels; 25 on a vehicle; 29 when it is far from its start |
+| 25 | shoots from a vehicle | `shots_to_fire` are out: 24 |
+| 27, 28 | hides, leaves along `leave_path` | the hero is nearer than 8 metres: 22 |
+| 29 | runs back to `start_position` | it is there: 20 |
 
 ## Receiver bots
 

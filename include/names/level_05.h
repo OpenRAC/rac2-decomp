@@ -611,7 +611,7 @@
 #define g_level_pair_store                   D_L05_00293D48
 #define g_scene_spawn_entries                D_L05_00294A90
 #define g_menu_l05_item_callback             D_L05_0029D540
-#define g_spawn_entry_table                  D_L05_002A1800
+#define g_ship_items_l05                     D_L05_002A1800
 #define g_ship_combo_enabled                 D_L05_002A18E0
 #define g_ship_mode_words                    D_L05_002A1940
 #define g_lock_on_reticle_enabled            D_L05_002A1968

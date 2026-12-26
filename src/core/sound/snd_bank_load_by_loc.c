@@ -21,7 +21,7 @@ extern int g_snd_quiet_flag __attribute__((sda));
 /* The RPC reply word: a macro load outside delay slots, $gp inside them. */
 extern unsigned int g_bank_rpc_result MACRO_ADDR;
 /* The same word for the final wait loops, read as a split %hi/%lo pair. */
-extern unsigned int D_001A7180_abs __asm__("D_001A7180") NOT_SDA;
+extern unsigned int g_bank_rpc_result_abs __asm__("D_001A7180") NOT_SDA;
 extern int g_bank_rpc_arg_bank MACRO_ADDR;
 extern int g_bank_rpc_arg_offset MACRO_ADDR;
 extern int g_bank_rpc_client MACRO_ADDR;
@@ -76,7 +76,7 @@ reread:
     busy = -1u;
     for (;;) {
         FlushCache(0);
-        reply = D_001A7180_abs;
+        reply = g_bank_rpc_result_abs;
         if (reply != busy) {
             return reply;
         }
@@ -118,7 +118,7 @@ reread:
     busy = -1u;
     for (;;) {
         FlushCache(0);
-        reply = D_001A7180_abs;
+        reply = g_bank_rpc_result_abs;
         if (reply != busy) {
             return reply;
         }

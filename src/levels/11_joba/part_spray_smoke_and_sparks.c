@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/joba_shot2.h"
 #include "pvars/joba_beam_shot.h"
@@ -15,7 +14,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEffectSpawnVars {
@@ -28,10 +27,8 @@ typedef struct JobaEffectSpawnVars {
 
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
-
 extern void part_draw_billboard_sprite(char *a0, void *a1, void *a2, int a3, int t0, float f12,
                               float f13);
-
 
 extern void joba_effect_update_particles(char *p);
 
@@ -39,13 +36,11 @@ extern void gfx_init_square_packet(char *p);
 
 extern void part_spawn_random_spark_beam(char *p, float *v);
 
-
 extern int g_effect_quad_color __attribute__((sda));
 
 extern int g_joba_quad_color_base __attribute__((sda));
 
-
-extern CameraShake g_camera_l11_state;
+extern CameraSystem g_camera_l11_state;
 
 extern void *g_ring_effect_sprite __attribute__((sda));
 
@@ -71,7 +66,6 @@ extern s32 g_hero_l11_input_blocked __attribute__((sda));
 /* The aiming target the level's spot checks measure against. */
 extern char g_camera_l11_position[];
 
-
 extern void drone_update_lock_on(char *);
 
 extern void drone_reset_to_idle(char *);
@@ -79,7 +73,6 @@ extern void drone_reset_to_idle(char *);
 extern u8 *arena_get_center_point(u8 *);
 
 extern int arena_is_point_in_inner_zone(u8 *, u8 *);
-
 
 extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
@@ -229,9 +222,9 @@ void joba_effect_spawn_quad(Moby *moby)
     *(int *)(pkt + 0x40) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l11_state.position[0] - point[0], g_camera_l11_state.position[1] - point[1]);
-    quat[1] = -fast_arc_tan(vec_distance_xy((char *)point, &g_camera_l11_state.position[0]),
-                             g_camera_l11_state.position[2] - point[2]);
+    quat[2] = fast_arc_tan(g_camera_l11_state.pos[0] - point[0], g_camera_l11_state.pos[1] - point[1]);
+    quat[1] = -fast_arc_tan(vec_distance_xy((char *)point, &g_camera_l11_state.pos[0]),
+                             g_camera_l11_state.pos[2] - point[2]);
     quat[0] = math_random_angle();
     euler_to_matrix(matrix, quat);
 

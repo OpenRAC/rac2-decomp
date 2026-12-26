@@ -11,9 +11,9 @@
 #include "game/camera.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "globals/partial_camera_lock.h"
 typedef struct {Vec4 position,angles;} PartialCameraPose;
 extern PartialCameraPose g_camera_l00_position;
-typedef struct { short vector[4]; int active; } PartialCameraLock;
 extern PartialCameraLock g_partial_camera_lock __attribute__((sda));
 extern int g_hero_locked_flag;
 extern Vec4 g_camera_offset_vector MACRO_ADDR;

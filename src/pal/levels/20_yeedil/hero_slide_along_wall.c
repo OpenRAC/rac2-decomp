@@ -4,15 +4,8 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 
-
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    unsigned char pad0[0x270]; int contact;
-    unsigned char pad274[0x2290-0x274]; void *object;
-    unsigned char pad2294[8]; int activity;
-    unsigned char pad22a0[0x14]; unsigned char state;
-} MotionView;
 typedef struct {
     unsigned char pad0[0x18]; int contact; int count;
     unsigned char pad20[0x20]; Vec4f normal;
@@ -20,7 +13,6 @@ typedef struct {
 extern unsigned char g_collision_contact[];
 #define CONTACT ((ContactView *)g_collision_contact)
 extern void hero_build_relative_point(float *, float, float, int, float);
-
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. (PAL version) */
 void hero_slide_along_wall_pal(int force)
 {
@@ -59,7 +51,7 @@ void hero_slide_along_wall_pal(int force)
         angle = cam_get_view_space_angle((char *)&CONTACT->normal);
     if (angle >= 0.8726647f || kind == 8 || kind == 12) {
         float dot;
-        ((MotionView *)&g_hero)->contact = CONTACT->contact;
+        g_hero.moby_ahead = CONTACT->contact;
         cam_set_view_space_height((VecQuad *)&CONTACT->normal, (VecQuad *)&CONTACT->normal, 0.0f);
         vec_scale_to_length(&CONTACT->normal, &CONTACT->normal, 1.0f);
         dot = FastVecDot(&CONTACT->normal, (g_hero.motion.velocity));

@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "globals/level_save_state_backup.h"
 /* breakable_l01_debris_update_pal, the PAL copy of breakable_l01_debris_update: the same C, where debris_l01_spawn_piece
    becomes debris_l01_spawn_piece_pal; SetDeathBits becomes SetDeathBits_pal; anim_start_blended becomes
    anim_start_blended_pal. */
@@ -14,8 +15,7 @@ extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern char *debris_l01_spawn_piece_pal(char *, int, void *, void *, int, int, void *, void *, void *, float);
 
-typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
-extern LevelSaveState g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_save_state_backup;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 extern float g_zero_l01_vector[] MACRO_ADDR;
@@ -35,7 +35,7 @@ void breakable_l01_debris_update_pal(Moby *moby)
     if(moby->state==0) {
         moby->scale*=math_random_float_range(0.8f,1.1f);
         if(moby->mission!=MISSION_NONE) {
-            if(g_level_save_state_backup.collected[moby->uid]) goto remove_initial;
+            if(g_level_save_state_backup.locked[moby->uid]) goto remove_initial;
             nibble=g_moby_nibble_table[(moby->uid>>1)+(g_current_map_index<<10)];
             if(moby->uid&1) {
                 if((nibble>>4)&7) goto remove_initial;

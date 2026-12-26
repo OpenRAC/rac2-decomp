@@ -17,6 +17,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "globals/cell_flags.h"
 
 extern char g_mob_list[];
 extern void boss_draw_joint_glow_facing_cam(void *, int);
@@ -26,16 +27,6 @@ extern void boss_draw_joint_four_glow_facing_cam(void *);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void gfx_draw_two_layer_glow_sprite(void *, void *, float, int, int, int);
 extern char g_sound_l02_record_table[];
-extern void func_41F230(void *, int, int, int, int, int, int, int, int, int,
-                        int, int, float, float);
-extern void func_366BD8(int, int, void *, int);
-extern void func_31EA58(void *, float, float);
-extern void func_2F1F70(void *, void *, void *);
-extern void func_32B068(void *, int, void *, int, float, float, float, float);
-extern void func_31E3C0(void *, int, int, int);
-extern void func_316220(void *);
-extern void func_366830(int);
-extern void func_3FC1B0(int, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void IncrementMaktarTypeCounter(void *, int);
@@ -731,8 +722,7 @@ void stage_controller_update(Moby *moby) {
     }
 }
 
-typedef struct { u8 pad[0x464]; u8 spent[1]; } L02_CellFlags;
-extern L02_CellFlags g_cell_flags;
+extern CellFlags g_cell_flags;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 /* sda in this -G0 unit keeps the address of the ring table one `la`, retail's adjacent `lui`/`addiu`
@@ -801,7 +791,6 @@ void breakable_l02_update(Moby *moby) {
 int return_minus_one(int unusedArg) {
     return -1;
 }
-
 
 /* Runs one engine routine (object_reset_type_and_free) and does nothing else. */
 void engine_call_wrapper(void) {

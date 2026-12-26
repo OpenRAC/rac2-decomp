@@ -1,24 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "globals/tutorial_probe_context.h"
 
 typedef struct {
     short id, animation;
     float scale;
 } StartupEntry;
 typedef struct { StartupEntry entries[13]; } StartupTable;
-typedef struct {
-    unsigned char pad00[0x30];
-    int state;
-    unsigned char pad34[0x10];
-    short count;
-    unsigned char pad46[0x146];
-    unsigned char *objects[0];
-} StartupContext;
 
 extern StartupTable g_startup_table;
 extern unsigned char g_cheats __attribute__((section(".sdata")));
-extern StartupContext g_tutorial_probe_context;
+extern TutorialProbeContext g_tutorial_probe_context;
 extern unsigned char g_startup_anim_slots[];
 extern float g_startup_anim_param __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));

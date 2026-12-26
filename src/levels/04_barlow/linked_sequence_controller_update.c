@@ -9,16 +9,11 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-
-typedef struct {
-    char pad[0x284];
-    char *target;
-    int timer;
-} HeroD740;
+#include "structs/camera.h"
 
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char *g_linked_record_table[] __attribute__((sda));
-extern HeroD740 g_camera_l04_state;
+extern CameraSystem g_camera_l04_state;
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
 
@@ -134,9 +129,9 @@ void linked_sequence_controller_update(Moby *moby)
             part_b = g_moby_l04_pool + (vars->second_part << 8);
             part_a->behavior = 4;
             part_a->state = 17;
-            if (!g_camera_l04_state.target) {
-                g_camera_l04_state.target = part_b;
-                g_camera_l04_state.timer = 0;
+            if (!g_camera_l04_state.follow.look_moby) {
+                g_camera_l04_state.follow.look_moby = part_b;
+                g_camera_l04_state.follow.look_frames = 0;
             }
             part_a->collision = part_a->pclass->collision;
             {

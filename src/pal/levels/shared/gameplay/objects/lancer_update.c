@@ -25,13 +25,13 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "globals/lancer_held_rumble_waves.h"
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
 
 extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
-extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
+extern LancerHeldRumbleWaves g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
 extern int g_game_l00_mode;
 extern float g_lancer_horizontal_arc;
 extern float g_lancer_range;
@@ -59,7 +59,6 @@ extern char *CreateTargetedMovingEffect_pal(void *, char *, char *, float);
 extern char *SpawnAimedShot_pal(void *, char *, char *);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void part_l00_spawn_spark_burst_3_pal(void *, int, int);
-
 
 /* Per-frame update of the lancer: locks onto a target, shows the HUD markers, fires and drives the beam (PAL: 50 Hz timings). */
 void lancer_update_pal(Moby *moby)

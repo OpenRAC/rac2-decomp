@@ -7,6 +7,7 @@
 #include "game/text.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "structs/usage_stat.h"
 
 /* track_find_farthest_entry and region_scan_objects of mob_list_update_flags.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
@@ -21,10 +22,8 @@ extern unsigned char *D_L09_001B285C_1[3] __attribute__((sda));
 extern int g_track_entry_ids[];
 extern char g_camera_l09_position[];
 
-
 extern unsigned char g_game_flag_table[];
-typedef struct { char pad[0x1bc]; unsigned short flag; char pad2[2]; unsigned int time; } DobboClock;
-extern DobboClock g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 typedef struct { char pad[0x2c0]; int first; char pad2[0x11c]; int second; char pad3[0x20]; int third; char pad4[0x24]; unsigned short flag; } DobboDialogue;
 extern DobboDialogue g_subtitle_history;
 extern int g_subtitle_pending_word;
@@ -170,7 +169,7 @@ void region_scan_objects(Moby *object)
         }
     }
     if (IsPointInCuboid(g_hero.motion.pos, s->region[3])) {
-        if ((!g_progress_statistics.flag || g_frame_counter - g_progress_statistics.time > 432000) &&
+        if ((!g_progress_statistics[37].count || g_frame_counter - g_progress_statistics[37].last_time > 432000) &&
             g_game_flag_table[0x7d] < 3 && !s->hint14) {
             if (g_subtitle_history.first >= 0)
                 subtitle_request_voice_line(0x9e3, 0x3a);

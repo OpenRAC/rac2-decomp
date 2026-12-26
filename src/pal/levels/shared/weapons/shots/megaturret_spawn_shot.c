@@ -9,10 +9,10 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/particles.h"
+#include "structs/pad.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
-
 
 extern int g_megaturret_shot_value __attribute__((sda));
 
@@ -32,7 +32,6 @@ typedef struct {
     int pad6C;
     int f70;
 } TrailWork;
-
 
 /* Creates a Megaturret shot for the given owner at the given position moving the given way, and turns it to face its direction. Returns null if it cannot be set up. */
 char *megaturret_spawn_shot_pal(void *owner, Vec4 *position, Vec4 *velocity)
@@ -86,17 +85,8 @@ char *megaturret_spawn_shot_pal(void *owner, Vec4 *position, Vec4 *velocity)
 }
 
 /* Fields of objects whose layouts are not identified yet. */
-extern Vec4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
-/* Measured input fields; other fields are not yet identified. */
-typedef struct {
-    char pad[0x10C];
-    float axis;
-    char pad110[8];
-    float negative, positive;
-    char pad120[0x80];
-    int buttons;
-} PlayerControl;
-extern PlayerControl g_pad_device_state, g_pad_state;
+extern Vec4 g_twin_guns_source_vector SDATA(g_twin_guns_source_vector);
+extern PadState g_pad_device_state, g_pad_state;
 
 /* The two returns give per-arm loads that jump2 cross-jumps into one lw. */
 

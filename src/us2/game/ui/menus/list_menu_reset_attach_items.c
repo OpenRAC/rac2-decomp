@@ -33,7 +33,7 @@ void option_list_init_us2(UiOptionList *object, UiPool *data)
 
 
 extern u8 g_item_owned_flags[] __attribute__((section(".sdata")));
-extern u8 g_movie_seen_flags[] __attribute__((section(".sdata")));
+extern u8 g_weapon_mods_owned[] __attribute__((section(".sdata")));
 
 
 /* Sets the list menu's record table, counts its records (stopping at a non-positive first value or the table end),

@@ -14,7 +14,7 @@
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern float g_hopping_enemy_alt_hop_rate __attribute__((sda));
 extern float g_hopping_enemy_random_range[] __attribute__((sda));
-extern float D_L12_001B21C8_gp[] SDATA(D_L12_001B21C8);
+extern float g_hopping_enemy_random_range_gp[] SDATA(D_L12_001B21C8);
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern void hopping_enemy_init_react(void *);
 extern void hopping_enemy_play_death_blast(void *);
@@ -125,7 +125,7 @@ void hopping_enemy_update_us2(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=math_random_int_below(2)+4) anim_start_blended(moby,math_random_int_below(2)+4,0,10);
         }
-        if (fast_vec_dist(moby->position,g_hero.motion.pos)<D_L12_001B21C8_gp[0]) moby_set_state(moby,HOPPING_ENEMY_BACKS_OFF,-1);
+        if (fast_vec_dist(moby->position,g_hero.motion.pos)<g_hopping_enemy_random_range_gp[0]) moby_set_state(moby,HOPPING_ENEMY_BACKS_OFF,-1);
         else if (moby->anim_flags&2) {
             switch (math_random_int_below(3)) {
             case 0:moby_set_state(moby,HOPPING_ENEMY_LOOKS,-1);break;
@@ -149,7 +149,7 @@ void hopping_enemy_update_us2(Moby *moby) {
     case HOPPING_ENEMY_BACKS_OFF:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=6) anim_start_blended(moby,6,0,10);
-            vars->hop_distance=math_random_float_range(D_L12_001B21C8_gp[0],g_hopping_enemy_random_range[1])+0.5f;
+            vars->hop_distance=math_random_float_range(g_hopping_enemy_random_range_gp[0],g_hopping_enemy_random_range[1])+0.5f;
         }
         if ((moby_step_shared_movement(moby,vars->home,0)&128) || vec_distance_xy(moby->position,g_hero.motion.pos)>vars->hop_distance) {
             if (math_random_int_below(2)) moby_set_state(moby,HOPPING_ENEMY_LOOKS,-1);

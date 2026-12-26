@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
@@ -14,7 +13,7 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartVars {
@@ -22,9 +21,7 @@ typedef struct PartVars {
     /* 0x04 */ f32 unk_04;
 } PartVars;
 
-
-extern signed char g_active_camera[];
-
+extern CameraSystem g_active_camera;
 
 extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(Moby *);
@@ -176,7 +173,6 @@ void robot_destroy_child_cleanup(Moby *object)
     group_alert_peers_type_a(object);
 }
 
-
 /* Does per-frame upkeep for the enemy: counts its timers down, moves its two limb chains and adds one to its age. */
 void robot_update_timers_limbs(Moby *object)
 {
@@ -248,19 +244,19 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 0xFF9000000260LL;
     *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = ((CameraShake *)g_active_camera)->position[0] - *(float *)pos;
-    dy = ((CameraShake *)g_active_camera)->position[1] - *(float *)(pos + 4);
+    dx = g_active_camera.pos[0] - *(float *)pos;
+    dy = g_active_camera.pos[1] - *(float *)(pos + 4);
     *(int *)(packet + 0x4C) = color + first;
     *(int *)(packet + 0x48) = color + first;
     *(int *)(packet + 0x44) = color + first;
     *(int *)(packet + 0x40) = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
-    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((CameraShake *)g_active_camera)->position[0]),
-                              ((CameraShake *)g_active_camera)->position[2] - *(float *)(pos + 8));
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
+                              g_active_camera.pos[2] - *(float *)(pos + 8));
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
-    FastVecSub(offset, &((CameraShake *)g_active_camera)->position[0], pos);
+    FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, 0.5f);
     matrix[12] = *(float *)(pos) + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
@@ -445,19 +441,19 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 0xFF9000000260LL;
     *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = ((CameraShake *)g_active_camera)->position[0] - *(float *)pos;
-    dy = ((CameraShake *)g_active_camera)->position[1] - *(float *)(pos + 4);
+    dx = g_active_camera.pos[0] - *(float *)pos;
+    dy = g_active_camera.pos[1] - *(float *)(pos + 4);
     *(int *)(packet + 0x4C) = color + first;
     *(int *)(packet + 0x48) = color + first;
     *(int *)(packet + 0x44) = color + first;
     *(int *)(packet + 0x40) = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
-    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((CameraShake *)g_active_camera)->position[0]),
-                              ((CameraShake *)g_active_camera)->position[2] - *(float *)(pos + 8));
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
+                              g_active_camera.pos[2] - *(float *)(pos + 8));
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
-    FastVecSub(offset, &((CameraShake *)g_active_camera)->position[0], pos);
+    FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, 0.5f);
     matrix[12] = *(float *)(pos) + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
@@ -493,7 +489,6 @@ void enemy_record_position_trail(Moby *object) {
     qcopy((u8 *)state + state->trail_last * 16 + 0x320,
           (char *)((int)state->blades[1] + 0x10));
 }
-
 
 /* Creates the two child parts of the enemy and attaches them to it. */
 void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)

@@ -2,16 +2,9 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "game/math.h"
+#include "structs/usage_stat.h"
 
-typedef struct {
-    char pad0[0x174];
-    unsigned short count;
-    char pad176[2];
-    unsigned int best;
-    unsigned int mask;
-} Stats;
-
-extern Stats g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern int g_current_item_slot __attribute__((section(".sdata")));
 extern int g_menu_choice_table __attribute__((section(".sdata")));
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
@@ -34,11 +27,11 @@ void hero_apply_pending_change(void)
         return;
     if (g_hero.items[0].item_id == g_current_item_slot)
         return;
-    if (g_progress_statistics.count <= 0xFFFE)
-        g_progress_statistics.count++;
-    if (g_frame_counter > g_progress_statistics.best)
-        g_progress_statistics.best = g_frame_counter;
-    g_progress_statistics.mask = g_progress_statistics.mask | (1 << g_current_map_index) | 0x80000000;
+    if (g_progress_statistics[31].count <= 0xFFFE)
+        g_progress_statistics[31].count++;
+    if (g_frame_counter > g_progress_statistics[31].last_time)
+        g_progress_statistics[31].last_time = g_frame_counter;
+    g_progress_statistics[31].level_mask = g_progress_statistics[31].level_mask | (1 << g_current_map_index) | 0x80000000;
     g_hero.pending_item[0] = math_l00_return_argument_2(newValue);
     g_hero.quick_swap_tap_timer = 0;
     g_hero.quick_swap_tap_window = 0;

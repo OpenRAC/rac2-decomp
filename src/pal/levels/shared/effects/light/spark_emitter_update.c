@@ -17,7 +17,7 @@ typedef struct {
 extern L02Range_C4ED8 g_spark_l02_range NOT_SDA;
 extern L02Pair_C4ED8 g_spark_speed_pair NOT_SDA;
 extern f32 g_spark_origin_vector[] SDATA(D_L02_001AFE60);
-extern f32 D_L02_001AFE70_gp[] SDATA(D_L02_001AFE70);
+extern f32 g_spark_dir_a_gp[] SDATA(D_L02_001AFE70);
 extern f32 g_spark_dir_a[] __attribute__((sda));
 extern f32 g_spark_dir_b[] __attribute__((sda));
 extern void part_spawn_spark_burst_line_pal(void *, void *, void *, int, int, int, int, float);
@@ -40,7 +40,7 @@ void spark_emitter_update_pal(Moby *self)
         matrix_mul_vec3(origin, g_spark_origin_vector, self->rot_rows);
         FastVecAdd(origin, origin, self->position);
     }
-    matrix_mul_vec3(dir0, D_L02_001AFE70_gp, self->rot_rows);
+    matrix_mul_vec3(dir0, g_spark_dir_a_gp, self->rot_rows);
     vec_scale_to_length(dir0, dir0, speed.a * 0.020000001f);
     matrix_mul_vec3(dir1, g_spark_dir_b, self->rot_rows);
     vec_scale_to_length(dir1, dir1, speed.b * 0.020000001f);

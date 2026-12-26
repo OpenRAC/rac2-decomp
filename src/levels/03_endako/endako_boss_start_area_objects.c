@@ -15,6 +15,7 @@
 #include "game/audio.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "globals/path_entry_entry.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoRobotVars {
@@ -23,7 +24,6 @@ typedef struct EndakoRobotVars {
 } EndakoRobotVars;
 
 extern u8 g_sound_l03_slot_table[];
-
 
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
  * further down this file, hence the prototypes that repeat their definition. */
@@ -60,14 +60,7 @@ typedef struct {
     s32 table[1];         /* 0x314 */
 } PickerState;
 
-typedef struct {
-    u32 field00;
-    u8 pad04[0x0C];
-    u8 field10[1];
-} Entry;
-
-extern Entry *g_path_l03_entry_table[];
-
+extern PathEntryEntry *g_path_l03_entry_table[];
 
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
@@ -189,7 +182,6 @@ void endako_boss_remove_target(Moby *entity, s32 index) {
     state->targets[index] = state->targets[--state->shot_count];
 }
 
-
 /* Starts a boss voice line unless one is already playing. */
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */
@@ -249,10 +241,10 @@ void sweeper_bot_reset_delays(Moby *entity) {
 u32 path_check_point_reached(Moby *entity) {
     EndakoRespawningEnemyVars *state = entity->pvars;
     u8 *sub = entity->position;
-    Entry *entry = g_path_l03_entry_table[state->path];
+    PathEntryEntry *entry = g_path_l03_entry_table[state->path];
     u32 local[4];
 
-    if (point_in_path_xy(sub, entry->field10, entry->field00)) {
+    if (point_in_path_xy(sub, entry->unk_010, entry->unk_000)) {
         if (path_push_point_away(state->path, sub, local,
                         state->move.radius) == 0)
             return 1;

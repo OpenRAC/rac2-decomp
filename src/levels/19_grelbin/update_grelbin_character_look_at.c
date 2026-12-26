@@ -11,15 +11,15 @@
 #include "game/animation.h"
 #include "game/hero.h"
 #include "game/text.h"
+#include "globals/request_queue.h"
 
-typedef struct { u8 prefix[0x30]; int field30,field34,field38,field3c,field40,field44; } L19UtilityQueueView;
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
 extern int g_hero_l19_mode __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
-extern L19UtilityQueueView g_request_l19_queue;
+extern RequestQueue g_request_l19_queue;
 extern void mystic_glow_all(void);
 
 /* Runs a talking character. It shows a short scripted message, then turns its head and body to look at the player or at random spots. */

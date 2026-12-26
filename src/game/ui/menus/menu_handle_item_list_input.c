@@ -1,14 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "game/audio.h"
-
-
-/* 0x18-byte rows; the halfword at +0xA is shown for the selected row. */
-typedef struct {
-    char reserved00[0xA];
-    short value;
-    char reserved0c[0xC];
-} TableRow;
+#include "globals/monsterpedia_entry.h"
 
 typedef struct {
     char reserved00[0x58];
@@ -24,12 +17,12 @@ typedef struct {
 
 extern int g_menu_input_flags NOT_SDA;
 extern MenuSystem g_menu_system;
-extern int g_item_list_cursor __attribute__((sda));
+extern int g_monsterpedia_cursor __attribute__((sda));
 extern int g_item_list_prev_row __attribute__((sda));
 extern int g_item_list_next_row __attribute__((sda));
 /* Two halfword counts per row (see moby_count_kill_or_event). */
 extern unsigned short g_kill_event_counts[][2];
-extern TableRow g_item_menu_table[];
+extern MonsterpediaEntry g_monsterpedia_entries[];
 extern MenuCounter g_menu_counter_2;
 extern MenuSelection g_menu_selection;
 
@@ -37,7 +30,7 @@ extern MenuSelection g_menu_selection;
 int monsterpedia_page_update(void)
 {
     int flags = g_menu_input_flags;
-    int previous_row = g_item_list_cursor;
+    int previous_row = g_monsterpedia_cursor;
     int result = 0;
 
     if (flags & 0x10) {
@@ -50,23 +43,23 @@ int monsterpedia_page_update(void)
             snd_play_from_global_bank(3, 0, 0);
         else
             snd_play_from_global_bank(5, 0, 0);
-        g_item_list_cursor = g_item_list_prev_row;
-        if (g_item_list_cursor <= 0)
-            g_item_list_cursor = 1;
+        g_monsterpedia_cursor = g_item_list_prev_row;
+        if (g_monsterpedia_cursor <= 0)
+            g_monsterpedia_cursor = 1;
     } else if (flags & 0x2000) {
         if (previous_row != g_item_list_next_row)
             snd_play_from_global_bank(3, 0, 0);
         else
             snd_play_from_global_bank(5, 0, 0);
-        g_item_list_cursor = g_item_list_next_row;
-        if (g_item_list_cursor >= 64)
-            g_item_list_cursor = 63;
+        g_monsterpedia_cursor = g_item_list_next_row;
+        if (g_monsterpedia_cursor >= 64)
+            g_monsterpedia_cursor = 63;
     }
 
     /* The nearest rows below and above the current one with a nonzero count;
        row 1 and the current row when there is none. */
-    g_item_list_next_row = g_item_list_cursor + 1;
-    g_item_list_prev_row = g_item_list_cursor - 1;
+    g_item_list_next_row = g_monsterpedia_cursor + 1;
+    g_item_list_prev_row = g_monsterpedia_cursor - 1;
     for (;;) {
         if (g_kill_event_counts[g_item_list_prev_row][0] != 0 || g_kill_event_counts[g_item_list_prev_row][1] != 0)
             break;
@@ -76,7 +69,7 @@ int monsterpedia_page_update(void)
         }
     }
     {
-        int current_row = g_item_list_cursor;
+        int current_row = g_monsterpedia_cursor;
         for (;;) {
             if (g_kill_event_counts[g_item_list_next_row][0] != 0 || g_kill_event_counts[g_item_list_next_row][1] != 0)
                 break;
@@ -87,14 +80,14 @@ int monsterpedia_page_update(void)
         }
     }
 
-    if (g_kill_event_counts[g_item_list_cursor][0] == 0 && g_kill_event_counts[g_item_list_cursor][1] == 0) {
+    if (g_kill_event_counts[g_monsterpedia_cursor][0] == 0 && g_kill_event_counts[g_monsterpedia_cursor][1] == 0) {
         g_menu_counter_2.value = 63;
         g_menu_selection.value = 0;
     } else {
-        g_menu_counter_2.value = g_item_list_cursor - 1;
-        g_menu_selection.value = g_item_menu_table[g_item_list_cursor].value;
+        g_menu_counter_2.value = g_monsterpedia_cursor - 1;
+        g_menu_selection.value = g_monsterpedia_entries[g_monsterpedia_cursor].unk_00A;
     }
-    if (g_item_list_cursor != previous_row)
+    if (g_monsterpedia_cursor != previous_row)
         g_menu_selection.motion = -576;
     return result;
 }

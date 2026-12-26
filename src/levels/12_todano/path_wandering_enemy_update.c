@@ -16,12 +16,12 @@ extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags, g_wanderer_flag_ta
 extern u8 g_moby_nibble_table[], g_moby_group_flags[], g_hero_prev_position[], g_wanderer_ground_hit[];
 extern u8 g_collected_item_flags[] __attribute__((sda));
 extern s32 g_current_map_index MACRO_ADDR;
-extern s32 D_001A79F0_gp SDATA(D_001A79F0);
+extern s32 g_current_map_index_gp SDATA(D_001A79F0);
 extern u8 *g_moby_list_start MACRO_ADDR;
-extern u8 *D_L12_001B2E9C_gp SDATA(D_L12_001B2E9C);
+extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern s32 *g_path_zone_table[];
 extern s32 g_frame_l12_counter MACRO_ADDR;
-extern s32 D_L12_001B29C8_gp SDATA(D_L12_001B29C8);
+extern s32 g_frame_l12_counter_gp SDATA(D_L12_001B29C8);
 extern f32 g_wanderer_speed_scale __attribute__((sda)), g_wanderer_timer_rate __attribute__((sda)), g_wanderer_slow_move_rate __attribute__((sda)), g_wanderer_fast_move_rate __attribute__((sda));
 extern f32 g_wanderer_spin_rate __attribute__((sda)), g_wanderer_smooth_target __attribute__((sda));
 extern s32 g_wanderer_pulse_colors[] __attribute__((sda));
@@ -47,7 +47,7 @@ void path_wandering_enemy_update(Moby *self)
     if (helper_has_live_object(g_moby_list_start+(st->linked_moby<<8))) was0=1;
     if (helper_has_live_object(g_moby_list_start+(st->linked_moby_2<<8))) was1=1;
     if (st->linked_moby!=-1) beam_restore_child_collision(g_moby_list_start+(st->linked_moby<<8));
-    if (st->linked_moby_2!=-1) beam_restore_child_collision(D_L12_001B2E9C_gp+(st->linked_moby_2<<8));
+    if (st->linked_moby_2!=-1) beam_restore_child_collision(g_moby_list_start_gp+(st->linked_moby_2<<8));
     self->scale=self->pclass->scale*g_wanderer_speed_scale;
     qcopy(oldpos,self->position);
     if (self->in_view && fast_vec_dist(self->position,g_hero_prev_position)<24.0f) {
@@ -131,7 +131,7 @@ void path_wandering_enemy_update(Moby *self)
         if(helper_has_live_object(g_moby_list_start+(st->linked_moby<<8))) was0=1;
         if(helper_has_live_object(g_moby_list_start+(st->linked_moby_2<<8))) was1=1;
         if(st->linked_moby!=-1) beam_restore_child_collision(g_moby_list_start+(st->linked_moby<<8));
-        if(st->linked_moby_2!=-1) beam_restore_child_collision(D_L12_001B2E9C_gp+(st->linked_moby_2<<8));
+        if(st->linked_moby_2!=-1) beam_restore_child_collision(g_moby_list_start_gp+(st->linked_moby_2<<8));
         pushable_moby_update(self,st->push_velocity,0.7f,0.5f,0.1f,st->extent);
         spark_timer_restart_sound(self);
         if(flag_is_third_pending_set(self)) moby_set_state(self,6,-1);
@@ -158,7 +158,7 @@ void path_wandering_enemy_update(Moby *self)
         if(self->state_time>60) {
             g_wanderer_flag_table.flags[self->uid]=self->mission+2;
             { s32 saveid=self->mission;
-            if(saveid==255 || (!(g_collected_item_flags[(u8)saveid]&128) && (g_moby_group_flags[(u8)saveid+(D_001A79F0_gp<<4)]&128)))
+            if(saveid==255 || (!(g_collected_item_flags[(u8)saveid]&128) && (g_moby_group_flags[(u8)saveid+(g_current_map_index_gp<<4)]&128)))
                 g_object_flags.flags[self->uid]=saveid+2; }
             DeleteMoby(self); return;
         }

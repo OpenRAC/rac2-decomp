@@ -1,15 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "structs/camera.h"
 
 extern int g_moby_l02_pool;
 extern int g_brawler_target_position __attribute__((sda));
-extern CameraShake g_camera_l02_state;
+extern CameraSystem g_camera_l02_state;
 extern int moby_step_at_own_position_factor_pal(char *, float);
 extern int arena_get_state_word(void *);
 extern float *arena_get_camera_point(void *);
@@ -47,9 +47,9 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
         moby_l01_turn_toward_target_pal(self, arena_get_camera_point(self->parent));
     if ((frame > 0.0f && frame < 2.0f) || (frame > 15.0f && frame < 17.0f) ||
         (frame > 30.0f && frame < 32.0f) || (frame > 45.0f && frame < 47.0f)) {
-        g_camera_l02_state.shake = 0.05f;
-        g_camera_l02_state.shake_duration = 12;
-        g_camera_l02_state.shake_timer = 0;
+        g_camera_l02_state.shake[0].amplitude = 0.05f;
+        g_camera_l02_state.shake[0].frames = 12;
+        g_camera_l02_state.shake[0].frames_max = 0;
     }
     break;
     case 2:
@@ -69,9 +69,9 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
         FastVecAdd(self->position, self->position, delta);
     }
     if ((frame > 0.0f && frame < 2.0f) || (frame > 29.0f && frame < 31.0f)) {
-        g_camera_l02_state.shake = 0.1f;
-        g_camera_l02_state.shake_duration = 12;
-        g_camera_l02_state.shake_timer = 0;
+        g_camera_l02_state.shake[0].amplitude = 0.1f;
+        g_camera_l02_state.shake[0].frames = 12;
+        g_camera_l02_state.shake[0].frames_max = 0;
     }
     break;
     case 3:
@@ -84,16 +84,16 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     break;
     case 5:
     if (frame > 3.0f && frame < 5.0f) {
-        g_camera_l02_state.shake = 0.4f;
-        g_camera_l02_state.shake_duration = 21;
-        g_camera_l02_state.shake_timer = 0;
+        g_camera_l02_state.shake[0].amplitude = 0.4f;
+        g_camera_l02_state.shake[0].frames = 21;
+        g_camera_l02_state.shake[0].frames_max = 0;
     }
     break;
     case 6:
     if (frame > 20.0f && frame < 22.0f) {
-        g_camera_l02_state.shake = 0.2f;
-        g_camera_l02_state.shake_duration = 21;
-        g_camera_l02_state.shake_timer = 0;
+        g_camera_l02_state.shake[0].amplitude = 0.2f;
+        g_camera_l02_state.shake[0].frames = 21;
+        g_camera_l02_state.shake[0].frames_max = 0;
     }
     break;
     case 7:
@@ -116,9 +116,9 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     break;
     case 8:
     if (frame > 30.0f && frame < 32.0f) {
-        g_camera_l02_state.shake = 0.2f;
-        g_camera_l02_state.shake_duration = 21;
-        g_camera_l02_state.shake_timer = 0;
+        g_camera_l02_state.shake[0].amplitude = 0.2f;
+        g_camera_l02_state.shake[0].frames = 21;
+        g_camera_l02_state.shake[0].frames_max = 0;
     }
     case 9:
         break;

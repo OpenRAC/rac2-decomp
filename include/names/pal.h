@@ -228,9 +228,9 @@
 #define level_clear_table_entry_pal                   func_PAL_0029C1A8
 #define level_run_update_pal                          func_PAL_0029C1F0
 #define level_forward_draw_args_pal                   func_PAL_0029C220
-#define RefreshMissionMenuItems_pal                   func_PAL_0029C2A8
-#define menu_update_mission_select_enable_pal         func_PAL_0029C3C0
-#define UpdateMissionSelectionMenu_pal                func_PAL_0029C498
+#define refresh_ship_weapon_menu_items_pal            func_PAL_0029C2A8
+#define update_ship_weapon_menu_enable_pal            func_PAL_0029C3C0
+#define update_ship_weapon_menu_pal                   func_PAL_0029C498
 #define menu_callbacks_run_pal                        func_PAL_0029C640
 #define menu_draw_top_panel_pal                       func_PAL_0029C7F0
 #define module_l00_call_handler_2_pal                 func_PAL_0029C820

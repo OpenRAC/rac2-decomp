@@ -8,6 +8,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "structs/pad.h"
 
 extern int TryClaimNotice(int owner, int text_id, int style);
 extern int flag_set_first_pending(struct Moby *moby);
@@ -17,7 +18,7 @@ extern int flag_set_first_pending(struct Moby *moby);
 #define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
 #define H(p,o) (*(unsigned short *)((char *)(p)+(o)))
 typedef struct { char pad[10]; unsigned short offset; char pad2[4]; } PaletteRow;
-extern struct { char pad[0x1A0]; int held, pressed; } g_pad_state;
+extern PadState g_pad_state;
 extern int g_pad_held_flags;
 extern int g_museum_effect_mode __attribute__((sda));
 extern int g_vehicle_hit_timer_reset __attribute__((sda));

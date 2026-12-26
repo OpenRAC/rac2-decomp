@@ -11,30 +11,14 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "globals/target_lock_aim_angles.h"
 
-/* target_lock_on_update_pal, the PAL copy of target_lock_on_update: the same C, where the
-   delay tunings are scaled to 50 Hz (g_target_lock_delay is a word here), a scaled timer is
-   stored after its neighbours (the division's trap holds stores back), the two turn
-   rates are multiplied by 1.44f, and the thresholds 16 and 10 become 13 and 8. */
-
-/* The tuning words are one object in two addressing forms (MACRO_ADDR): a read before a  store of the same word keeps its order. The target is the last parameter of SelectCurrentOrPreferredTarget: integer and FP banks are separate. */
-
-
-typedef struct { float v[4]; } AimVector __attribute__((aligned(16)));
-typedef struct {
-    unsigned char pad0[0x60];
-    float pitch, f64, yaw;
-    unsigned char pad6c[0x14];
-} AimAngles;
-typedef struct {
-    unsigned char pad0[0x1924];
-    float pitch, yaw;
-} AimAlternateAngles;
-extern AimAngles g_target_lock_aim_angles;
-extern AimAlternateAngles g_hero_item_attach_records;
-extern AimVector g_camera_l00_position, g_cam_follow_matrix;
-typedef struct { unsigned char pad0[0x18]; unsigned char *hit; } AimCollision;
-extern AimCollision g_collision_result;
+extern TargetLockAimAngles g_target_lock_aim_angles;
+extern HeroEase g_hero_joint_eases[];
+extern Vec4 g_camera_l00_position, g_cam_follow_matrix;
+extern CollisionHit g_collision_result;
 typedef struct {
     unsigned char *target;
     short targetId, delay;
@@ -42,7 +26,7 @@ typedef struct {
     unsigned char *candidate;
     int timer, special, mode;
     unsigned char pad1c[4];
-    AimVector origin, direction;
+    Vec4 origin, direction;
     union { int bits; float value; } charge;
     int charge2, held, handle;
 } AimState;
@@ -64,7 +48,7 @@ extern void target_tether_draw_beam_pal(void);
  * them, aims the tool and handles the charge sound and button. (PAL: 50 Hz timings) */
 void target_lock_on_update_pal(Moby *object,AimState *state)
 {
-    AimVector target, origin, direction, temp;
+    Vec4 target, origin, direction, temp;
     unsigned char matrix[64] __attribute__((aligned(16)));
     Moby *candidate;
     unsigned char *old, *entry;
@@ -112,18 +96,18 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
     }
     if (state->mode==1 && !g_hero.item_near_wall && !state->delay && !g_target_lock_disabled && !g_hero.move_lock_timer) {
         qcopy(&direction,&g_cam_follow_matrix);
-        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) direction.v[2]=0;
+        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) direction.f[2]=0;
         FastVecScale(&state->direction,&direction,1.0f);
         candidate=SelectCurrentOrPreferredTarget(&origin,&direction,angle,cone,range,0.7853982448577881f,0.6108653f,state->target);
         if (!candidate) {
             vec_scale_to_length(&temp,&direction,g_target_lock_range);
             FastVecAdd(&temp,&temp,&origin);
             if (CollLine(&origin,&temp,0,g_hero.moby,0)) {
-                Moby *hit=g_collision_result.hit;
+                Moby *hit=g_collision_result.moby;
                 if (hit && hit->state!=254 && hit->state!=253 && hit->oclass==MOBY_CLASS_RECEIVER_BOT) {
                     entry=hit->pvars;
                     if ((*(unsigned char *)((u8 *)entry + 0x3b1)&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object->position)<*(float *)((u8 *)entry + 0x3e4)))
-                        candidate=g_collision_result.hit;
+                        candidate=g_collision_result.moby;
                 }
             }
         }
@@ -162,11 +146,11 @@ void target_lock_on_update_pal(Moby *object,AimState *state)
         matrix_from_basis_rows(matrix,object->rot_rows);
         transform_vector(&direction,&state->direction,matrix);
         if (g_hero.vehicle_mode!=4) {
-            g_target_lock_aim_angles.yaw=FastAddRotations(1.5707964f,fast_arc_tan(direction.v[0],direction.v[1]));
-            g_target_lock_aim_angles.pitch=-fast_arc_tan(vec_length_xy(&direction),direction.v[2]);
+            g_target_lock_aim_angles.yaw=FastAddRotations(1.5707964f,fast_arc_tan(direction.f[0],direction.f[1]));
+            g_target_lock_aim_angles.pitch=-fast_arc_tan(vec_length_xy(&direction),direction.f[2]);
         } else {
-            g_hero_item_attach_records.yaw=fast_arc_tan(direction.v[0],direction.v[1]);
-            g_hero_item_attach_records.pitch=fast_arc_tan(vec_length_xy(&direction),direction.v[2]);
+            g_hero_joint_eases[36].rot_target.f[2]=fast_arc_tan(direction.f[0],direction.f[1]);
+            g_hero_joint_eases[36].rot_target.f[1]=fast_arc_tan(vec_length_xy(&direction),direction.f[2]);
         }
     }
     if (state->mode==1 && g_hero.state.current!=HERO_STATE_VISIBOMB && g_hero.state.current!=HERO_STATE_RIDE) {

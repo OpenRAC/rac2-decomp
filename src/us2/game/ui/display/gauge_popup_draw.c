@@ -3,6 +3,8 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "globals/view_params.h"
+#include "globals/subtitle_state.h"
 /* gauge_popup_draw_us2 (1,404 bytes): the USA v2.00 copy of gauge_popup_draw
  * (src/game/ui/display/gauge_popup_draw.c), the HUD panel with two scale bars and three text rows. v2.00
  * also draws it while g_gauge_popup_mode is 2, whatever the subtitle state. Built with the v1.01
@@ -17,22 +19,9 @@ extern float g_gauge_popup_amount __attribute__((sda));
 extern int g_gauge_popup_color_a __attribute__((sda));
 extern int g_gauge_popup_color_b __attribute__((sda));
 
-typedef struct {
-    int active;
-    int timer;
-    char pad08[0x18];
-    int entryIndex;
-    int unk24;
-} Subtitle;
-
-typedef struct {
-    char pad[0xB0];
-    float opacity;
-} Hud;
-
 extern UiState *g_ui[] __attribute__((sda));
-extern Subtitle g_subtitle_state;
-extern Hud g_view_params;
+extern SubtitleState g_subtitle_state;
+extern ViewParams g_view_params;
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_gauge_popup_state __attribute__((sda));
 
@@ -84,11 +73,11 @@ int gauge_popup_draw_us2(void)
     int one;
     float half;
 
-    if (g_ui[0] != 0 && ((g_subtitle_state.active == 0 && g_subtitle_state.unk24 == -1) || g_gauge_popup_mode == 2)) {
+    if (g_ui[0] != 0 && ((g_subtitle_state.state == 0 && g_subtitle_state.pending == -1) || g_gauge_popup_mode == 2)) {
         one = 1;
         half = 0.5f;
-        saved_opacity = g_view_params.opacity;
-        g_view_params.opacity = 0.62f;
+        saved_opacity = g_view_params.fov;
+        g_view_params.fov = 0.62f;
         UpdateViewContext();
         pulse = IntToFloat(g_gauge_popup_blend) * 0.1f;
         shadow_color = FastTweenColor(0x442D00, 0x60442D00, pulse);
@@ -180,7 +169,7 @@ int gauge_popup_draw_us2(void)
             }
         }
         }
-        g_view_params.opacity = saved_opacity;
+        g_view_params.fov = saved_opacity;
         UpdateViewContext();
     }
     return g_gauge_popup_state;

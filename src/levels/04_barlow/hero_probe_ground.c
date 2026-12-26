@@ -26,7 +26,7 @@ extern unsigned char g_probe_hit[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_l04_lock_flag_a __attribute__((sda));
 extern int g_hero_l04_lock_flag_b __attribute__((sda));
-extern int D_L04_001A8FF0_gp SDATA(D_L04_001A8FF0);
+extern int g_hero_l04_lock_flag_a_gp SDATA(D_L04_001A8FF0);
 
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
@@ -200,7 +200,7 @@ tail:
         hero_build_relative_offset(probe1, 0.2f, angle, 0.45f, 1);
         hero_build_relative_offset(probe2, 0.2f, angle, -0.45f, 1);
         if (CollLine(probe1, probe2, 0x22, (int)g_hero.moby, 0)) {
-            if (D_L04_001A8FF0_gp) {
+            if (g_hero_l04_lock_flag_a_gp) {
                 (g_hero.foot_height)[i] = gravity_get_center_distance(hit->point) - gravity_get_center_distance((g_hero.ground_point));
             } else {
                 (g_hero.foot_height)[i] = hit->point[2] - g_hero.ground_z;

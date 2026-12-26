@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/dobbo_flags.h"
 /* dobbo_start_fast_move_anim_pal, the PAL copy of dobbo_start_slow_move_anim: the same C, where rename-macro anim_start_blended becomes anim_start_blended_pal; scale blend_time; rename func_L08_00316678 becomes anim_start_blended_pal; rename g_dobbo_slow_move_speed becomes g_level_float_scale_a. */
 #include "pvars/wandering.h"
 #include "structs/moby.h"
@@ -83,5 +84,4 @@ void dobbo_draw_pulsing_glows(u8 *moby);
    and hands the result to gfx_l00_draw_billboard_quad with the +0x344 float scaled by 0.2. */
 void dobbo_draw_pulsing_glows(u8 *moby);
 
-typedef struct { u8 pad[0x464]; u8 spent[1]; } L09_CellFlags;
-extern L09_CellFlags g_dobbo_flags;
+extern DobboFlags g_dobbo_flags;

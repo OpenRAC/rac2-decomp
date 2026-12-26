@@ -15,6 +15,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "structs/camera.h"
 
 extern void flyer_alert_group(struct Moby *self);
 extern void reflect_vector(void *, void *, void *);
@@ -33,17 +34,9 @@ extern EffectLightRecord g_light_table[];
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern void spark_spawn_orbit(Moby *, char *);
 
-
 extern void ref_L00_003C1FC8_00(char *p);
-/* The vector the aim helpers read, at 0x001B8C80. */
-typedef struct {
-    char pad_000[0x140];
-    float x_140;
-    float y_144;
-    float z_148;
-} L00AimVector;
 
-extern L00AimVector g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 /* The 128-bit unit four of these bodies copy whole. */
 
@@ -55,13 +48,11 @@ typedef struct AnalysisOwner {
 
 extern void target_lock_on_update(AnalysisOwner *owner, void *context);
 
-
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
 extern char g_hero_l00_velocity[];
-
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct ActiveEffectOwner {
@@ -79,7 +70,6 @@ typedef struct AnalysisConditionalContext {
 extern void part_draw_spinning_billboard_pair(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
-
 extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int z, char *local, float fd, unsigned int v, int one);
 
 /* Pass the owner and its pointer at offset 0x68 to the explicitly bound helper; original game role is unknown. */
@@ -88,7 +78,6 @@ void hypnomatic_update(AnalysisOwner *owner)
 {
     target_lock_on_update(owner, owner->context_68);
 }
-
 
 /* Calls the measured callee with the object it was given. OpenRAC: the decompilation's
    (void) left a0 unset; the console's a0 still held the moby, the host's held anything. */
@@ -166,7 +155,6 @@ char *spark_move_projectile(Moby *moby)
         spark_spawn_orbit(moby, (char *)math_random_int_range(8, 20));
     return hit;
 }
-
 
 extern void effect_draw_slot_sprites(char *a0);
 
@@ -345,7 +333,6 @@ typedef struct Slot {
 
 extern Slot g_orbit_spark_records[];
 
-
 /* Claims the first free record of the sixteen 0xB0-byte records at g_orbit_spark_records, keeps the
    owner's pointer in it and fills the drawn values. The base and the output pointer are kept
    in their own variables, and the two owner words are stored in the order 0x9C, 0x98, so that
@@ -492,11 +479,9 @@ unsigned int moby_get_vars_state_word(Moby *moby)
     return value;
 }
 
-
 /* The four floats are declared before the two other arguments, which sets the order this caller
    evaluates them in (the registers are the same either way). */
 extern float math_approach_target_with_direction_mode(void *out, float f12, char *in, float f13, float f14, float f15, int a2);
-
 
 /* Copies the caller's 16-byte block into a stack scratch area, runs the three-argument starter on
    it, then fills the scratch area's upper half from the state block's 0xB4 float and the pair
@@ -576,19 +561,19 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 0xFF9000000260LL;
     *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = g_camera_l00_state.x_140 - *(float *)pos;
-    dy = g_camera_l00_state.y_144 - *(float *)(pos + 4);
+    dx = g_camera_l00_state.pos[0] - *(float *)pos;
+    dy = g_camera_l00_state.pos[1] - *(float *)(pos + 4);
     *(int *)(packet + 0x4C) = color + first;
     *(int *)(packet + 0x48) = color + first;
     *(int *)(packet + 0x44) = color + first;
     *(int *)(packet + 0x40) = color + first;
     quat[3] = 0;
     quat[2] = fast_arc_tan(dx, dy);
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x_140),
-                              g_camera_l00_state.z_148 - *(float *)(pos + 8));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
+                              g_camera_l00_state.pos[2] - *(float *)(pos + 8));
     quat[0] = math_random_angle();
     euler_to_matrix(matrix, quat);
-    FastVecSub(off, &g_camera_l00_state.x_140, pos);
+    FastVecSub(off, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(off, off, 0.5f);
     matrix[12] = *(float *)(pos) + off[0];
     matrix[13] = *(float *)(pos + 4) + off[1];

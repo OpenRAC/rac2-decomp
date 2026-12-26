@@ -6,22 +6,10 @@
 #include "game/camera.h"
 
 extern Hero g_hero_state_base;
-typedef struct {
-    unsigned char pad0[0x114];
-    float f114;
-    float f118;
-    unsigned char pad11c[0x158];
-    float f274;
-    float f278;
-    unsigned char pad27c[0x9E0];
-    float fc5c;
-    unsigned char padc60[0xAC];
-    float fd0c;
-} HeroRotationBlends;
-extern HeroRotationBlends g_hero_item_attach_records;
+extern HeroEase g_hero_joint_eases[];
 extern unsigned char g_cheat_big_head_clank,  g_cheat_big_head_ratchet;
 extern float g_glow_angle_a __attribute__((sda));
-extern float g_glow_scale __attribute__((sda));
+extern float g_big_head_clank_scale __attribute__((sda));
 
 /* Picks new random head and body turn targets while the hero stands idle, and eases toward them (PAL). */
 void UpdateHeroPitchAndYawEasingTargets_pal(void)
@@ -31,8 +19,8 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
     int kind;
 
     if (g_cheat_big_head_clank && (int)g_hero_state_base.items[3].moby2)
-        g_hero_item_attach_records.fd0c = g_glow_scale;
-    g_hero_item_attach_records.fc5c = g_glow_angle_a;
+        g_hero_joint_eases[HERO_JOINT_PACK].scale = g_big_head_clank_scale;
+    g_hero_joint_eases[HERO_JOINT_BIG_HEAD].scale = g_glow_angle_a;
     if (g_cheat_big_head_ratchet)
         ApproachValue(&g_glow_angle_a, 1.57f, 0.05f);
     else
@@ -59,9 +47,9 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
             if (r < x)
                 x = r;
         }
-        g_hero_item_attach_records.f274 = x;
+        g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = x;
         cam_set_limits_second(0.011520001f, 0.43200004f);
-        g_hero_item_attach_records.f114 = g_hero_item_attach_records.f274 * 0.7f;
+        g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] * 0.7f;
         return;
     }
 
@@ -106,11 +94,11 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
             g_hero_state_base.idle_look_pitch = 0.0f;
     }
     cam_set_limits_fourth(g_hero_state_base.idle_look_ease_rate, g_hero_state_base.idle_look_damping);
-    g_hero_item_attach_records.f278 = g_hero_state_base.idle_look_yaw;
-    g_hero_item_attach_records.f274 = g_hero_state_base.idle_look_pitch;
+    g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = g_hero_state_base.idle_look_yaw;
+    g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = g_hero_state_base.idle_look_pitch;
     if (flag) {
         cam_set_limits_second(0.011520001f, 0.43200004f);
-        g_hero_item_attach_records.f118 = g_hero_item_attach_records.f278 * 0.52f;
-        g_hero_item_attach_records.f114 = g_hero_item_attach_records.f274 * 0.55f;
+        g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] * 0.52f;
+        g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] * 0.55f;
     }
 }

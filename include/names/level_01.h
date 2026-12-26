@@ -598,7 +598,7 @@
 #define g_level_byte_data                           D_L01_0025C274
 #define g_sound_l01_record_table                    D_L01_0025CF00
 #define g_sound_record_table_tail                   D_L01_0025CF60
-#define g_hero_l01_state_copy                       D_L01_0025D110
+#define g_hero_joint_eases_l01                      D_L01_0025D110
 #define g_level_byte_buffer                         D_L01_0025D170
 #define g_hero_anim_timing_table                    D_L01_0025EC90
 #define g_hero_anim_float_curves                    D_L01_0025EE20

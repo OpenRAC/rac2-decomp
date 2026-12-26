@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "globals/elevator_stop_cuboids.h"
 extern char g_sound_state[], g_camera_l02_position[];
 extern void ref_L02_003EB8F8_02(void *);
 extern void ref_L02_003EB8F8_03(void *, int, int);
@@ -23,9 +24,8 @@ typedef struct LiftData {
     int sound;
     int latched;
 } LiftData;
-typedef struct LiftPoint { char pad0[0x38]; float z; char pad3c[0x44]; } LiftPoint;
-extern LiftPoint *g_elevator_stop_cuboids __attribute__((sda));
-extern LiftPoint *g_elevator_stop_cuboids_abs MACRO_ADDR;
+extern ElevatorStopCuboids *g_elevator_stop_cuboids __attribute__((sda));
+extern ElevatorStopCuboids *g_elevator_stop_cuboids_abs MACRO_ADDR;
 /* Runs an elevator. It moves between its stops, changes direction when the player stands on it or calls it, and plays a sound while moving. */
 void elevator_l02_update(Moby *moby) {
     LiftData *data = moby->pvars;
@@ -43,9 +43,9 @@ void elevator_l02_update(Moby *moby) {
         ref_L02_003EB8F8_03(moby,1,-1);
         break;
     case 1:
-        target_z = data->direction ? g_elevator_stop_cuboids[data->waypoint].z : data->origin[2];
+        target_z = data->direction ? g_elevator_stop_cuboids[data->waypoint].unk_038 : data->origin[2];
         if (ref_L02_003EB8F8_04(target_z-moby->position[2]) < 2.0f) {
-            far_stop_z = g_elevator_stop_cuboids_abs[data->waypoint].z;
+            far_stop_z = g_elevator_stop_cuboids_abs[data->waypoint].unk_038;
             
             if (g_hero.ground_moby==moby && g_hero.grounded_frames) {
                 if (!data->latched) data->direction=(data->direction+1)&1;

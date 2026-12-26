@@ -10,7 +10,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "structs/camera.h"
 
 /* The critical-edge profile preserves the shield pointer at both hit-path entries. */
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -18,7 +18,6 @@ extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_charged_l23_blast_timer __attribute__((sda));
 
 extern VecQuad g_boss_effect_position;
-
 
 /* the shield's two reach constants */
 extern float g_boss_gun_vec_scale_a __attribute__((sda));
@@ -28,29 +27,18 @@ extern float g_boss_gun_vec_scale_b __attribute__((sda));
 /* The section address model preserves retail's absolute scalar load through $at. */
 extern float g_mothership_hit_damage_floor MACRO_ADDR;
 
-
 /* the hit-delay timer */
 extern int g_boss_fight_timer;
 
-/* the camera block: its angle at +0x158 */
-typedef struct {
-    char pad[0x158];
-    float f158;
-} CameraView;
-
-extern CameraView g_hero_l23_state_block;
-
+extern CameraSystem g_camera_l23_state;
 
 extern void boss_pick_strongest_generator(void);
 
-
 extern void boss_start_fight_once(void);
-
 
 extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
 
 extern void moby_fade_out_update(unsigned char *);
-
 
 /* the boss shield: while it is down, takes the hits of the shots that reach it; while it is up,
    sums the strength of the live generators into the shield measure */
@@ -89,7 +77,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                         char *child;
 
                         angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f,
-                                              g_hero_l23_state_block.f158);
+                                              g_camera_l23_state.rot[2]);
                         speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
                         vec[0] = FastCos(angle) * speed;
                         vec[1] = FastSin(angle) * speed;

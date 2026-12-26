@@ -16,7 +16,7 @@ typedef struct { int x, y; } TextOffset;
 extern BorderOffset g_text_panel_corner_offset;
 extern BorderOffset g_text_panel_edge_offset;
 extern TextOffset g_text_panel_text_offsets[] __attribute__((sda));
-extern TextOffset ref_00338AD8_02_gp[] SDATA(ref_00338AD8_02);
+extern TextOffset g_text_panel_text_offsets_gp[] SDATA(ref_00338AD8_02);
 extern float text_panel_get_scale_us2(void *, int);
 extern void text_draw_small_scaled_us2(float, float, long, signed char *, int, float);
 
@@ -71,7 +71,7 @@ void text_panel_draw_us2(UiTextBox *object)
     if ((int)object->lines[0]) {
         for (; i < object->line_count; i++) {
             int mode = object->kind;
-            text_draw_small_scaled_us2((float)(text_x + ref_00338AD8_02_gp[mode].x),
+            text_draw_small_scaled_us2((float)(text_x + g_text_panel_text_offsets_gp[mode].x),
                               (float)(text_y + g_text_panel_text_offsets[mode].y + i * 16),
                               *(unsigned int *)object->text_color, object->lines[i], -1,
                               text_panel_get_scale_us2(object, mode));

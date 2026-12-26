@@ -4,6 +4,7 @@
 #include "structs/pad.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "globals/preview_choices.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -17,7 +18,6 @@
  *   - Returns 0
  */
 extern void SetupGifPaging(long);
-
 
 void SetupGifPaging(long);
 
@@ -73,7 +73,6 @@ int old_options_page_enter(void)
         ref_L00_002D33C0_01(&g_ui[0]->list_page, g_resident_list_page_records);
     return 0;
 }
-
 
 extern MenuSystem g_menu_system;
 extern int resident_item_list_screen_update(int);
@@ -138,16 +137,12 @@ int gadget_help_page_enter(void)
     return 0;
 }
 
-
 extern double __extendsfdf2(float);
 extern int __cmpdf2(double, double);
 extern double __subdf3(double, double);
 extern double __muldf3(double, double);
 extern int __fixdfsi(double);
-typedef struct {
-    int value, displayChoice, selectionMask, requiredBits, icon;
-} PreviewChoice;
-extern PreviewChoice g_preview_choices[];
+extern PreviewChoices g_preview_choices[];
 extern int g_hud_mode[] __attribute__((sda));
 extern float g_hud_scale[] __attribute__((sda));
 /* A screen coordinate scaled for the display; mode 1 also takes an offset in unscaled pixels. */
@@ -216,7 +211,6 @@ int ship_page_leave(void)
     return 0;
 }
 
-
 extern int g_menu_choice_counter;
 
 /* Clears the menu counter back to zero. */
@@ -224,7 +218,6 @@ int moves_list_enter(void) {
     g_menu_choice_counter = 0;
     return 0;
 }
-
 
 extern UiState *g_ui[] __attribute__((sda));
 

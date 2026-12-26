@@ -26,7 +26,7 @@ extern void text_clear_font_queue_buffer(void);
 extern void part_init_update_table(void), level_grant_starting_items(void);
 extern int g_vram_texture_base;
 extern int g_vram_cursor[] __attribute__((sda));
-extern int g_vram_frame_base, g_current_map_index, g_mission_menu_depth;
+extern int g_vram_frame_base, g_current_map_index, g_ship_weapon_menu_depth;
 extern char g_guard_word_block[], g_class_slot_lookup[], g_class_cache_flags[], g_class_cache_sizes[];
 extern char g_level_init_buffer_d[], g_level_init_buffer_f[], g_level_init_buffer_e[], g_level_init_buffer_a[], g_level_init_buffer_c[], g_level_init_buffer_b[];
 
@@ -59,5 +59,5 @@ void level_init_systems(void)
     level_grant_starting_items();
     if (g_current_map_index != 0)
         moby_mark_flag_and_append_to_list(g_current_map_index % 28);
-    g_mission_menu_depth = 0;
+    g_ship_weapon_menu_depth = 0;
 }

@@ -7,7 +7,7 @@
 
 typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
 extern char *g_camera_def_table MACRO_ADDR;
-extern float g_hero_scalar_transition_value MACRO_ADDR;
+extern float g_level_black_fade MACRO_ADDR;
 extern char *g_moby_array_base MACRO_ADDR;
 extern char *g_launch_path_table[];
 extern int g_cam_path_cinematic_flag MACRO_ADDR;
@@ -60,12 +60,12 @@ void cam_path_update_cinematic_pal(char *moby) {
         char *position;
         char *target_moby;
         float *look_offset;
-        g_hero_scalar_transition_value += 0.05f;
-        if (1.0f <= g_hero_scalar_transition_value) {
+        g_level_black_fade += 0.05f;
+        if (1.0f <= g_level_black_fade) {
             a = g_launch_path_table[*(int *)(cam_def + 0x20)];
             b = g_launch_path_table[*(int *)(cam_def + 0x24)];
             position = moby + 0x30;
-            g_hero_scalar_transition_value = 1.0f;
+            g_level_black_fade = 1.0f;
             a = a + 0x10;
             g_cam_path_cinematic_flag = 1;
             *(short *)(motion + 0x14) = 1;
@@ -95,10 +95,10 @@ void cam_path_update_cinematic_pal(char *moby) {
         float x;
         float aa;
         float bb;
-        g_hero_scalar_transition_value += 0.05f;
-        if (1.0f <= g_hero_scalar_transition_value) {
+        g_level_black_fade += 0.05f;
+        if (1.0f <= g_level_black_fade) {
             *(short *)(motion + 0x14) = 3;
-            g_hero_scalar_transition_value = 1.0f;
+            g_level_black_fade = 1.0f;
             x = k->fov[8] * 0.5f;
             aa = FastSin(x);
             bb = FastCos(x); g_fast_math_ratio = aa / bb;
@@ -117,9 +117,9 @@ void cam_path_update_cinematic_pal(char *moby) {
     } else if (phase == 3) {
         return;
     } else {
-        g_hero_scalar_transition_value -= 0.05f;
-        if (g_hero_scalar_transition_value < 0.0f) {
-            g_hero_scalar_transition_value = 0.0f;
+        g_level_black_fade -= 0.05f;
+        if (g_level_black_fade < 0.0f) {
+            g_level_black_fade = 0.0f;
         }
     }
 

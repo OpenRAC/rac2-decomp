@@ -11,13 +11,6 @@ extern void *cloud_spawn_object(void *a0);
 
 extern void *g_level_global_pointer __attribute__((sda));
 
-extern int func_32AC10(int a0);
-
-
-extern float func_309B38(float f12, float f13);
-
-extern float func_309B80(float f12, float f13);
-
 
 /* Checks a cloud object against a world test and returns true when it is blocked. */
 int cloud_check_object_blocked(int object) {
@@ -43,7 +36,6 @@ void *level_get_global_pointer(void) {
 }
 
 extern char *g_cloud_object_list;
-extern void func_32AF78(void *a0);
 
 
 /* Two-state update of a cloud body with a kind-0x11CD partner. State 0 sets the body up

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -12,6 +11,7 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/audio.h"
+#include "structs/camera.h"
 
 extern int IsPointInCuboid(void *point, int cuboid_index);
 extern void euler_rotation_basis(void *, void *);
@@ -25,7 +25,6 @@ extern char *moby_get_target_info(void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_set_state(void *, int, int);
 extern float g_coll_ground_height;
-
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
@@ -49,7 +48,6 @@ extern void moby_wobble(char *, char *, char *, float, float, float);
 /* One of the twelve 0xA0-byte records at *g_spark_slot_pool that spark_update_targeted steps for their
    owner: the boot counterpart of the level records effect_update_spark_slots updates. */
 
-
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
 extern void part_spawn_hit_sparks(void *pos, int count, int mode);
@@ -64,7 +62,6 @@ extern int F669d6320_FUN_002761F8(void *a, void *b, int mode, void *self, int fl
 
 extern void F669d6320_FUN_00282D30(void *out, void *in, float scale);
 
-
 extern void F5a19df7a_FUN_002FC560(unsigned int a, unsigned long b);
 
 extern void F5a19df7a_FUN_0031E2A0(char *p);
@@ -76,7 +73,6 @@ extern s32 F5a19df7a_FUN_002A7820(int a, int b);
 extern float F5a19df7a_FUN_002A7940(void);
 
 extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, int d, int g);
-
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -98,8 +94,7 @@ extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, in
 #define RAC2_T_STATE_001B5200
 #endif
 
-extern CameraShake g_active_camera;
-
+extern CameraSystem g_active_camera;
 
 extern int moby_dispatch_action_by_kind(char *, char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
@@ -112,7 +107,6 @@ extern char *g_path_table[];
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
 extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
-
 
 extern void moby_bob(char *, char *, char *, float, float, float);
 extern void moby_wobble(char *, char *, char *, float, float, float);

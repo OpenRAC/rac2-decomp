@@ -24,7 +24,7 @@ extern short g_tether_l23_timers[] MACRO_ADDR;
 extern short g_tether_l23_fades[] MACRO_ADDR;
 extern short g_tether_l23_timer_resets[] MACRO_ADDR;
 extern short g_tether_l23_x_positions[] MACRO_ADDR;
-extern float g_hero_l23_state_block[];
+extern float g_camera_l23_state[];
 extern char g_camera_l23_position[];
 extern CollisionHitPart g_tether_l23_hit_result;
 extern Moby *g_target_l23_list[];
@@ -148,7 +148,7 @@ void gadget_l23_update_lock_on_tether(Moby *self)
                                     dist = vec_length_xy(v0);
                                 }
                                 if (!(g_tether_l23_reach < dist)) {
-                                    heading_diff = FastDiffRots(g_hero_l23_state_block[0x158 / 4], fast_arc_tan(candidate->position[0] - g_hero_l23_state_block[0x140 / 4], candidate->position[1] - g_hero_l23_state_block[0x144 / 4]));
+                                    heading_diff = FastDiffRots(g_camera_l23_state[0x158 / 4], fast_arc_tan(candidate->position[0] - g_camera_l23_state[0x140 / 4], candidate->position[1] - g_camera_l23_state[0x144 / 4]));
                                     if (!(g_tether_l23_angle_limit < heading_diff)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `sm` test below ($f21, c.eq.s). */

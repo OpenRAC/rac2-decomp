@@ -9,8 +9,8 @@ extern void gfx_convert_float_pair_bias_coords(void *, int *, int *, int);
 extern u8 *g_target_l05_list[];
 typedef struct { int object_class, screen_range; float world_range; } TargetRule;
 extern TargetRule g_lock_target_rules[];
-extern float D_L05_001B1B1C_gp SDATA(D_L05_001B1B1C);
-extern float D_L05_001B1B18_gp SDATA(D_L05_001B1B18);
+extern float g_ship_reticle_size_scale_gp SDATA(D_L05_001B1B1C);
+extern float g_ship_sdata_float_param_gp SDATA(D_L05_001B1B18);
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_camera_l05_position[];
 extern int g_feltzin_mission_index[] __attribute__((sda));
@@ -71,9 +71,9 @@ scan1:
             i++;
             goto scan1;
         } while (0);
-        if (!(dx < D_L05_001B1B1C_gp + (float)range) || !(dy < D_L05_001B1B1C_gp + (float)range))
+        if (!(dx < g_ship_reticle_size_scale_gp + (float)range) || !(dy < g_ship_reticle_size_scale_gp + (float)range))
             continue;
-        distance = D_L05_001B1B18_gp;
+        distance = g_ship_sdata_float_param_gp;
         do {
             j = 0;
             level_id = g_current_map_index[0];

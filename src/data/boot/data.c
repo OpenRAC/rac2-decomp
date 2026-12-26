@@ -75,15 +75,15 @@ s32 g_save_record_layout_slot[44] DATA_SECTION(D_00256368) = {
 #include "data_inc/D_00256368.inc"
 };
 
-char g_mission_menu_items[4458] DATA_SECTION(D_00256418) = {
+char D_00256418[4458] DATA_SECTION(D_00256418) = {
 #include "data_inc/D_00256418.inc"
 };
 
-void *g_map_entry_lists[28] DATA_SECTION(D_00258BA0) = {
+void *D_00258BA0[28] DATA_SECTION(D_00258BA0) = {
 #include "data_inc/D_00258BA0.inc"
 };
 
-void *g_map_selector_entries[28] DATA_SECTION(D_00258C10) = {
+void *D_00258C10[28] DATA_SECTION(D_00258C10) = {
 #include "data_inc/D_00258C10.inc"
 };
 
@@ -463,7 +463,7 @@ char g_backdrop_quad_base[80] DATA_SECTION(D_002628F0) = {
 #include "data_inc/D_002628F0.inc"
 };
 
-s8 g_used_entry_table[] DATA_SECTION(D_00262958) = {
+s8 D_00262958[] DATA_SECTION(D_00262958) = {
 #include "data_inc/D_00262958.inc"
 };
 
@@ -511,7 +511,7 @@ u8 g_font_glyphs_large[928] DATA_SECTION(D_00264290) = {
 #include "data_inc/D_00264290.inc"
 };
 
-s16 g_item_menu_table[64][12] DATA_SECTION(D_00264630) = {
+s16 D_00264630[64][12] DATA_SECTION(D_00264630) = {
 #include "data_inc/D_00264630.inc"
 };
 

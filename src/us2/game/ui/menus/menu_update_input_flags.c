@@ -3,18 +3,15 @@
 #include "structs/pad.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
+#include "globals/menu_flag_target.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_menu_input_flags;
-typedef struct {
-    char reserved00[0x10];
-    int flags;
-} ToggleState;
 extern int g_menu_input_flags;
 extern short g_sequence_active_flag;
 extern MenuGrid g_menu_cursor_object;
-extern ToggleState *g_menu_flag_target;
+extern MenuFlagTarget *g_menu_flag_target;
 extern int resident_gadget_screen_update(int first, void *second);
 
 /* Handles menu input and keeps the menu flags in step with the current selection. */

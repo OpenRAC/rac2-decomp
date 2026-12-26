@@ -274,7 +274,7 @@ state2:
         if (!(state->joint27_part.attached))
             AttachManipulator(object, 0x27, &state->joint27_part);
         (state->body_turn) = 1.4726215600967407f;
-        build_axis_rotation_quaternion(state->joint27_part.quat, 1, 1.4726215600967407f);
+        build_axis_rotation_quaternion(state->joint27_part.quat.f, 1, 1.4726215600967407f);
     }
     goto state_default;
 state3:

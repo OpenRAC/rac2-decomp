@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/disc_table.h"
 
 /* InitializeLevelRuntime_pal: sets up a level after its archive is read: resets the engine
  * and class tables, decompresses the archive, uploads textures, registers the
@@ -89,7 +90,7 @@ extern int g_scene_sound_block_d[] __attribute__((sda));
 extern int g_scene_sound_block_e[] __attribute__((sda));
 extern int g_transition_matrix_init[] SDATA(D_001ABEC0);
 
-extern char g_copy_setup_data[];
+extern DiscTable g_disc_table;
 extern char g_tex_block_reloc_state[];
 extern char g_guard_word_block[];
 extern char g_light_environment[], g_dynamic_lights[], g_dynamic_light_states[];
@@ -140,13 +141,13 @@ void InitializeLevelRuntime_pal(void)
     UpdateViewContext();
     gfx_reset_packet_buffer();
     {
-        char *disc = g_copy_setup_data;
-        int *sector = (int *)(disc + 0x3e58);
-        int *length = (int *)(disc + 0x3e5c);
-        int index = loadState.b * 8;
+        DiscTable *disc = &g_disc_table;
+        int *sector = &disc->transitions[0].sector;
+        int *length = &disc->transitions[0].size;
+        int index = loadState.b * sizeof(DiscFile);
 
         load_read_disc_sectors_blocking((int)loadBuffers.header + 0x400000,
-                      *(int *)(index + (int)sector) + *(int *)(disc + 0x3e24),
+                      *(int *)(index + (int)sector) + disc->scene_base,
                       *(int *)(index + (int)length));
     }
     FadeToBlack(5);

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "pvars/and_dispatch.h"
 #include "pvars/chickenbot.h"
@@ -16,6 +15,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 
 extern void DeleteMoby(void *object);
 extern void SetDeathBits(struct Moby *moby, int flags, int);
@@ -78,17 +78,13 @@ typedef struct MobyAttachVars {
     /* 0x18 */ s32 child_18;
 } MobyAttachVars;
 
-
 extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
-
 
 extern char *g_route_polygons[];
 
 extern char *g_moby_l02_pool __attribute__((sda));
 
 extern char *g_entity_group_lists[];
-
-
 
 extern double __extendsfdf2(float);
 extern void STUB_printf(void *, ...);
@@ -97,25 +93,20 @@ extern void hero_start_target_state(void *, int, float);
 
 extern char g_str_angles_debug[];
 
-
 extern void UpdateRotatingBouncingEffect(void);
 
 extern void gfx_add_draw_callback_third(void *, void *);
 
 extern void part_spawn_fading_spark(void);
 
-
 extern int g_tether_lock_active __attribute__((sda));
 
-
 extern long long GetEffectTextureDescriptor(char *);
-
 
 /* The level's three trigger boxes and the point they hold. */
 extern char g_trigger_boxes[];
 
 extern char g_hero_position[];
-
 
 extern void draw_world_quad(char *, float *, int);
 
@@ -129,7 +120,6 @@ extern void platform_init(void *);
 extern void part_spawn_puff_at_moby(void *);
 
 extern void moby_push_nearby_sideways(void *);
-
 
 /* The packet reset, which the levels place in two copies: the one this function calls
    differs from level to level. */
@@ -165,8 +155,7 @@ typedef struct Outer {
     G *g;
 } Outer;
 
-
-extern CameraShake g_camera_l02_state;
+extern CameraSystem g_camera_l02_state;
 
 typedef int BatchA_A17_s32;
 
@@ -685,7 +674,6 @@ void turret_clamp_aim_yaw_pitch(Moby *moby) {
         vars->pitch = -0.523598849773407f;
 }
 
-
 /* Moves the object to a new place and facing, and switches it to its next state. It only works when the object is in state 0xD. */
 void moby_teleport_to_new_pose(Moby *moby, char *new_position, char *new_direction)
 {
@@ -726,7 +714,6 @@ typedef struct L02PairWord {
 } L02PairWord;
 
 extern L02PairWord g_chickenbot_color_pair;
-
 
 extern void gfx_add_draw_callback_first(void *, void *);
 
@@ -1048,10 +1035,10 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
     *(long long *)(pkt + 120) = r;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l02_state.position[0] - *(float *)(pos + 0),
-                            g_camera_l02_state.position[1] - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, (void *)&g_camera_l02_state.position[0]),
-                             g_camera_l02_state.position[2] - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l02_state.pos[0] - *(float *)(pos + 0),
+                            g_camera_l02_state.pos[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, (void *)&g_camera_l02_state.pos[0]),
+                             g_camera_l02_state.pos[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);

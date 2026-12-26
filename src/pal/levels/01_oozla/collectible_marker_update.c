@@ -4,27 +4,22 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "globals/level_save_state_backup.h"
+#include "globals/moby_entry.h"
 
 #include "pvars/collectible_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-typedef struct { u8 data[256]; } AttachObject;
-extern AttachObject *g_moby_l01_table __attribute__((sda));
+extern MobyEntry *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern f32 func_310648();
-extern f32 func_310580(f32 x, f32 y);
-extern s32 func_310528(s32 a, s32 b);
-extern f32 func_2E3A48(f32 x);
-extern f32 func_2E3A60(f32 x);
 extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
 extern u32 g_contact_moby_list[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
-extern LevelSaveState g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_save_state_backup;
 extern u8 *g_camera_path_configs __attribute__((sda));
 extern s32 cam_is_hero_in_trigger(void *);
 
@@ -58,13 +53,13 @@ void collectible_marker_update_pal(Moby *moby) {
         if (moby->mission != MISSION_NONE) {
             s32 nibble;
             moby_id = (u16)moby->uid;
-            if (g_level_save_state_backup.collected[(s16)moby_id] != 0) goto activate;
+            if (g_level_save_state_backup.locked[(s16)moby_id] != 0) goto activate;
             nibble = g_moby_nibble_table[((s16)moby_id >> 1) + (g_current_map_index[0] << 10)];
             if ((moby_id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:
                 moby->state = 1;
                 moby->command = 1;
-                if (vars->unk_00 != -1) g_moby_l01_table[vars->unk_00].data[0xBC] = 1;
+                if (vars->unk_00 != -1) g_moby_l01_table[vars->unk_00].unk_000[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(vars->glow_phase) * 4.0f - 3.0f) * 128.0f);

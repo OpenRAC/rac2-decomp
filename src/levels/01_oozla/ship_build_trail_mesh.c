@@ -77,7 +77,7 @@ void ship_build_trail_mesh(char *trail_source) {
     DrawQuadWithRotatedUVs(buffer, kind, 2, 0xFF808080u, 0);
 }
 
-ASM_FUNC("asm/levels", func_L01_003042AC);
+ASM_FUNC("asm/levels", oozla_run_asm_routine);
 
 /* Spawns a small effect object tied to a parent object and places it at the parent or at one of its joints. */
 void *CreateAttachedType57Effect(Parent *parent, void *owner, int joint_index, float size)

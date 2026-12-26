@@ -29,9 +29,9 @@ extern float g_floater_tilt_amount_x __attribute__((sda));
 extern float g_floater_tilt_amount_y __attribute__((sda));
 extern float g_floater_matrix_scale __attribute__((sda));
 extern float g_floater_local_offset __attribute__((sda));
-extern char D_L03_001B0B10_GP[] SDATA(D_L03_001B0B10);
-extern char D_L03_001B0B08_GP[] SDATA(D_L03_001B0B08);
-extern char D_L03_001B0B00_GP[] SDATA(D_L03_001B0B00);
+extern char g_level_data_block_c_gp[] SDATA(D_L03_001B0B10);
+extern char g_level_data_block_b_gp[] SDATA(D_L03_001B0B08);
+extern char g_level_data_block_a_gp[] SDATA(D_L03_001B0B00);
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern int g_floater_effect_arg __attribute__((sda));
 
@@ -133,7 +133,7 @@ void swaying_floater_update_pal(Moby *obj)
         PlayMobySound(0, 0, obj);
         child = moby_l00_spawn_child(obj, 0x113D, obj->update_dist);
         if (child) {
-            part_explode_object_into_pieces_pal(child, D_L03_001B0B10_GP, D_L03_001B0B08_GP, D_L03_001B0B00_GP, 65535, 1,
+            part_explode_object_into_pieces_pal(child, g_level_data_block_c_gp, g_level_data_block_b_gp, g_level_data_block_a_gp, 65535, 1,
                               g_floater_effect_arg, 6, 65535, 255, 0);
             DeleteMoby(child);
         }

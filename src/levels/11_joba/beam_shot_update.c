@@ -8,10 +8,10 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/collision.h"
 
 typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
-typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vec4 position; } HitView;
-extern HitView g_collision_l11_result __attribute__((nosda));
+extern CollisionHit g_collision_l11_result __attribute__((nosda));
 extern float g_effect_size_min __attribute__((sda)),g_effect_size_max __attribute__((sda));
 extern float g_ground_effect_param __attribute__((sda));
 extern u32 g_ground_effect_kind_a __attribute__((sda)),g_ground_effect_kind_b __attribute__((sda));
@@ -46,15 +46,15 @@ void beam_shot_update(Moby *object)
         query.impact.source_class=(u16)object->oclass;
         if(CollLine(&query.start,object->position,0,object,0)) {
             int same=0;
-            if(g_collision_l11_result.other && (void *)state->owner)
-                if(*(s16 *)(g_collision_l11_result.other+0xAA)==state->owner->oclass) same=1;
+            if(g_collision_l11_result.moby && (void *)state->owner)
+                if(*(s16 *)(g_collision_l11_result.moby+0xAA)==state->owner->oclass) same=1;
             if(!same) {
-            if(!g_collision_l11_result.other) part_spray_smoke_and_sparks(&g_collision_l11_result.position,1,0);
-            else if(*(int *)(g_collision_l11_result.other+0x98)) part_spray_smoke_and_sparks(&g_collision_l11_result.position,1,1);
+            if(!g_collision_l11_result.moby) part_spray_smoke_and_sparks(&g_collision_l11_result.point,1,0);
+            else if(*(int *)(g_collision_l11_result.moby+0x98)) part_spray_smoke_and_sparks(&g_collision_l11_result.point,1,1);
             part_init_effect_record((char *)&impact,(int)object,0x810001,state->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=state->owner->oclass;
-            coll_process_hit(&g_collision_l11_result.position, 0.2f, 16, object, &impact);
+            coll_process_hit(&g_collision_l11_result.point, 0.2f, 16, object, &impact);
             DeleteMoby(object);
             return;
             }

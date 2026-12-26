@@ -1,11 +1,10 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/camera.h"
 
-
-extern CameraShake g_active_camera;
+extern CameraSystem g_active_camera;
 extern void gfx_init_large_quad_packet(char *p);
 
 /* Draws a two-layer glowing flare at a position, turned to face the camera. The second layer is half the size of the first. */
@@ -32,19 +31,19 @@ void gfx_draw_facing_glow_flare(char *unused, char *pos, int color, int first, i
     *(long long *)(pkt + 120) = r;
     *(long long *)(pkt + 128) = 0xFF9000000260LL;
     *(long long *)(pkt + 136) = 0x8000000048LL;
-    dx = g_active_camera.position[0] - *(float *)pos;
-    dy = g_active_camera.position[1] - *(float *)(pos + 4);
+    dx = g_active_camera.pos[0] - *(float *)pos;
+    dy = g_active_camera.pos[1] - *(float *)(pos + 4);
     *(int *)(pkt + 0x4C) = color + first;
     *(int *)(pkt + 0x48) = color + first;
     *(int *)(pkt + 0x44) = color + first;
     *(int *)(pkt + 0x40) = color + first;
     quat[3] = 0;
     quat[2] = fast_arc_tan(dx, dy);
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.position[0]),
-                              g_active_camera.position[2] - *(float *)(pos + 8));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
+                              g_active_camera.pos[2] - *(float *)(pos + 8));
     quat[0] = math_random_angle();
     euler_to_matrix(m, quat);
-    FastVecSub(off, &g_active_camera.position[0], pos);
+    FastVecSub(off, &g_active_camera.pos[0], pos);
     vec_scale_to_length(off, off, 0.5f);
     m[12] = *(float *)(pos) + off[0];
     m[13] = *(float *)(pos + 4) + off[1];

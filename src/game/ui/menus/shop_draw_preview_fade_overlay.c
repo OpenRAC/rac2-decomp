@@ -1,18 +1,9 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/object_preview_state.h"
 
-/* State of the object preview (see gfx_copy_image_to_gs_blocks.c). */
-typedef struct {
-    short s00;
-    short frames;
-    float rate;
-    char pad08[0x34 - 0x08];
-    unsigned char phase;
-    unsigned char spin;
-} PreviewState;
-
-extern PreviewState g_object_preview_state __attribute__((sda));
+extern ObjectPreviewState g_object_preview_state __attribute__((sda));
 extern short g_screen_adjust_offsets[];
 
 /* Draws a black overlay on the screen whose strength follows the preview timer, to fade the screen. */

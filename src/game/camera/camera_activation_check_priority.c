@@ -2,11 +2,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "game/math.h"
-typedef struct {
-    int (*entry[5])(char *, char *);
-}
-Dispatch70838;
-extern Dispatch70838 g_object_dispatch_table[];
+#include "globals/object_dispatch_entry.h"
+extern ObjectDispatchEntry g_object_dispatch_table[];
 typedef struct {
     char pad[12];
     int clip;

@@ -2,13 +2,13 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/view_params.h"
 
 #include "structs/camera.h"
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
 typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
-typedef struct { u8 pad[0xB0]; f32 scale; } CamView;
 extern CamList g_scene_playback_state;
-extern CamView g_view_params;
+extern ViewParams g_view_params;
 extern CameraSystem g_active_camera;
 extern u8 g_cheats;
 extern f32 g_cutscene_camera_scale;
@@ -30,9 +30,9 @@ u8 cutscene_apply_camera_key_pal(void)
     angles = rec->w0;
     kind = rec->kind;
     scale = angles[3];
-    g_view_params.scale = scale;
+    g_view_params.fov = scale;
     if (g_cheats != 0)
-        g_view_params.scale = scale * g_cutscene_camera_scale;
+        g_view_params.fov = scale * g_cutscene_camera_scale;
     UpdateViewContext();
     qcopy(g_active_camera.pos, rec);
     sceVu0UnitMatrix(rot_matrix);

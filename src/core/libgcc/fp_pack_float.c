@@ -230,7 +230,7 @@ FLO_type fp_pack_float(fp_number_type *src) {
 
 /* Takes a float apart into its sign, kind, exponent and fraction. */
 void
-func_00123400  (FLO_union_type * src, fp_number_type * dst)
+math_unpack_float  (FLO_union_type * src, fp_number_type * dst)
 {
    
 
@@ -579,7 +579,7 @@ extern void func_00115E28(void);
 
 /* Runs one unwind instruction and updates the saved register state. */
 void *
-func_00123D30 (void *cursor, struct frame_state_internal *state,
+unwind_execute_cfa_instruction (void *cursor, struct frame_state_internal *state,
 	       struct cie_info *info, void **pc)
 {
   unsigned opcode = *(unsigned char *)cursor++;
@@ -734,8 +734,8 @@ frame_state *__frame_state_for(void *pc, frame_state *state) {
     return state;
 }
 
-ASM_FUNC("asm/core", func_00124414);
+ASM_FUNC("asm/core", gfx_sync_vu0_dma_handshake);
 
-ASM_FUNC("asm/core", func_001244B8);
+ASM_FUNC("asm/core", gfx_wait_paths_idle);
 
-ASM_FUNC("asm/core", func_00124540);
+ASM_FUNC("asm/core", gfx_access_vu0_register);

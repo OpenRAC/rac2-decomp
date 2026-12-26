@@ -10,17 +10,9 @@ extern void hero_apply_mode_transform_reversed(int, int, float);
 
 #include "structs/hero.h"
 #include "structs/moby_blocks.h"
-typedef struct {
-    char pad[0x114];
-    float pitch114;
-    char gap[0x1c8 - 0x118];
-    float yaw1c8;
-    char gap2[0x274 - 0x1cc];
-    float pitch274, yaw278;
-} CameraAngles;
 extern int g_hero_tick_counter;
 extern char *g_target_l00_list[];
-extern CameraAngles g_hero_item_attach_records;
+extern HeroEase g_hero_joint_eases[];
 extern void hero_build_relative_point(float, float, float, void *, int);
 
 /* Select an unobstructed target and update the clamped pitch/yaw aim angles. */
@@ -133,15 +125,15 @@ void UpdateHeroAutoAimAngles_pal(void)
         }
         if (special) {
             cam_set_limits_third(0.053280003f, 0.43200004f);
-            g_hero_item_attach_records.yaw1c8 = yaw;
+            g_hero_joint_eases[HERO_JOINT_HEAD_BASE].rot_target.f[2] = yaw;
             cam_set_limits_second(0.053280003f, 0.43200004f);
-            g_hero_item_attach_records.pitch114 = pitch;
+            g_hero_joint_eases[HERO_JOINT_NECK].rot_target.f[1] = pitch;
         } else {
             cam_set_limits_fourth(0.030240001f, 0.38880002f);
-            g_hero_item_attach_records.pitch274 = pitch;
-            g_hero_item_attach_records.yaw278 = yaw * 0.7f;
+            g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[1] = pitch;
+            g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] = yaw * 0.7f;
             cam_set_limits_third(0.02016f, 0.43200004f);
-            g_hero_item_attach_records.yaw1c8 = g_hero_item_attach_records.yaw278 * 0.55f;
+            g_hero_joint_eases[HERO_JOINT_HEAD_BASE].rot_target.f[2] = g_hero_joint_eases[HERO_JOINT_HEAD].rot_target.f[2] * 0.55f;
         }
     }
     g_hero.aim_target = 0;

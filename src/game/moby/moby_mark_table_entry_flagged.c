@@ -8,6 +8,7 @@
 #include "game/animation.h"
 #include "game/ui.h"
 #include "structs/moby_blocks.h"
+#include "globals/player_stats.h"
 
 extern int ref_L00_00312060_01;
 
@@ -48,73 +49,72 @@ void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned 
 }
 
 /* Original assembly: RAC1 overlays/shared/moby_frame_packet.c, func_L00_00251328. */
-ASM_FUNC("asm/game", func_002A0488);
+ASM_FUNC("asm/game", set_moby_color);
 
 /* Original assembly: RAC1 overlays/shared/moby_frame_packet.c, func_L00_00251358. */
-ASM_FUNC("asm/game", func_002A04B8);
+ASM_FUNC("asm/game", get_moby_color);
 
-ASM_FUNC("asm/game", func_002A04E8);
+ASM_FUNC("asm/game", get_moby_light_direction);
 
 /* Original assembly: RAC1 overlays/shared/moby_frame_packet.c, func_L00_00251468. */
-ASM_FUNC("asm/game", func_002A0558);
+ASM_FUNC("asm/game", moby_bounds_distance);
 
 /* Original assembly: 29 trapping add/addi/sub/dsub, $at as a working register, and two cvt.w.s
    words in an encoding the compiler never emits. */
-ASM_FUNC("asm/game", func_002A05A8);
+ASM_FUNC("asm/game", MobyAnimAdvance);
 
 /* Original assembly: VU0 lqc2 ops, scratchpad base in $t7 and trapping addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002A08A0);
+ASM_FUNC("asm/game", build_resident_visibility_list);
 
 /* Original assembly: $at as a working register and trapping add/addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002A0A28);
+ASM_FUNC("asm/game", build_resident_visibility_list_2);
 
-ASM_FUNC("asm/game", func_002A0B88);
+ASM_FUNC("asm/game", moby_grid_free_blocks);
 
-ASM_FUNC("asm/game", func_002A0BE8);
+ASM_FUNC("asm/game", moby_grid_alloc_blocks);
 
-ASM_FUNC("asm/game", func_002A0C68);
+ASM_FUNC("asm/game", update_moby_grids);
 
 /* Original assembly: VU0 macro instructions (lqc2/sqc2, vmula/vmadd, vcallms, qmtc2/qmfc2),
    trapping addi/add and $at as a working register. */
-ASM_FUNC("asm/game", func_002A0F48);
+ASM_FUNC("asm/game", refresh_moby_spatial_bounds);
 
 /* Original assembly: lqc2/vmove VU0 ops and trapping addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002A10E8);
+ASM_FUNC("asm/game", refresh_moby_spatial_bounds_from_basis);
 
 /* Original assembly: trapping add with $at as a working register, and it leaves by jumps into
    its neighbours; the compiler cannot emit it (marked by owner decision, 8 November 2026). */
-ASM_FUNC("asm/game", func_002A1130);
+ASM_FUNC("asm/game", evaluate_moby_anim_pose);
 
 /* Original assembly: VU0 lqc2/sqc2 ops and trapping addi/add with $at as a working register; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002A1378);
+ASM_FUNC("asm/game", evaluate_moby_anim_pose_rotations);
 
 /* Original assembly: 32 trapping add/addi/sub, $at as a working register, and no return:
    it leaves by jumps, like evaluate_moby_anim_pose. */
-ASM_FUNC("asm/game", func_002A1490);
+ASM_FUNC("asm/game", evaluate_moby_anim_pose_deltas);
 
 ASM_FUNC("asm/game", func_002A1738);
 
-ASM_FUNC("asm/game", func_002A2450);
+ASM_FUNC("asm/game", capture_moby_blend_pose);
 
-ASM_FUNC("asm/game", func_002A3110);
+ASM_FUNC("asm/game", compute_moby_joint_matrices);
 
-ASM_FUNC("asm/game", func_002A3DB8);
+ASM_FUNC("asm/game", get_moby_joint_matrices_batch);
 
-ASM_FUNC("asm/game", func_002A3F10);
+ASM_FUNC("asm/game", get_moby_joint_matrices);
 
-ASM_FUNC("asm/game", func_002A4078);
+ASM_FUNC("asm/game", eval_marked_moby_joints);
 
-ASM_FUNC("asm/game", func_002A4AD8);
+ASM_FUNC("asm/game", upload_used_moby_textures);
 
-ASM_FUNC("asm/game", func_002A4D88);
+ASM_FUNC("asm/game", MobyAnimProc);
 
-ASM_FUNC("asm/game", func_002A4E68);
+ASM_FUNC("asm/game", MobyProc);
 
-ASM_FUNC("asm/game", func_002A6640);
+ASM_FUNC("asm/game", find_sphere_around_point);
 
 /* Original assembly: $ra kept in $t9 and trapping addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002A677C);
-
+ASM_FUNC("asm/game", light_moby_from_zones);
 
 typedef struct {
     unsigned char pad00[0x46];
@@ -124,8 +124,7 @@ extern int g_reward_slot_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
 extern Moby *g_reward_moby_slots[2];
-typedef struct { unsigned char pad[12]; int earned, reserve, extra; unsigned char pad18[26]; unsigned char multiplier; } RewardState;
-extern RewardState g_player_stats MACRO_ADDR;
+extern PlayerStats g_player_stats MACRO_ADDR;
 extern int g_reward_counts[];
 extern short g_base_reward_table[] MACRO_ADDR, g_reward_cap_table[] MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
@@ -242,7 +241,6 @@ void SetDeathBits(Moby *moby, int flags, int arg)
     }
 }
 
-
 typedef struct {
     char pad[0x48];
     unsigned char *anims[1];
@@ -290,7 +288,6 @@ void anim_start_blended(Moby *object, int animation, int frame, int rate)
     object->blend_rate = reciprocal;
     object->loop_sound = (((Model *)object->pclass))->anims[animation][0x11];
 }
-
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern int g_item_ammo_counts[];

@@ -1,16 +1,7 @@
 #include "common.h"
 #include "game/ui.h"
-typedef struct Map80D0 {
-    unsigned char pad00[0xc];
-    unsigned char *bitmap;
-    unsigned char pad10[0x18];
-    int active;
-    unsigned char pad2c[0xc];
-    unsigned char *samples;
-    unsigned char pad3c[0x174];
-    unsigned char mask[32][4];
-} Map80D0;
-extern Map80D0 g_format_root;
+#include "globals/format_root.h"
+extern FormatRoot g_format_root;
 extern int level_lookup_cache_entry(int);
 extern int g_current_map_index __attribute__((sda));
 extern int level_dispatch_event_once(void);

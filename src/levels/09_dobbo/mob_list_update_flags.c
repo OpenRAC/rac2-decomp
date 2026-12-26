@@ -20,6 +20,7 @@
 #include "game/collision.h"
 #include "game/ui.h"
 #include "game/audio.h"
+#include "globals/dobbo_limits.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboDebrisVars {
@@ -56,12 +57,10 @@ extern int g_ripple_surface_handle __attribute__((sda)), g_ripple_surface_param 
 extern CollisionHit g_collision_l09_result;
 extern WeaponRow g_weapon_l09_table[];
 
-
 /* Resident (boot) bodies that are placed in every level program: their addresses differ
    from level to level, so they are named by their boot catalogue name. */
 
 /* same resident body, called here with three arguments */
-
 
 /* Shared level-runtime bodies this file reaches: the eight-argument record
    starter and the two-argument record stepper. */
@@ -75,7 +74,6 @@ extern short *g_track_entry_table[];
 extern void beam_slot_clear_by_index(int);
 extern void UpdateBeamLinkStrips(void *, int);
 extern void DrawBeamLinks(Moby *);
-
 
 extern MobList ref_L09_002F8FD8_00;
 extern int g_current_map_index __attribute__((sda));
@@ -397,17 +395,6 @@ void counter_tick_release_sounds(Moby *moby) {
     fast_dec_byte_timer((unsigned short *)((unsigned char *)vars + 0x90));
 }
 
-/* Region limits of the level: while `mode` is set, an object on the wrong side of `low` (or,
-   in mode 2, of `high`) is not updated. */
-typedef struct {
-    int side;
-    char pad04[8];
-    int mode;
-    char pad10[0x18];
-    float low;
-    char pad2C[0xC];
-    float high;
-} DobboLimits;
 extern DobboLimits g_dobbo_limits;
 extern void dobbo_handle_damage(unsigned char *);
 Moby;

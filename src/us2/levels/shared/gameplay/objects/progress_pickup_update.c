@@ -6,12 +6,12 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/cell_flags.h"
 
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
-typedef struct { char pad[0x464]; unsigned char flags[0]; } L02E1A40Progress;
-extern L02E1A40Progress g_cell_flags;
+extern CellFlags g_cell_flags;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int currentLevel_gp SDATA(D_001A79F0);
@@ -21,14 +21,14 @@ extern Moby *entityPool_gp SDATA(D_L02_001B359C);
 extern float g_pickup_spin_speed SDATA(D_L02_001B0760);
 extern float g_pickup_second_spin_speed SDATA(D_L02_001B0764);
 extern float g_pickup_sparkle_size_range SDATA(D_L02_001B0768);
-extern float D_L02_001B0768_abs[] __asm__("D_L02_001B0768") __attribute__((sda));
+extern float g_pickup_sparkle_size_range_abs[] __asm__("D_L02_001B0768") __attribute__((sda));
 extern int g_pickup_sparkle_color_pair SDATA(D_L02_001B0770);
-extern int D_L02_001B0770_abs[] __asm__("D_L02_001B0770") __attribute__((sda));
+extern int g_pickup_sparkle_color_pair_abs[] __asm__("D_L02_001B0770") __attribute__((sda));
 extern int g_pickup_init_done SDATA(D_L02_001B0778);
 extern int g_pickup_color_a SDATA(D_L02_001B0780);
-extern int D_L02_001B0780_abs[] __asm__("D_L02_001B0780") __attribute__((sda));
+extern int g_pickup_color_a_abs[] __asm__("D_L02_001B0780") __attribute__((sda));
 extern int g_pickup_color_b SDATA(D_L02_001B0788);
-extern int D_L02_001B0788_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
+extern int g_pickup_color_b_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
 extern int g_frame_l02_counter[] __attribute__((sda));
 extern void DrawPulsingRingEffect(void *);
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
@@ -57,7 +57,7 @@ void progress_pickup_update_us2(Moby *moby)
     case 0:
         vars->f38=0; vars->f3c=0; vars->count=0;
         index=(unsigned short)moby->uid;
-        if(g_cell_flags.flags[(short)index] ||
+        if(g_cell_flags.spent[(short)index] ||
            ((packed_state=g_moby_nibble_table[((short)index>>1)+(g_current_map_index[0]<<10)]),
             (index&1) ? ((packed_state>>4)&7) : (packed_state&7))) {
             moby_set_flag_bit((g_moby_l02_pool[0]+vars->first),1);
@@ -77,8 +77,8 @@ void progress_pickup_update_us2(Moby *moby)
             pos[2]=0;
             FastVecAdd(pos,pos,moby->position);
             pos[2]+=0.1f;
-            size=math_random_float_range(g_pickup_sparkle_size_range,D_L02_001B0768_abs[1]);
-            color=FastTweenColor(g_pickup_sparkle_color_pair,D_L02_001B0770_abs[1],math_random_float_range(0,1));
+            size=math_random_float_range(g_pickup_sparkle_size_range,g_pickup_sparkle_size_range_abs[1]);
+            color=FastTweenColor(g_pickup_sparkle_color_pair,g_pickup_sparkle_color_pair_abs[1],math_random_float_range(0,1));
             speed=math_random_float_range(1,2);
             duration=math_random_int_range(60,180);
             vec_clear_128(vel);
@@ -101,7 +101,7 @@ void progress_pickup_update_us2(Moby *moby)
         if(flag_set_first_pending(moby)) {
             PlayMobySound(1,0,(char *)moby);
             vars->color0=g_pickup_color_a;
-            vars->color1=D_L02_001B0780_abs[1];
+            vars->color1=g_pickup_color_a_abs[1];
             vars->fade=0;vars->alpha=0;
             value_set_entry_by_index_us2(0x131D,180);
             if(!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
@@ -123,7 +123,7 @@ void progress_pickup_update_us2(Moby *moby)
         if(flag_set_first_pending(moby)) {
             (*(int *)((u8 *)vars + 0x40))++;
             vars->color0=g_pickup_color_b;
-            vars->color1=D_L02_001B0788_abs[1];
+            vars->color1=g_pickup_color_b_abs[1];
             vars->fade=0;vars->alpha=0;
             value_set_entry_by_index_us2(0x131E,180);
             message1=vars->message1;

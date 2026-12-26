@@ -5,19 +5,13 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-
+#include "globals/path_entry_entry.h"
 
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern u8 g_sound_l03_slot_table[];
-extern u32 func_31CFF8(void *a, void *b, u32 c);
 extern u8 *g_moby_record_base __attribute__((sda));
 extern u8 *g_entity_id_lists[];
-typedef struct {
-    u32 field00;
-    u8 pad04[0x0C];
-    u8 field10[1];
-} Entry;
-extern Entry *g_path_l03_entry_table[];
+extern PathEntryEntry *g_path_l03_entry_table[];
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 
 /* Projects the state position onto its path, clamps lateral displacement,

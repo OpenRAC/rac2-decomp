@@ -2,6 +2,7 @@
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "globals/hero_idle_choice_entry.h"
 /* hero_choose_idle_anim: picks a weighted idle choice for the hero.
  * Built with -fno-rerun-loop-opt: one loop pass leaves -1 inside the first loop (retail
  * keeps the origin pointer in $fp), and the count-down sum loop gives retail's order.
@@ -14,13 +15,7 @@
 #include "enums/item_id.h"
 extern int g_current_map_index __attribute__((sda));
 extern int g_menu_choice_table __attribute__((sda));
-typedef struct {
-    unsigned char pad0[0x50]; int selector;
-    unsigned char pad1[4]; float weight;
-    unsigned char pad2[4]; int inactive;
-    unsigned char pad3[12];
-} ChoiceRecord;
-extern ChoiceRecord g_hero_idle_choice_table[4];
+extern HeroIdleChoiceEntry g_hero_idle_choice_table[4];
 extern int g_hero_idle_block_flag;
 
 /* Randomly decides whether the hero plays an idle animation, and which one. Rarer ones are
@@ -28,7 +23,7 @@ extern int g_hero_idle_block_flag;
 int hero_choose_idle_anim(int *selected)
 {
     int choices[20], count = 0, index;
-    ChoiceRecord *entry;
+    HeroIdleChoiceEntry *entry;
     Vec4 raised, origin;
     float sum, draw, value;
     if (g_hero.fidget_cooldown != 0) return 0;
@@ -59,11 +54,11 @@ int hero_choose_idle_anim(int *selected)
     if (!count) return 0;
     sum = 0.0f;
     if (count > 0) {
-        int size = sizeof(ChoiceRecord);
+        int size = sizeof(HeroIdleChoiceEntry);
         int *p = choices;
         index = count;
         do {
-            ChoiceRecord *r = (ChoiceRecord *)((char *)g_hero_idle_choice_table + *p * size);
+            HeroIdleChoiceEntry *r = (HeroIdleChoiceEntry *)((char *)g_hero_idle_choice_table + *p * size);
             sum += 1.0f / (float)(int)(r->weight * 60.0f);
             p++;
         } while (--index != 0);
@@ -72,12 +67,12 @@ int hero_choose_idle_anim(int *selected)
     do { draw = value; } while (0);
     if (draw < sum) {
         float one, rate;
-        ChoiceRecord *table;
+        HeroIdleChoiceEntry *table;
         int size;
         int *cursor;
         one = 1.0f;
         table = g_hero_idle_choice_table;
-        size = sizeof(ChoiceRecord);
+        size = sizeof(HeroIdleChoiceEntry);
         rate = 60.0f;
         cursor = choices;
         for (index = 0; index < count; index++, cursor++) {

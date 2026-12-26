@@ -12,7 +12,7 @@ extern u8 g_sound_l11_slot_table[];
 extern u8 g_camera_l11_position[];
 extern s32 g_hero_control_locked __attribute__((sda));
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
-extern u8 g_hero_l11_state_data[];
+extern u8 g_hero_l11_position[];
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[][16];

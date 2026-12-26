@@ -7,6 +7,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
@@ -21,15 +22,7 @@ extern s32 coll_sweep_from_object(void *,f32,void *,s32,f32,f32,s32,s32,s32);
 extern void part_spawn_three_sparks(void *), part_l12_spawn_spark_spray(void *,s32);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
-typedef struct {
-    u8 pad[0x160];
-    f32 value160;
-    s32 value164, value168, value16c;
-    u8 gap[0x10];
-    f32 value180;
-    s32 value184, value188;
-} L12EffectState;
-extern L12EffectState g_hero_state_copy_a;
+extern CameraSystem g_camera_l12_state;
 extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag;
 extern u8 *g_moby_l12_list_end, *g_moby_list_start;
 extern u8 g_explosion_piece_table_a __attribute__((sda)), g_explosion_piece_table_b __attribute__((sda)), g_explosion_piece_table_c __attribute__((sda));
@@ -103,8 +96,8 @@ void flying_boss_update_us2(Moby *self) {
             }
         }
         if (self->rot[0]>1.431170105934143f) {
-            g_hero_state_copy_a.value180=0.2f; g_hero_state_copy_a.value188=90;
-            g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=60; g_hero_state_copy_a.value16c=0;
+            g_camera_l12_state.shake[2].amplitude=0.2f; g_camera_l12_state.shake[2].frames=90;
+            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=60; g_camera_l12_state.shake[0].frames_max=0;
             moby_set_state(self,8,-1);
         }
         break;
@@ -112,8 +105,8 @@ void flying_boss_update_us2(Moby *self) {
     case 4:
         if (flag_set_first_pending(self)) {
             st->timer=260; st->rise_speed=0;
-            g_hero_state_copy_a.value180=0.1f; g_hero_state_copy_a.value188=90;
-            g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=60; g_hero_state_copy_a.value16c=0;
+            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=90;
+            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=60; g_camera_l12_state.shake[0].frames_max=0;
             self->update_dist=255;
         }
         part_l12_spawn_spark_spray(self,0);
@@ -137,8 +130,8 @@ void flying_boss_update_us2(Moby *self) {
     case 3:
         if (flag_set_first_pending(self)) {
             st->timer=180; st->rise_speed=0;
-            g_hero_state_copy_a.value180=0.1f; g_hero_state_copy_a.value188=90;
-            g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=60; g_hero_state_copy_a.value16c=0;
+            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=90;
+            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=60; g_camera_l12_state.shake[0].frames_max=0;
         }
         if (st->timer) {
             {

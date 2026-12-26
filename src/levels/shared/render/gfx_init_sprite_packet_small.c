@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/camera.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -13,24 +12,13 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "globals/camera_move_state.h"
 
 extern void func_L00_0041AEF8_1(void *dst);
-
 
 /* The parts of a moby that TranslateObjectAndView reads. */
 
 /* The hero fields TranslateObjectAndView reads; ground is the moby the hero stands on. */
-
-/* The level object at g_camera_move_state, as TranslateObjectAndView reads it. */
-typedef struct {
-    char pad0[0x30];
-    VecQuad axis;                   /* 0x30 */
-    char pad40[0x40];
-    VecQuad v80;                    /* 0x80 */
-    char pad90[0x14];
-    float fA4;                    /* 0xA4 */
-} CamMove;
 
 /* The view part of an object's state (state + 0x60). */
 typedef struct {
@@ -65,19 +53,17 @@ typedef struct {
     MoveState *state;             /* 0x70 */
 } MoveObject;
 
-
 extern int g_hero_locked_flag[] __attribute__((sda));
 
-extern CamMove g_camera_move_state;
+extern CameraMoveState g_camera_move_state;
 
 extern int g_coll_grid_limit;
-
 
 #ifndef RAC2_T_CAMERAPOSITION
 #define RAC2_T_CAMERAPOSITION
 #endif
 
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 #ifndef RAC2_T_BLOCK_F043C77A5
 #define RAC2_T_BLOCK_F043C77A5
@@ -107,7 +93,6 @@ typedef struct {
     float v208, f212, f216, v220;
 } LOC;
 #endif
-
 
 /* shared native body of family 5a97ab89858c */
 /* Fills a sprite packet with default corner positions, colors and draw settings. */
@@ -157,7 +142,6 @@ void gfx_init_sprite_packet_large(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-
 /* The Lava Gun's muzzle glow (class 1481, drawn twice by lava_gun_draw_shot).
    Draws a camera-facing sprite (texture 44) at A: fills a local record with the level's
    fixed fields, turns it to face the camera position at g_camera_l00_state + 0x140, moves it
@@ -187,12 +171,12 @@ void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float s
     packet.k0 = color;
     packet.v112 = 0;
     packet.v220 = 0.0f;
-    packet.f216 = fast_arc_tan(g_camera_l00_state.position[0] - position[0], g_camera_l00_state.position[1] - position[1]);
-    flat_distance = vec_distance_xy(position, &g_camera_l00_state.position[0]);
-    packet.f212 = -fast_arc_tan(flat_distance, g_camera_l00_state.position[2] - position[2]);
+    packet.f216 = fast_arc_tan(g_camera_l00_state.pos[0] - position[0], g_camera_l00_state.pos[1] - position[1]);
+    flat_distance = vec_distance_xy(position, &g_camera_l00_state.pos[0]);
+    packet.f212 = -fast_arc_tan(flat_distance, g_camera_l00_state.pos[2] - position[2]);
     packet.v208 = math_random_angle();
     euler_to_matrix(&packet.m00, &packet.v208);
-    FastVecSub(to_camera, &g_camera_l00_state.position[0], position);
+    FastVecSub(to_camera, &g_camera_l00_state.pos[0], position);
     vec_scale_to_length(to_camera, to_camera, 0.25f);
     packet.v192 = position[0] + to_camera[0];
     packet.v196 = position[1] + to_camera[1];
@@ -246,15 +230,11 @@ void gfx_draw_directional_glow_sprite(void *unused, float *position, float *dire
     draw_world_quad(&packet, &packet.m00, 0);
 }
 
-
 extern unsigned char *level_get_slot_body(int id, int index);
-
 
 extern int *level_get_slot_header(int id, int index);
 
-
 extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
-
 
 #ifndef RAC2_T_ENTRY_262570
 #define RAC2_T_ENTRY_262570
@@ -304,9 +284,7 @@ void rocket_draw_trail(void *moby)
     }
 }
 
-
 extern float g_camera_l00_position[];
-
 
 /* Points the level's fixed vector at the given position, then spawns twenty
    particles around it, each one a random offset along the fixed vector.
@@ -364,7 +342,6 @@ int moby_is_target_dead(char *moby)
     return 1;
 }
 
-
 /* Tells whether a point touches the level collision grid. */
 int coll_is_point_in_grid(VecQuad *point)
 {
@@ -383,7 +360,7 @@ void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
 {
     VecQuad delta, projected, correction, remainder;
     VecQuad *step = &delta;
-    CamMove *camera_state = &g_camera_move_state;
+    CameraMoveState *camera_state = &g_camera_move_state;
     MoveState *vars = camera->state;
     MoveView *view = &vars->view;
     Moby *ground;
@@ -427,7 +404,7 @@ void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
         MoveState *next = camera->state;
 
         next->h10 = 0;
-        FastVecScale(&correction, &camera_state->v80, camera_state->fA4);
+        FastVecScale(&correction, &camera_state->unk_080, camera_state->unk_0A4);
         along = FastVecDot(&camera_state->axis, step);
         FastVecScale(&remainder, &camera_state->axis, along);
         FastVecSub(&remainder, step, &remainder);

@@ -3,9 +3,9 @@
 #include "pvars/endako_boss.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "globals/endako_state.h"
 
 /* boss_choose_next_behaviour_pal, the PAL copy of boss_choose_next_behaviour: the same C, where scale g_endako_boss_initial_timer. */
-
 
 /* These bodies reach g_moby_record_base with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
@@ -13,7 +13,6 @@
 /* The two words the entity's state is chosen by, both reached through $gp. */
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
-
 
 /* The engine's particle and light helpers, called with the level's own copies. */
 /* The level's own float, reached through $gp. */
@@ -78,17 +77,7 @@ void boss_choose_next_behaviour_pal(Moby *entity) {
  * wording, and the compiler's schedule depends on it. */
 /* Sets the entity up for a shot: the state's own counter, its two blend rates and the
  * frame the shot was prepared on. */
-/* The level's own runtime block: two counters the engine writes and the two
- * pointers it keeps. */
-typedef struct {
-    u8 pad00[0x30];
-    s32 field30;
-    s32 field34;
-    u8 pad38[0x158];
-    u8 *field190;
-    u8 *field194;
-} L03Block;
 
-extern L03Block g_endako_state;
+extern EndakoState g_endako_state;
 
 /* The level's mode word, reached through $gp. */

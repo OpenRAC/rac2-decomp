@@ -1,12 +1,11 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
-
-extern CameraShake g_active_camera;
+extern CameraSystem g_active_camera;
 extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
@@ -53,18 +52,18 @@ void part_emit_blast_and_shake_pal(Moby *self)
     qcopy(sphere, self->position);
     sphere[3] = 2;
     if (fast_bsphere_check(sphere, 48) == 1) {
-        cam_set_zoom_effect_pal(fast_vec_dist(self->position, g_active_camera.position));
-        g_active_camera.shake_timer = 0;
-        g_active_camera.shake_duration = 33;
-        g_active_camera.shake = 0.1f;
+        cam_set_zoom_effect_pal(fast_vec_dist(self->position, g_active_camera.pos));
+        g_active_camera.shake[0].frames_max = 0;
+        g_active_camera.shake[0].frames = 33;
+        g_active_camera.shake[0].amplitude = 0.1f;
     }
-    eye = g_active_camera.position;
+    eye = g_active_camera.pos;
     SpawnExplosionEffects_pal(self, g_default_effect_vector, self->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
     FastVecSub(delta, eye, self->position);
     vec_scale_to_length(delta, delta, g_blast_delta_length);
     FastVecAdd(center, self->position, delta);
     qcopy(self->position, center);
-    angle = fast_arc_tan(g_active_camera.position[0] - self->position[0], g_active_camera.position[1] - self->position[1]);
+    angle = fast_arc_tan(g_active_camera.pos[0] - self->position[0], g_active_camera.pos[1] - self->position[1]);
     sign = 1;
     for (i = 0; i < 20; i++) {
         float speed, a, b;
@@ -116,7 +115,7 @@ void part_emit_blast_and_shake_pal(Moby *self)
         particle = part_spawn_gravity_fade(position, velocity, ((s32)kind * 5 + 2) / 6, 0x202080, -(count << 1), 48, 48, 1, size * 1260000, 4200, g_blast_fade_life_scale * 0.00040000002f);
         if (particle) particle[2] = **(char **)(definitions + 0xD4);
     }
-    FastVecSub(position, g_active_camera.position, center);
+    FastVecSub(position, g_active_camera.pos, center);
     vec_scale_to_length(position, position, 1);
     FastVecAdd(center, center, position);
     {

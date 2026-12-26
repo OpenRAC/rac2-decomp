@@ -9,18 +9,9 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
+#include "globals/gorn_stage_state.h"
 
-
-typedef struct Stage {
-    char pad[0x30];
-    int busy, frame;
-    char pad38[12];
-    short count;
-    char pad46[0x146];
-    char *objects[4];
-} Stage;
-
-extern Stage g_gorn_stage_state;
+extern GornStageState g_gorn_stage_state;
 extern int g_current_map_index;
 extern float g_effect_row_table[][8];
 extern char g_cutscene_particle_vel_a[16] SDATA(D_L15_001A9420);

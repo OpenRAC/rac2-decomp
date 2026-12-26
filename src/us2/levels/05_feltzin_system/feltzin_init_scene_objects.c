@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/particles.h"
+#include "globals/scene_objects.h"
 
 /* feltzin_init_scene_objects_us2, the v2.00 copy of feltzin_init_scene_objects: the same C, with a new test of
    g_current_map_index against 0x33 before the class 0xFA0 update. class_id holds its constant before
@@ -12,15 +13,7 @@
 
 extern void UpdateEquipmentPieces_us2(char *);
 
-typedef struct {
-    char pad[0x30];
-    int mode, timer;
-    char gap[0xC];
-    short count;
-    char gap2[0x146];
-    char *objects[3];
-} Scene05;
-extern Scene05 g_scene_objects;
+extern SceneObjects g_scene_objects;
 extern char g_scene_spawn_entries[];
 extern int g_current_map_index __attribute__((sda));
 

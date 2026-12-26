@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/camera.h"
@@ -30,8 +31,7 @@ extern int g_feltzin_record_b __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 extern void table_reset_working_values_pal(void);
 extern void ship_save_transform_state_pal(void);
-typedef struct { int words[10]; } SpawnEntry;
-extern SpawnEntry g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 
 /* Same reset, plus the shutdown of the two cached records. */
 void feltzin_challenge_reset_free_records_pal(void)
@@ -94,9 +94,9 @@ void feltzin_challenge_shutdown_pal(void)
     g_feltzin_challenge_active = 0;
     *(int *)(challenge + 0x14) = 0;
     *(int *)(challenge + 0x2C) = one;
-    i = table_find_last_used_entry(6);
+    i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_feltzin_menu_started = 0;
-    g_spawn_entry_table[i].words[5] = g_spawn_entry_table[i].words[4];
+    g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
     table_reset_working_values_pal();
     level_clear_object_records();
     ship_save_transform_state_pal();

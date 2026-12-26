@@ -32,7 +32,7 @@ typedef struct {
 } DriverSound;
 extern u8 g_sound_state[];
 extern u8 *g_moby_list_start MACRO_ADDR;
-extern u8 *D_L12_001B2E9C_gp SDATA(D_L12_001B2E9C);
+extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern u8 *g_path_zone_table[];
 extern float g_driver_sight_start_local[2] __attribute__((sda));
 extern float g_driver_sight_end_local[2] __attribute__((sda));
@@ -169,7 +169,7 @@ void UpdateTodanoPathDriver(Moby *self)
     case 5:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         if (self->next_seq == 0 &&
-            path_is_at_last_point(D_L12_001B2E9C_gp + (state->child << 8))) {
+            path_is_at_last_point(g_moby_list_start_gp + (state->child << 8))) {
             if (self->next_seq != 1) anim_start_blended(self,1,0,30);
             state->soundTimer = 15;
             CLEAR_SOUND();

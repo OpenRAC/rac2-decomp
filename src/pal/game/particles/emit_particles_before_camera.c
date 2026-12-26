@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "globals/object_preview_state.h"
 
 #include "structs/camera.h"
 #define MACRO_ADDR __attribute__((section(".sdata")))
@@ -10,16 +11,8 @@ typedef struct {
     int w[4];
 } Qword;
 extern Qword *r1_D_00161000_q __asm__("r1_D_00161000") MACRO_ADDR;
-typedef struct {
-    short s00;
-    short frames;
-    float rate;
-    char pad08[0x34 - 0x08];
-    unsigned char phase;
-    unsigned char spin;
-} PreviewState;
 extern CameraSystem g_active_camera;
-extern PreviewState g_object_preview_state __attribute__((sda));
+extern ObjectPreviewState g_object_preview_state __attribute__((sda));
 extern float g_preview_basis_scale_a SDATA(D_001AD808) __attribute__((sda));
 extern float g_preview_basis_scale_b SDATA(D_001AD80C) __attribute__((sda));
 extern float g_preview_basis_scale_c SDATA(D_001AD810) __attribute__((sda));

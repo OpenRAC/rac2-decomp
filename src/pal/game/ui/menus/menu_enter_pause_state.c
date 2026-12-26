@@ -3,6 +3,8 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "vector_math.h"
+#include "globals/loader_memory.h"
+#include "globals/map_overlay_state.h"
 /* menu_enter_pause_state_pal (1,388 bytes), the PAL copy of menu_enter_pause_state (src/game/ui/menus/menu_enter_pause_state.c):
  * the same C, plus a 0x30-byte copy of g_camera_eye_state + 0x230 into the pause state (+0x200).
  * menu_enter_pause_state notes: the pause and cinema state machine. Prototype symbols (pause.cpp,
@@ -35,19 +37,6 @@ typedef struct {
 } View;
 
 typedef struct {
-    u8 pad0[0xC];
-    int fC;
-    int f10;
-} Buffers;
-
-typedef struct {
-    u8 pad0[0x24C];
-    int unk24C;
-    int unk250;
-    int bufs[4];
-} Snd;
-
-typedef struct {
     int a;
     int b;
     int *c;
@@ -59,8 +48,8 @@ typedef struct {
 extern int g_collision_hit[];
 extern MenuSystem g_menu_system;
 extern View g_view_params;
-extern Buffers g_loader_memory;
-extern Snd g_map_overlay_state;
+extern LoaderMemory g_loader_memory;
+extern MapOverlayState g_map_overlay_state;
 extern Cutscene g_pause_cinema_controller;
 extern int g_page_map[], g_page_planets[], g_page_save_at_end[], g_page_title[], g_page_start[], g_page_empty[], g_page_level_select[], g_menu_text_id_table[];
 extern int g_menu_panel_flag[] __attribute__((sda));
@@ -201,8 +190,8 @@ void menu_enter_pause_state_pal(void)
 
     if (queued) {
         int buf_a, buf_b, buf_c, buf_d;
-        buf_a = g_loader_memory.fC + 0x30000;
-        buf_b = g_loader_memory.f10 + 0x30000;
+        buf_a = g_loader_memory.start + 0x30000;
+        buf_b = g_loader_memory.end + 0x30000;
         buf_c = buf_a + 0x3C000;
         buf_d = buf_b + 0xE0000;
         g_menu_system.free_memory = buf_c + 0x11800;
@@ -215,8 +204,8 @@ void menu_enter_pause_state_pal(void)
         menu_stream_chunk_table_init(0);
     } else {
         int buf_a, buf_b, buf_c, buf_d, buf_e, buf_f;
-        buf_a = g_loader_memory.fC + 0x60000;
-        buf_b = g_loader_memory.f10 + 0x60000;
+        buf_a = g_loader_memory.start + 0x60000;
+        buf_b = g_loader_memory.end + 0x60000;
         buf_b = buf_b + 0xC000;
         buf_a = buf_a + 0xC000;
         buf_c = buf_a + 0x30000;
@@ -251,9 +240,9 @@ void menu_enter_pause_state_pal(void)
     vram_base = g_vram_frame_base[0];
     g_menu_system.saved_texture_start = vram_base;
     if (queued) {
-        g_map_overlay_state.unk24C = vram_base;
+        g_map_overlay_state.image_vram = vram_base;
         vram_next = vram_base + 0x40000;
-        g_map_overlay_state.unk250 = vram_next;
+        g_map_overlay_state.clut_vram = vram_next;
         g_vram_frame_base[0] = vram_next + 0x400;
         for (j = 0; j < 4; j++) {
             int buf_addr = g_vram_frame_base[0];
@@ -262,8 +251,8 @@ void menu_enter_pause_state_pal(void)
         }
     } else {
         int z;
-        g_map_overlay_state.unk24C = 0;
-        g_map_overlay_state.unk250 = 0;
+        g_map_overlay_state.image_vram = 0;
+        g_map_overlay_state.clut_vram = 0;
         buf_ptr = &g_map_overlay_state.bufs[3];
         for (z = 0; z < 4; z++) {
             *buf_ptr = 0;

@@ -12,14 +12,10 @@ typedef struct GfxDraw16Vars {
     /* 0x64 */ f32 unk_64;
 } GfxDraw16Vars;
 
-/* Small-data ring renderer; the 16-byte clear takes one register (ti_one_gpr.py). */
-
-typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
-
 /* The 144-byte quad packet draw_world_quad draws: four vertices, their colours,
    their UVs and four GS words. */
 
-extern RenderVec g_camera_l00_position;
+extern Vec4 g_camera_l00_position;
 extern int g_ring_effect_flag_bits_a __attribute__((sda));
 extern int g_ring_effect_flag_bits_b __attribute__((sda));
 extern int g_ring_effect_flag_bits_c __attribute__((sda));
@@ -31,7 +27,7 @@ extern float g_ring_effect_duration __attribute__((sda));
 /* 48 quads of a flat ring of 98 vertices: per corner a vertex index and an
    index into the angle table, which holds an angle and its step. */
 extern short g_ring_effect_face_indices[][4][2];
-extern RenderVec g_ring_effect_vertices[];
+extern Vec4 g_ring_effect_vertices[];
 extern float g_ring_effect_angles[][2];
 
 /* Draws the object's ring facing the camera (g_camera_l00_position), scaled by its
@@ -41,7 +37,7 @@ extern float g_ring_effect_angles[][2];
 void gfx_draw_ring_effect(Moby *object)
 {
     WorldQuad packet;
-    RenderVec matrix[4];
+    Vec4 matrix[4];
     Vec4 up;
     GfxDraw16Vars *state;
     int face, corner, angle_index, vertex_index;
@@ -66,10 +62,10 @@ void gfx_draw_ring_effect(Moby *object)
     FastVecCross(&matrix[1], matrix, &up);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
     FastVecCross(&matrix[2], &matrix[1], matrix);
-    matrix[3].x = object->position[0];
-    matrix[3].y = object->position[1];
-    matrix[3].z = object->position[2];
-    matrix[3].w = 1.0f;
+    matrix[3].f[0] = object->position[0];
+    matrix[3].f[1] = object->position[1];
+    matrix[3].f[2] = object->position[2];
+    matrix[3].f[3] = 1.0f;
     packet.colors[3] = g_ring_l00_effect_color;
     packet.colors[2] = g_ring_l00_effect_color;
     packet.colors[1] = g_ring_l00_effect_color;
@@ -81,9 +77,9 @@ void gfx_draw_ring_effect(Moby *object)
         for (corner = 0; corner < 4; corner++) {
             vertex_index = g_ring_effect_face_indices[face][corner][0];
             angle_index = g_ring_effect_face_indices[face][corner][1];
-            FastVecScale((RenderVec *)packet.corners[corner], &g_ring_effect_vertices[vertex_index], state->unk_64 * 2.0f);
-            transform_vector((RenderVec *)packet.corners[corner], (RenderVec *)packet.corners[corner], matrix);
-            gfx_world_to_screen_unit((RenderVec *)packet.corners[corner], packet.uv[corner], &packet.uv[corner][1]);
+            FastVecScale((Vec4 *)packet.corners[corner], &g_ring_effect_vertices[vertex_index], state->unk_64 * 2.0f);
+            transform_vector((Vec4 *)packet.corners[corner], (Vec4 *)packet.corners[corner], matrix);
+            gfx_world_to_screen_unit((Vec4 *)packet.corners[corner], packet.uv[corner], &packet.uv[corner][1]);
             c = FastCos(g_ring_effect_angles[angle_index][0]);
             delta = c * math_ease_out_quad((1.0f - state->unk_64 / g_ring_effect_duration) * 0.0125f);
             *u_coord += delta;

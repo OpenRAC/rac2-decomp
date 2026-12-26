@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "globals/scene_played_bits.h"
 
 extern void FastMemSet(unsigned int *, unsigned int, int);
 extern char *g_moby_spawn_pool_end[] __attribute__((sda));
@@ -17,20 +18,9 @@ extern char g_moby_create_failed_message[];
 extern void moby_init_instance(char *, int);
 extern void STUB_printf(const char *, ...);
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
-typedef struct FallbackPredicate112Layout {
-    unsigned char unknown_00[0x90];
-    u32 flags_90;
-    u32 unknown_94;
-    u32 flags_98;
-} FallbackPredicate112Layout;
-
-extern FallbackPredicate112Layout g_request_flag_table;
-
+extern ScenePlayedBits g_scene_played_bits;
 
 extern u8 g_moby_animation_state_pool[];
-
 
 extern void Ff2d8e5ad_FUN_002A3110(unsigned char *a, int b, unsigned char *c);
 
@@ -46,17 +36,13 @@ extern void Ff2d8e5ad_FUN_00282CC0(unsigned char *a, unsigned char *b, unsigned 
 
 extern float Ff2d8e5ad_FUN_00282E48(unsigned char *a, unsigned char *b);
 
-
 extern void *g_moby_object_slots[16];
 
 extern u32 g_moby_object_slot_flags[16];
 
-
 extern void multiply_matrix(char *, char *, char *);
 
-
 extern void get_moby_joint_matrices_batch(char *);
-
 
 typedef struct {
     unsigned char key;
@@ -85,15 +71,14 @@ void FastMemSet(unsigned int *dst, unsigned int val, int size);
 /* Return whether both flag bit 0x10000 at data offset 0x90 and flag bit 0x04000000 at offset 0x98 are set, retaining the measured early rejection path. */
 int menu_are_both_status_flags_set(void)
 {
-    if ((g_request_flag_table.flags_90 & 0x10000u) == 0 &&
-        (g_request_flag_table.flags_98 & 0x04000000u) != 0)
+    if ((g_scene_played_bits.flags_90 & 0x10000u) == 0 &&
+        (g_scene_played_bits.flags_98 & 0x04000000u) != 0)
         return 0;
-    if ((g_request_flag_table.flags_90 & 0x10000u) != 0 &&
-        (g_request_flag_table.flags_98 & 0x04000000u) != 0)
+    if ((g_scene_played_bits.flags_90 & 0x10000u) != 0 &&
+        (g_scene_played_bits.flags_98 & 0x04000000u) != 0)
         return 1;
     return 0;
 }
-
 
 /* Finds a free moby slot, initialises it for the given class, and returns it (or 0 if the pool is full). */
 Moby *CreateMoby(int classId)
@@ -149,7 +134,6 @@ void update_moby_animation_state(Moby *moby)
     moby->next_frame_data = *(void **)(*(int *)(*(volatile int *)&moby->pclass + (moby->next_seq << 2) + 72) + (moby->next_frame << 2) + 28);
 }
 
-
 /* Starts or stops the sound attached to a moby depending on its flags. */
 void moby_update_sound(Moby *moby)
 {
@@ -170,7 +154,6 @@ void moby_update_sound(Moby *moby)
         moby->sound_slot = (u8)PlayMobySound(moby->loop_sound, 4, (char *)moby);
     }
 }
-
 
 /* Returns the 1/16 fixed-point value at +4 of the moby's current animation frame data, blended
    toward the next frame's by the fraction at +0x44. When the two frames belong to different
@@ -199,7 +182,6 @@ float moby_get_anim_value(Moby *moby)
     return value * 0.0625f;
 }
 
-
 /* Reads the number of animation entries for a moby and a value built from that count. */
 void moby_get_anim_entry_count(Moby *object, int *count, int *value)
 {
@@ -218,7 +200,7 @@ void moby_get_anim_entry_count(Moby *object, int *count, int *value)
 }
 
 /* Works out the midpoint position between two joints of a moby, in world space, and its radius. */
-void func_0029F6A0(
+void moby_get_joint_midpoint(
     Moby *moby, unsigned int pair_index, unsigned char *out)
 {
     unsigned char point_a[16];
@@ -262,10 +244,10 @@ void AttachManipulator(Moby *moby, u32 jointId, Manipulator *part) {
     if (part->attached != 0) return;
     part->joint = jointId;
     part->attached = 1;
-    part->quat[3] = 1.0f;
-    part->scale[0] = 1.0f;
-    part->scale[1] = 1.0f;
-    part->scale[2] = 1.0f;
+    part->quat.f[3] = 1.0f;
+    part->scale.f[0] = 1.0f;
+    part->scale.f[1] = 1.0f;
+    part->scale.f[2] = 1.0f;
     joint = ((u8 **)((char *)moby->pclass->retarget_table + 4))[part->joint];
     part->joint_id = joint[joint[0] + 4] * 0x40 + 0x70000000;
     part->next = moby->manips;
@@ -317,7 +299,6 @@ void moby_clear_object_slots(void)
     }
 }
 
-
 /* Gives the matrix of a joint of the moby in the world. */
 void moby_transform_joint_point(Moby *moby, int jointIndex, char *out)
 {
@@ -365,7 +346,6 @@ void moby_transform_point_list(Moby *moby, int n, char *p3, char *points)
         } while (--n != 0);
     }
 }
-
 
 /* shared native body of family b52b2850e37f2b40 */
 void PatchMobyGifs(void)
@@ -453,13 +433,11 @@ void mem_save_scratch_area(void)
     FastMemCopy((void *)((char *)g_object_l03_pointer_table - 0x3C0), (void *)0x70003A00, 0x3C0);
 }
 
-
 /* Restores the scratch area from the backup buffer. */
 void mem_restore_scratch_area(void)
 {
     FastMemCopy((void *)0x70003A00, (void *)((char *)g_object_l03_pointer_table - 0x3C0), 0x3C0);
 }
-
 
 extern void DmaMobyTextures(void);
 extern void tex_upload_scratch_data(void);

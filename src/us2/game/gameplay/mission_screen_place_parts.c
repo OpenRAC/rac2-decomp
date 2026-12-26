@@ -2,19 +2,11 @@
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 #include "game/text.h"
-
+#include "structs/usage_stat.h"
 
 /* Returns early when a float field reached through a two-level pointer chain is exactly zero; otherwise dispatches on an integer state (0 or 2 selects one of two callees) and then always calls a third callee with the same object pointer. */
 /* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
 typedef struct { float x, y; } Float2;
-
-typedef struct {
-    char pad[0x1C8];
-    unsigned short count;
-    unsigned short unused;
-    unsigned int maximum;
-    unsigned int levels;
-} Statistics;
 
 /* The retail callee hands a value back in v0; the declaration says so because v0
    then stays the call's return register and is not handed to the tail's reloads. */
@@ -29,7 +21,7 @@ extern int g_game_time __attribute__((sda));
 extern int g_selected_map_index;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern Statistics g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 
 /* Places the seven sub-objects of the argument at their world positions, hands the
    current level to the one at +0x258, and updates the statistics block: the visit
@@ -54,10 +46,10 @@ int mission_screen_place_parts_us2(UiMissionScreen *screen)
     widget_set_position(&screen->labels[2], text2_offset.x + (screen->position)[0], text2_offset.y + (screen->position)[1], 0.0f, 0.0f);
     text_format_location_name(screen->name, g_selected_map_index);
     if (g_game_time >= 11) {
-        if (g_progress_statistics.count < 0xffff) g_progress_statistics.count++;
+        if (g_progress_statistics[38].count < 0xffff) g_progress_statistics[38].count++;
     }
-    if (g_frame_counter > g_progress_statistics.maximum) g_progress_statistics.maximum = g_frame_counter;
-    g_progress_statistics.levels = (g_progress_statistics.levels | (1u << g_current_map_index)) | 0x80000000u;
+    if (g_frame_counter > g_progress_statistics[38].last_time) g_progress_statistics[38].last_time = g_frame_counter;
+    g_progress_statistics[38].level_mask = (g_progress_statistics[38].level_mask | (1u << g_current_map_index)) | 0x80000000u;
     return 0;
 }
 

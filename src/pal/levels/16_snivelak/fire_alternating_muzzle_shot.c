@@ -7,8 +7,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern f32 D_L16_001B1AD0_gp[][4] SDATA(D_L16_001B1AD0);
-extern f32 D_L16_001B1AF0_gp[] SDATA(D_L16_001B1AF0);
+extern f32 g_turret_vector_table_gp[][4] SDATA(D_L16_001B1AD0);
+extern f32 g_turret_aim_params_gp[] SDATA(D_L16_001B1AF0);
 extern f32 g_turret_aim_params[] MACRO_ADDR;
 extern f32 g_turret_aim_velocity_scale __attribute__((sda));
 extern f32 g_turret_aim_speed __attribute__((sda));
@@ -31,9 +31,9 @@ void FireAlternatingMuzzleShot_pal(Moby *moby) {
 
     if (!fast_dec_word_timer(&state->timer)) return;
     if (!(g_pad_pressed_flags & 0xA0)) return;
-    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[state->gun_side], moby->rot_rows);
+    matrix_mul_vec3(muzzle, g_turret_vector_table_gp[state->gun_side], moby->rot_rows);
     FastVecAdd(muzzle, muzzle, moby->position);
-    matrix_mul_vec3(aim, D_L16_001B1AF0_gp, moby->rot_rows);
+    matrix_mul_vec3(aim, g_turret_aim_params_gp, moby->rot_rows);
     FastVecAdd(aim, aim, moby->position);
     vec_scale_to_length(near, g_camera_l16_position + 0x230, 2.0f);
     FastVecAdd(near, near, g_camera_l16_position);

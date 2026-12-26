@@ -6,14 +6,14 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "globals/health_drain_entry.h"
+#include "globals/health_drain_slots_data.h"
+#include "globals/health_drain_attacker.h"
 
-typedef struct { float cost,a; int frames; float b; } Effect1271;
-typedef struct { int timer,color,alpha; float zero,a,b; char *object; int state,owner,active; char pad[8]; } Slot1271;
-extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern Effect1271 g_health_drain_table[2][119];
-extern Slot1271 g_health_drain_slots[30];
-typedef struct { char pad[0xb8]; int owner; } Attacker341;
-extern Attacker341 *g_health_drain_attacker __attribute__((sda));
+extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
+extern HealthDrainEntry g_health_drain_table[2][119];
+extern HealthDrainSlotsData g_health_drain_slots[30];
+extern HealthDrainAttacker *g_health_drain_attacker __attribute__((sda));
 extern int moby_find_entry_index_by_id(int);
 /* Tells if a weapon number is one of the special ones. */
 static __inline__ int IsSpecial1271(int id)
@@ -52,7 +52,7 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
     int mode,result=1,i;
     int mask=2;
     if(!mapped) mapped=weapon_id;
-    if(!(g_movie_seen_flags[mapped]&mask)) return 1;
+    if(!(g_weapon_mods_owned[mapped]&mask)) return 1;
     mode=IsEffect1271(mapped) || IsEffect3_1271(mapped);
     {
         if(target->pclass->type!=5) return 1;
@@ -67,10 +67,10 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
         {
             for(i=0;i<30;i++) {
                 if(!g_health_drain_slots[i].object) {
-                    Slot1271 *slot=&g_health_drain_slots[i];
+                    HealthDrainSlotsData *slot=&g_health_drain_slots[i];
                     float *health;
                     slot->timer=g_health_drain_table[mode][weapon_id].frames*60;
-                    slot->a=g_health_drain_table[mode][weapon_id].a; slot->b=g_health_drain_table[mode][weapon_id].b;
+                    slot->unk_010=g_health_drain_table[mode][weapon_id].unk_004; slot->unk_014=g_health_drain_table[mode][weapon_id].unk_00C;
                     slot->object=target;slot->owner=owner;slot->state=0;
                     health=moby_get_target_info(target);
                     *health-=g_health_drain_table[mode][weapon_id].cost;

@@ -1,23 +1,14 @@
 #include "common.h"
-/* Arms the shared transition once: stores the two reciprocal steps. Retail is built with -g
-   (the nops before each div.s). */
+#include "structs/camera.h"
 
-typedef struct {
-    u8 pad[0x274];
-    f32 f274;
-    f32 f278;
-    f32 f27C;
-    s32 i280;
-} HeroTransitionView;
-
-extern HeroTransitionView g_camera_l16_state;
+extern CameraSystem g_camera_l16_state;
 
 /* Starts the shared transition once, storing how fast it should step. */
-void transition_arm_shared(s32 mode, f32 first_duration, f32 second_duration) {
-    if (g_camera_l16_state.f27C == 0.0f) {
-        g_camera_l16_state.i280 = mode;
-        g_camera_l16_state.f27C = 1.0f;
-        g_camera_l16_state.f274 = 1.0f / first_duration;
-        g_camera_l16_state.f278 = 1.0f / second_duration;
+void start_white_fade_l16(s32 mode, f32 first_duration, f32 second_duration) {
+    if (g_camera_l16_state.follow.white_fade_goal == 0.0f) {
+        g_camera_l16_state.follow.white_fade_hold = mode;
+        g_camera_l16_state.follow.white_fade_goal = 1.0f;
+        g_camera_l16_state.follow.white_fade_rate = 1.0f / first_duration;
+        g_camera_l16_state.follow.white_fade_back_rate = 1.0f / second_duration;
     }
 }

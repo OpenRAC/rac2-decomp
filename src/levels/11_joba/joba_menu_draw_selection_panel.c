@@ -52,7 +52,7 @@ extern char g_str_count_line_format[],g_str_challenge_label_format[];
 extern unsigned char g_item_slot_to_record[],g_game_flag_table[];
 extern WeaponRow g_weapon_l11_table[];
 extern int *g_arena_challenge_table[] SDATA(D_L11_001B14F8);
-#define TABLE D_L11_001B14F8
+#define TABLE g_arena_challenge_table
 #define SEL (*(short *)(state+0x1e8))
 extern int g_hud_coord_mode;
 /* Converts a layout value to a whole screen coordinate: value * scale + half, truncated toward

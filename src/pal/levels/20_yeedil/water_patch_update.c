@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "globals/water_header_slots.h"
 
 #include "pvars/water_patch.h"
 #include "structs/moby.h"
@@ -16,8 +17,7 @@ extern u8 *g_group_l20_member_table __attribute__((sda));
 extern u8 g_water_tile_grid[];
 extern u8 g_water_patch_parameters[];
 extern int g_water_patch_buffer[];
-typedef struct { int id, offsets[2], size; } WaterHeaderSlot;
-extern WaterHeaderSlot g_water_header_slots[];
+extern WaterHeaderSlots g_water_header_slots[];
 extern void level_start_fixed_effect(void);
 extern void water_init_object_pal(u8 *);
 extern void water_update_controller_pal(char *);
@@ -28,7 +28,7 @@ typedef struct {
     u16 *masks;
     int *counts;
     int *buffer;
-    WaterHeaderSlot *slots;
+    WaterHeaderSlots *slots;
     int *slotCount, *used;
     u8 *owner;
     void (*draw)(void);

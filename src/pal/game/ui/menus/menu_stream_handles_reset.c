@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "structs/disc_table.h"
 
 typedef unsigned int undefined4;
 extern undefined4 release_menu_stream_buffer(undefined4);
@@ -22,21 +23,9 @@ int menu_picture_leave_pal(Handles *object) {
     return 0;
 }
 
-
-/* controls_help_pictures_update_pal, the PAL copy of controls_help_pictures_update: the same C, where the g_language % 5 index
-   becomes g_menu_selection_input_state, the value PAL's controls_help_page_update_pal stores through the table g_ui_value_table.
-   The stream block g_copy_setup_data seen as its two tables of five {start, length} reads. */
-typedef struct { int start, length; } StreamRead;
-typedef struct {
-    char pad0[0x36C];
-    int offset;
-    char pad370[0xDD0 - 0x370];
-    StreamRead first[5];
-    StreamRead second[5];
-} StreamReads;
 extern short g_sequence_active_flag;
 extern int g_menu_selection_input_state;
-extern StreamReads g_copy_setup_data;
+extern DiscTable g_disc_table;
 
 int controls_help_pictures_update_pal(Handles *object)
 {
@@ -46,12 +35,12 @@ int controls_help_pictures_update_pal(Handles *object)
             if (g_sequence_active_flag != 0)
                 break;
             {
-                StreamReads *reads = &g_copy_setup_data;
-                int offset = reads->offset;
+                DiscTable *reads = &g_disc_table;
+                int offset = reads->menu_base;
 
                 if (load_start_disc_read(object->first,
-                                  reads->first[g_menu_selection_input_state].start + offset,
-                                  reads->first[g_menu_selection_input_state].length) != 0)
+                                  reads->menu_pictures_1[g_menu_selection_input_state].sector + offset,
+                                  reads->menu_pictures_1[g_menu_selection_input_state].size) != 0)
                     object->state++;
                 else
                     object->state = -1;
@@ -68,12 +57,12 @@ int controls_help_pictures_update_pal(Handles *object)
             if (g_sequence_active_flag != 0)
                 break;
             {
-                StreamReads *reads = &g_copy_setup_data;
-                int offset = reads->offset;
+                DiscTable *reads = &g_disc_table;
+                int offset = reads->menu_base;
 
                 if (load_start_disc_read(object->second,
-                                  reads->second[g_menu_selection_input_state].start + offset,
-                                  reads->second[g_menu_selection_input_state].length) != 0)
+                                  reads->menu_pictures_2[g_menu_selection_input_state].sector + offset,
+                                  reads->menu_pictures_2[g_menu_selection_input_state].size) != 0)
                     object->state++;
                 else
                     object->state = -1;

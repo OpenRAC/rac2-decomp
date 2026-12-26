@@ -5,16 +5,10 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/hero.h"
 
 #include "structs/moby.h"
-extern struct {
-    char pad0[0x1230];
-    int input;
-    char pad1234[0x10];
-    int mode;
-    char pad1248[0x104C];
-    int planet;
-} g_hero;
+extern Hero g_hero;
 extern int g_pad_pressed_flags;
 extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));
@@ -69,7 +63,7 @@ void item_gauge_beam_update_pal(Moby *moby)
     pos = vars->position;
     moby_transform_joint_to_world(moby, 0, pos);
     distance = game_get_override_value(4.5f);
-    if (g_hero.planet == 29) {
+    if (g_hero.state.current == 29) {
         distance += 6.5f;
     }
     vars->hit = 0;
@@ -109,7 +103,7 @@ void item_gauge_beam_update_pal(Moby *moby)
         moby->state = 2;
         break;
     case 2:
-        if ((g_pad_pressed_flags & g_hero.input) && vars->hit && vars->valid && !vars->disabled) {
+        if ((g_pad_pressed_flags & g_hero.items[0].button_mask) && vars->hit && vars->valid && !vars->disabled) {
             start_equipped_item_animation_pal();
             moby->state = 3;
             if (!vars->reverse) {
@@ -126,7 +120,7 @@ void item_gauge_beam_update_pal(Moby *moby)
         }
         break;
     case 3:
-        if (!(g_pad_pressed_flags & g_hero.input) || !vars->hit || !vars->valid || vars->disabled) {
+        if (!(g_pad_pressed_flags & g_hero.items[0].button_mask) || !vars->hit || !vars->valid || vars->disabled) {
             cancel_hero_item_animation_pal();
             moby->state = 2;
         } else if (fast_dec_word_timer(&vars->countdown)) {
@@ -153,7 +147,7 @@ void item_gauge_beam_update_pal(Moby *moby)
         break;
     }
 
-    if (g_hero.mode == 3) {
+    if (g_hero.items[0].state == 3) {
         moby->state = 4;
         vars->fade -= 0.02f;
     } else {

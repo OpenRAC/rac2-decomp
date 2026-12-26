@@ -128,7 +128,7 @@ typedef union {
    libgcc2.c's `static const UQItype __clz_tab[]`; this module's copy is the one
    at 0x0013AF58 in retail, referenced by address so this object holds no copy.  */
 
-#define __clz_tab D_0013AF58
+#define __clz_tab g_clz_tab_b
 
 extern const UQItype g_clz_tab_b[];
 

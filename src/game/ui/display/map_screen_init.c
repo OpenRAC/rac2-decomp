@@ -2,7 +2,7 @@
 #include "structs/ui.h"
 #include "game/particles.h"
 #include "game/text.h"
-
+#include "globals/map_spot_entry.h"
 
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
@@ -93,8 +93,7 @@ extern float g_map_screen_offset_x_seventh __attribute__((sda));
 extern float g_map_screen_offset_y_seventh;
 extern char g_map_overlay_state[];
 
-typedef struct { int first, second, third; float scale; } Entry;
-extern Entry g_map_spot_table[];
+extern MapSpotEntry g_map_spot_table[];
 
 /* Places the sprites of the object built by map_screen_init around the anchor at +0x1C8 and returns
    0. While the word at g_map_overlay_state + 0x230 is below 0x15, the offset of the sprites at +0xE4 and

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
-
 #include "structs/hero.h"
 typedef struct {
     unsigned char pad0[4960];
@@ -19,12 +18,10 @@ typedef struct {
 } Node;
 extern int g_game_l00_mode __attribute__((sda));
 extern int g_glow_fade_mode __attribute__((sda));
-
 /* Fades the colors of the level glow objects back and forth over time (PAL: 50 Hz step sizes). */
 void level_fade_glow_colors_pal(void)
 {
     Node *node;
-
     node = (Node *)g_hero.items[4].moby;
     if (node != 0) {
         if (g_glow_fade_mode == 2)
@@ -39,7 +36,6 @@ void level_fade_glow_colors_pal(void)
         if (g_game_l00_mode != 2) {
             float limit;
             int which;
-
             limit = FastAddRotations(*(float *)((char *)&g_hero + 0x2510), 0.059341207f);
             *(float *)((char *)&g_hero + 0x2510) = limit;
             which = 0x1ee628;
@@ -53,7 +49,7 @@ void level_fade_glow_colors_pal(void)
                                      FastSin(*(float *)((char *)&g_hero + 0x2510)) * 0.5f + 0.5f);
         }
     }
-    if (((Persistent *)&g_hero)->p1368 != 0) {
+    if (g_hero.items[4].moby3 != 0) {
         if (g_game_l00_mode == 2)
             math_store_angle_update_result((int)g_hero.items[4].moby3, (float *)((char *)&g_hero + 0x2514), 0xdcdcdc, 0x323232,
                     0.031415932f);

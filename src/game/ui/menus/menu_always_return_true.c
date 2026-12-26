@@ -17,15 +17,15 @@ int menu_is_known_screen_active(void) {
 }
 
 
-ASM_FUNC("asm/game", func_002DFD88);
+ASM_FUNC("asm/game", shadow_prepare_drawing);
 
-ASM_FUNC("asm/game", func_002E0088);
+ASM_FUNC("asm/game", shadow_draw_outline_batch);
 
-ASM_FUNC("asm/game", func_002E0408);
+ASM_FUNC("asm/game", build_shadow_sphere_outline);
 
-ASM_FUNC("asm/game", func_002E0558);
+ASM_FUNC("asm/game", shadow_build_box_outline);
 
 /* Original assembly: lqc2/sqc2/vdiv VU0 ops and trapping addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002E0BA8);
+ASM_FUNC("asm/game", shadow_set_volume_bounds);
 
-ASM_FUNC("asm/game", func_002E0C40);
+ASM_FUNC("asm/game", shadow_draw_pass);

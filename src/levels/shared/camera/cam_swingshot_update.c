@@ -3,10 +3,9 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "vector_math.h"
+#include "globals/d_l00001b8c801.h"
 
-
-typedef struct CameraGlobals {char pad[0x190];char *follow;} CameraGlobals;
-extern CameraGlobals D_L00_001B8C80_1;
+extern DL00001b8c801 D_L00_001B8C80_1;
 /* Bank order as the callers set it up: the object pointer travels in a0 either way. */
 extern float math_step_spring_damper_stored(float, float, char *, float, float, float);
 extern f32 ApproachValue(char *,float,float);

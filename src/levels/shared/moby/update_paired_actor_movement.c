@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
-
+#include "structs/pad.h"
 
 /* A quadword vector: .q moves or clears all four floats at once. */
 
@@ -21,13 +21,6 @@ typedef struct {
 } PairContext;
 
 /* Prefix of a controller state (RAC1 include/pad.h PadState); the full size is not measured. */
-typedef struct {
-    u8 pad000[0x100];
-    float analog[16];           /* 0x100: [2] is the left stick's x axis */
-    u8 pad140[0x1A0 - 0x140];
-    u32 held;                   /* 0x1A0 */
-    u32 pressed;                /* 0x1A4 */
-} PadState;
 
 #define PAD_CROSS  0x0040
 #define PAD_CIRCLE 0x0020

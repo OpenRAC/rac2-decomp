@@ -4,7 +4,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-
+#include "globals/waypoint_entry.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -35,8 +35,7 @@ extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
 typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
 extern FlagTable g_trigger_l18_flags;
-typedef struct { u8 prefix[0x30]; float position[4]; u8 middle[0x30]; float rotation[4]; } Transform;
-extern Transform *g_waypoint_table MACRO_ADDR;
+extern WaypointEntry *g_waypoint_table MACRO_ADDR;
 extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);

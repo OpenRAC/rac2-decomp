@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "globals/player_damage_scale.h"
 
 extern s32 g_player_stats[] __attribute__((sda));
-typedef struct {
-    f32 scale[5];
-} PlayerDamageScale;
 extern PlayerDamageScale g_player_damage_scale;
 extern void module_l00_call_handler_with_arg_4_us2(int argument);
 

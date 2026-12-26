@@ -3,14 +3,10 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-
+#include "globals/feltzin_challenge_state.h"
 
 extern char *g_path_l05_entry_table, *g_feltzin_target_mobys;
-typedef struct {
-    char pad[0x7C];
-    int timer, flag;
-} DriverState;
-extern DriverState g_feltzin_challenge_state;
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern char g_ship_l05_rumble_waves[];
 extern float g_ship_moby_scale_factor __attribute__((sda));
 extern float g_ship_forward_offset __attribute__((sda));

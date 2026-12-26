@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "globals/dobbo_limits.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,19 +11,7 @@
 /* beam_link_emitter_update_pal, the PAL copy of UpdateBeamLinkEmitter: the same C, where the reloaded
    timers are scaled to 50 Hz and the frame time 1/60 becomes 0.02. */
 
-/* Region limits of the level: while `mode` is set, an object on the wrong side of `low` (or,
-   in mode 2, of `high`) is not updated. */
-typedef struct {
-    int side;
-    char pad04[8];
-    int mode;
-    char pad10[0x18];
-    float low;
-    char pad2C[0xC];
-    float high;
-} DobboLimits;
 extern DobboLimits g_dobbo_limits;
-
 
 struct DobboMoby;
 extern void counter_tick_release_sounds(unsigned char *);
@@ -30,7 +19,6 @@ extern void dobbo_handle_damage_pal(unsigned char *);
 extern struct DobboMoby *spawn_beam_link_pal(void *, void *, struct DobboMoby *, struct DobboMoby *,
                                            int, float, float, float);
 extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
-
 
 /* Updates the beam-link emitter; outside the region limits it does nothing. The mode byte at
    +0x95 can move it to state 1 or 0, then the state at +0x20 runs the cycle: 1 waits for the

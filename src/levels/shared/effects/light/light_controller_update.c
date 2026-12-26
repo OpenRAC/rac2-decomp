@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-
+#include "globals/light_matrix_entry.h"
 
 typedef struct LightControllerState {
     s32 group;          /* 0x00: index of the id list in g_light_id_lists */
@@ -38,11 +38,6 @@ typedef struct LightControllerState {
     f32 step;           /* 0xE8 */
 } LightControllerState;
 
-typedef struct Mtx {
-    f32 axis[3][4];     /* 0x00 */
-    f32 pos[4];         /* 0x30 */
-} Mtx;
-
 extern f32 ComputePeriodicLightBlend(void *, f32);
 extern void set_shrub_color(void *, int, int, int);
 extern void *part_spawn_effect_record(void *, int, float);
@@ -50,7 +45,7 @@ extern void *part_spawn_effect_record(void *, int, float);
 extern s32 g_light_group_count __attribute__((sda));
 extern u16 **g_light_id_lists __attribute__((sda));
 extern u8 *g_light_record_table __attribute__((sda));
-extern Mtx *g_light_matrix_table __attribute__((sda));
+extern LightMatrixEntry *g_light_matrix_table __attribute__((sda));
 extern char g_camera_l04_position[];
 
 /* A light controller. State 0 checks its id list (released when the group is out of range or has
@@ -74,7 +69,7 @@ void light_controller_update(Moby *self)
     f32 pull[4];
     f32 whole;
     u16 *p;
-    Mtx *e;
+    LightMatrixEntry *e;
     u8 *light;
     s32 group;
     s32 color;

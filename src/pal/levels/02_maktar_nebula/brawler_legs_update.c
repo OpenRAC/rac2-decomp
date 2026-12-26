@@ -10,7 +10,6 @@
  * argument setup order (see AGENTS.md).
  */
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/brawler_legs.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -23,6 +22,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/camera.h"
 
 typedef Moby Actor;
 typedef struct {
@@ -178,9 +178,9 @@ void brawler_legs_update_pal(Moby *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->anim_flags & 2) {
-                ((CameraShake *)g_camera_l02_state)->shake = 0.35f;
-                ((CameraShake *)g_camera_l02_state)->shake_duration = 21;
-                ((CameraShake *)g_camera_l02_state)->shake_timer = 0;
+                ((CameraSystem *)g_camera_l02_state)->shake[0].amplitude = 0.35f;
+                ((CameraSystem *)g_camera_l02_state)->shake[0].frames = 21;
+                ((CameraSystem *)g_camera_l02_state)->shake[0].frames_max = 0;
                 vec_clear_128(&state->xF0);
                 if (self->next_seq) {
                     anim_start_blended_pal(self, 0, 0, 0);

@@ -17,8 +17,8 @@ extern float g_cam_pitch_param_third __attribute__((sda));
 extern float g_cam_chase_goal_rate __attribute__((sda));
 extern float g_ship_fade_level_a, g_ship_fade_level_b;
 /* These views address the same fade words through $gp. */
-extern float D_L05_001B1F60_sda SDATA(D_L05_001B1F60);
-extern float D_L05_001B1F64_sda SDATA(D_L05_001B1F64);
+extern float g_ship_fade_level_a_sda SDATA(D_L05_001B1F60);
+extern float g_ship_fade_level_b_sda SDATA(D_L05_001B1F64);
 extern int g_ship_enable_flag __attribute__((sda));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_transition_timer __attribute__((sda));
@@ -89,8 +89,8 @@ void UpdateTimedTransformState(Camera *obj)
         ship_apply_steering_rotation(obj, &yaw_rate, &pitch_rate);
         cam_update_chase_position(obj);
         UpdateDrivenMobyTransform(obj);
-        D_L05_001B1F60_sda = g_ship_fade_level_a + 0.05f;
-        if (D_L05_001B1F60_sda >= 1.0f) {
+        g_ship_fade_level_a_sda = g_ship_fade_level_a + 0.05f;
+        if (g_ship_fade_level_a_sda >= 1.0f) {
             g_ship_fade_level_a = 1.0f;
             g_ship_state = 4;
             qcopy(obj->pos, g_ship_record_position);
@@ -98,8 +98,8 @@ void UpdateTimedTransformState(Camera *obj)
         }
         break;
     case 4:
-        D_L05_001B1F60_sda = g_ship_fade_level_a - 0.05f;
-        if (D_L05_001B1F60_sda <= 0.0f) {
+        g_ship_fade_level_a_sda = g_ship_fade_level_a - 0.05f;
+        if (g_ship_fade_level_a_sda <= 0.0f) {
             g_ship_fade_level_a = 0.0f;
             g_ship_state = 5;
         }
@@ -108,8 +108,8 @@ void UpdateTimedTransformState(Camera *obj)
         if (fast_dec_word_timer(&g_ship_transition_timer)) g_ship_state = 3;
         break;
     case 3:
-        D_L05_001B1F60_sda = g_ship_fade_level_a + 0.05f;
-        if (D_L05_001B1F60_sda >= 1.0f) {
+        g_ship_fade_level_a_sda = g_ship_fade_level_a + 0.05f;
+        if (g_ship_fade_level_a_sda >= 1.0f) {
             g_ship_fade_level_a = 1.0f;
             g_ship_state = 2;
             qcopy(obj->pos, g_ship_saved_position);
@@ -123,9 +123,9 @@ void UpdateTimedTransformState(Camera *obj)
         ship_apply_steering_rotation(obj, &yaw_rate, &pitch_rate);
         cam_update_chase_position(obj);
         UpdateDrivenMobyTransform(obj);
-        D_L05_001B1F60_sda = g_ship_fade_level_a - 0.05f;
-        if (D_L05_001B1F60_sda <= 0.0f) {
-            D_L05_001B1F60_sda = 0.0f;
+        g_ship_fade_level_a_sda = g_ship_fade_level_a - 0.05f;
+        if (g_ship_fade_level_a_sda <= 0.0f) {
+            g_ship_fade_level_a_sda = 0.0f;
             g_ship_state = 0;
         }
         break;
@@ -144,16 +144,16 @@ void UpdateTimedTransformState(Camera *obj)
         }
         break;
     case 7:
-        D_L05_001B1F64_sda = g_ship_fade_level_b + 0.05f;
-        if (D_L05_001B1F64_sda >= 1.0f) {
+        g_ship_fade_level_b_sda = g_ship_fade_level_b + 0.05f;
+        if (g_ship_fade_level_b_sda >= 1.0f) {
             g_ship_fade_level_b = 1.0f;
             g_ship_state = 8;
             ship_respawn_at_best_saved_slot(obj);
         }
         break;
     case 8:
-        D_L05_001B1F64_sda = g_ship_fade_level_b - 0.05f;
-        if (D_L05_001B1F64_sda <= 0.0f) {
+        g_ship_fade_level_b_sda = g_ship_fade_level_b - 0.05f;
+        if (g_ship_fade_level_b_sda <= 0.0f) {
             g_ship_fade_level_b = 0.0f;
             g_ship_state = 0;
         }

@@ -2,7 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "pvars/guard.h"
+#include "pvars/trooper.h"
 
 
 /* path_hand_state_to_nearest_pal, the PAL copy of path_hand_state_to_nearest: the same C, with the value
@@ -47,7 +47,7 @@ extern u8 *g_path_zone_table[];
 /* Hands the object's path state to the nearest eligible entity of its group. */
 void path_hand_state_to_nearest_pal(Moby *moby)
 {
-    GuardVars *state = moby->pvars;
+    TrooperVars *state = moby->pvars;
     Moby *nearest;
     f32 nearest_dist;
     f32 vec[4];
@@ -56,8 +56,8 @@ void path_hand_state_to_nearest_pal(Moby *moby)
     PathState *other_state;
     f32 dist;
 
-    if (state->shield_path != -1) {
-        *(VecQuad *)vec = *(VecQuad *)(g_path_zone_table[state->shield_path] + 0x10);
+    if (state->woken_path != -1) {
+        *(VecQuad *)vec = *(VecQuad *)(g_path_zone_table[state->woken_path] + 0x10);
         nearest = 0;
         nearest_dist = 100000.0f;
         for (list_entry = g_moby_l12_group_lists[moby->group];
@@ -79,18 +79,18 @@ void path_hand_state_to_nearest_pal(Moby *moby)
         if (nearest != 0) {
             PathState *dest_state = nearest->pvars;
 
-            dest_state->f2B0 = state->walk_path;
-            dest_state->f2B4 = state->leave_area;
-            dest_state->f2B8 = state->target_in_leave_area;
-            dest_state->f2BC = state->follows_shield;
-            dest_state->f2C0 = state->shield_path;
-            dest_state->f2D0 = state->starts_absent;
-            dest_state->f2D4 = state->shield_moby;
+            dest_state->f2B0 = state->entry_path;
+            dest_state->f2B4 = state->start_path;
+            dest_state->f2B8 = state->fight_path;
+            dest_state->f2BC = state->after_entry_path;
+            dest_state->f2C0 = state->woken_path;
+            dest_state->f2D0 = state->sleep_area;
+            dest_state->f2D4 = state->awake_area;
             dest_state->f2E0 = ((s32)g_guard_cooldown_max * 5 + 2) / 6;
-            dest_state->f2DC = state->shield_path;
+            dest_state->f2DC = state->woken_path;
             dest_state->f2EA = 1;
             dest_state->f302 = 2;
-            dest_state->f303 = (*(u8 *)((u8 *)state + 0x303));
+            dest_state->f303 = (state->keeps_moving);
         }
     }
 }

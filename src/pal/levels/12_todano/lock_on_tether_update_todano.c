@@ -24,7 +24,7 @@ extern short g_tether_l12_segment_timers[] MACRO_ADDR;
 extern short g_tether_l12_segment_fades[] MACRO_ADDR;
 extern short g_tether_segment_timer_reset[] MACRO_ADDR;
 extern short g_tether_l12_segment_x_offsets[] MACRO_ADDR;
-extern float g_hero_state_copy_a[];
+extern float g_camera_l12_state[];
 extern char g_hero_prev_position[];
 extern CollisionHitPart g_hit_l12_result;
 extern Moby *g_aim_target_list[];
@@ -148,7 +148,7 @@ void lock_on_tether_update_todano_pal(Moby *self)
                                     lock_dist = vec_length_xy(lock_a_point);
                                 }
                                 if (!(g_tether_reach_range < lock_dist)) {
-                                    heading_diff = FastDiffRots(g_hero_state_copy_a[0x158 / 4], fast_arc_tan(target->position[0] - g_hero_state_copy_a[0x140 / 4], target->position[1] - g_hero_state_copy_a[0x144 / 4]));
+                                    heading_diff = FastDiffRots(g_camera_l12_state[0x158 / 4], fast_arc_tan(target->position[0] - g_camera_l12_state[0x140 / 4], target->position[1] - g_camera_l12_state[0x144 / 4]));
                                     if (!(g_tether_l12_max_angle < heading_diff)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `side_len` test below ($f21, c.eq.s). */

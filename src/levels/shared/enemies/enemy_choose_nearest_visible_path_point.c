@@ -29,9 +29,6 @@ extern u8 g_path_shooter_state[];
 extern u8 g_path_zone_table[];
 extern s16 *g_moby_l12_group_lists[];
 
-extern void func_331870();
-extern void func_32F848();
-extern void func_32F978(f32);
 
 extern void trigger_apply_settings_to_object();
 

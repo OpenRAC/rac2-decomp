@@ -9,6 +9,7 @@
 #include "game/particles.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/rise_fall_sparks.h"
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern void part_l00_draw_camera_facing_flash_2(void *,Vec4 *);
 extern void surface_grid_build_control(void *);
@@ -17,8 +18,7 @@ extern void surface_grid_update_heights(void *);
 extern void surface_grid_update(void *);
 extern void surface_grid_spawn_effect(void *);
 extern void surface_grid_draw(void *);
-typedef struct { float x,y,a,b; float pad[4]; } Spark;
-extern Spark g_rise_fall_sparks[];
+extern RiseFallSparks g_rise_fall_sparks[];
 /* Runs the five-step cycle that makes the object rise, hold, fall and rest, then redraws it. */
 void rise_fall_moby_update(Moby *object)
 {
@@ -37,8 +37,8 @@ void rise_fall_moby_update(Moby *object)
         if(!(work->surface)) {
             object->update_dist=255;
             for(i=0;i<64;++i) {
-                g_rise_fall_sparks[i].a=math_random_float_range(0.5f,2);
-                g_rise_fall_sparks[i].b=math_random_float_range(0.002f,0.006f);
+                g_rise_fall_sparks[i].unk_008=math_random_float_range(0.5f,2);
+                g_rise_fall_sparks[i].unk_00C=math_random_float_range(0.002f,0.006f);
             }
         }
         moby_set_state(object,1,-1);return;

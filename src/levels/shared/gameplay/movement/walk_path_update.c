@@ -7,10 +7,11 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "globals/space_ship_pickup_slots.h"
+#include "globals/ship_path_entry.h"
 
 extern void arena_push_point_out(void *point, float extra);
 extern void *memset(void *, int, int);
-
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WalkPathPickNextVars {
@@ -24,23 +25,15 @@ typedef struct WalkPathPickNextVars {
     /* 0x3AC */ void *unk_3AC;
 } WalkPathPickNextVars;
 
-
 extern void ref_L22_003A4FF8_00(void);
 extern int math_get_float_bit(int, float);
-
-typedef struct RecordView {
-    int count;
-    unsigned char pad04[0x18];
-    float angle;
-} RecordView;
 
 typedef union F32Bits {
     float f;
     unsigned int u;
 } F32Bits;
 
-extern RecordView *g_ship_path_table[];
-
+extern ShipPathEntry *g_ship_path_table[];
 
 typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
 typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
@@ -175,7 +168,6 @@ void WalkPathUpdate(Moby *moby) {
     ship->angle = moby_measure_step_angle(moby, point, 0);
 }
 
-
 /* Walks from FROM to TO in steps of 8 units, each point dropped by the placement helper, and
  * returns 1 when no segment of the walk hits anything. Points over 50 units apart fail. */
 /* Checks that nothing blocks the straight way between two points. */
@@ -213,7 +205,6 @@ int WalkPathIsClear(Moby *moby, VecQuad *from, VecQuad *to) {
     return 1;
 }
 
-
 /* Collects the set bit positions of VALUE, keeping those a null FLAG lets
  * through and, otherwise, those the shared table scan accepts. */
 /* Lists which lanes are switched on in a bit mask. */
@@ -244,13 +235,13 @@ int lane_list_enabled_from_mask(float mask_value, int unused, int *lanes_out, in
 int lane_get_entry_end(Moby *obj, int lane_slot, int bit) {
     char *lane_ids = obj->pvars + 0x2A0;
     int *slot = (int *)(lane_ids + lane_slot * 4);
-    RecordView *rec;
+    ShipPathEntry *rec;
     int last_point;
     rec = g_ship_path_table[*slot];
     if (math_get_float_bit(bit, rec->angle) != 0) return 0;
     rec = g_ship_path_table[*slot];
     last_point = rec->count - 1;
-    rec = (RecordView *)((char *)rec + last_point * 16);
+    rec = (ShipPathEntry *)((char *)rec + last_point * 16);
     math_get_float_bit(bit, rec->angle);
     return last_point;
 }
@@ -384,7 +375,6 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
     lane_remember_chosen(moby, lane_slot);
 }
 
-
 typedef struct PathRec {
     int count;
     int pad[3];
@@ -463,14 +453,7 @@ void pickup_spawn_initial(Moby *moby) {
     }
 }
 
-
-typedef struct Ctl {
-    int f0;
-    int f4;
-    int f8;
-} Ctl;
-
-extern Ctl *g_space_ship_pickup_slots[1] __attribute__((sda));
+extern SpaceShipPickupSlots *g_space_ship_pickup_slots[1] __attribute__((sda));
 extern void *homing_projectile_spawn(void *, void *, int, int, int);
 
 /* Runs the two optional child passes while the controller's counter lasts. */
@@ -478,18 +461,18 @@ extern void *homing_projectile_spawn(void *, void *, int, int, int);
 void space_ship_run_attached_part_effect(Moby *moby, int side_mask, int target, int a3, int force) {
     SpaceShipVars *vars = moby->pvars;
     char point[16];
-    if (g_space_ship_pickup_slots[0]->f8 == 0) return;
+    if (g_space_ship_pickup_slots[0]->unk_008 == 0) return;
     if (side_mask & 1) {
         moby_transform_joint_to_world(vars->child, 3, point);
         homing_projectile_spawn(vars->child, point, target, a3,
-                      force != 0 || g_space_ship_pickup_slots[0]->f0 != 0);
+                      force != 0 || g_space_ship_pickup_slots[0]->unk_000 != 0);
     }
     if (side_mask & 2) {
         moby_transform_joint_to_world(vars->child, 4, point);
         homing_projectile_spawn(vars->child, point, target, a3,
-                      force != 0 || g_space_ship_pickup_slots[0]->f0 != 0);
+                      force != 0 || g_space_ship_pickup_slots[0]->unk_000 != 0);
     }
-    g_space_ship_pickup_slots[0]->f8 = g_space_ship_pickup_slots[0]->f8 - 1;
+    g_space_ship_pickup_slots[0]->unk_008 = g_space_ship_pickup_slots[0]->unk_008 - 1;
 }
 
 extern float g_planet_radius __attribute__((sda));

@@ -49,7 +49,7 @@ typedef struct D_2D9EA0 {
     int f7C;
 } D_2D9EA0;
 extern Vec4A g_nanotech_ball_axes[], g_nanotech_ball_basis_vectors[];
-extern float D_001AF180_gp[] SDATA(D_001AF180);
+extern float g_nanotech_float_params_gp[] SDATA(D_001AF180);
 extern char g_camera_l00_position[];
 extern Moby *g_nanotech_ball_moby;
 extern int g_player_stats;
@@ -182,7 +182,7 @@ void nanotech_ball_update(Moby *moby) {
                 if (ball->slots[i] != 0) {
                     Ext *particle_vars = (Ext *)(ball->slots[i] + 1);
                     particle_vars->u.s.scale = g_nanotech_scale_wobble * FastSin(particle_vars->u.s.ang) + g_nanotech_base_length;
-                    particle_vars->u.s.ang = FastAddRotations(particle_vars->u.s.ang, D_001AF180_gp[i]);
+                    particle_vars->u.s.ang = FastAddRotations(particle_vars->u.s.ang, g_nanotech_float_params_gp[i]);
                 }
             }
         }

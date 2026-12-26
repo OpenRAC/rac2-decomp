@@ -21,14 +21,14 @@ extern float g_sweeper_bot_local_offset[4] SDATA(D_L03_001B1BB0) __attribute__((
 extern u8 g_camera_pose_buffer[];
 extern u8 g_effect_descriptor_default[] NOT_SDA __attribute__((sda));
 /* Two bounds of the spin-angle range, with an absolute view of its upper bound. */
-extern float D_L03_001B1B98_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
+extern float g_sweeper_bot_turn_range_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
 extern int g_bot_hit_count;
 extern int g_bot_hit_flag[] __attribute__((sda));
 /* The 32 skill-point flags scanned by save_count_nonzero_flags. */
 extern u8 g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 /* The same path-table pointer is read absolutely and through GP. */
 extern u8 *g_linked_effect_records[] __attribute__((sda));
-extern u8 *D_L03_001B2B0C_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
+extern u8 *g_linked_effect_records_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
 extern u8 *g_collision_hit_result NOT_SDA;
 extern void sweeper_bot_update_core_pal(void *);
 extern void moby_set_state(void *,int,int);
@@ -80,7 +80,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
         } else if(vec_distance_xy(moby->position,(g_hero.motion.pos))>24.0f && state->idle_delay==0) moby_set_state(moby,1,0);
         break;
     case 2:
-        if(flag_set_second_pending(moby)) { float upper=D_L03_001B1B98_abs[1]; state->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
+        if(flag_set_second_pending(moby)) { float upper=g_sweeper_bot_turn_range_abs[1]; state->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
         if(state->aim.found!=1) {
             moby_set_state(moby,3,1);
             if(moby->next_seq) anim_start_blended_pal(moby,0,0,8);
@@ -197,7 +197,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
     case 8:
         if(flag_is_third_pending_set(moby) && fast_dec_word_timer(&state->timer_2D8)) {
             if(state->home_cuboid!=-1) {
-                qcopy(&vec_a,D_L03_001B2B0C_gp+state->home_cuboid*128+0x30);
+                qcopy(&vec_a,g_linked_effect_records_gp+state->home_cuboid*128+0x30);
                 vec_a.f[2]=coll_probe_ground_height_below(&vec_a,0,0.5f); qcopy(&vec_b,&vec_a);
                 vec_b.f[2]+=state->move.radius+0.1f;
                 coll_test_point(&vec_b,0,moby,state->move.radius);

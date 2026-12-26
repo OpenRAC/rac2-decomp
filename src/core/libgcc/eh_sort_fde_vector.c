@@ -42,8 +42,8 @@ typedef          int  saddr __attribute__ ((mode (pointer)));
 
 #define abort func_00115E28
 #define free func_00115F78
-#define fde_split func_001242A0
-#define fde_merge func_001235C8
+#define fde_split eh_split_fde_vector
+#define fde_merge eh_merge_fde_vectors
 
 extern void abort (void) __attribute__ ((__noreturn__));
 extern void free (void *);

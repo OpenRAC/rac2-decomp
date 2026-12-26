@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/platform_projection_entry.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,8 +12,7 @@ extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool MACRO_ADDR;
 extern int g_group_link_limit __attribute__((sda));
-typedef struct Projection { char pad[0x38]; float height; char tail[0x44]; } Projection;
-extern Projection *g_platform_projection_table MACRO_ADDR;
+extern PlatformProjectionEntry *g_platform_projection_table MACRO_ADDR;
 typedef struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; } OwnerPrefix;
 
 /* Launch volume of a platform: throws every entity of its group that stands inside the box to the platform height, and does the same for the hero. */

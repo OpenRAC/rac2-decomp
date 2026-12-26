@@ -3,16 +3,12 @@
 #include "enums/hero_state.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "structs/camera.h"
+#include "globals/hud_float_params.h"
 
-/* cam_path_motion_init_pal, the PAL copy of InitPathMotion: the same C, with the duration scaled
- * for 50 Hz at both uses and object + 0x30 named early, so it takes its stack slot ahead of gcse's
- * reaching registers. */
-
-typedef struct { u8 pad[0xB0]; float scale; } PathView;
-extern PathView g_hud_float_params;
+extern HudFloatParams g_hud_float_params;
 extern u8 *g_launch_path_table[];
-typedef struct { u8 pad[0x194]; VecQuad *transform; } PathCamera;
-extern PathCamera g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 #define SDA_OBJ __attribute__((section(".sdata")))
 extern char *g_camera_def_table SDA_OBJ;
 
@@ -115,7 +111,7 @@ void cam_path_motion_init_pal(u8 *object)
     *(float *)(saved + 0x24) = 0.2f;
     vec_clear_128((VecQuad *)(saved + 0x30));
     }
-    transform = g_camera_l00_state.transform;
+    transform = g_camera_l00_state.previous;
     qcopy(position, transform + 3);
     qcopy(object, transform);
     qcopy(object + 0x10, transform + 1);

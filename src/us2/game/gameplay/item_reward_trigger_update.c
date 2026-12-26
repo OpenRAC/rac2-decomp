@@ -1,3 +1,4 @@
+#include "names.h"
 /* item_reward_trigger_update_us2, the v2.00 copy of item_reward_trigger_update: the same C, where stub_empty_14 becomes
  * stub_empty_15 and snd_play_indexed becomes snd_play_indexed_us2. */
 #include "common.h"
@@ -14,7 +15,7 @@
 extern void STUB_printf(const char *, ...);
 extern void snd_play_indexed_us2(int);
 
-extern unsigned int g_request_flag_table[];
+extern unsigned int g_scene_played_bits[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
@@ -69,7 +70,7 @@ void item_reward_trigger_update_us2(Moby *moby)
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
                     int bit = 1 << (reward_item & 0x1F);
-                    if (g_request_flag_table[(unsigned int)reward_item >> 2] & bit)
+                    if (g_scene_played_bits[(unsigned int)reward_item >> 2] & bit)
                         continue;
                 }
                 if (req_push_queue(g_loader_movie, reward_item) == 0 && i == 0) {

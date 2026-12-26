@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/hero.h"
+#include "globals/feltzin_challenge_state.h"
 
 extern int level_l00_call_module_handler_with_arg_9_pal(s32 a0, s32 a1);
 extern void feltzin_challenge_reset(u8 *a0);
@@ -39,8 +40,7 @@ extern void feltzin_mission_reward_update_pal(u8 *a0, s32 a1);
 extern void feltzin_mission_handle_failure_pal(Moby *a0, s32 a1);
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern s32 g_feltzin_mission_index __attribute__((sda));
-typedef struct { s32 count; u8 pad04[12]; s32 active; u8 pad14[24]; s32 reset; } FeltzinState;
-extern u8 g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern u8 g_feltzin_timer[] __attribute__((section(".sdata")));
 extern u8 *g_feltzin_enemy_table;
 
@@ -55,7 +55,7 @@ void feltzin_mission_two_update_pal(Moby *actor)
 
     fast_dec_word_timer(g_feltzin_timer);
     if (g_feltzin_challenge_active == 0) {
-        ((FeltzinState *)g_feltzin_challenge_state)->reset = 0;
+        g_feltzin_challenge_state.pending = 0;
         *(s32 *)g_feltzin_timer = 0x1770;
         state->delay = 0x1770;
         g_feltzin_challenge_active = 1;
@@ -73,9 +73,9 @@ void feltzin_mission_two_update_pal(Moby *actor)
                     f32 scale = 64.0f;
 
                     entry_spawn_list_objects_with_flag_pal(entry, 1);
-                    index = ((FeltzinState *)g_feltzin_challenge_state)->count;
+                    index = g_feltzin_challenge_state.count;
                     moby_scatter_group_on_radius(*list, (u8 *)g_feltzin_enemy_table + (index << 7) + 0x30, scale);
-                    index = ((FeltzinState *)g_feltzin_challenge_state)->count;
+                    index = g_feltzin_challenge_state.count;
                     moby_set_group_random_push(*list, (u8 *)g_feltzin_enemy_table + (index << 7) + 0x30, scale);
                 }
                 count--;
@@ -83,7 +83,7 @@ void feltzin_mission_two_update_pal(Moby *actor)
             } while (count != 0);
         }
     }
-    if (((FeltzinState *)g_feltzin_challenge_state)->active == 0 && g_feltzin_mission_index >= 6) {
+    if (g_feltzin_challenge_state.objectives == 0 && g_feltzin_mission_index >= 6) {
         feltzin_mission_reward_update_pal(actor, 1);
         return;
     }

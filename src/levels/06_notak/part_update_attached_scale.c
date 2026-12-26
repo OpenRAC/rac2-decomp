@@ -12,9 +12,9 @@ void part_update_attached_scale(unsigned char *object, unsigned int index,
     if (g_cheat_big_head_enemies != 0) {
         if ((node->attached) == 0)
             AttachManipulator(object, index, node);
-        node->scale[0] = value;
-        node->scale[1] = value;
-        node->scale[2] = value;
+        node->scale.f[0] = value;
+        node->scale.f[1] = value;
+        node->scale.f[2] = value;
     } else if ((node->attached) != 0) {
         moby_detach_manipulator((char *)object, (char *)node);
     }

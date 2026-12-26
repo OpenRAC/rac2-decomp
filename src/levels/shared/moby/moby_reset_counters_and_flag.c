@@ -60,11 +60,6 @@ void moby_start_forward_light(Moby *moby)
     g_wobbling_light_slot = part_l00_alloc_effect_slot_2(position, 0.0f, 0.0f, 0.0f, one, 0.0f);
 }
 
-extern char *func_328508(int);
-
-extern void func_3065F8(int);
-
-extern float func_332C18(void);
 
 extern int g_level_int_flag __attribute__((sda));
 
@@ -74,11 +69,6 @@ extern int g_glow_ring_draw_target_moby __attribute__((sda));
 
 extern int g_moby_l05_list_head __attribute__((nosda));
 
-extern void func_41D728(int);
-
-extern void func_426270(int);
-
-extern void func_426D98(int);
 
 extern int g_current_map_index;
 

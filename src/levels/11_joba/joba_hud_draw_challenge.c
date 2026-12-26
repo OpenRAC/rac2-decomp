@@ -111,7 +111,7 @@ extern s32 g_hud_coord_mode;
             fn((r), g_challenge_hud_text_color, str, strlen(str))
 #define DRAWBUF(fn, r) \
             { s32 c = g_challenge_hud_text_color; s32 n = strlen(buf); fn((r), c, buf, n); }
-#define sprintf_n func_00115DA8
+#define sprintf_n sprintf
 
 /* Returns value * scale + half truncated to a whole screen coordinate. The handle and the mode
    test have no effect on the result. */

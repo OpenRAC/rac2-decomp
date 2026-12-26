@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -6,7 +7,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/save.h"
-
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateShipWeaponsVars {
@@ -29,8 +29,7 @@ typedef struct UpdateShipWeaponsVars {
 } UpdateShipWeaponsVars;
 
 extern int g_feltzin_mission_index, g_pad_pressed_flags[], g_ship_mode_words[];
-typedef struct { int upgrade; char pad[12]; int maximum, ammo; char tail[16]; } WeaponSlot;
-extern WeaponSlot g_spawn_entry_table[];
+extern ShipItem g_ship_items_l05[];
 extern char g_sound_state[],g_ship_l05_rumble_waves[];
 extern float g_ship_aim_length __attribute__((sda)), g_ship_muzzle_speed __attribute__((sda));
 extern unsigned short g_ship_shot_var_half_a __attribute__((sda)),g_ship_shot_var_half_b __attribute__((sda)),g_ship_shot_var_half_c __attribute__((sda));
@@ -104,64 +103,64 @@ void UpdateShipWeapons(Moby *moby, char *driver)
     }
 
     {
-        int slot = slot_find_active_in_chain(1);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && FastDecTimer(&vars->timer_0A)
+        int slot = slot_find_active_in_chain(SHIP_ITEM_MISSILE);
+        if (slot >= 0 && g_ship_items_l05[slot].ammo != 0 && FastDecTimer(&vars->timer_0A)
             && (g_pad_pressed_flags[0] & 0x20)) {
-            slot_subtract_value_clamped(1, 1);
+            slot_subtract_value_clamped(SHIP_ITEM_MISSILE, 1);
             aim.q = 0;
             aim.f[2] = -0.1f;
             aim.f[3] = 1.0f;
             matrix_mul_vec3(&base, &aim, moby->rot_rows);
             FastVecAdd(&base, &base, moby->position);
             PlayMobySound(2, 0, moby);
-            space_shot_spawn_by_kind(&base, moby->rot_rows, vars->unk_18, moby, g_spawn_entry_table[9].upgrade);
+            space_shot_spawn_by_kind(&base, moby->rot_rows, vars->unk_18, moby, g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active);
             vars->timer_0A = g_ship_shot_var_half_b;
             vars->timer_218 = 5;
         }
     }
 
     {
-        int slot = slot_find_active_in_chain(3);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && FastDecTimer(&vars->timer_A8)
+        int slot = slot_find_active_in_chain(SHIP_ITEM_MINE);
+        if (slot >= 0 && g_ship_items_l05[slot].ammo != 0 && FastDecTimer(&vars->timer_A8)
             && (g_pad_pressed_flags[0] & 0x20)) {
-            slot_subtract_value_clamped(3, 1);
+            slot_subtract_value_clamped(SHIP_ITEM_MINE, 1);
             aim.q = 0;
             aim.f[2] = -0.1f;
             aim.f[3] = 1.0f;
             matrix_mul_vec3(&base, &aim, moby->rot_rows);
             FastVecAdd(&base, &base, moby->position);
             PlayMobySound(2, 0, moby);
-            space_shot_spawn(&base, moby->rot_rows, vars->unk_18, moby, g_spawn_entry_table[11].upgrade);
+            space_shot_spawn(&base, moby->rot_rows, vars->unk_18, moby, g_ship_items_l05[SHIP_ITEM_MINE_2].is_active);
             vars->timer_A8 = g_ship_shot_var_half_c;
             vars->timer_218 = 5;
         }
     }
 
     {
-        int slot = slot_find_active_in_chain(2);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer(&vars->timer_20C)
+        int slot = slot_find_active_in_chain(SHIP_ITEM_TORPEDO);
+        if (slot >= 0 && g_ship_items_l05[slot].ammo != 0 && fast_dec_word_timer(&vars->timer_20C)
             && (g_pad_pressed_flags[0] & 0x20)) {
-            slot_subtract_value_clamped(2, 1);
+            slot_subtract_value_clamped(SHIP_ITEM_TORPEDO, 1);
             aim.q = 0;
             aim.f[2] = -0.2f;
             aim.f[3] = 1.0f;
             matrix_mul_vec3(&base, &aim, moby->rot_rows);
             FastVecAdd(&base, &base, moby->position);
             PlayMobySound(2, 0, moby);
-            projectile_spawn_with_target(&base, moby->rot_rows, vars->unk_18, moby, g_spawn_entry_table[10].upgrade, 1);
-            if (g_spawn_entry_table[10].upgrade) {
+            projectile_spawn_with_target(&base, moby->rot_rows, vars->unk_18, moby, g_ship_items_l05[SHIP_ITEM_TORPEDO_2].is_active, 1);
+            if (g_ship_items_l05[SHIP_ITEM_TORPEDO_2].is_active) {
                 muzzle_left.q = 0;
                 muzzle_left.f[1] = -0.275f;
                 muzzle_left.f[3] = 1.0f;
                 matrix_mul_vec3(&base, &muzzle_left, moby->rot_rows);
                 FastVecAdd(&base, &base, moby->position);
-                projectile_spawn_with_target(&base, moby->rot_rows, vars->unk_18, moby, g_spawn_entry_table[10].upgrade, 0);
+                projectile_spawn_with_target(&base, moby->rot_rows, vars->unk_18, moby, g_ship_items_l05[SHIP_ITEM_TORPEDO_2].is_active, 0);
                 shot_dir.q = 0;
                 shot_dir.f[1] = 0.275f;
                 shot_dir.f[3] = 1.0f;
                 matrix_mul_vec3(&base, &shot_dir, moby->rot_rows);
                 FastVecAdd(&base, &base, moby->position);
-                projectile_spawn_with_target(&base, moby->rot_rows, vars->unk_18, moby, g_spawn_entry_table[10].upgrade, 0);
+                projectile_spawn_with_target(&base, moby->rot_rows, vars->unk_18, moby, g_ship_items_l05[SHIP_ITEM_TORPEDO_2].is_active, 0);
             }
             vars->timer_20C = g_ship_shot_var_word_a;
             vars->timer_218 = 7;
@@ -169,10 +168,10 @@ void UpdateShipWeapons(Moby *moby, char *driver)
     }
 
     {
-        int slot = slot_find_active_in_chain(4);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer(&vars->timer_210)
+        int slot = slot_find_active_in_chain(SHIP_ITEM_NUKE);
+        if (slot >= 0 && g_ship_items_l05[slot].ammo != 0 && fast_dec_word_timer(&vars->timer_210)
             && (g_pad_pressed_flags[0] & 0x20)) {
-            slot_subtract_value_clamped(4, 1);
+            slot_subtract_value_clamped(SHIP_ITEM_NUKE, 1);
             aim.q = 0;
             aim.f[2] = -0.1f;
             aim.f[3] = 1.0f;
@@ -185,14 +184,14 @@ void UpdateShipWeapons(Moby *moby, char *driver)
         }
     }
 
-    index = slot_find_active_in_chain(7);
-    if (index >= 0 && g_spawn_entry_table[index].ammo != 0 && (g_pad_pressed_flags[0] & 0x80)) {
+    index = slot_find_active_in_chain(SHIP_ITEM_BOOST);
+    if (index >= 0 && g_ship_items_l05[index].ammo != 0 && (g_pad_pressed_flags[0] & 0x80)) {
         char *shot_vars = (char *)(g_ship_shot_voice_id * 112 + (int)g_sound_state);
         if (*(char **)((u8 *)shot_vars + 0x88) != moby || !*(unsigned char *)((u8 *)shot_vars + 0x74))
             g_ship_shot_voice_id = snd_play_from_class_bank(0x11, 4, moby, 0xfbf);
         if (++vars->timer_34 >= 8) {
             vars->timer_34 = 8;
-            fast_dec_word_timer(&g_spawn_entry_table[index].ammo);
+            fast_dec_word_timer(&g_ship_items_l05[index].ammo);
         }
     } else {
         if (g_ship_shot_voice_id != -1) {
@@ -203,9 +202,9 @@ void UpdateShipWeapons(Moby *moby, char *driver)
         g_ship_shot_voice_id = -1;
         fast_dec_word_timer(&vars->timer_34);
         if (vars->timer_34 == 0 && g_feltzin_mission_index % 3 == 0 && !(g_pad_pressed_flags[0] & 0x80)) {
-            ++g_spawn_entry_table[index].ammo;
-            if (g_spawn_entry_table[index].ammo > g_spawn_entry_table[index].maximum)
-                g_spawn_entry_table[index].ammo = g_spawn_entry_table[index].maximum;
+            ++g_ship_items_l05[index].ammo;
+            if (g_ship_items_l05[index].ammo > g_ship_items_l05[index].max_ammo)
+                g_ship_items_l05[index].ammo = g_ship_items_l05[index].max_ammo;
         }
     }
 

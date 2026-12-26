@@ -4,6 +4,7 @@
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "globals/ground_probe_order.h"
 
 #include "structs/moby.h"
 
@@ -13,7 +14,6 @@ typedef struct AlignObjectToGroundProbesVars {
     /* 0x20 */ s32 unk_20;
 } AlignObjectToGroundProbesVars;
 
-typedef struct { int index[8]; } GroundProbeOrder;
 extern const GroundProbeOrder g_ground_probe_order;
 extern float g_ground_probe_offsets[8][4];
 extern float g_ground_probe_points[8][4];

@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/text.h"
-
+#include "globals/menu_item_table_first.h"
 
 extern float *widget_get_position(char *);
 extern void meter_update_experience(char *);
@@ -16,7 +16,6 @@ extern float g_meter_first_label_offset_x __attribute__((section(".sdata")));
 extern float g_meter_first_label_offset_y __attribute__((section(".sdata")));
 extern float g_meter_second_label_offset_x __attribute__((section(".sdata")));
 extern float g_meter_second_label_offset_y __attribute__((section(".sdata")));
-
 
 extern void F6402b823_FUN_00336320(char *a);
 
@@ -62,7 +61,6 @@ extern unsigned long long option_list_construct(unsigned long long);
 
 extern char *label_construct(unsigned long long);
 
-
 extern void option_list_set_rows(unsigned char *owner, float *records);
 
 extern int option_list_get_selected(unsigned char *);
@@ -73,11 +71,9 @@ extern char *Faac80289_FUN_00336968(char *p);
 
 extern char *D_L00_001A904C_3 __attribute__((sda));
 
-
 extern void func_L00_0042C360_1(char *a, int b);
 
 extern void func_003495D8_1(char *o, int n, float a, float b, float c, float d, float e);
-
 
 typedef struct {
     u8 prefix[0x30];
@@ -91,13 +87,11 @@ typedef struct {
 
 extern void func_00349A70_1(UiMorph *x, int a, int b, float p, float q, float r, float s);
 
-
 typedef struct { Vec4f rows[3]; } JammingGridGroup;
 
 typedef struct { u8 prefix[0x2c]; JammingGridGroup groups[2]; } JammingGridObject;
 
 /* Measured partial layouts; original type and game roles are unknown. */
-
 
 extern void func_00349630_2(char *, int);
 
@@ -167,7 +161,6 @@ char *gadget_screen_construct(UiGadgetScreen *menu)
     return menu;
 }
 
-
 /* Draws every part of a bigger menu screen when it is switched on. */
 void gadget_screen_draw(UiGadgetScreen *menu)
 {
@@ -215,10 +208,9 @@ void *weapon_screen_construct(UiWeaponScreen *menu)
 /* The two menu labels at +0x2E8 and +0x330: shown according to the flags of the highlighted
    grid entry, and placed relative to the owner's position record. */
 typedef struct { int x; int y; } MenuLabelOffset;
-typedef struct { short a, b, c, id, e; } MenuGridEntry;
-extern MenuGridEntry g_menu_item_table_first[];
+extern MenuItemTableFirst g_menu_item_table_first[];
 extern u8 g_item_owned_flags[] __attribute__((section(".sdata")));
-extern u8 g_movie_seen_flags[] __attribute__((section(".sdata")));
+extern u8 g_weapon_mods_owned[] __attribute__((section(".sdata")));
 extern MenuLabelOffset g_menu_grid_movie_label_offset;
 extern void widget_set_visible(void *, int);
 
@@ -233,13 +225,13 @@ void weapon_screen_update_marks(UiWeaponScreen *menu)
     float x, y, x2, y2;
     u8 *item_flags;
     int flag_4;
-    int item_id = g_menu_item_table_first[menu->column + menu->row * 4].id;
+    int item_id = g_menu_item_table_first[menu->column + menu->row * 4].unk_006;
 
     if (g_item_owned_flags[item_id] == 0)
         return;
     first_label = &menu->first_mark;
     label_offset = g_menu_grid_movie_label_offset;
-    item_flags = &g_movie_seen_flags[item_id];
+    item_flags = &g_weapon_mods_owned[item_id];
     second_label = &menu->second_mark;
     flag_4 = item_flags[0] & 4;
     widget_set_visible(first_label, (item_flags[0] & 1) | (flag_4 != 0));
@@ -288,7 +280,6 @@ void option_list_init(UiOptionList *menu, UiPool *items)
     menu->marks_selected = 0;
     menu->marked_row = -1;
 }
-
 
 /* Points the menu at a table of entries and counts how many are in use. */
 void option_list_set_rows(u8 *menu,f32 *entries) {
@@ -360,7 +351,6 @@ char *choice_list_construct(UiChoiceList *menu)
     return menu;
 }
 
-
 /* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a menu field. */
 void choice_list_set_second_frame(UiChoiceList *menu, s32 value) { menu->shows_second_frame = value; }
@@ -393,7 +383,6 @@ void choice_list_set_texts(UiChoiceList *menu, int count, int *iconIds)
     for (i = 0; i < count; i++)
         func_L00_0042C360_1(&menu->labels[i], GetLocalizedString(iconIds[i]));
 }
-
 
 /* Gives back the object it was given. */
 void *direction_list_construct(UiDirectionList *object) {
@@ -451,11 +440,9 @@ void keyframes_init(UiKeyframes *fade)
     fade->direction = 1;
 }
 
-
 /* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a fade field. */
 void keyframes_set_target(UiKeyframes *fade, s32 value) { *(s32 *)&fade->target = value; }
-
 
 /* Resets the fade amount to zero and returns the old amount. */
 float keyframes_restart(UiKeyframes *fade) {
@@ -523,7 +510,6 @@ u8 *morph_construct(UiMorph *block) {
  return block;
 }
 
-
 /* Initialises a record of four 1.0 floats, one zero, one small constant and four zero words, then runs the same four-argument setup four times with two selector flags swept over 0 and 1. */
 /* Sets up a color effect with default values for all four combinations of its two switches. */
 void morph_init(UiMorph *effect)
@@ -546,7 +532,6 @@ void morph_init(UiMorph *effect)
     func_00349A70_1(effect, 1, 0, zero, zero, zero, zero);
     func_00349A70_1(effect, 1, 1, zero, zero, zero, zero);
 }
-
 
 /* Stores a value in a slot of a small table. */
 void morph_set_target(u8 *effect, s32 slot, s32 value) { effect += slot * 4; *(s32 *)(effect + 0x20) = value; }
@@ -604,7 +589,6 @@ char *meter_construct(UiMeter *meter)
     keyframes_construct(&meter->frame_scale);
     return meter;
 }
-
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in the first field of an object. */
@@ -829,7 +813,6 @@ void meter_show(UiMeter *menu, int value)
     func_00349630_2(&menu->frame_fade, 1);
     func_00349630_2(&menu->frame_scale, 1);
 }
-
 
 /* Reads the top byte of the color of the label at the end of the screen. */
 unsigned int hud_get_ring_icon_alpha(UiHud *screen)

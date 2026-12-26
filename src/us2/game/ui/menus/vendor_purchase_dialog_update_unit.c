@@ -5,17 +5,12 @@
 #include "game/text.h"
 #include "game/moby.h"
 #include "game/render.h"
+#include "structs/vendor.h"
 
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
 typedef struct { int item, kind, c, d, e, special; } PurchaseRow;
-typedef struct {
-    char pad0[0x28]; void *moby;
-    char pad2C[0x3C]; int last;
-    char pad6C[0xC]; int handle, unused, index, state;
-    char pad88[0xB8]; PurchaseRow rows[64]; int count;
-} PurchaseState;
-extern PurchaseState g_vendor_menu_state;
+extern VendorState g_vendor_menu_state;
 extern int g_item_ammo_counts[];
 extern int g_player_bolts __attribute__((sda));
 extern int g_shop_max_purchase_count __attribute__((sda));

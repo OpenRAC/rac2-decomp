@@ -8,6 +8,7 @@
 #include "game/collision.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "structs/record_2c.h"
 
 #include "pvars/wrench.h"
 #include "structs/voice.h"
@@ -20,15 +21,7 @@
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
 
-typedef struct {
-    s32 i0;
-    s32 i4;
-    u8 pad8[0x14];
-    s32 i1C;
-    s32 i20;
-    u8 pad24[8];
-} CamMode;
-extern CamMode g_hero_l00_action_table[];
+extern Rec2C g_hero_l00_action_table[];
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char *g_area_hit_targets __attribute__((nosda));
 extern int g_current_weapon_channel;
@@ -70,7 +63,7 @@ void wrench_update_us2(Moby *moby)
     float check_radius;
     float ground_z;
     WeaponRow *level_class;
-    CamMode *cam_mode;
+    Rec2C *cam_mode;
     int can_hit;
     int swing_allowed;
     int did_hit;
@@ -138,7 +131,7 @@ void wrench_update_us2(Moby *moby)
             return;
         }
         can_hit = 1;
-        if (g_hero.anim_changing != 0 || g_hero.anim_frame < (f32)cam_mode->i1C || (f32)cam_mode->i20 < g_hero.anim_frame) {
+        if (g_hero.anim_changing != 0 || g_hero.anim_frame < (f32)cam_mode->w[7] || (f32)cam_mode->w[8] < g_hero.anim_frame) {
             can_hit = 0;
         }
         swing_allowed = 0;
@@ -180,7 +173,7 @@ void wrench_update_us2(Moby *moby)
         moby_transform_joint_to_world(g_hero.moby, 0, g_hero.wrench_handle);
         if (g_hero.state.current == HERO_STATE_WRENCH_COMBO || g_hero.state.current == HERO_STATE_MAGNET_ATTACK || g_hero.state.current == HERO_STATE_GRIND_ATTACK) {
             yaw = fast_arc_tan(g_hero.wrench_tip[0] - g_hero.motion.pos[0], g_hero.wrench_tip[1] - g_hero.motion.pos[1]);
-            if (g_hero_l00_action_table[g_hero.attack_record].i4 == 1) {
+            if (g_hero_l00_action_table[g_hero.attack_record].w[1] == 1) {
                 yaw = FastAddRotations(yaw, -1.57079649f);
             } else {
                 yaw = FastAddRotations(yaw, 1.57079649f);

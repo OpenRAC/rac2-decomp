@@ -12,7 +12,6 @@
    into `lw $v,offs($gp)` at a site inside a `.set nomacro` region (a compiler delay slot). */
 extern s32 g_moby_array __attribute__((sda));
 
-extern char *func_32A170(s32 a, s32 b, s32 c);
 
 /* Walks the 0x68 context's two counters: one stamps the record's byte 0x20D and the other
    gives the modulus the first is folded by, or zero when it is not positive. */
@@ -174,7 +173,7 @@ void moby_halve_linked_scale(char *moby) {
     char *link;
     Moby *target;
     s16 classId;
-    link = func_32A170((s32)moby, -1, 1);
+    link = ((char *(*)(s32 a, s32 b, s32 c))moby_get_hit)((s32)moby, -1, 1);
     if (link == 0) {
         return;
     }

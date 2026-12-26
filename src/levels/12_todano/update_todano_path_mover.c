@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
-
+#include "globals/path_waypoint_entry.h"
 
 extern u8 g_moby_nibble_table[];
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
@@ -15,12 +15,11 @@ extern s32 g_current_map_index;
 extern s32 g_debris_sound_handle MACRO_ADDR;
 extern s32 g_debris_sound_owner MACRO_ADDR;
 extern s32 g_frame_l12_counter;
-typedef struct { u8 pad[0x30]; f32 position[4]; u8 pad40[0x40]; } PathNode;
-extern PathNode *g_path_waypoint_table MACRO_ADDR;
-extern s32 D_L12_001B29C8_gp SDATA(D_L12_001B29C8);
-extern s32 D_L12_001B1E00_gp SDATA(D_L12_001B1E00);
-extern s32 D_L12_001B1E08_gp SDATA(D_L12_001B1E08);
-extern s32 D_L12_001B1E10_gp SDATA(D_L12_001B1E10);
+extern PathWaypointEntry *g_path_waypoint_table MACRO_ADDR;
+extern s32 g_frame_l12_counter_gp SDATA(D_L12_001B29C8);
+extern s32 g_pulse_color_a0_gp SDATA(D_L12_001B1E00);
+extern s32 g_pulse_color_b0_gp SDATA(D_L12_001B1E08);
+extern s32 g_pulse_color_c0_gp SDATA(D_L12_001B1E10);
 extern s32 g_pulse_color_a0, g_pulse_color_a1, g_pulse_color_b0, g_pulse_color_b1, g_pulse_color_c0, g_pulse_color_c1;
 /* Typed interleaving preserves the three GPR and three FP inputs. */
 /* The pointer and four FP inputs retain their physical EE ABI slots. */
@@ -73,25 +72,25 @@ void UpdateTodanoPathMover(Moby *self) {
         break;
     }
     if (self->in_view && self->state != 3 && self->state != 4) {
-        f32 phase = IntToFloat(D_L12_001B29C8_gp % 60);
+        f32 phase = IntToFloat(g_frame_l12_counter_gp % 60);
         f32 period = IntToFloat(60);
         phase *= 6.28318548f;
         phase /= period;
-        ((ColorActor *)self)->color = PulseColor(D_L12_001B1E00_gp, g_pulse_color_a1, phase - 3.14159274f);
+        ((ColorActor *)self)->color = PulseColor(g_pulse_color_a0_gp, g_pulse_color_a1, phase - 3.14159274f);
     }
     if (self->in_view && self->state == 3) {
         f32 phase = IntToFloat(g_frame_l12_counter % 60);
         f32 period = IntToFloat(60);
         phase *= 6.28318548f;
         phase /= period;
-        ((ColorActor *)self)->color = PulseColor(D_L12_001B1E08_gp, g_pulse_color_b1, phase - 3.14159274f);
+        ((ColorActor *)self)->color = PulseColor(g_pulse_color_b0_gp, g_pulse_color_b1, phase - 3.14159274f);
     }
     if (self->in_view && self->state == 4) {
         f32 phase = IntToFloat(g_frame_l12_counter % 60);
         f32 period = IntToFloat(60);
         phase *= 6.28318548f;
         phase /= period;
-        ((ColorActor *)self)->color = PulseColor(D_L12_001B1E10_gp, g_pulse_color_c1, phase - 3.14159274f);
+        ((ColorActor *)self)->color = PulseColor(g_pulse_color_c0_gp, g_pulse_color_c1, phase - 3.14159274f);
         {
         VoicePoolRow *sound = VOICE_ROW(g_debris_sound_handle);
         if ((s32)sound->voice.moby != g_debris_sound_owner || !sound->voice.state) {

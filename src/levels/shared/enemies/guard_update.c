@@ -45,24 +45,24 @@ void guard_l13_update(Moby *moby)
         part_queue_moby_for_glow(moby, 0, 0);
     }
     switch (moby->behavior) {
-    case 0: {
+    case GUARD_CALM: {
         s32 r;
         r = pvars->target_near;
         if (r == 1 && fast_dec_word_timer(&pvars->start_delay) != 0) {
             if (pvars->on_vehicle == 0 || g_hero.magnet_mode == r) {
                 pvars->has_noticed = r;
-                moby_set_state(moby, 0x18, 2);
+                moby_set_state(moby, GUARD_ENDS_SHOTS, GUARD_FIGHTS);
                 if (moby->next_seq != 6) {
                     anim_start_blended(moby, 6, 0, 0xA);
                 }
                 if (pvars->attack_point != -1) {
-                    moby_set_state(moby, 0xF, 2);
+                    moby_set_state(moby, GUARD_RUNS_TO_ATTACK_POINT, GUARD_FIGHTS);
                     if (moby->next_seq != 0xD) {
                         anim_start_blended(moby, 0xD, 0, 0xF);
                     }
                 }
                 if (pvars->attack_path != -1) {
-                    moby_set_state(moby, 0xE, 2);
+                    moby_set_state(moby, GUARD_FOLLOWS_ATTACK_PATH, GUARD_FIGHTS);
                     if (moby->next_seq != 0xD) {
                         anim_start_blended(moby, 0xD, 0, 0xF);
                     }
@@ -73,7 +73,7 @@ void guard_l13_update(Moby *moby)
                     *(u8 **)(*(u8 **)(other_moby + 0x68) + 0xC) = moby;
                 }
                 if (pvars->follows_shield != 0) {
-                    moby_set_state(moby, 0xA, 7);
+                    moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
                     if (moby->next_seq != 3) {
                         anim_start_blended(moby, 3, 0, 0xF);
                     }
@@ -82,7 +82,7 @@ void guard_l13_update(Moby *moby)
             }
         } else if (*(s64 *)&pvars->target_in_patrol_area == 1) {
             if (pvars->patrol_path != -1) {
-                moby_set_state(moby, 0x10, -1);
+                moby_set_state(moby, GUARD_PATROLS, -1);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xA);
                 }
@@ -94,21 +94,21 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 0xA);
                 }
-                moby_set_state(moby, 0x16, 2);
+                moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                 if (pvars->shoots_kneeling == 1) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
                 if (pvars->attack_point != -1) {
-                    moby_set_state(moby, 0xF, 2);
+                    moby_set_state(moby, GUARD_RUNS_TO_ATTACK_POINT, GUARD_FIGHTS);
                     if (moby->next_seq != 0xD) {
                         anim_start_blended(moby, 0xD, 0, 0xF);
                     }
                 }
                 if (pvars->attack_path != -1) {
-                    moby_set_state(moby, 0xE, 2);
+                    moby_set_state(moby, GUARD_FOLLOWS_ATTACK_PATH, GUARD_FIGHTS);
                     if (moby->next_seq != 0xD) {
                         anim_start_blended(moby, 0xD, 0, 0xF);
                     }
@@ -119,7 +119,7 @@ void guard_l13_update(Moby *moby)
                     *(u8 **)(*(u8 **)(other_moby + 0x68) + 0xC) = moby;
                 }
                 if (pvars->follows_shield != 0) {
-                    moby_set_state(moby, 0xA, 7);
+                    moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
                     if (moby->next_seq != 3) {
                         anim_start_blended(moby, 3, 0, 0xF);
                     }
@@ -133,7 +133,7 @@ void guard_l13_update(Moby *moby)
         }
         break;
     }
-    case 8: {
+    case GUARD_ABSENT: {
         s32 r;
         s32 i;
         u8 *other_moby;
@@ -145,7 +145,7 @@ void guard_l13_update(Moby *moby)
                 moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
                 pvars->is_hidden = 0;
                 if (pvars->leave_path != -1) {
-                    moby_set_state(moby, 0x1C, 6);
+                    moby_set_state(moby, GUARD_FOLLOWS_LEAVE_PATH, GUARD_LEAVES_HIDING);
                     if (moby->next_seq != 0xD) {
                         anim_start_blended(moby, 0xD, 0, 0xF);
                     }
@@ -153,12 +153,12 @@ void guard_l13_update(Moby *moby)
                     if (moby->next_seq != 5) {
                         anim_start_blended(moby, 5, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x16, 2);
+                    moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                     if (pvars->shoots_kneeling == 1) {
                         if (moby->next_seq != 0x13) {
                             anim_start_blended(moby, 0x13, 0, 0xA);
                         }
-                        moby_set_state(moby, 0x14, 2);
+                        moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                     }
                 }
             }
@@ -169,12 +169,12 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 0xA);
                 }
-                moby_set_state(moby, 0x16, 2);
+                moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                 if (pvars->shoots_kneeling == r) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
                 moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                 moby->collision = moby->pclass->collision;
@@ -186,12 +186,12 @@ void guard_l13_update(Moby *moby)
                     if (moby->next_seq != 5) {
                         anim_start_blended(moby, 5, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x16, 2);
+                    moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                     if (pvars->shoots_kneeling == r) {
                         if (moby->next_seq != 0x13) {
                             anim_start_blended(moby, 0x13, 0, 0xA);
                         }
-                        moby_set_state(moby, 0x14, 2);
+                        moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                     }
                     moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                     moby->collision = moby->pclass->collision;
@@ -201,27 +201,27 @@ void guard_l13_update(Moby *moby)
         }
         break;
     }
-    case 1:
+    case GUARD_LOOKS_FOR_HERO:
         if (pvars->target_near == 1 || pvars->target_far == 1) {
             pvars->has_noticed = 1;
             if (moby->next_seq != 5) {
                 anim_start_blended(moby, 5, 0, 0xA);
             }
-            moby_set_state(moby, 0x16, 2);
+            moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
             if (pvars->shoots_kneeling == 1) {
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xA);
                 }
-                moby_set_state(moby, 0x14, 2);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
             if (pvars->attack_point != -1) {
-                moby_set_state(moby, 0xF, 2);
+                moby_set_state(moby, GUARD_RUNS_TO_ATTACK_POINT, GUARD_FIGHTS);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xF);
                 }
             }
             if (pvars->attack_path != -1) {
-                moby_set_state(moby, 0xE, 2);
+                moby_set_state(moby, GUARD_FOLLOWS_ATTACK_PATH, GUARD_FIGHTS);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xF);
                 }
@@ -233,10 +233,10 @@ void guard_l13_update(Moby *moby)
             }
         }
         break;
-    case 2: {
+    case GUARD_FIGHTS: {
         s32 r;
-        if (pvars->target_near != 1 && pvars->target_far != 1 && moby->state != 0xF) {
-            moby_set_state(moby, 9, 1);
+        if (pvars->target_near != 1 && pvars->target_far != 1 && moby->state != GUARD_RUNS_TO_ATTACK_POINT) {
+            moby_set_state(moby, GUARD_LOOKS_AROUND, GUARD_LOOKS_FOR_HERO);
             if (moby->next_seq != 0x15) {
                 anim_start_blended(moby, 0x15, 0, 0x1E);
             }
@@ -246,7 +246,7 @@ void guard_l13_update(Moby *moby)
             pvars->shots_to_fire = pvars->min_shots + r;
         }
         if (pvars->target_in_warn_area == 1 && pvars->has_noticed == 0) {
-            moby_set_state(moby, 0x17, 3);
+            moby_set_state(moby, GUARD_RUNS_TO_WARN_POINT, GUARD_GOES_TO_WARN_POINT);
             if (moby->next_seq != 0xD) {
                 anim_start_blended(moby, 0xD, 0, 0x14);
             }
@@ -256,13 +256,13 @@ void guard_l13_update(Moby *moby)
         }
         break;
     }
-    case 5: {
+    case GUARD_HIDES: {
         u8 *other_moby;
         other_moby = g_object_table_base + (pvars->hiding_moby << 8);
         if (other_moby == 0 || other_moby[0x20] == 0xFE || other_moby[0x20] == 0xFD || pvars->target_in_leave_area == 1) {
             pvars->is_hidden = 0;
             if (pvars->leave_path != -1) {
-                moby_set_state(moby, 0x1C, 6);
+                moby_set_state(moby, GUARD_FOLLOWS_LEAVE_PATH, GUARD_LEAVES_HIDING);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xF);
                 }
@@ -270,18 +270,18 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 0xA);
                 }
-                moby_set_state(moby, 0x16, 2);
+                moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                 if (pvars->shoots_kneeling == 1) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             }
         }
         break;
     }
-    case 4: {
+    case GUARD_IS_HIT: {
         s32 r;
         u8 *other_moby;
         r = moby_dispatch_action_by_kind(moby, &pvars->reaction);
@@ -295,7 +295,7 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xA);
                 }
-                moby_set_state(moby, 0x14, 2);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             } else {
                 if (math_random_int_below(2) == 1) {
                     if (moby->next_seq != 1) {
@@ -306,17 +306,17 @@ void guard_l13_update(Moby *moby)
                         anim_start_blended(moby, 4, 0, 0xA);
                     }
                 }
-                moby_set_state(moby, 9, 1);
+                moby_set_state(moby, GUARD_LOOKS_AROUND, GUARD_LOOKS_FOR_HERO);
                 pvars->alert_timer = math_random_int_range(0x244, 0x258);
             }
             if (pvars->attack_path != -1) {
-                moby_set_state(moby, 0xE, 2);
+                moby_set_state(moby, GUARD_FOLLOWS_ATTACK_PATH, GUARD_FIGHTS);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xF);
                 }
             }
             if (pvars->patrol_path != -1 && pvars->has_noticed == 0) {
-                moby_set_state(moby, 0x10, -1);
+                moby_set_state(moby, GUARD_PATROLS, -1);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xA);
                 }
@@ -325,11 +325,11 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 0x15) {
                     anim_start_blended(moby, 0x15, 0, 0xA);
                 }
-                moby_set_state(moby, 0x1B, 5);
+                moby_set_state(moby, GUARD_HIDDEN, GUARD_HIDES);
             }
             other_moby = g_object_table_base + (pvars->shield_moby << 8);
             if (pvars->follows_shield != 0 && other_moby != 0 && other_moby[0x20] != 0xFE && other_moby[0x20] != 0xFD) {
-                moby_set_state(moby, 0xA, 7);
+                moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
                 if (moby->next_seq != 3) {
                     anim_start_blended(moby, 3, 0, 0xF);
                 }
@@ -347,58 +347,58 @@ void guard_l13_update(Moby *moby)
     }
 
     switch (moby->state) {
-    case 5:
+    case GUARD_RPS_AGAIN:
         if (moby->state_time >= 0x38) {
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, GUARD_RPS_SHOWS_HAND, -1);
             if (moby->next_seq != math_random_int_below(3) + 0x19) {
                 anim_start_blended(moby, math_random_int_below(3) + 0x19, 0, 3);
             }
             if (moby->next_seq == 0x19) {
-                pvars->rps_hand = 0;
+                pvars->rps_hand = RPS_HAND_0;
                 STUB_printf(g_str_guard_msg_b);
             } else if (moby->next_seq == 0x1B) {
-                pvars->rps_hand = 1;
+                pvars->rps_hand = RPS_HAND_1;
                 STUB_printf(g_str_guard_msg_c);
             } else {
-                pvars->rps_hand = 2;
+                pvars->rps_hand = RPS_HAND_2;
                 STUB_printf(g_str_guard_msg_d);
             }
         }
         break;
-    case 8:
+    case GUARD_RPS_SHAKES_HAND:
         if (moby->state_time >= 0x47) {
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, GUARD_RPS_SHOWS_HAND, -1);
             if (moby->next_seq != math_random_int_below(3) + 0x19) {
                 anim_start_blended(moby, math_random_int_below(3) + 0x19, 0, 3);
             }
             if (moby->next_seq == 0x19) {
-                pvars->rps_hand = 0;
+                pvars->rps_hand = RPS_HAND_0;
                 STUB_printf(g_str_guard_msg_b);
             } else if (moby->next_seq == 0x1B) {
-                pvars->rps_hand = 1;
+                pvars->rps_hand = RPS_HAND_1;
                 STUB_printf(g_str_guard_msg_c);
             } else {
-                pvars->rps_hand = 2;
+                pvars->rps_hand = RPS_HAND_2;
                 STUB_printf(g_str_guard_msg_d);
             }
         }
         break;
-    case 6: {
+    case GUARD_RPS_SHOWS_HAND: {
         s32 r;
         if (moby->state_time >= 0x3D) {
             r = rps_judge(moby);
             if (r == 2) {
-                moby_set_state(moby, 5, -1);
+                moby_set_state(moby, GUARD_RPS_AGAIN, -1);
                 if (moby->next_seq != 0x18) {
                     anim_start_blended(moby, 0x18, 0, 3);
                 }
             } else if (r == 0) {
-                moby_set_state(moby, 7, -1);
+                moby_set_state(moby, GUARD_RPS_ENDS_ROUND, -1);
                 if (moby->next_seq != 7) {
                     anim_start_blended(moby, 7, 2, 0x1B);
                 }
             } else {
-                moby_set_state(moby, 7, -1);
+                moby_set_state(moby, GUARD_RPS_ENDS_ROUND, -1);
                 if (moby->next_seq != 0x1C) {
                     anim_start_blended(moby, 0x1C, 0, 0xA);
                 }
@@ -406,18 +406,18 @@ void guard_l13_update(Moby *moby)
         }
         break;
     }
-    case 7:
+    case GUARD_RPS_ENDS_ROUND:
         if (moby->state_time >= 0x49) {
-            moby_set_state(moby, 8, -1);
+            moby_set_state(moby, GUARD_RPS_SHAKES_HAND, -1);
             if (moby->next_seq != 0x18) {
                 anim_start_blended(moby, 0x18, 0, 0x12);
             }
         }
         break;
-    case 3:
+    case GUARD_WALKS:
         if (pvars->on_curved_ground != 0) {
             if (AdvancePathWaypoint(moby, g_guard_path_table[pvars->walk_path]) != 0) {
-                moby_set_state(moby, 4, -1);
+                moby_set_state(moby, GUARD_WAITS_AT_PATH_END, -1);
                 if (math_random_int_below(2) == 1) {
                     if (moby->next_seq != 1) {
                         anim_start_blended(moby, 1, 0, 0x14);
@@ -435,7 +435,7 @@ void guard_l13_update(Moby *moby)
             }
         } else {
             if (path_follow_nodes(moby, g_guard_path_table[pvars->walk_path]) != 0) {
-                moby_set_state(moby, 4, -1);
+                moby_set_state(moby, GUARD_WAITS_AT_PATH_END, -1);
                 if (math_random_int_below(2) == 1) {
                     if (moby->next_seq != 1) {
                         anim_start_blended(moby, 1, 0, 0x14);
@@ -453,7 +453,7 @@ void guard_l13_update(Moby *moby)
             }
         }
         break;
-    case 4: {
+    case GUARD_WAITS_AT_PATH_END: {
         s32 *path;
         float start_distance;
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
@@ -464,41 +464,41 @@ void guard_l13_update(Moby *moby)
             } else {
                 path_set_follower_nodes(moby, g_guard_path_table[pvars->walk_path], *path - 1, 0);
             }
-            moby_set_state(moby, 3, -1);
+            moby_set_state(moby, GUARD_WALKS, -1);
             if (moby->next_seq != 3) {
                 anim_start_blended(moby, 3, 0, 0x14);
             }
         }
         break;
     }
-    case 16:
+    case GUARD_PATROLS:
         if (path_follow_nodes(moby, g_guard_path_table[pvars->patrol_path]) != 0) {
             pvars->has_noticed = 1;
-            moby_set_state(moby, 2, -1);
+            moby_set_state(moby, GUARD_ENDS_PATROL, -1);
             if (moby->next_seq != 0x15) {
                 anim_start_blended(moby, 0x15, 0, 0xA);
             }
         }
         break;
-    case 2:
+    case GUARD_ENDS_PATROL:
         STUB_printf(g_str_guard_msg_e);
-        moby_set_state(moby, 1, -1);
+        moby_set_state(moby, GUARD_STANDS, -1);
         break;
-    case 9:
+    case GUARD_LOOKS_AROUND:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 0x15) {
                 anim_start_blended(moby, 0x15, 0, 0xA);
             }
-            moby_set_state(moby, 1, -1);
+            moby_set_state(moby, GUARD_STANDS, -1);
         }
         break;
-    case 10: {
+    case GUARD_FOLLOWS_SHIELD: {
         u8 *other_moby;
         if (path_check_entry_for_moby(moby, pvars->shield_path) != 0) {
             if (moby->next_seq != 0x15) {
                 anim_start_blended(moby, 0x15, 0, 0xA);
             }
-            moby_set_state(moby, 0xD, -1);
+            moby_set_state(moby, GUARD_WAITS_BEHIND_SHIELD, -1);
         }
         other_moby = g_object_table_base + (pvars->shield_moby << 8);
         if (other_moby == 0 || other_moby[0x20] == 0xFE || other_moby[0x20] == 0xFD
@@ -508,15 +508,15 @@ void guard_l13_update(Moby *moby)
             if (moby->next_seq != 5) {
                 anim_start_blended(moby, 5, 0, 0xA);
             }
-            moby_set_state(moby, 0x16, 2);
+            moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
             if (pvars->shoots_kneeling == 1) {
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xA);
                 }
-                moby_set_state(moby, 0x14, 2);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
             if (pvars->charges != 0) {
-                moby_set_state(moby, 0xB, 2);
+                moby_set_state(moby, GUARD_CHARGES, GUARD_FIGHTS);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xA);
                 }
@@ -525,24 +525,24 @@ void guard_l13_update(Moby *moby)
         }
         break;
     }
-    case 11:
+    case GUARD_CHARGES:
         moby_turn_toward_target_and_step(moby, pvars->aim.position, pvars->charge_angle * 0.017453294f);
         if (moby->state_time >= 0x65) {
             if (math_random_int_below(0xA) == 1) {
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 0xA);
                 }
-                moby_set_state(moby, 0x16, 2);
+                moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                 if (pvars->shoots_kneeling == 1) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             }
         }
         break;
-    case 28: {
+    case GUARD_FOLLOWS_LEAVE_PATH: {
         s32 r;
         if (pvars->on_curved_ground != 0) {
             r = AdvancePathWaypoint(moby, g_guard_path_table[pvars->leave_path]);
@@ -553,17 +553,17 @@ void guard_l13_update(Moby *moby)
             if (moby->next_seq != 5) {
                 anim_start_blended(moby, 5, 0, 0xA);
             }
-            moby_set_state(moby, 0x16, 2);
+            moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
             if (pvars->shoots_kneeling == 1) {
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xA);
                 }
-                moby_set_state(moby, 0x14, 2);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
         }
         break;
     }
-    case 15: {
+    case GUARD_RUNS_TO_ATTACK_POINT: {
         s32 i;
         s32 j;
         if (flag_set_first_pending(moby) != 0 && pvars->on_vehicle != 0) {
@@ -587,18 +587,18 @@ void guard_l13_update(Moby *moby)
         }
         if (pvars->on_curved_ground != 0) {
             if (vec_distance_xy(moby->position, scratch_mtx) < 0.9f) {
-                moby_set_state(moby, 0x14, -1);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xF);
                 }
             }
         } else if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
-            moby_set_state(moby, 0x14, -1);
+            moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
             if (moby->next_seq != 0x13) {
                 anim_start_blended(moby, 0x13, 0, 0xF);
             }
             if (pvars->on_vehicle != 0) {
-                moby_set_state(moby, 0x19, -1);
+                moby_set_state(moby, GUARD_SHOOTS_FROM_VEHICLE, -1);
                 if (moby->next_seq != 0x11) {
                     anim_start_blended(moby, 0x11, 0, 0x14);
                 }
@@ -606,7 +606,7 @@ void guard_l13_update(Moby *moby)
         }
         break;
     }
-    case 29:
+    case GUARD_RUNS_BACK:
         *(VecQuad *)scratch_mtx = *(VecQuad *)pvars->start_position;
         if (pvars->on_curved_ground != 0) {
             creature_move_along_ground(moby, scratch_mtx);
@@ -615,25 +615,25 @@ void guard_l13_update(Moby *moby)
         }
         if (pvars->on_curved_ground != 0) {
             if (vec_distance_xy(moby->position, scratch_mtx) < 0.9f) {
-                moby_set_state(moby, 0x14, -1);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xF);
                 }
             }
         } else if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
-            moby_set_state(moby, 0x14, -1);
+            moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
             if (moby->next_seq != 0x13) {
                 anim_start_blended(moby, 0x13, 0, 0xF);
             }
             if (pvars->on_vehicle != 0) {
-                moby_set_state(moby, 0x19, -1);
+                moby_set_state(moby, GUARD_SHOOTS_FROM_VEHICLE, -1);
                 if (moby->next_seq != 0x11) {
                     anim_start_blended(moby, 0x11, 0, 0x14);
                 }
             }
         }
         break;
-    case 13: {
+    case GUARD_WAITS_BEHIND_SHIELD: {
         u8 *other_moby;
         u8 *hit_moby;
         other_moby = g_object_table_base + (pvars->shield_moby << 8);
@@ -641,15 +641,15 @@ void guard_l13_update(Moby *moby)
             if (moby->next_seq != 5) {
                 anim_start_blended(moby, 5, 0, 0xA);
             }
-            moby_set_state(moby, 0x16, 2);
+            moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
             if (pvars->shoots_kneeling == 1) {
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xA);
                 }
-                moby_set_state(moby, 0x14, 2);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
             if (pvars->charges != 0) {
-                moby_set_state(moby, 0xB, 2);
+                moby_set_state(moby, GUARD_CHARGES, GUARD_FIGHTS);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xA);
                 }
@@ -661,12 +661,12 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 0xA);
                 }
-                moby_set_state(moby, 0x16, 2);
+                moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                 if (pvars->shoots_kneeling == 1) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
                 hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
@@ -675,51 +675,51 @@ void guard_l13_update(Moby *moby)
                     if (moby->next_seq != 5) {
                         anim_start_blended(moby, 5, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x16, 2);
+                    moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                     if (pvars->shoots_kneeling == 1) {
                         if (moby->next_seq != 0x13) {
                             anim_start_blended(moby, 0x13, 0, 0xA);
                         }
-                        moby_set_state(moby, 0x14, 2);
+                        moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                     }
                 }
             }
         }
         break;
     }
-    case 18:
+    case GUARD_KNEELS:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 0x13) {
                 anim_start_blended(moby, 0x13, 0, 0xA);
             }
-            moby_set_state(moby, 0x14, -1);
+            moby_set_state(moby, GUARD_SHOOTS_KNEELING, -1);
         }
         break;
-    case 14:
+    case GUARD_FOLLOWS_ATTACK_PATH:
         if (pvars->on_curved_ground != 0) {
             if (AdvancePathWaypoint(moby, g_guard_path_table[pvars->attack_path]) != 0) {
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 0xA);
                 }
-                moby_set_state(moby, 0x16, 2);
+                moby_set_state(moby, GUARD_SHOOTS, GUARD_FIGHTS);
                 if (pvars->shoots_kneeling == 1) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
                 pvars->attack_path = -1;
             }
         } else if (path_follow_nodes(moby, g_guard_path_table[pvars->attack_path]) != 0
                    || vec_distance_xy(moby->position, pvars->aim.moby->position) < 8.0f) {
-            moby_set_state(moby, 0x18, 2);
+            moby_set_state(moby, GUARD_ENDS_SHOTS, GUARD_FIGHTS);
             if (moby->next_seq != 6) {
                 anim_start_blended(moby, 6, 0, 0xA);
             }
             pvars->attack_path = -1;
         }
         break;
-    case 19: {
+    case GUARD_WAITS_KNEELING: {
         u8 *hit_moby;
         moby_transform_joint_to_world(moby, 0, scratch_mtx);
         FastVecSub(&scratch_mtx[4], pvars->aim.position, scratch_mtx);
@@ -728,12 +728,12 @@ void guard_l13_update(Moby *moby)
             if (moby->next_seq != 5) {
                 anim_start_blended(moby, 5, 0, 1);
             }
-            moby_set_state(moby, 0x16, -1);
+            moby_set_state(moby, GUARD_SHOOTS, -1);
             if (pvars->shoots_kneeling == 1) {
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 0xA);
                 }
-                moby_set_state(moby, 0x14, 2);
+                moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
         } else {
             hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
@@ -744,12 +744,12 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, math_random_int_below(0xF));
                 }
-                moby_set_state(moby, 0x16, -1);
+                moby_set_state(moby, GUARD_SHOOTS, -1);
                 if (pvars->shoots_kneeling == 1) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             }
         }
@@ -777,7 +777,7 @@ void guard_l13_update(Moby *moby)
         }
         break;
     }
-    case 20:
+    case GUARD_SHOOTS_KNEELING:
         moby_start_effect_from_entry(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
                                              pvars->aim.moby->position[1] - moby->position[1]));
         if (pvars->on_curved_ground != 0) {
@@ -793,7 +793,7 @@ void guard_l13_update(Moby *moby)
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (pvars->shots_to_fire == pvars->shots_fired) {
                 s32 r;
-                moby_set_state(moby, 0x18, -1);
+                moby_set_state(moby, GUARD_ENDS_SHOTS, -1);
                 if (moby->next_seq != 6) {
                     anim_start_blended(moby, 6, 0, 0xA);
                 }
@@ -804,11 +804,11 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 0xE) {
                     anim_start_blended(moby, 0xE, 0, math_random_int_below(5) + 0xA);
                 }
-                moby_set_state(moby, 0x13, -1);
+                moby_set_state(moby, GUARD_WAITS_KNEELING, -1);
             }
         }
         break;
-    case 21: {
+    case GUARD_WAITS_TO_SHOOT: {
         u8 *hit_moby;
         if (moby->state_time >= 0x79) {
             moby_transform_joint_to_world(moby, 0, scratch_mtx);
@@ -818,12 +818,12 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 1);
                 }
-                moby_set_state(moby, 0x16, -1);
+                moby_set_state(moby, GUARD_SHOOTS, -1);
                 if (pvars->shoots_kneeling == 1) {
                     if (moby->next_seq != 0x13) {
                         anim_start_blended(moby, 0x13, 0, 0xA);
                     }
-                    moby_set_state(moby, 0x14, 2);
+                    moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
                 hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
@@ -834,19 +834,19 @@ void guard_l13_update(Moby *moby)
                     if (moby->next_seq != 5) {
                         anim_start_blended(moby, 5, 0, math_random_int_below(0xF));
                     }
-                    moby_set_state(moby, 0x16, -1);
+                    moby_set_state(moby, GUARD_SHOOTS, -1);
                     if (pvars->shoots_kneeling == 1) {
                         if (moby->next_seq != 0x13) {
                             anim_start_blended(moby, 0x13, 0, 0xA);
                         }
-                        moby_set_state(moby, 0x14, 2);
+                        moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                     }
                 }
             }
         }
         break;
     }
-    case 22:
+    case GUARD_SHOOTS:
         moby_start_effect_from_entry(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
                                              pvars->aim.moby->position[1] - moby->position[1]));
         if (pvars->on_curved_ground != 0) {
@@ -861,7 +861,7 @@ void guard_l13_update(Moby *moby)
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (pvars->shots_to_fire == pvars->shots_fired) {
-                moby_set_state(moby, 0x18, -1);
+                moby_set_state(moby, GUARD_ENDS_SHOTS, -1);
                 if (moby->next_seq != 6) {
                     anim_start_blended(moby, 6, 0, 0xA);
                 }
@@ -873,11 +873,11 @@ void guard_l13_update(Moby *moby)
                 if (moby->next_seq != 0xE) {
                     anim_start_blended(moby, 0xE, 0, math_random_int_below(5) + 0xA);
                 }
-                moby_set_state(moby, 0x15, -1);
+                moby_set_state(moby, GUARD_WAITS_TO_SHOOT, -1);
             }
         }
         break;
-    case 25:
+    case GUARD_SHOOTS_FROM_VEHICLE:
         moby_start_effect_from_entry(moby, fast_arc_tan(pvars->aim.moby->position[0] - moby->position[0],
                                              pvars->aim.moby->position[1] - moby->position[1]));
         if (pvars->on_curved_ground != 0) {
@@ -891,7 +891,7 @@ void guard_l13_update(Moby *moby)
             (pvars->shots_fired)++;
         }
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && pvars->shots_to_fire == pvars->shots_fired) {
-            moby_set_state(moby, 0x18, -1);
+            moby_set_state(moby, GUARD_ENDS_SHOTS, -1);
             if (moby->next_seq != 6) {
                 anim_start_blended(moby, 6, 0, 0x14);
             }
@@ -901,44 +901,44 @@ void guard_l13_update(Moby *moby)
             pvars->shots_fired = 0;
         }
         break;
-    case 23:
+    case GUARD_RUNS_TO_WARN_POINT:
         *(VecQuad *)scratch_mtx = ((L13Cam *)g_moby_slot_table)[pvars->warn_point].v;
         moby_l01_turn_toward_target(moby, scratch_mtx);
         if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
             pvars->has_noticed = 1;
-            moby_set_state(moby, 0x14, 2);
+            moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             if (moby->next_seq != 0x13) {
                 anim_start_blended(moby, 0x13, 0, 0xF);
             }
         }
         break;
-    case 24:
+    case GUARD_ENDS_SHOTS:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 0xE) {
                 anim_start_blended(moby, 0xE, 0, 0xA);
             }
-            moby_set_state(moby, 0x15, 2);
+            moby_set_state(moby, GUARD_WAITS_TO_SHOOT, GUARD_FIGHTS);
             if (pvars->shoots_kneeling == 1) {
                 if (moby->next_seq != 0xE) {
                     anim_start_blended(moby, 0xE, 0, 0xA);
                 }
-                moby_set_state(moby, 0x13, 2);
+                moby_set_state(moby, GUARD_WAITS_KNEELING, GUARD_FIGHTS);
             }
             if (pvars->on_vehicle != 0 && g_hero.motion.pos[2] - moby->position[2] > 6.0f) {
-                moby_set_state(moby, 0x19, -1);
+                moby_set_state(moby, GUARD_SHOOTS_FROM_VEHICLE, -1);
                 if (moby->next_seq != 0x11) {
                     anim_start_blended(moby, 0x11, 0, 0x14);
                 }
             }
             if (pvars->returns != 0 && vec_distance_xy(moby->position, pvars->start_position) > 4.0f) {
-                moby_set_state(moby, 0x1D, -1);
+                moby_set_state(moby, GUARD_RUNS_BACK, -1);
                 if (moby->next_seq != 0xD) {
                     anim_start_blended(moby, 0xD, 0, 0xA);
                 }
             }
         }
         break;
-    case 1:
+    case GUARD_STANDS:
     default:
         break;
     }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "globals/entity_base_gp.h"
 
 /* proximity_pickup_update_pal, the PAL copy of UpdateProximityPickup: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal. */
 #include "structs/moby.h"
@@ -28,9 +29,8 @@ typedef struct { unsigned char pad[0x464]; unsigned char flags[0]; } PickupFlags
 extern PickupFlags g_level_l17_save_state;
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
-typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char rest[0xDF]; } Entity;
-extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
-extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
+extern EntityBaseGp *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
+extern EntityBaseGp *entity_base_gp SDATA(D_L17_001B2C1C);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
 extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_pal(int,int);
 extern int subtitle_request_voice_line_pal(int,int);

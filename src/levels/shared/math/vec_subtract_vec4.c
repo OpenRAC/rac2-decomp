@@ -22,10 +22,10 @@ extern float moby_clamp_heading_to_gap(void *, void *, void *, float, float);
 
 
 /* Subtracts one 4-number vector from another and stores the result. */
-ASM_FUNC("asm/levels", func_L02_002F1FB8);
+ASM_FUNC("asm/levels", vec_subtract_vec4);
 
 /* Returns the squared flat distance between two points. */
-ASM_FUNC("asm/levels", func_L02_002F21C0);
+ASM_FUNC("asm/levels", vec_distance_squared_xy);
 
 /* Returns scale * (1 - r*r) for a random r in [0, 1), so results cluster near the full scale. */
 float math_random_curved_scale(float scale)

@@ -7,6 +7,8 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/ui.h"
+#include "structs/camera.h"
+#include "structs/usage_stat.h"
 
 extern int moby_is_in_special_class_range(struct Moby *moby);
 extern void moby_trail_start(void *target, struct MobyTrail *object);
@@ -35,7 +37,7 @@ typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i
 extern u8 g_pad_pressed_flags[];
 extern u8 g_hero_state_flags[];
 extern char g_drive_velocity_view[];
-extern char g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 extern u8 g_hero_state_machine_word[];
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
@@ -48,11 +50,11 @@ extern s32 g_level_data_word MACRO_ADDR;
 extern s32 g_level_macro_word_a MACRO_ADDR;
 extern s32 g_level_macro_word_b MACRO_ADDR;
 extern s32 g_level_macro_word_c MACRO_ADDR;
-extern u8 g_camera_l16_state[];
+extern CameraSystem g_camera_l16_state;
 extern u8 g_camera_l16_yaw[];
 extern u8 g_hero_l16_view_height[];
 extern u8 g_blocker_moby_table[];
-extern u8 g_hero_l16_state_alias[];
+extern HeroEase g_hero_joint_eases_l16[];
 extern u8 g_hero_l16_speed_value[];
 extern u8 g_hero_signed_value[];
 extern Rec2C g_hero_state_record_table[];
@@ -507,13 +509,13 @@ void hero_update_state_handler(void) {
                 g_hero.motion.move_yaw = ((HeroView *)g_camera_l16_yaw)->f[0];
                 hero_steer_heading(0, 1.0f, 0.0f, 2.9088826f);
                 if ((g_hero.item_hands != 0) && (g_hero.state_timer == 0x78)) {
-                    if (((HeroView *)g_progress_statistics)->uh[0xD8/2] < 0xFFFF) {
-                        ((HeroView *)g_progress_statistics)->uh[0xD8/2]++;
+                    if (g_progress_statistics[18].count < 0xFFFF) {
+                        g_progress_statistics[18].count++;
                     }
-                    if (g_frame_counter > ((HeroView *)g_progress_statistics)->u[0xDC/4]) {
-                        ((HeroView *)g_progress_statistics)->u[0xDC/4] = g_frame_counter;
+                    if (g_frame_counter > g_progress_statistics[18].last_time) {
+                        g_progress_statistics[18].last_time = g_frame_counter;
                     }
-                    ((HeroView *)g_progress_statistics)->u[0xE0/4] = ((HeroView *)g_progress_statistics)->u[0xE0/4] | (1 << g_current_map_index) | 0x80000000;
+                    g_progress_statistics[18].level_mask = g_progress_statistics[18].level_mask | (1 << g_current_map_index) | 0x80000000;
                 }
             }
         }
@@ -934,10 +936,10 @@ void hero_update_state_handler(void) {
             actuator_play_pattern(0x19);
             g_hero.item_hold_up_timer = 0x32;
             if (g_hero_override_flag != 0) {
-                ((HeroView *)g_camera_l16_state)->f[0x180/4] = 0.1f;
-                ((HeroView *)g_camera_l16_state)->i[0x188/4] = 0x1E;
+                g_camera_l16_state.shake[2].amplitude = 0.1f;
+                g_camera_l16_state.shake[2].frames = 0x1E;
                 g_hero.charge_hit_timer = 0x23;
-                ((HeroView *)g_camera_l16_state)->i[0x16C/4] = 0;
+                g_camera_l16_state.shake[0].frames_max = 0;
             }
         }
         attack_frames = g_hero.state_timer;
@@ -1423,9 +1425,9 @@ void hero_update_state_handler(void) {
             lean_angle = -1.7f;
         }
         half_lean = lean_angle * 0.5f;
-        ((HeroView *)g_hero_l16_state_alias)->f[0x60/4] = (f32) -lean_angle;
-        ((HeroView *)g_hero_l16_state_alias)->f[0x278/4] = half_lean;
-        ((HeroView *)g_hero_l16_state_alias)->f[0x1C8/4] = half_lean;
+        g_hero_joint_eases_l16[HERO_JOINT_BASE].rot_target.f[0] = (f32) -lean_angle;
+        g_hero_joint_eases_l16[HERO_JOINT_HEAD].rot_target.f[2] = half_lean;
+        g_hero_joint_eases_l16[HERO_JOINT_HEAD_BASE].rot_target.f[2] = half_lean;
         break;
     case HERO_STATE_GRIND:                                      /* switch 1 */
     case HERO_STATE_GRIND_JUMP:                                      /* switch 1 */
@@ -1551,31 +1553,31 @@ void hero_update_state_handler(void) {
                         aim_yaw = fast_subtract_rotations(aim_yaw, -1.5707965f);
                         arm_yaw_scale = 0.5f;
                     }
-                    ((HeroView *)g_hero_l16_state_alias)->f[0x1C8/4] = (f32) (aim_yaw * arm_yaw_scale);
-                    ((HeroView *)g_hero_l16_state_alias)->f[0x278/4] = (f32) (aim_yaw * camera_blend);
+                    g_hero_joint_eases_l16[HERO_JOINT_HEAD_BASE].rot_target.f[2] = (f32) (aim_yaw * arm_yaw_scale);
+                    g_hero_joint_eases_l16[HERO_JOINT_HEAD].rot_target.f[2] = (f32) (aim_yaw * camera_blend);
                 } else {
                     hero_anim_id = (g_hero.moby->next_seq);
                     if (hero_anim_id == 0x31) {
                         lean_scale = 0.58823526f;
                         first_arm_angle = FastAddRotations(-0.8203048f, g_hero.rail_lean);
                         base_arm_angle = 0.73303837f;
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x278/4] = first_arm_angle;
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x118/4] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x1C8/4] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
+                        g_hero_joint_eases_l16[HERO_JOINT_HEAD].rot_target.f[2] = first_arm_angle;
+                        g_hero_joint_eases_l16[HERO_JOINT_NECK].rot_target.f[2] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
+                        g_hero_joint_eases_l16[HERO_JOINT_HEAD_BASE].rot_target.f[2] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
                     } else if (hero_anim_id == 0x48) {
                         lean_scale = 0.5f;
                         first_arm_angle = FastAddRotations(0.13962635f, g_hero.rail_lean);
                         base_arm_angle = -0.06981318f;
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x278/4] = first_arm_angle;
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x118/4] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x1C8/4] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
+                        g_hero_joint_eases_l16[HERO_JOINT_HEAD].rot_target.f[2] = first_arm_angle;
+                        g_hero_joint_eases_l16[HERO_JOINT_NECK].rot_target.f[2] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
+                        g_hero_joint_eases_l16[HERO_JOINT_HEAD_BASE].rot_target.f[2] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
                     } else if (hero_anim_id == 0x47) {
                         lean_scale = 0.58823526f;
                         first_arm_angle = FastAddRotations(-0.8203048f, g_hero.rail_lean);
                         base_arm_angle = 0.73303837f;
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x278/4] = first_arm_angle;
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x118/4] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
-                        ((HeroView *)g_hero_l16_state_alias)->f[0x1C8/4] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
+                        g_hero_joint_eases_l16[HERO_JOINT_HEAD].rot_target.f[2] = first_arm_angle;
+                        g_hero_joint_eases_l16[HERO_JOINT_NECK].rot_target.f[2] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
+                        g_hero_joint_eases_l16[HERO_JOINT_HEAD_BASE].rot_target.f[2] = FastAddRotations(base_arm_angle, g_hero.rail_lean * lean_scale);
                     }
                 }
             }

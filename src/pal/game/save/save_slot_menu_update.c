@@ -5,19 +5,14 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "game/save.h"
+#include "structs/pad.h"
+#include "globals/page_save_question.h"
 
-/* save_slot_menu_update_pal, the PAL copy of save_slot_menu_update (src/game/save/save_slot_menu_update.c): the same C, where the
-   flag g_map_state_flag goes through menu_get_pending_value_pal and menu_take_pending_value_pal, the field at g_ui
-   moves to 0x3CF50, the delay is 0xC0D and the menu's mode and stage values change. Compiled at -G32
-   like v1.01's unit (config/cflags.txt). The word at g_save_menu_cursor gets its own %hi, not one derived
-   from g_page_save_question's, so it is its own global. */
-typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
-typedef struct { char p00[0x12C]; int f12c; char p130[0x40]; int f170; } SaveScreen;
 
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
-extern SaveScreen g_page_save_question;
+extern PageSaveQuestion g_page_save_question;
 extern int g_save_menu_cursor[];
 extern UiState *g_ui;
 extern int g_save_menu_flags;
@@ -48,7 +43,7 @@ int save_slot_menu_update_pal(SaveMenu *menu)
         return 0;
     if (g_ui != 0)
         popup_set_row_pal(&g_ui->popup, menu->cursor);
-    if (menu->stage == 0 && (char *)g_menu_system.previous == (char *)&g_page_save_question && g_page_save_question.f12c != 0)
+    if (menu->stage == 0 && (char *)g_menu_system.previous == (char *)&g_page_save_question && g_page_save_question.unk_12C != 0)
         menu->stage = 1;
     if (menu->stage == 1) {
         save_start_to_slot(menu->f48, menu->cursor);
@@ -86,9 +81,9 @@ int save_slot_menu_update_pal(SaveMenu *menu)
             g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
         }
     }
-    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0)
+    if ((g_pad_state.pressed_unmasked & 0x900) && g_menu_system.close_locked == 0)
         return 1;
-    if (g_pad_state.flags & 0x10) {
+    if (g_pad_state.pressed_unmasked & 0x10) {
         return menu_go_back();
     }
     if (g_save_menu_screen == 9)
@@ -119,9 +114,9 @@ done:
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
     if (menu->flags & 1)
-        buttons = g_pad_state.alt;
+        buttons = g_pad_state.raw_pressed;
     else
-        buttons = g_pad_state.flags;
+        buttons = g_pad_state.pressed_unmasked;
     menu->cursor = g_save_slot_cursor;
     if ((buttons & 0x1000) && g_save_slot_cursor != 0)
         menu->cursor = g_save_slot_cursor - 1;

@@ -42,7 +42,7 @@ extern float g_mothership_hit_damage_floor __attribute__((sda));
 
 extern char *g_mothership_boss_moby __attribute__((sda));
 
-extern char g_hero_l23_state_block[];
+extern char g_camera_l23_state[];
 
 
 extern int mothership_is_held(void);
@@ -105,7 +105,7 @@ void enemy_handle_hit_sparks(Moby *moby) {
                 if ((mask >> i) & 1) {
                     float angle, speed;
                     char *particle;
-                    char *base = g_hero_l23_state_block;
+                    char *base = g_camera_l23_state;
                     float spread = 90.0f;
                     float per_tick = 0.016666668f;
                     float to_rad = 0.017453294f;

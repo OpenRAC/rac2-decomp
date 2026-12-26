@@ -4,6 +4,8 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/text.h"
+#include "globals/hud_state_data.h"
+#include "structs/usage_stat.h"
 /* mission_timer_update_pal, the PAL copy of mission_timer_update: the same C, where rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename ship_start_transition becomes ship_start_transition_pal; rename level_offer_entries_ptr becomes level_offer_entries_ptr_pal. */
 /* mission_timer_update_pal, the level's mission update (setup, timer, completion).
    The function lives in its own small-data unit; its callees level_offer_entries_ptr_pal, 00376FE0 and
@@ -19,29 +21,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct MissionContext {
-    float *health;
-    char pad04[0xC];
-    int paused;
-    int completed;
-    char pad18[0xC];
-    int enabled;
-    int pad28;
-    int timer_visible;
-    float scale;
-    char pad34[0x20];
-    int (*death_callback)(char *, int);
-    char pad58[0x20];
-    char *owner;
-} MissionContext;
-typedef struct InventoryView {
-    char pad00[0x51c];
-    unsigned short dialogue;
-    char pad51e[0x186];
-    unsigned int completed;
-} InventoryView;
-extern MissionContext g_hud_l25_state;
-extern InventoryView g_subtitle_history;
+extern HudStateData g_hud_l25_state;
+extern UsageStat g_subtitle_history[];
 extern char *g_mission_moby __attribute__((sda));
 extern int g_hud_icon_a __attribute__((sda)), g_hud_icon_b __attribute__((sda));
 extern int g_hud_icon_c __attribute__((sda)), g_mission_timer_active __attribute__((sda));
@@ -98,7 +79,7 @@ void mission_timer_update_pal(Moby *moby)
     float cam_target[4] __attribute__((aligned(16)));
     int delay;
     int active = 1;
-    MissionContext *mission;
+    HudStateData *mission;
     switch (moby->state) {
     case 0:
         mission = &g_hud_l25_state;
@@ -118,7 +99,7 @@ void mission_timer_update_pal(Moby *moby)
         if (g_hero.moby) g_hero.moby->flags|=0x41;
     case 1:
         
-        if (!g_subtitle_history.dialogue) subtitle_request_voice_line_pal(0xa16,0x6d);
+        if (!g_subtitle_history[109].count) subtitle_request_voice_line_pal(0xa16,0x6d);
         
         if (fast_dec_word_timer(&vars->timer_34)) g_hud_l25_state.timer_visible=0;
         else g_hud_l25_state.timer_visible=1;
@@ -158,7 +139,7 @@ void mission_timer_update_pal(Moby *moby)
                 if (!g_mission_family_mobys_removed) {
                     effect_remove_family_mobys(); g_mission_family_mobys_removed=1;
                 }
-                { u32 seen = g_subtitle_history.completed & (1u << g_current_map_index);
+                { u32 seen = g_subtitle_history[141].level_mask & (1u << g_current_map_index);
                 if (!seen) subtitle_request_voice_line_pal(0xa36,0x8d); }
             }
         }

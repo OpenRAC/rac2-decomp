@@ -9,9 +9,9 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
+#include "globals/radial_menu_pages.h"
+#include "structs/usage_stat.h"
 
-typedef struct { char pad[0xf0]; unsigned short uses; char padf2[2]; unsigned int maxFrame, levels; } Stats;
-typedef struct { int f0; int f4; int f8; int fC; int f10; int f14; int f18; } Slot;
 typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned char fade[4]; int selected, state, timeout; } Selector;
 
 extern int g_notice_owner;
@@ -22,14 +22,14 @@ extern int g_wheel_fade_count __attribute__((sda));
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_wheel_default_choices[] __attribute__((sda));
 extern int g_radial_slot_count;
-extern Slot **g_radial_menu_pages;
+extern RadialMenuPages **g_radial_menu_pages;
 extern float g_wheel_angle_delta;
 extern int g_weapon_wheel_selected;
 extern int g_weapon_wheel_state;
 extern int g_frame_counter_3, g_weapon_wheel_open_frame;
 extern int g_item_ammo_counts[];
 extern char g_str_wheel_debug[];
-extern Stats g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern unsigned int g_frame_counter;
 extern int g_current_map_index;
 extern short g_sequence_active_flag NOT_SDA;
@@ -110,35 +110,35 @@ void weapon_wheel_update_select(Selector *selector)
             if (g_pad_state.pressed_unmasked & PAD_UP) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[4];
-                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].f10;
+                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].unk_010;
                 wanted = target;
             }
             if (g_pad_state.pressed_unmasked & PAD_DOWN) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[5];
-                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].f14;
+                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].unk_014;
                 wanted = target;
             }
             if (g_pad_state.pressed_unmasked & PAD_LEFT) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[2];
-                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].f8;
+                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].unk_008;
                 wanted = target;
             }
             if (g_pad_state.pressed_unmasked & PAD_RIGHT) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[3];
-                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].fC;
+                else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].f_c;
                 wanted = target;
             }
             selector->selected = wanted;
         }
         {
-            Slot *target = g_radial_menu_pages[g_radial_menu_page_index];
+            RadialMenuPages *target = g_radial_menu_pages[g_radial_menu_page_index];
             int current = selector->selected;
-            if (target[current].f0 == 0 && nudge != 0) {
+            if (target[current].icon == 0 && nudge != 0) {
                 next_slot = (current + nudge) % g_radial_slot_count;
-                if (target[next_slot].f0 != 0) selector->selected = next_slot;
+                if (target[next_slot].icon != 0) selector->selected = next_slot;
             }
         }
     }
@@ -149,16 +149,16 @@ void weapon_wheel_update_select(Selector *selector)
         fade[1] = 0;
         snd_play_from_global_bank(3, 0, 0);
     } else if (fade[1] < 8) fade[1]++;
-    if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->moby_class[0])) {
-        LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->moby_class[0]);
+    if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].item)->moby_class[0])) {
+        LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].item)->moby_class[0]);
     } else {
         if (!(g_pad_state.held_unmasked & PAD_TRIANGLE) && !g_sequence_active_flag) {
             if (fade[0]) fade[0]--;
-            if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18) != 0) {
+            if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].item) != 0) {
                 WeaponRow *info;
-                if (g_hero.items[0].item_id != weapon_id && g_progress_statistics.uses < 0xFFFF) g_progress_statistics.uses++;
-                if (g_progress_statistics.maxFrame < g_frame_counter) g_progress_statistics.maxFrame = g_frame_counter;
-                g_progress_statistics.levels = g_progress_statistics.levels | (1 << g_current_map_index) | 0x80000000;
+                if (g_hero.items[0].item_id != weapon_id && g_progress_statistics[20].count < 0xFFFF) g_progress_statistics[20].count++;
+                if (g_progress_statistics[20].last_time < g_frame_counter) g_progress_statistics[20].last_time = g_frame_counter;
+                g_progress_statistics[20].level_mask = g_progress_statistics[20].level_mask | (1 << g_current_map_index) | 0x80000000;
                 g_hero.pending_item[0] = weapon_id;
                 info = InfoOf(weapon_id);
                 if (info->round_price && info->max_ammo < g_item_ammo_counts[weapon_id]) g_item_ammo_counts[weapon_id] = info->max_ammo;

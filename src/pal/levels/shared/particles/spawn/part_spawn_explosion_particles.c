@@ -1,22 +1,11 @@
 #include "common.h"
 #include "vector_math.h"
-/* part_l00_spawn_explosion_particles_pal, the PAL copy of part_l00_spawn_explosion_particles: the same C, where expr 0.016666668f becomes 0.020000001f; scale math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]). */
+#include "globals/active_pickup_object.h"
+#include "globals/saved_special_mobys.h"
 
-typedef struct OBJ2 {
-    char pad0[0x28];
-    int f28;
-    char pad1[0x68 - 0x2C];
-    struct OBJ2 *f68;
-} OBJ2;
+extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
 
-extern OBJ2 *g_active_pickup_object __attribute__((sda));
-
-typedef struct OBJ3 {
-    char pad0[0x98];
-    int f98;
-} OBJ3;
-
-extern OBJ3 *g_saved_special_mobys[];
+extern SavedSpecialMobys *g_saved_special_mobys[];
 
 extern void *part_spawn_hero_relative(void *, void *, int, int, float, int, int);
 extern int g_explosion_particle_count __attribute__((sda));

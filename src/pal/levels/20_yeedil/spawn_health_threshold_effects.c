@@ -9,7 +9,7 @@
 extern void *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void moby_fade_out_update_pal(unsigned char *);
-extern char g_hero_l20_extra_state[];
+extern char g_camera_l20_state[];
 
 /* Drops pieces off the trooper as its health falls, and removes its parts when it is out of health. */
 void SpawnHealthThresholdEffects_pal(Moby *self) {
@@ -30,7 +30,7 @@ void SpawnHealthThresholdEffects_pal(Moby *self) {
         float fraction;
         fraction = health / maximum;
         threshold = FloatToInt(fraction * 255.0f) & 0xFF;
-        global = g_hero_l20_extra_state;
+        global = g_camera_l20_state;
         callback = moby_fade_out_update_pal;
         for (i = 0; i < 10; i++) {
             if ((unsigned int)(i - 4) < 2) continue;

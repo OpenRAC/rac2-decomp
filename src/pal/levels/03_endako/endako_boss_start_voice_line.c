@@ -5,7 +5,6 @@
 #include "game/moby.h"
 
 
-extern u32 func_31CFF8(void *a, void *b, u32 c);
 extern u8 *g_moby_record_base __attribute__((sda));
 extern u8 *g_entity_id_lists[];
 extern u8 g_status_flag_b[0x40] __attribute__((sda));

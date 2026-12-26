@@ -2,16 +2,9 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "structs/disc_table.h"
 
-/* The disc table of contents: four words per pack, sectors relative to base. */
-typedef struct { int a, b, c, d; } PackEntry;
-typedef struct {
-    char pad0[0x4F04];
-    int base;           /* 0x4F04 */
-    char pad4F08[0x4F98 - 0x4F08];
-    PackEntry packs[1]; /* 0x4F98 */
-} PackToc;
-extern PackToc g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern char *g_load_base_pointer;
 extern int g_vram_clut_first[] __attribute__((sda));
 extern int g_vram_image_address[] __attribute__((sda));
@@ -31,7 +24,7 @@ void LoadPackSingleTexture(int index)
     long packet[12] __attribute__((aligned(16)));
     char *base;
     char *hdr;
-    PackToc *table;
+    DiscTable *table;
     int width, log;
     char *clut;
 
@@ -40,8 +33,8 @@ void LoadPackSingleTexture(int index)
     snd_pump_music_and_disc_read(1);
     hdr = base + 0x10;
     clut = base + 0x30;
-    table = &g_copy_setup_data;
-    load_read_disc_with_pause(base, table->packs[index].c + table->base, table->packs[index].d);
+    table = &g_disc_table;
+    load_read_disc_with_pause(base, table->wrenches[index].textures.sector + table->skins_base, table->wrenches[index].textures.size);
     sceGsSetDefLoadImage(packet, g_vram_clut_first[0] >> 8, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(packet, clut);
@@ -67,5 +60,5 @@ void LoadPackSingleTexture(int index)
         word |= 0x8000000000000000UL;
         g_tex_fill_table[5] = word;
     }
-    load_read_disc_with_pause(base, table->packs[index].a + table->base, table->packs[index].b);
+    load_read_disc_with_pause(base, table->wrenches[index].model.sector + table->skins_base, table->wrenches[index].model.size);
 }

@@ -5,7 +5,7 @@
 #include "game/audio.h"
 #include "game/particles.h"
 #include "game/text.h"
-
+#include "globals/grid_menu_cursor_cells.h"
 
 extern void *F449e2f67_FUN_003361A8(char *menu);
 extern char *F449e2f67_FUN_00336968(char *menu);
@@ -30,7 +30,6 @@ char *item_screen_construct_us2(UiItemScreen *menu)
     F449e2f67_FUN_00336968(&menu->counters[2]);
     return menu;
 }
-
 
 extern int *ui_use_cell(int, int);
 extern void label_init_us2(void *, void *, void *);
@@ -120,10 +119,8 @@ void item_screen_init_us2(UiItemScreen *self, UiPool *owner)
     item_screen_update_us2(self, 0);
 }
 
-
-typedef struct { unsigned char pad[6]; short id; short tail; } SelectionRow;
-extern SelectionRow g_grid_menu_selection_rows[];
-extern SelectionRow g_grid_menu_cursor_cells[];
+extern GridMenuCursorCells g_grid_menu_selection_rows[];
+extern GridMenuCursorCells g_grid_menu_cursor_cells[];
 
 /* Moves the first-group cursor from the pad buttons; may hand the cursor over to another group. */
 void item_screen_move_first_group_us2(UiItemScreen *state, unsigned int buttons)
@@ -152,9 +149,8 @@ void item_screen_move_first_group_us2(UiItemScreen *state, unsigned int buttons)
             state->row = 0;
         }
     }
-    state->selected = g_grid_menu_selection_rows[state->column].id;
+    state->selected = g_grid_menu_selection_rows[state->column].unk_006;
 }
-
 
 /* The cursor's up/down/left/right move: the button mask picks the direction, the state keeps
    the column (0x43C), the row (0x440), the chosen index (0x444) and the mode (0x448). */
@@ -201,9 +197,8 @@ void item_screen_move_main_grid_us2(UiItemScreen *state, unsigned int buttons)
             state->row = 0;
         }
     }
-    state->selected = g_grid_menu_cursor_cells[state->column + state->row * 4].id;
+    state->selected = g_grid_menu_cursor_cells[state->column + state->row * 4].unk_006;
 }
-
 
 /* prioritized masks1000/4000/8000/2000 update signedcolumns43C/rows440 and mode448 with originalevent3 flags0/entitynull; index444=column+2row */
 void item_screen_move_small_group_us2(UiItemScreen *state, unsigned int buttons)
@@ -242,7 +237,6 @@ void item_screen_move_small_group_us2(UiItemScreen *state, unsigned int buttons)
     state->selected = state->column + state->row * 2;
 }
 
-
 extern short g_grid_menu_choice_value;
 
 /* Moves the cursor between the four groups from the pad buttons and stores the chosen value. */
@@ -271,7 +265,6 @@ void item_screen_move_single_us2(UiItemScreen *menu, unsigned int buttons)
     }
     menu->selected = g_grid_menu_choice_value;
 }
-
 
 /* item_screen_get_selected_text_us2, the v2.00 copy of item_screen_get_selected_text: the same lookup, where mode 2 has its own
    case: at index 7, with flag 0x31 set and flag 7 clear, it reads entry 0x31. The shared body is

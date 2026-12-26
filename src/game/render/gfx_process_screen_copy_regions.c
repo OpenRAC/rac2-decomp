@@ -1,10 +1,8 @@
 #include "common.h"
 #include "game/render.h"
+#include "globals/screen_copy_regions.h"
 
-/* -G8 sibling of src/game/text/measure_text_width.c. */
-
-typedef struct { u8 pad[0x1c]; int flags; short x, y, w, h; u8 tail[8]; } CopyRegion;
-extern CopyRegion g_screen_copy_regions[];
+extern ScreenCopyRegions g_screen_copy_regions[];
 extern int g_screen_copy_countdown;
 extern int g_packet_buffer_index;
 extern u8 *g_packet_buffer_table[];
@@ -25,7 +23,7 @@ void gfx_process_screen_copy_regions(void) {
     for (i = 31; i >= 0; i--) {
         if (g_screen_copy_regions[i].flags & 4) {
             next = i;
-            gfx_capture_screen_rect(g_screen_copy_regions[i].x, g_screen_copy_regions[i].y, g_screen_copy_regions[i].w, g_screen_copy_regions[i].h,
+            gfx_capture_screen_rect(g_screen_copy_regions[i].unk_020, g_screen_copy_regions[i].unk_022, g_screen_copy_regions[i].unk_024, g_screen_copy_regions[i].unk_026,
                           buffers[current]);
             gfx_wait_paths_idle(0, 0);
         }
@@ -38,7 +36,7 @@ void gfx_process_screen_copy_regions(void) {
         for (i = index - 1; i >= 0; i--) {
             if (g_screen_copy_regions[i].flags & 4) {
                 next = i;
-                gfx_capture_screen_rect(g_screen_copy_regions[i].x, g_screen_copy_regions[i].y, g_screen_copy_regions[i].w, g_screen_copy_regions[i].h,
+                gfx_capture_screen_rect(g_screen_copy_regions[i].unk_020, g_screen_copy_regions[i].unk_022, g_screen_copy_regions[i].unk_024, g_screen_copy_regions[i].unk_026,
                               buffers[current]);
             }
         }

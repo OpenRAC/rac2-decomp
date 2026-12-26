@@ -14,11 +14,11 @@ typedef struct {
 } Word;
 
 extern char g_game_flag_table[];
-extern char g_request_flag_table[];
+extern char g_scene_played_bits[];
 extern unsigned short ref_L00_0030EDB0_00;
 
 #define FLAG (((Flag *)g_game_flag_table)->value)
-#define WORD (((Word *)g_request_flag_table)->value)
+#define WORD (((Word *)g_scene_played_bits)->value)
 
 /* Checks two status values, sets a sound or text id to match, and returns 0, 1 or 2 for the combination. */
 int menu_select_status_id_from_values(void)

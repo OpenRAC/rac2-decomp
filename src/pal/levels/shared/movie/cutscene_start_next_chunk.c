@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/audio.h"
-
+#include "structs/disc_table.h"
 
 extern int load_start_disc_read(int value, char *target);
 extern int g_tutorial_probe_context[];
-extern int g_copy_setup_data[];
+extern DiscTable g_disc_table;
 
 /* Same body as load_queue_level_data_chunk: compares two words of a 332-byte-stride table and calls the
  * two helpers when the entry ahead is greater; returns 1. */
@@ -12,8 +12,8 @@ int cutscene_start_next_chunk_pal(int index)
 {
     int j = index + 1;
     int *d = g_tutorial_probe_context;
-    int *b = g_copy_setup_data;
-    int *t = (int *)((char *)b + 0x3EA8);
+    DiscTable *disc = &g_disc_table;
+    int *t = disc->scenes[0].chunks;
     int n = d[12] * 332;
     int hold = d[28];
     int j4 = j * 4;
@@ -22,7 +22,7 @@ int cutscene_start_next_chunk_pal(int index)
 
     n = next - cur;
     if (n > 0) {
-        load_start_disc_read(hold, (char *)(cur + b[3977]));
+        load_start_disc_read(hold, (char *)(cur + disc->scene_base));
         snd_pump_music_and_disc_read(0);
     }
     return 1;

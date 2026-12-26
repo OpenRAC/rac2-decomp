@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/save.h"
 #include "game/audio.h"
+#include "globals/player_bolts.h"
 /* cheats_page_update_pal, the PAL copy of cheats_page_update: the same C, where rename tex_load_level_pack becomes tex_load_level_pack_pal. */
 /* cheats_page_update_pal in its own unit: retail reaches g_unlockable_options_cursor through $gp, so the file is compiled
    at -G32 (config/cflags.txt), like menu_handle_extras_page_input.c. Menu input handler over the 12-entry table
@@ -18,8 +19,7 @@ extern int g_unlockable_options_cursor __attribute__((sda));
 extern ShopEntry g_unlockable_shop_table[] MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern unsigned char g_cheats[] MACRO_ADDR;
-typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
-extern Settings g_player_bolts MACRO_ADDR;
+extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern void tex_load_level_pack_pal(void *);
 
 static __inline__ ShopEntry *shop_entry(int index)

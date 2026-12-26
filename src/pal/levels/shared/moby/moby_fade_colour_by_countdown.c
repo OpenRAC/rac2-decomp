@@ -6,7 +6,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern VecQuad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
+extern VecQuad g_lens_flare_quads[4] SDATA(g_lens_flare_quads);
 
 /* Fades the object's colour from white toward the base colour as its countdown runs out. */
 void moby_fade_colour_by_countdown_pal(Moby *object)

@@ -4,26 +4,25 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-typedef struct { float x, y, z, w; } BillboardBatchVec __attribute__((aligned(16)));
-typedef union { BillboardBatchVec v; VecQuad word; } BillboardBatchUp;
+typedef union { Vec4 v; VecQuad word; } BillboardBatchUp;
 
-extern BillboardBatchVec g_billboard_corner_table[4] __attribute__((sda));
-extern BillboardBatchVec g_camera_l00_position NOT_SDA;
+extern Vec4 g_billboard_corner_table[4] __attribute__((sda));
+extern Vec4 g_camera_l00_position NOT_SDA;
 
 /* Draws offset camera-facing quads, reusing the packet while its color is unchanged. */
-void DrawOffsetBillboardBatch(int count, BillboardBatchVec *positions, int *colors,
+void DrawOffsetBillboardBatch(int count, Vec4 *positions, int *colors,
                      float size, float offset)
 {
     WorldQuad packet;
     BillboardBatchUp up;
-    BillboardBatchVec matrix[4];
-    BillboardBatchVec shift;
+    Vec4 matrix[4];
+    Vec4 shift;
     int i, j, color;
-    BillboardBatchVec *dst, *src;
+    Vec4 *dst, *src;
 
     up.word = 0;
-    up.v.z = 1.0f;
-    up.v.w = 1.0f;
+    up.v.f[2] = 1.0f;
+    up.v.f[3] = 1.0f;
     packet.tex0 = GetEffectTextureDescriptor(11);
     color = colors[0];
     packet.alpha = 0x8000000048ULL;
@@ -50,7 +49,7 @@ void DrawOffsetBillboardBatch(int count, BillboardBatchVec *positions, int *colo
             packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = colors[i];
             color = colors[i];
         }
-        dst = ((BillboardBatchVec *)packet.corners[0]);
+        dst = ((Vec4 *)packet.corners[0]);
         src = g_billboard_corner_table;
         for (j = 3; j >= 0; --j) {
             FastVecScale(dst, src, size);

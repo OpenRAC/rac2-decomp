@@ -16,7 +16,6 @@ extern float g_cam_offset_w __attribute__((sda));
 
 extern s32 g_cam_side_flip __attribute__((sda));
 
-extern float func_30EEF8(char *);
 
 extern void cam_update_follow_placement(char *);
 

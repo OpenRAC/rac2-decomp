@@ -1,20 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
-
-typedef struct {
-    s32 offset;
-    s32 size;
-    s32 pad08;
-    s32 sectors;
-    s32 pad10;
-} StreamFile;
-
-typedef struct {
-    u8 pad[0x4B3C];
-    s32 base;
-    s32 pad4B40;
-    StreamFile files[1];
-} StreamBank;
+#include "structs/disc_table.h"
 
 typedef struct {
     s32 file;
@@ -30,7 +16,7 @@ typedef struct {
     s32 mode;
 } SifDma;
 
-extern StreamBank g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern u8 *g_sound_bank_buffer MACRO_ADDR;
 
 extern int load_start_disc_read_with_callback(void *, int, int, void (*)(int *, int), StreamLoad *);
@@ -46,11 +32,11 @@ void load_continue_stream(StreamLoad *load, s32 go) {
     if (go == 0) {
         load->file = -1;
     } else {
-        if (g_copy_setup_data.files[load->file].sectors != 0) {
+        if (g_disc_table.held_items[load->file].sound.size != 0) {
             slot_offset = load->slot * 0xC800;
             buf = load->buf;
             hdr = (s32 *)(buf + 0x18);
-            dma.size = g_copy_setup_data.files[load->file].sectors << 11;
+            dma.size = g_disc_table.held_items[load->file].sound.size << 11;
             dma.data = buf;
             dma.mode = 0;
             dma.addr = g_sound_bank_buffer + slot_offset;
@@ -62,7 +48,7 @@ void load_continue_stream(StreamLoad *load, s32 go) {
             while (sceSifDmaStat(dma_id) >= 0) {
             }
         }
-        load_start_disc_read_with_callback(load->buf, g_copy_setup_data.files[load->file].offset + g_copy_setup_data.base,
-                      g_copy_setup_data.files[load->file].size, load_release_class_cache_slot, load);
+        load_start_disc_read_with_callback(load->buf, g_disc_table.held_items[load->file].model.sector + g_disc_table.held_base,
+                      g_disc_table.held_items[load->file].model.size, load_release_class_cache_slot, load);
     }
 }

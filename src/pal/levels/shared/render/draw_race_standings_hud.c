@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "globals/water_camera.h"
 /* draw_race_standings_hud_pal, the PAL copy of DrawRaceStandingsHud (the race HUD: lap panels, record time
  * and the ranking list): the same C with PAL string ids and the 50 Hz timings (times / 50, 3000 and
  * 180000, a % 12 blink, 0.5f steps), where language 2 (g_language_settings[4], the byte draw_bolt_counter_panel_pal
@@ -33,8 +34,7 @@ extern s32 g_screen_width, g_is_pal_video;
 extern u8 g_extras_unlocked_flag;
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern u8 *g_popup_resource_table;
-typedef struct { u8 pad[0xB0]; f32 tangent; } HudCamera;
-extern HudCamera g_water_camera;
+extern WaterCamera g_water_camera;
 typedef struct { s32 pad[2]; s32 times[14]; } RecordRow;
 extern RecordRow g_race_challenge_table[] NOT_SDA;
 extern s32 g_race_rank_string_ids[] NOT_SDA;

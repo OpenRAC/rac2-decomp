@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/animation.h"
+#include "globals/init_context.h"
 /* crawler_update_hits_aim_pal, the PAL copy of crawler_update_hits_aim: the same C, where 240 becomes 200;
    0.0017453294713050127f becomes 0.0025132746f; 0.10471977293491364f becomes 0.12566373f; 0.02f
    becomes 0.028800001f; 0.4f becomes 0.57600003f. */
@@ -17,17 +18,7 @@ extern u8 g_hero_position_vec[];
 
 extern s32 moby_apply_damage_to_object_pal(Moby *, void *, s32);
 
-
-typedef struct {
-    int mode;
-    char pad4[8];
-    int active;
-    char pad10[0x18];
-    float lower;
-    char pad2C[12];
-    float upper;
-} HeightGate;
-extern HeightGate g_init_context;
+extern InitContext g_init_context;
 extern char g_collision_aim_vector[];
 extern void moby_store_ground_height(void *);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
@@ -43,12 +34,12 @@ void crawler_update_hits_aim_pal(Moby *object)
     float *pitch_angle, *roll_angle;
     int hit;
 
-    if (g_init_context.active) {
-        if (object->position[2] < g_init_context.lower && g_init_context.mode == 1) return;
-        if (g_init_context.lower < object->position[2] && g_init_context.mode == 0) return;
-        if (g_init_context.active == 2) {
-            if (g_init_context.upper < object->position[2] && g_init_context.mode == 1) return;
-            if (object->position[2] < g_init_context.upper && g_init_context.mode == 2) return;
+    if (g_init_context.mode) {
+        if (object->position[2] < g_init_context.height && g_init_context.state == 1) return;
+        if (g_init_context.height < object->position[2] && g_init_context.state == 0) return;
+        if (g_init_context.mode == 2) {
+            if (g_init_context.second_height < object->position[2] && g_init_context.state == 1) return;
+            if (object->position[2] < g_init_context.second_height && g_init_context.state == 2) return;
         }
     }
     if (object->in_view && fast_vec_dist(object->position, g_hero_position_vec) < 24.0f) {

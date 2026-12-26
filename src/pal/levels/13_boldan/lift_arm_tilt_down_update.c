@@ -8,10 +8,6 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 
-extern f32 func_2F9748(f32, f32);
-extern s32 func_32A4D0(u8 *, s32);
-extern void func_31A718(u8 *);
-extern void func_3248E0(u8 *, s32, s32);
 extern s32 func_2AF870(u8 *);
 extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u32 g_object_table_base[] __attribute__((sda));

@@ -13,9 +13,10 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "globals/entity_base_gp.h"
+#include "structs/vector.h"
 
 extern s32 g_path_l17_table[];
-
 
 extern s32 g_flash_frame_counter __attribute__((sda));
 
@@ -47,17 +48,16 @@ typedef union {
         f32 z;
         f32 w;
     } f;
-} Vec4;
-
+} WordVec;
 
 /* Converts the point into the moby's local frame (using the rows at moby+0xC0) and returns 1 if
    it is within limit_x of the moby along local x and within limit_y along local y, else 0.
    Height is ignored. */
 s32 coll_is_point_inside_bounds(Moby *moby, TI128 *point, f32 limit_y, f32 limit_x) {
-    Vec4 point_copy[1];
-    Vec4 to_local[4];
-    Vec4 local_offset[1];
-    Vec4 offset[1];
+    WordVec point_copy[1];
+    WordVec to_local[4];
+    WordVec local_offset[1];
+    WordVec offset[1];
 
     point_copy[0].q = *point;
     matrix_from_basis_rows(to_local, moby->rot_rows);
@@ -274,9 +274,8 @@ typedef struct { unsigned char pad[0x464]; unsigned char flags[0]; } PickupFlags
 extern PickupFlags g_level_l17_save_state;
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
-typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char rest[0xDF]; } Entity;
-extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
-extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
+extern EntityBaseGp *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
+extern EntityBaseGp *entity_base_gp SDATA(D_L17_001B2C1C);
 extern void *part_spawn_ground_effect(void *, int, float, float, unsigned, int, int, void *, float, int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once

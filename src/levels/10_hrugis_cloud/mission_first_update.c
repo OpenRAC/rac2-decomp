@@ -12,12 +12,11 @@
 #include "game/save.h"
 #include "game/render.h"
 #include "game/particles.h"
-
+#include "globals/mission_state.h"
 
 extern int g_cloud_puff_index __attribute__((sda));
 
 extern u8 g_cloud_puff_data[];
-
 
 extern void func_00307C68(char *a0, int a1, int a2, int a3, f32 f12, f32 f13, f32 f14);
 
@@ -36,7 +35,6 @@ extern char *g_moby_base_table;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, float, int, int, float, float, float);
 extern void mission_store_completion_counts(void);
 
-typedef struct { int idx; u8 pad[0x28]; int f2C; } MissionState;
 extern MissionState g_mission_state;
 extern u8 *g_spot_record_table;
 extern void hrugis_set_group_states(void *);
@@ -114,7 +112,7 @@ void mission_second_update(u8 *moby) {
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
-        g_mission_state.f2C = 0;
+        g_mission_state.waiting = 0;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);

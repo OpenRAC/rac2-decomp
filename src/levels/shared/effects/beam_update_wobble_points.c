@@ -11,24 +11,20 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/save.h"
+#include "globals/part_tex_by_type.h"
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
-typedef struct { char prefix[0xD4]; unsigned char *material; } SceneMaterialPrefix;
-extern SceneMaterialPrefix g_part_tex_l00_by_type;
-
+extern PartTexByType g_part_tex_l00_by_type;
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-
 extern char g_default_vector[] __attribute__((sda));
 
-
 extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, float f, float g, float h);
-
 
 extern int *func_L00_0032A0B8_1();
 
@@ -36,7 +32,6 @@ typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVec
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
 extern void gfx_reset_draw_quad(WorldQuad *);
-
 
 /* Shared native body; original game role is unknown. */
 /* Spins the wobble angles of each beam point and works out where it sits this frame. */
@@ -65,7 +60,6 @@ void beam_update_wobble_points(int unused, float *points, int point_count)
     } while (--remaining != 0);
 }
 
-
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Fills in a missing trail point by continuing the line from the two points before it. */
 void beam_extend_trail_point(Vec4f *object, int index)
@@ -91,7 +85,6 @@ void beam_spawn_flare(int owner, int position, int color, int alpha_base, float 
     rotation = math_random_angle();
     gfx_draw_billboard_quad((char *)position, 44, color, 1, radius, 0.08f, rotation);
 }
-
 
 /* straight-line constant-store body (no calls, no branches, no loads) */
 /* Sets a drawing quad back to a plain square with default corners and texture settings. */
@@ -142,7 +135,6 @@ void weapon_get_attachment_world_pos(Moby *moby, int joint_index, char *out, cha
     matrix_mul_vec3(out, out, moby->rot_rows);
     FastVecAdd(out, out, moby->position);
 }
-
 
 /* Emit layered sparks while the object's effect timer remains active. */
 void EmitLayeredSparks(Moby *moby)
@@ -205,7 +197,6 @@ void EmitLayeredSparks(Moby *moby)
     }
 }
 
-
 /* Runs one helper over the object and a stack buffer, then builds a second call from the object's field 104 sub-object - its field 24 as a float, the constants 2.0f/5.0f/0.6f and a bound data address - and stores the object into field 184 of the returned pointer when it is non-null. */
 /* Spawns the weapon effect at the muzzle and links it back to the weapon. */
 void weapon_spawn_muzzle_effect(Moby *moby)
@@ -221,7 +212,6 @@ void weapon_spawn_muzzle_effect(Moby *moby)
         *(int *)&effect->parent = moby;
     }
 }
-
 
 /* Emit the two layers of a short particle trail. */
 void EmitParticleTrailLayers(Moby *moby)
@@ -251,11 +241,10 @@ void EmitParticleTrailLayers(Moby *moby)
         particle = part_spawn_gravity_fade(point, g_default_vector, 4, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            particle->texture = *g_part_tex_l00_by_type.material;
+            particle->texture = *g_part_tex_l00_by_type.spark_colors;
         FastVecAdd(point, point, step);
     }
 }
-
 
 /* Computes two sub-record addresses of a 192-byte block and hands three of its sub-records to four helpers, threading a second argument through two of them. */
 /* Builds three direction vectors for the object from a starting direction. */
@@ -270,7 +259,6 @@ void moby_build_axis_vectors(Moby *moby, char *direction)
     vec_scale_to_length(other, other, one);
     FastVecCross(moby->rot_rows[2], other, base);
 }
-
 
 /* Two size-driven clear loops over one buffer: calls two helpers with a fixed id to obtain a base and an offset, clears 80 records of 112 bytes walking backwards, then clears three fields at offsets 80/84/88 of every 96-byte record up to the buffer end. */
 /* Clears all beam particles and the trail slots so none are active. */
@@ -307,7 +295,6 @@ void beam_clear_particle_pool(char *index)
 extern int beam_update_particles(char *);
 
 extern int trail_update_slot(char *);
-
 
 extern void beam_effect_draw(char *);
 

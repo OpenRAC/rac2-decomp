@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -17,7 +18,7 @@ typedef struct {
     unsigned char pad30[0x10];
     Vec4 normal;
 } WallContactHit;
-extern WallContactHit g_collision_result;
+extern CollisionHit g_collision_result;
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
 extern int hero_test_reach_blend(float *, float, float);
 extern void hero_build_relative_offset(float *output, float scale, float angle, float height, int flag);
@@ -56,7 +57,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     }
     if (!hero_test_reach_blend(0, 0.3f, 1.0f)) return;
     state = 0;
-    if (g_collision_result.object) state = (unsigned char *)moby_get_ride(g_collision_result.object);
+    if (g_collision_result.moby) state = (unsigned char *)moby_get_ride(g_collision_result.moby);
     height = 1.7f;
     if (state && (*(unsigned int *)(state + 0x3C) & 0x20)) height = 0.5f;
     else if (g_hero.state.current != HERO_STATE_WALL_JUMP && (!g_hero.wall_is_moby || g_hero.wall_is_crate)) height = 3.0f;
@@ -65,10 +66,10 @@ void ProbeHeroAirborneWallContact_pal(void)
     if (!CollLine(&predicted, &probeEnd, 2, 0, 0)) return;
     contact = GetCollHitMaterial();
     if (contact == 10 || contact == 12) return;
-    g_hero.wall_moby = g_collision_result.object;
-    angle = cam_get_view_space_angle(&g_collision_result.normal);
+    g_hero.wall_moby = g_collision_result.moby;
+    angle = cam_get_view_space_angle((WallContactHit *)&g_collision_result.normal);
     if (angle < 1.3089970350265503f) return;
-    transform_vector(&localNormal, &g_collision_result.normal, g_hero.inv_rot_matrix);
+    transform_vector(&localNormal, (WallContactHit *)&g_collision_result.normal, g_hero.inv_rot_matrix);
     angle = fast_arc_tan(localNormal.f[0], localNormal.f[1]);
     angle = FastDiffRots(angle, 3.1415927410125732f);
     if (0.8726646900177002f < angle) return;
@@ -76,7 +77,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     hero_build_relative_offset(predicted.f, 0.0f, 0.0f, 0.2f, 1);
     hero_build_relative_offset(probeEnd.f, g_hero.capsule_radius + 1.4f, 0.0f, 0.2f, 1);
     if (!CollLine(&predicted, &probeEnd, 2, 0, 0)) return;
-    distance = vec_distance_xy(&g_collision_result.point, &predicted);
+    distance = vec_distance_xy((WallContactHit *)&g_collision_result.point, &predicted);
     if (limit < distance) return;
     *(VecQuad *)g_hero.wall_plane = (VecQuad)g_collision_result.normal.q;
     g_hero.wall_plane[3] = fast_arc_tan(g_collision_result.normal.f[0], g_collision_result.normal.f[1]);

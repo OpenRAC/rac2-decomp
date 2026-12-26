@@ -1,13 +1,7 @@
 #include "common.h"
+#include "globals/screen_adjust_offsets.h"
 
-/* Separate from the SDK unit; -fno-strength-reduce preserves the two
- * eight-byte cursor advances for each sprite's corner pair. */
-typedef struct {
-    char pad[0x150];
-    short x;
-    short y;
-} Screen;
-extern Screen g_screen_adjust_offsets;
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern int *volatile g_dma_packet_cursor MACRO_ADDR;
 
 /* Draws a strip of sprites across the screen in one colour, built straight into the graphics packet list. It resets the buffer used for shadows. */
@@ -23,8 +17,8 @@ void gfx_shadow_buffer_color_fill_draw(long color)
     int step;
     long *corners;
 
-    screen_width = g_screen_adjust_offsets.x;
-    screen_height = g_screen_adjust_offsets.y;
+    screen_width = g_screen_adjust_offsets.width;
+    screen_height = g_screen_adjust_offsets.height;
     strip_count = screen_width / 32;
 
     /* The packet cursor is reloaded between these header writes in retail. */

@@ -16,8 +16,8 @@ typedef struct PatrolShooterVars {
     /* 0x200 */ AimTarget aim;
     /* 0x220 */ s32 near_record;
     /* 0x224 */ s32 far_record;
-    /* 0x228 */ s32 is_turning_left;
-    /* 0x22C */ s32 is_turning_right;
+    /* 0x228 */ s32 sees_near;
+    /* 0x22C */ s32 sees_far;
     /* 0x230 */ s32 path_230;
     /* 0x234 */ s32 start_record;
     /* 0x238 */ s32 last_record;

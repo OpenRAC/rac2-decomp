@@ -9,25 +9,13 @@ typedef struct LeanMoby {
     float scale;
 } LeanMoby;
 
-/* The pose fields updated by this function. */
-typedef struct Record {
-    unsigned char prefix_00[0xCC8];
-    float f_CC8;
-    unsigned char prefix_CCC[0xCF8 - 0xCC8 - 4];
-    float f_CF8;
-    unsigned char prefix_CFC[0xD04 - 0xCF8 - 4];
-    float f_D04;
-    float f_D08;
-} Record;
-
 extern unsigned char g_cheats[] __attribute__((sda));
 
 /* The level frame-time value is reached through $gp. */
-extern float g_glow_scale __attribute__((sda));
+extern float g_big_head_clank_scale __attribute__((sda));
 
-extern char g_hero_item_attach_records[];
+extern HeroEase g_hero_joint_eases[];
 extern float g_hero_l00_float_param[];
-
 
 /* Updates mode-2 lean and sway using the hero turn and item moby scale. */
 void UpdateHeroLeanAndSwayParameters(void)
@@ -43,7 +31,7 @@ void UpdateHeroLeanAndSwayParameters(void)
     if (st->items[3].moby2 == 0)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_CLANK] != 0)
-        g_hero_l00_float_param[0] = g_glow_scale;
+        g_hero_l00_float_param[0] = g_big_head_clank_scale;
     live = st->items[3].moby2;
     scale = 1024.0f / live->scale;
     if (st->state.current != HERO_STATE_RUN)
@@ -51,8 +39,8 @@ void UpdateHeroLeanAndSwayParameters(void)
 
     x = st->motion.yaw_error;
     y = 0.02f;
-    ((Record *)g_hero_item_attach_records)->f_D04 = y;
-    ((Record *)g_hero_item_attach_records)->f_D08 = 0.35f;
+    g_hero_joint_eases[HERO_JOINT_PACK].accel = y;
+    g_hero_joint_eases[HERO_JOINT_PACK].max_speed = 0.35f;
     if (1.4f < x)
         x = 1.4f;
     else if (x < -1.4f)
@@ -62,12 +50,12 @@ void UpdateHeroLeanAndSwayParameters(void)
         y = 75.0f * 3.14159274f / 180.0f;
     else if (y < -(75.0f * 3.14159274f / 180.0f))
         y = -(75.0f * 3.14159274f / 180.0f);
-    ((Record *)g_hero_item_attach_records)->f_CC8 = y;
+    g_hero_joint_eases[HERO_JOINT_PACK].rot_target.f[2] = y;
 
     share = 0.1f;
     len = math_fabs(x) * share;
     share = len + share;
     if (0.07f < share)
         share = 0.07f;
-    ((Record *)g_hero_item_attach_records)->f_CF8 = share * scale;
+    g_hero_joint_eases[HERO_JOINT_PACK].pos_target.f[2] = share * scale;
 }

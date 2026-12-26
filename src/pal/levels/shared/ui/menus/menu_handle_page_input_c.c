@@ -4,9 +4,7 @@
 #include "game/gameplay.h"
 
 
-extern void func_0033AE28_2(char *p);
 extern void func_L00_00430948_3(char *p, float a, float b);
-extern int func_002E5E58_3(int a, int b, int c);
 
 extern void prompt_bar_update_us2 (char *object);
 extern void mem_store_two_floats_through_cell (char *object, float x, float y);

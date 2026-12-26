@@ -9,7 +9,7 @@
 #include "game/animation.h"
 #include "game/camera.h"
 #include "game/collision.h"
-
+#include "globals/callback_timer.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyIsVars {
@@ -75,7 +75,6 @@ typedef struct InfiltratorLockVars {
     /* 0x6C */ f32 unk_6C;
 } InfiltratorLockVars;
 
-
 typedef struct {
     u8 pad[0x20];
     u8 values[1];
@@ -90,21 +89,12 @@ typedef struct {
 extern u32 g_emitter_pair_table;
 extern void choice_list_build(u8 *);
 
-
 /* Three measured byte-state cases and width-specific field views.
    The correspondence name UpdateMoby_2426 does not establish an original
    class, enumeration, allocation or field-name declaration. */
 extern void moby_set_state(u8 *, u8, s32);
 
-
-typedef struct {
-    u32 field00;
-    u32 field04;
-    f32 field08;
-    f32 field0C;
-} NativeCallbackTimer;
-
-extern NativeCallbackTimer g_callback_timer;
+extern CallbackTimer g_callback_timer;
 
 extern f32 g_timer_tick_step __attribute__((sda));
 
@@ -134,7 +124,6 @@ typedef struct {
     u8 pad0[0x10];
     s32 f10;
 } L03_5EE8Class;
-
 
 /* Finds a safe spot for the object this one is holding and puts it down there. If the spot is blocked, it keeps holding the object. */
 void moby_place_held_object(Moby *moby) {
@@ -174,7 +163,6 @@ void moby_set_height_offset(Moby *moby, f32 height) {
 /* Tells whether the object is in its first state. */
 int moby_is_in_state_one(Moby *moby) { return moby->state == 1; }
 
-
 /* Updates a toggling object (moby class 2426). It switches between two states as its animation finishes, and sets a flag value while in the second one. */
 void toggling_moby_update(Moby *moby) {
     switch (moby->state) {
@@ -199,7 +187,6 @@ void toggling_moby_update(Moby *moby) {
         break;
     }
 }
-
 
 /* Checks another object against a test value stored in this object. Returns 1 if it passes. */
 u32 moby_check_against_stored_value(Moby *moby, u8 *other) {
@@ -230,7 +217,6 @@ void blue_swingshot_target_update(Moby *moby) {
     moby->rot[2] = FastAddRotations(moby->rot[2],
                                         0.04654212296009064f);
 }
-
 
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, s32, f32, s32);
 
@@ -369,9 +355,7 @@ void choice_list_build(u8 *a0) {
     *(u8 *)(rec + n + 0x40) = 255;
 }
 
-
 extern void moby_init_child_from_parent(u8 *, u8 *);
-
 
 /* Creates an Infiltrator Ball, links it to this object and remembers it in this object's data. */
 void infiltrator_ball_spawn_for_moby(Moby *moby) {
@@ -389,7 +373,6 @@ void infiltrator_ball_spawn_for_moby(Moby *moby) {
 
 /* moby_update_attached_child lives in the -g8 sibling: its first call reads a float
    constant through $gp at 0x1CB0. */
-
 
 extern void DeleteMoby(u8 *);
 
@@ -425,7 +408,6 @@ void moby_set_flag_on(Moby *moby) {
     *(u32 *)(moby->pvars + 0x60) = 1;
 }
 
-
 /* Tells whether the object's height is almost exactly a stored height. */
 int moby_is_at_stored_height(Moby *moby) {
     MobyIsVars *vars = moby->pvars;
@@ -455,7 +437,6 @@ void moby_decrement_count_and_finish(Moby *moby, u32 value) {
     if (count == 0)
         moby_set_state(moby, 3, -1);
 }
-
 
 extern void DeleteMoby(u8 *);
 
@@ -495,7 +476,6 @@ void route_set_node_enabled_flag(u32 pool_index, u8 *point, s32 enabled) {
         *(unsigned short *)(vars + (node_index << 5) + 0x8C) |= 1;
 }
 
-
 /* Asks the route graph of the indexed record about two points and a heading. Passes along the margin and tolerance. */
 s32 route_query_graph_heading(u32 poolIndex, u8 *first, u8 *second, u8 *heading, s32 *firstIndex, s32 *secondIndex,
                      float margin, float tolerance) {
@@ -516,7 +496,6 @@ s32 route_get_node_value(u32 poolIndex, s32 nodeIndex) {
     }
     return -1;
 }
-
 
 /* Finds which node of the route graph holds a point and writes its index. */
 void route_lookup_node_index(u32 poolIndex, u8 *point, u8 *outIndex) {
@@ -569,7 +548,6 @@ void moby_l03_noop(void)
 {
 }
 
-
 /* Sets up the object's data with random color values and fixed numbers. */
 void moby_init_random_colors(Moby *moby) {
     NanotechUpgradeVars *vars = moby->pvars;
@@ -599,7 +577,6 @@ void moby_init_random_colors(Moby *moby) {
     vars->size[3] = 2.0f;
     vars->size[2] = 2.46f;
 }
-
 
 /* The resident word at 0x001A79F0, below the level base, so its value is the same in every
    program.  The retail reads it absolutely in ordinary flow and through $gp in a delay slot,
@@ -643,7 +620,6 @@ u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *par
     }
     return moby;
 }
-
 
 /* Splits a packed word into its signed top byte (stored at pvars +0x2C) and its low 24 bits
    (stored at +0x40). Does nothing for a null moby. */
@@ -691,7 +667,6 @@ void global_record_reset(void) {
 
 extern f32 g_effect_aim_offset_scale;
 
-
 extern void register_camera_update_callback(void *);
 
 extern void timer_tick_countdown(void);
@@ -706,7 +681,6 @@ void cam_apply_target_offset(void) {
 
 extern void timer_tick_countdown(void);
 
-
 /* rac1-decomp src/game/stub.c: func_001E97C8 */
 /* Takes an argument (callers pass one, e.g. r1_func_001EC210) and ignores
    it -- the unused parameter costs no codegen, still 0/8. */
@@ -714,7 +688,6 @@ extern void timer_tick_countdown(void);
 int util_return_zero(void *unusedArg) {
     return 0;
 }
-
 
 /* Does nothing. */
 void moby_l03_noop_2(void)

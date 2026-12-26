@@ -17,7 +17,7 @@
 #include "pvars/spark_particle.h"
 #include "pvars/tether_fin_piece.h"
 #include "game/gameplay.h"
-
+#include "structs/pad.h"
 
 /* ---- The random bubble ---- */
 
@@ -332,17 +332,9 @@ enum GloveState {
     GLOVE_RECOVERS = 3
 };
 
-
 typedef struct {
     float values[3];
 } QuerySettings;
-
-/* The part of the pad's record that this file reads. */
-typedef struct {
-    u8 unk_000[0x1A0];
-    /* 0x1A0 */ u32 held;
-    /* 0x1A4 */ u32 pressed;
-} PadState;
 
 #define THROW_STATE 29 /* HeroState.state in which the throw is faster and has to wait (assumed) */
 #define THROW_GRAVITY 0.003055555745959282f

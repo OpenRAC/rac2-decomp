@@ -10,14 +10,12 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-
 /* Ammo pickup physics and collection. The corresponding RAC1 body is
  * devestator_ammo_update in trespasser_and_throwing_gloves.c.
  * -G8 supplies the timestamp store; -g retains the division's label padding.
  */
 typedef float VecE[4] __attribute__((aligned(16)));
 extern VecE g_coll_hit_point, g_coll_hit_position;
-
 typedef struct {
     u8 pad00[0x38]; s16 sound_multiple, sound_single;
     u8 pad3C[0x8E - 0x3C]; u16 max_ammo; u8 pad90[0x50];
@@ -28,9 +26,8 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
 /* The sound timestamp is read absolutely and written through the SDA alias.
  * Both declarations bind to the same word in each program.
  */
-extern s32 D_001B24A8_gp SDATA(D_001B24A8);
+extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
 extern void msg_box_show_localized(s32, s32, s32);
-
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo. */
 void ammo_pickup_update(Moby *object)
 {
@@ -73,8 +70,8 @@ void ammo_pickup_update(Moby *object)
         if (vars->timer>0) break;
         if (FastVecLength(vars->velocity) != 0.0f) break;
         eligible=1;
-        if (math_fabs(object->position[2]-((Hero *)&g_hero)->motion.pos[2]) > ((Hero *)&g_hero)->reach_height) eligible=0;
-        else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>((Hero *)&g_hero)->reach_distance) eligible=0;
+        if (math_fabs(object->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
+        else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>g_hero.reach_distance) eligible=0;
         item=vars->sound_item;
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -83,7 +80,7 @@ void ammo_pickup_update(Moby *object)
         old=counts[item];
         if (old >= entry->max_ammo) eligible=0;
         if (object->position[2]<vars->ground_z-2.0f) eligible=1;
-        if (!((Hero *)&g_hero)->health.hp) eligible=0;
+        if (!g_hero.health.hp) eligible=0;
         if (eligible) {
             stub_empty_7(item,vars->unk_00);
             sound_item=vars->sound_item;
@@ -102,11 +99,11 @@ void ammo_pickup_update(Moby *object)
             if (subtract_integer_with_clamp(elapsed)>=11) {
                 snd_play_from_class_bank(0,0,object,0xD5);
                 /* Last pickup-sound frame. */
-                D_001B24A8_gp=g_game_time[0];
+                g_ammo_pickup_time_gp=g_game_time[0];
             }
         } else {
             if (object->alpha<255) object->alpha++;
-            if (moby_bounds_distance(object,((Hero *)&g_hero)->moby)<=-0.2f) {
+            if (moby_bounds_distance(object,g_hero.moby)<=-0.2f) {
                 object->state=3;
                 vars->delay=60;
             }

@@ -1,12 +1,12 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
-extern CameraView g_camera_l11_state[];
+extern CameraSystem g_camera_l11_state[];
 extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_glow_flare_sprite_a __attribute__((sda));
 extern u32 g_glow_flare_sprite_b __attribute__((sda));
@@ -42,13 +42,13 @@ void part_draw_glow_sprite_flares(void *center, u32 color, float size, int alpha
     quad.clamp = 0;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_camera_l11_state->position[0] - position[0],
-                                    g_camera_l11_state->position[1] - position[1]);
-    rotation[1] = -fast_arc_tan(vec_distance_xy(center, g_camera_l11_state->position),
-                                     g_camera_l11_state->position[2] - position[2]);
+    rotation[2] = fast_arc_tan(g_camera_l11_state->pos[0] - position[0],
+                                    g_camera_l11_state->pos[1] - position[1]);
+    rotation[1] = -fast_arc_tan(vec_distance_xy(center, g_camera_l11_state->pos),
+                                     g_camera_l11_state->pos[2] - position[2]);
     rotation[0] = roll;
     euler_to_matrix(matrix, rotation);
-    FastVecSub(to_camera, g_camera_l11_state->position, center);
+    FastVecSub(to_camera, g_camera_l11_state->pos, center);
     vec_scale_to_length(to_camera, to_camera, offset);
     matrix[12] = position[0] + to_camera[0];
     matrix[13] = position[1] + to_camera[1];

@@ -7,7 +7,7 @@
 
 #include "structs/hero.h"
 extern char g_identity_l14_matrix[] __attribute__((sda));
-extern char *D_L14_001B259C_gp SDATA(D_L14_001B259C);
+extern char *g_moby_l14_pool_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
@@ -112,7 +112,7 @@ void prison_gate_update_pal(PrisonEntity *self)
             int id = state->linked[i];
 
             if (id != -1) {
-                other = (PrisonEntity *)(D_L14_001B259C_gp + (id << 8));
+                other = (PrisonEntity *)(g_moby_l14_pool_gp + (id << 8));
                 if (other->f95 || (s8)other->mode < 0) {
                     if (state->f10) {
                         self->mode = 2;

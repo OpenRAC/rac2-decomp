@@ -21,7 +21,8 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/ui.h"
-
+#include "globals/billboard_matrix.h"
+#include "structs/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorPlayVars {
@@ -69,12 +70,11 @@ extern char g_hero_state_block[];
 extern char g_hero_position[];
 extern char g_identity_l14_matrix[] __attribute__((sda));
 /* The same entity-base pointer is read both absolutely and through $gp. */
-extern char *D_L14_001B259C_gp SDATA(D_L14_001B259C);
+extern char *g_moby_l14_pool_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 extern int coll_test_point(void *, int, void *, float);
 
-typedef struct { VecQuad v[4]; } PrisonMatrix;
-extern PrisonMatrix g_billboard_matrix;
+extern BillboardMatrix g_billboard_matrix;
 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern void part_draw_spark_quads(void *);
@@ -83,9 +83,7 @@ extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 
 extern char g_path_probe_direction[];
 
-
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
-
 
 typedef struct {
     int zone[4];
@@ -327,7 +325,6 @@ void space_l14_tourist_update(Moby *self)
     }
 }
 
-
 /* The level's own jump table (the label of the data blob at 0x002AA360). */
 extern void *jtbl_002AA360[];
 
@@ -364,7 +361,6 @@ end:
 
 extern char g_tether_l14_origin_vec[];
 
-
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 void actor_restart_anim(Moby *self)
 {
@@ -391,7 +387,6 @@ void actor_restart_anim(Moby *self)
     }
 }
 
-
 /* Turns the actor to face a target point and works out how far to tilt its head. */
 void actor_aim_at_target(Moby *self, int target_pos)
 {
@@ -411,32 +406,6 @@ void actor_aim_at_target(Moby *self, int target_pos)
     vars->angle_664 = angle;
 }
 
-typedef struct {
-    char pad00[0x18];
-    int exitTrigger;            /* 0x18 */
-    int enterTrigger;           /* 0x1C */
-    char pad20[0x10];
-    int gateCamera;             /* 0x30 */
-    int doorCamera;             /* 0x34 */
-    int pad38;
-    int lift;                   /* 0x3C: entity index */
-    int panel;                  /* 0x40: entity index */
-    int beam;                   /* 0x44: entity index */
-    int guard;                  /* 0x48: entity index */
-    int switchEntity;           /* 0x4C: entity index */
-    int door;                   /* 0x50: entity index */
-    int text54, text58, text5C; /* 0x54..0x5C */
-    int zone60;                 /* 0x60 */
-    int text64;                 /* 0x64 */
-    float volume;               /* 0x68 */
-    int fadeTimer;              /* 0x6C */
-    int nextState;              /* 0x70 */
-    int waitTimer;              /* 0x74 */
-    int fadeLength;             /* 0x78 */
-    int music7C, music80, music84, music88; /* 0x7C..0x88 */
-    int frames;                 /* 0x8C */
-} PrisonLiftState;
-
 /* The 0x100-byte entity record (PrisonEntity, declared further down), with only the
    fields this function uses. */
 typedef struct {
@@ -453,7 +422,7 @@ extern int g_lift_l14_scene_flag;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
 extern char g_hero_position[];
-extern u8 g_hero[];
+extern Hero g_hero;
 extern int g_current_map_index __attribute__((sda));
 extern int g_player_stats __attribute__((sda));
 extern int g_hero_mode_state __attribute__((sda));
@@ -553,7 +522,7 @@ void lift_scene_update(Moby *moby) {
             hero_reset_carried_objects(0);
             hero_reset_position_and_direction(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
-            *(int *)(g_hero + 0x24CC) = g_player_stats;
+            g_hero.health.hp = g_player_stats;
             if (g_current_music_id[0] != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
@@ -594,11 +563,11 @@ void lift_scene_update(Moby *moby) {
             beam->flags = (beam->flags & ~0x41) | 0x1000;
             beam->target = *(int *)(beam->info + 0x10);
             qcopy(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x30);
-            if (g_hero[0x22B4] == 1)
+            if (g_hero.vehicle_mode == 1)
                 hero_reset_carried_objects(0);
             hero_reset_position_and_direction(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x70, 0, 1);
             lift_set_moving_state(panel);
-            *(int *)(g_hero + 0x24CC) = g_player_stats;
+            g_hero.health.hp = g_player_stats;
             if (g_current_music_id[0] != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
@@ -641,7 +610,6 @@ void lift_scene_update(Moby *moby) {
 }
 
 extern short g_screen_adjust_offsets[];
-
 
 /* Queues the level jingle for the owner with the volume its state block asks for. */
 void snd_queue_level_jingle(Moby *self)
@@ -827,7 +795,7 @@ void sliding_l14_gate_update(PrisonEntity *self)
             int id = state->linked[i];
 
             if (id != -1) {
-                other = (PrisonEntity *)(D_L14_001B259C_gp + (id << 8));
+                other = (PrisonEntity *)(g_moby_l14_pool_gp + (id << 8));
                 if (other->f95 || (s8)other->mode < 0) {
                     if (state->f10) {
                         self->mode = 2;
@@ -896,7 +864,6 @@ void sliding_l14_gate_update(PrisonEntity *self)
     }
 }
 
-
 /* Wraps an angle into the range of one full turn. */
 float math_wrap_angle_full_turn(float x)
 {
@@ -910,7 +877,7 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     WorldQuad quad;
     float centered_uv[2];
     float forward[4], right[4], up[4], center[4], offset[4];
-    PrisonMatrix matrix;
+    BillboardMatrix matrix;
     float cos_angle, sin_angle;
     int i, j;
     char *u_cursor, *v_cursor;
@@ -946,10 +913,10 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     FastVecCross(up, right, forward);
     FastVecScale(offset, forward, distance);
     FastVecAdd(center, center, offset);
-    matrix.v[0] = g_billboard_matrix.v[0];
-    matrix.v[1] = g_billboard_matrix.v[1];
-    matrix.v[2] = g_billboard_matrix.v[2];
-    matrix.v[3] = g_billboard_matrix.v[3];
+    matrix.unk_000[0] = g_billboard_matrix.unk_000[0];
+    matrix.unk_000[1] = g_billboard_matrix.unk_000[1];
+    matrix.unk_000[2] = g_billboard_matrix.unk_000[2];
+    matrix.unk_000[3] = g_billboard_matrix.unk_000[3];
     corner = quad.corners;
     matrix_row = (float (*)[4])&matrix;
     for (j = 3; j >= 0; j--, corner++) {

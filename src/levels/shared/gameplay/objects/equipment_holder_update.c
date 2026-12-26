@@ -138,7 +138,7 @@ void equipment_holder_update(Moby *object)
         vars->f1F8 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
         if (vars->f1F4) *(int *)(vars->f1F4 + 0x98) = 0;
         if (vars->f1F8) *(int *)(vars->f1F8 + 0x98) = 0;
-        if (table_find_last_used_entry(3)) {
+        if (ship_item_get_owned_level(3)) {
             selector = (g_equipment_bits >> 7) & 3;
             part_class = g_equipment_part_class_e[selector];
             if (part_class) {
@@ -154,11 +154,11 @@ void equipment_holder_update(Moby *object)
         vars->f208 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
         if (vars->f204) *(int *)(vars->f204 + 0x98) = 0;
         if (vars->f208) *(int *)(vars->f208 + 0x98) = 0;
-        if (table_find_last_used_entry(4) != -1) {
+        if (ship_item_get_owned_level(4) != -1) {
             vars->f274 = equipment_spawn_part_moby(object, 0.05f, 0, 0x10E2 /* moby class 4322 */);
             if (vars->f274) *(int *)(vars->f274 + 0x98) = 0;
         }
-        if (table_find_last_used_entry(5) != -1) {
+        if (ship_item_get_owned_level(5) != -1) {
             vars->f278 = equipment_spawn_part_moby(object, 0.05f, 0, 0x10E4 /* moby class 4324 */);
             if (vars->f278) *(int *)(vars->f278 + 0x98) = 0;
         }

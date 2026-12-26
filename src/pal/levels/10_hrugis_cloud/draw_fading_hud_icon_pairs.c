@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/is_pal_video.h"
 
 /* draw_fading_hud_icon_pairs_pal, the PAL copy of DrawFadingHudIconPairs (DrawFadingHudIconPairs): the same C, where
    the timer's 300 becomes 250 and the fourth pair, when the language is 3 or 4 and g_selected_mission_kind is 2,
@@ -26,13 +27,7 @@ extern int g_hud_last_map_value __attribute__((sda));
    two-word load, which keeps it out of the timer test's delay slot as in retail. */
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 *g_hud_sprite_table_base;
-/* The settings block; PAL's language byte is its member at 0x24. */
-typedef struct {
-    u8 pad00[0x24];
-    u8 language;
-    u8 pad25[3];
-} Settings;
-extern Settings g_is_pal_video __attribute__((sda));
+extern IsPalVideo g_is_pal_video __attribute__((sda));
 /* the selected kind, -2 for none */
 extern s32 g_selected_mission_kind __attribute__((sda));
 extern int g_hud_panel_first_x __attribute__((sda)), g_hud_icon_x __attribute__((sda));

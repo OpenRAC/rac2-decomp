@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/ui.h"
-
+#include "globals/level_save_state_backup.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -17,11 +17,10 @@ extern u8 *func_00305EE8(int);
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
-typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
-extern LevelSaveState g_level_l01_save_state;
-extern LevelSaveState g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_l01_save_state;
+extern LevelSaveStateBackup g_level_save_state_backup;
 extern u8 g_water_l01_height[] MACRO_ADDR;
-extern int D_001A79F0_gp SDATA(D_001A79F0);
+extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
 extern float g_pod_scale_factor_b __attribute__((sda));
 extern float g_pod_scale_factor_c __attribute__((sda));
@@ -61,7 +60,7 @@ void bursting_pod_update_pal(Moby *moby)
         if (state->persistent && moby->mission != MISSION_NONE) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_save_state_backup.collected[(short)id] ||
+            if (g_level_save_state_backup.locked[(short)id] ||
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)
@@ -235,7 +234,7 @@ void bursting_pod_update_pal(Moby *moby)
                         u8 *counter;
                         u32 value;
 persist_high:
-                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (D_001A79F0_gp << 10));
+                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (g_current_map_index_gp << 10));
                         value = *counter;
                         if (((value >> 4) & 7) != 7)
                             *counter = value + 16;
@@ -243,7 +242,7 @@ persist_high:
                         u8 *counter;
                         u32 value;
 persist_low:
-                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (D_001A79F0_gp << 10));
+                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (g_current_map_index_gp << 10));
                         value = *counter;
                         if ((value & 7) != 7)
                             *counter = value + 1;
@@ -275,12 +274,12 @@ delete_cleanup:
         if (state->persistent) {
             if (moby->mission != MISSION_NONE) {
                 if ((u16)moby->uid & 1) {
-                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (D_001A79F0_gp << 10));
+                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index_gp << 10));
                     u32 value = *counter;
                     if (((value >> 4) & 7) != 7)
                         *counter = value + 16;
                 } else {
-                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (D_001A79F0_gp << 10));
+                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index_gp << 10));
                     u32 value = *counter;
                     if ((value & 7) != 7)
                         *counter = value + 1;

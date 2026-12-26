@@ -8,6 +8,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "globals/object_table_base.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
 typedef struct {
@@ -19,37 +20,26 @@ typedef struct {
     float timer;                            /* 0x34 */
     int enabled, busy, locked;              /* 0x38 */
 } RingState_L13;
-typedef struct {
-    char pad0[0x10];
-    float position[4];                      /* 0x10 */
-    u8 mode;                                /* 0x20 */
-    char pad21[0x68 - 0x21];
-    RingState_L13 *state;                   /* 0x68 */
-    char pad6C[0xF0 - 0x6C];
-    char fF0[8];                            /* 0xF0 */
-    float fF8;                              /* 0xF8 */
-    char padFC[4];
-} Ring_L13;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern unsigned int g_pad_held_flags[];
 extern int g_warp_ring_state;
-extern Ring_L13 *g_object_table_base;
+extern ObjectTableBase *g_object_table_base;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern int g_arena_state_flag;
 extern int g_current_level_set __attribute__((sda));
 extern int g_level_toggle_flag __attribute__((sda));
-extern void warp_ring_show_message_pal(Ring_L13 *);
+extern void warp_ring_show_message_pal(ObjectTableBase *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void DrawMobyRadiusRing(void *);
 
 /* Updates a warp ring: while the hero stands on it and presses the button, takes the hero
  * to the linked ring (PAL: 50 Hz rates). */
-void warp_ring_update_pal(Ring_L13 *object)
+void warp_ring_update_pal(ObjectTableBase *object)
 {
     float position[4] __attribute__((aligned(16)));
     RingState_L13 *state = object->state;
-    Ring_L13 *destination;
+    ObjectTableBase *destination;
     RingState_L13 *target_state;
     int code;
 
@@ -79,7 +69,7 @@ void warp_ring_update_pal(Ring_L13 *object)
             object->mode = 2;
             state->i28 = 0;
             state->i2C = 0;
-            hero_start_target_state(object->position, 0, object->fF8);
+            hero_start_target_state(object->position, 0, object->unk_0F8);
             coll_sweep_from_object(object, object->position, 0x10000, 0, 1, 0, 1.5f, 20.0f, 1.0f);
         }
         return;
@@ -101,7 +91,7 @@ void warp_ring_update_pal(Ring_L13 *object)
                 target_state = destination->state;
                 qcopy(position, destination->position);
                 position[2] += 0.2f;
-                hero_reset_position_and_direction(position, destination->fF0, 0, 1);
+                hero_reset_position_and_direction(position, destination->unk_0F0, 0, 1);
                 g_hero.hide_hero = 1;
                 destination->mode = 4;
                 target_state->timer = 0.0f;

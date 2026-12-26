@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
+#include "globals/dobbo_flags.h"
 
 /* Dobbo data reached through $gp in ordinary flow: this unit is assembled with -G8. */
 extern f32 g_part_pitch_speed __attribute__((sda));
@@ -12,7 +13,6 @@ extern f32 g_part_pitch_limit __attribute__((sda));
 extern f32 g_part_yaw_speed __attribute__((sda));
 extern f32 g_part_yaw_limit_min __attribute__((sda));
 extern f32 g_part_yaw_limit_max __attribute__((sda));
-
 
 /* Drives the two angle pairs of the state, in degrees converted to radians. */
 /* Turns the object's parts to follow their target angles. */
@@ -26,13 +26,11 @@ void parts_turn_to_target_angles(Moby *moby)
                 g_part_yaw_limit_min * 0.000290888245f, g_part_yaw_limit_max * 0.000290888245f);
 }
 
-
 extern int g_current_map_index __attribute__((sda));
 /* Flag bytes indexed by level * 16 + owner; 3-bit counters indexed by level * 1024, two per byte. */
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
-typedef struct { u8 pad[0x464]; u8 spent[0]; } TriggerCellFlags;
-extern TriggerCellFlags g_dobbo_flags;
+extern DobboFlags g_dobbo_flags;
 extern char *g_floor_l09_switch_player;
 extern char *g_floor_l09_switch_player_2;
 

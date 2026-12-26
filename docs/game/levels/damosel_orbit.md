@@ -4,6 +4,26 @@ The moon of Damosel. The hero is Clank as a giant and fights the boss that is ca
 
 The code is in [`src/levels/23_damosel_orbit/`](../../../src/levels/23_damosel_orbit) (78 files). What it shares with other levels is in [`src/levels/shared/`](../../../src/levels/shared). Where the facts come from is in [README.md](README.md).
 
+## The mothership (3967)
+
+`mothership_boss_part_update`. The mothership flies around the small moon and drops robots on it. It keeps off the ground by
+steps of height (`mothership_relatch_second_measure`).
+
+| State | What it does | Goes on when |
+|---|---|---|
+| 1, 3 | the start: flies to its first point | it is nearer than 10 metres: 7 |
+| 7 | flies around the moon, at another distance from the hero every 480 ticks | few robots are left and its wait is over: 8; its hatch is gone: 6 |
+| 8 | goes to the right distance to land | it is within 6 metres of that: 9 |
+| 9 | goes down, opens, and puts 4 robots under its joints 30 to 33 | its timer is over: 10 |
+| 10 | goes up again | it is high enough: 11 |
+| 11 | fires its guns 4 times | done: 13 if the hero can be hit, else 7 |
+| 13 to 15 | a longer attack with its own sound | 40 ticks each: 7 |
+| 6 | without its hatch: flies to its last place | it is there: 16 |
+| 16, 12 | stays there, fires 4 times, and has an energy barrier around it when the hero is near | |
+| 20 | dead; the hero stops his jump and his charged shot | |
+
+The robots are 25 mobys that are used again and again (`g_mothership_crowd_mobys`).
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

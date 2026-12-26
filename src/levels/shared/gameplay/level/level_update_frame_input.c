@@ -35,7 +35,7 @@ extern unsigned char g_language_settings[] __attribute__((sda));
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_input_block_flag __attribute__((sda));
 extern int g_hero_action_blocked_flag __attribute__((sda));
-extern float g_hero_scalar_transition_value __attribute__((sda));
+extern float g_level_black_fade __attribute__((sda));
 
 extern int level_get_flag_b(void);
 /* The neighbouring stub in most programs; another function in six of them. */
@@ -84,7 +84,7 @@ void level_update_game_frame_input(void)
 
     if (PadPressedWithin(16, g_pad_press_window, 0) && g_pad_hold_frame_count >= 8) {
         if (g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.items[0].switch_lock != 2 && g_hero.state.current != HERO_STATE_RIDE && blocked
-            && g_hero.state.current != HERO_STATE_VISIBOMB && !g_game_l00_mode && g_hero_scalar_transition_value < 0.2f
+            && g_hero.state.current != HERO_STATE_VISIBOMB && !g_game_l00_mode && g_level_black_fade < 0.2f
             && g_hero.vehicle_mode < 2 && !g_input_block_flag && g_language_settings[3]) {
             hud_request_open();
             if (hud_is_open_done()) {

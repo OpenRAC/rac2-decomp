@@ -208,7 +208,7 @@
 #define g_trail_active_timers                  D_L06_001B3790
 #define g_trail_alpha_timers                   D_L06_001B37A0
 #define g_debris_spawn_height                  D_L06_001B37CC
-#define g_camera_state                         D_L06_001B9700
+#define g_camera_l06_state                     D_L06_001B9700
 #define g_hero_l06_position                    D_L06_001B9840
 #define g_hero_lift_angle                      D_L06_001B9858
 #define g_camera_l06_state_ptr                 D_L06_001B9890

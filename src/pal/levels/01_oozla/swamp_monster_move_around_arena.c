@@ -2,18 +2,14 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "globals/swamp_patrol_positions.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/swamp_monster.h"
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern int moby_step_at_own_position_factor_pal(void *, float);
-typedef struct {
-    u8 prefix[0x30];
-    float centre[4];
-    u8 rest[0x40];
-} L01ArenaRow;
-extern L01ArenaRow *g_swamp_patrol_positions[] __attribute__((sda));
+extern SwampPatrolPositions *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_swamp_monster_arena_turn_angle __attribute__((sda));
 
 /* Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target (PAL version). */
@@ -25,12 +21,12 @@ float swamp_monster_move_around_arena_pal(Moby *moby)
     if (state->aim.found == 1) {
         distance = vec_distance_xy(moby->position, state->aim.moby->position);
         angle = fast_arc_tan(
-            moby->position[0] - g_swamp_patrol_positions[0][state->patrol_index].centre[0],
-            moby->position[1] - g_swamp_patrol_positions[0][state->patrol_index].centre[1]);
+            moby->position[0] - g_swamp_patrol_positions[0][state->patrol_index].position[0],
+            moby->position[1] - g_swamp_patrol_positions[0][state->patrol_index].position[1]);
         delta = fast_subtract_rotations(
             fast_arc_tan(
-                state->aim.moby->position[0] - g_swamp_patrol_positions[0][state->patrol_index].centre[0],
-                state->aim.moby->position[1] - g_swamp_patrol_positions[0][state->patrol_index].centre[1]),
+                state->aim.moby->position[0] - g_swamp_patrol_positions[0][state->patrol_index].position[0],
+                state->aim.moby->position[1] - g_swamp_patrol_positions[0][state->patrol_index].position[1]),
             angle);
         magnitude = math_fabs(delta);
         if (distance > state->near_distance) {
@@ -41,7 +37,7 @@ float swamp_monster_move_around_arena_pal(Moby *moby)
             } else {
                 delta = delta / magnitude;
                 delta = delta * 0.087266474f;
-                qcopy(state->target, g_swamp_patrol_positions[0][state->patrol_index].centre);
+                qcopy(state->target, g_swamp_patrol_positions[0][state->patrol_index].position);
                 state->target[0] += FastCos(FastAddRotations(angle, delta)) * 38.0f;
                 state->target[1] += FastSin(FastAddRotations(angle, delta)) * 38.0f;
             }

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/joba_fighter.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -15,6 +14,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/camera.h"
+#include "globals/carrier_entry_entry.h"
 
 extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *state, int special);
 extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
@@ -96,29 +97,24 @@ extern void gfx_l11_draw_beam_strips();
 extern void gfx_l11_draw_billboard_flare();
 extern void joba_effect_spawn_quad();
 
-
 extern void MobyAnimAdvance(void *a0);
 
 extern void arena_add_waiting_fighter(char *p, int id);
 
 extern int arena_consume_waiting_fighter(char *p, int id);
 
-
 extern void refresh_moby_spatial_bounds(void *a0);
-
 
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
-/* 64-byte records indexed by g_l11_companion_record_index[0]. */
-typedef struct { int unused; int flags; char pad[56]; } Entry61308;
-extern Entry61308 g_carrier_entry_table[];
+extern CarrierEntryEntry g_carrier_entry_table[];
 extern char *g_moby_l11_table[] NOT_SDA __attribute__((sda));
 extern char *g_arena_camera_table[] NOT_SDA __attribute__((sda));
 /* Lower and upper bound of a random value. */
 extern float g_carrier_float_params[] NOT_SDA __attribute__((sda));
 extern char g_carrier_particle_c[] NOT_SDA __attribute__((sda));
 extern char g_carrier_particle_b[] NOT_SDA __attribute__((sda));
-extern char g_carrier_particle_a[] SDATA(D_L11_001B2358);
+extern char g_carrier_particle_a[] SDATA(g_carrier_particle_a);
 
 extern void gfx_draw_spinning_glow_sprites(char *p);
 
@@ -131,15 +127,11 @@ extern int g_arena_progress_level;
 extern void part_draw_billboard_sprite(char *a0, void *a1, void *a2, int a3, int t0, float f12,
                               float f13);
 
-
-extern CameraShake g_camera_l11_state;
-
+extern CameraSystem g_camera_l11_state;
 
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-
 extern int moby_spawn_linked(char *, int, float, float);
-
 
 extern void fighter_reset_to_idle(Moby *);
 extern void fighter_update_lock_on(Moby *);
@@ -333,7 +325,6 @@ void fighter_count_frame_check_contact(Moby *moby)
         moby->state_time = frame_count + 1;
     coll_sweep_from_object(moby, moby->position, 1.6f, 0x4000000, 1.0f, 1.0f, 0, 1, 0);
 }
-
 
 /* Same body as actor_update_loop_effect, with this function's own callees. */
 /* Starts or stops the lock-on on the target depending on the object's state. */
@@ -670,14 +661,14 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     *(long long *)(pkt + 120) = r;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l11_state.position[0] - *(float *)(pos + 0),
-                           g_camera_l11_state.position[1] - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l11_state.position[0]),
-                             g_camera_l11_state.position[2] - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l11_state.pos[0] - *(float *)(pos + 0),
+                           g_camera_l11_state.pos[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l11_state.pos[0]),
+                             g_camera_l11_state.pos[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
-    FastVecSub(off, &g_camera_l11_state.position[0], pos);
+    FastVecSub(off, &g_camera_l11_state.pos[0], pos);
     vec_scale_to_length(off, off, offset_scale);
 
     m[12] = *(float *)(pos + 0) + off[0];

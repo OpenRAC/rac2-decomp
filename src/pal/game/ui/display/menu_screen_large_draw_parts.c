@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
-
+#include "globals/menu_item_table_first.h"
 
 extern void Fd1c2476b_FUN_00336320(char *p);
 extern void Fd1c2476b_FUN_00336A78(char *p);
 extern void Fd1c2476b_FUN_003462A8(char *p);
 extern void Fd1c2476b_FUN_003463C8(char *p);
 extern void Fd1c2476b_FUN_003464D0(char *p);
-
 
 /* Draws the large menu screen parts when the menu is active. (PAL) */
 void gadget_screen_draw_pal(UiGadgetScreen *menu)
@@ -29,7 +28,6 @@ void gadget_screen_draw_pal(UiGadgetScreen *menu)
     Fd1c2476b_FUN_00336A78(&menu->group_titles[2]);
     Fd1c2476b_FUN_00336A78(&menu->group_titles[3]);
 }
-
 
 extern void *F5a9e4f98_FUN_003361A8(char *p);
 extern void *F5a9e4f98_FUN_003363D0(char *p);
@@ -59,14 +57,12 @@ void *weapon_screen_construct_pal(UiWeaponScreen *menu)
     return menu;
 }
 
-
 extern float *widget_get_position(char *);
 extern void widget_set_position(char *, float, float, float, float);
 typedef struct { int x; int y; } MenuLabelOffset;
-typedef struct { short a, b, c, id, e; } MenuGridEntry;
-extern MenuGridEntry g_menu_item_table_first[];
+extern MenuItemTableFirst g_menu_item_table_first[];
 extern u8 g_item_owned_flags[] __attribute__((section(".sdata")));
-extern u8 g_movie_seen_flags[] __attribute__((section(".sdata")));
+extern u8 g_weapon_mods_owned[] __attribute__((section(".sdata")));
 extern MenuLabelOffset g_menu_grid_movie_label_offset;
 extern void widget_set_visible(void *, int);
 extern void widget_set_visible(void *, int);
@@ -80,13 +76,13 @@ void weapon_screen_update_marks_pal(UiWeaponScreen *menu)
     float x, y, second_x, second_y;
     u8 *flags;
     int bits;
-    int index = g_menu_item_table_first[menu->column + menu->row * 4].id;
+    int index = g_menu_item_table_first[menu->column + menu->row * 4].unk_006;
 
     if (g_item_owned_flags[index] == 0)
         return;
     first_label = &menu->first_mark;
     label_offset = g_menu_grid_movie_label_offset;
-    flags = &g_movie_seen_flags[index];
+    flags = &g_weapon_mods_owned[index];
     second_label = &menu->second_mark;
     bits = flags[0] & 4;
     widget_set_visible(first_label, (flags[0] & 1) | (bits != 0));

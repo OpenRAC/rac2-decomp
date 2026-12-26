@@ -36,15 +36,15 @@ extern int g_gorn_course_marker_index __attribute__((sda));
 extern int g_gorn_course_miss_count __attribute__((sda));
 extern int g_gorn_path_waiting_flag __attribute__((sda));
 extern int D_L15_001B3698_1 __attribute__((sda));
-#define init D_L15_001B1534
-#define first D_L15_001B1584
-#define next D_L15_001B1588
-#define effect D_L15_001B158C
-#define oldHero D_L15_001B1590
-#define oldCamera D_L15_001B1594
-#define index D_L15_001B159C
-#define misses D_L15_001B15A4
-#define waiting D_L15_001B15C0
+#define init g_cutscene_l15_started_flag
+#define first g_gorn_path_first_node
+#define next g_gorn_path_next_node
+#define effect g_gorn_path_effect
+#define oldHero g_gorn_old_hero_value
+#define oldCamera g_gorn_old_camera_value
+#define index g_gorn_course_marker_index
+#define misses g_gorn_course_miss_count
+#define waiting g_gorn_path_waiting_flag
 #define count D_L15_001B3698_1
 
 /* Gorn path challenge: lays out ring markers along a route, scores the hero and camera passing each one, and ends the stage when they run out. */

@@ -21,12 +21,12 @@ extern float g_sweeper_bot_turn_range SDATA(D_L03_001B1B98) __attribute__((sda))
 extern float g_sweeper_bot_local_offset[4] SDATA(D_L03_001B1BB0) __attribute__((sda));
 extern u8 g_camera_pose_buffer[];
 extern u8 g_effect_descriptor_default[] NOT_SDA __attribute__((sda));
-extern float D_L03_001B1B98_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
+extern float g_sweeper_bot_turn_range_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
 extern int g_bot_hit_count;
 extern int g_bot_hit_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 extern u8 *g_linked_effect_records[] __attribute__((sda));
-extern u8 *D_L03_001B2B0C_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
+extern u8 *g_linked_effect_records_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
 extern u8 *g_collision_hit_result NOT_SDA;
 extern void sweeper_bot_update_core_us2(void *);
 extern void moby_set_state(void *,int,int);
@@ -77,7 +77,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         } else if(vec_distance_xy(moby->position,(g_hero.motion.pos))>24.0f && vars->idle_delay==0) moby_set_state(moby,1,0);
         break;
     case 2:
-        if(flag_set_second_pending(moby)) { float upper=D_L03_001B1B98_abs[1]; vars->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
+        if(flag_set_second_pending(moby)) { float upper=g_sweeper_bot_turn_range_abs[1]; vars->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
         if(vars->aim.found!=1) {
             moby_set_state(moby,3,1);
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
@@ -194,7 +194,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
     case 8:
         if(flag_is_third_pending_set(moby) && fast_dec_word_timer(&vars->timer_2D8)) {
             if(vars->home_cuboid!=-1) {
-                qcopy(&position,D_L03_001B2B0C_gp+vars->home_cuboid*128+0x30);
+                qcopy(&position,g_linked_effect_records_gp+vars->home_cuboid*128+0x30);
                 position.f[2]=coll_probe_ground_height_below(&position,0,0.5f); qcopy(&push_dir,&position);
                 push_dir.f[2]+=vars->move.radius+0.1f;
                 coll_test_point(&push_dir,0,moby,vars->move.radius);

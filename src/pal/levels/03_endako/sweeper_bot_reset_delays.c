@@ -2,9 +2,9 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "globals/path_entry_entry.h"
 
 /* sweeper_bot_reset_delays_pal, the PAL copy of sweeper_bot_reset_delays: the same C, where scale func_31BA30(0x28, 0x32); lit 0x6 becomes 0x5; rename func_31BA30 becomes math_random_int_range. */
-
 
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
  * further down this file, hence the prototypes that repeat their definition. */
@@ -19,14 +19,7 @@ typedef struct {
     u16 raw;
 } StreamEntry;
 
-/* Measured partial layouts; the original types and game roles are unknown. */
-typedef struct {
-    u32 field00;
-    u8 pad04[0x0C];
-    u8 field10[1];
-} Entry;
-
-extern Entry *g_path_l03_entry_table[];
+extern PathEntryEntry *g_path_l03_entry_table[];
 
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
@@ -43,7 +36,6 @@ void endako_boss_blend_parts(u8 *entity);
 
 /* hands every record of the stream at slot 0xAC to func_3A2F48 */
 /* appends one word to the level state's 30-entry table */
-
 
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */

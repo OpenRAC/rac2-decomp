@@ -9,12 +9,11 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/camera.h"
 
 extern int g_arena_l02_active_flag NOT_SDA;
 extern char *g_hit_l02_result NOT_SDA;
-typedef struct { float amount; int unk4; int time; int phase; char pad[0x10]; } ShakeSlot;
-typedef struct { char pad[0x160]; ShakeSlot slot[2]; } Shake;
-extern Shake g_camera_l02_state;
+extern CameraSystem g_camera_l02_state;
 extern u16 g_moby_link_id NOT_SDA;
 extern Vec4 g_camera_l02_position;
 extern int g_actor_stop_flag __attribute__((sda));
@@ -82,9 +81,9 @@ void UpdateCountdownExplosive(Moby *self) {
             shake = (24.0f - fast_vec_dist(&g_camera_l02_position, (self->position))) * 0.0062500006f;
             if (shake > 0.15f) shake = 0.15f; else if (shake < 0) shake = 0;
             if (shake != 0) {
-                g_camera_l02_state.slot[1].time = 90;
-                g_camera_l02_state.slot[0].phase = 0;
-                g_camera_l02_state.slot[1].amount = shake;
+                g_camera_l02_state.shake[2].frames = 90;
+                g_camera_l02_state.shake[0].frames_max = 0;
+                g_camera_l02_state.shake[2].amplitude = shake;
             }
         }
         coll_sweep_from_object(self, (float *)((self->position)), (float)self->state_time * 0.5f, 0x830000, 5.0f, 1.0f, 0, 1, 0);

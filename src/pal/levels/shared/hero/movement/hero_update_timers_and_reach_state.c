@@ -13,7 +13,7 @@ extern Hero g_hero_l01_state_block;
 extern int g_frame_counter_4;
 extern unsigned char *g_target_lists[];
 extern unsigned char g_sound_record_table_tail[];
-extern int D_L01_001A8F40_abs __asm__("D_L01_001A8F40");
+extern int g_hero_l01_control_mode_abs __asm__("D_L01_001A8F40");
 extern float g_hero_l01_reach_timer_b, g_hero_l01_reach_timer_a;
 extern unsigned char g_hero_reach_flag;
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
@@ -86,17 +86,17 @@ void hero_update_timers_and_reach_state_pal(void) {
     if (g_hero_l01_state_block.gravity_mode && !g_hero_l01_state_block.state.control_mode && g_hero_l01_state_block.grounded_frames && g_hero_l01_state_block.motion.full_speed<0.002f && g_hero_l01_state_block.motion.platform_speed<0.002f) qcopy(&g_hero_l01_state_block.motion, g_hero_l01_state_block.saved_pos);
     if (g_hero_l01_state_block.locked_on) g_hero_l01_state_block.not_locked_on_frames = 0;
     else g_hero_l01_state_block.not_locked_on_frames++;
-    if (!D_L01_001A8F40_abs) {
-        if (g_hero_l01_reach_timer_b>0) g_hero_l01_state_block.left_reach_frames++;
-        else g_hero_l01_state_block.left_reach_frames = 0;
-        if (g_hero_l01_state_block.left_reach_frames>100) {
+    if (!g_hero_l01_control_mode_abs) {
+        if (g_hero_l01_reach_timer_b>0) g_hero_l01_state_block.black_fade_frames++;
+        else g_hero_l01_state_block.black_fade_frames = 0;
+        if (g_hero_l01_state_block.black_fade_frames>100) {
             g_hero_l01_reach_timer_b = 0;
-            g_hero_l01_state_block.left_reach_frames = 0;
+            g_hero_l01_state_block.black_fade_frames = 0;
         }
-        if (g_hero_l01_reach_timer_a>0) g_hero_l01_state_block.right_reach_frames++;
-        else g_hero_l01_state_block.right_reach_frames = 0;
-        if (g_hero_l01_state_block.right_reach_frames>100) {
-            g_hero_l01_state_block.right_reach_frames = 0;
+        if (g_hero_l01_reach_timer_a>0) g_hero_l01_state_block.white_fade_frames++;
+        else g_hero_l01_state_block.white_fade_frames = 0;
+        if (g_hero_l01_state_block.white_fade_frames>100) {
+            g_hero_l01_state_block.white_fade_frames = 0;
             g_hero_l01_reach_timer_a = 0;
         }
     }

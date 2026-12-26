@@ -4,8 +4,8 @@
 #include "structs/hero.h"
 #include "game/math.h"
 #include "game/collision.h"
-typedef struct { s32 field00; u8 remainder[12]; } JobaPolygonHeaderView;
-extern JobaPolygonHeaderView *g_path_l11_table[];
+#include "globals/path_entry_data.h"
+extern PathEntryData *g_path_l11_table[];
 extern u8 *arena_get_center_point(u8 *);
 
 /* Rejects a target using the state polygons and class-dependent height limits. */

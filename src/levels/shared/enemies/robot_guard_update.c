@@ -13,7 +13,7 @@ typedef struct { float x, y, z, w; } L12Vector __attribute__((aligned(16)));
 
 
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
-extern int D_L12_001A79F0_GP SDATA(D_L12_001A79F0);
+extern int g_robot_kill_counter_gp SDATA(D_L12_001A79F0);
 extern u8 g_robot_guard_entry_flags[];
 extern int g_hero_l12_control_mode[3] __attribute__((sda));
 extern int g_robot_kill_counter[] __attribute__((sda));
@@ -69,7 +69,7 @@ void robot_guard_update(Moby *moby) {
         int value;
         if (g_object_flags.flags[(s16)id])
             goto destroy;
-        value = g_robot_guard_entry_flags[((s16)id >> 1) + (D_L12_001A79F0_GP << 10)];
+        value = g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter_gp << 10)];
         if (id & 1)
             value = (value >> 4) & 7;
         else
@@ -98,8 +98,8 @@ void robot_guard_update(Moby *moby) {
         if (state->saves_death) {
             u16 id = (u16)moby->uid;
             if (id & 1) {
-                if (((g_robot_guard_entry_flags[((s16)id >> 1) + (D_L12_001A79F0_GP << 10)] >> 4) & 7) != 7)
-                    g_robot_guard_entry_flags[((s16)id >> 1) + (D_L12_001A79F0_GP << 10)] += 0x10;
+                if (((g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter_gp << 10)] >> 4) & 7) != 7)
+                    g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter_gp << 10)] += 0x10;
             } else {
                 if ((g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter[0] << 10)] & 7) != 7)
                     g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter[0] << 10)]++;
@@ -121,7 +121,7 @@ void robot_guard_update(Moby *moby) {
             if (state->saves_death) {
                 u16 id = (u16)moby->uid;
                 if (id & 1) {
-                    u8 *entry = g_robot_guard_entry_flags + (((s16)id >> 1) + (D_L12_001A79F0_GP << 10));
+                    u8 *entry = g_robot_guard_entry_flags + (((s16)id >> 1) + (g_robot_kill_counter_gp << 10));
                     if (((*entry >> 4) & 7) != 7)
                         *entry += 0x10;
                 } else {

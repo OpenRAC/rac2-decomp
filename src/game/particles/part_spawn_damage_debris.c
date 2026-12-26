@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/audio.h"
+#include "structs/camera.h"
 
 #define PART_COUNT 15
 
@@ -17,10 +18,7 @@ typedef struct {
     s16 maximum;
 } DamageHealth;
 
-extern struct {
-    char pad[0x158];
-    float angle;
-} g_active_camera __attribute__((nosda));
+extern CameraSystem g_active_camera __attribute__((nosda));
 extern float g_debris_param __attribute__((sda));
 extern void moby_fade_out_update(Moby *moby);
 
@@ -69,7 +67,7 @@ int part_spawn_damage_debris(Moby *moby, DamageThresholds *damage, DamageHealth 
             if ((moby->parts_left & part_bit) && (health_fraction < damage->thresholds[i])) {
                 throw_angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f)
                                                * 0.017453294f /* to radians */,
-                                               g_active_camera.angle);
+                                               g_active_camera.rot[2]);
                 throw_speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f /* 1 / 60 */;
                 velocity[0] = FastCos(throw_angle) * throw_speed;
                 velocity[1] = FastSin(throw_angle) * throw_speed;

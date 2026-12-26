@@ -4,12 +4,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "globals/sparkle_triangle.h"
 
 extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
-
-typedef struct {
-    VecQuad corners[3];
-} Triangle;
 
 /* How fast it rises, in units per second squared. */
 extern float g_sparkle_l16_speed_min __attribute__((sda));
@@ -18,7 +15,7 @@ extern int g_sparkle_lifetime_min __attribute__((sda));
 extern int g_sparkle_lifetime_max[] __attribute__((sda));
 extern int g_sparkle_l16_color __attribute__((sda));
 extern int g_sparkle_field_b[] __attribute__((sda)); /* the colour of its other end (assumed) */
-extern Triangle g_sparkle_triangle; /* as the moby sees it */
+extern SparkleTriangle g_sparkle_triangle; /* as the moby sees it */
 extern char g_particle_template[] __attribute__((sda)); /* the velocity */
 
 /* Spawns a sparkle that rises from a random place in a triangle on a moby. */
@@ -26,7 +23,7 @@ void part_spawn_sparkle_in_triangle(Moby *moby)
 {
     float weights[4];
     VecQuad position[1], part[1];
-    Triangle triangle;
+    SparkleTriangle triangle;
     int life;
     float gravity, inverse_sum;
     Particle *particle;

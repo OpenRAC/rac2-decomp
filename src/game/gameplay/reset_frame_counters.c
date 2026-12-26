@@ -13,7 +13,13 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/moby.h"
-
+#include "globals/hero_moby_default.h"
+#include "globals/view_params.h"
+#include "globals/player_bolts.h"
+#include "globals/shop_close_table.h"
+#include "globals/shop_preview_data.h"
+#include "structs/disc_table.h"
+#include "structs/vendor.h"
 
 extern int g_frame_counter_a;
 
@@ -45,7 +51,6 @@ extern short g_frame_counter_short_d;
 
 extern short g_collectible_flags;
 
-
 /* Resident record reached through a fixed core symbol: the retail body keeps
    the base in a register and addresses every field by displacement. */
 #ifndef RAC2_T_RESIDENT138180_F2144BF3D
@@ -60,7 +65,6 @@ typedef struct {
     s32   i1A0;                 /* 0x1A0 */
 } PadInputView;
 #endif
-
 
 extern s32 g_level_idle_frame_counts[];
 
@@ -138,7 +142,6 @@ gated:
     }
 }
 
-
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
 #include "structs/camera.h"
@@ -146,10 +149,9 @@ gated:
 
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
 typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
-typedef struct { u8 pad[0xB0]; f32 scale; } CamView;
 
 extern CamList g_scene_playback_state;
-extern CamView g_view_params;
+extern ViewParams g_view_params;
 extern CameraSystem g_active_camera;
 extern u8 g_cheats;
 extern f32 g_cutscene_camera_scale;
@@ -172,9 +174,9 @@ u8 cutscene_apply_camera_key(void)
     key_values = key->w0;
     kind = key->kind;
     scale = key_values[3];
-    g_view_params.scale = scale;
+    g_view_params.fov = scale;
     if (g_cheats != 0)
-        g_view_params.scale = scale * g_cutscene_camera_scale;
+        g_view_params.fov = scale * g_cutscene_camera_scale;
     UpdateViewContext();
     qcopy(g_active_camera.pos, key);
     sceVu0UnitMatrix(basis);
@@ -232,22 +234,13 @@ extern void mpeg_begin_movie_playback(int sector, int size, int file, int mode, 
 extern int g_movie_size;
 extern int g_loader_movie[];
 extern unsigned char g_language[] __attribute__((sda));
-/* The table of contents read into 0x14B540: a base sector, then sector/size pairs, two per
-   entry. The extent of the pairs is not known, so the buffer stays incomplete. */
-typedef struct { int sector; int size; } TocFile;
-typedef struct {
-    int header;
-    int base;
-    TocFile files[0];
-} Toc;
-extern char g_copy_setup_data[];
-#define TOC_002F5D40 ((Toc *)g_copy_setup_data)
+extern DiscTable g_disc_table;
 
 /* Hands entry n of the table of contents to mpeg_begin_movie_playback; n < 0 only clears g_movie_size.
    Marks n in the shared flag table (bit n & 0x1F of the word at n >> 2, below 0xB1) and
    passes the entry's second file (sector relative to the base, size), the entry itself,
    g_language or 0 when g_loader_movie[0] is set, and whether n is 0xBF. */
-extern int g_request_flag_table[];
+extern int g_scene_played_bits[];
 extern void req_mark_queued_in_flag_table(void *);
 
 /* Starts movie `movie_id`: marks it in the request flag table and passes its sector, size and
@@ -267,16 +260,15 @@ void mpeg_start_movie_from_toc(int movie_id)
         flag = 1;
     if ((unsigned)movie_id < 0xB1) {
         int mask = 1 << (movie_id & 31);
-        g_request_flag_table[(unsigned)movie_id >> 2] |= mask;
+        g_scene_played_bits[(unsigned)movie_id >> 2] |= mask;
     }
     req_mark_queued_in_flag_table(g_loader_movie);
-    mpeg_begin_movie_playback(TOC_002F5D40->files[index * 2 + 1].sector + TOC_002F5D40->base,
-                  TOC_002F5D40->files[index * 2 + 1].size,
-                  (int)&TOC_002F5D40->files[index * 2],
+    mpeg_begin_movie_playback(g_disc_table.movies[index * 2 + 1].sector + g_disc_table.movies_base,
+                  g_disc_table.movies[index * 2 + 1].size,
+                  (int)&g_disc_table.movies[index * 2],
                   g_loader_movie[0] ? 0 : g_language[0], flag);
 }
 #undef TOC_002F5D40
-
 
 extern int g_loader_state_word;
 extern int g_movie_music_stream;
@@ -392,7 +384,7 @@ void mpeg_play_movie(void)
         int *descriptor;
         descriptor = g_movie_play_file_entry;
         if (descriptor != 0 && descriptor[0] != 0) {
-            load_read_disc_with_pause(chunk_buffer,descriptor[0] + ((Toc *)g_copy_setup_data)->base,(descriptor[1] + 2047)/2048);
+            load_read_disc_with_pause(chunk_buffer,descriptor[0] + g_disc_table.movies_base,(descriptor[1] + 2047)/2048);
             g_movie_chunk_state[0x4C/4] = (int)chunk_buffer;
             g_movie_chunk_state[0x34/4] = 0;
         } else {
@@ -407,16 +399,16 @@ void mpeg_play_movie(void)
             g_movie_request_queue[0]++;
             if (g_movie_request_queue[0] >= 25) g_movie_request_queue[0] = 1;
             toc_index = cutscene_map_id_to_index(stream->frames[g_movie_request_queue[0]]);
-            g_movie_play_sector = ((Toc *)g_copy_setup_data)->files[toc_index * 2 + 1].sector + ((Toc *)g_copy_setup_data)->base;
-            g_movie_next_size = ((Toc *)g_copy_setup_data)->files[toc_index * 2 + 1].size;
+            g_movie_play_sector = g_disc_table.movies[toc_index * 2 + 1].sector + g_disc_table.movies_base;
+            g_movie_next_size = g_disc_table.movies[toc_index * 2 + 1].size;
         } else if (stream->active == 0) {
             finished = 1;
         } else {
             req_pop_queue(stream,&queued_movie_id,&queue_status);
             if (queue_status == 0) {
                 toc_index = cutscene_map_id_to_index(queued_movie_id);
-                g_movie_play_sector = ((Toc *)g_copy_setup_data)->files[toc_index * 2 + 1].sector + ((Toc *)g_copy_setup_data)->base;
-                g_movie_next_size = ((Toc *)g_copy_setup_data)->files[toc_index * 2 + 1].size;
+                g_movie_play_sector = g_disc_table.movies[toc_index * 2 + 1].sector + g_disc_table.movies_base;
+                g_movie_next_size = g_disc_table.movies[toc_index * 2 + 1].size;
             } else if (queue_status == 1) {
                 finished = 1;
             }
@@ -436,10 +428,8 @@ void mpeg_play_movie(void)
     else request_end_slot(0,0);
 }
 
-
 /* Flags the current menu entry when it is valid, then calls a follow-up routine. */
 void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } data_set_small_value_and_refresh(0, 0); }
-
 
 /* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
 typedef union {
@@ -447,19 +437,18 @@ typedef union {
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
 } F6510Record;
 typedef struct { int type; char pad[12]; int locked; int active; } F6510Row;
-typedef struct { char pad[0x80]; int selected; char pad84[0xBC]; F6510Row rows[1]; } F6510State;
-extern F6510State g_purchase_menu_model;
+extern VendorState g_level_vendor_state;
 
 /* Returns the price of the selected shop entry: a weapon upgrade's cost, or a table price. */
 int GetSelectedShopItemPrice(void)
 {
     F6510Record local;
-    int offset = g_purchase_menu_model.selected * 24;
+    int offset = g_level_vendor_state.selected * 24;
     int result = 0;
 
-    if (*(int *)((char *)&g_purchase_menu_model + offset + 0x154) != 0) {
+    if (*(int *)((char *)&g_level_vendor_state + offset + 0x154) != 0) {
         int is_special = 0;
-        switch (*(int *)((char *)&g_purchase_menu_model + offset + 0x140)) {
+        switch (*(int *)((char *)&g_level_vendor_state + offset + 0x140)) {
         case 12:
         case 14:
         case 17:
@@ -471,24 +460,22 @@ int GetSelectedShopItemPrice(void)
             break;
         }
         if (is_special) {
-            if (help_copy_record_at_depth(&local, *(int *)((char *)&g_purchase_menu_model + g_purchase_menu_model.selected * 24 + 0x140), 1))
+            if (help_copy_record_at_depth(&local, g_level_vendor_state.rows.items[g_level_vendor_state.selected].item, 1))
                 result = local.fields.value;
         } else {
-            if (help_copy_record_at_depth(&local, *(int *)((char *)&g_purchase_menu_model + g_purchase_menu_model.selected * 24 + 0x140), 2))
+            if (help_copy_record_at_depth(&local, g_level_vendor_state.rows.items[g_level_vendor_state.selected].item, 2))
                 result = local.fields.value;
         }
-    } else if (*(int *)((char *)&g_purchase_menu_model + offset + 0x150) == 0) {
-        result = (&g_weapon_l00_table[g_item_slot_to_record[*(int *)((char *)&g_purchase_menu_model + offset + 0x140)]])->price;
+    } else if (*(int *)((char *)&g_level_vendor_state + offset + 0x150) == 0) {
+        result = (&g_weapon_l00_table[g_item_slot_to_record[*(int *)((char *)&g_level_vendor_state + offset + 0x140)]])->price;
     }
     return result;
 }
 
-
-extern unsigned char g_movie_channel_flags[] MACRO_ADDR;
+extern unsigned char g_weapon_mods_for_sale[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-typedef struct { char pad[0x140]; int rows[96][4]; int count; } F73StateType;
-extern F73StateType D_0021F240_rows __asm__("D_0021F240");
+extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
+extern VendorState g_vendor_menu_state;
 extern int shop_row_field_matches_value(int owner, int key, int channel);
 extern int g_movie_state_words[];
 
@@ -504,15 +491,15 @@ void BuildShopChannelList(void)
                 for (channel = 0; channel < 3; channel++) {
                     if (shop_row_field_matches_value(g_current_map_index, key, channel) == 0) {
                         switch (channel) {
-                        case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
-                        case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
-                        case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
+                        case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[0]; break;
+                        case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[1]; break;
+                        case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[2]; break;
                         default: available = 0; break;
                         }
                         if (!available) continue;
                         if (!flag_is_byte_set()) continue;
                     }
-                    g_movie_channel_flags[key] |= 1 << channel;
+                    g_weapon_mods_for_sale[key] |= 1 << channel;
                 }
             }
         }
@@ -527,34 +514,34 @@ void BuildShopChannelList(void)
             for (channel = 0; channel < 3; channel++) {
                 {
                     unsigned int mask = 1U << channel;
-                    if (!(g_movie_channel_flags[key] & mask)) continue;
+                    if (!(g_weapon_mods_for_sale[key] & mask)) continue;
                 }
                 switch (channel) {
-                case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
-                case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
-                case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
+                case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[0]; break;
+                case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[1]; break;
+                case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[2]; break;
                 default: available = 0; break;
                 }
                 if (!available) continue;
                 {
                     unsigned char mask = 1 << (channel * 2);
-                    if (g_movie_seen_flags[key] & mask) continue;
+                    if (g_weapon_mods_owned[key] & mask) continue;
                 }
-                D_0021F240_rows.rows[D_0021F240_rows.count][0] = channel;
+                g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].mod = channel;
                 {
                     int stored_value;
                     switch (channel) {
-                    case 0: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
-                    case 1: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
-                    case 2: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
+                    case 0: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[0]; break;
+                    case 1: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[1]; break;
+                    case 2: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->mod_prices[2]; break;
                     default: stored_value = 0; break;
                     }
-                    D_0021F240_rows.rows[D_0021F240_rows.count][2] = stored_value;
+                    g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].price = stored_value;
                 }
                 entry = (char *)&g_weapon_table[g_item_slot_to_record[key]];
-                D_0021F240_rows.rows[D_0021F240_rows.count][1] = key;
-                D_0021F240_rows.rows[D_0021F240_rows.count][3] = *(int *)(entry + 0x14);
-                ++D_0021F240_rows.count;
+                g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].item = key;
+                g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].oclass = *(int *)(entry + 0x14);
+                ++g_vendor_menu_state.row_count;
             }
         }
     }
@@ -567,27 +554,20 @@ extern const char g_str_shop_message_format[];
 /* Puts a line of text into the shop's message box. */
 void shop_set_message_text(void *text) { sprintf(g_shop_message_box.destination, g_str_shop_message_format, text); g_shop_message_box.clear = 0; }
 
-
-typedef struct { VecQuad a, b, c; } Three;
-typedef struct { int words[5]; } Five;
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
-typedef struct { char *moby; char pad4[0x14]; int a; char pad1C[0x14]; int b; } HeroMenu;
-extern Shop g_vendor_menu_state;
+extern VendorState g_vendor_menu_state;
 extern char g_shop_saved_state[];
 /* Its address is one `la` (assembler lui/addiu pair), not a split %hi/%lo: retail
    schedules the pair as one insn ahead of dst + 0x220. */
-extern Three g_shop_preview_data MACRO_ADDR;
+extern ShopPreviewData g_shop_preview_data MACRO_ADDR;
 extern float g_shop_zoom_a __attribute__((sda));
 extern float g_shop_zoom_b __attribute__((sda));
 extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g_shop_alt_color_g, g_shop_alt_color_b;
 extern int g_shop_sub_menu_flag __attribute__((sda));
 extern int g_shop_bolts_level_override __attribute__((sda));
 extern unsigned short g_shop_bolts_level_alt __attribute__((sda)), g_shop_saved_bolts_level __attribute__((sda));
-/* 0x40-byte block that level_restart_keep_progress saves and restores whole. */
-typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
-extern Settings g_player_bolts MACRO_ADDR;
-extern Five g_shop_close_table;
-extern HeroMenu g_hero_moby_default;
+extern PlayerBolts g_player_bolts MACRO_ADDR;
+extern ShopCloseTable g_shop_close_table;
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_equipment_bits;
 extern unsigned short g_hero_texture_bits;
 
@@ -595,18 +575,18 @@ extern unsigned short g_hero_texture_bits;
    for armor or equipment. */
 void shop_close_sub_menu(void)
 {
-    Shop *shop = &g_vendor_menu_state;
-    Five table;
+    VendorState *shop = &g_vendor_menu_state;
+    ShopCloseTable table;
     gfx_select_packet_buffer_setup();
     PlayMobySound(5, 17, shop->moby);
-    if (shop->restore) {
-        qcopy(g_shop_saved_state, &shop->saved);
+    if (shop->is_portable) {
+        qcopy(g_shop_saved_state, &shop->camera_rot.q);
         { VecQuad *dst = (VecQuad *)(g_shop_saved_state + 0x220);
-          Three *src = &g_shop_preview_data;
-          dst[0] = src->a; dst[1] = src->b; dst[2] = src->c; }
+          ShopPreviewData *src = &g_shop_preview_data;
+          dst[0] = src->unk_000; dst[1] = src->unk_010; dst[2] = src->unk_020; }
     }
     *(unsigned short *)(shop->moby + 0x34) |= 0x100;
-    g_vendor_menu_state.state = 2;
+    g_vendor_menu_state.step = 2;
     g_shop_zoom_a = 1.0f;
     g_shop_zoom_b = 1.1f;
     g_shop_sub_menu_flag = 0;
@@ -618,116 +598,106 @@ void shop_close_sub_menu(void)
         if (g_shop_bolts_level_override) g_player_bolts.level = g_shop_bolts_level_alt; else g_player_bolts.level = g_shop_saved_bolts_level;
         tex_load_level_pack(g_player_bolts.level);
         table = g_shop_close_table;
-        if (g_shop_bolts_level_override) resident_msg_box_init_short_alt(GetLocalizedString(table.words[g_player_bolts.level]), -1);
+        if (g_shop_bolts_level_override) resident_msg_box_init_short_alt(GetLocalizedString(table.unk_000[g_player_bolts.level]), -1);
     }
     if (g_vendor_menu_state.mode == 2) {
-        if (g_hero_moby_default.a != g_equipment_bits) {
+        if (g_hero_moby_default.format != g_equipment_bits) {
             Moby *moby;
             load_disc_table_entry_for_draw(g_equipment_bits & 3);
-            moby = g_hero_moby_default.moby;
+            moby = g_hero_moby_default.object;
             if (moby && moby->collision) moby->collision = moby->pclass->collision;
         }
-        if (g_hero_moby_default.b != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
+        if (g_hero_moby_default.audio != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
         SpawnEquipmentPieces(0);
     }
 }
-
 
 extern int g_shop_right_hold_timer, g_shop_left_hold_timer;
 extern int g_shop_prev_buttons __attribute__((sda));
 extern int g_item_ammo_counts[];
 extern void shop_close_sub_menu(void);
 
-typedef struct { int id, kind; int fields[4]; } ShopRow_93;
-typedef struct {
-    char pad0[0x28]; char *moby; char pad2C[0x24];
-    int mode; char pad54[0x18]; int scroll;
-    char pad70[8]; int handle; char pad7C[4]; int selected;
-    int busy; int animated; char pad8C[4]; int animation;
-    char pad94[0xAC]; ShopRow_93 rows[64]; int count;
-} ShopInput_93;
-extern ShopInput_93 F93State __asm__("D_0021F240");
 typedef struct { char pad[0x1C4]; int buttons; } Input_93;
 /* Handles the shop menu buttons: scroll up and down, buy or select, and leave. */
 void UpdateShopMenuInput(void)
 {
-    ShopInput_93 *state = &F93State;
+    VendorState *state = &g_vendor_menu_state;
     int cost;
     WeaponRow *record;
-    if (state->busy) return;
+    if (state->buy_step) return;
     {
         Input_93 *input = (Input_93 *)&g_pad_state;
         if ((input->buttons & 0x2000) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
-            if (state->scroll < 57) {
+            if (state->row_scroll < 57) {
                 int moved = 0;
-                if (state->selected < state->count - 1) {
+                if (state->selected < state->row_count - 1) {
                     ++state->selected;
                     moved = 1;
                 }
                 if (moved) {
-                    if (state->animated) {
+                    if (state->models_ready) {
                         int animation = 3;
                         if (state->mode != 2) animation = 1;
-                        state->animation = animation;
+                        state->change_step = animation;
                     }
-                    state->scroll += 56;
+                    state->row_scroll += 56;
                     PlayMobySound(1, 17, state->moby);
-                    if (state->handle != -1) {
+                    if (state->ammo_hud != -1) {
                         if (state->mode == 0)
-                            set_animation_parameter(state->handle, 0);
+                            set_animation_parameter(state->ammo_hud, 0);
                     }
-                    F93State.handle = -1;
+                    g_vendor_menu_state.ammo_hud = -1;
                 }
             }
         }
     }
     {
         Input_93 *input = (Input_93 *)&g_pad_state;
-        ShopInput_93 *state;
+        VendorState *state;
         if ((input->buttons & 0x8000) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
-            state = &F93State;
-            if (state->scroll >= -56) {
+            state = &g_vendor_menu_state;
+            if (state->row_scroll >= -56) {
                 int moved = 0;
                 if (state->selected > 0) {
                     --state->selected;
                     moved = 1;
                 }
                 if (moved) {
-                    if (state->animated) {
+                    if (state->models_ready) {
                         int animation = 3;
                         if (state->mode != 2) animation = 1;
-                        state->animation = animation;
+                        state->change_step = animation;
                     }
-                    state->scroll -= 56;
+                    state->row_scroll -= 56;
                     PlayMobySound(1, 17, state->moby);
-                    if (state->handle != -1) {
+                    if (state->ammo_hud != -1) {
                         if (state->mode == 0)
-                            set_animation_parameter(state->handle, 0);
+                            set_animation_parameter(state->ammo_hud, 0);
                     }
-                    F93State.handle = -1;
+                    g_vendor_menu_state.ammo_hud = -1;
                 }
             }
         }
     }
     {
         Input_93 *input = (Input_93 *)&g_pad_state;
-        ShopInput_93 *state;
-        if (((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && F93State.mode != 3) ||
-            ((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && F93State.mode == 3 &&
-             *(int *)((char *)&F93State + 0x144 + F93State.selected * 12) != 0)) {
-                state = &F93State;
+        VendorState *state;
+        if (((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
+            ((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
+             g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].price != 0)) {
+                state = &g_vendor_menu_state;
                 if (state->mode == 0) {
-                    int stride = sizeof(ShopRow_93);
-                    int *kinds = &state->rows[0].kind;
+                    int stride = sizeof(VendorItemRow);
+                    int *kinds = &state->rows.items[0].is_ammo;
                     if (*(int *)((char *)kinds + state->selected * stride) == 0) {
                         cost = GetSelectedShopItemPrice();
                         if ((*(int *)&g_player_bolts) >= cost) goto activate;
                     }
                     if (*(int *)((char *)kinds + state->selected * stride) != 1) goto rejected;
                     {
-                        int id = state->rows[state->selected].id;
+                        int id = state->rows.items[state->selected].item;
                         int owned = g_item_ammo_counts[id];
                         record = (char *)&g_weapon_table[g_item_slot_to_record[id]];
                         if (owned >= record->max_ammo) goto rejected;
@@ -736,14 +706,14 @@ void UpdateShopMenuInput(void)
                 }
 activate:
                 {
-                    ShopInput_93 *active = &F93State;
-                    if (active->animated) active->animation = 1;
-                    active->busy = 1;
+                    VendorState *active = &g_vendor_menu_state;
+                    if (active->models_ready) active->change_step = 1;
+                    active->buy_step = 1;
                     PlayMobySound(0, 17, active->moby);
                     goto finish;
                 }
 rejected:
-                PlayMobySound(2, 17, F93State.moby);
+                PlayMobySound(2, 17, g_vendor_menu_state.moby);
         }
     }
 finish:
@@ -757,7 +727,6 @@ void shop_run_menu_input(void)
 {
     UpdateShopMenuInput();
 }
-
 
 /* One font glyph: its texture cell, its top offset and its advance. */
 typedef struct { u8 u, v; signed char top, adv; } Glyph;
@@ -774,7 +743,7 @@ void draw_large_text_edge_faded(u64 color, u8 *text, int limit, float x, float y
     u32 colors[4];
     u32 gray[4];
     Glyph *glyphs;
-    Shop *shop = &g_vendor_menu_state;
+    VendorState *shop = &g_vendor_menu_state;
     Glyph *glyph;
     u64 texture;
     int count = 0;

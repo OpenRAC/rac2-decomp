@@ -3,6 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "globals/moby_spawn_state_flags_b.h"
 /* update_tabora_chase_enemy_ai_pal, the PAL copy of UpdateTaboraChaseEnemyAI: the same C, where nine math_random_int_range results take the 50 Hz
    scale, 0.0027222f becomes 0.00392f, 600 becomes 500 and the 360 limit becomes 300. */
 #include "common.h"
@@ -28,8 +29,7 @@ extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst_pal(v
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern u8 g_str_effect_name[] MACRO_ADDR;
-typedef struct { u8 pad[0x464]; u8 flags[0]; } MobyFlags;
-extern MobyFlags g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern u8 g_moby_group_flags[],g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;

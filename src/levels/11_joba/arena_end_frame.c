@@ -11,19 +11,16 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "globals/path_entry_data.h"
+#include "structs/camera.h"
 
-/* Dispatches an indexed polygon query through the already integrated helper. */
-typedef struct { s32 field00; u8 remainder[12]; } JobaPolygonHeaderView;
-
-extern JobaPolygonHeaderView *g_path_l11_table[];
-
+extern PathEntryData *g_path_l11_table[];
 
 /* Consumes one positive counter selected by the measured class identifier. */
 typedef struct {
     u8 prefix[0xe0];
     s32 fielde0, fielde4, fielde8, fieldec, fieldf0, fieldf4;
 } JobaClassCounterView;
-
 
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
 extern u8 g_moby_l11_script_data_2[];
@@ -211,7 +208,6 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
     return 0;
 }
 
-
 /* Walks the state's 0x120 slots in order and renews each live entry through the two shared helpers. */
 
 extern void moby_reset_scale_switch_state3(s32);
@@ -338,21 +334,17 @@ void arena_run_member_handlers(Moby *obj)
 
 /* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
 
-
-/* arms the one-shot flag block when it is idle and the state agrees */
-typedef struct { u8 pad[0x284]; s32 field284; s32 field288; } JobaFlagBlockView;
-
-extern JobaFlagBlockView g_camera_l11_state;
+extern CameraSystem g_camera_l11_state;
 
 /* Remembers which boss is in charge of the arena music and its health bar. */
 void arena_set_boss_owner(Moby *object, s32 value) {
     JobaArenaVars *state = object->pvars;
-    if (g_camera_l11_state.field284 == (s32)state->watched_enemy) {
-        g_camera_l11_state.field284 = 0;
+    if (g_camera_l11_state.follow.look_moby == (s32)state->watched_enemy) {
+        g_camera_l11_state.follow.look_moby = 0;
     }
-    if (value != 0 && g_camera_l11_state.field284 == 0) {
-        g_camera_l11_state.field284 = value;
-        g_camera_l11_state.field288 = 0;
+    if (value != 0 && g_camera_l11_state.follow.look_moby == 0) {
+        g_camera_l11_state.follow.look_moby = value;
+        g_camera_l11_state.follow.look_frames = 0;
     }
     *(s32 *)&state->watched_enemy = value;
 }
@@ -371,13 +363,13 @@ u8 *arena_get_center_point(Moby *object) {
 s32 arena_is_point_in_polygon(Moby *object, f32 *point) {
     JobaArenaVars *state = object->pvars;
     s32 index = state->current_door;
-    JobaPolygonHeaderView *header;
+    PathEntryData *header;
     s32 result;
     if (index == -1) {
         result = 0;
     } else {
         header = g_path_l11_table[index];
-        result = point_in_path_xy(point, (f32 *)(header + 1), header->field00);
+        result = point_in_path_xy(point, (f32 *)(header + 1), header->count);
     }
     return result;
 }
@@ -537,7 +529,6 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
         }
     }
 }
-
 
 /* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
    (1 -> 0) of the state of every entity of the four measured classes and reports its class to
@@ -723,7 +714,6 @@ void arena_update_fighters_inside(Moby *object) {
 
 /* arena_is_entity_far_in_direction is defined in its dedicated source unit. */
 
-
 /* Runs moby_finish_release_child on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* Runs the same helper on every member of the two spawn point groups. */
@@ -810,7 +800,6 @@ challenge_12:
 def:
     return 0x2F66;
 }
-
 
 /* Claims the shared call slot for the state entry the caller's class identifier
    selects, unless the slot is already busy or waiting. */

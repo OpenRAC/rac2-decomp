@@ -14,11 +14,11 @@
 extern u8 g_snd_command_buffer0[], g_snd_command_buffer1[];
 extern u8 g_snd_buffer_a[], g_snd_buffer_b[], g_snd_buffer_c[], g_snd_buffer_d[];
 extern u8 *g_snd_command_buffers[] SDATA(D_001A74A0) __attribute__((sda));
-extern u8 *D_001A74A0_pair[] __asm__("D_001A74A0") __attribute__((sda));
+extern u8 *g_snd_command_buffers_pair[] __asm__("D_001A74A0") __attribute__((sda));
 extern u8 *g_snd_callback_tables[] SDATA(D_001A74B0) __attribute__((sda));
-extern u8 *D_001A74B0_pair[] __asm__("D_001A74B0") __attribute__((sda));
+extern u8 *g_snd_callback_tables_pair[] __asm__("D_001A74B0") __attribute__((sda));
 extern u8 *g_snd_reply_buffers[] SDATA(D_001A74B8) __attribute__((sda));
-extern u8 *D_001A74B8_pair[] __asm__("D_001A74B8") __attribute__((sda));
+extern u8 *g_snd_reply_buffers_pair[] __asm__("D_001A74B8") __attribute__((sda));
 extern int g_snd_quiet_flag[] SDATA(D_001A74F8) __attribute__((sda));
 extern int g_snd_cd_read_active[] SDATA(D_001A74C8) __attribute__((sda));
 extern int g_snd_cd_read_callback[] SDATA(D_001A74D0) __attribute__((sda));
@@ -82,11 +82,11 @@ int snd_StartSoundSystem(int options)
     u8 *const command_buffer0 = g_snd_command_buffer0;
 
     g_snd_command_buffers[0] = command_buffer0;
-    D_001A74A0_pair[1] = command_buffer1;
+    g_snd_command_buffers_pair[1] = command_buffer1;
     g_snd_reply_buffers[0] = g_snd_buffer_c;
-    D_001A74B8_pair[1] = g_snd_buffer_d;
+    g_snd_reply_buffers_pair[1] = g_snd_buffer_d;
     g_snd_callback_tables[0] = g_snd_buffer_a;
-    D_001A74B0_pair[1] = g_snd_buffer_b;
+    g_snd_callback_tables_pair[1] = g_snd_buffer_b;
     if (options & 2)
         g_snd_quiet_flag[0] = 1;
     else

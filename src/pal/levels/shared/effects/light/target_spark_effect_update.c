@@ -2,6 +2,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/target_spark_slots.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,12 +12,7 @@ extern void tumbling_pieces_update_pal(void *);
 extern void target_apply_slot_color(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
 extern int coll_process_hit(void *, int, void *, int, float);
-typedef struct {
-    char data[0x18];
-    char *target;
-    char end[0x14];
-} ParticleEffectSlot;
-extern ParticleEffectSlot g_target_spark_slots[];
+extern TargetSparkSlots g_target_spark_slots[];
 extern char *g_target_spark_hit_mobys[];
 
 /* Keeps up to 30 tracked targets lit with colour changes and little sparks, and cleans each one up when its target is gone (PAL: 0.25132746 rad turn per tick, 50 Hz). */

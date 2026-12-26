@@ -7,6 +7,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/disc_table.h"
 
 typedef struct {
     char reserved[0xE0];
@@ -53,18 +54,10 @@ typedef struct {
     char reserved280[8];
     int slots[5], ids[5], selected, sizes[5];
 } MapState;
-typedef struct { int offset, size; } MapEntry;
-typedef struct {
-    char reserved[0x36C];
-    int base;
-    char reserved370[0x14F0 - 0x370];
-    MapEntry maps[28];
-    MapEntry alt_maps[28];
-} MapDisc;
 extern MapState g_map_overlay_state;
-extern MapDisc g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern char g_page_planet_missions[], g_page_map_missions[], g_loader_movie[];
-extern int g_request_flag_table[];
+extern int g_scene_played_bits[];
 extern int g_vram_frame_base __attribute__((sda));
 extern int g_loader_state_word;
 extern int D_001A7478_sda __attribute__((sda));
@@ -114,7 +107,7 @@ close_map:
             {
                 unsigned int word = (unsigned)g_map_overlay_state.level >> 2;
                 int bit = 1 << (g_map_overlay_state.level & 0x1F);
-                if (!(g_request_flag_table[word] & bit)) goto close_map;
+                if (!(g_scene_played_bits[word] & bit)) goto close_map;
             }
             g_vram_frame_base = g_menu_system.saved_texture_start;
             menu_restore_saved_screen_image(0);
@@ -206,9 +199,9 @@ close_map:
                     if (next_map & 256) {
                         int *size;
                         int sector, origin, read_buffer, sectors;
-                        origin = g_copy_setup_data.base;
-                        sector = g_copy_setup_data.alt_maps[next_map ^ 256].offset;
-                        size = &g_copy_setup_data.alt_maps[next_map ^ 256].size;
+                        origin = g_disc_table.menu_base;
+                        sector = g_disc_table.full_maps[next_map ^ 256].sector;
+                        size = &g_disc_table.full_maps[next_map ^ 256].size;
                         read_buffer = g_map_overlay_state.slots[stream_slot];
                         sectors = *size;
                         load_start_disc_read(read_buffer, sector + origin, sectors);
@@ -216,9 +209,9 @@ close_map:
                     } else {
                         int *size;
                         int sector, origin, read_buffer, sectors;
-                        origin = g_copy_setup_data.base;
-                        sector = g_copy_setup_data.maps[next_map].offset;
-                        size = &g_copy_setup_data.maps[next_map].size;
+                        origin = g_disc_table.menu_base;
+                        sector = g_disc_table.maps[next_map].sector;
+                        size = &g_disc_table.maps[next_map].size;
                         read_buffer = g_map_overlay_state.slots[stream_slot];
                         sectors = *size;
                         load_start_disc_read(read_buffer, sector + origin, sectors);

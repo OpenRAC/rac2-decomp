@@ -4,13 +4,10 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "structs/flight_motion.h"
+#include "globals/follower_tuning_entry.h"
 
-/* follower_clamp_range_spawn_sparks in its own unit, so that its call to scene_get_state_word (C in math_split_time_into_parts.c)
-   is a plain external call. */
-
-typedef struct { float lim; char pad[0x2c]; float v[4]; char pad2[0x40]; } Rec128;
 /* Retail loads this pointer with the assembler's lui/lw macro (lui into the destination). */
-extern Rec128 *g_follower_tuning_table[] __attribute__((sda));
+extern FollowerTuningEntry *g_follower_tuning_table[] __attribute__((sda));
 extern int g_moby_motion_state_words[];
 /* The three floats come before the last int ($f14 is set before $t2 at every call). */
 extern void *part_spawn_ground_effect(void *, unsigned int, float, float, unsigned int, unsigned int, s32, float *, float, s32);
@@ -27,13 +24,13 @@ void follower_clamp_range_spawn_sparks(Moby *owner)
     float dist;
     float maxDist;
     int i;
-    Rec128 *tuning;
+    FollowerTuningEntry *tuning;
     float *tuneVec;
 
     vars = moby_get_motion_data(owner);
     if (vars != 0 && !scene_get_state_word() && follower_get_state(owner) != 2) {
         tuning = &g_follower_tuning_table[0][g_moby_motion_state_words[0]];
-        tuneVec = tuning->v;
+        tuneVec = tuning->unk_030;
         FastVecSub(offset, owner->position, tuneVec);
         dist = FastVecLength(offset);
         radius = owner->bsphere[3] * 0.00097656f;

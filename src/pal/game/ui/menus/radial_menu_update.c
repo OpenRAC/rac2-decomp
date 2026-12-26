@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/audio.h"
+#include "structs/pad.h"
 
 typedef struct { float x, y; } Pair;
 typedef struct { int value; } MenuColor;
@@ -15,7 +16,7 @@ typedef struct { Item *items; } Items;
 extern Items *g_radial_menu_pages;
 extern UiState *g_ui;
 extern int g_help_entry_state[];
-extern struct { char pad[0x1C4]; int buttons; } g_pad_state;
+extern PadState g_pad_state;
 extern void menu_set_word_40_pal(void *, int);
 extern void quick_select_screen_move_weapon(void *, int);
 extern void quick_select_screen_move_gadget(void *, int);
@@ -108,7 +109,7 @@ int radial_menu_update_pal(UiQuickSelectScreen *self, int buttons)
         case 1: quick_select_screen_move_gadget(self,buttons); break;
         }
     }
-    if (g_pad_state.buttons&12) math_ping_pong_blend_values_pal(0,0,1,0,1);
+    if (g_pad_state.pressed_unmasked&12) math_ping_pong_blend_values_pal(0,0,1,0,1);
     {
         int *p=widget_get_colors(&self->ring_cursor);
         *p=math_ping_pong_blend_values_pal(0x60442D00,0x70FFFEED,20,0,0);

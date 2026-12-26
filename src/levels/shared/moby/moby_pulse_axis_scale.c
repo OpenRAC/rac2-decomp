@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "pvars/color.h"
 #include "pvars/emit_explosion_particles.h"
 #include "pvars/homing_shot.h"
@@ -13,6 +12,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/particles.h"
+#include "structs/camera.h"
 
 /* gfx_draw_flash_quad: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
@@ -31,7 +31,6 @@ extern Vec4 g_billboard_corner_table[4];
    ordinary flow, which the assembler only selects from a bare symbol operand. */
 extern char *D_L00_001B2BB4_1 __attribute__((sda));
 
-
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -45,18 +44,15 @@ typedef struct AnalysisConditionalContext {
     unsigned int active_24;
 } AnalysisConditionalContext;
 
-
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
-
 
 extern void RenderTwoLayerEffectStrip(char *);
 
 extern void vaporizer_bolt_draw_beam_rings(char *);
 
 extern void vaporizer_bolt_draw_sparks(char *);
-
 
 #ifndef RAC2_T_NODE16_FE48725C6
 #define RAC2_T_NODE16_FE48725C6
@@ -109,8 +105,6 @@ typedef struct ParticleColorLink {
     Node24 *f24;
 } ParticleColorLink;
 #endif
-
-extern void func_002A0488_1(Node24 *a, unsigned char b, unsigned char c, unsigned char d);
 
 /* Family 40487154aa250cc8: fixed-field addend writes into one resource record. */
 /* Makes the object pulse: it scales its three axes by wobbling amounts and eases the wobble values back. */
@@ -183,7 +177,6 @@ void effect_clear_records_and_flag(void)
     g_blast_moby = 0;
 }
 
-
 typedef struct { VecQuad position, normal, velocity; char *owner; int value, phase; float scale; int first, last; } EffectRecord_FF58;
 extern EffectRecord_FF58 *D_L00_001B2BB4_2[] __attribute__((sda));
 extern void *blast_alloc_pool_record(char *, int, float, float, int);
@@ -235,7 +228,6 @@ void part_spawn_trail_record(Moby *owner, int value, char *direction, char *posi
         break;
     }
 }
-
 
 extern void blast_update_pool_records(char *rec);
 
@@ -346,13 +338,12 @@ extern void ref_L00_003F0B10_00(char *pkt);
 
 extern void ref_L00_003F0B10_01(char *, float);
 
-
 /* The vector the aim helpers read, at 0x001B8C80; per level at its own copy. */
 #ifndef RAC2_T_AIMVEC_F0B10
 #define RAC2_T_AIMVEC_F0B10
 #endif
 
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 /* Draws a flat sprite at a position that turns to face the camera. */
@@ -378,14 +369,14 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     *(long long *)(packet + 120) = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(pos + 0),
-                            g_camera_l00_state.position[1] - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
-                             g_camera_l00_state.position[2] - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
+                            g_camera_l00_state.pos[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
+                             g_camera_l00_state.pos[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(matrix, quat);
-    FastVecSub(offset, &g_camera_l00_state.position[0], pos);
+    FastVecSub(offset, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(offset, offset, pull);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -447,7 +438,7 @@ void vec_scale_four_copy(char *vectors, float scale)
     FastVecScale(vectors + 48, vectors + 48, scale);
 }
 
-extern CameraShake g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 
 extern void ref_L00_003F1EB8_00(char *pkt);
 
@@ -477,14 +468,14 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
     *(long long *)(packet + 120) = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.position[0] - *(float *)(pos + 0),
-                            g_camera_l00_state.position[1] - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.position[0]),
-                             g_camera_l00_state.position[2] - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
+                            g_camera_l00_state.pos[1] - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
+                             g_camera_l00_state.pos[2] - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(matrix, quat);
-    FastVecSub(offset, &g_camera_l00_state.position[0], pos);
+    FastVecSub(offset, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(offset, offset, pull);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -583,7 +574,7 @@ void color_l00_fade_update(Moby *moby)
         return;
     case 1:
         if (vars->cuboid_index != -1) {
-            if (IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) == 0)
+            if (IsPointInCuboid(&g_camera_l00_state.pos[0], vars->cuboid_index) == 0)
                 return;
         }
         angle = FastAddRotations(vars->angle, vars->angle_speed);
@@ -611,7 +602,7 @@ void color_l00_fade_update(Moby *moby)
         return;
     case 2:
         if (vars->cuboid_index == -1 ||
-            IsPointInCuboid(&g_camera_l00_state.position[0], vars->cuboid_index) != 0)
+            IsPointInCuboid(&g_camera_l00_state.pos[0], vars->cuboid_index) != 0)
             ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, moby);
         return;
     }
@@ -678,7 +669,7 @@ void shape_a_draw_fifty_quads(Moby *object)
         FastVecScale(&scratch.transformed, &g_shape_a_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
         FastVecSub((char *)&scratch.facing, (char *)&scratch.transformed,
-                      (char *)&g_camera_l00_state.position[0]);
+                      (char *)&g_camera_l00_state.pos[0]);
         vec_scale_to_length((char *)&scratch.facing, (char *)&scratch.facing, 1.0f);
         matrix_mul_vec3(&scratch.transformed, &g_shape_a_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
@@ -750,7 +741,7 @@ void shape_b_draw_fifty_quads(Moby *object)
         FastVecScale(&scratch.transformed, &g_shape_b_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
         FastVecSub((char *)&scratch.facing, (char *)&scratch.transformed,
-                      (char *)&g_camera_l00_state.position[0]);
+                      (char *)&g_camera_l00_state.pos[0]);
         vec_scale_to_length((char *)&scratch.facing, (char *)&scratch.facing, 1.0f);
         matrix_mul_vec3(&scratch.transformed, &g_shape_b_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
@@ -860,7 +851,6 @@ int vaporizer_update_timed_records(int *moby)
     return count;
 }
 
-
 extern void ref_L00_003F71E8_01(void *p, char *obj);
 
 extern void ref_L00_003F71E8_00(void);
@@ -916,7 +906,7 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)frame.row, (char *)&g_camera_l00_state.position[0], (char *)&frame.position);
+    FastVecSub((char *)frame.row, (char *)&g_camera_l00_state.pos[0], (char *)&frame.position);
     vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
     FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
@@ -1006,7 +996,7 @@ void part_copy_color_to_linked_record(ParticleColorLink *link)
     Node16 *entry;
     int blue_byte;
 
-    func_002A0488_1(link->f24, link->u.b.b4, link->u.b.b5, link->u.b.h6);
+    ((void (*)(Node24 *a, unsigned char b, unsigned char c, unsigned char d))set_moby_color)(link->f24, link->u.b.b4, link->u.b.b5, link->u.b.h6);
     node = link->f24;
     if ((node->h52 & 0x20) == 0)
         return;

@@ -41,7 +41,7 @@ extern u8 g_hero_l01_particle_params_a[16] __attribute__((sda));
 extern u8 g_hero_l01_particle_params_b[16] __attribute__((sda));
 extern s32 g_hero_l01_animation_table[2] __attribute__((sda));
 extern char g_sound_l01_record_table[];
-extern char g_hero_l01_state_copy[];
+extern char g_hero_joint_eases_l01[];
 extern char g_hero_anim_timing_table[];
 extern WeaponRow g_weapon_l01_table[];
 extern char g_camera_l01_state[];
@@ -228,7 +228,7 @@ void hero_l01_update_state_transitions_us2(void) {
             }
         }
         }
-        if ((FLD(g_hero_l01_state_copy, f32, 0x258) > 0.6108653f) || (FLD(g_hero_l01_state_copy, f32, 0x254) > 0.43633235f)) {
+        if ((FLD(g_hero_joint_eases_l01, f32, 0x258) > 0.6108653f) || (FLD(g_hero_joint_eases_l01, f32, 0x254) > 0.43633235f)) {
             held_moby = g_hero.items[3].moby;
             if ((held_moby != NULL) && (FLD(held_moby, u8, 0x43) != 1)) {
                 anim_start_blended(held_moby, 1, 0, 0xC);
@@ -268,7 +268,7 @@ void hero_l01_update_state_transitions_us2(void) {
         }
         if (g_hero.state_timer >= 0xB) {
             u8 *off_hand_moby = g_hero.items[3].moby2;
-            if ((off_hand_moby != NULL) && (FLD(off_hand_moby, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_l01_state_copy, f32, 0x258) < 0.5585054f) && (FLD(g_hero_l01_state_copy, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
+            if ((off_hand_moby != NULL) && (FLD(off_hand_moby, u8, 0x43) == 1) && (fast_dec_word_timer(&g_hero.slot3_anim_timer) != 0) && (FLD(g_hero_joint_eases_l01, f32, 0x258) < 0.5585054f) && (FLD(g_hero_joint_eases_l01, f32, 0x254) < 0.3490659f) && (g_hero.items[3].state == HERO_ITEM_READY)) {
                 g_hero.slot3_anim_timer = math_random_int_range(0x6E, 0x10E);
                 hero_set_linked_objects_anim();
             }

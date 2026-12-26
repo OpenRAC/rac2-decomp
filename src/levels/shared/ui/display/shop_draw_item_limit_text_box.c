@@ -3,7 +3,8 @@
 #include "game/text.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-extern char g_purchase_menu_model[];
+#include "structs/vendor.h"
+extern VendorState g_level_vendor_state;
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
 /* Retail consumes a 24-byte layout and the complete 64-bit color word. */
@@ -12,13 +13,13 @@ extern int g_bolt_count __attribute__((sda));
 void shop_draw_item_limit_text_box(void) {
     FontWindow copy;
     FontWindow layout;
-    char *model;
+    VendorState *model;
     int index;
     float scale;
     gfx_set_scissor_clamped(192, 488, 59, 195);
-    model = g_purchase_menu_model;
-    if (*(int *)(model + 0x84) == 0) return;
-    index = *(int *)(model + 0x80);
+    model = &g_level_vendor_state;
+    if (model->buy_step == 0) return;
+    index = model->selected;
     memset(&layout, 0, 24);
     scale = g_menu_slide_scale;
     layout.left = 32;
@@ -32,7 +33,7 @@ void shop_draw_item_limit_text_box(void) {
     layout.line_height = 16;
     layout.flags = 3;
     copy = layout;
-    if (g_bolt_count >= *(int *)(model + 0x144 + index * 28)) {
+    if (g_bolt_count >= model->rows.ship_parts[index].price) {
         copy.flags = 1;
         copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, GetLocalizedString(0x1129), -1);

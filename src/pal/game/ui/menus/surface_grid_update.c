@@ -6,13 +6,10 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 extern char g_default_effect_vector[] __attribute__((sda));
-typedef struct {
-    u8 pad000[0x140]; float position[4];
-    u8 pad150[0x3C8 - 0x150]; float heightOffset;
-} SurfaceCamera;
-extern SurfaceCamera g_active_camera;
+extern CameraSystem g_active_camera;
 extern Vec4f g_surface_grid_height_points[];
 extern void ref_00302DA0_00(int, int, float);
 extern int ref_00302DA0_01(int, int);
@@ -37,8 +34,8 @@ void surface_grid_update_pal(Moby *object)
     if (state->press_frames>=0) {
         center=state->base_z+state->speed;
         ceiling=center+state->height_scale+1.0f;
-        if (g_active_camera.position[2]<=ceiling && center-state->height_scale-1.0f<=g_active_camera.position[2])
-            g_active_camera.heightOffset=ceiling-g_active_camera.position[2];
+        if (g_active_camera.pos[2]<=ceiling && center-state->height_scale-1.0f<=g_active_camera.pos[2])
+            g_active_camera.water_offset=ceiling-g_active_camera.pos[2];
         { Hero *player = &g_hero;
         if (player->state.current!=HERO_STATE_BURN_JUMP && player->state.current!=HERO_STATE_BURN_DEATH &&
             (player->state.current!=HERO_STATE_DYING || *(int *)(((char *)player->moby->pclass)+0x1f0)) &&

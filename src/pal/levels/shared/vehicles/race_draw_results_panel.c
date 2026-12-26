@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "globals/race_challenge_entry.h"
 
 extern void VU1_addGSregister(u32 final_word, u64 value);
 /* race_draw_results_panel_pal (placed in levels 04 and 11): the PAL race-challenge panel, the copy of
@@ -30,8 +31,7 @@ extern int g_game_tick_counter;
 extern float g_water_camera[];
 extern int g_race_best_times_primary[] MACRO_ADDR;
 extern int g_race_best_times_other[];
-typedef struct { int name, flags, rewards[3]; unsigned char reserved[44]; } RaceChallenge;
-extern RaceChallenge g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 extern char g_str_race_time_format_a[], g_str_race_time_format_b[], g_str_race_time_format_padded[], g_str_race_time_format_plain[];
 extern void gfx_draw_scaled_object_two_axes(void *, float, unsigned int, float, float, float, float);
 extern int sprintf(char *, const char *, ...);

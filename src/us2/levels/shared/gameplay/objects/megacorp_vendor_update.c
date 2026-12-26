@@ -66,8 +66,8 @@ case 1:
         }
         if(vars->bit==3) break;
         ref_L01_003808C0_00(DrawVendorEffects,moby);
-        build_axis_rotation_quaternion(vars->parts[0].quat,2,g_vendor_rotation_a);
-        build_axis_rotation_quaternion(vars->parts[1].quat,2,g_vendor_rotation_b);
+        build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
+        build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
         phase=FastAddRotations(g_vendor_rotation_b,-0.02f);
         child=(unsigned char *)vars->child;
@@ -84,8 +84,8 @@ case 2:
         if(!(g_frame_counter_4&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
         if(vars->bit!=3) {
             ref_L01_003808C0_00(DrawVendorEffects,moby);
-            build_axis_rotation_quaternion(vars->parts[0].quat,2,g_vendor_rotation_a);
-            build_axis_rotation_quaternion(vars->parts[1].quat,2,g_vendor_rotation_b);
+            build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
+            build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
             g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
             phase=FastAddRotations(g_vendor_rotation_b,-0.02f);
             child=(unsigned char *)vars->child;
@@ -118,8 +118,8 @@ case 4:
         }
         if(vars->bit==3) break;
         ref_L01_003808C0_00(DrawVendorEffects,moby);
-        build_axis_rotation_quaternion(vars->parts[0].quat,2,g_vendor_rotation_a);
-        build_axis_rotation_quaternion(vars->parts[1].quat,2,g_vendor_rotation_b);
+        build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
+        build_axis_rotation_quaternion(vars->parts[1].quat.f,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
         phase=FastAddRotations(g_vendor_rotation_b,-0.02f);
         child=(unsigned char *)vars->child;

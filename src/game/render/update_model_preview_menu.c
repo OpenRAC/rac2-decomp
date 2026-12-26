@@ -8,17 +8,10 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/moby.h"
+#include "globals/preview_choices.h"
+#include "globals/preview_display.h"
 
-typedef struct {
-    int value, displayChoice, selectionMask, requiredBits, unused;
-} PreviewChoice;
-extern PreviewChoice g_preview_choices[];
-typedef struct {
-    char pad0[0x34];
-    int choice;
-    char pad38[4];
-    int timer;
-} PreviewDisplay;
+extern PreviewChoices g_preview_choices[];
 
 extern MenuSystem g_menu_system;
 extern PreviewDisplay g_preview_display;
@@ -43,7 +36,7 @@ int ship_page_update(void)
         for (;;) {
             selection = --g_preview_selection.selection;
             if (selection < 0) goto previous_failed;
-            if ((g_equipment_bits & g_preview_choices[selection].selectionMask) == g_preview_choices[selection].requiredBits) break;
+            if ((g_equipment_bits & g_preview_choices[selection].selection_mask) == g_preview_choices[selection].required_bits) break;
         }
         snd_play_from_global_bank(3, 0, 0);
         goto previous_done;
@@ -57,7 +50,7 @@ previous_done:
         for (;;) {
             selection = ++g_preview_selection.selection;
             if (selection >= 13) goto next_failed;
-            if ((g_equipment_bits & g_preview_choices[selection].selectionMask) == g_preview_choices[selection].requiredBits) break;
+            if ((g_equipment_bits & g_preview_choices[selection].selection_mask) == g_preview_choices[selection].required_bits) break;
         }
         snd_play_from_global_bank(3, 0, 0);
         goto next_done;
@@ -67,7 +60,7 @@ next_done:
         if (g_preview_selection.selection >= 13) g_preview_selection.selection = 12;
     }
     {
-        int choice = g_preview_choices[g_preview_selection.selection].selectionMask;
+        int choice = g_preview_choices[g_preview_selection.selection].selection_mask;
         if (choice == 0xc00 || choice == 0x200 || choice == 0x40) goto default_rotation;
         else if (choice == 0x30 || choice == 0x2000) {
             g_menu_system.preview_position[0] = -0.01605300046503544f;
@@ -99,7 +92,7 @@ default_rotation:
     dx = g_pad_state.analog_unmasked[0] * 0.02f;
     dy = g_pad_state.analog_unmasked[1] * 0.02f;
     pos.q = 0;
-    g_preview_display.choice = g_preview_choices[g_preview_selection.selection].displayChoice;
+    g_preview_display.choice = g_preview_choices[g_preview_selection.selection].display_choice;
     pos.f[0] = 270.0f;
     pos.f[1] = 257.0f;
     pos.f[2] = 65.0f;
@@ -118,14 +111,14 @@ default_rotation:
         }
         type = ((unsigned char *)preview_obj)[0xbc];
         preview_obj->scale = preview_obj->pclass->scale;
-        if ((type == 0 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x30) ||
-            (type == 1 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x40) ||
-            (type == 2 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x180) ||
-            (type == 3 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x200) ||
-            (type == 4 && g_preview_choices[g_preview_selection.selection].selectionMask == 0xc00) ||
-            (type == 5 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x1000) ||
-            (type == 6 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x2000) ||
-            (type == 7 && g_preview_choices[g_preview_selection.selection].selectionMask == 0xc000))
+        if ((type == 0 && g_preview_choices[g_preview_selection.selection].selection_mask == 0x30) ||
+            (type == 1 && g_preview_choices[g_preview_selection.selection].selection_mask == 0x40) ||
+            (type == 2 && g_preview_choices[g_preview_selection.selection].selection_mask == 0x180) ||
+            (type == 3 && g_preview_choices[g_preview_selection.selection].selection_mask == 0x200) ||
+            (type == 4 && g_preview_choices[g_preview_selection.selection].selection_mask == 0xc00) ||
+            (type == 5 && g_preview_choices[g_preview_selection.selection].selection_mask == 0x1000) ||
+            (type == 6 && g_preview_choices[g_preview_selection.selection].selection_mask == 0x2000) ||
+            (type == 7 && g_preview_choices[g_preview_selection.selection].selection_mask == 0xc000))
             gfx_pack_render_command_fields(preview_obj, color, 14, 14, 0);
         else gfx_pack_render_command_fields(preview_obj, 0x202020, 14, 14, 0);
         refresh_moby_spatial_bounds(preview_obj);

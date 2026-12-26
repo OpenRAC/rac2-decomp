@@ -8,17 +8,12 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-
+#include "globals/sheepinator_slot_entry.h"
+#include "globals/pool_particles.h"
+#include "globals/pool_trails.h"
 
 /* Measured partial layouts (moby fields named after rac1-decomp's Moby); original types and
    game roles are unknown. */
-typedef struct {
-    unsigned int word_00;
-    unsigned int word_04;
-    unsigned int word_08;
-    unsigned int word_0C;
-} L00PoolSlot;
-
 
 typedef struct {
     float direction[4];
@@ -35,23 +30,11 @@ typedef struct {
     int effect_slot;
 } L00PoolState;
 
-typedef struct {
-    char pad_00[0x10];
-    void *owner;
-    char pad_14[0x1C];
-} L00PoolParticle;
-
-typedef struct {
-    char pad_00[0x8C];
-    int field_8C;
-    char pad_90[0x10];
-} L00PoolTrail;
-
-extern L00PoolSlot g_sheepinator_slot_table[];
+extern SheepinatorSlotEntry g_sheepinator_slot_table[];
 extern unsigned int g_sheepinator_record_count __attribute__((sda));
 extern int g_sheepinator_pool_initialized __attribute__((sda));
-extern L00PoolParticle *g_pool_particles MACRO_ADDR;
-extern L00PoolTrail *g_pool_trails MACRO_ADDR;
+extern PoolParticles *g_pool_particles MACRO_ADDR;
+extern PoolTrails *g_pool_trails MACRO_ADDR;
 extern int sheepinator_is_mode_four(void);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
 extern void part_spawn_pool_particle(void *);
@@ -74,7 +57,7 @@ Moby *SpawnParticlePoolMoby(Moby *owner, int value, void *position, void *direct
     if (sheepinator_is_mode_four())
         return 0;
 
-    for (i = 0; i < 5 && g_sheepinator_slot_table[i].word_00 != 0; i++)
+    for (i = 0; i < 5 && g_sheepinator_slot_table[i].unk_000 != 0; i++)
         ;
     object = CreateMoby(0xA9B);
     if (object != 0) {
@@ -92,7 +75,7 @@ Moby *SpawnParticlePoolMoby(Moby *owner, int value, void *position, void *direct
         state->lifetime = 160;
         state->timer = 20;
         state->slot = i;
-        g_sheepinator_slot_table[i].word_00 = (unsigned int)object;
+        g_sheepinator_slot_table[i].unk_000 = (unsigned int)object;
         g_sheepinator_record_count++;
 
         state->scale = 2.5f;
@@ -104,15 +87,15 @@ Moby *SpawnParticlePoolMoby(Moby *owner, int value, void *position, void *direct
 
         p = owner->pvars;
         if (!g_sheepinator_pool_initialized) {
-            g_pool_particles = *(L00PoolParticle **)(p + 8);
+            g_pool_particles = *(PoolParticles **)(p + 8);
             p = mem_round_up_to_16((char *)g_pool_particles + 0xC00);
-            g_pool_trails = (L00PoolTrail *)p;
+            g_pool_trails = (PoolTrails *)p;
             mem_round_up_to_16(p + 0x780);
             g_sheepinator_pool_initialized = 1;
             for (i = 63; i >= 0; i--)
                 g_pool_particles[i].owner = 0;
             for (i = 0; i < 12; i++)
-                g_pool_trails[i].field_8C = 0;
+                g_pool_trails[i].field_8_c = 0;
         }
 
         for (i = 0; i < 20; i++)

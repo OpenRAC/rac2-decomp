@@ -5,6 +5,8 @@
 #include "game/collision.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "structs/camera.h"
+#include "globals/linked_effect_entry.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,17 +15,10 @@
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
 extern struct { char pad[0x464]; u8 flags[1]; } g_trigger_l03_flags;
-typedef struct {
-    char pad00[0x30]; f32 position[4]; char pad40[0x40];
-} Node7E20;
-extern Node7E20 *g_linked_effect_records MACRO_ADDR;
+extern LinkedEffectEntry *g_linked_effect_records MACRO_ADDR;
 extern s32 g_frame_l03_counter MACRO_ADDR;
 extern char g_camera_pose_buffer[];
-typedef struct {
-    char pad[0x160]; f32 f160; char pad164[4]; s32 i168, i16C;
-    char pad170[0x10]; f32 f180; char pad184[4]; s32 i188;
-} EffectState7E20;
-extern EffectState7E20 g_hero_l03_state_alias;
+extern CameraSystem g_camera_l03_state;
 extern void moby_init_effect_track(char *);
 extern int coll_sweep_from_object(char *,char *,s32,s32,s32,s32,f32,f32,f32);
 extern char *part_spawn_blast_effect_moby_pal(char *,char *,char *,f32);
@@ -175,10 +170,10 @@ void explosive_crate_update_pal(Moby *object)
         break;
     }
     if (fast_dec_word_timer((char *)&vars->effectTimer)==2) {
-        g_hero_l03_state_alias.f180=0.1f;
-        g_hero_l03_state_alias.i188=50;
-        g_hero_l03_state_alias.f160=0.1f;
-        g_hero_l03_state_alias.i168=25;
-        g_hero_l03_state_alias.i16C=0;
+        g_camera_l03_state.shake[2].amplitude=0.1f;
+        g_camera_l03_state.shake[2].frames=50;
+        g_camera_l03_state.shake[0].amplitude=0.1f;
+        g_camera_l03_state.shake[0].frames=25;
+        g_camera_l03_state.shake[0].frames_max=0;
     }
 }

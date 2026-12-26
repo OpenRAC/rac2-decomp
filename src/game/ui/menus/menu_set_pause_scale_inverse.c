@@ -5,7 +5,7 @@ extern struct {
     float one;
     float reciprocal;
     int mode;
-} D_001F2840;
+} g_menu_system;
 
 /* Stores 1.0 and the inverse of the given value in the pause state block and clears its mode. */
 void menu_set_pause_scale_inverse(float value)

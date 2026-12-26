@@ -1,43 +1,32 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/text.h"
-typedef struct StageSetup {
-    int initial;
-    char pad04[0x10];
-    int count;
-    char pad18[0x10];
-    int limit;
-    int timer;
-    float scale;
-} StageSetup;
-
-typedef struct StageRecord {
-    int words[10];
-} StageRecord;
+#include "globals/gorn_challenge_vars.h"
 
 extern int g_challenge_menu_choice __attribute__((sda));
 extern int g_cutscene_l15_started_flag __attribute__((sda));
 extern int g_gorn_enabled_flag __attribute__((sda));
-extern StageSetup g_gorn_challenge_vars;
-extern StageRecord g_item_l15_record_table[];
+extern GornChallengeVars g_gorn_challenge_vars;
+extern ShipItem g_ship_items_l15[];
 
 /* Resets the Gorn stage counters and restores the selected record's value. */
 void ResetGornStageCounters(void)
 {
-    StageSetup *stage = &g_gorn_challenge_vars;
+    GornChallengeVars *stage = &g_gorn_challenge_vars;
     int recordIndex;
 
     g_challenge_menu_choice = -2;
     g_gorn_enabled_flag = 1;
     stage->timer = 1;
-    stage->limit = 100;
+    stage->health = 100;
     g_cutscene_l15_started_flag = 0;
-    stage->count = 0;
-    recordIndex = table_find_last_used_entry(6);
+    stage->rounds = 0;
+    recordIndex = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     stage->scale = 8.0f;
-    g_item_l15_record_table[recordIndex].words[5] = g_item_l15_record_table[recordIndex].words[4];
+    g_ship_items_l15[recordIndex].ammo = g_ship_items_l15[recordIndex].max_ammo;
     hero_set_state_value_b(0);
     table_reset_working_values();
     level_clear_object_records();

@@ -7,7 +7,7 @@
 
 extern char *g_moby_l06_table[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern int D_001A79F0_gp SDATA(D_001A79F0);
+extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern char g_str_l06_link_debug_a[],g_str_l06_link_debug_b[],g_str_l06_link_debug_c[];
 extern void STUB_printf(char *,...);
@@ -20,7 +20,7 @@ void link_watcher_update(Moby *moby) {
     char *links=vars->links;
     char *link;
     if(vars->linked_moby!=-1) target=g_moby_l06_table[0]+vars->linked_moby*256;
-    if ((unsigned char)moby->mission == MISSION_NONE || !(g_moby_group_flags[(unsigned char)moby->mission+D_001A79F0_gp*16]&128)) {
+    if ((unsigned char)moby->mission == MISSION_NONE || !(g_moby_group_flags[(unsigned char)moby->mission+g_current_map_index_gp*16]&128)) {
         if ((unsigned char)moby->state) {
             { int j; char *scan;
             for(j=0;j<5;j++){ scan=links+j*8;

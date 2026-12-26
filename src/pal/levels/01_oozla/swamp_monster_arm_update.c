@@ -1,5 +1,4 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -7,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "structs/camera.h"
 /* swamp_monster_arm_update_pal, the PAL copy of swamp_monster_arm_update: the same C with 50 Hz values.
  * Timers 240, 180, 120, 40, 20 become 200, 150, 100, 33, 17; per-frame rates are scaled by 6/5
  * (0.05f and 0.050000004f both become 0.060000002f, so retail keeps it in a saved register);
@@ -41,7 +41,7 @@ extern s32 g_swamp_arm_particle_count __attribute__((sda));
 extern s32 g_swamp_arm_anim_frame_limit __attribute__((sda));
 extern s32 g_swamp_arm_frame_limit_table[4] __attribute__((sda));
 extern u8 *g_path_l01_table[];
-extern CameraShake g_camera_l01_state;
+extern CameraSystem g_camera_l01_state;
 extern u8 g_moby_group_flags[];
 
 extern void SetDeathBits_pal(u8 *, s32, s32);
@@ -350,9 +350,9 @@ void swamp_monster_arm_update_pal(Moby *moby)
         }
         if (arm_dist > 55.0f && arm_dist < 58.0f) {
             if (arm_dist <= 56.0f) {
-                g_camera_l01_state.shake = 0.2f;
-                g_camera_l01_state.shake_duration = 17;
-                g_camera_l01_state.shake_timer = 0;
+                g_camera_l01_state.shake[0].amplitude = 0.2f;
+                g_camera_l01_state.shake[0].frames = 17;
+                g_camera_l01_state.shake[0].frames_max = 0;
             }
             ground_z = moby->position[2];
             for (seg_b = 1; seg_b < 8; seg_b++) {

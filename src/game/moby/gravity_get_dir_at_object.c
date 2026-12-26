@@ -17,9 +17,6 @@ extern void joint_turn_update(void *, void *, int, float, float);
 extern void gravity_get_up_direction(u8 *input, float *output, u64 mode);
 
 
-extern void func_00282F20_14(float f, void *a, void *b);
-
-
 extern int D_L00_001A8FF0_3 __attribute__((sda));
 
 extern int g_hero_action_blocked_flag __attribute__((sda));
@@ -61,7 +58,7 @@ void gravity_offset_position(void *position, float *result, float *base, float d
         result[2] = base[2] - distance;
     } else {
         gravity_get_up_direction(position, gravityDir, 0);
-        func_00282F20_14(distance, gravityDir, gravityDir);
+        ((void (*)(float f, void *a, void *b))vec_scale_to_length)(distance, gravityDir, gravityDir);
         FastVecAdd((char *)result, (char *)base, (char *)gravityDir);
     }
 }

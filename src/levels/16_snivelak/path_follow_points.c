@@ -44,13 +44,6 @@ typedef struct SnivelakDebrisPieceVars {
 extern void snivelak_find_closest_path_point(u8 *, u8 *);
 
 
-extern void func_30AD48(void *, s32, void *);
-
-extern float func_313F38(float, float);
-
-extern void func_41F1F0(void *, void *, void *, s32, float, float);
-
-
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
 

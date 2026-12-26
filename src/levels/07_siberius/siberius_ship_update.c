@@ -10,21 +10,10 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/camera.h"
+#include "structs/camera.h"
 
 /* siberius_ship_update's state machine. A unit of its own: $gp data, a jump table and float
  * constants, with the copy and gcse options it needs (config/cflags.txt). */
-
-
-typedef struct {
-    u8 pad[0x140];
-    float pos[4];
-    u8 pad150[0x16C - 0x150];
-    int f16C;
-    u8 pad170[0x180 - 0x170];
-    float f180;
-    int f184;
-    int f188;
-} CameraObject;
 
 typedef struct {
     u8 pad00[0x90];
@@ -50,7 +39,6 @@ typedef struct {
     int f16CC;
 } ShipState;
 
-
 extern void path_compute_centers_and_radii(void *);
 extern void flag_block_clear(void *);
 extern void ship_start_chain(void *);
@@ -69,7 +57,7 @@ extern int g_current_map_index;
 extern u8 g_moby_group_flags[][16];
 extern float g_ship_fade_amount;
 extern int g_ship_hit_flag NOT_SDA;
-extern CameraObject g_hero_l07_state_block;
+extern CameraSystem g_camera_l07_state;
 extern float g_hero_position_block[4];
 extern float g_ship_fade_seconds_param __attribute__((sda));
 extern float g_ship_approach_minutes_param __attribute__((sda));
@@ -83,7 +71,7 @@ extern struct {
     s16 f0;
     s16 f2;
     int f4;
-} D_L07_001B2024;
+} g_ship_state_2;
 
 /* Main update for the Siberius ship objects (moby classes 4569 to 4573): starts them, runs the ride along the path, and plays the final crash sequence. */
 void siberius_ship_update(Moby *ship)
@@ -189,9 +177,9 @@ void siberius_ship_update(Moby *ship)
                 else
                     vars->f16B4 *= -0.333f;
                 if (!vars->f16BC) {
-                    g_hero_l07_state_block.f16C = 0;
-                    g_hero_l07_state_block.f188 = 90;
-                    g_hero_l07_state_block.f180 = 0.02f;
+                    g_camera_l07_state.shake[0].frames_max = 0;
+                    g_camera_l07_state.shake[2].frames = 90;
+                    g_camera_l07_state.shake[2].amplitude = 0.02f;
                     vars->f16BC = 1;
                 }
             }
@@ -217,8 +205,8 @@ void siberius_ship_update(Moby *ship)
         qzero_nc(&w);
         x.q = *(VecQuad *)ship->position;
         x.f[2] += 6.0f;
-        w.f[2] = fast_arc_tan(ship->position[0] - g_hero_l07_state_block.pos[0], ship->position[1] - g_hero_l07_state_block.pos[1]);
-        w.f[1] = fast_arc_tan(vec_distance_xy(&x, g_hero_l07_state_block.pos), g_hero_l07_state_block.pos[2] - x.f[2]);
+        w.f[2] = fast_arc_tan(ship->position[0] - g_camera_l07_state.pos[0], ship->position[1] - g_camera_l07_state.pos[1]);
+        w.f[1] = fast_arc_tan(vec_distance_xy(&x, g_camera_l07_state.pos), g_camera_l07_state.pos[2] - x.f[2]);
         w.f[0] = g_ship_angular_speed_deg * 0.017453294f;
         cam_set_state_rotation(&w);
 

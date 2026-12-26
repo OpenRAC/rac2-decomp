@@ -2,29 +2,14 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "structs/disc_table.h"
 
 /* tex_load_pack_to_vram_us2, the USA v2.00 copy of tex_load_pack_to_vram: the same C, where the
    four pack flags sit 8 bytes higher. */
 
-
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
-/* The disc table of contents: sectors are relative to base. */
-typedef struct { int sector, size, sector2, size2; } DiscPack;
-typedef struct { int sector, size; } DiscFile;
-typedef struct { int id, sector, size, sector2, size2; } DiscSlot;
-typedef struct {
-    char pad0[0x32C];
-    int level_base;           /* 0x32C */
-    char pad330[0x348 - 0x330];
-    DiscFile level;           /* 0x348 */
-    char pad350[0x4B40 - 0x350];
-    DiscSlot slots[48];       /* 0x4B40 */
-    int pad_4F00;
-    int base;                 /* 0x4F04: of the packs */
-    DiscPack packs[9];        /* 0x4F08 */
-} DiscToc;
-extern DiscToc g_copy_setup_data;
+extern DiscTable g_disc_table;
 extern unsigned long long g_tex_fill_table[] __attribute__((sda));
 
 /* Boot data words reached at their fixed addresses, which gives the retail
@@ -82,8 +67,8 @@ void tex_load_pack_to_vram_us2(int pack)
         pack = 5;
 
     cursor = buffer + 1;
-    load_read_disc_with_pause(buffer, g_copy_setup_data.packs[pack].sector2 + g_copy_setup_data.base,
-                  g_copy_setup_data.packs[pack].size2);
+    load_read_disc_with_pause(buffer, g_disc_table.armor[pack].textures.sector + g_disc_table.skins_base,
+                  g_disc_table.armor[pack].textures.size);
 
     image_vram = IMAGE_VRAM;
     LOAD_COUNT = buffer[0];
@@ -118,6 +103,6 @@ void tex_load_pack_to_vram_us2(int pack)
         cursor++;
     }
 
-    load_read_disc_with_pause(buffer, g_copy_setup_data.packs[pack].sector + g_copy_setup_data.base,
-                  g_copy_setup_data.packs[pack].size);
+    load_read_disc_with_pause(buffer, g_disc_table.armor[pack].model.sector + g_disc_table.skins_base,
+                  g_disc_table.armor[pack].model.size);
 }

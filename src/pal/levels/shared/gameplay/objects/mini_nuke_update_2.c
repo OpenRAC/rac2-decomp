@@ -12,24 +12,20 @@
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/camera.h"
+#include "globals/nuke_aim_query_config.h"
+#include "globals/mini_nuke_rumble_waves.h"
 
-typedef struct { unsigned int words[5]; } AimQueryConfig;
 typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
 #define PAD ((HeroView *)g_pad_state)
-typedef struct RumbleWave {
-    unsigned char b0,b1,b2,b3;
-    unsigned short s4,s6,s8,s10,s12;
-    unsigned char e,f;
-} RumbleWave;
-extern AimQueryConfig g_nuke_l00_aim_query_config;
-extern RumbleWave g_mini_nuke_rumble_waves[];
+extern NukeAimQueryConfig g_nuke_l00_aim_query_config;
+extern MiniNukeRumbleWaves g_mini_nuke_rumble_waves[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_nuke_l00_launch_speed __attribute__((sda));
 extern float g_nuke_launch_angle __attribute__((sda));
 extern float g_nuke_move_speed __attribute__((sda));
 extern float g_nuke_fall_speed __attribute__((sda));
 extern int g_nuke_fire_held;
-extern unsigned char *SelectBestTargetInCone(void *, void *, void *, float, float, int, int, int, float, float, float, int, AimQueryConfig *);
+extern unsigned char *SelectBestTargetInCone(void *, void *, void *, float, float, int, int, int, float, float, float, int, NukeAimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void cancel_hero_item_animation_pal(void);
@@ -44,7 +40,7 @@ void mini_l04_nuke_update_pal(Moby *object) {
     unsigned char *target;
     char *info;
     Vec4 position;
-    AimQueryConfig config;
+    NukeAimQueryConfig config;
     Vec4 scratch;
     int allowed;
     moby_transform_joint_to_world((char *)object, 0, (char *)&position);

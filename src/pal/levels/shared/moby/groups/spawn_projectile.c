@@ -9,6 +9,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "globals/effect_path_node_entry.h"
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -145,15 +146,8 @@ extern CollisionHit g_collision_result;
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */
-/* Searches the node adjacency table with a byte-indexed backtracking stack. */
-typedef struct {
-    char pad0[0xC];
-    int used;
-    int pad10;
-    unsigned char next[8];
-} PathNode;
 
-extern PathNode g_effect_path_node_table[];
+extern EffectPathNodeEntry g_effect_path_node_table[];
 /* A variadic forwarder whose whole retail body is the register save area the EE compiler
    emits for a variadic function: four named integer arguments consume $a0-$a3, so the
    variadic ones are saved out of $t0-$t3 and $f12/$f18. Nothing else is left of it. */

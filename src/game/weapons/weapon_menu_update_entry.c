@@ -8,7 +8,7 @@ extern int g_weapon_menu_disabled SDATA(D_001A8FBC);
 extern int g_item_ammo_counts[];
 typedef struct { int active; int selected; int handle; int busy; } MapMenuGlobals;
 extern MapMenuGlobals g_weapon_menu_entry MACRO_ADDR;
-extern int D_001A8FB0_gp SDATA(D_001A8FB0);
+extern int g_weapon_menu_entry_gp SDATA(D_001A8FB0);
 extern void gauge_update_fade_counters(char *);
 extern int menu_draw_progress_bar_panel(char *);
 extern int weapon_get_usable_selected(void);
@@ -28,7 +28,7 @@ void weapon_menu_update_entry(void)
     unsigned char *lookup;
 
     if (g_weapon_menu_disabled != 0) return;
-    if (D_001A8FB0_gp != 0) return;
+    if (g_weapon_menu_entry_gp != 0) return;
     selected = weapon_get_usable_selected();
     lookup = &g_item_slot_to_record[selected];
     record = (WeaponRow *)&g_weapon_table[*lookup].is_weapon;

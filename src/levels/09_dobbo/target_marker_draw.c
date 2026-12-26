@@ -18,7 +18,7 @@ typedef struct DobboTargetMarkerVars {
 typedef char PacketExtent[sizeof(WorldQuad) == 0x90 ? 1 : -1];
 extern float g_camera_l09_position[];
 /* This consumer reads four complete rows; the external owner extent stays open. */
-extern float D_L09_001B1240_gp[][4] SDATA(D_L09_001B1240);
+extern float g_quad_corner_table_alt_gp[][4] SDATA(D_L09_001B1240);
 
 /* Draws a glowing flat marker on the ground at the object's target spot, plus a flash when it was just hit. */
 void target_marker_draw(Moby *object)
@@ -65,14 +65,14 @@ void target_marker_draw(Moby *object)
         packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = 0x40507F7F;
     }
     for (i = 0; i < 4; i++) {
-        FastVecScale(packet.corners[i], D_L09_001B1240_gp[i], state->unk_434);
+        FastVecScale(packet.corners[i], g_quad_corner_table_alt_gp[i], state->unk_434);
         FastVecAdd(packet.corners[i], packet.corners[i], position);
     }
     draw_world_quad(&packet, 0, 0);
     if (((unsigned char *)state)[0x42B] != 0) {
         packet.tex0 = GetEffectTextureDescriptor(32);
         for (i = 0; i < 4; i++) {
-            FastVecScale(packet.corners[i], D_L09_001B1240_gp[i], 1.0f);
+            FastVecScale(packet.corners[i], g_quad_corner_table_alt_gp[i], 1.0f);
             FastVecAdd(packet.corners[i], packet.corners[i], position);
         }
         draw_world_quad(&packet, 0, 0);

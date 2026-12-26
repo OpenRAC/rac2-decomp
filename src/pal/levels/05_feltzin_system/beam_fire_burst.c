@@ -1,17 +1,18 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "structs/camera.h"
+#include "structs/collision.h"
 
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
 
-extern CameraShake g_camera_l05_state;
-extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
+extern CameraSystem g_camera_l05_state;
+extern CollisionHit g_collision_l05_result;
 extern void hero_apply_damage_pal(float value);
 extern char g_beam_burst_colors[8];
 extern char *part_spawn_spinning_spark_pal(char *, float, float, float, float, int, char *, int, int);
@@ -43,11 +44,11 @@ void beam_fire_burst_pal(Moby *object)
     vec_scale_to_length(end, delta, 5.0f);
     FastVecAdd(end, end, position);
     if (CollLine(position, end, 0, object, 0)) {
-        Moby *hit = g_collision_l05_result.hit;
+        Moby *hit = g_collision_l05_result.moby;
         if (hit && hit->oclass == 0xFBF) {
-            g_camera_l05_state.shake = 0.05f;
-            g_camera_l05_state.shake_duration = 25;
-            g_camera_l05_state.shake_timer = 0;
+            g_camera_l05_state.shake[0].amplitude = 0.05f;
+            g_camera_l05_state.shake[0].frames = 25;
+            g_camera_l05_state.shake[0].frames_max = 0;
             hero_apply_damage_pal(1.0f);
         }
     }

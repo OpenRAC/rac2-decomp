@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "globals/camera_def_entry.h"
 
 /* cam_set_from_trigger_model_pal, the PAL copy of cam_set_from_trigger_model: the same C, where scale g_cam_trigger_model_flags. */
 
@@ -26,11 +27,6 @@ typedef struct {
 } Ent;
 
 typedef struct {
-    char pad0[0x1C];
-    Ent *ent;
-} RecordView;
-
-typedef struct {
     float m0[4];
     float m10[4];
     float m20[4];
@@ -39,7 +35,7 @@ typedef struct {
     short idx;
 } Self;
 
-extern RecordView *g_camera_def_table;
+extern CameraDefEntry *g_camera_def_table;
 extern float g_cam_trigger_model_param_a __attribute__((sda));
 extern float g_cam_trigger_model_param_b __attribute__((sda));
 extern int g_cam_trigger_model_flags __attribute__((sda));

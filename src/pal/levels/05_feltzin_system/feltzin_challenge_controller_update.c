@@ -8,15 +8,9 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/text.h"
+#include "globals/feltzin_challenge_state.h"
 
-typedef struct {
-    int id, pad4[4], count, pad18[3], enabled, pad28, pending;
-    float radius;
-    int pad34[6]; void *callbacks[3]; int pad58[8];
-    char *object; int pad7C[5]; int mode; int pad94[2];
-    int settings[4];
-} Control05;
-extern Control05 g_feltzin_challenge_state;
+extern FeltzinChallengeState g_feltzin_challenge_state;
 typedef struct {
     int id, a4, a8, aC, a10;
     char pad14[0x28 - 0x14];
@@ -67,7 +61,7 @@ extern int g_feltzin_init_flag_b __attribute__((sda));
 extern int g_feltzin_mission_index __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 /* feltzin_challenge_controller_update_pal, the PAL copy of feltzin_challenge_controller_update: the same C, where the frame counts are
-   scaled to 50 Hz and the search for the first usable g_spawn_entry_table entry becomes g_feltzin_active_slot_index = 1.
+   scaled to 50 Hz and the search for the first usable g_ship_items_l05 entry becomes g_feltzin_active_slot_index = 1.
    The first frame resets the control record, the timers in the moby's state and the saved mode record,
    and sets flags on the hero's moby; later frames run level_select_random_object and, after five settled
    frames, put the hero in action 0x31 and dispatch on the mode in g_feltzin_menu_mode. */
@@ -82,7 +76,7 @@ void feltzin_challenge_controller_update_pal(Moby *object)
         object->draw_dist = 0x1FF;
         object->update_dist = 0xFF;
         object->state = 1;
-        g_feltzin_challenge_state.id = state->unk_00;
+        g_feltzin_challenge_state.count = state->unk_00;
         g_feltzin_challenge_state.radius = 8.0f;
         g_feltzin_menu_mode = -2;
         g_feltzin_challenge_state.enabled = 1;
@@ -182,7 +176,7 @@ void feltzin_challenge_controller_update_pal(Moby *object)
     case 3:
         if (!cam_is_mode_active()) {
             g_feltzin_challenge_state.pending = 0;
-            g_feltzin_challenge_state.count++;
+            g_feltzin_challenge_state.wave++;
             object->state = 1;
         }
         break;

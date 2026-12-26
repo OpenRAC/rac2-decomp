@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "globals/dobbo_limits.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -20,15 +21,6 @@ extern void moby_blend_pos_toward_target(unsigned char *, float);
 extern void moby_rescale_vector(unsigned char *);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-typedef struct {
-    int side;
-    char pad04[8];
-    int mode;
-    char pad10[0x18];
-    float low;
-    char pad2C[0xC];
-    float high;
-} DobboLimits;
 typedef Moby DobboMoby;
 typedef struct {
     float direction[4];

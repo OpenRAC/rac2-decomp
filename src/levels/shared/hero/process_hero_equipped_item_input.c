@@ -13,6 +13,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/collision.h"
+#include "structs/record_2c.h"
 
 /* Fields used here are a prefix of the resident hero state, not its total size. */
 typedef struct {
@@ -100,15 +101,13 @@ typedef union {
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
-typedef struct { char pad[12]; int first_frame, trigger_frame; char rest[24]; } AnimationRange;
-extern AnimationRange g_hero_l00_action_table[];
+extern Rec2C g_hero_l00_action_table[];
 
 /* The retail helper consumes a button mask, a history window and optional age output. */
 /* Matched helper definition takes no parameters. */
 extern void hero_find_swingshot_node_in_front(void);
 extern int hero_find_active_swingshot_node(void);
 extern int hero_find_blue_swingshot_target(void);
-
 
 /* Selects context-sensitive hero actions from buffered input and nearby targets.
  * RAC1's process_hero_equipped_item_input is the counterpart. */
@@ -120,7 +119,6 @@ int ProcessHeroEquippedItemInput(void)
     } scratch;
     int previous_frame, state;
     u32 mask;
-
 
     if (g_hero.item_use_locked) {
         if (g_hero.items[0].item_id != ITEM_WRENCH)
@@ -141,7 +139,7 @@ int ProcessHeroEquippedItemInput(void)
     int action, difference;
     int buffered_window;
     Moby *object;
-    AnimationRange *range;
+    Rec2C *range;
     float threshold, movement;
     if (g_hero.on_slip_ground) break;
     if (((HeroActionState *)&g_hero)->state < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)) {
@@ -193,7 +191,7 @@ ranged_attack:
         if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer >= 31) {
             if (!g_hero.items[0].thrown) {
                 if (g_hero.anim_changing) goto clear_action;
-                if ((float)range->trigger_frame <= g_hero.anim_frame && (g_pad_state.held & PAD_R1) &&
+                if ((float)range->w[4] <= g_hero.anim_frame && (g_pad_state.held & PAD_R1) &&
                     PadPressedWithin(mask, 15, 0)) {
                     hero_l00_set_move_state(HERO_STATE_WRENCH_THROW, 1);
                     break;
@@ -203,8 +201,8 @@ ranged_attack:
         if (!g_hero.anim_changing) {
             if (!g_hero.items[0].thrown) {
                 float frame = g_hero.anim_frame;
-                if ((float)range->trigger_frame <= frame) {
-                    difference = (FloatToInt(frame) - range->first_frame) * 2;
+                if ((float)range->w[4] <= frame) {
+                    difference = (FloatToInt(frame) - range->w[3]) * 2;
                     action = difference > 0 ? difference : 1;
                     action = action < 16 ? action : 15;
                     if (PadPressedWithin(mask, action, 0)) {

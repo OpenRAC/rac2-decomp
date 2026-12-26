@@ -3,17 +3,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/particles/keyframes.h"
 
-typedef struct ParticleSettings {
-    void *color_range;
-    void *size_range;
-    short *frame_range;
-    s32 reserved;
-    s32 frame_count;
-    f32 speed;
-} ParticleSettings;
 extern f32 g_upward_particle_offset[4] __attribute__((sda));
-extern ParticleSettings g_upward_particle_settings __attribute__((sda));
+extern ParticleKeyframes g_upward_particle_settings __attribute__((sda));
 
 /* Spawns a few upward-moving particles from the object's transformed effect point. */
 void part_spawn_upward_pal(char *self) {
@@ -34,7 +27,7 @@ void part_spawn_upward_pal(char *self) {
     }
 }
 
-extern ParticleSettings g_spray_particle_settings __attribute__((sda));
+extern ParticleKeyframes g_spray_particle_settings __attribute__((sda));
 
 /* Emits a small randomized spray from the object's saved effect origin. */
 void part_spawn_spray_pal(Moby *self) {

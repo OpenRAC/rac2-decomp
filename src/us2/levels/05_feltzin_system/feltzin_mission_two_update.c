@@ -7,14 +7,14 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/text.h"
+#include "globals/feltzin_challenge_state.h"
 
 extern void UpdateFeltzinMissionReward_us2(u8 *a0, s32 a1);
 extern void feltzin_mission_handle_failure_us2(u8 *a0, s32 a1);
 
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern s32 g_feltzin_mission_index __attribute__((sda));
-typedef struct { s32 count; u8 pad04[12]; s32 active; u8 pad14[24]; s32 reset; } FeltzinState;
-extern u8 g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern u8 g_feltzin_timer[] __attribute__((section(".sdata")));
 extern u8 *g_feltzin_enemy_table;
 
@@ -30,7 +30,7 @@ void feltzin_mission_two_update_us2(Moby *moby)
 
     fast_dec_word_timer(g_feltzin_timer);
     if (g_feltzin_challenge_active == 0) {
-        ((FeltzinState *)g_feltzin_challenge_state)->reset = 0;
+        g_feltzin_challenge_state.pending = 0;
         *(s32 *)g_feltzin_timer = 0x1C20;
         vars->delay = 0x1C20;
         g_feltzin_challenge_active = 1;
@@ -48,9 +48,9 @@ void feltzin_mission_two_update_us2(Moby *moby)
                     f32 scale = 64.0f;
 
                     entry_spawn_list_objects_with_flag(object, 1);
-                    index = ((FeltzinState *)g_feltzin_challenge_state)->count;
+                    index = g_feltzin_challenge_state.count;
                     moby_scatter_group_on_radius(*objects, (u8 *)g_feltzin_enemy_table + (index << 7) + 0x30, scale);
-                    index = ((FeltzinState *)g_feltzin_challenge_state)->count;
+                    index = g_feltzin_challenge_state.count;
                     moby_set_group_random_push(*objects, (u8 *)g_feltzin_enemy_table + (index << 7) + 0x30, scale);
                 }
                 count--;
@@ -58,7 +58,7 @@ void feltzin_mission_two_update_us2(Moby *moby)
             } while (count != 0);
         }
     }
-    if (((FeltzinState *)g_feltzin_challenge_state)->active == 0 && g_feltzin_mission_index >= 6) {
+    if (g_feltzin_challenge_state.objectives == 0 && g_feltzin_mission_index >= 6) {
         UpdateFeltzinMissionReward_us2(moby, 1);
         return;
     }

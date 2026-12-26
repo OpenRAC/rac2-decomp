@@ -5,6 +5,8 @@
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/save.h"
+#include "globals/race_challenge_entry.h"
+#include "globals/route_path_entry.h"
 
 extern int FindNearestRoutePointIndex(struct Moby *moby, void *path, int clamp);
 extern int race_get_course_win_count(int);
@@ -31,10 +33,6 @@ typedef struct {
     int boostRequests;
 } RaceRivalState;
 
-typedef struct {
-    u8 pad00[0x1C];
-    float length;
-} RaceRoute;
 typedef struct RaceObject {
     u8 pad00[0x10];
     int position[4];
@@ -85,7 +83,7 @@ typedef struct {
     u8 pad660[0x6A0-0x660];
     int x6A0;
     u8 pad6A4[0x6D0-0x6A4];
-    RaceRoute *route;
+    RoutePathEntry *route;
     int x6D4;
     float route_speed;
     u8 pad6DC[0x6E0-0x6DC];
@@ -112,13 +110,8 @@ extern int g_current_map_index MACRO_ADDR;
 extern u8 g_extras_unlocked_flag MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_race_best_times_primary[] __attribute__((sda));
-typedef struct {
-    int reserved[2];
-    int reward[3];
-    u8 pad14[0x40-0x14];
-} RaceReward;
-extern RaceReward g_race_challenge_table[];
-extern RaceRoute *g_route_path_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
+extern RoutePathEntry *g_route_path_table[];
 extern RaceObject *g_moby_l04_pool;
 extern void racer_find_zone_slot(void *);
 extern float UpdateNearestRoutePoint(void *,void *,int *,int *,int,int);
@@ -133,7 +126,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
     float delta[4] __attribute__((aligned(16)));
     int oldPath, oldPoint, win_total, level, ticks, limit, done, empty, *bestTime;
     int *slot, i, rank;
-    RaceRoute *route;
+    RoutePathEntry *route;
     RaceObject *other;
     RaceRivalState *vars, *loopVars;
     float my_distance, nearest_distance, otherTime, length, distance, start;
@@ -203,7 +196,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
                 if (win_total>3) win_total=3;
                 if (win_total>0) {
                     int scale=10;
-                    int reward=g_race_challenge_table[g_current_race_index].reward[win_total-1];
+                    int reward=g_race_challenge_table[g_current_race_index].rewards[win_total-1];
                     int multiplier=g_extras_unlocked_flag;
                     int money=g_player_bolts;
                     int total;

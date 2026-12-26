@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "structs/vector.h"
 /* blast_update: a blast object with its own unit for -G8 (the $gp store to g_blast_state_flag) and for its
  * jump table. Mode 2 grows the radius and scatters debris, then hits every object in range once.
  *
@@ -19,7 +20,6 @@
 #include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
-typedef struct { float x, y, z, w; } Vec4 __attribute__((aligned(16)));
 typedef struct { float u, v; } UVPair;
 
 

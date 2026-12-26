@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/moby.h"
+#include "globals/scene_objects.h"
 
 /* feltzin_init_scene_objects_pal, the PAL copy of feltzin_init_scene_objects: the same C with the 50 Hz timers and
    speeds rescaled, plus a g_current_map_index != 0x33 guard on the 0xFA0 effect. */
@@ -12,15 +13,7 @@ extern void update_equipment_pieces_pal(char *);
 extern char *moby_spawn_large_explosion_pal(char *, int, int, int, int, int, int, int, int, int, int, float);
 extern char *moby_spawn_shot_effect_pal(char *, char *, char *, int, int, int, int, int, float);
 
-typedef struct {
-    char pad[0x30];
-    int mode, timer;
-    char gap[0xC];
-    short count;
-    char gap2[0x146];
-    char *objects[3];
-} Scene05;
-extern Scene05 g_scene_objects;
+extern SceneObjects g_scene_objects;
 extern char g_scene_spawn_entries[];
 extern int g_current_map_index __attribute__((sda));
 

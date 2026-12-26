@@ -47,8 +47,8 @@ extern char *g_path_l15_table[];
 extern void gorn_path_mover_init_pal(char *);
 extern void gorn_path_mover_start_follow_pal(void);
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
-extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
-extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
+extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
+extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 
 /* Advance through the path points, pausing when an odd encoded action supplies
    a duration in seconds. The path has a 16-byte header and 16-byte points. */

@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-
+#include "structs/collision.h"
 
 extern void gravity_get_up_direction(void *, void *, int);
 extern void mat_align_to_down_dir(void *, void *, int);
@@ -17,8 +17,7 @@ extern int CollLine(void *, void *, int, void *, int);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int coll_test_point(void *, int, void *, float);
-typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
-extern ImpactQueueState g_collision_hit;
+extern CollisionHit g_collision_hit;
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
 int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
@@ -40,7 +39,7 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
     float length, approach, acceleration;
     TargetInfo *hit;
     int fallback, rayHit;
-    VecQuad *hitPoint=&g_collision_hit.point;
+    VecQuad *hitPoint=&g_collision_hit.point.q;
     gravity_get_up_direction(object->position, direction, 0);
     mat_align_to_down_dir(object->rot_rows, direction, 0);
     length = coll_get_ground_distance_below(object->position, 0, 0);
@@ -135,16 +134,16 @@ int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
     result |= 4;
     if (fallback) qcopy(object->position,hitPoint);
     else {
-        qcopy(object->position,&g_collision_hit.offset);
+        qcopy(object->position,&g_collision_hit.pushed.q);
         vec_scale_to_length(temp,direction,state->height);
         FastVecAdd(object->position,object->position,temp);
     }
     acceleration=1.0f;
-    vec_scale_to_length(normal,&g_collision_hit.normal,acceleration);
+    vec_scale_to_length(normal,&g_collision_hit.normal.q,acceleration);
     if (FastVecDot(normal,direction)<=-0.707f) {
         float projection=FastVecDot(state->velocity,normal);
         if (projection<0.0f) {
-            if (g_collision_hit.hit==0 || g_collision_hit.flags>0) {
+            if (g_collision_hit.moby==0 || g_collision_hit.surface>0) {
                 vec_scale_to_length(scratch.collision.probeStart,object->rot_rows[2],0.2f);
                 vec_scale_to_length(scratch.collision.probeEnd,object->rot_rows[2],-2.0f);
                 FastVecAdd(scratch.collision.probeStart,scratch.collision.probeStart,object->position);

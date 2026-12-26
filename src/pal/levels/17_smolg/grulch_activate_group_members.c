@@ -5,14 +5,10 @@
 #include "structs/moby.h"
 #include "pvars/grulch.h"
 extern s32 g_path_l17_table[];
-extern s32 func_31B160(s32);
-extern f32 func_2EF0B0(s32, s32);
 extern s32 g_flash_frame_counter __attribute__((sda));
-extern s32 func_2F0108(u32, u32, f32);
 extern s32 g_moby_l17_pool __attribute__((sda));
 extern s32 g_aim_hit_result;
-extern s32 func_2DF570(s32, s32, s32, s32, s32);
-extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
+extern f32 g_fan_var_value SDATA(g_fan_var_value);
 extern u16 *g_group_l17_member_table[];
 extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern s32 g_max_l17_group_id[] __attribute__((sda));

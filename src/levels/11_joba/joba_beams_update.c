@@ -3,6 +3,7 @@
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "structs/collision.h"
 /* joba_beams_update: per-frame update of an object's two path records (one per
  * index of the pair at object+0x68). Needs -g for the nop pair before a div.s in
  * state 5 and -frac2-gcse-unsplit-edges for the hit[i] base in the delay slot of
@@ -26,8 +27,7 @@ extern s32 joba_beam_pick_target_point(void *, void *, void *);
 extern void part_spawn_beam_hit_sparks(void *, s32);
 extern void UpdateTwinRecordAnglesAndPositions(void *);
 extern s32 g_arena_progress_level;
-typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1c[4]; f32 point[4]; } PathHit;
-extern PathHit g_collision_l11_result;
+extern CollisionHit g_collision_l11_result;
 extern s32 g_joba_beam_repeat_count __attribute__((sda));
 extern s32 g_joba_beam_phase_frames_a __attribute__((sda));
 extern s32 g_joba_beam_phase_frames_b __attribute__((sda));
@@ -41,7 +41,6 @@ extern f32 g_joba_beam_dir_min_c __attribute__((sda));
 extern f32 g_joba_beam_dir_max_c __attribute__((sda));
 extern f32 g_joba_beam_dir_min_b __attribute__((sda));
 extern f32 g_joba_beam_dir_max_b __attribute__((sda));
-
 
 typedef struct { Vec4A pos; Vec4A end; u8 pad20[0x80]; } PathRec;
 typedef struct { u8 pad[0xA0]; PathRec path[2]; u8 pad1e0[0x10]; Vec4A target[2]; Vec4A origin[2]; Vec4A last[2]; u8 pad250[0x10]; f32 scale[2]; u8 *hit[2]; u8 pad270[4]; s16 timer[2]; u16 state[2]; s16 repeat[2]; u8 pad280[0x10]; s32 sound; } PathState;
@@ -106,16 +105,16 @@ void joba_beams_update(Moby *object) {
                 query.flags=3;
                 query.id=(u16)object->oclass;
                 if (CollLine(path,path+0x10,0,object,&query)) {
-                    u8 *hit=g_collision_l11_result.hit;
+                    u8 *hit=g_collision_l11_result.moby;
                     if (hit && *(s16 *)((u8 *)hit + 0xAA)!=0xC7D /* moby class 3197 */) {
                         u8 *snapshot;
                         part_spawn_beam_hit_sparks(path+0x10,15);
                         qcopy((u8 *)data+0x1F0+i*16,(u8 *)data+i*0xA0+0xB0);
                         ((PathState *)data)->timer[i]=0;
                         ((PathState *)data)->state[i]=4;
-                        snapshot=g_collision_l11_result.hit;
+                        snapshot=g_collision_l11_result.moby;
                         ((PathState *)data)->hit[i]=snapshot;
-                        qcopy((u8 *)data+i*0xA0+0xB0,g_collision_l11_result.point);
+                        qcopy((u8 *)data+i*0xA0+0xB0,g_collision_l11_result.point.f);
                         qcopy((u8 *)data+0x230+i*16,snapshot+0x10);
                         if (g_hero.damage_source_moby==object) data->unk_296=1;
                     }

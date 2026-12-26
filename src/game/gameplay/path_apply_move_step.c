@@ -1,10 +1,13 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/camera.h"
+#include "globals/view_params.h"
+#include "globals/screen_adjust_offsets.h"
+#include "globals/screen_width.h"
 
 extern void FadeToBlack(int frames);
 extern void FlushCache(int);
@@ -22,21 +25,7 @@ typedef struct MobySlideVars {
     /* 0x4C */ f32 unk_4C;
 } MobySlideVars;
 
-/* Partial view of the shared screen/render state. */
-typedef struct {
-    char pad[0xA0];
-    float fA0, fA4;
-    char gap[8];
-    float fB0;
-    char gapB4[0x14C];
-    float half_width, half_height, f208, f20C;
-    char gap210[8];
-    float fog_near, fog_far;
-    char gap220[8];
-    float fog_near_value, fog_far_value;
-    int fog_color[3];
-} ScreenState;
-extern ScreenState g_view_params;
+extern ViewParams g_view_params;
 
 extern void F4778f810_FUN_002B00D8(char *a, char *b, char *c, f32 d);
 
@@ -86,12 +75,9 @@ typedef struct {
     unsigned char count;
 } OozlaAppendDescriptor164;
 
-
 extern void coll_prune_index_set_by_projection(Moby *, int, const float *);
 
-
 extern void vec_scale_by_direction(Moby *, float *, const float *);
-
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SlotValueRecord {
@@ -137,7 +123,6 @@ typedef struct {
 } HitNudge;
 
 extern float g_coll_hit_point[];
-
 
 extern int g_saved_draw_position;
 extern int g_vram_frame_base __attribute__((sda));
@@ -188,7 +173,7 @@ extern void UpdateVisibilityBitmap(void);
    merged visibility bitmaps, and the two fallback tables (octant and
    directional, both a 16-byte origin followed by 128-byte bitmaps). */
 typedef struct { float origin[4]; char visibility[0][128]; } OcclDirectional;
-extern CameraShake g_active_camera;
+extern CameraSystem g_active_camera;
 extern char g_visibility_work_bitmap[128];
 extern float *g_vis_cell_cursor __attribute__((sda));
 extern float *g_vis_directional_data __attribute__((sda));
@@ -197,16 +182,8 @@ extern int g_vis_cell_found_flag __attribute__((sda));
 extern unsigned char *g_vis_previous_bitmap __attribute__((sda));
 extern void fast_mem_or16(void *, const void *, const void *, int);
 
-/* The screen extent record: size, half size and the four <<4 edges around 0x800. Its
-   fields are stored as symbol+offset, which this cc1 counts as two-instruction macro
-   stores, so none of them takes a call's delay slot (retail's order). */
-typedef struct {
-    int width, height, half_width, half_height;
-    int left, top, right, bottom;
-} ScreenExtent;
-extern ScreenExtent g_screen_width __attribute__((sda));
-typedef struct { char pad[0x150]; short width, height; } ScreenDimensions;
-extern ScreenDimensions g_screen_adjust_offsets;
+extern ScreenWidth g_screen_width __attribute__((sda));
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 
 /* Moves a game object toward its target using the saved path data, then turns it to match. */
 void path_apply_move_step(ObjectView *obj)
@@ -431,24 +408,24 @@ int coll_convert_packed_points_to_vectors(Moby *object, float *output, int limit
     return count;
 }
 
-ASM_FUNC("asm/game", func_00274D90);
+ASM_FUNC("asm/game", coll_process_data);
 
-ASM_FUNC("asm/game", func_00276158);
+ASM_FUNC("asm/game", coll_process_query);
 
-ASM_FUNC("asm/game", func_002761F8);
+ASM_FUNC("asm/game", CollLine);
 
 /* Tests a point against the collision data. Returns a hit handle or 0. */
-ASM_FUNC("asm/game", func_00277258);
+ASM_FUNC("asm/game", coll_test_point);
 
-ASM_FUNC("asm/game", func_00277F48);
+ASM_FUNC("asm/game", coll_process_hit);
 
-ASM_FUNC("asm/game", func_00278870);
+ASM_FUNC("asm/game", coll_process_triangles);
 
 /* Original VU0 macro implementation: vector/Q/ACC operations and trapping addi.
    The complete 408-byte body is present in boot and all 27 levels of each release. */
-ASM_FUNC("asm/game", func_00278CE0);
+ASM_FUNC("asm/game", coll_test_segment_hit);
 
-ASM_FUNC("asm/game", func_00278E78);
+ASM_FUNC("asm/game", GetCollHitMaterial);
 
 /* Resets the graphics state and restores the saved drawing position. */
 void gfx_restore_draw_position(void) {
@@ -604,9 +581,9 @@ void UpdateVisibilityBitmap(void)
     unsigned char *vis, *gx, *gy, *gz, *previous;
     float *p;
 
-    x = FloatToInt(g_active_camera.position[0] * scale);
-    y = FloatToInt(g_active_camera.position[1] * scale);
-    z = FloatToInt(g_active_camera.position[2] * scale);
+    x = FloatToInt(g_active_camera.pos[0] * scale);
+    y = FloatToInt(g_active_camera.pos[1] * scale);
+    z = FloatToInt(g_active_camera.pos[2] * scale);
     vis = (unsigned char *)Fcdb4d905_FUN_0027A0F8(x, y, z);
     if (vis) {
         g_vis_cell_found_flag = 0;
@@ -622,11 +599,11 @@ void UpdateVisibilityBitmap(void)
             zp = z + 1;
             ym = y - 1;
             zm = z - 1;
-            gx = (unsigned char *)vis_find_nearer_cell(g_active_camera.position[0] * scale - fraction, xm, y, z, xp, y, z);
+            gx = (unsigned char *)vis_find_nearer_cell(g_active_camera.pos[0] * scale - fraction, xm, y, z, xp, y, z);
             fraction = IntToFloat(y);
-            gy = (unsigned char *)vis_find_nearer_cell(g_active_camera.position[1] * scale - fraction, x, ym, z, x, yp, z);
+            gy = (unsigned char *)vis_find_nearer_cell(g_active_camera.pos[1] * scale - fraction, x, ym, z, x, yp, z);
             fraction = IntToFloat(z);
-            gz = (unsigned char *)vis_find_nearer_cell(g_active_camera.position[2] * scale - fraction, x, y, zm, x, y, zp);
+            gz = (unsigned char *)vis_find_nearer_cell(g_active_camera.pos[2] * scale - fraction, x, y, zm, x, y, zp);
             if (gx || gy || gz) {
                 FastMemZero16(g_visibility_work_bitmap, 128);
                 if (gx) fast_mem_or16(g_visibility_work_bitmap, g_visibility_work_bitmap, gx, 128);
@@ -647,9 +624,9 @@ void UpdateVisibilityBitmap(void)
             case 2:
                 p = g_vis_cell_cursor;
                 if (p) {
-                    bx = 0.0f < g_active_camera.position[0] - p[0];
-                    by = 0.0f < g_active_camera.position[1] - p[1];
-                    bz = 0.0f < g_active_camera.position[2] - p[2];
+                    bx = 0.0f < g_active_camera.pos[0] - p[0];
+                    by = 0.0f < g_active_camera.pos[1] - p[1];
+                    bz = 0.0f < g_active_camera.pos[2] - p[2];
                     FastMemCopy(g_visibility_bitmap, (char *)p + ((bz + by * 2 + bx * 4) * 128 + 16), 128);
                     break;
                 }
@@ -668,32 +645,32 @@ void UpdateVisibilityBitmap(void)
                     origin[1] = directional[1];
                     origin[2] = directional[2];
                     origin[3] = 0;
-                    delta[0] = g_active_camera.position[0] - origin[0];
-                    delta[1] = g_active_camera.position[1] - origin[1];
-                    delta[2] = g_active_camera.position[2] - origin[2];
+                    delta[0] = g_active_camera.pos[0] - origin[0];
+                    delta[1] = g_active_camera.pos[1] - origin[1];
+                    delta[2] = g_active_camera.pos[2] - origin[2];
                     delta[3] = 0;
                     index = 0;
                     if (delta[0] > 0 && delta[1] > 0) {
                         index = FloatToInt(fast_arc_tan(delta[0], delta[1]) * 10.185916f) << 6;
-                        delta[0] = vec_distance_xy(g_active_camera.position, origin);
+                        delta[0] = vec_distance_xy(g_active_camera.pos, origin);
                     } else if (delta[0] <= 0 && delta[1] > 0) {
                         index = 1024;
                         if (delta[0] == 0) {
                             delta[0] = delta[1];
                         } else {
                             index += FloatToInt(fast_arc_tan(delta[1], -delta[0]) * 10.185916f) << 6;
-                            delta[0] = vec_distance_xy(g_active_camera.position, origin);
+                            delta[0] = vec_distance_xy(g_active_camera.pos, origin);
                         }
                     } else if (delta[0] < 0 && delta[1] < 0) {
                         index = FloatToInt(fast_arc_tan(-delta[0], -delta[1]) * 10.185916f) << 6;
-                        delta[0] = -vec_distance_xy(g_active_camera.position, origin);
+                        delta[0] = -vec_distance_xy(g_active_camera.pos, origin);
                     } else if (delta[0] >= 0 && delta[1] < 0) {
                         index = 1024;
                         if (delta[0] == 0) {
                             delta[0] = delta[1];
                         } else {
                             index += FloatToInt(fast_arc_tan(-delta[1], delta[0]) * 10.185916f) << 6;
-                            delta[0] = -vec_distance_xy(g_active_camera.position, origin);
+                            delta[0] = -vec_distance_xy(g_active_camera.pos, origin);
                         }
                     }
                     if (delta[2] > 0 && delta[0] > 0) {
@@ -725,7 +702,6 @@ void UpdateVisibilityBitmap(void)
     g_visibility_bitmap[127] |= 128;
 }
 
-
 /* Updates the visibility data depending on the visibility mode setting. */
 void vis_update_by_mode(void)
 {
@@ -739,8 +715,8 @@ void vis_update_by_mode(void)
 /* Sets up the screen size, edges and view limits from the display size. */
 void gfx_init_view_context(void)
 {
-    ScreenDimensions *dimensions = &g_screen_adjust_offsets;
-    ScreenState *view = &g_view_params;
+    ScreenAdjustOffsets *dimensions = &g_screen_adjust_offsets;
+    ViewParams *view = &g_view_params;
     short width = dimensions->width;
     short height = dimensions->height;
     int half_width = width >> 1;
@@ -756,14 +732,14 @@ void gfx_init_view_context(void)
     g_screen_width.right = (half_width + 2048) << 4;
     g_screen_width.bottom = (half_height + 2048) << 4;
 
-    view->fA0 = 32.0f;
-    view->fA4 = 1048576.0f;
-    view->fB0 = 0.62f;
+    view->near_clip = 32.0f;
+    view->far_clip = 1048576.0f;
+    view->fov = 0.62f;
     view->half_width = IntToFloat(width) * 0.5f;
     half_height_f = IntToFloat(dimensions->height) * 0.5f;
     view->half_height = half_height_f;
-    view->f208 = view->half_width * 4.0f;
-    view->f20C = half_height_f * 4.0f;
+    view->center_x4 = view->half_width * 4.0f;
+    view->center_y4 = half_height_f * 4.0f;
     view->fog_near = 0.0f;
     view->fog_far = 524288.0f;
     view->fog_near_value = 255.0f;
@@ -775,7 +751,7 @@ void gfx_init_view_context(void)
 /* Sets up the screen size and view limits from the given values, then applies them. */
 void gfx_configure_projection(int width, int height, float scale, float fog_near, float fog_far, float fog_near_value, float fog_far_value)
 {
-    ScreenState *view = &g_view_params;
+    ViewParams *view = &g_view_params;
     int half_width = width >> 1;
     int half_height = height >> 1;
     float half_height_f;
@@ -787,14 +763,14 @@ void gfx_configure_projection(int width, int height, float scale, float fog_near
     g_screen_width.top = (2048 - half_height) << 4;
     g_screen_width.right = (half_width + 2048) << 4;
     g_screen_width.bottom = (half_height + 2048) << 4;
-    view->fB0 = scale;
-    view->fA0 = 32.0f;
-    view->fA4 = 1048576.0f;
+    view->fov = scale;
+    view->near_clip = 32.0f;
+    view->far_clip = 1048576.0f;
     view->half_width = IntToFloat(width) * 0.5f;
     half_height_f = IntToFloat(height) * 0.5f;
     view->half_height = half_height_f;
-    view->f208 = view->half_width * 4.0f;
-    view->f20C = half_height_f * 4.0f;
+    view->center_x4 = view->half_width * 4.0f;
+    view->center_y4 = half_height_f * 4.0f;
     view->fog_near = fog_near;
     view->fog_far = fog_far;
     view->fog_near_value = fog_near_value;

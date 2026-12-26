@@ -18,7 +18,7 @@ extern int g_frame_l18_counter;
 
 extern unsigned char *g_active_target_mobys[];
 extern unsigned char g_item_timer_records[];
-extern int D_L18_001A8F00_abs __asm__("D_L18_001A8F00");
+extern int g_game_l18_mode_state_abs __asm__("D_L18_001A8F00");
 extern float g_hero_l18_reach_timer_b, g_hero_l18_reach_timer_a;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
@@ -93,22 +93,22 @@ void hero_update_timers_reach_pal(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.002f && g_hero.motion.platform_speed<0.002f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else (g_hero.not_locked_on_frames)++;
-    if (g_hero.health.hp && !D_L18_001A8F00_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
+    if (g_hero.health.hp && !g_game_l18_mode_state_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
         hero_l18_set_move_state_pal(HERO_STATE_DEATH_145, 1);
     }
-    if (!D_L18_001A8F00_abs) {
-        if (g_hero_l18_reach_timer_b>0) (g_hero.left_reach_frames)++;
-        else g_hero.left_reach_frames = 0;
-        if (g_hero.left_reach_frames>100) {
+    if (!g_game_l18_mode_state_abs) {
+        if (g_hero_l18_reach_timer_b>0) (g_hero.black_fade_frames)++;
+        else g_hero.black_fade_frames = 0;
+        if (g_hero.black_fade_frames>100) {
             g_hero_l18_reach_timer_b = 0;
-            g_hero.left_reach_frames = 0;
+            g_hero.black_fade_frames = 0;
         }
-        if (g_hero_l18_reach_timer_a>0) (g_hero.right_reach_frames)++;
-        else g_hero.right_reach_frames = 0;
-        if (g_hero.right_reach_frames>100) {
-            g_hero.right_reach_frames = 0;
+        if (g_hero_l18_reach_timer_a>0) (g_hero.white_fade_frames)++;
+        else g_hero.white_fade_frames = 0;
+        if (g_hero.white_fade_frames>100) {
+            g_hero.white_fade_frames = 0;
             g_hero_l18_reach_timer_a = 0;
         }
     }

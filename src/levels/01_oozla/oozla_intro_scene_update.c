@@ -8,6 +8,7 @@
 #include "game/animation.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "globals/ship_trail_state.h"
 
 /* The clear proves an 80-byte state span; this view covers that span. */
 typedef struct TrailCamera {
@@ -22,16 +23,7 @@ extern int g_current_map_index;
 extern int g_oozla_intro_frame_start __attribute__((sda));
 extern int g_oozla_intro_frame_end __attribute__((sda));
 extern int g_oozla_intro_started;
-typedef struct SceneManager {
-    char prefix[0x30];
-    int mode;
-    int frame;
-    char gap38[0xC];
-    short count;
-    char gap46[0x146];
-    char *entries[0];
-} SceneManager;
-extern SceneManager g_ship_trail_state;
+extern ShipTrailState g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
 extern void ship_build_trail_mesh(void *);

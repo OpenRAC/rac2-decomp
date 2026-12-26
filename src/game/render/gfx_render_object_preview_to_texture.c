@@ -4,6 +4,8 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
+#include "globals/scene_playback_state.h"
+#include "globals/view_params.h"
 
 extern void gfx_setup_offscreen_target(int, int, float);
 extern void gfx_call_sync_helper(void);
@@ -17,8 +19,7 @@ typedef struct {
 } CaptureQuad;
 typedef struct { char pad[0x34]; unsigned short flags; } CaptureMoby;
 typedef struct { Vec4f position; float angles[4]; Vec4f vertices[4]; float width, height; CaptureMoby *moby; } CaptureObject;
-typedef struct { char pad[0x50]; CaptureObject *capture; } CaptureState;
-extern CaptureState g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 typedef struct {
     char reserved0[0x140];
     Vec4f position;
@@ -26,8 +27,7 @@ typedef struct {
     Vec4f matrix[4];
 } CaptureCamera;
 extern CaptureCamera g_active_camera;
-typedef struct { char pad[0xB0]; float scale; } CaptureView;
-extern CaptureView g_view_params;
+extern ViewParams g_view_params;
 extern char g_preview_camera_matrix[];
 extern Vec4f g_preview_quad_a __attribute__((sda));
 extern Vec4f g_preview_quad_b __attribute__((sda));
@@ -63,7 +63,7 @@ void gfx_render_object_preview_to_texture(void)
         FastMemCopy(saved_matrix, view_matrix, 0x40);
         do { view_position = view_matrix - 0x230; } while (0);
         qcopy(&saved_position, view_position);
-        saved_scale = g_view_params.scale;
+        saved_scale = g_view_params.fov;
         gfx_setup_offscreen_target(8, 8, 1.0f);
         sceVu0UnitMatrix(matrix);
         pad_vib_routine_f(matrix, matrix, object->angles[0]);
@@ -78,7 +78,7 @@ void gfx_render_object_preview_to_texture(void)
         qcopy(g_preview_camera_matrix + 0x10, &g_preview_quad_c);
         qcopy(g_preview_camera_matrix + 0x30, &g_preview_quad_d);
         tex_upload_object_textures(moby, 1); gfx_call_sync_helper();
-        g_view_params.scale = saved_scale;
+        g_view_params.fov = saved_scale;
         UpdateViewContext();
         FastMemCopy(view_matrix, saved_matrix, 0x40);
         qcopy(view_position, &saved_position);

@@ -10,13 +10,11 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "globals/effect_angles.h"
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern void moby_get_facing_direction(void *object, void *destination);
-
-
-typedef struct { int x, y, z; } EffectAngles;
 
 /* The effect object and the state block it points to; only the fields used here. */
 typedef struct {
@@ -29,7 +27,6 @@ typedef struct {
     int f58;
     int light_index;
 } EffectState;
-
 
 extern EffectAngles g_effect_angles;
 extern int g_effect_moby_count __attribute__((sda));

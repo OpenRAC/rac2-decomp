@@ -5,19 +5,14 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "vector_math.h"
+#include "structs/usage_stat.h"
 extern char g_skill_point_state[], g_level_collected_flags[], g_progress_statistics[];
 extern unsigned char g_moby_nibble_table[][0x400];
 typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
 
 typedef struct { char padding[0x464]; unsigned char flag[0]; } L06TriggerFlags;
 
-typedef struct {
-    unsigned short count;
-    unsigned short unknown;
-    unsigned int timestamp;
-    unsigned int levels;
-} L06StatRow;
-extern L06StatRow g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 
 extern unsigned char g_skill_point_zone_flag;
 extern unsigned int g_frame_counter;
@@ -48,8 +43,8 @@ void skill_point_zone_update(Moby *obj)
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00) && !*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && !g_skill_point_zone_flag) {
             now=g_frame_counter;
-            if (now-g_subtitle_history[54].timestamp>1080 || !g_subtitle_history[54].timestamp) subtitle_request_voice_line(0x9df,0x36);
-            else if (g_subtitle_history[54].timestamp<now) g_subtitle_history[54].timestamp=now;
+            if (now-g_subtitle_history[54].last_time>1080 || !g_subtitle_history[54].last_time) subtitle_request_voice_line(0x9df,0x36);
+            else if (g_subtitle_history[54].last_time<now) g_subtitle_history[54].last_time=now;
         }
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00)) {
             slot_index=(unsigned short)obj->uid;
@@ -69,14 +64,14 @@ void skill_point_zone_update(Moby *obj)
                     if(!*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && !vars->has_spoken) {
                         if(g_subtitle_history[55].count) {
                             now=L06FrameSda;
-                            if(now-g_subtitle_history[55].timestamp>1080 || !g_subtitle_history[55].timestamp) subtitle_request_voice_line(0x9e0,0x37);
-                            else if(g_subtitle_history[55].timestamp<now) g_subtitle_history[55].timestamp=now;
+                            if(now-g_subtitle_history[55].last_time>1080 || !g_subtitle_history[55].last_time) subtitle_request_voice_line(0x9e0,0x37);
+                            else if(g_subtitle_history[55].last_time<now) g_subtitle_history[55].last_time=now;
                         } else {
                             now=L06FrameSda;
                             g_subtitle_history[55].count++;
-                            if(g_subtitle_history[55].timestamp<now) g_subtitle_history[55].timestamp=now;
-                            g_subtitle_history[55].levels|=(1<<g_current_map_index);
-                            g_subtitle_history[55].levels|=0x80000000u;
+                            if(g_subtitle_history[55].last_time<now) g_subtitle_history[55].last_time=now;
+                            g_subtitle_history[55].level_mask|=(1<<g_current_map_index);
+                            g_subtitle_history[55].level_mask|=0x80000000u;
                         }
                     }
                 }
@@ -107,12 +102,12 @@ void skill_point_zone_update(Moby *obj)
             else {
                 now=g_frame_counter;
                 g_subtitle_history[56].count++;
-                if(g_subtitle_history[56].timestamp<now) g_subtitle_history[56].timestamp=now;
-                g_subtitle_history[56].levels|=(1<<g_current_map_index);
-                g_subtitle_history[56].levels|=0x80000000u;
+                if(g_subtitle_history[56].last_time<now) g_subtitle_history[56].last_time=now;
+                g_subtitle_history[56].level_mask|=(1<<g_current_map_index);
+                g_subtitle_history[56].level_mask|=0x80000000u;
             }
         }
-        if(g_frame_counter-((L06Session *)g_progress_statistics)->timestamp>324000 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_34) && !L06StatLevelMask(g_subtitle_history[12].levels, g_current_map_index)) subtitle_request_voice_line(0x9b5,0xc);
+        if(g_frame_counter-((L06Session *)g_progress_statistics)->timestamp>324000 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_34) && !L06StatLevelMask(g_subtitle_history[12].level_mask, g_current_map_index)) subtitle_request_voice_line(0x9b5,0xc);
         break;
     }
 }

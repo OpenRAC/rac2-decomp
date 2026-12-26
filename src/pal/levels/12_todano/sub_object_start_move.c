@@ -16,8 +16,6 @@ extern s32 g_guard_cooldown_min __attribute__((sda));
 extern s32 g_guard_cooldown_max __attribute__((sda));
 extern u16 g_slot_timer_reset_value __attribute__((sda));
 extern f32 g_slot_timer_effect_param __attribute__((sda));
-extern s32 func_2F15C8(void *arg0);
-extern s32 func_31E2E0(s32 arg0, s32 arg1);
 extern u8 *g_tracked_object_ptr __attribute__((sda));
 extern u8 *g_second_tracked_object __attribute__((sda));
 extern u8 g_hero_prev_position[];

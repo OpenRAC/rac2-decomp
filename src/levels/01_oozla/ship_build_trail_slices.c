@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/ui.h"
+#include "globals/ship_trail_state.h"
 
 extern int g_oozla_intro_stage __attribute__((sda));
 
@@ -11,30 +12,15 @@ extern unsigned char g_level_l01_byte_flag;
 
 extern int g_flying_path_mode;
 
-extern void func_3558E0(int, int, int);
-
-extern void func_31BEC0(int, int);
-
 /* Fires the Oozla intro once the level's mode and counter allow it. */
 
 extern int g_level_group_index;
-
 
 extern char g_ship_trail_mesh[];
 
 extern int g_ship_trail_constants __attribute__((sda));
 
-typedef struct {
-    char pad0[0x30];
-    int mode;
-    int count;
-    char pad1[0x18];
-    int mesh;
-    char pad2[0x138];
-    int *entries[4];
-} State;
-
-extern State g_ship_trail_state;
+extern ShipTrailState g_ship_trail_state;
 
 /* Builds the ship's four trail slices for the level's current colour. */
 void ship_build_trail_slices(void)
@@ -72,6 +58,6 @@ void ship_build_trail_slices(void)
             *(int *)(g_ship_trail_state.mesh + 0x68) = g_ship_trail_state.entries[entry_index];
         }
     }
-    if (g_ship_trail_state.count >= 0x5D7)
+    if (g_ship_trail_state.frame >= 0x5D7)
         g_ship_trail_state.mesh = 0;
 }

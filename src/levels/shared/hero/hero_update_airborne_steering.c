@@ -11,10 +11,10 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "globals/water_splash_table.h"
 
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern char g_camera_l04_position[];
-
 
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
@@ -102,7 +102,6 @@ typedef struct {
     Vec4 direction;
 } HopSavedState;
 #define HOP_SAVED (*(HopSavedState *)g_camera_l00_state)
-
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 
@@ -288,14 +287,11 @@ void hero_update_airborne_steering(void) {
 
 #define NOT_SDA __attribute__((section(".data")))
 
-
 /* rac1-decomp src/core/00118A40.c: func_00118EC0 */
-
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
-
 
 /* the list of mobs: level 04 has it at 0x001BD380, every level at its own address */
 extern MobList g_level_update_mob_list;
@@ -308,11 +304,9 @@ extern MobList g_level_update_mob_list;
 
 /* sched1 hoists the last statement of */
 
-
 /* Copies the caller's matrix into a local one, takes the two aim angles off
    the target vector, springs one of them, and turns the copy by the three
    angles before handing its axes to the caller. */
-
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
@@ -322,17 +316,13 @@ extern MobList g_level_update_mob_list;
 /* the block at +0x20 of the record of kind 0x1A: what part_update_target_following reads to keep
    the effect on its target or on one of the target's joints */
 
-
 /* Builds the record of kind 0x1A that follows TARGET for DURATION frames, with COLOR
    and its alpha byte: it starts at the target, or at its joint JOINT moved 0.4 toward
    g_camera_l04_position when JOINT is not -1. */
 
-
 /* Same body as part_update_stretched_streak, with this function's own callees. */
 
-
 /* clears the three grids of every ripple patch and sets the patch's header fields */
-
 
 /* Cull a water grid tile against the near and far clip volumes, then submit it.
  * Adapted from RAC1 cull_and_submit_water_grid_tile (GPL-3.0), itself adapted
@@ -346,17 +336,12 @@ extern MobList g_level_update_mob_list;
 
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
 
-
 typedef struct {
     u32 value;
     float factor;
     u32 pad[2];
 } TblEntry;
-typedef struct {
-    TblEntry entries[64];
-    u32 count;
-} Tbl;
-extern Tbl g_water_splash_table;
+extern WaterSplashTable g_water_splash_table;
 
 extern unsigned char g_bouncing_weapon_index;
 extern int g_debris_l04_model_id __attribute__((sda));
@@ -392,7 +377,6 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-
 
 extern u32 g_running_total __attribute__((sda));
 

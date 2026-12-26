@@ -6,13 +6,13 @@
 #include "game/hero.h"
 #include "game/text.h"
 #include "game/save.h"
+#include "globals/scene_played_bits.h"
 
 #include "structs/hero.h"
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
 extern u8 g_dobbo_setting_flag_b[];
-typedef struct { char pad[0x5c]; int state; int flags; } DobboPlayerFlags;
-extern DobboPlayerFlags g_request_flag_table;
+extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
 extern int g_pad_held_flags;
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
@@ -47,7 +47,7 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
             moby_set_state(obj, 9, -1);
             break;
         }
-        if (g_request_flag_table.flags & 1) {
+        if (g_scene_played_bits.flags_060 & 1) {
             STUB_printf(g_str_dobbo_setting_a);
             start_currency = g_player_bolts;
             if (g_item_owned_flags[0x197]) {
@@ -62,7 +62,7 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
                 } else
                     moby_set_state(obj, 7, 1);
             }
-        } else if (g_request_flag_table.state < 0) {
+        } else if (g_scene_played_bits.state < 0) {
             STUB_printf(g_str_dobbo_setting_b);
             if (g_dobbo_setting_flag_a[0]) {
                 obj->update_dist = 0xff;

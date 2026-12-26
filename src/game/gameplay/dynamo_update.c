@@ -9,22 +9,14 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-
-
-/* One of the three 0xA0-byte effect slots of g_pool_effect_slots, filled by AllocEffectSlot. */
-typedef struct {
-    char pad0[0x8C];
-    void *owner;                /* 0x8C: 0 for a free slot */
-    char pad90[0x10];
-} PoolEffect;
-
+#include "globals/pool_effect_slots.h"
 
 /* The launch record QueueMobyImpact takes. */
 
 /* The launcher's state. */
 typedef struct { char pad0[0x18]; char *target; } State;
 
-extern PoolEffect g_pool_effect_slots[3];
+extern PoolEffectSlots g_pool_effect_slots[3];
 extern UsageStat g_statistics_table[];
 extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
@@ -34,7 +26,6 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern u8 g_dynamo_weapon_index __attribute__((nosda));
-
 
 extern char *FindNearestEligibleTarget(void *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);

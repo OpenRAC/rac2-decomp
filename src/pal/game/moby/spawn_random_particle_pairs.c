@@ -1,19 +1,14 @@
 #include "common.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "globals/particle_texture_table.h"
 
 #include "structs/vector.h"
-typedef struct Gf2540 {
-    char pad0[0xD4];
-    unsigned char *fD4;
-    char pad1[0x16C - 0xD8];
-    unsigned char *f16C;
-} Gf2540;
 typedef struct Gparticle {
     char pad0[2];
     unsigned char f2;
 } Gparticle;
-extern Gf2540 g_particle_texture_table;
+extern ParticleTextureTable g_particle_texture_table;
 extern char g_default_effect_vector[] __attribute__((sda));
 
 /* Spawns eight pairs of grey and blue puffs around a point halfway along the velocity. */
@@ -41,9 +36,9 @@ void SpawnRandomParticlePairs_pal(VecQuad *a0, void *velocity)
         rnd = math_random_int_below(0xFF);
         p = part_spawn_gravity_fade(pos, g_default_effect_vector, 3, 0x808080, rnd, 0x7F, 0x3F, size, size, 0.0f, 1);
         if (p != 0)
-            p->f2 = g_particle_texture_table.f16C[1];
+            p->f2 = g_particle_texture_table.f16_c[1];
         p = part_spawn_gravity_fade(pos, g_default_effect_vector, 3, 0x406080, rnd, 0x10, 8, size, size, 0.0f, 1);
         if (p != 0)
-            p->f2 = *g_particle_texture_table.fD4;
+            p->f2 = *g_particle_texture_table.unk_0D4;
     } while (i >= 0);
 }

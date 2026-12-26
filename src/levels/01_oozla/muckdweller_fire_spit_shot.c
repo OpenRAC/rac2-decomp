@@ -12,30 +12,17 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "game/animation.h"
+#include "globals/swamp_patrol_positions.h"
+#include "globals/level_save_state_backup.h"
+#include "globals/moby_entry.h"
 
-typedef struct { u8 data[256]; } AttachObject;
-extern AttachObject *g_moby_l01_table __attribute__((sda));
+extern MobyEntry *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
 extern void muckdweller_mark_nearby_objects(Moby *, void *, void *);
 extern void muckdweller_clear_marked_objects(void **, s32 *);
-
-extern f32 func_310648();
-
-extern f32 func_310580(f32 x, f32 y);
-
-extern s32 func_310528(s32 a, s32 b);
-
-extern f32 func_2E3A48(f32 x);
-
-extern f32 func_2E3A60(f32 x);
-
-extern void func_2E3470(void *a, void *b, void *c);
-
-extern void func_32EF38(void *buf, s32 a1, s32 a2, s32 a3, f32 x, f32 y);
-
 
 extern s32 coll_process_hit(void *pos, f32 radius, s32 flag, void *obj, s32 arg);
 
@@ -245,13 +232,12 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
             Moby *other = (u8 *)state->move.ground_moby;
             if (other && (other->oclass == 0xA56 ||
                           other->oclass == 0xA53))
-                state->group_index = (AttachObject *)other - g_moby_l01_table;
+                state->group_index = (MobyEntry *)other - g_moby_l01_table;
         }
     }
 }
 
 /* muckdweller_tick_timers */
-
 
 /* Counts timers down for this object and wraps up its extra update work. */
 void muckdweller_tick_timers(Moby *moby)
@@ -275,17 +261,6 @@ void muckdweller_tick_timers(Moby *moby)
     joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 1, 1, 1.8f);
 }
 
-/* pose_ease_update and move_to_pose_update (move_to_pose_update.c): the moby
-   eases from the pose it had when it started to entry `index` of the
-   g_swamp_patrol_positions table (0x80-byte entries). Struct (not cast) accesses matter:
-   GCC only lets the table pointer's load pass the store of an angle when that
-   store is a structure field, as retail's loads are scheduled. */
-typedef struct {
-    unsigned char pad00[0x30];
-    float position[4];              /* 0x30 */
-    unsigned char pad40[0x30];
-    float rotation[4];              /* 0x70 */
-} PoseRecord;
 typedef struct {
     unsigned char pad00[0x20];
     float track[4];                 /* 0x20 */
@@ -299,7 +274,7 @@ typedef struct {
     int link;                       /* 0x8C */
     int sound;                      /* 0x90 */
 } PoseMotion;
-extern PoseRecord *g_swamp_patrol_positions MACRO_ADDR;
+extern SwampPatrolPositions *g_swamp_patrol_positions MACRO_ADDR;
 
 /* Waits for its command byte, then starts its sound 0 with flag 4 (the slot
    kept in `sound`) and eases into its table pose; at the end stops that sound
@@ -335,9 +310,9 @@ void pose_ease_update(Moby *m)
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(m->position, p->start_position, delta);
-        m->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].rotation[2], blend);
-        m->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].rotation[1], blend);
-        m->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].rotation[0], blend);
+        m->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].inverse[3].f[2], blend);
+        m->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].inverse[3].f[1], blend);
+        m->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].inverse[3].f[0], blend);
         if (p->t >= 1.0f) {
             int handle = p->sound;
             if (handle != -1) {
@@ -360,8 +335,7 @@ void pose_ease_update(Moby *m)
 /* collectible_marker_update */
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
-extern LevelSaveState g_level_save_state_backup;
+extern LevelSaveStateBackup g_level_save_state_backup;
 
 /* Pulses the object's grey colour until the player touches it (save nibble counter at
    g_moby_nibble_table) or its id is already collected; then marks it and its linked record active
@@ -393,13 +367,13 @@ void collectible_marker_update(Moby *obj) {
         if (obj->mission != 255) {
             s32 nibble;
             id = (u16)obj->uid;
-            if (g_level_save_state_backup.collected[(s16)id] != 0) goto activate;
+            if (g_level_save_state_backup.locked[(s16)id] != 0) goto activate;
             nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index[0] << 10)];
             if ((id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:
                 obj->state = 1;
                 obj->command = 1;
-                if (state->unk_00 != -1) g_moby_l01_table[state->unk_00].data[0xBC] = 1;
+                if (state->unk_00 != -1) g_moby_l01_table[state->unk_00].unk_000[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(state->glow_phase) * 4.0f - 3.0f) * 128.0f);

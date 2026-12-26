@@ -9,10 +9,10 @@
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/math.h"
+#include "globals/part_tex_by_type.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-
 
 typedef struct {
     char pad0[0x46];
@@ -36,13 +36,8 @@ extern unsigned char g_inventory_have_flags[] __attribute__((sda));
 extern Obj2318 *g_target_l00_list[];
 extern unsigned char g_weapon_misc_byte;
 extern void *clank_zapper_spawn(void *, int, void *, int);
-typedef struct {
-    char pad[0x64];
-    unsigned char *owner;
-} Owner2318;
-extern Owner2318 g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 extern char g_default_vector[] MACRO_ADDR;
-
 
 /* Clank zapper: picks a nearby target, fires the zapper at it on a timer, and spawns charging sparks around the weapon. */
 void hero_update_zapper_us2(void) {

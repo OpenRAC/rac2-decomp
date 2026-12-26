@@ -5,6 +5,8 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/menu.h"
+#include "globals/preview_choices.h"
 
 /* ship_page_draw_us2, the v2.00 copy of ship_page_draw: draws the preview menu (four logo
    sprite layers, the frame rectangles and corners, the header text and the two rows of
@@ -17,14 +19,10 @@
    the 0.0 local each stay in one saved register. The default profile (expensive
    optimizations on) gives the choice loops' pointer start its separate temporary. */
 
-typedef struct { char pad[0x1CC]; unsigned char *entries; int count; int timer; } MenuEntryState;
-typedef struct {
-    int value, display_choice, selection_mask, required_bits, icon;
-} PreviewChoice;
 typedef struct { unsigned char bytes[16]; } MenuCorners;
 
-extern MenuEntryState g_menu_system;
-extern PreviewChoice g_preview_choices[];
+extern MenuSystem g_menu_system;
+extern PreviewChoices g_preview_choices[];
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern int g_preview_selection __attribute__((sda));
 extern int g_ui_screen_height_param __attribute__((sda));
@@ -109,11 +107,11 @@ int ship_page_draw_us2(void)
     DrawMobysSetup();
     mem_fill_scratch_area();
     mem_save_scratch_area();
-    tex_upload_object_textures(g_menu_system.entries, g_menu_system.count);
+    tex_upload_object_textures(g_menu_system.preview_parts, g_menu_system.preview_part_count);
     mem_restore_scratch_area();
     tex_run_upload_and_setup();
     SetupGifPaging(0);
-    render_environment_mapped_object(g_menu_system.entries);
+    render_environment_mapped_object(g_menu_system.preview_parts);
     DoGifPaging();
     gfx_set_scissor_clamped(0, g_screen_width[0] - 1, 0, g_screen_height[0] - 1);
     return 0;

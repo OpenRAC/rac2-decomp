@@ -1,24 +1,16 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
-
-typedef struct {
-    float v[10];
-} L02_Table10;
-
-typedef struct {
-    u8 pad00[0x34];
-    s32 time;
-} L02_Clock;
+#include "structs/mob_list.h"
+#include "globals/intro_frame_table.h"
 
 extern int g_current_map_index;
 
-
-extern L02_Table10 g_intro_frame_table;
+extern IntroFrameTable g_intro_frame_table;
 
 extern float g_intro_overlay_value;
 
-extern L02_Clock g_mob_list;
+extern MobList g_mob_list;
 
 /* `sda` with a size of at most 8: the argument is the one-instruction `$gp` address, as retail has it. */
 extern char g_intro_overlay_quad[8] __attribute__((sda));
@@ -39,7 +31,7 @@ extern char g_intro_overlay_quad[8] __attribute__((sda));
    div.s, which has no label in front of it, stays unpadded. */
 /* During the intro cutscene, shows the timed picture overlays and fades them into each other. */
 void cutscene_draw_intro_overlays(void *unused) {
-    L02_Table10 frame_table;
+    IntroFrameTable frame_table;
     int table_index, fade_frame, alpha, overlay_id, fade_out_id, extra;
     float fade_fraction;
 
@@ -47,19 +39,19 @@ void cutscene_draw_intro_overlays(void *unused) {
         int first_end = 0x136, second_end = 0x17C, third_end = 0x190;
 
         frame_table = g_intro_frame_table;
-        if (g_mob_list.time >= 0x10B) {
-            if (g_mob_list.time < 0x115) {
-                table_index = g_mob_list.time - 0x10B;
+        if (g_mob_list.frame >= 0x10B) {
+            if (g_mob_list.frame < 0x115) {
+                table_index = g_mob_list.frame - 0x10B;
                 if (table_index < 10)
-                    g_intro_overlay_value = frame_table.v[table_index];
+                    g_intro_overlay_value = frame_table.unk_000[table_index];
             }
         }
         overlay_id = -1;
         fade_out_id = -1;
         alpha = 0x80;
         extra = 0;
-        if (g_mob_list.time > 0 && g_mob_list.time <= first_end) {
-            fade_frame = g_mob_list.time - 0x10E;
+        if (g_mob_list.frame > 0 && g_mob_list.frame <= first_end) {
+            fade_frame = g_mob_list.frame - 0x10E;
             overlay_id = 0x46;
             if (fade_frame > 0) {
                 overlay_id = 0x47;
@@ -68,13 +60,13 @@ void cutscene_draw_intro_overlays(void *unused) {
                 fade_out_id = 0x46;
                 alpha = FloatToInt(fade_fraction * 127.0f);
             }
-        } else if (g_mob_list.time > first_end && g_mob_list.time <= second_end) {
+        } else if (g_mob_list.frame > first_end && g_mob_list.frame <= second_end) {
             overlay_id = 0x47;
-        } else if (g_mob_list.time > second_end && g_mob_list.time < third_end) {
+        } else if (g_mob_list.frame > second_end && g_mob_list.frame < third_end) {
             extra = math_random_int_range(0, 3);
             overlay_id = 0x49;
-        } else if (g_mob_list.time > third_end && g_mob_list.time < 0x1B5) {
-            fade_frame = g_mob_list.time - 0x1A1;
+        } else if (g_mob_list.frame > third_end && g_mob_list.frame < 0x1B5) {
+            fade_frame = g_mob_list.frame - 0x1A1;
             overlay_id = 0x48;
             if (fade_frame > 0) {
                 fade_fraction = IntToFloat(fade_frame);

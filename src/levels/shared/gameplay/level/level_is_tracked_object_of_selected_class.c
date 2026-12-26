@@ -1,16 +1,15 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "moby_classes.h"
+#include "globals/wave_channels.h"
 
 typedef struct { u8 prefix[0xaa]; short class_id; } ClassFilterObject;
-
 
 typedef int BatchA_A07_s32;
 
 extern BatchA_A07_s32 g_current_map_index[] __attribute__((sda));
 
 extern s32 level_run_mode_update_three(void);
-
 
 extern u8 g_wave_l24_channels[];
 
@@ -36,15 +35,8 @@ typedef struct WaveRecord {
     unsigned char bias;
 } WaveRecord;
 
-/* A wave channel, as in level_actuator_calc_power.c. */
-typedef struct {
-    unsigned char kind, permanent, output, multiply;
-    short delay, duration, frame, rise, fall;
-    unsigned char amplitude, bias;
-} WaveChannel;
-
-extern WaveChannel g_wave_l04_channels[8] __attribute__((nosda));
-extern WaveChannel g_wave_l00_channels[8];
+extern WaveChannels g_wave_l04_channels[8] __attribute__((nosda));
+extern WaveChannels g_wave_l00_channels[8];
 
 /* Filter primary or fallback object's class identifier by mode and signed selection */
 /* Checks if the tracked object is a certain kind of object, picked by the selection number. */
@@ -84,7 +76,6 @@ unsigned int level_return_zero(void)
 u32 level_get_global_word(void) {
     return g_hero.state.current;
 }
-
 
 /* The level's vibration patterns: 48 lists of waves (0 to 47), data in the level program. */
 extern WaveRecord *g_actuator_patterns[];
@@ -165,7 +156,7 @@ int actuator_play_waves(WaveRecord *src)
  * Waves with a set duration play on. Callers pass the handle actuator_play_waves gave them, but
  * the function takes no argument and ends all looping waves. */
 void actuator_end_looping_waves(void) {
-    WaveChannel *slot = g_wave_l00_channels;
+    WaveChannels *slot = g_wave_l00_channels;
     s32 remaining = 7;
     do {
         if (slot->permanent) {

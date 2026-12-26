@@ -4,17 +4,9 @@
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "globals/fading_moby_entry.h"
 
-typedef struct {
-    char *object;
-    unsigned char rgb[4];
-    int unused;
-    float fade;
-    void (*callback)(char *);
-    int rest[3];
-} FadeEntry;
-
-extern FadeEntry g_fading_moby_list[];
+extern FadingMobyEntry g_fading_moby_list[];
 extern int g_fading_moby_count[] __attribute__((sda));
 extern float g_fade_duration_scale __attribute__((sda));
 extern int g_model_trail_params[3] __attribute__((sda));
@@ -28,12 +20,12 @@ void UpdateFadingMobyList_pal(void) {
     int i;
     i = 0;
     if (i < g_fading_moby_count[0]) {
-        FadeEntry *base = g_fading_moby_list;
-        FadeEntry *prev = (FadeEntry *)((char *)base - 32);
+        FadingMobyEntry *base = g_fading_moby_list;
+        FadingMobyEntry *prev = (FadingMobyEntry *)((char *)base - 32);
         float zero = 0.0f;
         do {
             float *fade = (float *)((char *)base + (i * 32 + 12));
-            FadeEntry *entry = &g_fading_moby_list[i];
+            FadingMobyEntry *entry = &g_fading_moby_list[i];
             Moby *object = entry->object;
             if (*fade != zero) {
                 ref_L00_003E7C88_00(fade, 0.0f, g_fade_duration_scale * 0.020000001f);
@@ -49,7 +41,7 @@ void UpdateFadingMobyList_pal(void) {
                     (*callback)(object);
                 } else DeleteMoby(object);
                 {
-                    FadeEntry *end = (FadeEntry *)(g_fading_moby_count[0] * 32 + (int)prev);
+                    FadingMobyEntry *end = (FadingMobyEntry *)(g_fading_moby_count[0] * 32 + (int)prev);
                     g_fading_moby_count[0]--;
                     g_fading_moby_list[i] = *end;
                 }

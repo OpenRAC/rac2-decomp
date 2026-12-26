@@ -2,7 +2,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern unsigned char g_hero_item_attach_records[];
+extern unsigned char g_hero_joint_eases[];
 
 /* Adapted from RAC1's hero_idle_and_animation.c (GPL-3.0).
  * Refreshes four idle rotation targets and copies them to their manipulators.
@@ -19,7 +19,7 @@ void UpdateHeroIdleRandomRotationTargets(void) {
     if (*(unsigned char *)(((int)base->moby) + 0x43) != 0) return;
     timers = (int *)(base->idle_joint_timers);
     heroBase = base;
-    jointTable = g_hero_item_attach_records;
+    jointTable = g_hero_joint_eases;
     for (i = 0; i < 4; i++) {
         char *targetBase;
         if (fast_dec_word_timer(&timers[i])) {

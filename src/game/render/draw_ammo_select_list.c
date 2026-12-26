@@ -3,6 +3,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
+#include "structs/vendor.h"
 /* DrawAmmoSelectList (1,552 bytes, 28 places): draws the ammo and item list rows of the vendor
  * menu, the icon with its overlay and the count text. -G8 sibling of text_format_number_with_separators.c.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-fix-scratch-reuse (config/cflags.txt).
@@ -18,18 +19,7 @@
  * The small-data names follow retail's $gp (0x1AEFF0): g_ammo_icon_base_y..g_ammo_icon_base_x.
  */
 #include "structs/weapon_row.h"
-typedef struct { int id, kind, spare[3], locked; } ItemRow;
-typedef struct { int frame, id, spare[2]; } AmmoRow;
-typedef struct {
-    int state, tick;
-    char pad08[0x64];
-    int scroll;
-    char pad70[0x10];
-    int selected;
-    char pad84[0xbc];
-    union { ItemRow item[64]; AmmoRow ammo[96]; } rows;
-} ListState;
-extern ListState g_vendor_menu_state;
+extern VendorState g_vendor_menu_state;
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
@@ -71,25 +61,25 @@ void DrawAmmoSelectList(void)
     char *text;
     double distance;
     gfx_set_scissor_clamped(g_ammo_scissor_x,g_ammo_scissor_y,(int)((float)g_ammo_scissor_width * g_pal_aspect_scale[0]+0.5f),screen_y(g_ammo_scissor_height));
-    if (g_vendor_menu_state.scroll < 0) g_vendor_menu_state.scroll += 4;
-    else if (g_vendor_menu_state.scroll > 0) g_vendor_menu_state.scroll -= 4;
+    if (g_vendor_menu_state.row_scroll < 0) g_vendor_menu_state.row_scroll += 4;
+    else if (g_vendor_menu_state.row_scroll > 0) g_vendor_menu_state.row_scroll -= 4;
     i = -5;
     frame_left = 233;
     inset = 4;
-    pulse = ((subtract_integer_with_clamp(((g_vendor_menu_state.tick*4)&63)-32)+64)*0x10202)|0x80000000;
+    pulse = ((subtract_integer_with_clamp(((g_vendor_menu_state.timer*4)&63)-32)+64)*0x10202)|0x80000000;
     DrawFramebufferRect(frame_left-(g_ammo_frame_left_pad+inset),screen_y(325-g_ammo_frame_top_pad),g_ammo_frame_width_pad+285,screen_y(g_ammo_frame_height_pad+381),g_screen_width,g_screen_height,
         pulse);
     inset = 2;
     DrawFramebufferRect(frame_left-(g_ammo_frame_left_pad+inset),screen_y(327-g_ammo_frame_top_pad),g_ammo_frame_width_pad+283,screen_y(g_ammo_frame_height_pad+379),g_screen_width,g_screen_height,0x80442d00);
-    y = g_vendor_menu_state.scroll - 47;
+    y = g_vendor_menu_state.row_scroll - 47;
     do {
         index = i + g_vendor_menu_state.selected;
-        if (index >= 0 && index < *(int *)((char *)&g_vendor_menu_state+0x740)) {
-            icon = GetIconFrame(g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.ammo[index].id]].icon,0);
-            overlay = GetIconFrame(0xeaa3,g_vendor_menu_state.rows.ammo[index].frame);
+        if (index >= 0 && index < g_vendor_menu_state.row_count) {
+            icon = GetIconFrame(g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.mods[index].item]].icon,0);
+            overlay = GetIconFrame(0xeaa3,g_vendor_menu_state.rows.mods[index].mod);
             special = 0;
-            kind = g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.ammo[index].id]].level;
-            switch (g_vendor_menu_state.rows.ammo[index].id) {
+            kind = g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.mods[index].item]].level;
+            switch (g_vendor_menu_state.rows.mods[index].item) {
             case 12: case 14: case 17: case 18: case 53: special = 1; break;
             }
             color = ui_get_item_color(special && kind == 1 ? 2 : kind) & 0xffffff;

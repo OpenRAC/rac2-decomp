@@ -4,19 +4,14 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "globals/moby_entry.h"
 
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
-typedef struct { u8 data[256]; } AttachObject;
-extern AttachObject *g_moby_l01_table __attribute__((sda));
+extern MobyEntry *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern f32 func_310648();
-extern f32 func_310580(f32 x, f32 y);
-extern s32 func_310528(s32 a, s32 b);
-extern f32 func_2E3A48(f32 x);
-extern f32 func_2E3A60(f32 x);
 extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
 extern u32 g_contact_moby_list[];
 extern s32 g_current_map_index[] __attribute__((sda));
@@ -71,7 +66,7 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
             Moby *other = (u8 *)state->move.ground_moby;
             if (other && (other->oclass == 0xA56 ||
                           other->oclass == 0xA53))
-                state->group_index = (AttachObject *)other - g_moby_l01_table;
+                state->group_index = (MobyEntry *)other - g_moby_l01_table;
         }
     }
 }

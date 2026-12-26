@@ -3,6 +3,9 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "globals/smallratesettings.h"
+#include "globals/steering_angle_settings.h"
+#include "structs/hero.h"
 
 #include "pvars/snivelak_turret.h"
 #include "structs/voice.h"
@@ -20,29 +23,18 @@ typedef struct {
     } work;
     SteeringLimits limits;
 } SteeringWorkspace;
-extern struct {
-    char pad[0x1fb0];
-    float x, y;
-} g_hero;
-#define g_player_state g_hero.x
-#define g_pad_stick_y g_hero.y
+extern Hero g_hero;
+#define g_player_state g_hero.stick_x
+#define g_pad_stick_y g_hero.stick_y
 extern float g_steering_filtered_turn __attribute__((sda));
 extern float g_steering_accel_rate __attribute__((sda));
 extern float g_steering_accel_rate_alt[] MACRO_ADDR;
 extern float g_steering_target_speed __attribute__((sda));
 extern float g_steering_target_speed_alt[] MACRO_ADDR;
 extern float g_steering_decel_rate __attribute__((sda));
-typedef struct {
-    float low_acceleration, high_acceleration, low_speed, high_speed, deceleration;
-} SteeringRateSettings;
-extern SteeringRateSettings g_steering_rate_settings MACRO_ADDR;
-extern SteeringRateSettings smallRateSettings SDATA(D_L16_001B1B28);
+extern Smallratesettings g_steering_rate_settings MACRO_ADDR;
+extern Smallratesettings smallRateSettings SDATA(D_L16_001B1B28);
 extern float g_steering_limit_high_deg __attribute__((sda));
-typedef struct {
-    float min_angle;
-    char reserved[8];
-    float filtered_x, filtered_y;
-} SteeringAngleSettings;
 extern SteeringAngleSettings g_steering_angle_settings MACRO_ADDR;
 extern void math_clamp_speed_to_braking_limit(float *, float, float);
 

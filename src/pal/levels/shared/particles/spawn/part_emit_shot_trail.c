@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/particle.h"
 #include "game/math.h"
+#include "globals/part_tex_by_type.h"
 
 /* part_emit_shot_trail_pal, the PAL copy of part_emit_shot_trail: emits randomized particles along the motion from the previous position. */
 #include "pvars/homing_shot2.h"
@@ -17,8 +18,7 @@ extern float math_random_float_range(float,float);
 extern int math_random_int_range(int,int);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-typedef struct {char pad[0x5C]; unsigned char *data;} ParticleGlobals;
-extern ParticleGlobals g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 /* Emits randomized smoke particles along the moby's motion since its previous position (PAL: lifetimes at 50 Hz). */
 void part_emit_shot_trail_pal(Moby *moby,void *previous)
@@ -51,7 +51,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  cursor=position;
  particle=part_spawn_cloud_pal(cursor,vel,(time*5+2)/6,flags,color,type,21000.0f,speed,1.0f,0,0);
  FastVecAdd(cursor,cursor,step);
- if(particle) {particle->texture=g_part_tex_l00_by_type.data[0];particle->blend=flags==64?0x48:0x44;}
+ if(particle) {particle->texture=g_part_tex_l00_by_type.texture[0];particle->blend=flags==64?0x48:0x44;}
  n--;
  } while(n);
 }

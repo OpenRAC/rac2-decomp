@@ -3,32 +3,16 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "globals/tie_class_entry.h"
+#include "globals/buffer_slot_queue.h"
 
 extern char *moby_get_motion_data();
 
 extern int follower_get_state();
 
-
-/* Append one 16-byte record to the level's queue at 0x226150 and submit it
-   through the DMA helper sceSifSetDma.  The four queue globals live in a
-   0x38-byte state block based at 0x1A7240; because they are reached with a
-   constant offset from that base (a CONST address), cc1 gives the store a
-   two-instruction length and refuses to drop it into the branch delay slot,
-   which is what the retail body does as well.  */
-
-typedef struct {
-    int start;      /* +0x00 -> 0x1A7240 */
-    int end;        /* +0x04 -> 0x1A7244 */
-    int pad[10];    /* +0x08 .. +0x2F */
-    int cursor;     /* +0x30 -> 0x1A7270 */
-    int count;      /* +0x34 -> 0x1A7274 */
-} LevelQueue5a;
-
-extern LevelQueue5a g_buffer_slot_queue __attribute__((sda));
+extern BufferSlotQueue g_buffer_slot_queue __attribute__((sda));
 
 extern char g_gfx_l03_buffer_slot_table[];
-
 
 /* v2: guard reads p->count, loop counter is a second read (CSE -> copy). */
 struct Elem {
@@ -59,18 +43,11 @@ typedef struct {
     unsigned char reserved34[0x1c];
 } ListOverrideRow;
 
-typedef struct {
-    unsigned char reserved00[0x0f];
-    unsigned char count;
-    unsigned char reserved10[0x0c];
-    ListOverrideRow *rows;
-} ListOverrideObject;
-
 typedef struct { short first; short second; } ListOverridePair;
 
 extern int g_selected_object_rows[];
 
-extern ListOverrideObject *g_tie_class_table[];
+extern TieClassEntry *g_tie_class_table[];
 
 extern ListOverridePair g_object_override_pairs[];
 
@@ -94,7 +71,6 @@ int follower_has_reached_target(int *owner)
 
     return result;
 }
-
 
 /* Empties the table of 64 buffer slots and resets the buffer cursor. */
 void gfx_reset_buffer_slot_table(void)
@@ -156,7 +132,6 @@ int gfx_send_buffer_slot_records(int tag, unsigned int slot, int firstRecord, in
     return 0;
 }
 
-
 typedef struct StashBlock {
     /* 0x00 */ int   ram;      /* IOP stash RAM address */
     /* 0x04 */ int   qwc;      /* quadword count (16 bytes per unit) */
@@ -176,7 +151,6 @@ int gfx_get_buffer_slot_record_count(unsigned int slot) {
     }
     return r1_D_001DD568[slot].qwc;
 }
-
 
 /* shared native body of family 9328256ba62fe2c4 */
 /* Walks every terrain draw list and patches the drawing settings of each entry with the override values for its type. */
@@ -203,19 +177,19 @@ void PatchTfragGifs(void)
     }
 }
 
-ASM_FUNC("asm/game", func_002EF480);
+ASM_FUNC("asm/game", TfragProc);
 
-ASM_FUNC("asm/game", func_002F00A8);
+ASM_FUNC("asm/game", ComputeTfragTextureUsage);
 
-ASM_FUNC("asm/game", func_002F0218);
+ASM_FUNC("asm/game", BuildTfragTextureDma);
 
-ASM_FUNC("asm/game", func_002F0468);
+ASM_FUNC("asm/game", LightTfrags);
 
 /* Original assembly: lqc2/qmtc2/qmfc2 VU0 ops, $at as a working register and trapping addi. */
-ASM_FUNC("asm/game", func_002F0B78);
+ASM_FUNC("asm/game", list_tfrags_in_light);
 
 /* Original assembly: $at as a working register and trapping add/addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002F0D00);
+ASM_FUNC("asm/game", remove_light_from_tfrags);
 
 /* Runs one set of render steps for the level using the current list position. */
 void gfx_run_level_render_step(void)
@@ -231,7 +205,7 @@ void gfx_apply_object_row_overrides(void)
 {
     int *selected = g_selected_object_rows;
     while (*selected >= 0) {
-        ListOverrideObject *object = g_tie_class_table[*selected];
+        TieClassEntry *object = g_tie_class_table[*selected];
         int i = 0;
         ListOverrideRow *row = object->rows;
         while (i < object->count) {
@@ -247,12 +221,11 @@ void gfx_apply_object_row_overrides(void)
     }
 }
 
-
-ASM_FUNC("asm/game", func_002F1010);
+ASM_FUNC("asm/game", TieProc);
 
 ASM_FUNC("asm/game", func_002F1E60);
 
-ASM_FUNC("asm/game", func_002F1E88);
+ASM_FUNC("asm/game", emit_tie_draw_packets);
 
 ASM_FUNC("asm/game", func_002F2610);
 
@@ -263,16 +236,16 @@ ASM_FUNC("asm/game", func_002F29E4);
 
 ASM_FUNC("asm/game", func_002F2A0C);
 
-ASM_FUNC("asm/game", func_002F2A38);
+ASM_FUNC("asm/game", emit_tie_lod_morph_packets);
 
 ASM_FUNC("asm/game", func_002F32AC);
 
 ASM_FUNC("asm/game", func_002F32D4);
 
 /* Original assembly: $at as a working register and trapping add/addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002F3300);
+ASM_FUNC("asm/game", BuildTieTextureDma);
 
-ASM_FUNC("asm/game", func_002F35B0);
+ASM_FUNC("asm/game", allocate_tie_texture_vram);
 
 /* Original assembly: $at as a working register (lw $at,off($a0)); the compiler cannot emit it. */
 ASM_FUNC("asm/game", func_002F3CF8);
@@ -283,11 +256,11 @@ ASM_FUNC("asm/game", func_002F3D20);
 /* Original assembly: qmtc2 VU0 op and trapping addi; the compiler cannot emit them. */
 ASM_FUNC("asm/game", func_002F3E40);
 
-ASM_FUNC("asm/game", func_002F3E78);
+ASM_FUNC("asm/game", LightTies);
 
 ASM_FUNC("asm/game", func_002F4F78);
 
-ASM_FUNC("asm/game", func_002F4FA0);
+ASM_FUNC("asm/game", list_ties_in_light);
 
 /* Original assembly: $at as a working register and trapping add/addi; the compiler cannot emit them. */
-ASM_FUNC("asm/game", func_002F5118);
+ASM_FUNC("asm/game", remove_light_from_ties);

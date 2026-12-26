@@ -5,6 +5,8 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "globals/init_context.h"
+#include "globals/moby_spawn_state_flags_b.h"
 
 /* sandfly_update_us2, the USA v2.00 copy of sandfly_update: the same C, with a new test of game
    state 0x6F after the height gates, a new clear of the 0x34 bit on actors in state 4 and above, and
@@ -27,21 +29,12 @@ extern void SetDeathBits_us2(void *, int, int);
 extern char *g_hero_moby_target NOT_SDA;
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_str_effect_name[] __attribute__((sda));
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a;
 extern unsigned char g_moby_state_flags[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern s32 g_moby_array __attribute__((sda));
-typedef struct {
-    int state;
-    char pad04[8];
-    int mode;
-    char pad10[0x18];
-    float height;
-    char pad2C[0xC];
-    float second_height;
-} HeightGate;
-extern HeightGate g_init_context;
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_b;
+extern InitContext g_init_context;
+extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 extern unsigned char g_moby_nibble_table[];
 
 extern int g_current_map_index MACRO_ADDR;

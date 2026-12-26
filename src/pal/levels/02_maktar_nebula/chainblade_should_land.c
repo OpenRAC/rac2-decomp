@@ -4,11 +4,11 @@
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
 
-extern float g_chainblade_debris_offset_a[4] SDATA(D_L02_001B02C0);
-extern float g_chainblade_debris_offset_b[4] SDATA(D_L02_001B0200);
-extern char g_chainblade_spawn_record_c[] SDATA(D_L02_001B0290);
-extern char g_chainblade_spawn_record_a[] SDATA(D_L02_001B0230);
-extern char g_chainblade_spawn_record_b[] SDATA(D_L02_001B0260);
+extern float g_chainblade_debris_offset_a[4] SDATA(g_chainblade_debris_offset_a);
+extern float g_chainblade_debris_offset_b[4] SDATA(g_chainblade_debris_offset_b);
+extern char g_chainblade_spawn_record_c[] SDATA(g_chainblade_spawn_record_c);
+extern char g_chainblade_spawn_record_a[] SDATA(g_chainblade_spawn_record_a);
+extern char g_chainblade_spawn_record_b[] SDATA(g_chainblade_spawn_record_b);
 extern int g_chainblade_landing_point __attribute__((sda));
 
 /* Decides if the boss should land: only near the arena centre, after a long enough wait, with rising odds. */

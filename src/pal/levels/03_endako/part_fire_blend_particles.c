@@ -23,7 +23,6 @@ typedef struct {
 } ParticleSetup;
 extern u8 *g_entity_id_lists[];
 extern s32 g_hero_l03_mode __attribute__((sda));
-extern s32 func_3240F0(u8 *a0);
 
 /* Sets the entity's two blend channels up, then fires two particles: the engine builds
  * each one from the state's direction, a random count and a colour, and the caller fills

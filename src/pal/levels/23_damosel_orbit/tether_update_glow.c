@@ -13,7 +13,7 @@ void tether_update_glow_pal(Moby *moby) {
 
     if (vars->joint2_part.attached == 0)
         AttachManipulator((s32)vars->target_moby, 2, &vars->joint2_part);
-    build_axis_rotation_quaternion(vars->joint2_part.quat, 2, vars->spin);
+    build_axis_rotation_quaternion(vars->joint2_part.quat.f, 2, vars->spin);
     vars->spin = fast_subtract_rotations(vars->spin,
                                             g_tether_glow_angle_degrees * 0.0003490659f);
 }

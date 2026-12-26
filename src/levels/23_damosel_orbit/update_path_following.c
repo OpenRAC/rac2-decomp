@@ -7,18 +7,14 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/math.h"
+#include "globals/path_end_masks.h"
 
-/* UpdatePathFollowing is a unit of its own: it reads $gp data (g_enemy_probe_length, g_enemy_timer_base).
- * The probe's 0x326 store is a struct member at a varying address, which alias analysis keeps
- * apart from the fixed scalar g_enemy_probe_length, so the probe length loads straight into $f12. */
-
-typedef struct { u64 first,last; } L23PathLinks;
 extern float g_enemy_probe_length __attribute__((sda));
 extern int g_enemy_timer_base __attribute__((sda));
 extern u8 *g_tether_l23_hit_result NOT_SDA;
 extern int *g_path_piece_table;
 extern u8 *g_path_lists[];
-extern L23PathLinks g_path_end_masks[];
+extern PathEndMasks g_path_end_masks[];
 extern void mothership_project_point_onto_surface(char *,float);
 extern int IsPathClear(void *,void *,void *);
 extern int enemy_probe_ahead_point(void *);

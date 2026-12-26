@@ -167,7 +167,7 @@ extern void anim_choose_next(void *);
 extern void lane_build_connection_masks(void *),pickup_spawn_initial(char *);
 extern int level_call_helper_return_true(void);
 extern int DrawSpaceCombatHud(void);
-extern void func_002A0F48(void *);
+extern void refresh_moby_spatial_bounds(void *);
 
 /* Sets the record up on the first update (health scaled by difficulty, the object table
    scan, then the tuning block) and keeps the three child objects in step. The tuning

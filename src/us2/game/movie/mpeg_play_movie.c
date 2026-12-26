@@ -5,18 +5,9 @@
 #include "game/render.h"
 #include "game/audio.h"
 #include "game/save.h"
+#include "structs/disc_table.h"
 
-/* mpeg_play_movie_us2, the USA v2.00 copy of mpeg_play_movie: the same C, where the display slot's
-   width and height become bytes followed by a pixel format short at 0xE (passed to the upload
-   and put in TEX0 in place of 0x13), the TEX0 word sets bit 62 instead of bit 63, and the
-   queued dialog voice is cleared before waiting for the sound streams. */
-typedef struct { int sector; int size; } TocFile;
-typedef struct {
-    int header;
-    int base;
-    TocFile files[0];
-} Toc;
-extern char g_copy_setup_data[];
+extern DiscTable g_disc_table;
 
 /* Plays the current FMV (g_movie_size, set up by mpeg_begin_movie_playback). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
@@ -101,7 +92,7 @@ void mpeg_play_movie_us2(void)
         int *descriptor;
         descriptor = g_movie_play_file_entry;
         if (descriptor != 0 && descriptor[0] != 0) {
-            load_read_disc_with_pause(destination,descriptor[0] + ((Toc *)g_copy_setup_data)->base,(descriptor[1] + 2047)/2048);
+            load_read_disc_with_pause(destination,descriptor[0] + g_disc_table.movies_base,(descriptor[1] + 2047)/2048);
             g_movie_chunk_state[0x4C/4] = (int)destination;
             g_movie_chunk_state[0x34/4] = 0;
         } else {
@@ -116,16 +107,16 @@ void mpeg_play_movie_us2(void)
             g_movie_request_queue[0]++;
             if (g_movie_request_queue[0] >= 25) g_movie_request_queue[0] = 1;
             index = cutscene_map_id_to_index(stream->frames[g_movie_request_queue[0]]);
-            g_movie_play_sector = ((Toc *)g_copy_setup_data)->files[index * 2 + 1].sector + ((Toc *)g_copy_setup_data)->base;
-            g_movie_next_size = ((Toc *)g_copy_setup_data)->files[index * 2 + 1].size;
+            g_movie_play_sector = g_disc_table.movies[index * 2 + 1].sector + g_disc_table.movies_base;
+            g_movie_next_size = g_disc_table.movies[index * 2 + 1].size;
         } else if (stream->active == 0) {
             done = 1;
         } else {
             req_pop_queue(stream,&frame,&status);
             if (status == 0) {
                 index = cutscene_map_id_to_index(frame);
-                g_movie_play_sector = ((Toc *)g_copy_setup_data)->files[index * 2 + 1].sector + ((Toc *)g_copy_setup_data)->base;
-                g_movie_next_size = ((Toc *)g_copy_setup_data)->files[index * 2 + 1].size;
+                g_movie_play_sector = g_disc_table.movies[index * 2 + 1].sector + g_disc_table.movies_base;
+                g_movie_next_size = g_disc_table.movies[index * 2 + 1].size;
             } else if (status == 1) {
                 done = 1;
             }

@@ -37,6 +37,70 @@ end `chain_creature_pick_move_state` picks the next one. In state 6 it dies: eve
 `flying_l11_enemy_update`. State 4 flies into the arena and 5 joins the fight. In 7 it looks at the hero, in 8 it hits with
 its two arms, and in 9 it attacks when he is nearer than 3 metres and in front of it.
 
+## The robots of the arena (3480, 3535, 3572)
+
+The gladiators and both MSRs count alike.
+
+| State | What the body does | Goes on when |
+|---|---|---|
+| 3 | waits, then walks into the arena | it is inside: 4 |
+| 4 | patrols | it sees the hero: 5, 6 or 7 |
+| 5 | notices him | the animation is over: 7 |
+| 6 | MSR: turns around; gladiator: walks after him | |
+| 7 | runs after him | MSR: he is nearer than 2.8 metres and in front: 8 |
+| 8 | MSR: hits; frames 19 to 25 hurt | the animation is over: 7, or 9 when it hurt him |
+| 9 | MSR: is glad | the animation is over: 7 |
+| 10 | MSR: reacts to a hit | 7, or 11 when it dies |
+| 11 | MSR: is thrown up and spins until it lands | |
+
+The gladiator uses 8 to 11 to step around the hero: 8 and 9 step to a side when he moves out of its middle, 10 comes nearer and 11
+steps back when he is nearer than 4 metres. In 12 it is glad, 13 and 14 are its two attacks, 15 and 16 react to a hit, and in 18 it
+is thrown up.
+
+## Blade Ball (3575)
+
+| State | What the body does | Goes on when |
+|---|---|---|
+| 3 | waits, then flies into the arena | it is inside: 7 |
+| 4 | backs off | 26 frames: 8 |
+| 7 | flies along its path | the hero is near: 8 |
+| 8 | flies to a place next to him at his height | it is there: 10 |
+| 10 | waits 15 frames | 9 |
+| 9 | opens its blades | the animation is over: 11 |
+| 11 | rolls over him with the blades | it hurt him: 12; he is 4 metres away and 121 frames are over: 4 |
+| 12 | is glad | the animation is over: 8 |
+| 13 | falls after a hit | it lies: 8, or 14 when it is dead |
+| 14 | is thrown up and spins until it lands | |
+
+## Jobian Saur-Beast (3335)
+
+| Behaviour | What it wants |
+|---|---|
+| 0 | is calm |
+| 1 | looks for the hero for `call_delay` more frames |
+| 2 | attacks |
+| 3 | was hit |
+| 4 | looks after a hero who rides away |
+| 12 | was hit on its start path |
+
+In state 1 or 11 it stands and looks around, in 2 and 3 it waits for `linked_moby`, in 5 to 7 it follows `start_path`. 14 decides
+what to do about its target. In 15 it goes after him: it jumps at him from less than 20 metres (18) and bites from less than 2.7
+metres (21). 17 follows `enter_path`, 19 and 20 guard a place.
+
+## Arachnoid (2874)
+
+The big enemy of the arena. It moves in a circle around the middle of the arena, either low (behaviour 1) or high (behaviour 2).
+
+| State | What the body does | Goes on when |
+|---|---|---|
+| 1 | is not in the fight | |
+| 2, 3 | was hit | the animation is over: back to what it did |
+| 4 | walks around the middle, to the side where the hero is | he is at about its height: 5; he is in range: 6, 7 or 8 |
+| 5 | goes to the other height, through the middle, and turns upside down | it is there: 4 |
+| 6, 8 | attacks (8 also when it has few hits left) | the attack is over: back to 4 |
+| 7 | sends fighters into the arena, one after another | the arena is full or the time is over: back to 4 |
+| 9 | dead: it falls to the middle and explodes | |
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

@@ -5,10 +5,10 @@
 #include "game/render.h"
 #include "game/text.h"
 #include "game/gameplay.h"
+#include "globals/d001abb80_gp.h"
 
 typedef struct { short s[12]; } PromptTextBox;
 typedef struct { int words[4]; } PromptCornerColors;
-typedef struct { int left, top, right, bottom; } PromptBounds;
 typedef struct {
     char reserved00[0x18];
     int left, top, width, height;
@@ -21,8 +21,8 @@ extern PromptCornerColors g_prompt_corner_colors[] SDATA(D_001B1E00) __attribute
 /* Measured 16-byte record view of externally owned bounds storage. Its
  * complete allocation is unknown, so both views remain incompletely bounded.
  * Retail reads left through GP and the other three fields absolutely. */
-extern PromptBounds g_prompt_bounds_table[] MACRO_ADDR;
-extern PromptBounds D_001ABB80_gp[] SDATA(D_001ABB80) __attribute__((sda));
+extern D001abb80Gp g_prompt_bounds_table[] MACRO_ADDR;
+extern D001abb80Gp g_prompt_bounds_table_gp[] SDATA(D_001ABB80) __attribute__((sda));
 extern void SetupGifPaging(int);
 
 /* Draws the prompt box over the menu area: the text with a shadow, a border, and a bright copy on top. */
@@ -62,7 +62,7 @@ int save_question_draw(PromptMenuPrefix *menu)
             int top = g_prompt_bounds_table[0].top;
             int bottom = g_prompt_bounds_table[0].bottom;
             int right = g_prompt_bounds_table[0].right;
-            gfx_draw_screen_rectangle(D_001ABB80_gp[0].left, top, right, bottom, 0, &g_prompt_corner_colors[0]);
+            gfx_draw_screen_rectangle(g_prompt_bounds_table_gp[0].left, top, right, bottom, 0, &g_prompt_corner_colors[0]);
         }
         box.s[0]--;
         box.s[1]--;

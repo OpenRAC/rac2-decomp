@@ -4,15 +4,15 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/race_challenge_entry.h"
 
 /* This body reads a small-data word through $gp. */
-
 
 extern s32 g_current_map_index;
 extern s32 g_hoverbike_race_index __attribute__((sda));
 extern char ref_L04_00400D48_00[];
 extern u8 *g_route_path_table[];
-extern struct { s32 pad; s32 flags; u8 rest[56]; } g_race_challenge_table[];
+extern RaceChallengeEntry g_race_challenge_table[];
 extern s32 ref_L04_00400D48_02(u8 *a0, u8 *a1, s32 a2);
 extern void L04_UpdatePath(float, float, u8 *, u8 *, u8 *, u8 *) __asm__("func_002C96F8");
 

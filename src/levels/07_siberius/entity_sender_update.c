@@ -10,7 +10,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
-
+#include "structs/collision.h"
 
 extern float coll_get_ground_distance_below(void *, void *, void *);
 extern unsigned char *entity_find_last_idle_member(int, int *);
@@ -18,12 +18,11 @@ extern int coll_test_point(void *, float, int, void *);
 extern void entity_send_and_shrink(void *, void *, void *, int);
 extern void entity_draw_glow_disc(char *);
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
-typedef struct Collision1310 { char pad[0x18]; void *object; } Collision1310;
-extern Collision1310 g_collision_l07_result;
+extern CollisionHit g_collision_l07_result;
 extern float g_sender_delta_param __attribute__((sda));
 extern int g_sender_color_pair[] __attribute__((sda));
 /* The first color is GP-relative; the second uses the absolute table view. */
-extern int D_L07_001B0A48_gp[] SDATA(D_L07_001B0A48);
+extern int g_sender_color_pair_gp[] SDATA(D_L07_001B0A48);
 extern float g_sender_size_range[] __attribute__((sda));
 /* Update the launcher state, dispatch its target effect and emit particles. */
 /* Per-frame update for moby class 3356: it waits, then looks for a group member to send off
@@ -43,7 +42,7 @@ void entity_sender_update(Moby *moby)
     int color, life;
     switch (moby->state) {
     case 0:
-        g_collision_l07_result.object=0;
+        g_collision_l07_result.moby=0;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
         {
             float height = moby->position[2];
@@ -51,8 +50,8 @@ void entity_sender_update(Moby *moby)
             moby->position[2] = height;
         }
         vars->unk_20=-1;
-        if (g_collision_l07_result.object && moby_get_ride(g_collision_l07_result.object))
-            vars->platform=(int)g_collision_l07_result.object;
+        if (g_collision_l07_result.moby && moby_get_ride(g_collision_l07_result.moby))
+            vars->platform=(int)g_collision_l07_result.moby;
         moby_set_state(moby,1,-1);
         break;
     case 1:
@@ -96,7 +95,7 @@ void entity_sender_update(Moby *moby)
             spark_pos[2]=0;
             FastVecAdd(spark_pos,spark_pos,moby->position);
             size=math_random_float_range(g_sender_size_range[0],g_sender_size_range[1]);
-            color=FastTweenColor(D_L07_001B0A48_gp[0],g_sender_color_pair[1],math_random_float_range(0,1));
+            color=FastTweenColor(g_sender_color_pair_gp[0],g_sender_color_pair[1],math_random_float_range(0,1));
             speed=math_random_float_range(1,2);
             life=math_random_int_range(30,60);
             qcopy(spark_vel,aim_pos);

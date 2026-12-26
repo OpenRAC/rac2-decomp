@@ -1,25 +1,25 @@
 #include "common.h"
-#include "structs/camera_view.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "structs/camera.h"
+#include "globals/burst_colors_a.h"
+#include "globals/blast_effect_a.h"
 
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, float, int, int, int, int, int);
-typedef struct { int colors[6]; } __attribute__((packed)) BurstColors;
 typedef struct { float vector[4], random[4]; } ExplosionVectors;
-extern BurstColors g_burst_colors_a, g_burst_colors_b;
+extern BurstColorsA g_burst_colors_a, g_burst_colors_b;
 extern float g_frame_time_scale[] __attribute__((sda)), g_tick_time_scale[] __attribute__((sda));
 extern char g_camera_eye_state[];
-extern CameraShake g_active_camera;
-typedef struct { char unknown[32]; float scale[3]; } BlastEffect;
-extern BlastEffect g_blast_effect_a, g_blast_effect_b;
+extern CameraSystem g_active_camera;
+extern BlastEffectA g_blast_effect_a, g_blast_effect_b;
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void *part_spawn_spark_pal(void *, void *, int, int, float, int, int, int, int, int);
 extern void *part_spawn_spinning_debris_pal(void *, void *, int, int, int);
@@ -124,7 +124,7 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
         if (distance < 7.0f) under = 7.0f - distance;
         for (i = 0; i < count; i++) {
             {
-                BurstColors colors1, colors2;
+                BurstColorsA colors1, colors2;
                 float size, big;
                 int c1, c2;
                 size = math_random_float_range(8.0f, 10.0f) * 0.020000001f;
@@ -153,7 +153,7 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
         int i;
         for (i = 0; i < smoke; i++) {
             {
-                BurstColors colors1, colors2;
+                BurstColorsA colors1, colors2;
                 ExplosionVectors v;
                 float speed, k;
                 int c1, c2;
@@ -192,13 +192,13 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             *(VecQuad *)vector = *(VecQuad *)position;
             vector[3] = 2.0f;
             if (fast_bsphere_check(vector, 10.0f) != -1) {
-                CameraShake *camera = &g_active_camera;
-                if (distance < 20.0f) camera->shake = 0.4f - distance * 0.017500000074505806f;
-                else camera->shake = 0.050000011920928955f;
+                CameraSystem *camera = &g_active_camera;
+                if (distance < 20.0f) camera->shake[0].amplitude = 0.4f - distance * 0.017500000074505806f;
+                else camera->shake[0].amplitude = 0.050000011920928955f;
                 {
-                    CameraShake *state = &g_active_camera;
-                    state->shake_duration = 21;
-                    state->shake_timer = 0;
+                    CameraSystem *state = &g_active_camera;
+                    state->shake[0].frames = 21;
+                    state->shake[0].frames_max = 0;
                 }
             }
         }
@@ -211,12 +211,12 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             vector[3] = blast;
             if (fast_bsphere_check(vector, 100.0f) != -1) {
                 if (blast > 0.0f) {
-                    BlastEffect *effect = &g_blast_effect_a;
+                    BlastEffectA *effect = &g_blast_effect_a;
                     effect->scale[1] = blast;
                     effect->scale[2] = blast;
                     effect->scale[0] = blast;
                 } else {
-                    BlastEffect *effect = &g_blast_effect_a;
+                    BlastEffectA *effect = &g_blast_effect_a;
                     effect->scale[1] = 15.0f;
                     effect->scale[2] = 15.0f;
                     effect->scale[0] = 15.0f;

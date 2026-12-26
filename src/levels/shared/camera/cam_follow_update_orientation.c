@@ -16,8 +16,6 @@
 
 extern char D_L00_001BF220_1[];
 
-extern void func_00282CF0_7(char *local, char *data);
-
 
 extern float g_follow_cam_lerp_factor __attribute__((sda));
 
@@ -134,7 +132,7 @@ int cam_is_step_behind_plane(int camera, int index)
         result = 0;
     } else {
         movement_ptr = *(int *)(camera + 0x70) + 352;
-        func_00282CF0_7(vec, D_L00_001BF220_1);
+        ((void (*)(char *local, char *data))FastVecSub)(vec, D_L00_001BF220_1);
         result = FastVecDot(vec, (char *)movement_ptr) < 0.0f ? 1 : 0;
     }
     return result;

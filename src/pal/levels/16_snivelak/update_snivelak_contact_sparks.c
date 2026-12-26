@@ -41,7 +41,7 @@ extern struct {
     char *owner;
     char pad1[4];
     VecQuad point;
-} D_L16_001BFF40;
+} g_coll_hit_result;
 /* These offsets are relative to a 0x70-stride sound anchor, not an array element extent. */
 typedef struct SoundAnchor {
     char pad[0x74];

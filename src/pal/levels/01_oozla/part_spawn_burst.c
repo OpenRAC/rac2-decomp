@@ -3,32 +3,12 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/burst_particle_config.h"
 
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-typedef struct {
-    int color;          /* 0x00 */
-    int color2;         /* 0x04 */
-    int altColor;       /* 0x08 */
-    int altColor2;      /* 0x0C */
-    float x[2];         /* 0x10 */
-    float y[2];         /* 0x18 */
-    float z[2];         /* 0x20 */
-    float radialDiv;    /* 0x28 */
-    float verticalDiv;  /* 0x2C */
-    int count;          /* 0x30 */
-    float height;       /* 0x34 */
-    float radialSpeed;  /* 0x38 */
-    float verticalSpeed;/* 0x3C */
-    float outer;        /* 0x40 */
-    float inner;        /* 0x44 */
-    float velW;         /* 0x48 */
-    float accW;         /* 0x4C */
-} ParticleConfig;
-
-extern const ParticleConfig g_burst_particle_config;
-
+extern const BurstParticleConfig g_burst_particle_config;
 
 /* part_l01_spawn_burst_pal, the PAL copy of part_l01_spawn_burst: the same C, where 0.016666668f becomes 0.020000001f and x, y and z take the 50 Hz scale. */
 void part_l01_spawn_burst_pal(Moby *moby)
@@ -54,23 +34,23 @@ void part_l01_spawn_burst_pal(Moby *moby)
         matrix_mul_vec3(pos, pos, ((float *)owner->rot_rows[0]));
         radial_speed = FastVecLength(pos);
         outer_radius = g_burst_particle_config.outer;
-        radial_speed = g_burst_particle_config.radialSpeed * ((outer_radius - radial_speed) * 0.020000001f) / outer_radius;
-        vec_scale_to_length(vel, pos, math_random_float_range(radial_speed / g_burst_particle_config.radialDiv, radial_speed));
-        vertical_speed = g_burst_particle_config.verticalSpeed;
-        vel[2] += math_random_float_range(vertical_speed / g_burst_particle_config.verticalDiv, vertical_speed) * 0.020000001f;
+        radial_speed = g_burst_particle_config.radial_speed * ((outer_radius - radial_speed) * 0.020000001f) / outer_radius;
+        vec_scale_to_length(vel, pos, math_random_float_range(radial_speed / g_burst_particle_config.radial_div, radial_speed));
+        vertical_speed = g_burst_particle_config.vertical_speed;
+        vel[2] += math_random_float_range(vertical_speed / g_burst_particle_config.vertical_div, vertical_speed) * 0.020000001f;
         qzero(acc);
         FastVecAdd(pos, pos, owner->position);
         pos[2] += g_burst_particle_config.height;
-        vel[3] = g_burst_particle_config.velW;
-        acc[3] = g_burst_particle_config.accW;
+        vel[3] = g_burst_particle_config.vel_w;
+        acc[3] = g_burst_particle_config.acc_w;
         use_alt = rand() & 1;
         if (!use_alt && (rand() & 1)) {
-            color = g_burst_particle_config.altColor;
-            color2 = g_burst_particle_config.altColor2;
+            color = g_burst_particle_config.alt_color;
+            color2 = g_burst_particle_config.alt_color2;
         }
-        life_a = FloatToInt((math_random_float_range(g_burst_particle_config.x[0], g_burst_particle_config.x[1]) * 5.0f + 2.0f) * 0.16666667f);
-        life_b = FloatToInt((math_random_float_range(g_burst_particle_config.y[0], g_burst_particle_config.y[1]) * 5.0f + 2.0f) * 0.16666667f);
-        life_c = FloatToInt((math_random_float_range(g_burst_particle_config.z[0], g_burst_particle_config.z[1]) * 5.0f + 2.0f) * 0.16666667f);
+        life_a = FloatToInt((math_random_float_range(g_burst_particle_config.unk_010[0], g_burst_particle_config.unk_010[1]) * 5.0f + 2.0f) * 0.16666667f);
+        life_b = FloatToInt((math_random_float_range(g_burst_particle_config.unk_018[0], g_burst_particle_config.unk_018[1]) * 5.0f + 2.0f) * 0.16666667f);
+        life_c = FloatToInt((math_random_float_range(g_burst_particle_config.unk_020[0], g_burst_particle_config.unk_020[1]) * 5.0f + 2.0f) * 0.16666667f);
         particle = part_spawn_trail(pos, vel, acc, color, color2, life_a, life_b, life_c, -1);
         if (particle && use_alt)
             particle->blend = 0x48;

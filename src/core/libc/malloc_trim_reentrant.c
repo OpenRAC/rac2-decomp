@@ -47,7 +47,7 @@ extern s64 __muldi3(s64, s64);
 #define chunksize(p)          ((p)->size & ~(SIZE_SZ - 1))
 #define set_head(p, s)        ((p)->size = (s))
 
-#define av_       D_001341E8
+#define av_       g_malloc_arena
 #define bin_at(i) ((struct malloc_chunk *)((u8 *)&(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
 #define top       (bin_at(0)->fd)
 

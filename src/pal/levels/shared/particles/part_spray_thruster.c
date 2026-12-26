@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/math.h"
-
+#include "structs/particles/keyframes.h"
 
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
@@ -11,15 +11,7 @@ extern int g_ship_thruster_first_spray_count __attribute__((sda));
 extern float g_ship_thruster_first_spray_speed_jitter __attribute__((sda)), g_ship_thruster_first_spray_speed __attribute__((sda)), g_ship_thruster_first_spray_position_jitter __attribute__((sda));
 extern float g_ship_thruster_second_spray_speed_jitter __attribute__((sda)), g_ship_thruster_second_spray_speed __attribute__((sda)), g_ship_thruster_second_spray_position_jitter __attribute__((sda));
 extern int g_ship_thruster_second_spray_count_scale __attribute__((sda));
-typedef struct {
-    void * colours;
-    void * sizes;
-    void * frames;
-    int kind;
-    int count;
-    float acceleration;
-} ParticleSettings;
-extern ParticleSettings g_ship_thruster_first_spray_settings __attribute__((sda)), g_ship_thruster_second_spray_settings_a __attribute__((sda)), g_ship_thruster_second_spray_settings_b __attribute__((sda));
+extern ParticleKeyframes g_ship_thruster_first_spray_settings __attribute__((sda)), g_ship_thruster_second_spray_settings_a __attribute__((sda)), g_ship_thruster_second_spray_settings_b __attribute__((sda));
 extern u8 g_camera_l22_position[];
 extern float FastVecLength(void *, void *), math_random_float_range(float, float);
 extern int math_random_int_below(int);

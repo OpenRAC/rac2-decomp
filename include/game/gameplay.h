@@ -251,7 +251,7 @@ extern void *state_get_stored_pointer_value(void);
 extern void state_set_flag_one(void);
 extern void *strncpy(void *, int, int);
 extern int subtract_integer_with_clamp(int);
-extern int table_find_last_used_entry(int index);
+extern int func_002ED8A0(int index);
 extern void timer_start_countdown(int new_mode, float duration);
 extern void transition_draw_background(void);
 extern int voBufIsFull(void *);

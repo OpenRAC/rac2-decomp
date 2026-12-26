@@ -1,3 +1,4 @@
+#include "names.h"
 /* damosel_update_timed_explosions_pal, the PAL copy of UpdateDamoselTimedExplosions: per-frame update of Damosel's scene.
  * The object scan is the one in feltzin_init_scene_objects, with a level test added to its last case; then,
  * in mode 4, a 13-entry table sets off an explosion, with an optional camera shake, when the scene
@@ -13,37 +14,16 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/math.h"
+#include "globals/scene_movables_state.h"
+#include "globals/moby_table_end.h"
+#include "globals/explosion_spots.h"
 
-typedef struct {
-    unsigned char pad00[0x30];
-    int mode, timer;
-    unsigned char pad38[0xC];
-    short count;
-    unsigned char pad46[0x146];
-    unsigned char *objects[256];
-} Scene18;
-
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0xCA];
-} SceneMoby;
-
-typedef struct {
-    float position[4];
-    int time;
-    float scale;
-    int cameraRelative;
-    float shake;
-} ExplosionSpot;
-
-
-extern Scene18 g_scene_movables_state;
+extern SceneMovablesState g_scene_movables_state;
 extern int g_current_map_index __attribute__((sda));
-extern SceneMoby *g_moby_l18_table MACRO_ADDR;
-extern SceneMoby *g_moby_l18_table_end MACRO_ADDR;
-extern CameraSystem g_hero_l18_state_extra;
-extern ExplosionSpot g_explosion_spots[];
+extern MobyTableEnd *g_moby_l18_table MACRO_ADDR;
+extern MobyTableEnd *g_moby_l18_table_end MACRO_ADDR;
+extern CameraSystem g_camera_l18_state;
+extern ExplosionSpots g_explosion_spots[];
 
 extern void update_equipment_pieces_pal(void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
@@ -54,9 +34,9 @@ void damosel_update_timed_explosions_pal(void)
     int i, j, k;
     Moby *object;
     unsigned char *state;
-    SceneMoby *moby;
-    ExplosionSpot *spot, *table;
-    Scene18 *scene;
+    MobyTableEnd *moby;
+    ExplosionSpots *spot, *table;
+    SceneMovablesState *scene;
 
     anim_start_startup_animations();
     for (i = 0; i < g_scene_movables_state.count; i++) {
@@ -93,17 +73,17 @@ void damosel_update_timed_explosions_pal(void)
         spot = &table[j];
         if (scene->timer == (((int)(spot->time) * 5 + 2) / 6)) {
             qcopy(position, spot->position);
-            if (spot->cameraRelative) {
-                matrix_mul_vec3(position, position, ((float *)g_hero_l18_state_extra.matrix[0]));
-                FastVecAdd(position, position, g_hero_l18_state_extra.pos);
+            if (spot->camera_relative) {
+                matrix_mul_vec3(position, position, ((float *)g_camera_l18_state.matrix[0]));
+                FastVecAdd(position, position, g_camera_l18_state.pos);
             }
             SpawnExplosion_pal(position, 0, 25, 20, 20, 20, 45, 1, spot->scale, 20.0f, 1, 1, 0, 0);
             if (spot->shake > 0.0f) {
-                g_hero_l18_state_extra.shake[0].frames = 46;
-                g_hero_l18_state_extra.shake[0].amplitude = spot->shake * 0.08f;
-                g_hero_l18_state_extra.shake[0].frames_max = 0;
-                g_hero_l18_state_extra.shake[2].frames = 58;
-                g_hero_l18_state_extra.shake[2].amplitude = spot->shake * 0.07f;
+                g_camera_l18_state.shake[0].frames = 46;
+                g_camera_l18_state.shake[0].amplitude = spot->shake * 0.08f;
+                g_camera_l18_state.shake[0].frames_max = 0;
+                g_camera_l18_state.shake[2].frames = 58;
+                g_camera_l18_state.shake[2].amplitude = spot->shake * 0.07f;
             }
         }
     }

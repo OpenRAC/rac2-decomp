@@ -9,7 +9,7 @@
 #include "structs/moby_blocks.h"
 #include "game/collision.h"
 #include "game/particles.h"
-
+#include "globals/setting_slot_entry.h"
 
 extern int g_shot_record_last_alloc __attribute__((sda));
 
@@ -29,13 +29,6 @@ void *shot_alloc_record(int unused)
     return p;
 }
 
-
-typedef struct {
-    char reserved00[0x18];
-    int active;
-    char reserved1C[0x14];
-} SettingSlot;
-
 typedef struct {
     float amount;
     float scale;
@@ -45,7 +38,7 @@ typedef struct {
 
 typedef struct { SettingRow rows[238]; } SettingsBank;
 
-extern SettingSlot g_setting_slot_table[30];
+extern SettingSlotEntry g_setting_slot_table[30];
 extern SettingsBank g_shot_settings_bank;
 
 /* Sets up the shot tables at level start: clears 30 slots and fills in default values for two copies of 119 table rows. */
@@ -129,7 +122,6 @@ extern void moby_get_offset_point(void *, void *);
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
 
-
 typedef struct ProjectileState {
     /* 0x00 */ float last_target[3];
     /* 0x0C */ void *owner;
@@ -148,7 +140,6 @@ typedef struct ProjectileState {
     /* 0x50 */ int sound;
     /* 0x54 */ int handle;
 } ProjectileState;
-
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
 extern float g_camera_l00_position[4]; /* camera position */

@@ -7,7 +7,7 @@
 #include "game/math.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
-/* Player (Ratchet) state block in the level's data, reached through g_hero_l03_state_block. */
+/* Player (Ratchet) state block in the level's data, reached through g_hero_l03. */
 typedef struct {
     HopVector field_0;
     unsigned char pad_10[0x10];
@@ -80,15 +80,15 @@ typedef struct {
     unsigned char pad_22C4[0x1f4];
     float field_24B8;
 } HopPlayer;
-#define HOP_PLAYER (*(HopPlayer *)g_hero_l03_state_block)
+#define HOP_PLAYER (*(HopPlayer *)g_hero_l03)
 typedef struct {
     unsigned char pad_0[0x158];
     float angle;
     unsigned char pad_15C[0x214];
     HopVector basis;
 } HopSavedState;
-extern unsigned char g_hero_l03_state_alias[];
-#define HOP_SAVED (*(HopSavedState *)g_hero_l03_state_alias)
+extern unsigned char g_camera_l03_state[];
+#define HOP_SAVED (*(HopSavedState *)g_camera_l03_state)
 /* Object (moby) header: its state pointer and class id. */
 /* Particle record returned by SpawnSpinningSparkParticle; its payload follows at 0x20. */
 typedef struct {
@@ -105,7 +105,7 @@ extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, vo
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
 
-extern unsigned char g_hero_l03_state_block[];
+extern unsigned char g_hero_l03[];
 
 extern int r1_D_L02_0015F04C MACRO_ADDR;
 
@@ -116,20 +116,20 @@ extern VecQuad g_default_quad;
 
 /* Picks target values for the hero's camera settings from the hero's state, then eases the current values toward them. (PAL: 50 Hz easing rates) */
 void cam_update_hero_targets_pal(void) {
-    switch (g_hero_l03_state_block[0x22B4]) {
+    switch (g_hero_l03[0x22B4]) {
     case 0:
-        *(float *)(g_hero_l03_state_block + 0x258) = 0.8f;
-        *(float *)(g_hero_l03_state_block + 0x25C) = 0.7f;
-        *(float *)(g_hero_l03_state_block + 0x260) = 0.449999988079071f;
+        *(float *)(g_hero_l03 + 0x258) = 0.8f;
+        *(float *)(g_hero_l03 + 0x25C) = 0.7f;
+        *(float *)(g_hero_l03 + 0x260) = 0.449999988079071f;
         break;
     case 1:
-        *(float *)(g_hero_l03_state_block + 0x258) = 0.599999964237213f;
-        *(float *)(g_hero_l03_state_block + 0x25C) = 0.450000017881394f;
-        *(float *)(g_hero_l03_state_block + 0x260) = 0.3f;
+        *(float *)(g_hero_l03 + 0x258) = 0.599999964237213f;
+        *(float *)(g_hero_l03 + 0x25C) = 0.450000017881394f;
+        *(float *)(g_hero_l03 + 0x260) = 0.3f;
         break;
     }
     {
-        Hero *hero = g_hero_l03_state_block;
+        Hero *hero = g_hero_l03;
         if (hero->state.control_mode == 4) {
             if (hero->takeoff_frame < hero->state_timer && !(hero->past_jump_apex))
                 hero->capsule_bottom_target = hero->jump_capsule_bottom;
@@ -141,13 +141,13 @@ void cam_update_hero_targets_pal(void) {
             hero->capsule_radius_target = 0.8f;
         }
     }
-    if (!g_hero_l03_state_block[0x287] || *(int *)(g_hero_l03_state_block + 0x22A4) == 0x12 ||
-        *(int *)(g_hero_l03_state_block + 0x22B0) == 0x12 ||
-        (!g_hero_l03_state_block[0x22B4] && *(float *)(g_hero_l03_state_block + 0x254) < 0.53f) ||
-        *(int *)(g_hero_l03_state_block + 0x229C) == 0x11 || g_hero_l03_state_block[0x1494] ||
-        vec_distance_xy(g_hero_l03_state_block + 0x240, g_hero_l03_state_block + 0x80) > *(float *)(g_hero_l03_state_block + 0x264) * 0.5f) {
-        float *settings = (float *)(g_hero_l03_state_block + 0x250);
-        Hero *hero = g_hero_l03_state_block;
+    if (!g_hero_l03[0x287] || *(int *)(g_hero_l03 + 0x22A4) == 0x12 ||
+        *(int *)(g_hero_l03 + 0x22B0) == 0x12 ||
+        (!g_hero_l03[0x22B4] && *(float *)(g_hero_l03 + 0x254) < 0.53f) ||
+        *(int *)(g_hero_l03 + 0x229C) == 0x11 || g_hero_l03[0x1494] ||
+        vec_distance_xy(g_hero_l03 + 0x240, g_hero_l03 + 0x80) > *(float *)(g_hero_l03 + 0x264) * 0.5f) {
+        float *settings = (float *)(g_hero_l03 + 0x250);
+        Hero *hero = g_hero_l03;
         ApproachValue(settings, hero->capsule_top_target, 0.024f);
         ApproachValue(settings + 1, hero->capsule_bottom_target, 0.024f);
         math_spring_float_to_goal(settings + 5, settings + 6, hero->capsule_radius_target, 0.028800001f, 0.43200004f, 0.080000006f);

@@ -1,20 +1,13 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/trail_particle_settings.h"
 
 extern int g_trail_particle_count_max __attribute__((sda));
 extern float g_trail_position_jitter __attribute__((sda));
 extern float g_trail_l18_speed_min __attribute__((sda));
 extern float g_trail_l18_speed_max __attribute__((sda));
-typedef struct ParticleSettings {
-    s32 *colorRange;
-    s16 *sizeRange;
-    s16 *frameRange;
-    u32 unknown0C;
-    s32 frameCount;
-    f32 speed;
-} ParticleSettings;
-extern ParticleSettings g_trail_particle_settings __attribute__((sda));
+extern TrailParticleSettings g_trail_particle_settings __attribute__((sda));
 
 /* Spawns a random number of particles (one more than a draw bounded by g_trail_particle_count_max)
    around the object's position (+0x10): each from the position jittered by

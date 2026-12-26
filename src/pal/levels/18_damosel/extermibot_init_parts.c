@@ -2,16 +2,16 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/extermibot_part_init_values.h"
 
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
-typedef struct { float value[16]; } __attribute__((packed)) InitValues;
-extern InitValues g_extermibot_part_init_values;
+extern ExtermibotPartInitValues g_extermibot_part_init_values;
 
 /* Sets up an Extermibot when it is created: it fills in the robot's health and speeds, then spawns its torso and arm parts and attaches them. If a part cannot be created, the robot is removed. (PAL: 50 Hz timings) */
 void extermibot_init_parts_pal(Moby *moby) {
     float pos[4] __attribute__((aligned(16)));
-    InitValues values;
+    ExtermibotPartInitValues values;
     ExtermibotVars *s = moby->pvars;
     int i;
 
@@ -52,7 +52,7 @@ void extermibot_init_parts_pal(Moby *moby) {
         {
             float *v;
             i = 0;
-            v = values.value;
+            v = values.unk_000;
             for (; i < 15; i++) {
                 float divisor = IntToFloat(s->info.max_health);
                 float n = *v++;

@@ -8,11 +8,11 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "globals/controller_level_state.h"
 extern int g_frame_l00_counter;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
-typedef struct { char pad[0x464]; u8 disabled[1]; } TriggerTable;
-extern TriggerTable g_level_work_area, g_controller_level_state;
+extern ControllerLevelState g_level_work_area, g_controller_level_state;
 extern char *g_last_checkpoint_actor __attribute__((sda));
 /* Applies a regional activation trigger and records its checkpoint flags. */
 void checkpoint_trigger_update_us2(Moby *trigger) {
@@ -47,7 +47,7 @@ void checkpoint_trigger_update_us2(Moby *trigger) {
     if (active) goto activate;
     {
         unsigned short trigger_id = (u16)trigger->uid;
-        if (g_controller_level_state.disabled[(short)trigger_id]) goto activate;
+        if (g_controller_level_state.by_uid[(short)trigger_id]) goto activate;
         bits = g_moby_nibble_table[((short)trigger_id >> 1) + g_current_map_index * 0x400];
         if (trigger_id & 1) {
             if ((bits >> 4) & 7) goto activate;
@@ -64,8 +64,8 @@ activate:
         point[2] = coll_probe_ground_height_below(point, 0, 0.5f);
         if (math_fabs(trigger->position[2] - point[2]) > 2.0f) point[2] = trigger->position[2];
         level_capture_checkpoint_state(point, trigger->rot);
-        g_level_work_area.disabled[trigger->uid] = 0;
-        g_controller_level_state.disabled[trigger->uid] = 0;
+        g_level_work_area.by_uid[trigger->uid] = 0;
+        g_controller_level_state.by_uid[trigger->uid] = 0;
         id = (u16)trigger->uid;
         {
             int index = (short)id >> 1;

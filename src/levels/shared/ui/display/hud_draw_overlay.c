@@ -4,11 +4,12 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "structs/music.h"
 /* hud_draw_overlay (levels 01, 03, 07, 16, 20): the HUD overlay with its icon. The icon block's
    two label ys go through label_y; the other coordinates keep the dead-test rounding helpers. */
 typedef struct { int first, second; } OverlayColorPair;
 extern unsigned char *g_hud_node_table __attribute__((sda));
-extern unsigned char g_hint_scene[];
+extern MusicStreamState g_hint_scene;
 extern int g_hud_overlay_result_code[] SDATA(D_L01_001A90D0);
 extern int g_hud_overlay_icon_id[] SDATA(D_L01_001A90CC);
 extern float g_hud_overlay_fade[] SDATA(D_L01_001A90C4);
@@ -77,7 +78,7 @@ int hud_draw_overlay(void)
     int top, bottom;
     unsigned char *node;
     int bar_right, labelY, one, node_offset;
-    if (!g_hud_node_table || *(int *)g_hint_scene || *(int *)(g_hint_scene + 0x24) != -1)
+    if (!g_hud_node_table || *(int *)&g_hint_scene || g_hint_scene.queued_secondary_track != -1)
         return g_hud_overlay_result_code[0];
     oldProjection = *(float *)(hud_camera() + 0xB0);
     *(float *)(hud_camera() + 0xB0) = 0.6200000047683716f;

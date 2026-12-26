@@ -2,20 +2,12 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/ui.h"
+#include "globals/ship_trail_state.h"
 
 extern int g_level_group_index;
 extern char g_ship_trail_mesh[];
 extern int g_ship_trail_constants __attribute__((sda));
-typedef struct {
-    char pad0[0x30];
-    int mode;
-    int count;
-    char pad1[0x18];
-    int mesh;
-    char pad2[0x138];
-    int *entries[4];
-} State;
-extern State g_ship_trail_state;
+extern ShipTrailState g_ship_trail_state;
 
 /* Builds the ship's four trail slices for the level's current colour. */
 void ship_build_trail_slices_pal(void)
@@ -53,6 +45,6 @@ void ship_build_trail_slices_pal(void)
             *(int *)(g_ship_trail_state.mesh + 0x68) = g_ship_trail_state.entries[index];
         }
     }
-    if (g_ship_trail_state.count >= 0x4DE)
+    if (g_ship_trail_state.frame >= 0x4DE)
         g_ship_trail_state.mesh = 0;
 }

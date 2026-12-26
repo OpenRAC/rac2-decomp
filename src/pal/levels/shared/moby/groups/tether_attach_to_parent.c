@@ -4,6 +4,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "globals/tether_impact_palette_a.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -33,9 +34,7 @@ void tether_attach_to_parent_pal(char *parent, char *context)
     refresh_moby_spatial_bounds_from_basis(*(char **)(context+0x20));
 }
 
-
-typedef struct { int color[6]; } EffectPalette;
-extern EffectPalette g_tether_impact_palette_a, g_tether_impact_palette_b;
+extern TetherImpactPaletteA g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
 extern float g_effect_fade_value_a MACRO_ADDR;
 extern void *part_spawn_flash_pal(void *, int, int, float, float, float, float, float);
@@ -46,7 +45,7 @@ extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int
 void tether_spawn_impact_effects_pal(char *actor, int fragments) {
     float point[4] __attribute__((aligned(16)));
     float delta[4], velocity[4];
-    EffectPalette first, second;
+    TetherImpactPaletteA first, second;
     int i, k, count, startLife, endLife;
     int *firstColor, *lastColor;
     float distance, nearPenalty, speed;

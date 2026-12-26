@@ -10,7 +10,7 @@
 extern int g_ground_check_inhibit MACRO_ADDR;
 extern int g_hero_effect_inhibit MACRO_ADDR;
 /* KEPT: g_hero_effect_inhibit again. Retail reads it by its address for the tests and through $gp for the weight. */
-extern int D_001A8CA4_gp SDATA(D_001A8CA4) __attribute__((sda));
+extern int g_hero_effect_inhibit_gp SDATA(D_001A8CA4) __attribute__((sda));
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
 
@@ -48,12 +48,12 @@ void part_steer_effect_direction(int index, float *direction, void *position)
         qcopy(origin, slot->owner->position);
     }
     if (g_hero.magnet_mode) {
-        if (D_001A8CA4_gp) {
+        if (g_hero_effect_inhibit_gp) {
             weight = slot->hero_weight;
         } else {
             weight = slot->attached_weight;
         }
-    } else if (D_001A8CA4_gp) {
+    } else if (g_hero_effect_inhibit_gp) {
         weight = slot->hero_weight;
     }
     if (on_ground_mode) {

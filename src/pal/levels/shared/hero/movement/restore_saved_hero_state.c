@@ -1,5 +1,6 @@
 #include "names.h"
 #include "game/moby.h"
+#include "globals/controller_level_state.h"
 /* RestoreSavedHeroState_pal, the PAL copy of RestoreSavedHeroState: the same C, where rename load_scene_chunk becomes load_scene_chunk_pal; rename SetHeroMode becomes SetHeroMode_pal. */
 #include "common.h"
 #include "structs/voice.h"
@@ -11,19 +12,7 @@
 #include "game/camera.h"
 
 extern unsigned short g_current_music_id[];
-typedef struct {
-    int active, reserved04[3];
-    VecQuad position, rotation;
-    int field30, field34, field38;
-    unsigned char field3C, field3D, field3E, field3F, field40, field41;
-    unsigned char reserved42[2];
-    float field44, field48, field4C, field50;
-    int field54, field58, field5C;
-    unsigned char reserved60[0xC04];
-    unsigned short fieldC64, reservedC66;
-    int fieldC68, reservedC6C;
-} SavedState;
-extern SavedState g_controller_level_state;
+extern ControllerLevelState g_controller_level_state;
 extern unsigned char g_level_work_area[0xC70];
 extern int g_tutorial_points[];
 extern unsigned char g_fog_color_r[] __attribute__((sda));
@@ -51,26 +40,26 @@ void RestoreSavedHeroState_pal(void) {
     mem_copy_aligned(g_level_work_area, &g_controller_level_state, 0xC70);
     qcopy((VecQuad *)g_hero.motion.pos, &g_controller_level_state.position);
     qcopy((VecQuad *)g_hero.motion.rot, &g_controller_level_state.rotation);
-    *(int *)&g_hero.moby->light = g_controller_level_state.field30;
-    *(int *)((char *)g_hero.moby + 0x3C) = g_controller_level_state.field34;
-    g_sound_state.reverb_depth = g_controller_level_state.field38;
-    g_sound_state.reverb_type = g_controller_level_state.field3C;
-    g_sound_state.reverb_delay = g_controller_level_state.field3D;
-    g_sound_state.reverb_feedback = g_controller_level_state.field3E;
+    *(int *)&g_hero.moby->light = g_controller_level_state.unk_030;
+    *(int *)((char *)g_hero.moby + 0x3C) = g_controller_level_state.unk_034;
+    g_sound_state.reverb_depth = g_controller_level_state.unk_038;
+    g_sound_state.reverb_type = g_controller_level_state.field3_c;
+    g_sound_state.reverb_delay = g_controller_level_state.field3_d;
+    g_sound_state.reverb_feedback = g_controller_level_state.field3_e;
     g_sound_state.reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
-    g_current_music_id[0] = g_controller_level_state.fieldC64;
-    if (g_tutorial_points[0] != g_controller_level_state.fieldC68)
-        load_scene_chunk_pal(g_controller_level_state.fieldC68, *(int *)&g_controller_level_state.fieldC64);
-    g_fog_color_r[0] = g_controller_level_state.field3F;
-    g_fog_color_g[0] = g_controller_level_state.field40;
-    g_fog_color_b[0] = g_controller_level_state.field41;
-    g_fog_near[0] = g_controller_level_state.field44;
-    g_fog_far[0] = g_controller_level_state.field48;
-    g_fog_near_intensity[0] = g_controller_level_state.field4C;
-    g_fog_far_intensity = g_controller_level_state.field50;
-    if (g_controller_level_state.field54 != 0 && g_controller_level_state.field54 != 3) {
+    g_current_music_id[0] = g_controller_level_state.unk_C64;
+    if (g_tutorial_points[0] != g_controller_level_state.unk_C68)
+        load_scene_chunk_pal(g_controller_level_state.unk_C68, *(int *)&g_controller_level_state.unk_C64);
+    g_fog_color_r[0] = g_controller_level_state.field3_f;
+    g_fog_color_g[0] = g_controller_level_state.unk_040;
+    g_fog_color_b[0] = g_controller_level_state.unk_041;
+    g_fog_near[0] = g_controller_level_state.unk_044;
+    g_fog_far[0] = g_controller_level_state.unk_048;
+    g_fog_near_intensity[0] = g_controller_level_state.field4_c;
+    g_fog_far_intensity = g_controller_level_state.unk_050;
+    if (g_controller_level_state.unk_054 != 0 && g_controller_level_state.unk_054 != 3) {
         kind = 0;
-        switch (g_controller_level_state.field54) {
+        switch (g_controller_level_state.unk_054) {
         case 1:
             kind = 0x57;
             break;
@@ -82,7 +71,7 @@ void RestoreSavedHeroState_pal(void) {
         }
         for (i = 0; (entity = g_moby_array_base[0] + (i << 8)) < g_moby_array_end_sentinel[0]; i++) {
             if (entity->oclass == kind) {
-                SetHeroMode_pal(g_controller_level_state.field54, g_controller_level_state.field5C, entity);
+                SetHeroMode_pal(g_controller_level_state.unk_054, g_controller_level_state.field5_c, entity);
                 break;
             }
         }

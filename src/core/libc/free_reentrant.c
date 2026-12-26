@@ -56,7 +56,7 @@ extern u32 g_malloc_arena[];
 #define set_head(p, s)        ((p)->size = (s))
 #define set_foot(p, s)   (((mchunkptr)((char *)(p) + (s)))->prev_size = (s))
 
-#define av_       D_001341E8
+#define av_       g_malloc_arena
 
 #define bin_at(i)      ((mbinptr)((char *)&(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
 
@@ -134,8 +134,8 @@ extern u32 g_malloc_arena[];
   P->fd = P->bk = last_remainder;                                             \
 }
 
-#define trim_threshold D_001345F0
-#define top_pad        D_001345F8
+#define trim_threshold g_malloc_trim_threshold
+#define top_pad        g_malloc_top_pad
 
 #define MALLOC_LOCK   malloc_lock_acquire(reent_ptr)
 #define MALLOC_UNLOCK malloc_lock_release(reent_ptr)

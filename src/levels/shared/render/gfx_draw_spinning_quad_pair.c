@@ -27,7 +27,7 @@ extern int g_frame_l00_counter MACRO_ADDR;
 /* Four measured Euler lanes; both externally owned views remain unbounded.
  * Retail writes X and passes the full vector through GP, Y/Z/W absolutely. */
 extern RotorVector g_spinning_quad_rotors[] MACRO_ADDR;
-extern RotorVector D_L00_001AF7C0_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
+extern RotorVector g_spinning_quad_rotors_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
 
 /* Draws two flat spinning pictures at the object, one for each side. */
 void gfx_draw_spinning_quad_pair(Moby *object)
@@ -52,14 +52,14 @@ void gfx_draw_spinning_quad_pair(Moby *object)
         angles.y = fast_arc_tan(state->direction.z, state->direction.x);
         angles.z = 0.0f;
         angles.w = 0.0f;
-        D_L00_001AF7C0_gp[0].x = 0.0f;
+        g_spinning_quad_rotors_gp[0].x = 0.0f;
         phase = FastNormalizeAngle(IntToFloat(g_frame_l00_counter % 180) * 0.03490659f);
         if (side)
             phase = -phase;
         g_spinning_quad_rotors[0].y = phase;
         g_spinning_quad_rotors[0].z = 0.0f;
         g_spinning_quad_rotors[0].w = 0.0f;
-        euler_to_matrix(&phaseMatrix, &D_L00_001AF7C0_gp[0]);
+        euler_to_matrix(&phaseMatrix, &g_spinning_quad_rotors_gp[0]);
         euler_to_matrix(&model, &angles);
         multiply_matrix(&model, &model, &phaseMatrix);
         qcopy(&model.rows[3], &state->position);

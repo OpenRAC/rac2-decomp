@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/moby.h"
-
+#include "globals/item_matrix_buffers.h"
 
 extern unsigned char g_hero_state_target_view[];
 
@@ -64,15 +64,10 @@ typedef struct {
     char reserved24B8[0x34];
     short suppressed;
 } HeldAnimationHero;
-/* Each slot's pair of matrix workspaces. */
-typedef struct {
-    unsigned char first[0x600];
-    unsigned char second[0x600];
-} HeldMatrixBuffers;
 extern HeldAnimationHero g_hero;
-extern HeldMatrixBuffers g_item_matrix_buffers[];
+extern ItemMatrixBuffers g_item_matrix_buffers[];
 /* What allocate_moby_animation_slot allocates for each of the two slots, addressed $gp-relative. */
-extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
+extern int g_hero_item_anim_ids[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
 
 /* maps values one, two and three to identifiers 0x72, 0x70 and 0x6e */
 s32 hero_get_item_icon_id(s32 value) {

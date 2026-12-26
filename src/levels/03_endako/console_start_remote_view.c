@@ -46,8 +46,6 @@ extern void part_emit_debris_burst(char *a0);
 extern char g_sound_l03_slot_table[];
 extern u8  *g_moby_record_base;
 extern u8   g_clank_scene_done_flag;
-extern void func_2B8300(s32 a0, s32 a1, char *a2);
-extern void func_43B870(s32 a0);
 extern u8   g_remote_view_done_flag;
 extern u8   g_barlow_hint_inside_flag;
 extern u8   g_unused_byte_c;

@@ -1,23 +1,12 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/lens_flare2.h"
 
 #define FLARE_COUNT 12
 #define FLARE_BASE_COLOR 0x706080
 
-/* The glows of a lens flare. The first one is at the light. */
-typedef struct {
-    void *owner;
-    s32 active;
-    u8 unk_08[8];
-    s16 alpha[16]; /* (assumed) */
-    s16 picture[16]; /* 0 for the light, else 1 to 3 (assumed) */
-    u32 color[16];
-    f32 place[16]; /* along the line through the middle of the screen, -1: at the light (assumed) */
-    f32 size[16];
-} LensFlare;
-
-extern LensFlare g_lens_flare_2;
+extern LensFlare2 g_lens_flare_2;
 
 /* Sets up the lens flare of an owner, once only: a large grey glow at the light and eleven others with random colours,
    places and sizes. */
@@ -28,11 +17,11 @@ void lens_flare_init(void *owner)
     int green;
     float value;
 
-    if (g_lens_flare_2.active == 1) {
+    if (g_lens_flare_2.state == 1) {
         return;
     }
-    g_lens_flare_2.owner = owner;
-    g_lens_flare_2.active = 1;
+    g_lens_flare_2.moby = owner;
+    g_lens_flare_2.state = 1;
     i = 1;
     base_color = FLARE_BASE_COLOR;
     for (; i < FLARE_COUNT; ++i) {
@@ -57,16 +46,16 @@ void lens_flare_init(void *owner)
             g_lens_flare_2.color[i] = base_color;
             break;
         }
-        g_lens_flare_2.picture[i] = math_random_int_below(3) + 1;
+        g_lens_flare_2.tex[i] = math_random_int_below(3) + 1;
         value = math_random_float_range(-0.95f, 2.5f);
-        g_lens_flare_2.place[i] = value;
+        g_lens_flare_2.dist[i] = value;
         value = math_fabs(FastCos(FastNormalizeAngle(value + 1)));
-        g_lens_flare_2.size[i] = value * value * value * 1.7f;
+        g_lens_flare_2.scale[i] = value * value * value * 1.7f;
         g_lens_flare_2.alpha[i] = 23;
     }
-    g_lens_flare_2.place[0] = -1;
-    g_lens_flare_2.size[0] = 2;
+    g_lens_flare_2.dist[0] = -1;
+    g_lens_flare_2.scale[0] = 2;
     g_lens_flare_2.color[0] = 0x808080;
-    g_lens_flare_2.picture[0] = 0;
+    g_lens_flare_2.tex[0] = 0;
     g_lens_flare_2.alpha[0] = 127;
 }

@@ -2,11 +2,11 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/shooter_motion_defaults.h"
 /* shooter_init_pal, the PAL copy of shooter_init: the same C, where rename moby_apply_pending_speed_limits becomes moby_apply_pending_speed_limits_pal; rename moby_start_or_forward_anim becomes moby_start_or_forward_anim_pal. */
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
-typedef struct { float f0,f4,f8,fC,f10,f14,f18; } MotionDefaults;
-extern MotionDefaults g_shooter_motion_defaults __attribute__((sda));
+extern ShooterMotionDefaults g_shooter_motion_defaults __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_trigger_l18_flags[][0x464];
@@ -55,7 +55,7 @@ int shooter_init_pal(Moby *moby)
     vars->move.max_step_down=0.5f;
     vars->move.max_slope=1.22173059f;
     random_angle=math_random_float_range(20.0f,25.0f);
-    { float speed=g_shooter_motion_defaults.f18;
+    { float speed=g_shooter_motion_defaults.unk_018;
     vars->move.arrive_distance=0.5f;
     vars->move.walk_anim=0; vars->move.run_anim=0;
     vars->move.walk_angle=random_angle*0.017453294f;
@@ -63,9 +63,9 @@ int shooter_init_pal(Moby *moby)
     if(moby->oclass==0xed4) vars->move.radius=1.0f;
     if(moby->oclass==0xee1) vars->move.radius=1.1f;
     if(vars->accel==0.0f && vars->speed==0.0f && vars->attack_accel==0.0f && vars->attack_speed==0.0f) {
-        float a=g_shooter_motion_defaults.f0,b=g_shooter_motion_defaults.f4;
-        float c=g_shooter_motion_defaults.f8,d=g_shooter_motion_defaults.fC;
-        float e=g_shooter_motion_defaults.f10,f=g_shooter_motion_defaults.f14;
+        float a=g_shooter_motion_defaults.unk_000,b=g_shooter_motion_defaults.unk_004;
+        float c=g_shooter_motion_defaults.unk_008,d=g_shooter_motion_defaults.f_c;
+        float e=g_shooter_motion_defaults.unk_010,f=g_shooter_motion_defaults.unk_014;
         vars->accel=a;
         vars->speed=b;
         vars->attack_accel=c;

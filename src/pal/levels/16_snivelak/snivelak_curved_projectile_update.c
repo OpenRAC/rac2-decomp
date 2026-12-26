@@ -7,8 +7,8 @@
 #include "pvars/curved_projectile.h"
 #include "structs/moby.h"
 
-extern f32 D_L16_001B1C40_gp[] SDATA(D_L16_001B1C40);
-extern f32 D_L16_001B1C50_gp[] SDATA(D_L16_001B1C50);
+extern f32 g_level_float_table_a_gp[] SDATA(D_L16_001B1C40);
+extern f32 g_level_float_table_b_gp[] SDATA(D_L16_001B1C50);
 extern f32 g_curved_projectile_weight_limit __attribute__((sda));
 extern char g_camera_l16_position[];
 extern void emit_snivelak_falling_particles_pal(char *);
@@ -37,9 +37,9 @@ void snivelak_curved_projectile_update_pal(Moby *self) {
         for (; i < 3; current += 16, weight++, next += 16, rate++, step_weight++, i++) {
             if (i == 0 || weight[-1] > g_curved_projectile_weight_limit)
                 math_step_value_toward_target((char *)step_weight, (char *)rate, 1.0f,
-                              D_L16_001B1C40_gp[i] * 0.00040000002f,
-                              D_L16_001B1C40_gp[i] * 0.00040000002f,
-                              D_L16_001B1C50_gp[i] * 0.020000001f);
+                              g_level_float_table_a_gp[i] * 0.00040000002f,
+                              g_level_float_table_a_gp[i] * 0.00040000002f,
+                              g_level_float_table_b_gp[i] * 0.020000001f);
             FastVecSub(delta, next, current);
             FastVecScale(delta, delta, *weight);
             FastVecAdd(self->position, self->position, delta);

@@ -57,8 +57,9 @@ typedef struct HoppingEnemyVars {
     /* 0x354 */ f32 hop_distance;
     /* 0x358 */ s16 on_sphere;
     /* 0x35A */ s16 react_timer;
+    /* 0x35C */ u8 pad_35C[0x4];
 } HoppingEnemyVars;
 
-typedef char HoppingEnemyVarsSizeCheck[(sizeof(HoppingEnemyVars) == 0x35C) ? 1 : -1];
+typedef char HoppingEnemyVarsSizeCheck[(sizeof(HoppingEnemyVars) == 0x360) ? 1 : -1];
 
 #endif /* PVARS_HOPPING_ENEMY_H */

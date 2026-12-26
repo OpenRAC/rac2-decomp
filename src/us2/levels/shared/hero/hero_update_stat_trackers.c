@@ -8,26 +8,13 @@
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/ui.h"
+#include "structs/usage_stat.h"
 extern int g_player_bolts[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern int g_collection_progress_flag MACRO_ADDR;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern unsigned int g_equipment_bits MACRO_ADDR;
-typedef struct {
- char pad0[0x18c];
- unsigned short f18c;
- char pad18e[0x14e];
- unsigned short f2dc;
- char pad2de[0x142];
- unsigned short f420;
- char pad422[0x22];
- unsigned short f444;
- char pad446[0x172];
- unsigned short f5b8;
- char pad5ba[0xb2];
- unsigned short f66c;
-} State_flags;
-extern State_flags g_subtitle_history;
+extern UsageStat g_subtitle_history[];
 typedef struct {
  char pad0[0xfc]; unsigned short ffc; char padfe[0xbe];
  unsigned short f1bc;
@@ -45,9 +32,8 @@ typedef struct {
 extern State_stats g_progress_statistics;
 extern unsigned short g_tutorial_stat_flag[];
 
-extern unsigned char g_movie_seen_flags[] __attribute__((sda));
+extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-
 
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_hero_tick_counter MACRO_ADDR;
@@ -64,7 +50,7 @@ void hero_update_stat_trackers_us2(void)
         msg_box_show_short_text_id(0x1233,-1);
         g_collection_progress_flag=1;
     }
-    if(!g_subtitle_history.f18c && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
+    if(!g_subtitle_history[33].count && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
         qzero_nc(v);
         v[0]=g_pad_state.analog[0];
         v[1]=g_pad_state.analog[1];
@@ -111,7 +97,7 @@ void hero_update_stat_trackers_us2(void)
         }
     }
     if(g_hero_tick_counter>0 && (g_hero_tick_counter&127)==0) {
-        if(!g_subtitle_history.f2dc && !g_tutorial_stat_flag[0]) {
+        if(!g_subtitle_history[61].count && !g_tutorial_stat_flag[0]) {
             unsigned char *map=g_item_slot_to_record;
             WeaponRow *entries=(WeaponRow *)&g_weapon_l00_table[0].is_weapon;
             count=0;
@@ -120,8 +106,8 @@ void hero_update_stat_trackers_us2(void)
             }
             if(count>=9) subtitle_request_voice_line(0x9e6,0x3d);
         }
-        if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history.f5b8 && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
-        if(g_player_bolts[2]==80 && !g_subtitle_history.f66c) {
+        if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
+        if(g_player_bolts[2]==80 && !g_subtitle_history[137].count) {
             if(!g_hero_event_flags[7]) {
                 g_hero_event_flags[7]=1;
                 (void)snd_play_from_global_bank(1,0,0);
@@ -130,12 +116,12 @@ void hero_update_stat_trackers_us2(void)
             }
             subtitle_request_voice_line(0xa32,0x89);
         }
-        if(!g_subtitle_history.f420) {
+        if(!g_subtitle_history[88].count) {
             Hero *hero = &g_hero;
-            unsigned char *items=g_movie_seen_flags;
+            unsigned char *items=g_weapon_mods_owned;
             if(items[hero->items[0].item_id]&32) subtitle_request_voice_line(0xa01,0x58);
         }
-        if(g_current_map_index==5) g_subtitle_history.f444=65535;
+        if(g_current_map_index==5) g_subtitle_history[91].count=65535;
     }
     if(!g_hero.locked_on) g_hero.locked_on_frames=0;
     else if(g_hero.state.current) ++g_hero.locked_on_frames;
